@@ -4,7 +4,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { avatarMediaLocked, profileHref } from "./AvatarViewer";
+import { avatarMediaLocked, profileHref, viewerProfileHref } from "./AvatarViewer";
 import { PersonAvatar } from "./PersonAvatar";
 
 const api = vi.hoisted(() => ({ fetchPerson: vi.fn(), fetchPersonMedia: vi.fn() }));
@@ -118,5 +118,14 @@ describe("avatar viewer rules", () => {
   it("sends you to Εγώ for your own profile", () => {
     expect(profileHref("p-1", true, "?tab=media")).toBe("/me?tab=media");
     expect(profileHref("p-1", false)).toBe("/people/p-1");
+  });
+
+  it("in the staff console «Προφίλ» is the person's profile in the box, under the page's /org/:slug", () => {
+    expect(viewerProfileHref("p-1", false, "/org/milos-method/admin/class-schedule")).toBe("/org/milos-method/admin/users/p-1");
+    expect(viewerProfileHref("p-1", false, "/admin/users")).toBe("/admin/users/p-1");
+    // Your own photo is still Εγώ; outside the console the social profile.
+    expect(viewerProfileHref("p-1", true, "/org/milos-method/admin")).toBe("/me");
+    expect(viewerProfileHref("p-1", false, "/org/milos-method/b/club")).toBe("/people/p-1");
+    expect(viewerProfileHref("p-1", false, null)).toBe("/people/p-1");
   });
 });

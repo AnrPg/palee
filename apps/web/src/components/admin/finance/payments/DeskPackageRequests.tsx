@@ -28,6 +28,7 @@ import { localizeError } from "@/i18n/presentation";
 import { useUiTranslations } from "@/i18n/ui";
 import { useUiLocale } from "@/i18n/use-ui-locale";
 import { adminHref, useOrganizationSlug } from "@/lib/organization-slug";
+import { PersonAvatar } from "@/components/social/PersonAvatar";
 
 import { ReceivedView } from "./ReceivePaymentDialog";
 
@@ -101,7 +102,7 @@ export function DeskPackageRequestRows({
             data-testid={`desk-request-${row.id}`}
           >
             <span className="flex min-w-0 flex-[1_1_16rem] items-center gap-3">
-              <Avatar url={row.person?.avatar_url ?? null} name={name} />
+              <PersonAvatar url={row.person?.avatar_url ?? null} name={name} personId={row.user_id} />
               <span className="flex min-w-0 flex-col">
                 <PersonLink userId={row.user_id} name={name} handle={row.person?.handle} />
                 <span className="text-xs" style={{ color: "var(--muted)" }}>
@@ -187,23 +188,6 @@ export function PackageRuleRolloutList() {
         ))}
       </ul>
     </section>
-  );
-}
-
-function Avatar({ url, name }: { url: string | null; name: string }) {
-  const initials = name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((word) => word.charAt(0).toUpperCase())
-    .join("");
-  return url ? (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img src={url} alt="" className="h-10 w-10 shrink-0 rounded-full object-cover" />
-  ) : (
-    <span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-xs font-extrabold" style={{ background: "var(--panel-muted)", color: "var(--text)" }}>
-      {initials}
-    </span>
   );
 }
 

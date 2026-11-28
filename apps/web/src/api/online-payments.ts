@@ -62,6 +62,8 @@ export type FailedCharge = {
   id: string;
   user_id?: string | null;
   member_name: string | null;
+  /** The member's photo, null without one. */
+  member_avatar_url?: string | null;
   purpose_type: string;
   amount_cents: number;
   currency: string;

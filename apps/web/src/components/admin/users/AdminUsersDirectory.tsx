@@ -39,6 +39,7 @@ import { adminHref, useOrganizationSlug } from "@/lib/organization-slug";
 import { can } from "@/lib/role-navigation";
 import { Select } from "@/components/ui/Select";
 import { ErrorNotice } from "@/components/ui/ErrorNotice";
+import { PersonAvatar } from "@/components/social/PersonAvatar";
 
 const ROLES: DirectoryRole[] = ["all", "member", "athlete", "staff"];
 const SORTS: DirectorySort[] = ["name", "newest", "oldest"];
@@ -349,10 +350,7 @@ export function AdminUsersDirectory() {
 }
 
 function Avatar({ user }: { user: AdminUserDirectoryEntry }) {
-  if (user.avatar_url) {
-    // eslint-disable-next-line @next/next/no-img-element
-    return <img src={user.avatar_url} alt="" className="h-10 w-10 shrink-0 rounded-full object-cover" />;
-  }
+  if (user.avatar_url) return <PersonAvatar name={user.nickname} url={user.avatar_url} personId={user.id} />;
 
   const tone = avatarTone(user.id);
   return (

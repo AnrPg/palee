@@ -125,6 +125,8 @@ export type ScheduleBooking = {
   id: string;
   user_id: string;
   user_nickname?: string | null;
+  /** The person's photo (staff roster), null without one. */
+  user_avatar_url?: string | null;
   status: "pending" | "approved" | "rejected" | "cancelled" | "waitlisted";
   admin_message?: string | null;
   inserted_at: string;

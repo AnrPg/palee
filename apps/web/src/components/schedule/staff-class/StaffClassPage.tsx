@@ -20,6 +20,7 @@ import { ErrorNotice } from "@/components/ui/ErrorNotice";
 import { MoreMenu, type MoreMenuItem } from "@/components/ui/MoreMenu";
 import { InjuryWarningBadge, RosterInjuryWarningsPanel, useSlotInjuryWarnings } from "@/components/wellbeing/InjuryWarnings";
 import { useSession } from "@/components/session-provider";
+import { PersonAvatar } from "@/components/social/PersonAvatar";
 import { FeltSummaryCard } from "@/components/wod-goals/FeltSummaryCard";
 import { WorkoutEditModal } from "@/components/workouts/WorkoutEditModal";
 import { YourTime } from "@/components/zoned-time";
@@ -34,7 +35,7 @@ import { workoutTypeColor } from "@/lib/workout-colors";
 import { zonedText } from "@/lib/zoned-time";
 import { mayAddToClass } from "./add-to-class";
 import { classPhase, minutesUntilStart, nextPhaseChange, staffCheckInOpen, type ClassPhase } from "./class-phase";
-import { StaffClassRoster, initials, useBookingLabel } from "./StaffClassRoster";
+import { StaffClassRoster, useBookingLabel } from "./StaffClassRoster";
 import { StaffClassWod } from "./StaffClassWod";
 import { useClassWodLink } from "./use-class-wod-link";
 import { useLiveWodSwitch } from "./use-live-wod-switch";
@@ -173,6 +174,7 @@ export function StaffClassPage({
   const viewed = workouts.find((item) => item.id === viewedId) ?? workouts.find((item) => item.id === liveId) ?? null;
   const viewedIndex = viewed ? workouts.indexOf(viewed) : 0;
   const coachName = slotCoachName(slot, coaches);
+  const coach = coaches?.find((entry) => entry.id === slot.coach_user_id);
   const typeColor = workoutTypeColor(slot.class_type.slug);
   // ADR-200: pause/resume, cancel/restore and delete apply to upcoming classes only.
   const stateActions = onClassAction && !isPast ? classActionsFor(slot) : [];
@@ -358,13 +360,7 @@ export function StaffClassPage({
               </div>
               {coachName ? (
                 <p className="flex items-center gap-2 text-sm" style={{ color: "var(--text)" }}>
-                  <span
-                    aria-hidden="true"
-                    className="flex h-8 w-8 items-center justify-center rounded-full text-xs font-bold"
-                    style={{ background: "color-mix(in srgb, var(--primary) 14%, var(--panel))", color: "var(--primary)" }}
-                  >
-                    {initials(coachName)}
-                  </span>
+                  <PersonAvatar name={coachName} url={coach?.avatar_url} personId={coach?.id} size={32} />
                   <span data-testid="slot-coach">{tSchedule("classCoachChip", { coach: coachName })}</span>
                 </p>
               ) : null}

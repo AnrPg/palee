@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { PersonAvatar } from "@/components/social/PersonAvatar";
 
 // Building blocks of the staff dashboard (ADR-135): one card style, a class
 // timeline, avatar chips, action tiles, status dots and icon tiles. Every
@@ -321,14 +322,12 @@ export function ClassTimeline({ entries }: { entries: TimelineEntry[] }) {
   );
 }
 
-function initials(name: string) {
-  const parts = name.trim().split(/[\s._-]+/).filter(Boolean);
-  const letters = parts.length > 1 ? parts[0][0] + parts[1][0] : name.slice(0, 2);
-  return letters.toUpperCase();
-}
-
-/** People as round initials with their name underneath. */
-export function AvatarChips({ people }: { people: Array<{ id: string; name: string; href: string }> }) {
+/** People as round photos (initials without one) with their name underneath; the photo opens full size. */
+export function AvatarChips({
+  people,
+}: {
+  people: Array<{ id: string; name: string; href: string; avatarUrl?: string | null; personId?: string | null }>;
+}) {
   return (
     <ul className="grid grid-cols-3 gap-3 sm:grid-cols-4">
       {people.map((person) => (
@@ -337,13 +336,7 @@ export function AvatarChips({ people }: { people: Array<{ id: string; name: stri
             href={person.href}
             className="flex flex-col items-center gap-2 rounded-[1.2rem] px-2 py-3 text-center transition-colors hover:bg-[var(--panel-muted)]"
           >
-            <span
-              className="grid h-11 w-11 place-items-center rounded-full text-xs font-bold"
-              style={{ background: "color-mix(in srgb, var(--primary) 18%, var(--panel))", color: "var(--primary-strong)" }}
-              aria-hidden="true"
-            >
-              {initials(person.name)}
-            </span>
+            <PersonAvatar name={person.name} url={person.avatarUrl} personId={person.personId} size={44} />
             <span className="w-full truncate text-xs font-semibold" style={{ color: "var(--text-soft)" }}>
               {person.name}
             </span>

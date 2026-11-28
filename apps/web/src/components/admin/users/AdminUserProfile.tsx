@@ -97,6 +97,7 @@ import { SegmentPicker } from "@/components/filters/SegmentPicker";
 import { DateInput } from "@/components/ui/DateInput";
 import { ErrorNotice } from "@/components/ui/ErrorNotice";
 import { BackLink } from "@/components/ui/BackLink";
+import { AvatarButton } from "@/components/social/AvatarViewer";
 import { displayRoles, rolesOf } from "@/lib/users-directory";
 import { ClientSmsPanel } from "@/components/channels/ClientSmsPanel";
 
@@ -173,16 +174,24 @@ function useDossierQuery<T>(token: string | undefined, userId: string, key: stri
   });
 }
 
-function Avatar({ user }: { user: Pick<AdminUserDirectoryEntry, "nickname" | "avatar_url"> }) {
-  return (
-    <div className="flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-[1.7rem] text-3xl font-semibold" style={{ background: "var(--panel-muted)", border: "1px solid var(--border)", color: "var(--primary)" }}>
-      {user.avatar_url ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={user.avatar_url} alt="" className="h-full w-full object-cover" />
-      ) : (
+/** The member's photo on their console profile; it opens full size (ANR 2026-11-28), «Πολυμέσα» only, as on any profile. */
+function Avatar({ user }: { user: Pick<AdminUserDirectoryEntry, "id" | "nickname" | "avatar_url"> }) {
+  const frame = "flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-[1.7rem] text-3xl font-semibold";
+  const style = { background: "var(--panel-muted)", border: "1px solid var(--border)", color: "var(--primary)" };
+  if (!user.avatar_url) {
+    return (
+      <div className={frame} style={style}>
         <span>{user.nickname.slice(0, 1).toUpperCase()}</span>
-      )}
-    </div>
+      </div>
+    );
+  }
+  return (
+    <AvatarButton personId={user.id} name={user.nickname} url={user.avatar_url} onProfile className="rounded-[1.7rem]!">
+      <div className={frame} style={style}>
+        {/* eslint-disable-next-line @next/next/no-img-element -- user-uploaded media origin */}
+        <img src={user.avatar_url} alt="" className="h-full w-full object-cover" />
+      </div>
+    </AvatarButton>
   );
 }
 
@@ -542,7 +551,7 @@ function PRDossier({ member, prs }: { member: AdminUserPRMember; prs: AdminUserP
       <div className="mx-auto max-w-6xl space-y-6">
         <BackLink href={adminHref("/admin", organizationSlug)} className="text-sm font-semibold" style={{ color: "var(--primary)" }}>{tPrSharing("dossierBack")}</BackLink>
         <section className="flex flex-col gap-6 rounded-[2.4rem] p-8 md:flex-row md:items-center" style={{ background: "var(--panel)", border: "1px solid var(--border)" }}>
-          <Avatar user={{ nickname: member.nickname, avatar_url: member.avatar_url ?? null }} />
+          <Avatar user={{ id: member.id, nickname: member.nickname, avatar_url: member.avatar_url ?? null }} />
           <div className="min-w-0 flex-1">
             <h1 className="truncate text-4xl font-semibold tracking-tight md:text-5xl" style={{ color: "var(--text)" }}>{member.nickname}</h1>
             <p className="mt-3 text-sm" style={{ color: "var(--muted)" }}>{tPrSharing("dossierCoachScope")}</p>

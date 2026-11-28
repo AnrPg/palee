@@ -190,17 +190,25 @@ defmodule Palee.Application.Payments.OnlinePayments do
           Map.get(balances, payment.purpose_id, 1) <= 0
       end)
 
-    names = member_names(payments)
-    payments = Enum.map(payments, &Map.put(&1, :member_name, Map.get(names, &1.user_id)))
+    people = members(payments)
+
+    payments =
+      Enum.map(payments, fn payment ->
+        person = Map.get(people, payment.user_id)
+
+        payment
+        |> Map.put(:member_name, person && person.nickname)
+        |> Map.put(:member_avatar_url, person && Map.get(person, :avatar_url))
+      end)
 
     %{payments: payments, total: length(payments)}
   end
 
-  # The queue names the person, not an id.
-  defp member_names(payments) do
+  # The queue names the person, not an id, and shows their photo.
+  defp members(payments) do
     case for(%{user_id: id} when is_binary(id) <- payments, uniq: true, do: id) do
       [] -> %{}
-      ids -> ids |> Identity.list_by_ids() |> Map.new(&{&1.id, &1.nickname})
+      ids -> ids |> Identity.list_by_ids() |> Map.new(&{&1.id, &1})
     end
   end
 

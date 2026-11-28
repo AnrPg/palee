@@ -214,6 +214,8 @@ export function MyClientsSection({ membership }: { membership: Membership }) {
               id: item.id,
               name: item.client_nickname ?? i18n("stfUnknownMember"),
               href: adminHref(`/admin/users/${item.client_user_id}`, organizationSlug),
+              avatarUrl: item.client_avatar_url,
+              personId: item.client_user_id,
             }))}
           />
         )}
@@ -340,6 +342,8 @@ function MemberSearch() {
                 id: member.id,
                 name: member.nickname,
                 href: `${adminHref(`/admin/users/${member.id}`, organizationSlug)}#prs`,
+                avatarUrl: member.avatar_url,
+                personId: member.id,
               }))}
             />
           )}

@@ -19,6 +19,7 @@ import { NewTodayCard, VisitBadgeChips } from "@/components/schedule/VisitBadges
 import { SemanticLabel } from "@/components/semantic-label";
 import { ErrorNotice } from "@/components/ui/ErrorNotice";
 import { MoreMenu } from "@/components/ui/MoreMenu";
+import { PersonAvatar } from "@/components/social/PersonAvatar";
 import { localizeError } from "@/i18n/presentation";
 import type { VariationPerson } from "@/lib/group-variations";
 import { useUiTranslations } from "@/i18n/ui";
@@ -26,16 +27,6 @@ import { SPARK_ACTIVE_STYLE, SPARK_CREATE_STYLE } from "@/lib/spark";
 import { newcomers, visitFor } from "@/lib/training-floor";
 
 import { AddToClassDialog } from "./AddToClassDialog";
-
-/** «Σ» for Σοφία Λ., «ΝΚ» for Νίκος Κ.: the row's avatar, never its only label. */
-export function initials(name: string) {
-  const words = name.trim().split(/\s+/).filter(Boolean);
-  return words
-    .slice(0, 2)
-    .map((word) => Array.from(word)[0] ?? "")
-    .join("")
-    .toLocaleUpperCase();
-}
 
 /** The person a booking is for: the guest with their host, else the member. */
 export function useBookingLabel() {
@@ -302,13 +293,13 @@ export function StaffClassRoster({
               const version = booking.guest_name ? undefined : versionOf(booking.user_id);
               return (
                 <li key={booking.id} className="flex items-center gap-3 py-2.5" style={{ borderColor: "var(--border)" }}>
-                  <span
-                    aria-hidden="true"
-                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-xs font-bold"
-                    style={{ background: "color-mix(in srgb, var(--primary) 14%, var(--panel))", color: "var(--primary)" }}
-                  >
-                    {initials(label)}
-                  </span>
+                  {/* A guest seat shows its own name, never the host's photo. */}
+                  <PersonAvatar
+                    name={label}
+                    url={booking.guest_name ? null : booking.user_avatar_url}
+                    personId={booking.guest_name ? null : booking.user_id}
+                    size={36}
+                  />
                   <div className="min-w-0 flex-1">
                     <p className="flex flex-wrap items-center gap-1.5 text-sm font-semibold" style={{ color: "var(--text)" }}>
                       <span className="truncate">{label}</span>

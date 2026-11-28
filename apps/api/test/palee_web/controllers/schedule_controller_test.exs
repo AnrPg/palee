@@ -190,6 +190,11 @@ defmodule PaleeWeb.ScheduleControllerTest do
 
     assert roster_entry.()["attendance_status"] == nil
 
+    # The roster shows who booked with their photo (ANR 2026-11-28).
+    assert %{"user_nickname" => "roster_member", "user_avatar_url" => nil} = roster_entry.()
+    {:ok, _} = Palee.Identity.update_avatar(member.id, "https://media.example/roster.jpg")
+    assert roster_entry.()["user_avatar_url"] == "https://media.example/roster.jpg"
+
     admin_conn
     |> recycle()
     |> put_req_header("content-type", "application/json")

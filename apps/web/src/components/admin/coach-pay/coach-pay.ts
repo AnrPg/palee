@@ -58,16 +58,16 @@ export function activeRules(rules: PayRule[], today: string): PayRule[] {
   return rules.filter((rule) => !rule.archived_at && (!rule.ends_on || rule.ends_on >= today));
 }
 
-export type PayPerson = { userId: string; name: string; rules: PayRule[] };
+export type PayPerson = { userId: string; name: string; avatarUrl?: string | null; rules: PayRule[] };
 
 /**
  * Mockup s4 A: everyone who can be paid, with their rules. Staff come from
  * the box's staff list; anyone else who holds a rule (front desk, cleaning)
  * joins them. People without a rule sort last, so they stand out together.
  */
-export function payPeople(staff: Array<{ id: string; name: string | null }>, rules: PayRule[], unnamed: string): PayPerson[] {
+export function payPeople(staff: Array<{ id: string; name: string | null; avatarUrl?: string | null }>, rules: PayRule[], unnamed: string): PayPerson[] {
   const people = new Map<string, PayPerson>();
-  for (const member of staff) people.set(member.id, { userId: member.id, name: member.name || unnamed, rules: [] });
+  for (const member of staff) people.set(member.id, { userId: member.id, name: member.name || unnamed, avatarUrl: member.avatarUrl ?? null, rules: [] });
   for (const rule of rules) {
     const person = people.get(rule.coach_user_id) ?? { userId: rule.coach_user_id, name: rule.coach_name || unnamed, rules: [] };
     person.rules.push(rule);

@@ -15,6 +15,7 @@ import { ErrorNotice } from "@/components/ui/ErrorNotice";
 import { useUiTranslations } from "@/i18n/ui";
 import { useUiLocale } from "@/i18n/use-ui-locale";
 import { useOrganizationTimeZone } from "@/lib/organization-slug";
+import { PersonAvatar } from "@/components/social/PersonAvatar";
 import { addDaysToKey, dateKeyInZone, formatInZone } from "@/lib/zoned-time";
 
 import { paymentErrorText } from "./payment-errors";
@@ -52,15 +53,6 @@ export function nextStepText(
   if (day <= today) return t("nextToday", { time, ...counts });
   if (day === addDaysToKey(today, 1)) return t("nextTomorrow", { time, ...counts });
   return t("nextOn", { when: formatInZone(at, zone, locale, "day-time"), ...counts });
-}
-
-function initials(name: string): string {
-  return name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase() ?? "")
-    .join("");
 }
 
 type Done = { text: string; ok: boolean };
@@ -132,13 +124,7 @@ function FailedChargeRow({ token, charge, last, canRetry }: { token: string; cha
       data-testid="failed-charge"
     >
       <div className="flex min-w-0 flex-1 items-start gap-3">
-        <span
-          aria-hidden="true"
-          className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-bold"
-          style={{ background: "var(--panel-muted)", border: "1px solid var(--border)", color: "var(--text)" }}
-        >
-          {initials(name)}
-        </span>
+        <PersonAvatar name={name} url={charge.member_avatar_url} personId={charge.user_id} size={32} />
         <div className="min-w-0">
           <p className="text-sm font-semibold" style={{ color: "var(--text)" }}>{name}</p>
           <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs" style={{ color: "var(--muted)" }}>

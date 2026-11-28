@@ -126,7 +126,13 @@ function CoachClients({ membership }: Pick<BoxExtensionProps, "membership">) {
       {/* ADR-400 follow-up: who meets their ladder's requirements; hidden when nobody does. */}
       {coaching && token ? <RankReadyList token={token} slug={membership.organization.slug} /> : null}
       {clientItems.length > 0 ? (
-        <ClientsPart people={clientItems.map((item) => ({ id: item.client_user_id, name: item.client_nickname ?? t("unknownClient") }))} />
+        <ClientsPart
+          people={clientItems.map((item) => ({
+            id: item.client_user_id,
+            name: item.client_nickname ?? t("unknownClient"),
+            avatarUrl: item.client_avatar_url,
+          }))}
+        />
       ) : null}
     </section>
   );
@@ -384,7 +390,7 @@ function AttendanceButton({
 }
 
 /** «Πελάτες»: the coach's own clients; a chip opens the client's console profile. */
-function ClientsPart({ people }: { people: Array<{ id: string; name: string }> }) {
+function ClientsPart({ people }: { people: Array<{ id: string; name: string; avatarUrl?: string | null }> }) {
   const t = useTranslations("CoachClients");
   const slug = useOrganizationSlug();
   const [showAll, setShowAll] = useState(false);
@@ -395,7 +401,7 @@ function ClientsPart({ people }: { people: Array<{ id: string; name: string }> }
       <h3 className="mb-2 text-xs font-bold uppercase tracking-[0.18em]" style={{ color: "var(--dim)" }}>
         <PartHeader title={t("clients")} count={people.length} />
       </h3>
-      <AvatarChips people={visible.map((person) => ({ ...person, href: adminHref(`/admin/users/${person.id}`, slug) }))} />
+      <AvatarChips people={visible.map((person) => ({ ...person, personId: person.id, href: adminHref(`/admin/users/${person.id}`, slug) }))} />
       {people.length > CLIENT_CHIPS ? (
         <button
           type="button"
