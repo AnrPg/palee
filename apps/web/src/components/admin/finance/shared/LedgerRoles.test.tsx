@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { NextIntlClientProvider } from "next-intl";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -6,7 +6,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import el from "../../../../../messages/el.json";
 
 import { changeClientRoles, previewClientRoles } from "@/api/roles";
-import { BulkRolesDialog, RolesCell } from "./LedgerRoles";
+import { RolesCell } from "./LedgerRoles";
 import { memberRoles, roleRank } from "./ledger-roles";
 
 const state = vi.hoisted(() => ({ actorRoles: ["owner"] as string[], grant: true }));
@@ -55,16 +55,17 @@ describe("ledger roles (ADR-812)", () => {
     expect(roleRank({ roles: ["athlete"] })).toBeGreaterThan(roleRank({ roles: ["member"] }));
   });
 
-  it("shows the roles as chips only to someone without the right to change roles", () => {
+  it("shows the roles as chips, short names, only to someone without the right to change roles", () => {
     state.actorRoles = ["accountant"];
     state.grant = false;
-    wrap(<RolesCell member={nikos} />);
+    wrap(<RolesCell member={{ ...nikos, roles: ["athlete", "member"] }} />);
     const chips = screen.getByTestId("ledger-role-chips");
+    expect(within(chips).getByText("Αθλητής")).toBeTruthy();
     expect(within(chips).getByText("Μέλος box")).toBeTruthy();
     expect(screen.queryByTestId("ledger-roles-button")).toBeNull();
   });
 
-  it("warns about cancelled bookings and the kept package, then saves the difference", async () => {
+  it("says what changes and what it does, and the button names the change", async () => {
     vi.mocked(previewClientRoles).mockResolvedValue([
       { user_id: "u1", status: "preview", roles: ["guest", "coach"], impact: { future_bookings: 3, kept_package: { name: "12 επισκέψεις", ends_on: "2026-12-12" } } },
     ]);
@@ -73,48 +74,52 @@ describe("ledger roles (ADR-812)", () => {
 
     fireEvent.click(screen.getByTestId("ledger-roles-button"));
     const options = screen.getByTestId("ledger-roles-options");
-    fireEvent.click(within(options).getByRole("button", { name: /Μέλος box/ }));
-    // δ: without a client role nothing can be saved.
-    expect(screen.getByText(/Κράτα τουλάχιστον έναν ρόλο πελάτη/)).toBeTruthy();
-    expect((screen.getByTestId("ledger-roles-save") as HTMLButtonElement).disabled).toBe(true);
+    const save = () => screen.getByTestId("ledger-roles-save") as HTMLButtonElement;
+    expect(save().textContent).toBe("Καμία αλλαγή");
 
-    fireEvent.click(within(options).getByRole("button", { name: /Επισκέπτης/ }));
+    fireEvent.click(within(options).getByRole("checkbox", { name: /Μέλος box/ }));
+    // A client role always stays.
+    expect(screen.getByText(/Κράτα τουλάχιστον έναν ρόλο πελάτη/)).toBeTruthy();
+    expect(save().disabled).toBe(true);
+
+    fireEvent.click(within(options).getByRole("checkbox", { name: /Επισκέπτης/ }));
+    const summary = screen.getByTestId("ledger-roles-summary");
+    expect(summary.textContent).toContain("− Μέλος box");
+    expect(summary.textContent).toContain("+ Επισκέπτης");
     const impact = await screen.findByTestId("ledger-roles-impact");
     expect(impact.textContent).toContain("Θα ακυρωθούν 3 μελλοντικές κρατήσεις.");
     expect(impact.textContent).toMatch(/«12 επισκέψεις» μένει ενεργό μέχρι .*12/);
-    expect(impact.textContent).not.toContain("2026-12-12");
+    expect(save().textContent).toBe("Αποθήκευση 2 αλλαγών");
 
-    await waitFor(() => expect((screen.getByTestId("ledger-roles-save") as HTMLButtonElement).disabled).toBe(false));
-    fireEvent.click(screen.getByTestId("ledger-roles-save"));
+    await waitFor(() => expect(save().disabled).toBe(false));
+    fireEvent.click(save());
     await waitFor(() =>
       expect(changeClientRoles).toHaveBeenCalledWith("access", { user_ids: ["u1"], add: ["guest"], remove: ["member"] }),
     );
+    // Bookings were cancelled, so no undo: it would not bring them back.
+    expect(await screen.findByTestId("ledger-roles-toast")).toBeTruthy();
+    expect(screen.queryByTestId("ledger-roles-undo")).toBeNull();
   });
 
-  it("applies one change to many and names who was refused", async () => {
+  it("closes after saving and «Αναίρεση» puts the roles back", async () => {
     vi.mocked(previewClientRoles).mockResolvedValue([
-      { user_id: "u1", status: "preview", roles: ["member", "athlete"], impact: { future_bookings: 0, kept_package: null } },
-      { user_id: "u2", status: "unchanged", roles: ["athlete"] },
+      { user_id: "u1", status: "preview", roles: ["member", "athlete", "coach"], impact: { future_bookings: 0, kept_package: null } },
     ]);
-    vi.mocked(changeClientRoles).mockResolvedValue([
-      { user_id: "u1", status: "changed", roles: ["member", "athlete"] },
-      { user_id: "u2", status: "refused", roles: ["athlete"], code: "client_role_required" },
-    ]);
-    const onDone = vi.fn();
-    wrap(
-      <BulkRolesDialog
-        members={[nikos, { id: "u2", nickname: "Ελένη", roles: ["athlete"] }]}
-        onClose={() => {}}
-        onDone={onDone}
-      />,
-    );
+    vi.mocked(changeClientRoles).mockResolvedValue([{ user_id: "u1", status: "changed", roles: ["member", "athlete", "coach"] }]);
+    wrap(<RolesCell member={nikos} />);
 
-    fireEvent.click(screen.getAllByRole("radio").find((radio) => radio.dataset.role === "athlete" && radio.dataset.choice === "add")!);
-    await screen.findByText("Θα αλλάξει 1 πελάτης.");
-    fireEvent.click(screen.getByTestId("ledger-bulk-apply"));
+    fireEvent.click(screen.getByTestId("ledger-roles-button"));
+    fireEvent.click(within(screen.getByTestId("ledger-roles-options")).getByRole("checkbox", { name: /Αθλητής/ }));
+    const save = screen.getByTestId("ledger-roles-save") as HTMLButtonElement;
+    expect(save.textContent).toBe("Προσθήκη: Αθλητής");
+    await waitFor(() => expect(save.disabled).toBe(false));
+    fireEvent.click(save);
 
-    expect(await screen.findByTestId("ledger-bulk-done")).toBeTruthy();
-    expect(changeClientRoles).toHaveBeenCalledWith("access", { user_ids: ["u1", "u2"], add: ["athlete"], remove: [] });
-    expect(screen.getByTestId("ledger-bulk-refused").textContent).toContain("Ελένη");
+    const undo = await screen.findByTestId("ledger-roles-undo");
+    expect(screen.queryByTestId("ledger-roles-options")).toBeNull();
+    await act(async () => {
+      fireEvent.click(undo);
+    });
+    expect(changeClientRoles).toHaveBeenLastCalledWith("access", { user_ids: ["u1"], add: [], remove: ["athlete"] });
   });
 });
