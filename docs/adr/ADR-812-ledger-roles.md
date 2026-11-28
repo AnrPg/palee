@@ -18,7 +18,8 @@ So the column could disagree with the person's real roles.
 
 ANR picked from the mockups
 (`/mnt/project-files/milos/ledger-roles/ledger-roles-mockups-2026-11-28.html`):
-1 A and C (a small editor on the column and a bulk change), 2B (all roles),
+1 A and C (a small editor on the column and a bulk change; the bulk change was
+later removed, see below), 2B (all roles),
 3A (all roles as chips), 4A (one source of truth) and every small decision α–ε.
 
 ## Decision
@@ -34,15 +35,23 @@ ANR picked from the mockups
 - **1A.** For whoever may change roles (`grant_staff_roles`: owner, admin), the
   chips are a button that opens a popover with the roles that person may grant
   (the same hierarchy as the profile, ADR-219), others shown locked (2B).
-- **1C.** A checkbox per row and «Επιλογή όλων» (the rows shown); a bar with
-  «Αλλαγή ρόλων» opens a dialog where each role is «Ως έχει / Προσθήκη /
-  Αφαίρεση». Each person keeps the roles the change does not name.
+- **No bulk change in the ledger** (revised 2026-11-28, ANR: the first bulk
+  dialog with «Ως έχει / Προσθήκη / Αφαίρεση» per role was confusing; ANR chose
+  to remove multi-selection from the ledger). Roles change one person at a time.
+- **The editor** (mockups `bulk-roles-ux-mockups-2026-11-28.html`, picks 2A,
+  3A, α–δ): client roles by their short names with a line under each («Αθλητής»
+  · «Παίρνει προσωπικό πρόγραμμα»); staff roles folded under «Ρόλοι προσωπικού»;
+  «Τι θα αλλάξει» lists «− Μέλος box · + Επισκέπτης» with the warnings below;
+  the button names the change («Προσθήκη: Αθλητής», «Αποθήκευση 2 αλλαγών»,
+  «Καμία αλλαγή» disabled). After saving it closes and a toast offers
+  «Αναίρεση» for 10 seconds, not when bookings were cancelled (undo restores
+  roles, not bookings).
 - **API.** `POST /admin/users/roles/changes/preview` and
   `POST /admin/users/roles/changes` take `{user_ids (≤50), add, remove}` and
   answer one result per person (`changed`, `unchanged`, `preview`, `refused`
-  with a code). Each person goes through `ChangeMembershipRoles.set_roles/3`
+  with a code); the ledger sends one person, the API stays ready for more. Each person goes through `ChangeMembershipRoles.set_roles/3`
   (seats, last owner, branch managers, hierarchy); one failing never undoes the
-  others. The web sends larger selections in parts of 50.
+  others.
 - **α.** Dropping «Μέλος box» cancels future bookings only when the person is
   no longer a member or athlete; staying an athlete keeps them. The preview
   says how many bookings would be cancelled before «Αποθήκευση».

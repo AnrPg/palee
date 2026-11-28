@@ -377,7 +377,7 @@ test.describe("finance ledger", () => {
     await expect(page.getByRole("dialog", { name: "Record payment" })).toBeVisible();
   });
 
-  test("staff see every role of a client and change them from the ledger, one or many (ADR-812)", async ({ page }) => {
+  test("staff see every role of a client and change them from the ledger, with undo (ADR-812)", async ({ page }) => {
     const previews: unknown[] = [];
     const changes: unknown[] = [];
     await ledger(page, () => ({ status: 201, body: {} }), { grantRoles: true, row: { roles: ["coach", "member"] } });
@@ -406,27 +406,17 @@ test.describe("finance ledger", () => {
     await expect.poll(() => previews.length).toBeGreaterThan(0);
     const save = editor.getByTestId("ledger-roles-save");
     await expect(save).toBeEnabled();
+    await expect(save).toHaveText("Add: Athlete");
+    await expect(editor.getByTestId("ledger-roles-summary")).toContainText("+ Athlete");
     await save.click();
     await expect.poll(() => changes).toEqual([{ user_ids: [MEMBER_ID], add: ["athlete"], remove: [] }]);
     await expect(editor).toBeHidden();
 
-    // Many at once: pick the row, then one change for everyone picked.
-    const pick = page.getByTestId("ledger-select-row");
-    await expect(pick).toBeVisible();
-    await pick.check();
-    const open = page.getByTestId("ledger-bulk-roles-open");
-    await expect(open).toBeVisible();
-    await open.click();
-    const bulk = page.getByTestId("ledger-bulk-roles");
-    await expect(bulk).toBeVisible();
-    const addGuest = bulk.locator('[data-role="guest"][data-choice="add"]');
-    await expect(addGuest).toBeEnabled();
-    await addGuest.click();
-    const apply = bulk.getByTestId("ledger-bulk-apply");
-    await expect(apply).toBeEnabled();
-    await apply.click();
+    // 3A: the editor closes and «Undo» puts the roles back.
+    const undo = page.getByTestId("ledger-roles-undo");
+    await expect(undo).toBeVisible();
+    await undo.click();
     await expect.poll(() => changes.length).toBe(2);
-    expect(changes[1]).toEqual({ user_ids: [MEMBER_ID], add: ["guest"], remove: [] });
-    await expect(bulk.getByTestId("ledger-bulk-done")).toBeVisible();
+    expect(changes[1]).toEqual({ user_ids: [MEMBER_ID], add: [], remove: ["athlete"] });
   });
 });
