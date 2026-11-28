@@ -20642,9 +20642,9 @@
   "StaffClass": {
     "settingsTitle": "Ρυθμίσεις τμήματος",
     "settingsOpen": "Ρυθμίσεις τμήματος: {booked} από {capacity}, έγκριση {approval}, απάντηση {answer}",
-    "stripBookings": "κρατήσεις",
-    "stripApproval": "έγκριση",
-    "stripAnswer": "απάντηση",
+    "stripBookings": "Κρατήσεις",
+    "stripApproval": "Έγκριση",
+    "stripAnswer": "Απάντηση",
     "waitlist": "Λίστα αναμονής",
     "duration": "Διάρκεια",
     "space": "Χώρος",

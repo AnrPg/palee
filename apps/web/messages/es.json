@@ -20642,9 +20642,9 @@
   "StaffClass": {
     "settingsTitle": "Ajustes de la clase",
     "settingsOpen": "Ajustes de la clase: {booked} de {capacity} reservadas, aprobación {approval}, respuesta {answer}",
-    "stripBookings": "reservas",
-    "stripApproval": "aprobación",
-    "stripAnswer": "respuesta",
+    "stripBookings": "Reservas",
+    "stripApproval": "Aprobación",
+    "stripAnswer": "Respuesta",
     "waitlist": "Lista de espera",
     "duration": "Duración",
     "space": "Espacio",

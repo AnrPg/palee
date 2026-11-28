@@ -20642,7 +20642,7 @@
   "StaffClass": {
     "settingsTitle": "הגדרות השיעור",
     "settingsOpen": "הגדרות השיעור: {booked} מתוך {capacity} רשומים, אישור {approval}, מענה {answer}",
-    "stripBookings": "רשומים",
+    "stripBookings": "הרשמות",
     "stripApproval": "אישור",
     "stripAnswer": "מענה",
     "waitlist": "רשימת המתנה",

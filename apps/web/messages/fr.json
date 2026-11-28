@@ -20642,9 +20642,9 @@
   "StaffClass": {
     "settingsTitle": "Réglages du cours",
     "settingsOpen": "Réglages du cours : {booked} sur {capacity} réservés, validation {approval}, réponse {answer}",
-    "stripBookings": "réservés",
-    "stripApproval": "validation",
-    "stripAnswer": "réponse",
+    "stripBookings": "Réservations",
+    "stripApproval": "Validation",
+    "stripAnswer": "Réponse",
     "waitlist": "Liste d’attente",
     "duration": "Durée",
     "space": "Espace",

@@ -20642,9 +20642,9 @@
   "StaffClass": {
     "settingsTitle": "Lesinstellingen",
     "settingsOpen": "Lesinstellingen: {booked} van {capacity} geboekt, goedkeuring {approval}, antwoord {answer}",
-    "stripBookings": "geboekt",
-    "stripApproval": "goedkeuring",
-    "stripAnswer": "antwoord",
+    "stripBookings": "Boekingen",
+    "stripApproval": "Goedkeuring",
+    "stripAnswer": "Antwoord",
     "waitlist": "Wachtlijst",
     "duration": "Duur",
     "space": "Ruimte",

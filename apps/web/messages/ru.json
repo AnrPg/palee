@@ -20642,9 +20642,9 @@
   "StaffClass": {
     "settingsTitle": "Настройки занятия",
     "settingsOpen": "Настройки занятия: {booked} из {capacity} записано, подтверждение {approval}, ответ {answer}",
-    "stripBookings": "записано",
-    "stripApproval": "подтверждение",
-    "stripAnswer": "ответ",
+    "stripBookings": "Записи",
+    "stripApproval": "Подтверждение",
+    "stripAnswer": "Ответ",
     "waitlist": "Лист ожидания",
     "duration": "Длительность",
     "space": "Зал",
