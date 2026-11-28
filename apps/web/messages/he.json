@@ -19693,7 +19693,10 @@
     "featuredReplaces": "חבילה אחרת מומלצת כעת. הפעלה כאן תחליף אותה.",
     "packageSheetTitle": "מי רואה את «{name}»",
     "retiredNoOne": "הוסרה: אף אחד לא רואה אותה",
-    "openPackageAudience": "מי רואה אותה: {label}"
+    "openPackageAudience": "מי רואה אותה: {label}",
+    "settingsNote": "כל חבילה יכולה לשנות זאת. זו ברירת המחדל לחבילות שמוגדרות «כמו המכון».",
+    "saved": "נשמר.",
+    "boxDefaultLink": "ברירת המחדל של המכון בהגדרות"
   },
   "Landing": {
     "signIn": "התחברות",

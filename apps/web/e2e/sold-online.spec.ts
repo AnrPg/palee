@@ -197,17 +197,21 @@ test("each subscription package says whether it is sold online, and the switch l
   await expect.poll(() => writes.find((w) => w.path === "/api/admin/finance/packages/p-trial")?.body).toEqual({ sold_online: true });
 });
 
-test("ADR-553: «Ποιος βλέπει τα πακέτα συνδρομής» is one choice above the packages, for Palee and the website", async ({ page }) => {
+test("ADR-553: «Ποιος βλέπει τα πακέτα συνδρομής» is the box default in Ρυθμίσεις › Οικονομικά, not a bar above the packages", async ({ page }) => {
   const writes: Write[] = [];
   await stub(page, writes);
   await page.goto("/admin/finance?tab=packages");
+  await expect(page.getByTestId("package-row").first()).toBeVisible();
+  await expect(page.getByTestId("package-audience-row")).toHaveCount(0);
 
-  const row = page.getByTestId("package-audience-row");
-  await expect(row).toContainText("Ποιος βλέπει τα πακέτα συνδρομής");
-  await expect(page.getByTestId("package-audience-summary")).toHaveText("Όλοι");
-  await row.click();
-  const sheet = page.getByTestId("package-audience-sheet");
-  await sheet.getByRole("radio", { name: /Μόνο το δικό τους/ }).click();
+  await page.goto("/admin/settings#finance");
+  const setting = page.getByTestId("package-audience-setting");
+  await expect(setting).toBeVisible();
+  await expect(setting).toContainText("Ποιος βλέπει τα πακέτα συνδρομής");
+  await expect(setting.getByTestId("package-audience-default-note")).toContainText("Μπορεί να αλλάξει ανά πακέτο");
+  const own = setting.getByRole("radio", { name: /Μόνο το δικό τους/ });
+  await expect(own).toBeEnabled();
+  await own.click();
   await expect.poll(() => writes.find((w) => w.method === "PUT" && w.path === "/api/admin/package-audience")?.body).toEqual({ audience: "own" });
 });
 

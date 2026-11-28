@@ -19693,7 +19693,10 @@
     "featuredReplaces": "باقة أخرى موصى بها الآن. تفعيل هذا يأخذ مكانها.",
     "packageSheetTitle": "من يرى «{name}»",
     "retiredNoOne": "مسحوبة: لا يراها أحد",
-    "openPackageAudience": "من يراها: {label}"
+    "openPackageAudience": "من يراها: {label}",
+    "settingsNote": "يمكن لكل باقة تغييره. هذا هو الافتراضي للباقات المضبوطة على «مثل النادي».",
+    "saved": "تم الحفظ.",
+    "boxDefaultLink": "الإعداد الافتراضي للنادي في الإعدادات"
   },
   "Landing": {
     "signIn": "تسجيل الدخول",

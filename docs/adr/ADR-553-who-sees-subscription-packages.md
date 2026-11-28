@@ -96,3 +96,12 @@ ANR picked, from `/mnt/project-files/milos/package-visibility/package-row-contro
 - A retired package is seen by no one: its eye and row are grey («Αποσυρμένο:
   δεν το βλέπει κανείς») and the stored audience is kept for when it comes back.
 - Staff without `manage_packages` see both rows read-only.
+
+## Amendment 2026-11-28 (later): the box choice is a setting
+ANR: the dark «Ποιος βλέπει τα πακέτα συνδρομής» bar left the packages tab,
+which is per package only. The box choice is now the default in Ρυθμίσεις ›
+Οικονομικά (staff with `manage_packages`), styled like the other settings,
+with «Μπορεί να αλλάξει ανά πακέτο. Αυτή είναι η προεπιλογή…». It saves at
+once. The package sheet and the website's «Πακέτα» row link to it
+(`/admin/settings#finance`). The packages list has no `overflow-hidden` and no
+hover opacity, so the eye's hint is never clipped or drawn under the next row.

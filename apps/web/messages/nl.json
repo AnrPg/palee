@@ -19693,7 +19693,10 @@
     "featuredReplaces": "Er is nu een ander pakket aanbevolen. Zet je dit aan, dan neemt het die plek in.",
     "packageSheetTitle": "Wie ziet „{name}”",
     "retiredNoOne": "Ingetrokken: niemand ziet het",
-    "openPackageAudience": "Wie het ziet: {label}"
+    "openPackageAudience": "Wie het ziet: {label}",
+    "settingsNote": "Elk pakket kan het wijzigen. Dit is de standaard voor pakketten op „Zoals de box”.",
+    "saved": "Opgeslagen.",
+    "boxDefaultLink": "Standaard van de box in Instellingen"
   },
   "Landing": {
     "signIn": "Inloggen",

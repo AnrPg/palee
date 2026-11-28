@@ -28,7 +28,7 @@ import { ErrorNotice } from "@/components/ui/ErrorNotice";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { SoldOnlineBadge } from "@/components/admin/finance/packages/SoldOnlineBadge";
-import { BoxAudienceRow, PackageAudienceBadge, PackageAudienceSheet } from "@/components/admin/finance/packages/PackageAudience";
+import { PackageAudienceBadge, PackageAudienceSheet } from "@/components/admin/finance/packages/PackageAudience";
 import { useSelectedMembershipRole } from "@/lib/membership-role";
 import { can } from "@/lib/role-navigation";
 import { salesPageHref, soldOnlineCount } from "@/components/admin/finance/packages/sold-online";
@@ -108,11 +108,12 @@ export function PackagesTab({ locationIds }: { locationIds?: string } = {}) {
         </button>
       </div>
 
-      {/* ADR-553: who sees the packages, on the box's Palee page and website alike. */}
-      <BoxAudienceRow token={token} />
+      {/* ANR 2026-11-28: the box default («Ποιος βλέπει τα πακέτα συνδρομής»)
+          lives in Ρυθμίσεις › Οικονομικά; here every package has its own eye. */}
 
       {/* Package list */}
-      <div className="overflow-hidden rounded-[2rem]" style={{ background: "var(--panel)", border: "1px solid var(--border)" }}>
+      {/* No overflow-hidden: the eye's hint on the last row must not be cut off. */}
+      <div className="rounded-[2rem]" style={{ background: "var(--panel)", border: "1px solid var(--border)" }}>
         {packagesQuery.isLoading ? (
           <p className="px-6 py-8 text-sm" style={{ color: "var(--dim)" }}>{i18n("loading33ce417")}</p>
         ) : activePackages.length === 0 ? (
@@ -125,11 +126,11 @@ export function PackagesTab({ locationIds }: { locationIds?: string } = {}) {
       {activePackages.length > 0 ? <SoldOnlineSummary packages={activePackages} /> : null}
 
       {inactivePackages.length > 0 ? (
-        <details className="overflow-hidden rounded-2xl" style={{ border: "1px solid var(--border)" }}>
+        <details className="rounded-2xl" style={{ border: "1px solid var(--border)" }}>
           <summary className="cursor-pointer px-5 py-3 text-xs font-semibold uppercase tracking-[0.18em]" style={{ color: "var(--dim)" }}>
             {availability("retiredSection", { count: inactivePackages.length })}
           </summary>
-          <div style={{ background: "var(--panel)", borderTop: "1px solid var(--border)" }}>
+          <div className="rounded-b-2xl" style={{ background: "var(--panel)", borderTop: "1px solid var(--border)" }}>
             <PackageRows packages={inactivePackages} locations={locations} onOpen={(id) => setParam("package", id)} />
           </div>
         </details>
@@ -211,11 +212,12 @@ function PackageRows({
   const t = useT();
   const availability = useTranslations("PackageAvailability");
   // The whole row opens the package (its name is the keyboard button); the
-  // eye is a button of its own and does not open the package.
+  // eye is a button of its own and does not open the package. No opacity on
+  // hover: it would trap the eye's hint under the next row (ANR 2026-11-28).
   return packages.map((pkg, index) => (
     <div
       key={field(pkg, "id")}
-      className="flex w-full cursor-pointer flex-wrap items-center justify-between gap-x-4 gap-y-2 px-6 py-4 transition-opacity hover:opacity-80"
+      className="flex w-full cursor-pointer flex-wrap items-center justify-between gap-x-4 gap-y-2 px-6 py-4 transition-colors first:rounded-t-[2rem] last:rounded-b-[2rem] hover:bg-[var(--panel-muted)]"
       style={{ borderBottom: index < packages.length - 1 ? "1px solid var(--border)" : "none" }}
       onClick={() => onOpen(field(pkg, "id"))}
       data-testid="package-row"

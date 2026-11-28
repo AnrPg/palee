@@ -19693,7 +19693,10 @@
     "featuredReplaces": "Gerade ist ein anderes Paket empfohlen. Schaltest du dies ein, tritt es an seine Stelle.",
     "packageSheetTitle": "Wer sieht „{name}“",
     "retiredNoOne": "Zurückgezogen: niemand sieht es",
-    "openPackageAudience": "Wer es sieht: {label}"
+    "openPackageAudience": "Wer es sieht: {label}",
+    "settingsNote": "Jedes Paket kann es ändern. Das ist die Voreinstellung für Pakete mit „Wie die Box“.",
+    "saved": "Gespeichert.",
+    "boxDefaultLink": "Voreinstellung der Box in den Einstellungen"
   },
   "Landing": {
     "signIn": "Anmelden",

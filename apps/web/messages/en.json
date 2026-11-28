@@ -19693,7 +19693,10 @@
     "featuredReplaces": "Another package is recommended now. Turning this on takes its place.",
     "packageSheetTitle": "Who sees «{name}»",
     "retiredNoOne": "Retired: no one sees it",
-    "openPackageAudience": "Who sees it: {label}"
+    "openPackageAudience": "Who sees it: {label}",
+    "settingsNote": "Each package can change it. This is the default for packages set to «Same as the box».",
+    "saved": "Saved.",
+    "boxDefaultLink": "Box default in Settings"
   },
   "Landing": {
     "signIn": "Sign in",

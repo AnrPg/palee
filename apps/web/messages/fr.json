@@ -19693,7 +19693,10 @@
     "featuredReplaces": "Un autre forfait est recommandé. L’activer ici prend sa place.",
     "packageSheetTitle": "Qui voit « {name} »",
     "retiredNoOne": "Retiré : personne ne le voit",
-    "openPackageAudience": "Qui le voit : {label}"
+    "openPackageAudience": "Qui le voit : {label}",
+    "settingsNote": "Chaque formule peut le changer. C’est la valeur par défaut des formules réglées sur « Comme la box ».",
+    "saved": "Enregistré.",
+    "boxDefaultLink": "Valeur par défaut de la box dans les Réglages"
   },
   "Landing": {
     "signIn": "Se connecter",
