@@ -20645,7 +20645,7 @@
   "StaffClass": {
     "settingsTitle": "إعدادات الحصة",
     "settingsOpen": "إعدادات الحصة: {booked} من {capacity} محجوز، الموافقة {approval}، الرد {answer}",
-    "stripBookings": "محجوز",
+    "stripBookings": "الحجوزات",
     "stripApproval": "الموافقة",
     "stripAnswer": "الرد",
     "waitlist": "قائمة الانتظار",

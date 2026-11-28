@@ -20645,7 +20645,7 @@
   "StaffClass": {
     "settingsTitle": "Kurseinstellungen",
     "settingsOpen": "Kurseinstellungen: {booked} von {capacity} gebucht, Freigabe {approval}, Antwort {answer}",
-    "stripBookings": "gebucht",
+    "stripBookings": "Buchungen",
     "stripApproval": "Freigabe",
     "stripAnswer": "Antwort",
     "waitlist": "Warteliste",

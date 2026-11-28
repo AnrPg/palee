@@ -380,13 +380,23 @@ export function StaffClassPage({
                   approval: approvalValue,
                   answer: approvalWaitValue,
                 })}
-                className="grid w-full grid-cols-[1fr_1fr_1fr_auto] items-stretch overflow-hidden rounded-2xl text-start"
+                className="grid w-full grid-cols-[1fr_1fr_1fr_auto] items-stretch overflow-hidden rounded-2xl text-center"
                 style={{ border: "1px solid var(--border)", background: "var(--panel)" }}
                 onClick={() => setSettingsOpen(true)}
               >
-                <StripCell value={`${slot.approved_booking_count}/${slot.capacity}`} label={t("stripBookings")} big />
-                <StripCell value={approvalValue} label={t("stripApproval")} />
-                <StripCell value={approvalWaitValue} label={t("stripAnswer")} testId="slot-approval-wait" />
+                <StripCell
+                  label={t("stripBookings")}
+                  value={`${slot.approved_booking_count}/${slot.capacity}`}
+                  tone={slot.approved_booking_count >= slot.capacity ? "warning" : "primary"}
+                  big
+                />
+                <StripCell label={t("stripApproval")} value={approvalValue} tone={slot.auto_approve ? "success" : "warning"} />
+                <StripCell
+                  label={t("stripAnswer")}
+                  value={approvalWaitValue}
+                  tone={slot.auto_approve ? "success" : "primary"}
+                  testId="slot-approval-wait"
+                />
                 <span aria-hidden="true" className="flex items-center px-3 text-lg" style={{ color: "var(--muted)" }}>
                   ›
                 </span>
@@ -573,18 +583,37 @@ export function StaffClassPage({
   );
 }
 
-function StripCell({ value, label, big = false, testId }: { value: string; label: string; big?: boolean; testId?: string }) {
+type StripTone = "primary" | "success" | "warning";
+
+// A setting in the class strip: its name in bold, its value below in the colour of its meaning
+// (plain coloured text, not a chip), centred, wrapping onto more lines rather than being cut.
+function StripCell({
+  label,
+  value,
+  tone,
+  big = false,
+  testId,
+}: {
+  label: string;
+  value: string;
+  tone: StripTone;
+  big?: boolean;
+  testId?: string;
+}) {
   return (
-    <span className="min-w-0 px-3 py-2.5" style={{ borderInlineEnd: "1px solid var(--border)" }}>
+    <span
+      className="flex min-w-0 flex-col items-center justify-center gap-0.5 px-2 py-2.5 text-center [overflow-wrap:anywhere] [hyphens:auto]"
+      style={{ borderInlineEnd: "1px solid var(--border)" }}
+    >
+      <span className="block text-xs font-bold leading-tight" style={{ color: "var(--text)" }}>
+        {label}
+      </span>
       <span
-        className={`block truncate font-semibold ${big ? "text-lg" : "text-sm"}`}
-        style={{ color: "var(--text)" }}
+        className={`block font-semibold leading-tight ${big ? "text-lg" : "text-sm"}`}
+        style={{ color: `var(--${tone})` }}
         data-testid={testId}
       >
         {value}
-      </span>
-      <span className="block truncate text-[11px]" style={{ color: "var(--muted)" }}>
-        {label}
       </span>
     </span>
   );

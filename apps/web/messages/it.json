@@ -20645,9 +20645,9 @@
   "StaffClass": {
     "settingsTitle": "Impostazioni della lezione",
     "settingsOpen": "Impostazioni della lezione: {booked} su {capacity} prenotati, approvazione {approval}, risposta {answer}",
-    "stripBookings": "prenotati",
-    "stripApproval": "approvazione",
-    "stripAnswer": "risposta",
+    "stripBookings": "Prenotazioni",
+    "stripApproval": "Approvazione",
+    "stripAnswer": "Risposta",
     "waitlist": "Lista d’attesa",
     "duration": "Durata",
     "space": "Spazio",
