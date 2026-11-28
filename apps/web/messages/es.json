@@ -19693,7 +19693,10 @@
     "featuredReplaces": "Ahora hay otro paquete recomendado. Si activas este, ocupa su lugar.",
     "packageSheetTitle": "Quién ve «{name}»",
     "retiredNoOne": "Retirado: nadie lo ve",
-    "openPackageAudience": "Quién lo ve: {label}"
+    "openPackageAudience": "Quién lo ve: {label}",
+    "settingsNote": "Cada paquete puede cambiarlo. Es el valor predeterminado de los paquetes con «Como el box».",
+    "saved": "Guardado.",
+    "boxDefaultLink": "Valor predeterminado del box en Ajustes"
   },
   "Landing": {
     "signIn": "Iniciar sesión",

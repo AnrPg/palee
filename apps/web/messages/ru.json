@@ -19693,7 +19693,10 @@
     "featuredReplaces": "Сейчас рекомендуем другой пакет. Если включить этот, он займёт его место.",
     "packageSheetTitle": "Кто видит «{name}»",
     "retiredNoOne": "Снят: его никто не видит",
-    "openPackageAudience": "Кто видит: {label}"
+    "openPackageAudience": "Кто видит: {label}",
+    "settingsNote": "Каждый пакет может изменить это. Это значение по умолчанию для пакетов с «Как у бокса».",
+    "saved": "Сохранено.",
+    "boxDefaultLink": "Значение бокса по умолчанию в Настройках"
   },
   "Landing": {
     "signIn": "Войти",

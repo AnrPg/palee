@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 
 import type { SiteAppearance, SitePaletteKey, SiteSection, SiteTemplateKey } from "@/api/box-site";
-import { PACKAGES_TAB_HREF } from "@/components/admin/finance/packages/sold-online";
+import { BOX_AUDIENCE_SETTINGS_HREF } from "@/components/admin/finance/packages/PackageAudience";
 import { adminHref, useOrganizationSlug } from "@/lib/organization-slug";
 
 import { APPEARANCES, PALETTE_KEYS, PALETTES, siteTokens, TEMPLATE_KEYS } from "./templates/palettes";
@@ -84,7 +84,7 @@ function SwitchRow({ label, hint, badge, checked, onChange, disabled, first, tes
 /**
  * ADR-553: the website shows the packages the box's «Ποιος βλέπει τα πακέτα
  * συνδρομής» lets people who are not signed in see; that one choice, set in
- * Πακέτα συνδρομής, is this section's switch too.
+ * Ρυθμίσεις › Οικονομικά (the box default), is this section's switch too.
  */
 function PackagesRow({ label, first }: { label: string; first?: boolean }) {
   const t = useTranslations("PackageAudience");
@@ -95,7 +95,7 @@ function PackagesRow({ label, first }: { label: string; first?: boolean }) {
         <span className="text-sm font-semibold" style={{ color: "var(--text)" }}>{label}</span>
         <span className="text-xs" style={{ color: "var(--muted)" }}>{t("websiteHint")}</span>
       </span>
-      <Link href={adminHref(PACKAGES_TAB_HREF, slug)} className="shrink-0 text-sm font-semibold" style={{ color: "var(--primary-strong)" }} data-testid="website-packages-audience">
+      <Link href={adminHref(BOX_AUDIENCE_SETTINGS_HREF, slug)} className="shrink-0 text-sm font-semibold" style={{ color: "var(--primary-strong)" }} data-testid="website-packages-audience">
         {t("websiteLink")} ›
       </Link>
     </div>
