@@ -336,6 +336,15 @@ defmodule PaleeWeb.FallbackController do
 
   # ADR-240–242: the Fiscal context.
   @fiscal_errors %{
+    # ADR-830: which documents the box issues.
+    billing_details_required:
+      {:conflict, "This box issues invoices: add the customer's billing details first"},
+    invoices_not_issued: {:conflict, "This box doesn't issue invoices"},
+    receipts_not_issued: {:conflict, "This box issues only invoices"},
+    not_a_receipt: {:conflict, "Only a receipt can be replaced by an invoice"},
+    receipt_already_credited:
+      {:conflict, "This receipt was already credited, so it can't be replaced by an invoice"},
+    invalid_buyer: {:unprocessable_entity, "Check the billing details"},
     fiscal_identity_missing: {:conflict, "Fill in the business's billing details first"},
     fiscal_identity_incomplete: {:conflict, "The business's billing details are incomplete"},
     unsupported_country: {:unprocessable_entity, "This country is not supported yet"},
@@ -3591,6 +3600,9 @@ defmodule PaleeWeb.FallbackController do
       {:unprocessable_entity, "The freeze exceeds the yearly freeze days"},
     freeze_already_cancelled: {:conflict, "The freeze is already cancelled"},
     slot_not_full: {:conflict, "The class still has free spots"},
+    # ADR-790: «Στο τέλος» or «Πρώτος στη σειρά».
+    invalid_waitlist_position:
+      {:unprocessable_entity, "Choose the end of the line or first in line"},
     # ADR-176: a draft class has no WOD yet.
     class_not_published: {:conflict, "This class isn't open yet"},
     # ADR-230: day WODs.

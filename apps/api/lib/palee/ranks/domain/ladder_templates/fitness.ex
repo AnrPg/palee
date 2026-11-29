@@ -874,7 +874,7 @@ defmodule Palee.Ranks.Domain.LadderTemplates.Fitness do
             "Jefferson curl light with segmental control",
             "Cossack squat to full depth each side",
             "Head-on-floor bridge (crown) with control",
-            "Shoulder dislocates with band or dowel",
+            "Shoulder pass-throughs with band or dowel",
             "Front split with hips on cushion or blocks"
           ]),
           rank("Intermediate Shapes", nil, 0, [], [

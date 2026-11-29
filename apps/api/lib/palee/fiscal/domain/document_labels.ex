@@ -31,6 +31,7 @@ defmodule Palee.Fiscal.Domain.DocumentLabels do
     cr_product_return: "Product returned",
     cr_billing_error: "Billing error",
     cr_subscription_cancelled: "Subscription cancelled",
+    cr_invoice_requested: "Invoice issued instead",
     cr_other: "Other",
     col_description: "Description",
     col_quantity: "Qty",

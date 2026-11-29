@@ -155,3 +155,26 @@ export function setCardAutopay(token: string, slug: string, cardId: string, auto
 export function newIdempotencyKey() {
   return `pay-${crypto.randomUUID()}`;
 }
+
+// ADR-830: the member's billing details («Στοιχεία τιμολόγησης») at one box,
+// which make their payments there invoices. Shown only where the box issues
+// invoices (`document_issuance`).
+export type MyBillingDetails = Json<"PaleeWeb.MyBillingDetailsController.show">;
+export type MyBuyerBody = Body<"PaleeWeb.MyBillingDetailsController.save">;
+export type MyBuyerLookup = Json<"PaleeWeb.MyBillingDetailsController.lookup">;
+
+export function fetchMyBillingDetails(token: string, slug: string) {
+  return apiRequest<MyBillingDetails>(org(slug, "/me/billing-details"), { token });
+}
+
+export function saveMyBillingDetails(token: string, slug: string, body: MyBuyerBody) {
+  return apiRequest<MyBillingDetails>(org(slug, "/me/billing-details"), { token, method: "PUT", body });
+}
+
+export function deleteMyBillingDetails(token: string, slug: string) {
+  return apiRequest<MyBillingDetails>(org(slug, "/me/billing-details"), { token, method: "DELETE" });
+}
+
+export function lookupMyBuyer(token: string, slug: string, taxId: string) {
+  return apiRequest<MyBuyerLookup>(org(slug, `/me/billing-details/lookup/${encodeURIComponent(taxId)}`), { token });
+}

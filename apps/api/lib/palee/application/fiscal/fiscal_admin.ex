@@ -9,6 +9,7 @@ defmodule Palee.Application.Fiscal.FiscalAdmin do
   alias Palee.{Fiscal, Organizations}
 
   alias Palee.Application.Fiscal.{
+    BillingDetails,
     CreditRefunds,
     FiscalEInvoicing,
     FiscalReporting,
@@ -79,7 +80,9 @@ defmodule Palee.Application.Fiscal.FiscalAdmin do
            :till_signature,
            context |> FiscalTillSigning.for_documents([document.id]) |> Map.get(document.id)
          )
-         |> Map.put(:refund_option, CreditRefunds.option(context, document))}
+         |> Map.put(:refund_option, CreditRefunds.option(context, document))
+         |> Map.put(:replaced_by, Fiscal.replacement(context, document))
+         |> Map.put(:convertible, BillingDetails.convertible?(context, document))}
     end
   end
 
@@ -191,7 +194,7 @@ defmodule Palee.Application.Fiscal.FiscalAdmin do
   defp identity_keys,
     do: ~w(legal_name trade_name country_code tax_id vat_number tax_office registration_number
            activity_code vat_scheme street building_number postal_code city region email phone
-           document_language branch_code fiscal_year_start_month iban qr_iban)a
+           document_language branch_code fiscal_year_start_month iban qr_iban document_issuance)a
 
   defp atomize(params, keys) when is_map(params) do
     Enum.reduce(keys, %{}, fn key, acc ->

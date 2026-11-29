@@ -1178,13 +1178,24 @@ defmodule Palee.Notifications.Domain.PushMessageBuilder do
   # ADR-660.
   def build("package_removed", payload, localize) do
     cancelled = payload["cancelled_bookings"] || 0
+    replacement = payload["replacement_package_name"]
+    changed? = is_binary(replacement) and replacement != ""
 
     lines =
       [
-        localize.("%{box} removed your package %{package}.", %{
-          box: payload["box_name"],
-          package: payload["package_name"]
-        }),
+        if(changed?,
+          do:
+            localize.("%{box} changed your package from %{package} to %{replacement}.", %{
+              box: payload["box_name"],
+              package: payload["package_name"],
+              replacement: replacement
+            }),
+          else:
+            localize.("%{box} removed your package %{package}.", %{
+              box: payload["box_name"],
+              package: payload["package_name"]
+            })
+        ),
         if(cancelled > 0,
           do: localize.("Your upcoming bookings were cancelled: %{count}.", %{count: cancelled})
         ),
@@ -1199,7 +1210,11 @@ defmodule Palee.Notifications.Domain.PushMessageBuilder do
       |> Enum.reject(&is_nil/1)
 
     %{
-      title: localize.("Your package was removed", %{}),
+      title:
+        if(changed?,
+          do: localize.("Your package was changed", %{}),
+          else: localize.("Your package was removed", %{})
+        ),
       body: Enum.join(lines, " "),
       url: payload["url"] || "/me/payments"
     }
@@ -1357,6 +1372,35 @@ defmodule Palee.Notifications.Domain.PushMessageBuilder do
             class: payload["class_name"] || ""
           }
         ),
+      url: payload["url"] || "/box/schedule"
+    }
+  end
+
+  # ADR-790: staff put the member on a full class's waitlist.
+  def build("booking_waitlisted_by_staff", payload, localize) do
+    values = %{
+      class: payload["class_name"] || "",
+      time: payload["class_when"] || payload["class_starts_at"] || ""
+    }
+
+    body =
+      case payload["position"] do
+        position when is_integer(position) ->
+          localize.(
+            "The box put you on the waitlist for %{class} (%{time}). You are number %{position} in line; if a place opens, you are booked automatically.",
+            Map.put(values, :position, position)
+          )
+
+        _unknown ->
+          localize.(
+            "The box put you on the waitlist for %{class} (%{time}). If a place opens, you are booked automatically.",
+            values
+          )
+      end
+
+    %{
+      title: localize.("You are on the waitlist", %{}),
+      body: body,
       url: payload["url"] || "/box/schedule"
     }
   end
@@ -1775,6 +1819,16 @@ defmodule Palee.Notifications.Domain.PushMessageBuilder do
           %{host: payload["host"] || ""}
         ),
       url: payload["url"] || "/admin/settings"
+    }
+  end
+
+  # ADR-760 (ANR 12B): the owners' summary; `Application.ActivityLogDigest`
+  # writes the title and the counts per kind in the owner's language.
+  def build("activity_log_digest", payload, localize) do
+    %{
+      title: payload["title"] || localize.("Palee", %{}),
+      body: payload["body"] || localize.("You have a new notification.", %{}),
+      url: payload["url"] || "/admin/activity-log?sensitive=1"
     }
   end
 

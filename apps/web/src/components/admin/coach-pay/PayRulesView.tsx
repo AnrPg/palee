@@ -13,7 +13,8 @@ import { useUiTranslations } from "@/i18n/ui";
 
 import { activeRules, payPeople, ruleSentence, type PayPerson } from "./coach-pay";
 import { PayRuleForm } from "./PayRuleForm";
-import { Initials, NetMark, useGymToday, usePercent, useShortDate } from "./pay-ui";
+import { PersonAvatar } from "@/components/social/PersonAvatar";
+import { NetMark, useGymToday, usePercent, useShortDate } from "./pay-ui";
 import { formatMinorUnits } from "@/lib/finance-accounting";
 import { useUiLocale } from "@/i18n/use-ui-locale";
 
@@ -43,7 +44,7 @@ export function PayRulesView({ canEdit }: { canEdit: boolean }) {
       <ul>
         {people.map((person) => (
           <li key={person.userId} className="flex flex-wrap items-start gap-3 border-b px-4 py-3 last:border-b-0 sm:flex-nowrap" style={{ borderColor: "var(--border)" }} data-testid="pay-person">
-            <Initials name={person.name} />
+            <PersonAvatar name={person.name} url={person.avatarUrl} personId={person.userId} />
             <div className="min-w-0 flex-1">
               <p className="font-semibold" style={{ color: "var(--text)" }}>{person.name}</p>
               {person.rules.length === 0 ? (

@@ -23,8 +23,10 @@ defmodule PaleeWeb.CoachingRelationshipsController do
       id: @uuid,
       coach_user_id: @uuid,
       coach_nickname: %Schema{type: :string, nullable: true},
+      coach_avatar_url: %Schema{type: :string, nullable: true},
       client_user_id: @uuid,
       client_nickname: %Schema{type: :string, nullable: true},
+      client_avatar_url: %Schema{type: :string, nullable: true},
       origin: %Schema{type: :string, enum: ["assigned", "self_assigned", "invited"]},
       started_at: %Schema{type: :string, format: :"date-time"}
     },

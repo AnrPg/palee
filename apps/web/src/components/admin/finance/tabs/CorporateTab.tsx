@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useId, useState } from "react";
 
 import { fetchFinancePackages } from "@/api/finance";
+import { CorporateBillingDetails } from "./CorporateBillingDetails";
 import {
   addCorporateSeat,
   createCorporateClient,
@@ -804,6 +805,7 @@ function ClientCard({ client }: { client: CorporateClient }) {
           </div>
           {update.isError ? <StatusText tone="error">{staffErrorMessage(update.error, i18n)}</StatusText> : null}
           {editing ? <ClientForm client={client} onDone={() => setEditing(false)} /> : null}
+          <CorporateBillingDetails clientId={client.id} companyName={client.company_name} />
           <SeatsSection client={client} />
           <InvoicesSection client={client} />
         </div>

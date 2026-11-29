@@ -202,6 +202,9 @@ msgstr "Fehlerhafte Abrechnung"
 msgid "Subscription cancelled"
 msgstr "Kündigung des Abonnements"
 
+msgid "Invoice issued instead"
+msgstr "Rechnung statt Beleg ausgestellt"
+
 msgid "Technical security system (TSE)"
 msgstr "Technische Sicherheitseinrichtung (TSE)"
 

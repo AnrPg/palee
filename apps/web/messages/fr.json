@@ -471,16 +471,9 @@
     "billingPeriodda59f5a": "Période de facturation",
     "basePriceEuree0693f": "Prix de base (EUR)",
     "tagsCommaSeparated32bf672": "Tags (séparés par des virgules)",
-    "couldNotCheckCurrentSubscribersThePackageWilldd8ac35": "Impossible de vérifier les abonnés actuels. Le forfait d’abonnement ne sera pas archivé tant que cette vérification n’aura pas réussi.",
     "basePrice708f3d8": "Prix de base",
-    "requiredReconciliationd3a0ead": "Rapprochement requis",
-    "moveCurrentSubscribersBeforeRetiringThisPackage8116b72": "Transfère les abonnés actuels avant d’archiver ce forfait d’abonnement",
     "currentSubscriber5f16e61": "abonné actuel",
     "usingThisPackageChooseAnActiveReplacementFor1114469": "utilisant ce forfait d’abonnement. Choisis un forfait d’abonnement de remplacement actif pour chaque rôle concerné. La réattribution et l’archivage se font en une seule opération.",
-    "replacement898d79a": "remplacement ·",
-    "selectReplacement2a95f76": "Choisis le remplacement…",
-    "createAnotherActivePackageBeforeRetiringThisOne619ea88": "Crée un autre forfait d’abonnement actif avant d’archiver celui-ci.",
-    "keepPackageActivef655e90": "Garder le forfait d'abonnement actif",
     "classVisits6c6fff6": "Participations aux cours :",
     "coachingTouchpoints4a9fb40": "Suivis de coaching :",
     "searchf54fbca": "Rechercher…",
@@ -509,10 +502,7 @@
     "referredByb47f784": "Parrainé par",
     "addNotee26fd6a": "Ajouter une note…",
     "recordNewReferrald9838d4": "Enregistrer un nouveau parrainage",
-    "activePackagesCount02af29c": "{count, plural, one {# forfait d'abonnement actif} other {# forfaits d'abonnement actifs}}",
     "newPackage909820b": "+ Nouveau forfait d'abonnement",
-    "noActivePackages84ac1e8": "Aucun forfait d'abonnement actif.",
-    "archivedPackages6f2dd9a": "Forfaits d'abonnement archivés ·",
     "newMembershipPackagef93a8cb": "Nouveau forfait d’abonnement",
     "packageCode4e5df5f": "Code du forfait d'abonnement",
     "priceEur6e2ef14": "Prix (EUR)",
@@ -1445,8 +1435,6 @@
     "noEntitlementContract1f18377": "Aucun contrat de droits",
     "membershipPackage4602237": "Forfait d’abonnement",
     "sAre81c69ca": "s sont",
-    "reconciling4bfc2e9": "Rapprochement…",
-    "reassignAndRetirec6fc878": "Réattribuer et archiver",
     "select349ac8f": "Choisir…",
     "resetPeriod98cb89c": "période de réinitialisation",
     "detail7c9a7c0": "Détail",
@@ -2326,7 +2314,6 @@
     "semanticHybrid": "Hybride",
     "semanticZone": "Zone",
     "semanticPerKilometre": "par kilomètre",
-    "packageSubscribersRequireReplacement": "{count, plural, one {# abonné actuel utilise ce forfait d'abonnement. Choisis un forfait d'abonnement de remplacement actif.} other {# abonnés actuels utilisent ce forfait d'abonnement. Choisis un forfait d'abonnement de remplacement actif.}}",
     "memberCount": "{count, plural, one {# membre} other {# membres}}",
     "filteredMemberCount": "{filtered} / {total, plural, one {# membre} other {# membres}}",
     "formerInactiveSection": "Membres anciens et inactifs",
@@ -2662,12 +2649,12 @@
     "featureDownloadReceiptAgain": "Télécharger à nouveau le reçu {reference}",
     "featureReceipts": "Reçus",
     "featureNoReceipts": "Pas encore de reçus.",
-    "featureFinanceDocumentWorkflow": "Gestion des documents financiers",
-    "featureFinanceDocumentDescription": "Le mode Reçu enregistre l’encaissement et crée immédiatement le document payé. Le mode Facture conserve tout le cycle : brouillon, émission et recouvrement.",
-    "featurePlainReceipts": "Reçus simples",
-    "featureInvoices": "Factures",
-    "featureReceiptWorkflowDescription": "J’ai reçu un paiement → je l’enregistre → je donne un reçu au membre.",
-    "featureInvoiceWorkflowDescription": "Créer, émettre, encaisser, imputer et rapprocher les créances.",
+    "featureFinanceDocumentWorkflow": "Comment un paiement est enregistré",
+    "featureFinanceDocumentDescription": "Comment l'argent reçu est enregistré dans les Finances. Cela ne change pas le document émis : c'est «Les documents que la box émet» qui le décide.",
+    "featurePlainReceipts": "Payé tout de suite",
+    "featureInvoices": "Facturer maintenant, encaisser plus tard",
+    "featureReceiptWorkflowDescription": "Argent reçu → enregistré → réglé.",
+    "featureInvoiceWorkflowDescription": "Facturation, encaissement, affectation et rapprochement des sommes dues.",
     "authoringModeFreeText": "Texte libre",
     "freeTextEditorPlaceholder": "Écris le WOD exactement comme il doit apparaître au tableau…",
     "freeTextEditorLabel": "Éditeur d'entraînement en texte libre",
@@ -4373,6 +4360,7 @@
     "mpTabWellbeing": "Bien-être",
     "mpTabCoaching": "Coaching",
     "mpTabFinance": "Finances",
+    "mpTabHistory": "Historique",
     "mpTabAccount": "Compte",
     "bmTitle": "Message de la box",
     "bmBody": "Message",
@@ -4968,7 +4956,6 @@
     "selectedAthleteCount": "{count, plural, one {# athlète sélectionné} other {# athlètes sélectionnés}}",
     "roundCount": "{count, plural, one {# tour} other {# tours}}",
     "optionCount": "{count, plural, one {# option} other {# options}}",
-    "userCount": "{count, plural, one {# utilisateur} other {# utilisateurs}}",
     "pkgStartWaitingMember": "Commence à ta première séance",
     "pkgStartWaitingStaff": "Commence à la première séance",
     "pkgStartWaitingHint": "Donnée le {date}. La période et le prochain paiement comptent à partir du premier cours ou WOD terminé.",
@@ -4989,7 +4976,17 @@
     "programmingDialogBookedClasses": "Réservés",
     "programmingDialogOtherClasses": "Autres cours du jour",
     "programmingDialogOfferedHint": "Pas de réservation. La variante ne réserve pas de place ; la personne reçoit un avis avec « Réserver ».",
-    "programmingDialogNoOpenClass": "Aucun cours de ce jour n’est encore à venir ou en cours. Choisis « Séance à part » ou un autre jour."
+    "programmingDialogNoOpenClass": "Aucun cours de ce jour n’est encore à venir ou en cours. Choisis « Séance à part » ou un autre jour.",
+    "ntfWaitlistedByStaffTitle": "Tu es sur la liste d'attente",
+    "ntfWaitlistedByStaffBody": "{class} · place {position} dans la file. Si une place se libère, tu es inscrit automatiquement.",
+    "ntfWaitlistedByStaffBodyPlain": "{class}. Si une place se libère, tu es inscrit automatiquement.",
+    "apiErrorClientRoleRequired": "Chaque client garde un rôle client : membre de la box, athlète ou invité.",
+    "apiErrorBillingDetailsRequired": "Cette box n'émet que des factures. Ajoute d'abord des informations de facturation (numéro fiscal).",
+    "apiErrorInvoicesNotIssued": "Cette box n'émet pas de factures.",
+    "apiErrorReceiptsNotIssued": "Cette box n'émet que des factures, pas de reçus.",
+    "apiErrorNotAReceipt": "Seul un reçu peut devenir une facture.",
+    "apiErrorReceiptAlreadyCredited": "Ce reçu a déjà un avoir, il ne peut donc pas devenir une facture.",
+    "apiErrorInvalidBuyer": "Vérifie les informations de facturation."
   },
   "PrSharing": {
     "gymLabel": "Où as-tu réalisé ce PR ?",
@@ -13415,7 +13412,8 @@
       "product_return": "Retour de produit",
       "billing_error": "Erreur de facturation",
       "subscription_cancelled": "Abonnement résilié",
-      "other": "Autre"
+      "other": "Autre",
+      "invoice_requested": "Facture émise à la place"
     },
     "pickReason": "Choisis un motif.",
     "refundToCard": "Rembourser sur la carte {card}",
@@ -13434,7 +13432,13 @@
       "throttled": "Il vient d'être envoyé à cet e-mail. Réessaie plus tard.",
       "suppressed": "Cet e-mail n'accepte pas nos messages. Essaie une autre adresse.",
       "business_not_activated": "Les e-mails aux clients commencent dès que ta box est activée."
-    }
+    },
+    "convertToInvoice": "Convertir en facture",
+    "convertTitle": "Facture à la place de {number}",
+    "convertHint": "Le reçu {number} reçoit un avoir pour son montant total et une facture avec les mêmes lignes est émise aux informations ci-dessous, les deux aujourd'hui.",
+    "convertConfirm": "Émettre l'avoir et la facture",
+    "converting": "Émission…",
+    "replacedBy": "Remplacé par la facture {number}"
   },
   "BoxScreens": {
     "eyebrow": "Réglages",
@@ -19699,7 +19703,13 @@
     "websiteLink": "Qui voit les forfaits",
     "featuredTitle": "Recommandé sur la page du box",
     "featuredHint": "Affiché en premier et mis en avant sur la page et le site. Un forfait par box.",
-    "featuredReplaces": "Un autre forfait est recommandé. L’activer ici prend sa place."
+    "featuredReplaces": "Un autre forfait est recommandé. L’activer ici prend sa place.",
+    "packageSheetTitle": "Qui voit « {name} »",
+    "retiredNoOne": "Retiré : personne ne le voit",
+    "openPackageAudience": "Qui le voit : {label}",
+    "settingsNote": "Chaque formule peut le changer. C’est la valeur par défaut des formules réglées sur « Comme la box ».",
+    "saved": "Enregistré.",
+    "boxDefaultLink": "Valeur par défaut de la box dans les Réglages"
   },
   "Landing": {
     "signIn": "Se connecter",
@@ -20602,12 +20612,20 @@
     "refund": "Rembourser…",
     "nothingOpen": "Rien n'est ouvert pour cette formule.",
     "reason": "Raison (facultatif)",
-    "shareReason": "Le membre la voit dans la notification",
     "cancel": "Annuler",
     "confirm": "Retirer la formule",
     "removing": "Retrait…",
     "removed": "«{package}» a été retiré à {name}.",
-    "undo": "Annuler le retrait"
+    "undo": "Annuler le retrait",
+    "change": "Changer de forfait",
+    "addAlongside": "Ou l’ajouter comme second forfait",
+    "changeTitle": "Remplacer «{package}» par «{replacement}» ?",
+    "changeTitleLoading": "Changer de forfait",
+    "changeFromToday": "Dès aujourd’hui, «{replacement}» s’applique. «{package}» s’arrête et n’est plus jamais facturé.",
+    "confirmChange": "Changer de forfait",
+    "changing": "Changement…",
+    "changed": "«{package}» est devenu «{replacement}» · {name}",
+    "shareReason": "Le membre la voit dans la notification"
   },
   "PlatformWorkoutKinds": {
     "back": "Organisations",
@@ -20640,9 +20658,9 @@
   "StaffClass": {
     "settingsTitle": "Réglages du cours",
     "settingsOpen": "Réglages du cours : {booked} sur {capacity} réservés, validation {approval}, réponse {answer}",
-    "stripBookings": "réservés",
-    "stripApproval": "validation",
-    "stripAnswer": "réponse",
+    "stripBookings": "Réservations",
+    "stripApproval": "Validation",
+    "stripAnswer": "Réponse",
     "waitlist": "Liste d’attente",
     "duration": "Durée",
     "space": "Espace",
@@ -20749,6 +20767,657 @@
     "variationStartClassWod": "{title} · du cours",
     "notifVariationTitle": "Ton coach t’a préparé une variante",
     "notifVariationBody": "{title} : ouvre ton cours pour la voir."
+  },
+  "ActivityLog": {
+    "title": "Journal d'activité",
+    "intro": "Qui dans l'équipe a fait quoi, quand, pour qui et pourquoi. Touche une ligne pour les détails.",
+    "back": "Gestion",
+    "forbidden": "Ton rôle n'a pas accès au journal d'activité.",
+    "filters": "Filtres du journal d'activité",
+    "search": "Chercher dans les motifs et les noms",
+    "area": "Domaine",
+    "staffMember": "Par qui",
+    "anyStaff": "Toute l'équipe",
+    "person": "Pour qui",
+    "personPlaceholder": "Tape un nom",
+    "clearPerson": "Retirer le filtre pour {name}",
+    "from": "Du",
+    "to": "Au",
+    "export": "Exporter en CSV",
+    "exporting": "Export…",
+    "loading": "Chargement…",
+    "empty": "Rien n'a encore été enregistré.",
+    "emptyFiltered": "Aucune entrée avec ces filtres.",
+    "count": "{count, plural, one {# entrée} other {# entrées}}",
+    "today": "Aujourd'hui",
+    "yesterday": "Hier",
+    "more": "Plus",
+    "fullLog": "Tout le journal →",
+    "system": "Automatique",
+    "deletedMember": "Membre supprimé",
+    "onePerson": "Une personne",
+    "changeLabel": "Modification",
+    "period": "Période",
+    "periodRange": "{from} – {to}",
+    "about": "Concerne",
+    "reason": "Motif",
+    "noReason": "Sans motif",
+    "by": "Par",
+    "memberSaw": "Le membre l'a vu aussi",
+    "yes": "Oui",
+    "no": "Non",
+    "onlyPerson": "Seulement {name}",
+    "onlyActor": "Seulement ce qu'a fait {name}",
+    "none": "vide",
+    "shareWithMember": "Le membre le voit aussi",
+    "historyTitle": "Historique",
+    "theBox": "La box",
+    "reasonShown": "Motif : {reason}",
+    "fields": {
+      "status": "Statut",
+      "ends_on": "Dernier jour"
+    },
+    "areas": {
+      "members": "Membres",
+      "money": "Argent",
+      "packages": "Forfaits d'abonnement",
+      "classes": "Cours",
+      "training": "Entraînement",
+      "spaces": "Espaces et équipement",
+      "shop": "Boutique et programmes",
+      "community": "Communauté",
+      "communication": "Messages",
+      "staff_pay": "Paie du personnel",
+      "settings": "Réglages"
+    },
+    "actions": {
+      "accounting_export": {
+        "request": "Export comptable demandé"
+      },
+      "appointment": {
+        "attendance": "Présence au rendez-vous notée",
+        "book": "Rendez-vous réservé",
+        "cancel": "Rendez-vous annulé",
+        "slot_cancel": "Créneaux de rendez-vous annulés",
+        "slot_create": "Créneaux de rendez-vous ouverts"
+      },
+      "assigned_workout": {
+        "create": "Entraînement attribué",
+        "delete": "Entraînement attribué retiré",
+        "update": "Entraînement attribué modifié"
+      },
+      "attendance": {
+        "record": "Présence enregistrée",
+        "remove": "Présence retirée"
+      },
+      "automation": {
+        "update": "Message automatique modifié"
+      },
+      "benefit": {
+        "give": "Cadeau ou faveur accordé",
+        "revoke": "Cadeau ou faveur retiré"
+      },
+      "booking": {
+        "approve": "Réservation approuvée",
+        "reject": "Réservation refusée"
+      },
+      "box_review": {
+        "reply": "Réponse à un avis sur la box",
+        "report": "Avis sur la box signalé"
+      },
+      "box_screen": {
+        "create": "Écran de box ajouté",
+        "delete": "Écran de box retiré",
+        "override_end": "Écran rendu à son planning",
+        "override_set": "Écran de box pris en main",
+        "pairing_code": "Code d'appairage d'écran créé",
+        "update": "Écran de box modifié"
+      },
+      "branch": {
+        "archive": "Établissement archivé",
+        "create": "Établissement ajouté",
+        "update": "Établissement modifié"
+      },
+      "business": {
+        "activation_request": "Activation de l'entreprise demandée"
+      },
+      "card_surcharge": {
+        "update": "Frais de carte modifiés"
+      },
+      "challenge": {
+        "create": "Défi créé",
+        "delete": "Défi supprimé",
+        "update": "Défi modifié"
+      },
+      "channel": {
+        "settings_save": "Réglages des canaux enregistrés",
+        "template_delete": "Modèle de message supprimé",
+        "template_save": "Modèle de message enregistré"
+      },
+      "check_in": {
+        "door_rotate": "Code de porte changé",
+        "member": "Check-in d'un membre enregistré",
+        "member_code_revoke": "Code de check-in d'un membre révoqué",
+        "nfc_rotate": "Code de l'étiquette NFC renouvelé",
+        "nfc_update": "Étiquette NFC modifiée",
+        "poster_rotate": "Code de l'affiche renouvelé",
+        "poster_update": "Affiche de check-in modifiée",
+        "record": "Check-in enregistré",
+        "settings_update": "Réglages du check-in modifiés"
+      },
+      "class": {
+        "booking_workout": "WOD d'une réservation défini",
+        "create": "Cours créé",
+        "day_workout_follow": "Cours aligné sur le WOD du jour",
+        "delete": "Cours supprimé",
+        "live_workout": "WOD en cours changé",
+        "series_create": "Cours récurrent créé",
+        "state_change": "Cours annulé ou rouvert",
+        "update": "Cours modifié",
+        "workout_link": "WOD lié à un cours",
+        "workouts_set": "WOD d'un cours définis"
+      },
+      "class_notice": {
+        "send": "Avis envoyé à un cours"
+      },
+      "class_type": {
+        "create": "Type de cours créé",
+        "delete": "Type de cours supprimé",
+        "update": "Type de cours modifié"
+      },
+      "cleaning": {
+        "area_archive": "Zone de nettoyage archivée",
+        "area_create": "Zone de nettoyage ajoutée",
+        "area_update": "Zone de nettoyage modifiée",
+        "finish": "Nettoyage terminé",
+        "schedule_delete": "Planning de nettoyage retiré",
+        "schedule_set": "Planning de nettoyage défini",
+        "start": "Nettoyage commencé"
+      },
+      "club": {
+        "archive": "Club archivé",
+        "create": "Club créé",
+        "member_remove": "Retiré d'un club",
+        "request_answer": "Demande de club traitée",
+        "update": "Club modifié"
+      },
+      "coach_note": {
+        "create": "Note de coach écrite",
+        "delete": "Note de coach supprimée",
+        "update": "Note de coach modifiée"
+      },
+      "coaching_relationship": {
+        "create": "Coach attribué",
+        "end": "Coaching terminé"
+      },
+      "community": {
+        "group_decide": "Décision sur un groupe de membres",
+        "group_reopen": "Demande de groupe de membres rouverte",
+        "report_act": "Signalement traité",
+        "settings_update": "Réglages de la communauté modifiés"
+      },
+      "contact": {
+        "consent": "Consentement d'un contact modifié",
+        "delete": "Contact supprimé",
+        "save": "Contact enregistré"
+      },
+      "corporate": {
+        "client_create": "Client entreprise ajouté",
+        "client_update": "Client entreprise modifié",
+        "invoice_create": "Facture entreprise créée",
+        "invoice_send": "Facture entreprise envoyée",
+        "invoice_status": "Facture entreprise modifiée",
+        "payment_record": "Paiement entreprise enregistré",
+        "payment_reverse": "Paiement entreprise contrepassé",
+        "seat_add": "Place entreprise ajoutée",
+        "seat_end": "Place entreprise terminée"
+      },
+      "credit": {
+        "apply": "Avoir utilisé",
+        "create": "Avoir accordé",
+        "reverse": "Avoir annulé"
+      },
+      "data_export": {
+        "create": "Données de la box exportées"
+      },
+      "day_workout": {
+        "delete": "WOD du jour retiré",
+        "set": "WOD du jour défini"
+      },
+      "demo_data": {
+        "remove": "Données de démo retirées",
+        "seed": "Données de démo ajoutées"
+      },
+      "document": {
+        "request": "Signature demandée",
+        "request_cancel": "Demande de signature annulée",
+        "requirement_set": "Signataires d'un document modifiés",
+        "settings_update": "Réglages des documents modifiés",
+        "template_archive": "Document archivé",
+        "template_create": "Document créé",
+        "template_publish": "Document publié"
+      },
+      "door": {
+        "create": "Porte ajoutée",
+        "delete": "Porte retirée",
+        "token_rotate": "Clé d'une porte renouvelée",
+        "unlock": "Porte ouverte depuis l'accueil",
+        "update": "Porte modifiée"
+      },
+      "email_sender": {
+        "delete": "Expéditeur e-mail retiré",
+        "save": "Expéditeur e-mail enregistré"
+      },
+      "event": {
+        "attendee_remove": "Participant retiré",
+        "cancel": "Événement annulé",
+        "check_in": "Check-in à un événement",
+        "cohost_answer": "Invitation de co-organisation traitée",
+        "cohost_invite": "Co-organisateur invité",
+        "cohost_remove": "Co-organisateur retiré",
+        "cohost_trial_offer": "Essai proposé avec un co-organisateur",
+        "create": "Événement créé",
+        "mark_paid": "Place d'événement marquée payée",
+        "message": "Message envoyé aux participants",
+        "refund": "Place d'événement remboursée",
+        "trial_offer": "Essai proposé lors d'un événement",
+        "update": "Événement modifié"
+      },
+      "finance_record": {
+        "purge": "Données financières supprimées"
+      },
+      "fiscal": {
+        "connection_save": "Connexion fiscale enregistrée",
+        "credit_note": "Avoir émis",
+        "document_email": "Document fiscal envoyé par e-mail",
+        "einvoice_retry": "Facture électronique renvoyée",
+        "export_settings_save": "Réglages d'export enregistrés",
+        "identity_save": "Données fiscales enregistrées",
+        "null_receipt": "Reçu à zéro émis",
+        "tax_rates_save": "Taux de TVA enregistrés",
+        "till_retry": "Renvoyé à la caisse",
+        "transmission_retry": "Document fiscal renvoyé",
+        "buyer_save": "A enregistré des informations de facturation",
+        "buyer_delete": "A retiré des informations de facturation",
+        "convert_to_invoice": "A converti un reçu en facture"
+      },
+      "fitness_display": {
+        "update": "Affichage de la carte forme modifié"
+      },
+      "floor_plan": {
+        "create": "Plan d'étage ajouté",
+        "delete": "Plan d'étage supprimé",
+        "update": "Plan d'étage modifié"
+      },
+      "follower_invite": {
+        "send": "Abonné invité à adhérer"
+      },
+      "form_review": {
+        "complete": "Vidéo technique commentée"
+      },
+      "health_certificate": {
+        "add": "Certificat médical ajouté",
+        "delete": "Certificat médical supprimé"
+      },
+      "import": {
+        "apply": "Import appliqué",
+        "create": "Import lancé",
+        "delete": "Import supprimé",
+        "invite": "Personnes importées invitées",
+        "undo": "Import annulé"
+      },
+      "injury": {
+        "create": "Blessure enregistrée",
+        "heal": "Blessure marquée guérie",
+        "reopen": "Blessure rouverte",
+        "update": "Blessure modifiée"
+      },
+      "injury_warning": {
+        "acknowledge": "Alerte de blessure prise en compte"
+      },
+      "integration": {
+        "delivery_replay": "Envoi de webhook rejoué",
+        "email_list_delete": "Connexion à la liste de diffusion retirée",
+        "email_list_save": "Connexion à la liste de diffusion enregistrée",
+        "email_list_sync": "Liste de diffusion synchronisée",
+        "key_create": "Clé API créée",
+        "key_revoke": "Clé API révoquée",
+        "key_rotate": "Clé API renouvelée",
+        "unsubscribe_url_rotate": "Lien de désinscription renouvelé",
+        "webhook_create": "Webhook ajouté",
+        "webhook_delete": "Webhook supprimé",
+        "webhook_secret_rotate": "Secret de webhook renouvelé",
+        "webhook_update": "Webhook modifié"
+      },
+      "inventory": {
+        "machine_archive": "Machine archivée",
+        "machine_create": "Machine ajoutée",
+        "machine_event": "Incident de machine noté",
+        "machine_place": "Machine déplacée",
+        "machine_update": "Machine modifiée",
+        "supply_archive": "Fourniture archivée",
+        "supply_create": "Fourniture ajoutée",
+        "supply_low": "Fourniture presque épuisée signalée",
+        "supply_movement": "Mouvement de stock enregistré",
+        "supply_update": "Fourniture modifiée"
+      },
+      "invoice": {
+        "create": "Facture créée",
+        "file_attach": "Fichier joint à une facture",
+        "issue": "Facture émise",
+        "renewal_create": "Facture de renouvellement créée",
+        "update": "Facture modifiée",
+        "void": "Facture annulée"
+      },
+      "join_request": {
+        "accept": "Demande d'adhésion acceptée",
+        "decline": "Demande d'adhésion refusée"
+      },
+      "lead": {
+        "contacted": "Prospect contacté",
+        "convert": "Prospect devenu membre de la box",
+        "create": "Prospect ajouté",
+        "delete": "Prospect supprimé",
+        "import": "Prospects importés",
+        "move": "Prospect déplacé d'étape",
+        "note": "Note ajoutée à un prospect",
+        "opt_out": "Messages à un prospect arrêtés",
+        "task_add": "Tâche ajoutée à un prospect",
+        "task_done": "Tâche d'un prospect terminée",
+        "update": "Prospect modifié"
+      },
+      "logo": {
+        "remove": "Logo retiré",
+        "set": "Logo modifié"
+      },
+      "member": {
+        "branches_change": "Établissements modifiés",
+        "class_placement": "Déplacé vers un autre cours",
+        "coach_scope_change": "Clients visibles par le coach modifiés",
+        "guest_create": "Ajouté comme invité de la box",
+        "home_branch_change": "Établissement principal modifié",
+        "leave_record": "Départ de la box enregistré",
+        "leave_undo": "Départ annulé",
+        "programming": "Entraînement programmé",
+        "remove": "Retiré de la box",
+        "risk_contacted": "Marqué comme contacté",
+        "risk_snooze": "Alerte de risque mise en pause",
+        "role_change": "Rôles modifiés",
+        "status_reset": "Statut remis en automatique",
+        "status_set": "Statut fixé à la main",
+        "update": "Coordonnées modifiées"
+      },
+      "message": {
+        "cancel": "Message annulé",
+        "retry": "Message renvoyé",
+        "send": "Message envoyé"
+      },
+      "metric": {
+        "reset": "Mesure réinitialisée",
+        "reset_undo": "Réinitialisation de mesure annulée"
+      },
+      "nutrition_plan": {
+        "save": "Plan nutritionnel enregistré"
+      },
+      "organization": {
+        "archive": "Box fermée",
+        "transfer": "Propriété de la box transférée"
+      },
+      "package": {
+        "assign": "Forfait d'abonnement attribué",
+        "auto_renew": "Renouvellement automatique modifié",
+        "beneficiary_add": "Bénéficiaire du forfait ajouté",
+        "beneficiary_remove": "Bénéficiaire du forfait retiré",
+        "create": "Forfait d'abonnement créé",
+        "end_reset": "Dernier jour du forfait remis en automatique",
+        "end_set": "Dernier jour du forfait fixé à la main",
+        "entitlements_refresh": "Droits du forfait recalculés",
+        "freeze": "Abonnement gelé",
+        "freeze_cancel": "Gel annulé",
+        "removal_undo": "Retrait du forfait annulé",
+        "remove": "Forfait d'abonnement retiré",
+        "retire": "Vente d'un forfait arrêtée",
+        "update": "Forfait d'abonnement modifié"
+      },
+      "package_audience": {
+        "exception_add": "Exception ajoutée pour une personne",
+        "exception_remove": "Exception retirée pour une personne",
+        "featured_update": "Forfaits mis en avant modifiés",
+        "package_update": "Acheteurs d'un forfait modifiés",
+        "update": "Acheteurs autorisés modifiés"
+      },
+      "package_request": {
+        "activate_unpaid": "Demande de forfait activée sans paiement",
+        "collect": "Demande de forfait encaissée",
+        "decline": "Demande de forfait refusée"
+      },
+      "pay_item": {
+        "archive": "Élément de rémunération archivé",
+        "create": "Élément de rémunération créé",
+        "update": "Élément de rémunération modifié"
+      },
+      "pay_period": {
+        "adjustment_add": "Ajustement de paie ajouté",
+        "adjustment_delete": "Ajustement de paie supprimé",
+        "approve": "Période de paie approuvée",
+        "calculate": "Période de paie calculée",
+        "create": "Période de paie ouverte",
+        "item_line_add": "Ligne de paie ponctuelle ajoutée",
+        "item_restore": "Ligne de paie restaurée",
+        "line_basis": "Base d'une ligne de paie modifiée",
+        "reopen": "Période de paie rouverte"
+      },
+      "pay_rule": {
+        "archive": "Règle de rémunération archivée",
+        "create": "Règle de rémunération créée",
+        "update": "Règle de rémunération modifiée"
+      },
+      "payment": {
+        "card_link": "Lien d'enregistrement de carte envoyé",
+        "charge_dismiss": "Prélèvement par carte échoué ignoré",
+        "charge_retry": "Prélèvement par carte relancé",
+        "receipt_email": "Reçu envoyé par e-mail",
+        "receive": "Paiement encaissé",
+        "record": "Paiement enregistré",
+        "refund": "Remboursement effectué",
+        "retry": "Paiement relancé",
+        "reverse": "Paiement contrepassé",
+        "terminal_cancel": "Paiement sur terminal annulé",
+        "terminal_result": "Réponse du terminal enregistrée",
+        "terminal_start": "Paiement sur terminal lancé"
+      },
+      "payment_account": {
+        "connect": "Paiements en ligne connectés",
+        "disconnect": "Paiements en ligne déconnectés",
+        "options": "Options de paiement modifiées",
+        "save": "Compte de paiement enregistré"
+      },
+      "perk": {
+        "claim_revoke": "Avantage réclamé retiré",
+        "claim_use": "Avantage marqué utilisé",
+        "codes_add": "Codes d'avantage ajoutés",
+        "create": "Avantage créé",
+        "delete": "Avantage supprimé",
+        "expire": "Avantage terminé",
+        "pause": "Avantage mis en pause",
+        "publish": "Avantage publié",
+        "update": "Avantage modifié"
+      },
+      "programme": {
+        "archive": "Programme d'entraînement archivé",
+        "cover_remove": "Couverture d'un programme retirée",
+        "cover_set": "Couverture d'un programme définie",
+        "create": "Programme d'entraînement créé",
+        "publish": "Programme d'entraînement publié",
+        "refund": "Programme d'entraînement remboursé",
+        "restore": "Programme d'entraînement restauré",
+        "review_moderate": "Avis sur un programme modéré",
+        "update": "Programme d'entraînement modifié"
+      },
+      "promotion": {
+        "code_create": "Codes promo créés",
+        "create": "Promotion créée",
+        "redeem": "Code promo appliqué"
+      },
+      "public_profile": {
+        "photo_add": "Photo ajoutée à la page publique",
+        "publish": "Page publique de la box publiée",
+        "unpublish": "Page publique de la box masquée",
+        "update": "Page publique de la box modifiée"
+      },
+      "rank": {
+        "award": "Grade décerné",
+        "revoke": "Grade retiré",
+        "skill_check": "Compétence validée",
+        "skills_batch": "Plusieurs compétences validées"
+      },
+      "rank_ladder": {
+        "create": "Échelle de grades créée",
+        "delete": "Échelle de grades supprimée",
+        "update": "Échelle de grades modifiée"
+      },
+      "receipt": {
+        "create": "Reçu émis"
+      },
+      "reconciliation": {
+        "match": "Opération bancaire rapprochée",
+        "record": "Opération bancaire enregistrée",
+        "unmatch": "Rapprochement bancaire annulé"
+      },
+      "referral": {
+        "approve": "Parrainage approuvé",
+        "create": "Parrainage enregistré",
+        "friend_gift": "Cadeau de l'ami remis",
+        "reassign": "Parrainage réattribué",
+        "reject": "Parrainage refusé",
+        "reward_create": "Récompense de parrainage ajoutée",
+        "reward_given": "Récompense de parrainage remise",
+        "reward_status": "Récompense de parrainage modifiée",
+        "status": "Parrainage modifié"
+      },
+      "referral_program": {
+        "create": "Programme de parrainage créé",
+        "update": "Programme de parrainage modifié"
+      },
+      "review": {
+        "status": "Statut d'un avis modifié"
+      },
+      "review_asks": {
+        "update": "Demandes d'avis modifiées"
+      },
+      "role_access": {
+        "change": "Droits d'un rôle modifiés"
+      },
+      "scale_levels": {
+        "update": "Niveaux de scaling modifiés"
+      },
+      "scaling_suggestion": {
+        "approve": "Suggestion de scaling approuvée",
+        "dismiss": "Suggestion de scaling écartée"
+      },
+      "season": {
+        "create": "Saison créée",
+        "enrollment_confirm": "Place de saison confirmée",
+        "enrollment_decline": "Demande de saison refusée",
+        "enrollment_remove": "Retiré d'une saison",
+        "update": "Saison modifiée"
+      },
+      "settings": {
+        "ai": "Réglages IA modifiés",
+        "onboarding": "Étapes d'accueil modifiées",
+        "recipe_apply": "Configuration prête appliquée",
+        "time_zone": "Fuseau horaire modifié",
+        "update": "Réglages de la box modifiés"
+      },
+      "shop": {
+        "desk_sale": "Vente à l'accueil",
+        "order_cancel": "Commande annulée",
+        "order_fiscal_receipt": "Reçu d'une commande émis",
+        "order_payment": "Commande encaissée",
+        "order_pickup": "Commande remise",
+        "order_ready": "Commande marquée prête",
+        "order_refund": "Commande remboursée",
+        "pricing_target": "Objectif de prix fixé",
+        "product_create": "Produit ajouté",
+        "product_promote": "Produit mis en avant",
+        "product_status": "Statut d'un produit modifié",
+        "product_update": "Produit modifié",
+        "promotion_code_update": "Code promo de la boutique modifié",
+        "stock_movement": "Stock modifié",
+        "variant_archive": "Variante de produit archivée",
+        "variant_create": "Variante de produit ajoutée",
+        "variant_update": "Variante de produit modifiée"
+      },
+      "space": {
+        "archive": "Espace archivé",
+        "cleaning_point_add": "Point de nettoyage ajouté",
+        "cleaning_point_delete": "Point de nettoyage supprimé",
+        "cleaning_point_update": "Point de nettoyage modifié",
+        "cleaning_points_order": "Points de nettoyage réordonnés",
+        "create": "Espace créé",
+        "photo_add": "Photo d'espace ajoutée",
+        "photo_delete": "Photo d'espace supprimée",
+        "photo_update": "Photo d'espace modifiée",
+        "photos_order": "Photos d'espace réordonnées",
+        "restore": "Espace restauré",
+        "settings_update": "Réglages des espaces modifiés",
+        "unavailable": "Espace rendu indisponible",
+        "unavailable_end": "Espace de nouveau disponible",
+        "update": "Espace modifié"
+      },
+      "training_goal": {
+        "set": "Objectif hebdomadaire fixé"
+      },
+      "trial": {
+        "accept": "Cours d'essai accepté",
+        "attendance": "Présence au cours d'essai notée",
+        "decline": "Cours d'essai refusé"
+      },
+      "trial_policy": {
+        "update": "Règles des essais modifiées"
+      },
+      "video": {
+        "archive": "Vidéo archivée",
+        "create": "Vidéo ajoutée",
+        "publish": "Vidéo publiée",
+        "update": "Vidéo modifiée"
+      },
+      "website": {
+        "domain_add": "Domaine du site ajouté",
+        "domain_instructions": "Instructions du domaine envoyées",
+        "domain_primary": "Domaine principal du site modifié",
+        "domain_remove": "Domaine du site retiré",
+        "draft_discard": "Brouillon du site supprimé",
+        "publish": "Site web publié",
+        "translations_keep": "Traductions du site conservées",
+        "translations_machine": "Site traduit automatiquement",
+        "translations_save": "Traductions du site enregistrées",
+        "update": "Site web modifié"
+      },
+      "workout": {
+        "copy": "WOD copié",
+        "create": "WOD créé",
+        "delete": "WOD supprimé",
+        "duplicate": "WOD dupliqué",
+        "exercise_matches": "Exercices d'un WOD associés",
+        "goals_update": "Objectifs d'un WOD modifiés",
+        "publish": "WOD publié",
+        "reopen": "WOD rouvert pour modification",
+        "update": "WOD modifié"
+      },
+      "workout_folder": {
+        "create": "Dossier de WOD créé",
+        "delete": "Dossier de WOD supprimé",
+        "update": "Dossier de WOD modifié"
+      },
+      "workout_type": {
+        "create": "Type d'entraînement ajouté",
+        "merge": "Types d'entraînement fusionnés",
+        "update": "Type d'entraînement modifié"
+      }
+    },
+    "sensitiveOnly": "Actions sensibles uniquement",
+    "clearSensitiveOnly": "Afficher toutes les actions"
   },
   "MemberFinance": {
     "loading": "Chargement…",
@@ -20937,5 +21606,140 @@
     "submit": "Nettoyer définitivement",
     "pending": "Nettoyage…",
     "success": "L’écriture a été nettoyée."
+  },
+  "StaffWaitlist": {
+    "addPerson": "Ajouter",
+    "title": "Ajouter au cours",
+    "search": "Rechercher un membre",
+    "noMatches": "Aucun membre à ce nom",
+    "checking": "Vérification…",
+    "change": "Changer",
+    "bookHint": "Il reste une place. La réservation est validée tout de suite.",
+    "book": "Réserver",
+    "fullHint": "Le cours est complet. Le membre rejoint la liste d'attente, obtient la place automatiquement dès qu'une personne annule et en est averti.",
+    "position": "Place dans la file",
+    "positionEnd": "À la fin (place {place})",
+    "positionEndPlain": "À la fin",
+    "positionFirst": "En premier",
+    "waitlist": "Mettre en liste d'attente",
+    "refused": "Impossible : {reason}",
+    "unavailable": "Ce cours ne prend plus de réservations.",
+    "byStaff": "par l'équipe",
+    "fullOption": "complet · liste d'attente",
+    "saving": "Enregistrement…"
+  },
+  "LedgerRoles": {
+    "column": "Rôles",
+    "changeFor": "Modifier les rôles : {name}",
+    "title": "Rôles : {name}",
+    "hint_member": "Réserve des places aux cours",
+    "hint_athlete": "Reçoit une programmation personnelle",
+    "hint_guest": "Achète uniquement à l’accueil",
+    "clientRoleRequired": "Garde au moins un rôle client : membre de la box, athlète ou invité.",
+    "bookingsCancelled": "{count, plural, one {# réservation à venir sera annulée.} other {# réservations à venir seront annulées.}}",
+    "packageKept": "« {name} » reste actif jusqu’au {date}, sans réservation de cours.",
+    "packageKeptOpen": "« {name} » reste actif jusqu’à sa fin, sans réservation de cours.",
+    "saving": "Enregistrement…",
+    "cancel": "Annuler",
+    "name_member": "Membre de la box",
+    "name_athlete": "Athlète",
+    "name_guest": "Invité",
+    "whatChanges": "Ce qui change",
+    "staffRoles": "{count, plural, one {Rôle du personnel (#)} other {Rôles du personnel (#)}}",
+    "noChange": "Aucun changement",
+    "saveAdd": "Ajouter : {role}",
+    "saveRemove": "Retirer : {role}",
+    "saveChanges": "{count, plural, one {Enregistrer # changement} other {Enregistrer # changements}}",
+    "changedToast": "Les rôles de {name} ont changé",
+    "undo": "Annuler"
+  },
+  "PackageAvailability": {
+    "available": "Disponible",
+    "retired": "Retiré",
+    "availableHint": "En vente, et l’accueil peut l’attribuer.",
+    "retiredHint": "Plus en vente, personne ne le voit et l’accueil ne peut plus l’attribuer.",
+    "confirmTitle": "Retirer « {name} » ?",
+    "confirmBody": "Il ne sera plus vendu, personne ne le verra et l’accueil ne pourra plus l’attribuer. Tu peux le remettre quand tu veux.",
+    "confirm": "Retirer",
+    "retiring": "Retrait…",
+    "cancel": "Annuler",
+    "checking": "Je vérifie qui l’a…",
+    "checkFailed": "Impossible de vérifier qui a cette formule. Réessaie.",
+    "holders": "{count, plural, one {# membre a cette formule. Choisis la formule vers laquelle il passe.} other {# membres ont cette formule. Choisis la formule vers laquelle ils passent.}}",
+    "roleCount": "{count, plural, one {# personne} other {# personnes}}",
+    "pickReplacement": "Choisir une formule",
+    "noReplacement": "Crée ou remets d’abord une autre formule, pour qu’ils y passent.",
+    "availableCount": "{count, plural, one {# formule d’abonnement disponible} other {# formules d’abonnement disponibles}}",
+    "noneAvailable": "Aucune formule d’abonnement disponible.",
+    "retiredSection": "Formules d’abonnement retirées · {count}"
+  },
+  "Invoicing": {
+    "loadFailed": "Impossible de charger les documents que la box émet.",
+    "saveFailed": "Enregistrement impossible. Réessaie.",
+    "issuanceTitle": "Les documents que la box émet",
+    "issuanceIntro": "Palee émet les documents et les déclare à l'administration fiscale seulement si tu le choisis. Sinon, tu télécharges tout en un clic pour ton comptable.",
+    "issuanceIntroGreece": "Palee émet les documents et les envoie à myDATA seulement si tu le choisis. Sinon, tu télécharges tout en un clic pour ton comptable.",
+    "issuanceNeedsIdentity": "Remplis d'abord les informations de facturation de la box",
+    "issuance": {
+      "receipts": "Reçus",
+      "invoices": "Factures",
+      "receipts_and_invoices": "Reçus et factures",
+      "none": "Pas depuis Palee"
+    },
+    "issuanceHint": {
+      "receipts": "Chaque paiement donne un reçu.",
+      "invoices": "Chaque paiement donne une facture. Le client donne ses informations de facturation (numéro fiscal) avant de payer.",
+      "receipts_and_invoices": "Un reçu par défaut. Une facture quand le client a donné ses informations de facturation ; à l'accueil, tu peux changer pour un paiement.",
+      "none": "Tu émets les documents ailleurs. Palee enregistre seulement les paiements."
+    },
+    "issuanceUnset": "Tu n'as pas encore choisi. D'ici là, Palee n'émet aucun document.",
+    "fieldRequired": "À remplir.",
+    "fieldTooLong": "C'est trop long.",
+    "fieldInvalid": "Vérifie ce champ.",
+    "taxIdInvalid": "Ce numéro fiscal n'est pas valide.",
+    "taxIdGreek": "Numéro fiscal (ΑΦΜ)",
+    "taxId": "Numéro fiscal ou de TVA",
+    "lookup": "Remplir depuis le numéro fiscal",
+    "lookupPending": "Recherche…",
+    "lookupFailed": "Ce numéro fiscal est introuvable. Remplis les informations toi-même.",
+    "buyerName": "Nom ou société",
+    "taxOffice": "Centre des impôts (ΔΟΥ)",
+    "street": "Rue",
+    "buildingNumber": "N°",
+    "postalCode": "Code postal",
+    "city": "Ville",
+    "invoiceEmail": "E-mail pour la facture (facultatif)",
+    "document": "Document",
+    "invoiceTo": "Facture à",
+    "rememberDetails": "Les garder pour les prochains paiements",
+    "backToReceipt": "Plutôt un reçu",
+    "invoiceFor": "Facture à {name} · {taxId}",
+    "changeDetails": "Modifier",
+    "receiptThisTime": "Reçu cette fois",
+    "detailsRequired": "La box n'émet que des factures : il faut des informations de facturation.",
+    "addDetails": "Ajouter des informations de facturation",
+    "receiptDefault": "Reçu (par défaut)",
+    "invoiceAsUsual": "Facture comme d'habitude",
+    "wantsInvoice": "Veut une facture ?",
+    "outcomeFiscalReceipt": "Un reçu est émis pour ce paiement.",
+    "outcomeFiscalInvoice": "Une facture est émise pour ce paiement.",
+    "checkoutDetailsRequired": "Cette box émet des factures : remplis tes informations de facturation pour payer.",
+    "keptForNext": "Gardées pour tes prochains paiements dans cette box. Tu les modifies dans Réglages › Informations de facturation.",
+    "saving": "Enregistrement…",
+    "useForInvoice": "Utiliser pour la facture",
+    "cancel": "Annuler",
+    "checkoutInvoice": "Document : facture à {name} · {taxId}",
+    "checkoutReceipt": "Document : reçu (par défaut)",
+    "needInvoice": "J'ai besoin d'une facture",
+    "myDetailsTitle": "Informations de facturation",
+    "myDetailsDescription": "Les informations au nom desquelles tes factures sont émises",
+    "myDetailsKept": "Tes paiements ici donnent des factures avec ces informations.",
+    "myDetailsRequired": "Cette box n'émet que des factures : ajoute tes informations avant de payer.",
+    "myDetailsNone": "Tes paiements ici donnent des reçus. Ajoute des informations pour recevoir des factures.",
+    "save": "Enregistrer",
+    "removeDetails": "Retirer",
+    "saved": "Enregistré",
+    "corporateKept": "Factures à {name} · {taxId}",
+    "corporateMissing": "Pas d'informations de facturation : les factures de période ne sont pas émises comme factures fiscales."
   }
 }

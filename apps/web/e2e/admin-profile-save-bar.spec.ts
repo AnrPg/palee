@@ -1,4 +1,5 @@
 import { expect, test, type Page, type Request } from "./support/test";
+import { openFinanceMore } from "./support/finance";
 import { chooseDate } from "./support/select";
 
 // ADR-276: on a box member's profile (Finance tab) staff edits stay a draft
@@ -98,6 +99,8 @@ test.describe("admin profile save bar", () => {
       ),
     );
     await page.route("**/api/org/box1/admin/finance/members/u-2", (route) => {
+      // ADR-784: the finance tab also reads this address; only writes are saves.
+      if (route.request().method() === "GET") return route.fallback();
       const body = bodyOf(route.request());
       patches.push(body);
       Object.assign(server, body);
@@ -105,6 +108,8 @@ test.describe("admin profile save bar", () => {
     });
 
     await page.goto("/admin/users/u-2?tab=finance");
+    // ADR-784: dates sit under «Περισσότερα» in the finance tab.
+    await openFinanceMore(page);
     // ADR-274: the status is worked out from payments, so the draft edits the dates.
     const starts = page.getByTestId("membership-starts_on");
     const expires = page.getByTestId("membership-expires_on");
@@ -157,7 +162,8 @@ test.describe("admin profile save bar", () => {
     expect(patches).toHaveLength(1);
 
     // The overview shows the same standing as the Finance tab and the ledger.
-    const chip = page.getByTestId("standing-chip");
+    // The header carries the same chip; the overview is the one checked here.
+    const chip = page.getByRole("tabpanel", { name: "Overview" }).getByTestId("standing-chip");
     await expect(chip).toBeVisible();
     await expect(chip).toHaveAttribute("data-status", "unpaid");
   });
@@ -241,6 +247,8 @@ test.describe("admin profile save bar", () => {
     );
 
     await page.goto("/admin/users/u-3?tab=finance");
+    // ADR-784: dates sit under «Περισσότερα» in the finance tab.
+    await openFinanceMore(page);
     const starts = page.getByTestId("membership-starts_on");
     const ends = page.locator(`[data-subscription-ends="${isoDay(20)}"]`);
     await expect(starts).toHaveAttribute("data-value", isoDay(-10));

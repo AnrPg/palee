@@ -17,6 +17,7 @@ defmodule PaleeWeb.AdminUserController do
     ListAthletes,
     ListPRDossierMembers,
     PlaceMemberInClass,
+    PlaceMemberOnWaitlist,
     ProgramUserWorkout,
     ProgramWorkoutForUsers
   }
@@ -277,13 +278,38 @@ defmodule PaleeWeb.AdminUserController do
     }
   }
 
+  # ADR-790: staff put a member on a full class's waitlist.
+  @class_waitlist_body %RequestBody{
+    required: true,
+    content: %{
+      "application/json" => %MediaType{
+        schema: %Schema{
+          type: :object,
+          additionalProperties: false,
+          properties: %{
+            slot_id: @user_id,
+            position: %Schema{
+              type: :string,
+              enum: ["end", "first"],
+              description: "«Στο τέλος» (default; package priority counts) or «Πρώτος στη σειρά»."
+            }
+          },
+          required: [:slot_id]
+        }
+      }
+    }
+  }
+
   plug OpenApiSpex.Plug.CastAndValidate,
        [json_render_error_v2: true]
        when action in [
               :update_role,
               :program_workout,
               :program_workout_for_users,
+              :change_client_roles,
+              :preview_client_roles,
               :place_in_class,
+              :place_on_waitlist,
               :freezes,
               :create_freeze,
               :cancel_freeze
@@ -308,6 +334,9 @@ defmodule PaleeWeb.AdminUserController do
     required: [:membership]
   }
 
+  # Placing a member in a class or on its waitlist is authorized by the
+  # application (ClassPlacementAccess, ADR-790): a coach may in the classes
+  # they run, whoever the member is.
   # A coach with scope `:own` reaches only their own clients (ADR-100). PRs are
   # the exception: every coach of the gym reads members' PRs and coach scope
   # must not narrow that (ADR-129); the database policy enforces it instead.
@@ -316,8 +345,6 @@ defmodule PaleeWeb.AdminUserController do
     training_history: [:view_client_training],
     schedule: [:view_client_training, :run_classes],
     program_workout: [:manage_coaching],
-    place_in_class: [:book_for_clients, :manage_schedule],
-    class_placement_options: [:book_for_clients, :manage_schedule],
     incidents: [:view_health],
     messages: [:message_clients],
     coaching_context: [:view_client_training]
@@ -329,8 +356,6 @@ defmodule PaleeWeb.AdminUserController do
               :training_history,
               :schedule,
               :program_workout,
-              :place_in_class,
-              :class_placement_options,
               :incidents,
               :messages,
               :coaching_context
@@ -478,12 +503,132 @@ defmodule PaleeWeb.AdminUserController do
     ]
   )
 
+  @role_names Enum.map(Palee.Organizations.roles(), &to_string/1)
+  @role_list %Schema{type: :array, items: %Schema{type: :string, enum: @role_names}}
+
+  @change_roles_body %RequestBody{
+    required: true,
+    content: %{
+      "application/json" => %MediaType{
+        schema: %Schema{
+          type: :object,
+          additionalProperties: false,
+          properties: %{
+            user_ids: %Schema{
+              type: :array,
+              items: %Schema{type: :string, format: :uuid},
+              minItems: 1,
+              maxItems: Palee.Application.ChangeClientRoles.max_users()
+            },
+            add: @role_list,
+            remove: @role_list
+          },
+          required: [:user_ids]
+        }
+      }
+    }
+  }
+
+  @change_roles_response %Schema{
+    type: :object,
+    required: [:results],
+    properties: %{
+      results: %Schema{
+        type: :array,
+        items: %Schema{
+          type: :object,
+          required: [:user_id, :status, :roles],
+          properties: %{
+            user_id: %Schema{type: :string, format: :uuid},
+            status: %Schema{
+              type: :string,
+              enum: ["changed", "unchanged", "preview", "refused"]
+            },
+            roles: %Schema{
+              type: :array,
+              items: %Schema{type: :string, enum: @role_names},
+              description: "The roles after the change (preview: would be; refused: as they are)."
+            },
+            code: %Schema{type: :string, description: "Why the person was refused."},
+            impact: %Schema{
+              type: :object,
+              required: [:future_bookings],
+              properties: %{
+                future_bookings: %Schema{type: :integer, minimum: 0},
+                kept_package: %Schema{
+                  type: :object,
+                  nullable: true,
+                  required: [:name],
+                  properties: %{
+                    name: %Schema{type: :string, nullable: true},
+                    ends_on: %Schema{type: :string, format: :date, nullable: true}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+
+  operation(:preview_client_roles,
+    summary: "Preview a change of box roles of one or many clients (ADR-812)",
+    description:
+      "Nothing changes. Each result carries the roles the person would have and the impact: " <>
+        "future bookings that would be cancelled and the running package that stays to its end.",
+    request_body: @change_roles_body,
+    responses: [
+      ok: {"One result per person", "application/json", @change_roles_response},
+      forbidden: {"No right to change roles", "application/json", @summary_object},
+      unprocessable_entity:
+        {"No people, too many or no roles", "application/json", @summary_object}
+    ]
+  )
+
+  operation(:change_client_roles,
+    summary: "Change the box roles of one or many clients (ADR-812)",
+    description:
+      "Each person's roles become their current roles plus `add` minus `remove`, through the " <>
+        "same checks as `PUT /users/{id}/roles`. The new roles must keep a buyer role (member, " <>
+        "athlete or guest). One person failing does not undo the others.",
+    request_body: @change_roles_body,
+    responses: [
+      ok: {"One result per person", "application/json", @change_roles_response},
+      forbidden: {"No right to change roles", "application/json", @summary_object},
+      unprocessable_entity:
+        {"No people, too many or no roles", "application/json", @summary_object}
+    ]
+  )
+
   operation(:place_in_class,
     summary:
       "Book a member into a class, optionally moving them out of an upcoming booking in one transaction (ADR-232)",
     parameters: [@id_parameter],
     request_body: @class_placement_body,
     responses: [created: {"Class placement result", "application/json", @summary_object}]
+  )
+
+  operation(:place_on_waitlist,
+    summary: "Put a member on a full class's waitlist (ADR-790)",
+    description:
+      "Staff of the class's branch put an active member on the waitlist of a future, full class, " <>
+        "at the end or first in line. The package is checked as for a staff placement; when a " <>
+        "place opens the entry is booked and approved at once. The member is notified.",
+    parameters: [@id_parameter],
+    request_body: @class_waitlist_body,
+    responses: [
+      created:
+        {"Waitlist entry", "application/json",
+         %Schema{
+           type: :object,
+           required: [:booking, :waitlist_position],
+           properties: %{
+             booking: %Schema{type: :object, additionalProperties: true},
+             waitlist_position: %Schema{type: :integer, nullable: true}
+           }
+         }}
+    ]
   )
 
   @placement_class %Schema{
@@ -496,7 +641,9 @@ defmodule PaleeWeb.AdminUserController do
       :name,
       :scheduled_at,
       :slot_id,
-      :spots_remaining
+      :spots_remaining,
+      :waitlist,
+      :waitlist_place
     ],
     properties: %{
       slot_id: @user_id,
@@ -510,6 +657,16 @@ defmodule PaleeWeb.AdminUserController do
         nullable: true,
         description:
           "Why the class cannot take the member now, as the booking error code (slot_full, class_paused, class_not_published, already_booked, finance_*), or null."
+      },
+      waitlist: %Schema{
+        type: :boolean,
+        description:
+          "ADR-790: the class is full and takes the member on its waitlist instead (not in a move)."
+      },
+      waitlist_place: %Schema{
+        type: :integer,
+        nullable: true,
+        description: "ADR-790: the place «Στο τέλος» gives the member, for a waitlist class."
       }
     }
   }
@@ -539,7 +696,16 @@ defmodule PaleeWeb.AdminUserController do
 
   operation(:class_placement_options,
     summary: "What staff can choose when booking a member into a class or moving them (ADR-232)",
-    parameters: [@id_parameter],
+    parameters: [
+      @id_parameter,
+      %Parameter{
+        name: :slot_id,
+        in: :query,
+        required: false,
+        description: "ADR-790: only this class (the class page), however far away it is.",
+        schema: %Schema{type: :string, format: :uuid}
+      }
+    ],
     responses: [ok: {"Class placement options", "application/json", @placement_options}]
   )
 
@@ -948,7 +1114,9 @@ defmodule PaleeWeb.AdminUserController do
             properties: %{
               starts_on: %Schema{type: :string, format: :date},
               ends_on: %Schema{type: :string, format: :date},
-              reason: %Schema{type: :string, minLength: 3, maxLength: 500}
+              reason: %Schema{type: :string, minLength: 3, maxLength: 500},
+              # ADR-760 (6A): «Να το δει και το μέλος».
+              reason_shared: %Schema{type: :boolean}
             }
           }
         }
@@ -971,10 +1139,24 @@ defmodule PaleeWeb.AdminUserController do
              admin.id,
              conn.body_params
            ) do
+      note_freeze(freeze)
+
       conn
       |> put_status(:created)
       |> json(%{freeze: freeze})
     end
+  end
+
+  # ADR-760: the dates go with the «Αρχείο ενεργειών» row.
+  defp note_freeze(freeze) do
+    Palee.ActivityLog.note(%{
+      subject: %{"subscription_id" => freeze.membership_package_subscription_id},
+      details: %{
+        starts_on: Date.to_iso8601(freeze.starts_on),
+        ends_on: Date.to_iso8601(freeze.ends_on),
+        extension_days: freeze.extension_days
+      }
+    })
   end
 
   operation(:cancel_freeze,
@@ -994,7 +1176,10 @@ defmodule PaleeWeb.AdminUserController do
         "application/json" => %MediaType{
           schema: %Schema{
             type: :object,
-            properties: %{reason: %Schema{type: :string, maxLength: 500, nullable: true}}
+            properties: %{
+              reason: %Schema{type: :string, maxLength: 500, nullable: true},
+              reason_shared: %Schema{type: :boolean}
+            }
           }
         }
       }
@@ -1014,6 +1199,7 @@ defmodule PaleeWeb.AdminUserController do
              freeze_id,
              conn.body_params || %{}
            ) do
+      note_freeze(freeze)
       json(conn, %{freeze: freeze})
     end
   end
@@ -1097,9 +1283,35 @@ defmodule PaleeWeb.AdminUserController do
     end
   end
 
+  def preview_client_roles(conn, _params), do: client_roles(conn, true)
+
+  def change_client_roles(conn, _params), do: client_roles(conn, false)
+
+  defp client_roles(conn, dry_run?) do
+    with {:ok, payload} <-
+           Palee.Application.ChangeClientRoles.call(
+             conn.assigns.tenant_context,
+             conn.body_params,
+             dry_run?
+           ) do
+      json(conn, payload)
+    end
+  end
+
   def place_in_class(conn, params) do
     with {:ok, payload} <-
            PlaceMemberInClass.call(
+             conn.assigns.tenant_context,
+             params["id"] || params[:id],
+             conn.body_params
+           ) do
+      conn |> put_status(:created) |> json(payload)
+    end
+  end
+
+  def place_on_waitlist(conn, params) do
+    with {:ok, payload} <-
+           PlaceMemberOnWaitlist.call(
              conn.assigns.tenant_context,
              params["id"] || params[:id],
              conn.body_params
@@ -1112,7 +1324,8 @@ defmodule PaleeWeb.AdminUserController do
     with {:ok, payload} <-
            GetClassPlacementOptions.call(
              conn.assigns.tenant_context,
-             params["id"] || params[:id]
+             params["id"] || params[:id],
+             slot_id: blank_to_nil(params["slot_id"] || params[:slot_id])
            ) do
       json(conn, payload)
     end
@@ -1157,6 +1370,9 @@ defmodule PaleeWeb.AdminUserController do
   end
 
   defp truthy?(value), do: value in [true, "true", "1"]
+
+  defp blank_to_nil(value) when value in [nil, ""], do: nil
+  defp blank_to_nil(value), do: value
 
   defp render_service(conn, service, params) do
     with {:ok, payload} <- service.call(conn.assigns.tenant_context, params["id"] || params[:id]) do

@@ -6,9 +6,11 @@ import { useRef, useState, type FormEvent } from "react";
 
 import {
   CREDIT_REASONS,
+  convertToInvoice,
   emailFiscalDocument,
   fetchFiscalDocument,
   issueCreditNote,
+  lookupBuyer,
   retryTransmission,
   type CreditReason,
   type CreditResult,
@@ -21,6 +23,15 @@ import { useUiTranslations } from "@/i18n/ui";
 import { useUiLocale } from "@/i18n/use-ui-locale";
 import { fieldBorder, formErrorsFrom, invalidFieldProps } from "@/lib/form-errors";
 
+import {
+  BuyerDetailsFields,
+  EMPTY_BUYER,
+  buyerBody,
+  buyerErrorsFrom,
+  buyerFormMessage,
+  missingBuyerFields,
+  type BuyerDraft,
+} from "./BuyerDetailsFields";
 import { DocumentViewDialog } from "./DocumentViewDialog";
 import {
   buyerEmail,
@@ -71,7 +82,7 @@ export function DocumentPanel({
   onClose: () => void;
 }) {
   const t = useTranslations("FiscalDocuments");
-  const [mode, setMode] = useState<"detail" | "credit">("detail");
+  const [mode, setMode] = useState<"detail" | "credit" | "convert">("detail");
   const [viewing, setViewing] = useState(false);
   const [emailing, setEmailing] = useState(false);
   const [sentTo, setSentTo] = useState<string | null>(null);
@@ -93,6 +104,21 @@ export function DocumentPanel({
         onIssued={(result, card) => {
           if (result.document) setIssued({ id: result.document.id, card });
           setMode("detail");
+        }}
+        onClose={onClose}
+      />
+    );
+  }
+
+  if (mode === "convert" && document) {
+    return (
+      <ConvertPanel
+        token={token}
+        document={document}
+        onBack={() => setMode("detail")}
+        onConverted={(invoiceId) => {
+          setMode("detail");
+          onOpen(invoiceId);
         }}
         onClose={onClose}
       />
@@ -131,6 +157,11 @@ export function DocumentPanel({
             <button type="button" className={ghostButtonClass} style={ghostButtonStyle} onClick={() => setEmailing(true)} data-testid="fiscal-doc-email">
               {t("sendEmail")}
             </button>
+            {document.convertible ? (
+              <button type="button" className={ghostButtonClass} style={ghostButtonStyle} onClick={() => setMode("convert")} data-testid="fiscal-doc-convert">
+                {t("convertToInvoice")}
+              </button>
+            ) : null}
             {canCredit(document) ? (
               <button type="button" className={ghostButtonClass} style={dangerButtonStyle} onClick={() => setMode("credit")} data-testid="fiscal-doc-credit">
                 {t("creditNote")}
@@ -269,6 +300,14 @@ function DocumentDetail({
         </Card>
       ) : state === "accepted" ? (
         <KeyValue label={t("mark")}>{transmission?.mark ?? "—"}</KeyValue>
+      ) : null}
+
+      {document.replaced_by ? (
+        <Card className="!px-3 !py-3" testId="fiscal-doc-replaced-by">
+          <button type="button" className={linkButtonClass} style={linkButtonStyle} onClick={() => onOpen(document.replaced_by!.id)}>
+            {t("replacedBy", { number: document.replaced_by.number })}
+          </button>
+        </Card>
       ) : null}
 
       {credits.map((credit) => (
@@ -601,6 +640,80 @@ function EmailDialog({
         ) : (
           <span className="text-xs" style={hintStyle}>{t("emailHint")}</span>
         )}
+      </div>
+    </Dialog>
+  );
+}
+
+/**
+ * ADR-830 γ «Μετατροπή σε τιμολόγιο»: the receipt is credited in full and an
+ * invoice with the same lines is issued to the buyer, one step, after the
+ * staff member confirms.
+ */
+function ConvertPanel({
+  token,
+  document,
+  onBack,
+  onConverted,
+  onClose,
+}: {
+  token: string;
+  document: FiscalDocumentDetail;
+  onBack: () => void;
+  onConverted: (invoiceId: string) => void;
+  onClose: () => void;
+}) {
+  const t = useTranslations("FiscalDocuments");
+  const tInvoicing = useTranslations("Invoicing");
+  const i18n = useUiTranslations();
+  const queryClient = useQueryClient();
+  const [buyer, setBuyer] = useState<BuyerDraft>(EMPTY_BUYER);
+  const [tried, setTried] = useState(false);
+  const convert = useMutation({
+    mutationFn: () => convertToInvoice(token, document.id, buyerBody(buyer)),
+    onSuccess: async (result) => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: documentKey(document.id) }),
+        queryClient.invalidateQueries({ queryKey: FISCAL_DOCUMENTS_KEY }),
+      ]);
+      onConverted(result.invoice.id);
+    },
+  });
+  const errors = { ...buyerErrorsFrom(convert.error, (key) => tInvoicing(key)), ...(tried ? missingBuyerFields(buyer) : {}) };
+  const formMessage = buyerFormMessage(convert.error, i18n);
+
+  return (
+    <Dialog
+      variant="panel"
+      size="lg"
+      title={t("convertTitle", { number: document.number })}
+      onClose={onClose}
+      testId="fiscal-convert-panel"
+      error={formMessage ? <ErrorNotice variant="field">{formMessage}</ErrorNotice> : null}
+      footer={
+        <>
+          <button type="button" className={ghostButtonClass} style={ghostButtonStyle} onClick={onBack} disabled={convert.isPending}>
+            {t("back")}
+          </button>
+          <button
+            type="button"
+            className={ghostButtonClass}
+            style={primaryButtonStyle}
+            disabled={convert.isPending}
+            data-testid="fiscal-convert-confirm"
+            onClick={() => {
+              setTried(true);
+              if (Object.keys(missingBuyerFields(buyer)).length === 0) convert.mutate();
+            }}
+          >
+            {convert.isPending ? t("converting") : t("convertConfirm")}
+          </button>
+        </>
+      }
+    >
+      <div className="grid gap-3 text-sm" style={{ color: "var(--text)" }}>
+        <p style={hintStyle}>{t("convertHint", { number: document.number })}</p>
+        <BuyerDetailsFields value={buyer} onChange={setBuyer} errors={errors} lookup={(taxId) => lookupBuyer(token, taxId)} />
       </div>
     </Dialog>
   );

@@ -82,6 +82,8 @@ import {
   visibleProfileTabs,
   type ProfileTab,
 } from "@/components/admin/users/member-profile-tabs";
+import { canReadActivityLog } from "@/components/activity-log/activity-log-model";
+import { ActivityLogList } from "@/components/activity-log/ActivityLogList";
 import { useSelectedMembershipRole } from "@/lib/membership-role";
 import { can, membershipRoles } from "@/lib/role-navigation";
 import { useUiTranslations } from "@/i18n/ui";
@@ -95,6 +97,7 @@ import { SegmentPicker } from "@/components/filters/SegmentPicker";
 import { DateInput } from "@/components/ui/DateInput";
 import { ErrorNotice } from "@/components/ui/ErrorNotice";
 import { BackLink } from "@/components/ui/BackLink";
+import { AvatarButton } from "@/components/social/AvatarViewer";
 import { displayRoles, rolesOf } from "@/lib/users-directory";
 import { ClientSmsPanel } from "@/components/channels/ClientSmsPanel";
 
@@ -145,6 +148,7 @@ const PROFILE_TAB_KEYS: Record<ProfileTab, string> = {
   body: "mpTabBody",
   coaching: "mpTabCoaching",
   finance: "mpTabFinance",
+  history: "mpTabHistory",
   account: "mpTabAccount",
 };
 
@@ -170,16 +174,25 @@ function useDossierQuery<T>(token: string | undefined, userId: string, key: stri
   });
 }
 
-function Avatar({ user }: { user: Pick<AdminUserDirectoryEntry, "nickname" | "avatar_url"> }) {
-  return (
-    <div className="flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-[1.7rem] text-3xl font-semibold" style={{ background: "var(--panel-muted)", border: "1px solid var(--border)", color: "var(--primary)" }}>
-      {user.avatar_url ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={user.avatar_url} alt="" className="h-full w-full object-cover" />
-      ) : (
+/** The member's photo on their console profile; it opens full size (ANR 2026-11-28), «Πολυμέσα» only, as on any profile. */
+const AVATAR_FRAME = ["flex h-24 w-24 shrink-0 items-center justify-center", "overflow-hidden rounded-[1.7rem] text-3xl font-semibold"].join(" ");
+
+function Avatar({ user }: { user: Pick<AdminUserDirectoryEntry, "id" | "nickname" | "avatar_url"> }) {
+  const style = { background: "var(--panel-muted)", border: "1px solid var(--border)", color: "var(--primary)" };
+  if (!user.avatar_url) {
+    return (
+      <div className={AVATAR_FRAME} style={style}>
         <span>{user.nickname.slice(0, 1).toUpperCase()}</span>
-      )}
-    </div>
+      </div>
+    );
+  }
+  return (
+    <AvatarButton personId={user.id} name={user.nickname} url={user.avatar_url} onProfile className="rounded-[1.7rem]!">
+      <div className={AVATAR_FRAME} style={style}>
+        {/* eslint-disable-next-line @next/next/no-img-element -- user-uploaded media origin */}
+        <img src={user.avatar_url} alt="" className="h-full w-full object-cover" />
+      </div>
+    </AvatarButton>
   );
 }
 
@@ -539,7 +552,7 @@ function PRDossier({ member, prs }: { member: AdminUserPRMember; prs: AdminUserP
       <div className="mx-auto max-w-6xl space-y-6">
         <BackLink href={adminHref("/admin", organizationSlug)} className="text-sm font-semibold" style={{ color: "var(--primary)" }}>{tPrSharing("dossierBack")}</BackLink>
         <section className="flex flex-col gap-6 rounded-[2.4rem] p-8 md:flex-row md:items-center" style={{ background: "var(--panel)", border: "1px solid var(--border)" }}>
-          <Avatar user={{ nickname: member.nickname, avatar_url: member.avatar_url ?? null }} />
+          <Avatar user={{ id: member.id, nickname: member.nickname, avatar_url: member.avatar_url ?? null }} />
           <div className="min-w-0 flex-1">
             <h1 className="truncate text-4xl font-semibold tracking-tight md:text-5xl" style={{ color: "var(--text)" }}>{member.nickname}</h1>
             <p className="mt-3 text-sm" style={{ color: "var(--muted)" }}>{tPrSharing("dossierCoachScope")}</p>
@@ -699,6 +712,8 @@ export function AdminUserProfile({ userId }: { userId: string }) {
   if (isClient && actorCoaches && can(actor, "view_client_training")) tabSections.add("training_depth");
   // ADR-395: only the client's coach (the API checks the coaching relationship).
   if (showsClientFitnessDisplay({ isClient, actorCoaches, canViewClientTraining: can(actor, "view_client_training") })) tabSections.add("fitness_display");
+  // ADR-760 (1A): staff who read any area of the log see what was done about the person.
+  if (canReadActivityLog(actor)) tabSections.add("activity_log");
   const tabs = visibleProfileTabs(tabSections);
   const tab = activeProfileTab(tabs, searchParams.get("tab"), hashSection);
   const inTab = (section: string) => SECTION_TAB[section] === tab && tabSections.has(section);
@@ -869,7 +884,7 @@ export function AdminUserProfile({ userId }: { userId: string }) {
                       finance.data.details.membership ? (
                         <MemberStatusCell
                           userId={userId}
-                          status={valueText(finance.data.details.membership.status_shown)}
+                          status={typeof finance.data.details.membership.status_shown === "string" ? finance.data.details.membership.status_shown : ""}
                           override={overrideFor(finance.data.details.overrides, "status")}
                           standing={finance.data.summary?.standing ?? null}
                         />
@@ -965,6 +980,15 @@ export function AdminUserProfile({ userId }: { userId: string }) {
 
 
           {inTab("messages") ? <Panel id="messages" title={i18n("chat2ced57f")} href="/messages"><p>{i18n("conversationSummary", { threads: messages.data?.summary.thread_count ?? 0, unread: messages.data?.summary.unread_thread_count ?? 0 })}</p><div className="mt-3 grid gap-3">{messages.data?.threads.length ? messages.data.threads.slice(0, 6).map((thread) => <GenericRecordCard key={thread.id} title={<SemanticLabel value={thread.context_type} />} meta={`${i18n("messageCount", { count: thread.message_count })} · ${date(thread.latest_message?.inserted_at)}`} detail={<p>{thread.latest_message?.body ?? i18n("emptyThreadfee51b1")}</p>} href="/messages" />) : <Empty>{i18n("noConversationsRecordedd525265")}</Empty>}</div></Panel> : null}
+
+          {inTab("activity_log") ? (
+            <Panel id="activity_log" title={i18n("mpTabHistory")}>
+              <ActivityLogList
+                personId={userId}
+                fullLogHref={adminHref(`/admin/activity-log?person=${encodeURIComponent(userId)}&name=${encodeURIComponent(profile.identity.nickname)}`, organizationSlug)}
+              />
+            </Panel>
+          ) : null}
 
           {inTab("admin_actions") ? (
             <Panel id="admin_actions" title={i18n("adminActionsfa81c61")}>

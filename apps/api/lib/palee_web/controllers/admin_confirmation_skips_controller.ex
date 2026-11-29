@@ -13,14 +13,13 @@ defmodule PaleeWeb.AdminConfirmationSkipsController do
 
   alias OpenApiSpex.Schema
   alias Palee.{Finance, Organizations}
-  alias Palee.Finance.Domain.MoneyConfirmations
 
   action_fallback PaleeWeb.FallbackController
 
   tags(["Admin Finance"])
   security([%{"bearerAuth" => []}])
 
-  @kind %Schema{type: :string, enum: MoneyConfirmations.kinds()}
+  @kind %Schema{type: :string, enum: Palee.Finance.confirmation_kinds()}
   @skips %Schema{
     type: :object,
     properties: %{

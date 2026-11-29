@@ -8,6 +8,8 @@ import { useTranslations } from "next-intl";
 import { useState, type ReactNode } from "react";
 
 import type { ReceivedPayment } from "@/api/finance";
+import { fetchMemberBillingDetails } from "@/api/fiscal";
+import { EMPTY_BUYER, buyerErrorsFrom, missingBuyerFields } from "@/components/fiscal/BuyerDetailsFields";
 import {
   activateUnpaidPackageRequest,
   COLLECT_METHODS,
@@ -18,6 +20,7 @@ import {
   fetchDeskPackageRequests,
   fetchPackageRuleRollout,
   packageRuleRolloutKey,
+  type CollectBody,
   type CollectPaymentMethod,
   type DeskPackageRequest,
 } from "@/api/package-requests";
@@ -28,8 +31,11 @@ import { localizeError } from "@/i18n/presentation";
 import { useUiTranslations } from "@/i18n/ui";
 import { useUiLocale } from "@/i18n/use-ui-locale";
 import { adminHref, useOrganizationSlug } from "@/lib/organization-slug";
+import { PersonAvatar } from "@/components/social/PersonAvatar";
 
+import { DeskDocumentRow } from "./DeskDocumentRow";
 import { ReceivedView } from "./ReceivePaymentDialog";
+import { fiscalDocumentRequest, fiscalReady, type DeskFiscal } from "./receive-payment";
 
 /*
  * ADR-291 (mockup «Υποδοχή · Εκκρεμότητες»): «Περιμένουν πληρωμή», the
@@ -101,7 +107,7 @@ export function DeskPackageRequestRows({
             data-testid={`desk-request-${row.id}`}
           >
             <span className="flex min-w-0 flex-[1_1_16rem] items-center gap-3">
-              <Avatar url={row.person?.avatar_url ?? null} name={name} />
+              <PersonAvatar url={row.person?.avatar_url ?? null} name={name} personId={row.user_id} />
               <span className="flex min-w-0 flex-col">
                 <PersonLink userId={row.user_id} name={name} handle={row.person?.handle} />
                 <span className="text-xs" style={{ color: "var(--muted)" }}>
@@ -190,23 +196,6 @@ export function PackageRuleRolloutList() {
   );
 }
 
-function Avatar({ url, name }: { url: string | null; name: string }) {
-  const initials = name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((word) => word.charAt(0).toUpperCase())
-    .join("");
-  return url ? (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img src={url} alt="" className="h-10 w-10 shrink-0 rounded-full object-cover" />
-  ) : (
-    <span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-xs font-extrabold" style={{ background: "var(--panel-muted)", color: "var(--text)" }}>
-      {initials}
-    </span>
-  );
-}
-
 /**
  * «Ενεργοποίηση»: «Εισπράχθηκαν X €» (how the money was handed over, then
  * the box's receipt or invoice) or «Εκκρεμεί πληρωμή» (the package starts
@@ -227,6 +216,17 @@ function ActivateDialog({ request, onClose }: { request: DeskPackageRequest; onC
   const [received, setReceived] = useState<ReceivedPayment | null>(null);
   const confirmation = useMoneyConfirmation("desk_collect");
   const [confirming, setConfirming] = useState(false);
+  // ADR-830: the document this payment leaves (receipt or invoice).
+  const tInvoicing = useTranslations("Invoicing");
+  const billing = useQuery({
+    queryKey: ["admin", "fiscal", "buyers", "users", request.user_id],
+    enabled: Boolean(tokens?.access_token && request.user_id),
+    queryFn: () => fetchMemberBillingDetails(tokens!.access_token, request.user_id!),
+  });
+  const [fiscal, setFiscal] = useState<DeskFiscal>({ mode: "auto", buyer: EMPTY_BUYER, remember: true });
+  const [tried, setTried] = useState(false);
+  const issuance = billing.data?.document_issuance ?? null;
+  const hasProfile = Boolean(billing.data?.profile);
   const name = request.person?.display_name || request.person?.handle || t("someone");
   const money = (cents: number, currency = request.currency) =>
     new Intl.NumberFormat(locale, { style: "currency", currency }).format(cents / 100);
@@ -243,7 +243,10 @@ function ActivateDialog({ request, onClose }: { request: DeskPackageRequest; onC
   const mutation = useMutation({
     mutationFn: async () => {
       if (how === "paid" && !free) {
-        const result = await collectPackageRequest(tokens!.access_token, slug!, request.id, { payment_method: method! });
+        const result = await collectPackageRequest(tokens!.access_token, slug!, request.id, {
+          payment_method: method!,
+          fiscal_document: fiscalDocumentRequest(issuance, fiscal) as CollectBody["fiscal_document"],
+        });
         return result.received as unknown as ReceivedPayment;
       }
       await activateUnpaidPackageRequest(tokens!.access_token, slug!, request.id);
@@ -277,7 +280,16 @@ function ActivateDialog({ request, onClose }: { request: DeskPackageRequest; onC
 
   const ready = free || how === "unpaid" || (how === "paid" && method !== null);
   // ADR-795: «Έλαβες πραγματικά τα χρήματα;» before «Εισπράχθηκαν», unless skipped today.
-  const submit = () => (how === "paid" && !free && confirmation.ask ? setConfirming(true) : mutation.mutate());
+  const submit = () => {
+    setTried(true);
+    if (how === "paid" && !free && !fiscalReady(issuance, hasProfile, fiscal)) return;
+    if (how === "paid" && !free && confirmation.ask) setConfirming(true);
+    else mutation.mutate();
+  };
+  const buyerErrors = {
+    ...buyerErrorsFrom(mutation.error, (key) => tInvoicing(key)),
+    ...(tried && fiscal.mode === "invoice" ? missingBuyerFields(fiscal.buyer) : {}),
+  };
   const choice = (value: "paid" | "unpaid", label: string, hint: string) => {
     const on = how === value;
     return (
@@ -351,6 +363,16 @@ function ActivateDialog({ request, onClose }: { request: DeskPackageRequest; onC
               );
             })}
           </div>
+        ) : null}
+        {how === "paid" && !free && billing.data ? (
+          <DeskDocumentRow
+            token={tokens?.access_token ?? ""}
+            details={billing.data}
+            fiscal={fiscal}
+            onChange={setFiscal}
+            errors={buyerErrors}
+            showMissing={tried}
+          />
         ) : null}
       </div>
     </Dialog>

@@ -12,7 +12,7 @@ import { parseAmountCents, amountInput } from "@/components/admin/finance/paymen
 import { InlineAssignPackage } from "@/components/admin/finance/shared/InlineAssignPackage";
 import { MoneyConfirmDialog, useMoneyConfirmation } from "@/components/admin/finance/shared/MoneyConfirm";
 import { PackageRemovedToast } from "@/components/admin/finance/shared/PackageRemovedToast";
-import { RemovePackageDialog } from "@/components/admin/finance/shared/RemovePackageDialog";
+import { RemovePackageDialog, type ReplacementPackage } from "@/components/admin/finance/shared/RemovePackageDialog";
 import { useBenefitTitle } from "@/components/admin/users/MemberBenefits";
 import { StandingBadge } from "@/components/finance/StandingBadge";
 import { useSession } from "@/components/session-provider";
@@ -139,6 +139,8 @@ export function MemberFinance({
   const [charging, setCharging] = useState(false);
   const [refunding, setRefunding] = useState<PaymentMovement | null>(null);
   const [removing, setRemoving] = useState<string | null>(null);
+  // ADR-660: «Αλλαγή πακέτου»: the package that takes the held one's place.
+  const [replacement, setReplacement] = useState<ReplacementPackage | null>(null);
   const [removed, setRemoved] = useState<PackageRemoval | null>(null);
 
   const refresh = async () => {
@@ -263,7 +265,10 @@ export function MemberFinance({
                     type="button"
                     className="text-sm font-semibold underline-offset-2 hover:underline"
                     style={{ color: "var(--danger)" }}
-                    onClick={() => setRemoving(text(subscription, "id"))}
+                    onClick={() => {
+                      setReplacement(null);
+                      setRemoving(text(subscription, "id"));
+                    }}
                     data-testid="member-finance-remove-package"
                   >
                     {tRemoval("open")}
@@ -280,6 +285,14 @@ export function MemberFinance({
               packages={packages}
               pending={assignMutation.isPending}
               onAssign={(packageId) => assignMutation.mutateAsync(packageId)}
+              onChange={
+                held
+                  ? (next: ReplacementPackage) => {
+                      setReplacement(next);
+                      setRemoving(text(held, "id"));
+                    }
+                  : undefined
+              }
               onReceive={() => setPaying({})}
               onGiveFree={(packageId, reason) => giveFreeMutation.mutateAsync({ packageId, reason })}
             />
@@ -390,13 +403,19 @@ export function MemberFinance({
           userId={userId}
           memberName={nickname}
           subscriptionId={removing}
-          onClose={() => setRemoving(null)}
+          replacement={replacement}
+          onClose={() => {
+            setRemoving(null);
+            setReplacement(null);
+          }}
           onOpenRefund={() => {
             setRemoving(null);
+            setReplacement(null);
             setFilter("payment");
           }}
           onRemoved={(removal) => {
             setRemoving(null);
+            setReplacement(null);
             setRemoved(removal);
             void refresh();
           }}

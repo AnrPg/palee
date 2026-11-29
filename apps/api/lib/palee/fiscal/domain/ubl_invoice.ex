@@ -54,25 +54,29 @@ defmodule Palee.Fiscal.Domain.UblInvoice do
       "product_return" => "Credit note: product returned",
       "billing_error" => "Credit note: billing error",
       "subscription_cancelled" => "Credit note: subscription cancelled",
-      "other" => "Credit note"
+      "other" => "Credit note",
+      "invoice_requested" => "Credit note: invoice issued instead"
     },
     "fr" => %{
       "product_return" => "Avoir : retour de produit",
       "billing_error" => "Avoir : erreur de facturation",
       "subscription_cancelled" => "Avoir : résiliation de l'abonnement",
-      "other" => "Avoir"
+      "other" => "Avoir",
+      "invoice_requested" => "Avoir : facture émise à la place"
     },
     "nl" => %{
       "product_return" => "Creditnota: product geretourneerd",
       "billing_error" => "Creditnota: factuurfout",
       "subscription_cancelled" => "Creditnota: abonnement opgezegd",
-      "other" => "Creditnota"
+      "other" => "Creditnota",
+      "invoice_requested" => "Creditnota: factuur uitgereikt in plaats daarvan"
     },
     "de" => %{
       "product_return" => "Gutschrift: Warenrückgabe",
       "billing_error" => "Gutschrift: fehlerhafte Abrechnung",
       "subscription_cancelled" => "Gutschrift: Kündigung des Abonnements",
-      "other" => "Gutschrift"
+      "other" => "Gutschrift",
+      "invoice_requested" => "Gutschrift: Rechnung statt Beleg ausgestellt"
     }
   }
 

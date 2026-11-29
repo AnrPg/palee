@@ -27,17 +27,18 @@ import { InlineCell } from "@/components/admin/finance/shared/InlineCell";
 import { MemberStatusCell, SubscriptionEndCell, useStatusLabel } from "@/components/admin/finance/shared/MemberStandingCells";
 import { memberEndsOn, overrideFor, shownStatus } from "@/components/admin/finance/shared/member-standing";
 import { Combobox, type ComboboxOption } from "@/components/admin/finance/shared/Combobox";
-import { SemanticLabel } from "@/components/semantic-label";
-import { semanticLabel } from "@/i18n/presentation";
+import { roleLabel } from "@/i18n/presentation";
 import { MemberPanel } from "@/components/admin/finance/panels/MemberPanel";
 import { ReceivePaymentDialog } from "@/components/admin/finance/payments/ReceivePaymentDialog";
 import { ShareExportDialog } from "@/components/share-export/ShareExportDialog";
 import { useShareExport } from "@/components/share-export/useShareExport";
 import { ReferralEventWizard } from "@/components/admin/finance/ReferralEventWizard";
 import { InlineAssignPackage } from "@/components/admin/finance/shared/InlineAssignPackage";
+import { RolesCell } from "@/components/admin/finance/shared/LedgerRoles";
+import { LEDGER_ROLE_ORDER, memberRoles } from "@/components/admin/finance/shared/ledger-roles";
 import { giveMemberBenefit } from "@/api/member-benefits";
 import { PackageRemovedToast } from "@/components/admin/finance/shared/PackageRemovedToast";
-import { RemovePackageDialog } from "@/components/admin/finance/shared/RemovePackageDialog";
+import { RemovePackageDialog, type ReplacementPackage } from "@/components/admin/finance/shared/RemovePackageDialog";
 import type { PackageRemoval } from "@/api/finance";
 import { SortableHeader } from "@/components/admin/finance/shared/SortableHeader";
 import {
@@ -217,6 +218,8 @@ export function MembersTab({ locationIds }: { locationIds?: string } = {}) {
   const bottomOpen = showBottomLedger || currentMembers.length === 0;
 
   const [userQuery, setUserQuery] = useState("");
+  const rolesT = useTranslations("LedgerRoles");
+  const heldRoles = LEDGER_ROLE_ORDER.filter((role) => members.some((member) => memberRoles(member).includes(role)));
   const [shareOpen, setShareOpen] = useState(false);
 
   const updateMutation = useMutation({
@@ -263,7 +266,12 @@ export function MembersTab({ locationIds }: { locationIds?: string } = {}) {
   });
 
   // ADR-660: the package being removed, then the minute its «Αναίρεση» lasts.
-  const [removing, setRemoving] = useState<{ member: FinanceRecord; subscriptionId: string } | null>(null);
+  const [removing, setRemoving] = useState<{
+    member: FinanceRecord;
+    subscriptionId: string;
+    /** «Αλλαγή πακέτου»: the package that takes its place. */
+    replacement?: ReplacementPackage;
+  } | null>(null);
   const [removed, setRemoved] = useState<{ userId: string; nickname: string; removal: PackageRemoval } | null>(null);
 
   // ADR-795 «Χωρίς χρέωση»: an ADR-612 free package instead of a made-up payment.
@@ -298,7 +306,7 @@ export function MembersTab({ locationIds }: { locationIds?: string } = {}) {
     return filtered.slice(0, 30).map((u) => ({
       value: field(u, "id"),
       label: field(u, "nickname"),
-      sublabel: semanticLabel(field(u, "identity_role"), i18n),
+      sublabel: memberRoles(u).map((role) => roleLabel(role, i18n)).join(" · "),
     }));
   }
 
@@ -431,13 +439,13 @@ export function MembersTab({ locationIds }: { locationIds?: string } = {}) {
                 />
                 <SortableHeader
                   column="type"
-                  label={i18n("type3deb745")}
+                  label={rolesT("column")}
                   sort={sort}
                   hasFilter={Boolean(filters.type)}
                   onSort={() => cycleSort("type")}
                   filterSlot={
                     <MultiCheck
-                      options={["athlete", "member"].map((v) => ({ label: v, value: v }))}
+                      options={heldRoles.map((role) => ({ label: roleLabel(role, i18n), value: role }))}
                       values={(filters.type as { kind: "multi"; values: string[] } | undefined)?.values ?? []}
                       onChange={(vals) =>
                         vals.length
@@ -602,6 +610,9 @@ export function MembersTab({ locationIds }: { locationIds?: string } = {}) {
                         setParam({ "new-referral": "true", referrer: field(member, "id") })
                       }
                       onRemovePackage={(subscriptionId) => setRemoving({ member, subscriptionId })}
+                      onChangePackage={(subscriptionId, replacement) =>
+                        setRemoving({ member, subscriptionId, replacement })
+                      }
                     />
                   ))}
                   {bottomMembers.length > 0 ? (
@@ -647,6 +658,9 @@ export function MembersTab({ locationIds }: { locationIds?: string } = {}) {
                                 setParam({ "new-referral": "true", referrer: field(member, "id") })
                               }
                               onRemovePackage={(subscriptionId) => setRemoving({ member, subscriptionId })}
+                              onChangePackage={(subscriptionId, replacement) =>
+                                setRemoving({ member, subscriptionId, replacement })
+                              }
                             />
                           ))
                         : null}
@@ -672,6 +686,7 @@ export function MembersTab({ locationIds }: { locationIds?: string } = {}) {
           userId={field(removing.member, "id")}
           memberName={field(removing.member, "nickname")}
           subscriptionId={removing.subscriptionId}
+          replacement={removing.replacement ?? null}
           onClose={() => setRemoving(null)}
           onOpenRefund={() => {
             const userId = field(removing.member, "id");
@@ -744,6 +759,7 @@ function MemberRow({
   onGiveFreePackage,
   onOpenReferralWizard,
   onRemovePackage,
+  onChangePackage,
 }: {
   member: FinanceRecord;
   last: boolean;
@@ -763,6 +779,8 @@ function MemberRow({
   onOpenReferralWizard: () => void;
   /** ADR-660: «Αφαίρεση πακέτου…» for the package the member holds now. */
   onRemovePackage: (subscriptionId: string) => void;
+  /** ADR-660: «Αλλαγή πακέτου»: `replacement` takes the held package's place. */
+  onChangePackage: (subscriptionId: string, replacement: ReplacementPackage) => void;
 }) {
   const i18n = useUiTranslations();
   const receiveT = useTranslations("ReceivePayment");
@@ -789,7 +807,6 @@ function MemberRow({
         : 0;
   const outstandingCents =
     typeof member.outstanding_balance_cents === "number" ? member.outstanding_balance_cents : 0;
-  const userType = field(membership, "user_type_snapshot") || field(member, "identity_role");
   const currentPlanCode = activeSub ? field(activeSub, "package_code_snapshot") || null : null;
   const currentPlanLabel = activeSub ? packageLabelFromSubscription(activeSub, packages) || null : null;
   const lastPaidOn = field(member, "last_payment_on");
@@ -813,22 +830,9 @@ function MemberRow({
         </button>
       </td>
 
-      {/* Type */}
-      <td className="px-4 py-3" style={{ whiteSpace: "nowrap" }}>
-        {userType ? (
-          <span
-            className="rounded-full px-2 py-1 text-[10px] font-semibold uppercase tracking-wider"
-            style={{
-              background:
-                userType === "athlete" ? "color-mix(in srgb, var(--primary) 12%, transparent)" : "color-mix(in srgb, var(--muted) 12%, transparent)",
-              color: userType === "athlete" ? "var(--primary)" : "var(--muted)",
-            }}
-          >
-            <SemanticLabel value={userType} />
-          </span>
-        ) : (
-          <span className="text-xs" style={{ color: "var(--dim)" }}>—</span>
-        )}
+      {/* Roles (ADR-812): every role in the box, changed here by whoever may change roles. */}
+      <td className="px-4 py-3">
+        <RolesCell member={member} />
       </td>
 
       {/* Status */}
@@ -855,6 +859,7 @@ function MemberRow({
           pending={assignPending}
           onAssign={onAssignPackage}
           onRemove={activeSub ? () => onRemovePackage(field(activeSub, "id")) : undefined}
+          onChange={activeSub ? (replacement: ReplacementPackage) => onChangePackage(field(activeSub, "id"), replacement) : undefined}
           onReceive={onReceivePayment}
           onGiveFree={onGiveFreePackage}
         />

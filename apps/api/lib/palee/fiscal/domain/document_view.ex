@@ -132,6 +132,7 @@ defmodule Palee.Fiscal.Domain.DocumentView do
       "product_return" -> label.(:cr_product_return)
       "billing_error" -> label.(:cr_billing_error)
       "subscription_cancelled" -> label.(:cr_subscription_cancelled)
+      "invoice_requested" -> label.(:cr_invoice_requested)
       _other -> label.(:cr_other)
     end
   end

@@ -54,8 +54,10 @@ import {
   Ring,
 } from "./fiscal-ui";
 import { FiscalConnectionsCard } from "./FiscalConnections";
+import { DocumentIssuanceCard } from "./DocumentIssuanceCard";
+import { FISCAL_IDENTITY_KEY } from "./identity-model";
 
-export const FISCAL_IDENTITY_KEY = ["admin", "fiscal", "identity"] as const;
+export { FISCAL_IDENTITY_KEY };
 const COUNTRIES_KEY = ["admin", "fiscal", "countries"] as const;
 
 type Panel = "country" | GroupKey | null;
@@ -173,6 +175,9 @@ function Checklist({ token, status, profiles }: { token: string; status: Identit
           {t("legalNote")}
         </p>
       </Card>
+
+      {/* ADR-830 ζ: a new box chooses, with nothing chosen for it, while filling these in. */}
+      {country ? <DocumentIssuanceCard token={token} status={status} /> : null}
 
       {country ? <FiscalConnectionsCard token={token} countryName={countryName(locale, country)} /> : null}
 

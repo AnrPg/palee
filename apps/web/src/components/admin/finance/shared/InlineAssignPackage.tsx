@@ -24,6 +24,11 @@ interface Props {
   onAssign: (packageId: string) => Promise<unknown>;
   /** ADR-660: «Αφαίρεση πακέτου…» for the package the member holds now. */
   onRemove?: () => void;
+  /**
+   * ADR-660: «Αλλαγή πακέτου» for a member who holds one: the picked package
+   * replaces it (after a confirm), instead of being added beside it.
+   */
+  onChange?: (replacement: { id: string; name: string }) => void;
   /** ADR-795 «Τα πήρα τώρα»: after the package is given, record the money that was really taken. */
   onReceive?: () => void;
   /** ADR-795 «Χωρίς χρέωση»: an ADR-612 free package, with who and why. */
@@ -40,7 +45,7 @@ type Step = "pick" | "money";
  * It is a ui/Popover, so a press on the package list (its own portal) counts
  * as inside the menu.
  */
-export function InlineAssignPackage({ currentCode, currentLabel, packages, pending, onAssign, onRemove, onReceive, onGiveFree }: Props) {
+export function InlineAssignPackage({ currentCode, currentLabel, packages, pending, onAssign, onRemove, onChange, onReceive, onGiveFree }: Props) {
   const i18n = useUiTranslations();
   const t = useTranslations("PackageRemoval");
   const ta = useTranslations("PackageActivation");
@@ -75,6 +80,16 @@ export function InlineAssignPackage({ currentCode, currentLabel, packages, pendi
     } catch (failure) {
       setError(failure);
     }
+  }
+
+  const holds = Boolean(currentLabel || currentCode);
+  const changes = holds && Boolean(onChange);
+
+  function handleChange() {
+    const pkg = packages.find((item) => String(item.id) === selectedId);
+    if (!pkg || !onChange) return;
+    close();
+    onChange({ id: selectedId, name: String(pkg.name || pkg.code) });
   }
 
   function handleNext() {
@@ -148,14 +163,26 @@ export function InlineAssignPackage({ currentCode, currentLabel, packages, pendi
         </Select>
         <button
           type="button"
-          onClick={handleNext}
+          onClick={changes ? handleChange : handleNext}
           disabled={!selectedId || pending}
           className="w-full rounded-lg px-3 py-2.5 text-sm font-semibold transition-opacity disabled:opacity-40"
           style={{ background: "var(--primary)", color: "var(--primary-contrast)" }}
-          data-testid="package-activate-next"
+          data-testid={changes ? "package-change-open" : "package-activate-next"}
         >
-          {pending ? i18n("assigning4d16a1a") : ta("activate")}
+          {changes ? t("change") : pending ? i18n("assigning4d16a1a") : ta("activate")}
         </button>
+        {changes ? (
+          <button
+            type="button"
+            onClick={handleNext}
+            disabled={!selectedId || pending}
+            className="mt-2 w-full text-center text-xs font-semibold disabled:opacity-40"
+            style={{ color: "var(--muted)" }}
+            data-testid="package-add-alongside"
+          >
+            {pending ? i18n("assigning4d16a1a") : t("addAlongside")}
+          </button>
+        ) : null}
         {startsWith ? (
           <p className="mt-2 text-xs leading-5" style={{ color: "var(--dim)" }} data-testid="package-activate-starts">
             {startsWith === "payment" ? ta("startsOnPayment") : ta("startsFirstSession")}

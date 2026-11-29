@@ -33,7 +33,7 @@ defmodule Palee.Setup.Domain.SettingsCatalog do
     {"workouts.wod_assistant_enabled", :advanced, true, true},
     {"onboarding.checklist", :derive, nil, false},
     # B. Money
-    {"finance.document_mode", :derive, "invoice", false},
+    {"finance.document_mode", :advanced, "invoice", false},
     {"finance.package_modules", :derive, ["group_classes", "online_coaching"], true},
     {"finance.subscription_grace_days", :advanced, 3, true},
     {"finance.package_wait_bookings", :basic, 3, false},

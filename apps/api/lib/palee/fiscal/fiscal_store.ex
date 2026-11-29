@@ -19,6 +19,16 @@ defmodule Palee.Fiscal.FiscalStore do
   def save_identity(context, attrs), do: tenant_call(context, :save_identity, [attrs])
 
   @impl true
+  def get_buyer_profile(context, owner), do: tenant_call(context, :get_buyer_profile, [owner])
+  @impl true
+  def save_buyer_profile(context, owner, attrs),
+    do: tenant_call(context, :save_buyer_profile, [owner, attrs])
+
+  @impl true
+  def delete_buyer_profile(context, owner),
+    do: tenant_call(context, :delete_buyer_profile, [owner])
+
+  @impl true
   def get_connection_setting(context), do: tenant_call(context, :get_connection_setting, [])
   @impl true
   def save_connection_setting(context, attrs),

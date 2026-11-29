@@ -288,6 +288,8 @@ defmodule Palee.PersonalData.Domain.Catalog do
         "fiscal_document_lines",
         {:in, "document_id", "fiscal_documents", "id", fiscal_documents()}
       ),
+      # ADR-830: the billing details the person gave a box for invoices.
+      tenant("fiscal_documents", "fiscal_buyer_profiles", @me, drop: ~w(corporate_client_id)),
 
       # -- documents signed, and health certificates -----------------------------
       tenant("signatures", "document_signatures", @me, drop: ~w(evidence_object_key)),

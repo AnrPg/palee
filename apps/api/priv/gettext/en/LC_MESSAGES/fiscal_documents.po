@@ -202,6 +202,9 @@ msgstr "Billing error"
 msgid "Subscription cancelled"
 msgstr "Subscription cancelled"
 
+msgid "Invoice issued instead"
+msgstr "Invoice issued instead"
+
 msgid "Technical security system (TSE)"
 msgstr "Technical security system (TSE)"
 

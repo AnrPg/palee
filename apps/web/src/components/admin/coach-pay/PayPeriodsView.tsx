@@ -34,7 +34,9 @@ import { fieldBorder } from "@/lib/form-errors";
 
 import { groupKeyOf, groupSentence, payFileName, payslipLanguage, isManual, isNet, nextPeriodRange, periodLabel, periodRangeError, primaryAction } from "./coach-pay";
 import { PayLineDialog, ReopenDialog } from "./PayLineDialog";
-import { FormRow, GrossNet, Initials, NetMark, controlClass, controlStyle, saveFile, useGymToday, useMoney, usePercent } from "./pay-ui";
+import { PersonAvatar } from "@/components/social/PersonAvatar";
+import { useStaffCoaches } from "@/components/admin/finance/packages/use-package-authoring";
+import { FormRow, GrossNet, NetMark, controlClass, controlStyle, saveFile, useGymToday, useMoney, usePercent } from "./pay-ui";
 import { BackButton } from "@/components/ui/BackLink";
 
 const STATUS_TONE: Record<PayPeriodStatus, string> = { draft: "--primary", approved: "--success", exported: "--info" };
@@ -300,6 +302,8 @@ function StatementRow({
   const locale = useUiLocale();
   const token = useSession().tokens?.access_token ?? "";
   const name = statement.coach_name || t("unnamed");
+  // The photo comes from the box's staff list (one cached query for the page).
+  const avatarUrl = useStaffCoaches().find((member) => member.id === statement.coach_user_id)?.avatarUrl;
   const locked = period.status !== "draft";
   const pdf = useMutation({
     mutationFn: () => fetchPayslipPdf(token, period.id, statement.coach_user_id, payslipLanguage(locale)),
@@ -308,7 +312,7 @@ function StatementRow({
   return (
     <div>
       <button type="button" aria-expanded={open} className="flex w-full items-center gap-3 px-4 py-3 text-start" onClick={onToggle} data-testid="pay-statement-toggle">
-        <Initials name={name} />
+        <PersonAvatar name={name} url={avatarUrl} personId={statement.coach_user_id} />
         <span className="min-w-0 flex-1">
           <span className="block font-semibold" style={{ color: "var(--text)" }}>{name}</span>
           {statement.net_line_count > 0 ? <span className="text-xs" style={{ color: "var(--info)" }}>{t("netLines", { count: statement.net_line_count })}</span> : null}

@@ -14,6 +14,7 @@ defmodule Palee.Fiscal do
 
   alias Palee.Fiscal.Domain.{
     BusinessIdentityPolicy,
+    BuyerProfilePolicy,
     CanonicalJson,
     CountryProfile,
     DocumentSeries,
@@ -46,6 +47,7 @@ defmodule Palee.Fiscal do
   end
 
   defdelegate vat_schemes(), to: BusinessIdentityPolicy
+  defdelegate document_issuances(), to: BusinessIdentityPolicy
   defdelegate document_kinds(), to: FiscalDocumentPolicy, as: :kinds
   defdelegate payment_methods(), to: FiscalDocumentPolicy
   defdelegate credit_reasons(), to: FiscalDocumentPolicy
@@ -113,6 +115,58 @@ defmodule Palee.Fiscal do
         end
       end
     end)
+  end
+
+  @doc "ADR-830: which documents the box issues (nil until it chooses)."
+  def document_issuance(context) do
+    case FiscalStore.get_identity(context) do
+      %{document_issuance: issuance} -> issuance
+      _none -> nil
+    end
+  end
+
+  # ── Buyers' billing details (ADR-830) ──────────────────────────────────
+
+  @doc """
+  The billing details kept for `owner` (`{:user, id}` or
+  `{:corporate_client, id}`), or nil.
+  """
+  def buyer_profile(context, owner), do: FiscalStore.get_buyer_profile(context, owner)
+
+  @doc "`owner`'s billing details as the buyer of an invoice, or nil."
+  def invoice_buyer(context, owner) do
+    case buyer_profile(context, owner) do
+      nil -> nil
+      profile -> BuyerProfilePolicy.to_buyer(profile)
+    end
+  end
+
+  @doc """
+  Billing details typed for one invoice, checked and normalised:
+  `{:ok, buyer}` or `{:error, {:invalid_fields, errors}}`. A buyer's
+  country defaults to the business's.
+  """
+  def validate_buyer(context, changes) do
+    with {:ok, attrs} <- BuyerProfilePolicy.validate(changes, seller_country(context)) do
+      {:ok, BuyerProfilePolicy.to_buyer(attrs)}
+    end
+  end
+
+  @doc "Keeps `owner`'s billing details: `{:ok, profile}` or `{:error, reason}`."
+  def save_buyer_profile(context, owner, changes, actor_id) do
+    with {:ok, attrs} <- BuyerProfilePolicy.validate(changes, seller_country(context)) do
+      FiscalStore.save_buyer_profile(context, owner, Map.put(attrs, :updated_by_id, actor_id))
+    end
+  end
+
+  @doc "Forgets `owner`'s billing details: their next documents are receipts."
+  def delete_buyer_profile(context, owner), do: FiscalStore.delete_buyer_profile(context, owner)
+
+  defp seller_country(context) do
+    case FiscalStore.get_identity(context) do
+      %{country_code: country} -> country
+      _none -> nil
+    end
   end
 
   # ── Documents ───────────────────────────────────────────────────────────
@@ -355,6 +409,106 @@ defmodule Palee.Fiscal do
   @doc "The document issued under `idempotency_key`, or nil (ADR-262)."
   def document_by_key(context, key) when is_binary(key),
     do: FiscalStore.get_document_by_idempotency_key(context, key)
+
+  # ADR-830: the idempotency keys of a receipt's replacement.
+  @converted "converted:"
+  @conversion_credit "conversion-credit:"
+
+  @doc """
+  The document that stands for a sale issued under `idempotency_key`: the
+  invoice that replaced its receipt (ADR-830), else the document itself;
+  nil when none was issued.
+  """
+  def current_document(context, key) when is_binary(key) do
+    case document_by_key(context, key) do
+      %{kind: "receipt"} = receipt -> replacement(context, receipt) || receipt
+      other -> other
+    end
+  end
+
+  @doc "ADR-830: the invoice that replaced a receipt, or nil."
+  def replacement(context, %{id: id}), do: document_by_key(context, @converted <> id)
+
+  @doc """
+  ADR-830 «Μετατροπή σε τιμολόγιο»: the buyer of a receipt asks for an
+  invoice. In one step the receipt is credited in full (reason
+  `invoice_requested`) and an invoice with the same lines, payment method
+  and sale is issued to `buyer` (already validated, `validate_buyer/2`),
+  both dated `issue_date` (the gym-local date).
+
+  `{:ok, %{credit_note, invoice}}`; repeating it returns the same pair.
+  Errors: `:not_found`, `:not_a_receipt`, `:receipt_already_credited`
+  (a receipt partly or fully credited before cannot be replaced) and the
+  issue errors of the invoice (`:buyer_required`, ...).
+  """
+  def convert_to_invoice(context, document_id, buyer, %Date{} = issue_date, actor_id, now) do
+    FiscalStore.transaction(context, fn ->
+      with original when is_map(original) <-
+             FiscalStore.get_document(context, document_id, lock: true) || {:error, :not_found},
+           :ok <- convertible(original) do
+        case replacement(context, original) do
+          %{} = invoice ->
+            {:ok, %{credit_note: conversion_note(context, original), invoice: invoice}}
+
+          nil ->
+            convert(context, original, buyer, issue_date, actor_id, now)
+        end
+      end
+    end)
+  end
+
+  defp convertible(%{kind: "receipt"}), do: :ok
+  defp convertible(_document), do: {:error, :not_a_receipt}
+
+  defp conversion_note(context, original),
+    do: document_by_key(context, @conversion_credit <> original.id)
+
+  defp convert(context, original, buyer, issue_date, actor_id, now) do
+    if credit_notes(context, original.id) != [] do
+      {:error, :receipt_already_credited}
+    else
+      with {:ok, note, _mode} <-
+             credit(
+               context,
+               original.id,
+               :all,
+               issue_date,
+               @conversion_credit <> original.id,
+               actor_id,
+               now,
+               reason: "invoice_requested"
+             ),
+           {:ok, invoice, _mode} <-
+             issue(context, invoice_request(original, buyer, issue_date), actor_id, now) do
+        {:ok, %{credit_note: note, invoice: invoice}}
+      end
+    end
+  end
+
+  defp invoice_request(original, buyer, issue_date) do
+    %{
+      kind: "invoice",
+      issue_date: issue_date,
+      currency: original.currency,
+      prices_include_tax: original.prices_include_tax,
+      language: original.language,
+      buyer: buyer,
+      payment_method: original.payment_method,
+      lines: Enum.map(original.lines, &invoice_line/1),
+      source_type: original.source_type,
+      source_id: original.source_id,
+      idempotency_key: @converted <> original.id
+    }
+  end
+
+  defp invoice_line(line) do
+    line
+    |> Map.take(
+      ~w(description quantity unit_price_cents discount_cents tax_category exemption_reason
+         source_type source_id)a
+    )
+    |> Map.put(:rate_bp, if(line.tax_category == "sales_tax", do: line.rate_bp))
+  end
 
   @doc "Documents, newest first; filters: kind, from, to, number, limit, offset."
   def list_documents(context, filters \\ %{}), do: FiscalStore.list_documents(context, filters)

@@ -56,12 +56,14 @@ import { Popover } from "@/components/ui/Popover";
 import { ErrorNotice } from "@/components/ui/ErrorNotice";
 import { OnlinePaymentsSettings } from "@/components/admin/payments/OnlinePaymentsSettings";
 import { FinanceCleanupSection } from "@/components/admin/finance/FinanceCleanup";
+import { BoxAudienceSetting } from "@/components/admin/finance/packages/PackageAudience";
 import { PayItemsCatalog } from "@/components/admin/coach-pay/PayItemsCatalog";
 import { CardSurchargeSettings } from "@/components/admin/payments/CardSurchargeSettings";
 import { RankLaddersSettings } from "@/components/body-devices/RankLaddersSettings";
 import { canKeepRankLadders } from "@/lib/body-devices";
 import { useSettingLevels, type SettingLevels } from "@/components/settings/AdvancedSettings";
 import { AdvancedSettingsCard } from "@/components/settings/AdvancedSettingsCard";
+import { DocumentIssuanceCard } from "@/components/fiscal/DocumentIssuanceCard";
 
 // ADR-255 (mockup s10 A): every form below shows either its basic fields (the
 // main screen) or its advanced ones (inside «Προχωρημένα»).
@@ -1186,7 +1188,17 @@ export function AdminSettingsHub() {
               <div className="mb-3">
                 <FiscalIdentityLink />
               </div>
+              {/* ADR-830 (mockup 2A): «Τι παραστατικό εκδίδει το box». */}
+              <div className="mb-5">
+                <DocumentIssuanceCard token={token} />
+              </div>
               <FinanceSection token={token} />
+              {/* ANR 2026-11-28: the box default every package follows («Όπως το box»). */}
+              {can(membership, "manage_packages") ? (
+                <div className="mt-6 border-t pt-6" style={{ borderColor: "var(--border)" }}>
+                  <BoxAudienceSetting token={token} />
+                </div>
+              ) : null}
             </CollapsibleSection>
 
             <CollapsibleSection

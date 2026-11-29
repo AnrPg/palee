@@ -26,6 +26,7 @@ defmodule Palee.Notifications.Notification do
     :invoice_issued,
     :payment_reminder,
     :booking_waitlist_promoted,
+    :booking_waitlisted_by_staff,
     :package_expiring,
     :form_review_submitted,
     :form_review_completed,
@@ -164,7 +165,9 @@ defmodule Palee.Notifications.Notification do
     :box_review_moderated,
     :box_review_report_decided,
     # ADR-379: Palee turned off a webhook that kept failing.
-    :webhook_disabled
+    :webhook_disabled,
+    # ADR-760 (ANR 12B): the owners' morning summary of yesterday's sensitive actions.
+    :activity_log_digest
   ]
 
   schema "notifications" do

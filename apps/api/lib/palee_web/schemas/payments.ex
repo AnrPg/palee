@@ -308,7 +308,9 @@ defmodule PaleeWeb.Schemas.Payments do
       type: :object,
       properties: %{
         payment_method: %Schema{type: :string, enum: ~w(cash card_manual bank_transfer other)},
-        notes: %{@text | maxLength: 500}
+        notes: %{@text | maxLength: 500},
+        # ADR-830: the document this payment asks for (receipt or invoice).
+        fiscal_document: PaleeWeb.Schemas.Fiscal.document_request()
       },
       required: [:payment_method]
     }
@@ -412,7 +414,10 @@ defmodule PaleeWeb.Schemas.Payments do
         intent(),
         %Schema{
           type: :object,
-          properties: %{member_name: @text},
+          properties: %{
+            member_name: @text,
+            member_avatar_url: %Schema{type: :string, nullable: true}
+          },
           required: [:member_name]
         }
       ]

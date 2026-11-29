@@ -11,6 +11,7 @@ import { ErrorNotice } from "@/components/ui/ErrorNotice";
 import { useUiLocale } from "@/i18n/use-ui-locale";
 
 import { money, usePayLabel } from "./PackageCheckout";
+import { CheckoutDocument, checkoutBlocked, useMyBillingDetails } from "./CheckoutDocument";
 import { ChoiceLabel, ChoiceRow, PayButton, usePayError, useStartCheckout } from "./PayParts";
 import { payableCents, surchargeShown, SurchargeTotal } from "./SurchargeTotal";
 
@@ -59,6 +60,7 @@ export function InvoicePaySheet({
     },
   });
 
+  const billing = useMyBillingDetails(slug);
   const data = terms.data;
   return (
     <Dialog onClose={onClose} title={t("beforePaying")} size="sm" variant="sheet" testId="pay-invoice-sheet">
@@ -84,9 +86,10 @@ export function InvoicePaySheet({
           {surchargeShown(data.surcharge) ? (
             <SurchargeTotal label={label} amountCents={data.amount_cents} currency={data.currency} surcharge={data.surcharge} />
           ) : null}
+          <CheckoutDocument slug={slug} />
           {!data.available ? <ErrorNotice>{t("errorUnavailable")}</ErrorNotice> : null}
           <PayButton
-            disabled={!data.available || autopay === null || pay.isPending}
+            disabled={!data.available || autopay === null || pay.isPending || checkoutBlocked(billing.data)}
             onClick={() => pay.mutate()}
             testId="pay-submit"
           >

@@ -19,6 +19,8 @@ import { Dialog } from "@/components/ui/Dialog";
 import { ErrorNotice } from "@/components/ui/ErrorNotice";
 import { MoreMenu, type MoreMenuItem } from "@/components/ui/MoreMenu";
 import { InjuryWarningBadge, RosterInjuryWarningsPanel, useSlotInjuryWarnings } from "@/components/wellbeing/InjuryWarnings";
+import { useSession } from "@/components/session-provider";
+import { PersonAvatar } from "@/components/social/PersonAvatar";
 import { FeltSummaryCard } from "@/components/wod-goals/FeltSummaryCard";
 import { WorkoutEditModal } from "@/components/workouts/WorkoutEditModal";
 import { YourTime } from "@/components/zoned-time";
@@ -26,12 +28,14 @@ import { useUiTranslations } from "@/i18n/ui";
 import { formatMinutes } from "@/lib/duration-parts";
 import { downloadIcsEvent } from "@/lib/ics";
 import { warningLevelFor, warningLevelsByUser } from "@/lib/injury-warnings";
-import { adminHref, useOrganizationSlug } from "@/lib/organization-slug";
+import { selectedMembership } from "@/lib/membership-role";
+import { adminHref, useOrganizationMemberships, useOrganizationSlug } from "@/lib/organization-slug";
 import { SPARK_ACTIVE_STYLE, SPARK_GO_STYLE } from "@/lib/spark";
 import { workoutTypeColor } from "@/lib/workout-colors";
 import { zonedText } from "@/lib/zoned-time";
+import { mayAddToClass } from "./add-to-class";
 import { classPhase, minutesUntilStart, nextPhaseChange, staffCheckInOpen, type ClassPhase } from "./class-phase";
-import { StaffClassRoster, initials, useBookingLabel } from "./StaffClassRoster";
+import { StaffClassRoster, useBookingLabel } from "./StaffClassRoster";
 import { StaffClassWod } from "./StaffClassWod";
 import { useClassWodLink } from "./use-class-wod-link";
 import { useLiveWodSwitch } from "./use-live-wod-switch";
@@ -115,6 +119,9 @@ export function StaffClassPage({
   const rulesT = useTranslations("BookingRules");
   const locale = useLocale();
   const organizationSlug = useOrganizationSlug();
+  const memberships = useOrganizationMemberships();
+  const { currentUser } = useSession();
+  const membership = selectedMembership(Array.isArray(memberships.data) ? memberships.data : [], organizationSlug);
   const personLabel = useBookingLabel();
 
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -167,6 +174,7 @@ export function StaffClassPage({
   const viewed = workouts.find((item) => item.id === viewedId) ?? workouts.find((item) => item.id === liveId) ?? null;
   const viewedIndex = viewed ? workouts.indexOf(viewed) : 0;
   const coachName = slotCoachName(slot, coaches);
+  const coach = coaches?.find((entry) => entry.id === slot.coach_user_id);
   const typeColor = workoutTypeColor(slot.class_type.slug);
   // ADR-200: pause/resume, cancel/restore and delete apply to upcoming classes only.
   const stateActions = onClassAction && !isPast ? classActionsFor(slot) : [];
@@ -352,13 +360,7 @@ export function StaffClassPage({
               </div>
               {coachName ? (
                 <p className="flex items-center gap-2 text-sm" style={{ color: "var(--text)" }}>
-                  <span
-                    aria-hidden="true"
-                    className="flex h-8 w-8 items-center justify-center rounded-full text-xs font-bold"
-                    style={{ background: "color-mix(in srgb, var(--primary) 14%, var(--panel))", color: "var(--primary)" }}
-                  >
-                    {initials(coachName)}
-                  </span>
+                  <PersonAvatar name={coachName} url={coach?.avatar_url} personId={coach?.id} size={32} />
                   <span data-testid="slot-coach">{tSchedule("classCoachChip", { coach: coachName })}</span>
                 </p>
               ) : null}
@@ -374,13 +376,23 @@ export function StaffClassPage({
                   approval: approvalValue,
                   answer: approvalWaitValue,
                 })}
-                className="grid w-full grid-cols-[1fr_1fr_1fr_auto] items-stretch overflow-hidden rounded-2xl text-start"
+                className="grid w-full grid-cols-[1fr_1fr_1fr_auto] items-stretch overflow-hidden rounded-2xl text-center"
                 style={{ border: "1px solid var(--border)", background: "var(--panel)" }}
                 onClick={() => setSettingsOpen(true)}
               >
-                <StripCell value={`${slot.approved_booking_count}/${slot.capacity}`} label={t("stripBookings")} big />
-                <StripCell value={approvalValue} label={t("stripApproval")} />
-                <StripCell value={approvalWaitValue} label={t("stripAnswer")} testId="slot-approval-wait" />
+                <StripCell
+                  label={t("stripBookings")}
+                  value={`${slot.approved_booking_count}/${slot.capacity}`}
+                  tone={slot.approved_booking_count >= slot.capacity ? "warning" : "primary"}
+                  big
+                />
+                <StripCell label={t("stripApproval")} value={approvalValue} tone={slot.auto_approve ? "success" : "warning"} />
+                <StripCell
+                  label={t("stripAnswer")}
+                  value={approvalWaitValue}
+                  tone={slot.auto_approve ? "success" : "primary"}
+                  testId="slot-approval-wait"
+                />
                 <span aria-hidden="true" className="flex items-center px-3 text-lg" style={{ color: "var(--muted)" }}>
                   ›
                 </span>
@@ -476,6 +488,12 @@ export function StaffClassPage({
                   visits={visitBadges.data?.people}
                   onChanged={onSlotChanged}
                   workouts={workouts}
+                  canAdd={
+                    (phase === "upcoming" || phase === "soon") &&
+                    !slot.cancelled_at &&
+                    !slot.paused_at &&
+                    mayAddToClass(membership, slot, currentUser?.id)
+                  }
                 />
                 {/* What members felt in this class (WOD goals, ADR-163). */}
                 {slot.workout && phase === "ended" ? <FeltSummaryCard source={{ kind: "slot", id: slot.id }} /> : null}
@@ -561,18 +579,37 @@ export function StaffClassPage({
   );
 }
 
-function StripCell({ value, label, big = false, testId }: { value: string; label: string; big?: boolean; testId?: string }) {
+type StripTone = "primary" | "success" | "warning";
+
+// A setting in the class strip: its name in bold, its value below in the colour of its meaning
+// (plain coloured text, not a chip), centred, wrapping onto more lines rather than being cut.
+function StripCell({
+  label,
+  value,
+  tone,
+  big = false,
+  testId,
+}: {
+  label: string;
+  value: string;
+  tone: StripTone;
+  big?: boolean;
+  testId?: string;
+}) {
   return (
-    <span className="min-w-0 px-3 py-2.5" style={{ borderInlineEnd: "1px solid var(--border)" }}>
+    <span
+      className="flex min-w-0 flex-col items-center justify-center gap-0.5 px-2 py-2.5 text-center [overflow-wrap:anywhere] [hyphens:auto]"
+      style={{ borderInlineEnd: "1px solid var(--border)" }}
+    >
+      <span className="block text-xs font-bold leading-tight" style={{ color: "var(--text)" }}>
+        {label}
+      </span>
       <span
-        className={`block truncate font-semibold ${big ? "text-lg" : "text-sm"}`}
-        style={{ color: "var(--text)" }}
+        className={`block font-semibold leading-tight ${big ? "text-lg" : "text-sm"}`}
+        style={{ color: `var(--${tone})` }}
         data-testid={testId}
       >
         {value}
-      </span>
-      <span className="block truncate text-[11px]" style={{ color: "var(--muted)" }}>
-        {label}
       </span>
     </span>
   );

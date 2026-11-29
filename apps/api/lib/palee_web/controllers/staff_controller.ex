@@ -16,6 +16,7 @@ defmodule PaleeWeb.StaffController do
     properties: %{
       user_id: %Schema{type: :string, format: :uuid},
       nickname: %Schema{type: :string, nullable: true},
+      avatar_url: %Schema{type: :string, nullable: true, description: "The person's photo"},
       role: %Schema{
         type: :string,
         enum: ["owner", "admin", "coach"],

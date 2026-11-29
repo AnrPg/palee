@@ -289,6 +289,8 @@ defmodule PaleeWeb.Router do
   pipeline :admin_only do
     plug(PaleeWeb.Plugs.ResolveTenantContext)
     plug(PaleeWeb.Plugs.RequireRouteCapability)
+    # ADR-760: every change staff make goes to the «Αρχείο ενεργειών».
+    plug(PaleeWeb.Plugs.RecordActivity)
   end
 
   pipeline :tenant_staff do
@@ -310,6 +312,7 @@ defmodule PaleeWeb.Router do
   pipeline :staff_only do
     plug(PaleeWeb.Plugs.ResolveTenantContext)
     plug(PaleeWeb.Plugs.RequireRouteCapability)
+    plug(PaleeWeb.Plugs.RecordActivity)
   end
 
   pipeline :tenant_member do
@@ -766,6 +769,11 @@ defmodule PaleeWeb.Router do
     # ADR-380: the member's own yes or no to the box's marketing email.
     get("/marketing-consent", MarketingConsentController, :show)
     put("/marketing-consent", MarketingConsentController, :update)
+    # ADR-830: my billing details for invoices at this box.
+    get("/billing-details", MyBillingDetailsController, :show)
+    put("/billing-details", MyBillingDetailsController, :save)
+    delete("/billing-details", MyBillingDetailsController, :delete)
+    get("/billing-details/lookup/:tax_id", MyBillingDetailsController, :lookup)
     # ADR-246/247: paying invoices online and saved cards.
     get("/invoices/:id/payment-terms", MyPaymentsController, :terms)
     post("/invoices/:id/pay", MyPaymentsController, :pay)
@@ -829,6 +837,8 @@ defmodule PaleeWeb.Router do
     )
 
     post("/membership/leave", MyMembershipController, :leave)
+    # ADR-760 (5A): what the box shared with me in its «Αρχείο ενεργειών».
+    get("/membership/activity", MemberActivityController, :index)
     # ADR-795: the member saw what changed in a waiting package; it starts.
     post(
       "/membership/package-starts/:id/acknowledge",
@@ -1378,6 +1388,9 @@ defmodule PaleeWeb.Router do
 
     get("/users", AdminUserController, :index)
     post("/users/programming", AdminUserController, :program_workout_for_users)
+    # ADR-812: change box roles of one or many clients from the finance ledger.
+    post("/users/roles/changes/preview", AdminUserController, :preview_client_roles)
+    post("/users/roles/changes", AdminUserController, :change_client_roles)
     get("/users/:id", AdminUserController, :show)
     get("/users/:id/finance", AdminUserController, :finance)
     get("/users/:id/training-history", AdminUserController, :training_history)
@@ -1386,6 +1399,8 @@ defmodule PaleeWeb.Router do
     post("/users/:id/programming", AdminUserController, :program_workout)
     get("/users/:id/class-placement", AdminUserController, :class_placement_options)
     post("/users/:id/class-placement", AdminUserController, :place_in_class)
+    # ADR-790: staff put a member on a full class's waitlist.
+    post("/users/:id/class-waitlist", AdminUserController, :place_on_waitlist)
     get("/users/:id/incidents", AdminUserController, :incidents)
     get("/users/:id/messages", AdminUserController, :messages)
     get("/users/:id/coaching-context", AdminUserController, :coaching_context)
@@ -1771,6 +1786,31 @@ defmodule PaleeWeb.Router do
     get("/fiscal/registry-connection", AdminFiscalRegistryController, :connection)
     put("/fiscal/registry-connection", AdminFiscalRegistryController, :save_connection)
     get("/fiscal/registry/businesses/:tax_id", AdminFiscalRegistryController, :lookup)
+    # ADR-830: buyers' billing details and «Μετατροπή σε τιμολόγιο».
+    get("/fiscal/buyers/users/:user_id", AdminFiscalBuyersController, :show_user)
+    put("/fiscal/buyers/users/:user_id", AdminFiscalBuyersController, :save_user)
+    delete("/fiscal/buyers/users/:user_id", AdminFiscalBuyersController, :delete_user)
+
+    get(
+      "/fiscal/buyers/corporate-clients/:id",
+      AdminFiscalBuyersController,
+      :show_corporate_client
+    )
+
+    put(
+      "/fiscal/buyers/corporate-clients/:id",
+      AdminFiscalBuyersController,
+      :save_corporate_client
+    )
+
+    delete(
+      "/fiscal/buyers/corporate-clients/:id",
+      AdminFiscalBuyersController,
+      :delete_corporate_client
+    )
+
+    get("/fiscal/buyers/lookup/:tax_id", AdminFiscalBuyersController, :lookup)
+    post("/fiscal/documents/:id/invoice", AdminFiscalBuyersController, :convert)
     # ADR-273: the box's fiscal connections as one set and «Δοκιμή σύνδεσης».
     get("/fiscal/connections", AdminFiscalConnectionsController, :index)
     post("/fiscal/connections/:kind/check", AdminFiscalConnectionsController, :check)
@@ -2102,6 +2142,9 @@ defmodule PaleeWeb.Router do
 
     # ADR-612: «Δώρο ή χάρη» and its history.
     get("/finance/members/:id/benefits", AdminMemberBenefitController, :index)
+    # ADR-760: the «Αρχείο ενεργειών» and its CSV.
+    get("/activity-log", AdminActivityLogController, :index)
+    get("/activity-log/export", AdminActivityLogController, :export)
     post("/finance/members/:id/benefits", AdminMemberBenefitController, :create)
 
     post(

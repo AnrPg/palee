@@ -17,6 +17,7 @@ defmodule Palee.Application.Payments.OnlineSales do
   require Logger
 
   alias Palee.Application.{PublicBox, PublicURL, SubmitBooking}
+  alias Palee.Application.Fiscal.PaymentDocuments
   alias Palee.Application.Payments.{CardSurcharges, PackageAudience}
   alias Palee.Application.Shop.Checkout
   alias Palee.{Finance, Fiscal, Identity, Organizations, Payments, Shop}
@@ -203,6 +204,8 @@ defmodule Palee.Application.Payments.OnlineSales do
     with {:ok, package} <- package_for_sale(context, package_id),
          # ADR-342: refused before any money is taken, not after.
          :ok <- eligible(context, package, now),
+         # ADR-830: a box that issues only invoices needs the buyer's details.
+         :ok <- PaymentDocuments.check(context, context.user_id),
          true <-
            Payments.available?(context, online_purpose(package)) ||
              {:error, :online_payments_unavailable},

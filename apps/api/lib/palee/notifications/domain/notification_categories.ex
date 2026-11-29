@@ -29,7 +29,7 @@ defmodule Palee.Notifications.Domain.NotificationCategories do
       locked: false,
       audience: "everyone",
       types: ~w(
-        booking_approved booking_rejected booking_waitlist_promoted
+        booking_approved booking_rejected booking_waitlist_promoted booking_waitlisted_by_staff
         trial_accepted trial_declined trial_reminder trial_follow_up trial_class_cancelled
         appointment_booked appointment_cancelled class_cancelled
         season_confirmed season_declined season_cancelled
@@ -109,7 +109,7 @@ defmodule Palee.Notifications.Domain.NotificationCategories do
         shop_stock_low shop_order_placed payment_needs_attention fiscal_connection_failed
         fiscal_documents_not_reported
         site_request webhook_disabled site_template_changed
-        workout_kind_adopted box_screen_taken
+        workout_kind_adopted box_screen_taken activity_log_digest
       )
     },
     %{

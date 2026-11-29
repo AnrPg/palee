@@ -125,6 +125,8 @@ export type ScheduleBooking = {
   id: string;
   user_id: string;
   user_nickname?: string | null;
+  /** The person's photo (staff roster), null without one. */
+  user_avatar_url?: string | null;
   status: "pending" | "approved" | "rejected" | "cancelled" | "waitlisted";
   admin_message?: string | null;
   inserted_at: string;
@@ -136,6 +138,8 @@ export type ScheduleBooking = {
   waitlist_priority?: number | null;
   /** 1-based place in the queue, only while waitlisted. */
   waitlist_position?: number | null;
+  /** ADR-790: staff put this person on the waitlist (staff roster only). */
+  waitlisted_by_staff?: boolean;
   /** The member's own attendance on this class (TD-105), e.g. "attended". */
   attendance_status?: string | null;
   /** When the member may check themselves in (own booking only). */

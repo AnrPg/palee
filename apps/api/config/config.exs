@@ -45,10 +45,12 @@ config :palee, Oban,
        {"0 2 * * *", Palee.Workers.MarkOverdueInvoicesJob},
        {"9 * * * *", Palee.Workers.SubscriptionChargesJob},
        {"21 * * * *", Palee.Workers.LapsePackageRequestsJob},
+       {"53 * * * *", Palee.Workers.ActivityLogBackfillJob},
        {"39 * * * *", Palee.Workers.StartWaitingPackagesJob},
        # ADR-346: automatic messages (outbox every 5 minutes, daily recipes hourly).
        {"*/5 * * * *", Palee.Workers.DispatchAutomationsJob},
        {"7 * * * *", Palee.Workers.DailyAutomationsJob},
+       {"3 * * * *", Palee.Workers.ActivityLogDigestJob},
        # ADR-347: «Σε κίνδυνο», scored once a day before the boxes open.
        {"30 3 * * *", Palee.Workers.RefreshMemberRisksJob},
        {"17 * * * *", Palee.Workers.ReconcileEntitlementReservationsJob},
@@ -734,6 +736,7 @@ config :palee, :package_request_store, Palee.Infrastructure.Finance.EctoPackageR
 config :palee, :package_audience_store, Palee.Infrastructure.Finance.EctoPackageAudienceStore
 config :palee, :package_terms_store, Palee.Infrastructure.Finance.EctoPackageTermsStore
 config :palee, :member_benefit_store, Palee.Infrastructure.Finance.EctoMemberBenefitStore
+config :palee, :activity_log_store, Palee.Infrastructure.ActivityLog.EctoActivityLogStore
 # ADR-341: coach pay and commissions.
 config :palee, :coach_pay_store, Palee.Infrastructure.CoachPay.EctoCoachPayStore
 config :palee, :coach_pay_work_source, Palee.Application.CoachPay.WorkSource

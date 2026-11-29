@@ -12,6 +12,7 @@ defmodule Palee.Application.Fiscal.PaymentDocumentsTest do
   alias Palee.Application.Fiscal.PaymentDocuments
 
   @identity %{
+    document_issuance: "receipts",
     legal_name: "CrossFit Αθήνα ΙΚΕ",
     country_code: "GR",
     tax_id: "090000045",

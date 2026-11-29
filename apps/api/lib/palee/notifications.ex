@@ -1019,6 +1019,7 @@ defmodule Palee.Notifications do
         organization_id: field(payload, :organization_id),
         box_name: field(payload, :box_name),
         package_name: field(payload, :package_name),
+        replacement_package_name: field(payload, :replacement_package_name),
         cancelled_bookings: field(payload, :cancelled_bookings),
         reason: field(payload, :reason),
         dedupe_key: "package_removed:#{field(payload, :removal_id)}",
@@ -1091,6 +1092,20 @@ defmodule Palee.Notifications do
         scheduled_class_id: field(payload, :scheduled_class_id),
         status: field(payload, :status),
         url: "/box/schedule"
+      })
+
+  # ADR-790: staff put the member on a full class's waitlist.
+  def process_event("booking_waitlisted_by_staff", payload),
+    do:
+      enqueue_simple(:booking_waitlisted_by_staff, payload, %{
+        organization_id: field(payload, :organization_id),
+        booking_id: field(payload, :booking_id),
+        scheduled_class_id: field(payload, :scheduled_class_id),
+        class_name: field(payload, :class_name),
+        class_starts_at: field(payload, :class_starts_at),
+        position: field(payload, :position),
+        dedupe_key: "booking_waitlisted_by_staff:#{field(payload, :booking_id)}",
+        url: "/box/schedule?open_slot=#{field(payload, :scheduled_class_id)}"
       })
 
   # ADR-200: staff cancelled a class the member had a place in.
@@ -1379,6 +1394,21 @@ defmodule Palee.Notifications do
       enqueue_simple(:webhook_disabled, payload, %{
         host: field(payload, :host),
         reason: field(payload, :reason),
+        dedupe_key: field(payload, :dedupe_key),
+        url: field(payload, :url)
+      })
+
+  # ADR-760 (ANR 12B): to each owner, once per box and day (the dedupe key
+  # has both); title and body come written in the owner's language.
+  def process_event("activity_log_digest", payload),
+    do:
+      enqueue_simple(:activity_log_digest, payload, %{
+        organization_id: field(payload, :organization_id),
+        date: field(payload, :date),
+        total: field(payload, :total),
+        counts: field(payload, :counts),
+        title: field(payload, :title),
+        body: field(payload, :body),
         dedupe_key: field(payload, :dedupe_key),
         url: field(payload, :url)
       })

@@ -82,7 +82,8 @@ defmodule Palee.Application.Programmes.Fulfilment do
         invoice: recorded.invoice,
         description: description,
         amount_cents: recorded.payment.amount_cents,
-        replayed: recorded.replayed
+        replayed: recorded.replayed,
+        payer_user_id: purchase.user_id
       }
 
       case PaymentDocuments.issue(context, received, nil, now) do

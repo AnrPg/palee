@@ -121,8 +121,22 @@ defmodule PaleeWeb.RouteCapabilities do
     {W.AdminUserController, :schedule} => [:view_client_training, :run_classes],
     {W.AdminUserController, :program_workout} => [:manage_coaching],
     {W.AdminUserController, :program_workout_for_users} => [:manage_coaching],
-    {W.AdminUserController, :place_in_class} => [:book_for_clients, :manage_schedule],
-    {W.AdminUserController, :class_placement_options} => [:book_for_clients, :manage_schedule],
+    # ADR-790: coaches in the classes they run (ClassPlacementAccess).
+    {W.AdminUserController, :place_in_class} => [
+      :book_for_clients,
+      :manage_schedule,
+      :run_classes
+    ],
+    {W.AdminUserController, :place_on_waitlist} => [
+      :book_for_clients,
+      :manage_schedule,
+      :run_classes
+    ],
+    {W.AdminUserController, :class_placement_options} => [
+      :book_for_clients,
+      :manage_schedule,
+      :run_classes
+    ],
     {W.AdminUserController, :prs} => [:view_client_training],
     {W.AdminUserController, :pr_members} => [:view_client_training],
     {W.AdminUserController, :incidents} => [:view_health],
@@ -134,6 +148,8 @@ defmodule PaleeWeb.RouteCapabilities do
     {W.AdminUserController, :delete} => [:manage_memberships],
     {W.AdminUserController, :update_role} => [:grant_staff_roles],
     {W.AdminUserController, :update_roles} => [:grant_staff_roles],
+    {W.AdminUserController, :change_client_roles} => [:grant_staff_roles],
+    {W.AdminUserController, :preview_client_roles} => [:grant_staff_roles],
     {W.AdminUserController, :update_coach_scope} => [:set_head_coach],
     {W.StaffLocationScopeController, :update} => [:grant_staff_roles],
     {W.AdminUserController, :membership_status} => [:view_membership_status],
@@ -315,6 +331,23 @@ defmodule PaleeWeb.RouteCapabilities do
     {W.AdminFiscalRegistryController, :connection} => [:view_finance_reports],
     {W.AdminFiscalRegistryController, :save_connection} => [:manage_billing],
     {W.AdminFiscalRegistryController, :lookup} => [:manage_billing],
+    # ADR-830: the desk reads, keeps and looks up a member's billing details
+    # and turns a receipt into an invoice; companies are billing's.
+    {W.AdminFiscalBuyersController, :show_user} => [
+      :take_payments,
+      :manage_billing,
+      :view_finance_reports
+    ],
+    {W.AdminFiscalBuyersController, :save_user} => [:take_payments, :manage_billing],
+    {W.AdminFiscalBuyersController, :delete_user} => [:take_payments, :manage_billing],
+    {W.AdminFiscalBuyersController, :lookup} => [:take_payments, :manage_billing],
+    {W.AdminFiscalBuyersController, :convert} => [:take_payments, :manage_billing],
+    {W.AdminFiscalBuyersController, :show_corporate_client} => [
+      :manage_billing,
+      :view_finance_reports
+    ],
+    {W.AdminFiscalBuyersController, :save_corporate_client} => [:manage_billing],
+    {W.AdminFiscalBuyersController, :delete_corporate_client} => [:manage_billing],
     # ADR-273: the box's fiscal connections as one set and «Δοκιμή σύνδεσης».
     {W.AdminFiscalConnectionsController, :index} => [:view_finance_reports],
     {W.AdminFiscalConnectionsController, :check} => [:manage_billing],
@@ -576,6 +609,10 @@ defmodule PaleeWeb.RouteCapabilities do
       :manage_memberships
     ],
     {W.AdminMemberBenefitController, :create} => [:take_payments],
+    # ADR-760: each area has its own capability; the use case narrows the
+    # rows to the areas the reader holds.
+    {W.AdminActivityLogController, :index} => Palee.ActivityLog.Domain.Visibility.capabilities(),
+    {W.AdminActivityLogController, :export} => [:export_activity_log],
     {W.AdminMemberBenefitController, :revoke} => [:take_payments],
     {W.AdminFinanceController, :create_receipt} => [:take_payments],
     # ADR-222: front desk takes the money and leaves the document the billing

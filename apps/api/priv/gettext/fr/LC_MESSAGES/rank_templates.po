@@ -4876,8 +4876,8 @@ msgstr "Cossack squat en amplitude complète de chaque côté"
 msgid "Head-on-floor bridge (crown) with control"
 msgstr "Pont tête au sol (sommet du crâne) avec contrôle"
 
-msgid "Shoulder dislocates with band or dowel"
-msgstr "Dislocations d'épaules avec élastique ou bâton"
+msgid "Shoulder pass-throughs with band or dowel"
+msgstr "Pass-throughs d'épaules avec élastique ou bâton"
 
 msgid "Front split with hips on cushion or blocks"
 msgstr "Grand écart facial hanches sur coussin ou briques"

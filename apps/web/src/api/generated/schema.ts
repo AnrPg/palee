@@ -5749,6 +5749,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/org/{organization_slug}/admin/activity-log": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Who on the staff changed what, when, to whom and why, newest first */
+        get: operations["PaleeWeb.AdminActivityLogController.index"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/org/{organization_slug}/admin/activity-log/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The activity log as CSV, with the same filters (owner, admins, accountant) */
+        get: operations["PaleeWeb.AdminActivityLogController.export"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/org/{organization_slug}/admin/ai-settings": {
         parameters: {
             query?: never;
@@ -9007,7 +9041,7 @@ export interface paths {
         /** What removing a member's package would do (ADR-660): unpaid invoices, money kept, bookings */
         get: operations["PaleeWeb.AdminFinanceController.package_removal_preview"];
         put?: never;
-        /** Remove a member's package completely from today (ADR-660); undone within a minute, then settled */
+        /** Remove a member's package completely from today, or change it for another (ADR-660); undone within a minute, then settled */
         post: operations["PaleeWeb.AdminFinanceController.remove_package"];
         delete?: never;
         options?: never;
@@ -9595,6 +9629,67 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/org/{organization_slug}/admin/fiscal/buyers/corporate-clients/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A corporate client's billing details for its invoices */
+        get: operations["PaleeWeb.AdminFiscalBuyersController.show_corporate_client"];
+        /** Keep a corporate client's billing details: its period invoices become invoices */
+        put: operations["PaleeWeb.AdminFiscalBuyersController.save_corporate_client"];
+        post?: never;
+        /** Forget a corporate client's billing details */
+        delete: operations["PaleeWeb.AdminFiscalBuyersController.delete_corporate_client"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/org/{organization_slug}/admin/fiscal/buyers/lookup/{tax_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Billing details of a Greek business or professional by ΑΦΜ (AADE registry)
+         * @description Errors: `invalid_tax_id`, `registry_not_connected`, `registry_credentials_rejected`, `registry_not_found`, `registry_limit_reached`, `registry_unavailable`.
+         */
+        get: operations["PaleeWeb.AdminFiscalBuyersController.lookup"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/org/{organization_slug}/admin/fiscal/buyers/users/{user_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A member's billing details for invoices, and which documents the box issues */
+        get: operations["PaleeWeb.AdminFiscalBuyersController.show_user"];
+        /**
+         * Keep a member's billing details: their next payments get invoices
+         * @description Only in a box that issues invoices (`invoices_not_issued`). The tax number is checked against its country's rules; field errors come back as `validation_failed`.
+         */
+        put: operations["PaleeWeb.AdminFiscalBuyersController.save_user"];
+        post?: never;
+        /** Forget a member's billing details: their next payments get receipts */
+        delete: operations["PaleeWeb.AdminFiscalBuyersController.delete_user"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/org/{organization_slug}/admin/fiscal/closings": {
         parameters: {
             query?: never;
@@ -9771,6 +9866,26 @@ export interface paths {
         get: operations["PaleeWeb.AdminFiscalTaxController.document_html"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/org/{organization_slug}/admin/fiscal/documents/{id}/invoice": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Replace a receipt with an invoice («Μετατροπή σε τιμολόγιο»)
+         * @description The receipt is credited in full (reason `invoice_requested`) and an invoice with the same lines is issued to `buyer`, both today. Repeating it returns the same pair. Errors: `invoices_not_issued`, `not_a_receipt`, `receipt_already_credited`.
+         */
+        post: operations["PaleeWeb.AdminFiscalBuyersController.convert"];
         delete?: never;
         options?: never;
         head?: never;
@@ -13533,6 +13648,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/org/{organization_slug}/admin/users/roles/changes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Change the box roles of one or many clients (ADR-812)
+         * @description Each person's roles become their current roles plus `add` minus `remove`, through the same checks as `PUT /users/{id}/roles`. The new roles must keep a buyer role (member, athlete or guest). One person failing does not undo the others.
+         */
+        post: operations["PaleeWeb.AdminUserController.change_client_roles"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/org/{organization_slug}/admin/users/roles/changes/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Preview a change of box roles of one or many clients (ADR-812)
+         * @description Nothing changes. Each result carries the roles the person would have and the impact: future bookings that would be cancelled and the running package that stays to its end.
+         */
+        post: operations["PaleeWeb.AdminUserController.preview_client_roles"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/org/{organization_slug}/admin/users/{id}": {
         parameters: {
             query?: never;
@@ -13566,6 +13721,26 @@ export interface paths {
         put?: never;
         /** Book a member into a class, optionally moving them out of an upcoming booking in one transaction (ADR-232) */
         post: operations["PaleeWeb.AdminUserController.place_in_class"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/org/{organization_slug}/admin/users/{id}/class-waitlist": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Put a member on a full class's waitlist (ADR-790)
+         * @description Staff of the class's branch put an active member on the waitlist of a future, full class, at the end or first in line. The package is checked as for a staff placement; when a place opens the entry is booked and approved at once. The member is notified.
+         */
+        post: operations["PaleeWeb.AdminUserController.place_on_waitlist"];
         delete?: never;
         options?: never;
         head?: never;
@@ -15475,6 +15650,45 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/org/{organization_slug}/me/billing-details": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My billing details at this box, and which documents it issues */
+        get: operations["PaleeWeb.MyBillingDetailsController.show"];
+        /**
+         * Keep my billing details: my next payments at this box get invoices
+         * @description Only at a box that issues invoices (`invoices_not_issued`).
+         */
+        put: operations["PaleeWeb.MyBillingDetailsController.save"];
+        post?: never;
+        /** Remove my billing details: my next payments get receipts */
+        delete: operations["PaleeWeb.MyBillingDetailsController.delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/org/{organization_slug}/me/billing-details/lookup/{tax_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Fill in billing details from a Greek ΑΦΜ (AADE registry of the box) */
+        get: operations["PaleeWeb.MyBillingDetailsController.lookup"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/org/{organization_slug}/me/box-review": {
         parameters: {
             query?: never;
@@ -16000,6 +16214,23 @@ export interface paths {
          * @description Yes adds me to the box's email list (Mailchimp or Brevo) at the next sync with my email and first name only; no unsubscribes me there.
          */
         put: operations["PaleeWeb.MarketingConsentController.update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/org/{organization_slug}/me/membership/activity": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What the box shared with me about changes to my membership */
+        get: operations["PaleeWeb.MemberActivityController.index"];
+        put?: never;
         post?: never;
         delete?: never;
         options?: never;
@@ -22068,6 +22299,109 @@ export interface components {
                 title: string | null;
                 workout_type?: string | null;
             }[];
+        };
+        /**
+         * ActivityLogEntry
+         * @description One change staff made: who, what, when, to whom and why (insert-only)
+         */
+        ActivityLogEntry: {
+            /** @enum {string} */
+            action: "accounting_export.request" | "appointment.attendance" | "appointment.book" | "appointment.cancel" | "appointment.slot_cancel" | "appointment.slot_create" | "assigned_workout.create" | "assigned_workout.delete" | "assigned_workout.update" | "attendance.record" | "attendance.remove" | "automation.update" | "benefit.give" | "benefit.revoke" | "booking.approve" | "booking.reject" | "box_review.reply" | "box_review.report" | "box_screen.create" | "box_screen.delete" | "box_screen.override_end" | "box_screen.override_set" | "box_screen.pairing_code" | "box_screen.update" | "branch.archive" | "branch.create" | "branch.update" | "business.activation_request" | "card_surcharge.update" | "challenge.create" | "challenge.delete" | "challenge.update" | "channel.settings_save" | "channel.template_delete" | "channel.template_save" | "check_in.door_rotate" | "check_in.member" | "check_in.member_code_revoke" | "check_in.nfc_rotate" | "check_in.nfc_update" | "check_in.poster_rotate" | "check_in.poster_update" | "check_in.record" | "check_in.settings_update" | "class.booking_workout" | "class.create" | "class.day_workout_follow" | "class.delete" | "class.live_workout" | "class.series_create" | "class.state_change" | "class.update" | "class.workout_link" | "class.workouts_set" | "class_notice.send" | "class_type.create" | "class_type.delete" | "class_type.update" | "cleaning.area_archive" | "cleaning.area_create" | "cleaning.area_update" | "cleaning.finish" | "cleaning.schedule_delete" | "cleaning.schedule_set" | "cleaning.start" | "club.archive" | "club.create" | "club.member_remove" | "club.request_answer" | "club.update" | "coach_note.create" | "coach_note.delete" | "coach_note.update" | "coaching_relationship.create" | "coaching_relationship.end" | "community.group_decide" | "community.group_reopen" | "community.report_act" | "community.settings_update" | "contact.consent" | "contact.delete" | "contact.save" | "corporate.client_create" | "corporate.client_update" | "corporate.invoice_create" | "corporate.invoice_send" | "corporate.invoice_status" | "corporate.payment_record" | "corporate.payment_reverse" | "corporate.seat_add" | "corporate.seat_end" | "credit.apply" | "credit.create" | "credit.reverse" | "data_export.create" | "day_workout.delete" | "day_workout.set" | "demo_data.remove" | "demo_data.seed" | "document.request" | "document.request_cancel" | "document.requirement_set" | "document.settings_update" | "document.template_archive" | "document.template_create" | "document.template_publish" | "door.create" | "door.delete" | "door.token_rotate" | "door.unlock" | "door.update" | "email_sender.delete" | "email_sender.save" | "event.attendee_remove" | "event.cancel" | "event.check_in" | "event.cohost_answer" | "event.cohost_invite" | "event.cohost_remove" | "event.cohost_trial_offer" | "event.create" | "event.mark_paid" | "event.message" | "event.refund" | "event.trial_offer" | "event.update" | "finance_record.purge" | "fiscal.buyer_delete" | "fiscal.buyer_save" | "fiscal.connection_save" | "fiscal.convert_to_invoice" | "fiscal.credit_note" | "fiscal.document_email" | "fiscal.einvoice_retry" | "fiscal.export_settings_save" | "fiscal.identity_save" | "fiscal.null_receipt" | "fiscal.tax_rates_save" | "fiscal.till_retry" | "fiscal.transmission_retry" | "fitness_display.update" | "floor_plan.create" | "floor_plan.delete" | "floor_plan.update" | "follower_invite.send" | "form_review.complete" | "health_certificate.add" | "health_certificate.delete" | "import.apply" | "import.create" | "import.delete" | "import.invite" | "import.undo" | "injury.create" | "injury.heal" | "injury.reopen" | "injury.update" | "injury_warning.acknowledge" | "integration.delivery_replay" | "integration.email_list_delete" | "integration.email_list_save" | "integration.email_list_sync" | "integration.key_create" | "integration.key_revoke" | "integration.key_rotate" | "integration.unsubscribe_url_rotate" | "integration.webhook_create" | "integration.webhook_delete" | "integration.webhook_secret_rotate" | "integration.webhook_update" | "inventory.machine_archive" | "inventory.machine_create" | "inventory.machine_event" | "inventory.machine_place" | "inventory.machine_update" | "inventory.supply_archive" | "inventory.supply_create" | "inventory.supply_low" | "inventory.supply_movement" | "inventory.supply_update" | "invoice.create" | "invoice.file_attach" | "invoice.issue" | "invoice.renewal_create" | "invoice.update" | "invoice.void" | "join_request.accept" | "join_request.decline" | "lead.contacted" | "lead.convert" | "lead.create" | "lead.delete" | "lead.import" | "lead.move" | "lead.note" | "lead.opt_out" | "lead.task_add" | "lead.task_done" | "lead.update" | "logo.remove" | "logo.set" | "member.branches_change" | "member.class_placement" | "member.coach_scope_change" | "member.guest_create" | "member.home_branch_change" | "member.leave_record" | "member.leave_undo" | "member.programming" | "member.remove" | "member.risk_contacted" | "member.risk_snooze" | "member.role_change" | "member.status_reset" | "member.status_set" | "member.update" | "message.cancel" | "message.retry" | "message.send" | "metric.reset" | "metric.reset_undo" | "nutrition_plan.save" | "organization.archive" | "organization.transfer" | "package.assign" | "package.auto_renew" | "package.beneficiary_add" | "package.beneficiary_remove" | "package.create" | "package.end_reset" | "package.end_set" | "package.entitlements_refresh" | "package.freeze" | "package.freeze_cancel" | "package.removal_undo" | "package.remove" | "package.retire" | "package.update" | "package_audience.exception_add" | "package_audience.exception_remove" | "package_audience.featured_update" | "package_audience.package_update" | "package_audience.update" | "package_request.activate_unpaid" | "package_request.collect" | "package_request.decline" | "pay_item.archive" | "pay_item.create" | "pay_item.update" | "pay_period.adjustment_add" | "pay_period.adjustment_delete" | "pay_period.approve" | "pay_period.calculate" | "pay_period.create" | "pay_period.item_line_add" | "pay_period.item_restore" | "pay_period.line_basis" | "pay_period.reopen" | "pay_rule.archive" | "pay_rule.create" | "pay_rule.update" | "payment.card_link" | "payment.charge_dismiss" | "payment.charge_retry" | "payment.receipt_email" | "payment.receive" | "payment.record" | "payment.refund" | "payment.retry" | "payment.reverse" | "payment.terminal_cancel" | "payment.terminal_result" | "payment.terminal_start" | "payment_account.connect" | "payment_account.disconnect" | "payment_account.options" | "payment_account.save" | "perk.claim_revoke" | "perk.claim_use" | "perk.codes_add" | "perk.create" | "perk.delete" | "perk.expire" | "perk.pause" | "perk.publish" | "perk.update" | "programme.archive" | "programme.cover_remove" | "programme.cover_set" | "programme.create" | "programme.publish" | "programme.refund" | "programme.restore" | "programme.review_moderate" | "programme.update" | "promotion.code_create" | "promotion.create" | "promotion.redeem" | "public_profile.photo_add" | "public_profile.publish" | "public_profile.unpublish" | "public_profile.update" | "rank.award" | "rank.revoke" | "rank.skill_check" | "rank.skills_batch" | "rank_ladder.create" | "rank_ladder.delete" | "rank_ladder.update" | "receipt.create" | "reconciliation.match" | "reconciliation.record" | "reconciliation.unmatch" | "referral.approve" | "referral.create" | "referral.friend_gift" | "referral.reassign" | "referral.reject" | "referral.reward_create" | "referral.reward_given" | "referral.reward_status" | "referral.status" | "referral_program.create" | "referral_program.update" | "review.status" | "review_asks.update" | "role_access.change" | "scale_levels.update" | "scaling_suggestion.approve" | "scaling_suggestion.dismiss" | "season.create" | "season.enrollment_confirm" | "season.enrollment_decline" | "season.enrollment_remove" | "season.update" | "settings.ai" | "settings.onboarding" | "settings.recipe_apply" | "settings.time_zone" | "settings.update" | "shop.desk_sale" | "shop.order_cancel" | "shop.order_fiscal_receipt" | "shop.order_payment" | "shop.order_pickup" | "shop.order_ready" | "shop.order_refund" | "shop.pricing_target" | "shop.product_create" | "shop.product_promote" | "shop.product_status" | "shop.product_update" | "shop.promotion_code_update" | "shop.stock_movement" | "shop.variant_archive" | "shop.variant_create" | "shop.variant_update" | "space.archive" | "space.cleaning_point_add" | "space.cleaning_point_delete" | "space.cleaning_point_update" | "space.cleaning_points_order" | "space.create" | "space.photo_add" | "space.photo_delete" | "space.photo_update" | "space.photos_order" | "space.restore" | "space.settings_update" | "space.unavailable" | "space.unavailable_end" | "space.update" | "training_goal.set" | "trial.accept" | "trial.attendance" | "trial.decline" | "trial_policy.update" | "video.archive" | "video.create" | "video.publish" | "video.update" | "website.domain_add" | "website.domain_instructions" | "website.domain_primary" | "website.domain_remove" | "website.draft_discard" | "website.publish" | "website.translations_keep" | "website.translations_machine" | "website.translations_save" | "website.update" | "workout.copy" | "workout.create" | "workout.delete" | "workout.duplicate" | "workout.exercise_matches" | "workout.goals_update" | "workout.publish" | "workout.reopen" | "workout.update" | "workout_folder.create" | "workout_folder.delete" | "workout_folder.update" | "workout_type.create" | "workout_type.merge" | "workout_type.update";
+            /** @description Who on the staff did it, with their roles then; null for the system */
+            actor: {
+                /** Format: uuid */
+                id: string;
+                name: string | null;
+                roles: string[];
+            } | null;
+            /** @enum {string} */
+            area: "members" | "money" | "packages" | "classes" | "training" | "spaces" | "shop" | "community" | "communication" | "staff_pay" | "settings";
+            /** @description What the use case added: `changes` (field, before, after as text), and keys of its own (e.g. `kind`, `starts_on`, `ends_on`, `amount_cents`) */
+            details: {
+                changes?: {
+                    after?: string | null;
+                    before?: string | null;
+                    field: string;
+                }[];
+            } & {
+                [key: string]: unknown;
+            };
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            occurred_at: string;
+            person: {
+                /** Format: uuid */
+                id: string;
+                name: string | null;
+            } | null;
+            reason: string | null;
+            /** @description The member sees this row (5A) */
+            reason_shared: boolean;
+            /** @description The person's account was deleted: reason and details are gone (9A) */
+            redacted: boolean;
+            /** @description In the owner's daily summary (12B) */
+            sensitive: boolean;
+            /** @enum {string} */
+            source: "request" | "backfill" | "system";
+            /** @description The ids the request named (path parameters) */
+            subject: {
+                [key: string]: string;
+            };
+            subject_label: string | null;
+        };
+        /** ActivityLogPage */
+        ActivityLogPage: {
+            /** @description The areas this reader may see */
+            areas: ("members" | "money" | "packages" | "classes" | "training" | "spaces" | "shop" | "community" | "communication" | "staff_pay" | "settings")[];
+            can_export: boolean;
+            entries: {
+                /** @enum {string} */
+                action: "accounting_export.request" | "appointment.attendance" | "appointment.book" | "appointment.cancel" | "appointment.slot_cancel" | "appointment.slot_create" | "assigned_workout.create" | "assigned_workout.delete" | "assigned_workout.update" | "attendance.record" | "attendance.remove" | "automation.update" | "benefit.give" | "benefit.revoke" | "booking.approve" | "booking.reject" | "box_review.reply" | "box_review.report" | "box_screen.create" | "box_screen.delete" | "box_screen.override_end" | "box_screen.override_set" | "box_screen.pairing_code" | "box_screen.update" | "branch.archive" | "branch.create" | "branch.update" | "business.activation_request" | "card_surcharge.update" | "challenge.create" | "challenge.delete" | "challenge.update" | "channel.settings_save" | "channel.template_delete" | "channel.template_save" | "check_in.door_rotate" | "check_in.member" | "check_in.member_code_revoke" | "check_in.nfc_rotate" | "check_in.nfc_update" | "check_in.poster_rotate" | "check_in.poster_update" | "check_in.record" | "check_in.settings_update" | "class.booking_workout" | "class.create" | "class.day_workout_follow" | "class.delete" | "class.live_workout" | "class.series_create" | "class.state_change" | "class.update" | "class.workout_link" | "class.workouts_set" | "class_notice.send" | "class_type.create" | "class_type.delete" | "class_type.update" | "cleaning.area_archive" | "cleaning.area_create" | "cleaning.area_update" | "cleaning.finish" | "cleaning.schedule_delete" | "cleaning.schedule_set" | "cleaning.start" | "club.archive" | "club.create" | "club.member_remove" | "club.request_answer" | "club.update" | "coach_note.create" | "coach_note.delete" | "coach_note.update" | "coaching_relationship.create" | "coaching_relationship.end" | "community.group_decide" | "community.group_reopen" | "community.report_act" | "community.settings_update" | "contact.consent" | "contact.delete" | "contact.save" | "corporate.client_create" | "corporate.client_update" | "corporate.invoice_create" | "corporate.invoice_send" | "corporate.invoice_status" | "corporate.payment_record" | "corporate.payment_reverse" | "corporate.seat_add" | "corporate.seat_end" | "credit.apply" | "credit.create" | "credit.reverse" | "data_export.create" | "day_workout.delete" | "day_workout.set" | "demo_data.remove" | "demo_data.seed" | "document.request" | "document.request_cancel" | "document.requirement_set" | "document.settings_update" | "document.template_archive" | "document.template_create" | "document.template_publish" | "door.create" | "door.delete" | "door.token_rotate" | "door.unlock" | "door.update" | "email_sender.delete" | "email_sender.save" | "event.attendee_remove" | "event.cancel" | "event.check_in" | "event.cohost_answer" | "event.cohost_invite" | "event.cohost_remove" | "event.cohost_trial_offer" | "event.create" | "event.mark_paid" | "event.message" | "event.refund" | "event.trial_offer" | "event.update" | "finance_record.purge" | "fiscal.buyer_delete" | "fiscal.buyer_save" | "fiscal.connection_save" | "fiscal.convert_to_invoice" | "fiscal.credit_note" | "fiscal.document_email" | "fiscal.einvoice_retry" | "fiscal.export_settings_save" | "fiscal.identity_save" | "fiscal.null_receipt" | "fiscal.tax_rates_save" | "fiscal.till_retry" | "fiscal.transmission_retry" | "fitness_display.update" | "floor_plan.create" | "floor_plan.delete" | "floor_plan.update" | "follower_invite.send" | "form_review.complete" | "health_certificate.add" | "health_certificate.delete" | "import.apply" | "import.create" | "import.delete" | "import.invite" | "import.undo" | "injury.create" | "injury.heal" | "injury.reopen" | "injury.update" | "injury_warning.acknowledge" | "integration.delivery_replay" | "integration.email_list_delete" | "integration.email_list_save" | "integration.email_list_sync" | "integration.key_create" | "integration.key_revoke" | "integration.key_rotate" | "integration.unsubscribe_url_rotate" | "integration.webhook_create" | "integration.webhook_delete" | "integration.webhook_secret_rotate" | "integration.webhook_update" | "inventory.machine_archive" | "inventory.machine_create" | "inventory.machine_event" | "inventory.machine_place" | "inventory.machine_update" | "inventory.supply_archive" | "inventory.supply_create" | "inventory.supply_low" | "inventory.supply_movement" | "inventory.supply_update" | "invoice.create" | "invoice.file_attach" | "invoice.issue" | "invoice.renewal_create" | "invoice.update" | "invoice.void" | "join_request.accept" | "join_request.decline" | "lead.contacted" | "lead.convert" | "lead.create" | "lead.delete" | "lead.import" | "lead.move" | "lead.note" | "lead.opt_out" | "lead.task_add" | "lead.task_done" | "lead.update" | "logo.remove" | "logo.set" | "member.branches_change" | "member.class_placement" | "member.coach_scope_change" | "member.guest_create" | "member.home_branch_change" | "member.leave_record" | "member.leave_undo" | "member.programming" | "member.remove" | "member.risk_contacted" | "member.risk_snooze" | "member.role_change" | "member.status_reset" | "member.status_set" | "member.update" | "message.cancel" | "message.retry" | "message.send" | "metric.reset" | "metric.reset_undo" | "nutrition_plan.save" | "organization.archive" | "organization.transfer" | "package.assign" | "package.auto_renew" | "package.beneficiary_add" | "package.beneficiary_remove" | "package.create" | "package.end_reset" | "package.end_set" | "package.entitlements_refresh" | "package.freeze" | "package.freeze_cancel" | "package.removal_undo" | "package.remove" | "package.retire" | "package.update" | "package_audience.exception_add" | "package_audience.exception_remove" | "package_audience.featured_update" | "package_audience.package_update" | "package_audience.update" | "package_request.activate_unpaid" | "package_request.collect" | "package_request.decline" | "pay_item.archive" | "pay_item.create" | "pay_item.update" | "pay_period.adjustment_add" | "pay_period.adjustment_delete" | "pay_period.approve" | "pay_period.calculate" | "pay_period.create" | "pay_period.item_line_add" | "pay_period.item_restore" | "pay_period.line_basis" | "pay_period.reopen" | "pay_rule.archive" | "pay_rule.create" | "pay_rule.update" | "payment.card_link" | "payment.charge_dismiss" | "payment.charge_retry" | "payment.receipt_email" | "payment.receive" | "payment.record" | "payment.refund" | "payment.retry" | "payment.reverse" | "payment.terminal_cancel" | "payment.terminal_result" | "payment.terminal_start" | "payment_account.connect" | "payment_account.disconnect" | "payment_account.options" | "payment_account.save" | "perk.claim_revoke" | "perk.claim_use" | "perk.codes_add" | "perk.create" | "perk.delete" | "perk.expire" | "perk.pause" | "perk.publish" | "perk.update" | "programme.archive" | "programme.cover_remove" | "programme.cover_set" | "programme.create" | "programme.publish" | "programme.refund" | "programme.restore" | "programme.review_moderate" | "programme.update" | "promotion.code_create" | "promotion.create" | "promotion.redeem" | "public_profile.photo_add" | "public_profile.publish" | "public_profile.unpublish" | "public_profile.update" | "rank.award" | "rank.revoke" | "rank.skill_check" | "rank.skills_batch" | "rank_ladder.create" | "rank_ladder.delete" | "rank_ladder.update" | "receipt.create" | "reconciliation.match" | "reconciliation.record" | "reconciliation.unmatch" | "referral.approve" | "referral.create" | "referral.friend_gift" | "referral.reassign" | "referral.reject" | "referral.reward_create" | "referral.reward_given" | "referral.reward_status" | "referral.status" | "referral_program.create" | "referral_program.update" | "review.status" | "review_asks.update" | "role_access.change" | "scale_levels.update" | "scaling_suggestion.approve" | "scaling_suggestion.dismiss" | "season.create" | "season.enrollment_confirm" | "season.enrollment_decline" | "season.enrollment_remove" | "season.update" | "settings.ai" | "settings.onboarding" | "settings.recipe_apply" | "settings.time_zone" | "settings.update" | "shop.desk_sale" | "shop.order_cancel" | "shop.order_fiscal_receipt" | "shop.order_payment" | "shop.order_pickup" | "shop.order_ready" | "shop.order_refund" | "shop.pricing_target" | "shop.product_create" | "shop.product_promote" | "shop.product_status" | "shop.product_update" | "shop.promotion_code_update" | "shop.stock_movement" | "shop.variant_archive" | "shop.variant_create" | "shop.variant_update" | "space.archive" | "space.cleaning_point_add" | "space.cleaning_point_delete" | "space.cleaning_point_update" | "space.cleaning_points_order" | "space.create" | "space.photo_add" | "space.photo_delete" | "space.photo_update" | "space.photos_order" | "space.restore" | "space.settings_update" | "space.unavailable" | "space.unavailable_end" | "space.update" | "training_goal.set" | "trial.accept" | "trial.attendance" | "trial.decline" | "trial_policy.update" | "video.archive" | "video.create" | "video.publish" | "video.update" | "website.domain_add" | "website.domain_instructions" | "website.domain_primary" | "website.domain_remove" | "website.draft_discard" | "website.publish" | "website.translations_keep" | "website.translations_machine" | "website.translations_save" | "website.update" | "workout.copy" | "workout.create" | "workout.delete" | "workout.duplicate" | "workout.exercise_matches" | "workout.goals_update" | "workout.publish" | "workout.reopen" | "workout.update" | "workout_folder.create" | "workout_folder.delete" | "workout_folder.update" | "workout_type.create" | "workout_type.merge" | "workout_type.update";
+                /** @description Who on the staff did it, with their roles then; null for the system */
+                actor: {
+                    /** Format: uuid */
+                    id: string;
+                    name: string | null;
+                    roles: string[];
+                } | null;
+                /** @enum {string} */
+                area: "members" | "money" | "packages" | "classes" | "training" | "spaces" | "shop" | "community" | "communication" | "staff_pay" | "settings";
+                /** @description What the use case added: `changes` (field, before, after as text), and keys of its own (e.g. `kind`, `starts_on`, `ends_on`, `amount_cents`) */
+                details: {
+                    changes?: {
+                        after?: string | null;
+                        before?: string | null;
+                        field: string;
+                    }[];
+                } & {
+                    [key: string]: unknown;
+                };
+                /** Format: uuid */
+                id: string;
+                /** Format: date-time */
+                occurred_at: string;
+                person: {
+                    /** Format: uuid */
+                    id: string;
+                    name: string | null;
+                } | null;
+                reason: string | null;
+                /** @description The member sees this row (5A) */
+                reason_shared: boolean;
+                /** @description The person's account was deleted: reason and details are gone (9A) */
+                redacted: boolean;
+                /** @description In the owner's daily summary (12B) */
+                sensitive: boolean;
+                /** @enum {string} */
+                source: "request" | "backfill" | "system";
+                /** @description The ids the request named (path parameters) */
+                subject: {
+                    [key: string]: string;
+                };
+                subject_label: string | null;
+            }[];
+            next_cursor: string | null;
         };
         /** AdminAnalyticsResetHistory */
         AdminAnalyticsResetHistory: {
@@ -31367,9 +31701,11 @@ export interface components {
         };
         /** CoachingRelationship */
         CoachingRelationship: {
+            client_avatar_url?: string | null;
             client_nickname?: string | null;
             /** Format: uuid */
             client_user_id: string;
+            coach_avatar_url?: string | null;
             coach_nickname?: string | null;
             /** Format: uuid */
             coach_user_id: string;
@@ -39974,6 +40310,76 @@ export interface components {
             content_type: "image/jpeg" | "image/webp";
         };
         /**
+         * MemberActivityEntry
+         * @description A change the box shared with the member; who on the staff did it is not shown
+         */
+        MemberActivityEntry: {
+            /** @enum {string} */
+            action: "accounting_export.request" | "appointment.attendance" | "appointment.book" | "appointment.cancel" | "appointment.slot_cancel" | "appointment.slot_create" | "assigned_workout.create" | "assigned_workout.delete" | "assigned_workout.update" | "attendance.record" | "attendance.remove" | "automation.update" | "benefit.give" | "benefit.revoke" | "booking.approve" | "booking.reject" | "box_review.reply" | "box_review.report" | "box_screen.create" | "box_screen.delete" | "box_screen.override_end" | "box_screen.override_set" | "box_screen.pairing_code" | "box_screen.update" | "branch.archive" | "branch.create" | "branch.update" | "business.activation_request" | "card_surcharge.update" | "challenge.create" | "challenge.delete" | "challenge.update" | "channel.settings_save" | "channel.template_delete" | "channel.template_save" | "check_in.door_rotate" | "check_in.member" | "check_in.member_code_revoke" | "check_in.nfc_rotate" | "check_in.nfc_update" | "check_in.poster_rotate" | "check_in.poster_update" | "check_in.record" | "check_in.settings_update" | "class.booking_workout" | "class.create" | "class.day_workout_follow" | "class.delete" | "class.live_workout" | "class.series_create" | "class.state_change" | "class.update" | "class.workout_link" | "class.workouts_set" | "class_notice.send" | "class_type.create" | "class_type.delete" | "class_type.update" | "cleaning.area_archive" | "cleaning.area_create" | "cleaning.area_update" | "cleaning.finish" | "cleaning.schedule_delete" | "cleaning.schedule_set" | "cleaning.start" | "club.archive" | "club.create" | "club.member_remove" | "club.request_answer" | "club.update" | "coach_note.create" | "coach_note.delete" | "coach_note.update" | "coaching_relationship.create" | "coaching_relationship.end" | "community.group_decide" | "community.group_reopen" | "community.report_act" | "community.settings_update" | "contact.consent" | "contact.delete" | "contact.save" | "corporate.client_create" | "corporate.client_update" | "corporate.invoice_create" | "corporate.invoice_send" | "corporate.invoice_status" | "corporate.payment_record" | "corporate.payment_reverse" | "corporate.seat_add" | "corporate.seat_end" | "credit.apply" | "credit.create" | "credit.reverse" | "data_export.create" | "day_workout.delete" | "day_workout.set" | "demo_data.remove" | "demo_data.seed" | "document.request" | "document.request_cancel" | "document.requirement_set" | "document.settings_update" | "document.template_archive" | "document.template_create" | "document.template_publish" | "door.create" | "door.delete" | "door.token_rotate" | "door.unlock" | "door.update" | "email_sender.delete" | "email_sender.save" | "event.attendee_remove" | "event.cancel" | "event.check_in" | "event.cohost_answer" | "event.cohost_invite" | "event.cohost_remove" | "event.cohost_trial_offer" | "event.create" | "event.mark_paid" | "event.message" | "event.refund" | "event.trial_offer" | "event.update" | "finance_record.purge" | "fiscal.buyer_delete" | "fiscal.buyer_save" | "fiscal.connection_save" | "fiscal.convert_to_invoice" | "fiscal.credit_note" | "fiscal.document_email" | "fiscal.einvoice_retry" | "fiscal.export_settings_save" | "fiscal.identity_save" | "fiscal.null_receipt" | "fiscal.tax_rates_save" | "fiscal.till_retry" | "fiscal.transmission_retry" | "fitness_display.update" | "floor_plan.create" | "floor_plan.delete" | "floor_plan.update" | "follower_invite.send" | "form_review.complete" | "health_certificate.add" | "health_certificate.delete" | "import.apply" | "import.create" | "import.delete" | "import.invite" | "import.undo" | "injury.create" | "injury.heal" | "injury.reopen" | "injury.update" | "injury_warning.acknowledge" | "integration.delivery_replay" | "integration.email_list_delete" | "integration.email_list_save" | "integration.email_list_sync" | "integration.key_create" | "integration.key_revoke" | "integration.key_rotate" | "integration.unsubscribe_url_rotate" | "integration.webhook_create" | "integration.webhook_delete" | "integration.webhook_secret_rotate" | "integration.webhook_update" | "inventory.machine_archive" | "inventory.machine_create" | "inventory.machine_event" | "inventory.machine_place" | "inventory.machine_update" | "inventory.supply_archive" | "inventory.supply_create" | "inventory.supply_low" | "inventory.supply_movement" | "inventory.supply_update" | "invoice.create" | "invoice.file_attach" | "invoice.issue" | "invoice.renewal_create" | "invoice.update" | "invoice.void" | "join_request.accept" | "join_request.decline" | "lead.contacted" | "lead.convert" | "lead.create" | "lead.delete" | "lead.import" | "lead.move" | "lead.note" | "lead.opt_out" | "lead.task_add" | "lead.task_done" | "lead.update" | "logo.remove" | "logo.set" | "member.branches_change" | "member.class_placement" | "member.coach_scope_change" | "member.guest_create" | "member.home_branch_change" | "member.leave_record" | "member.leave_undo" | "member.programming" | "member.remove" | "member.risk_contacted" | "member.risk_snooze" | "member.role_change" | "member.status_reset" | "member.status_set" | "member.update" | "message.cancel" | "message.retry" | "message.send" | "metric.reset" | "metric.reset_undo" | "nutrition_plan.save" | "organization.archive" | "organization.transfer" | "package.assign" | "package.auto_renew" | "package.beneficiary_add" | "package.beneficiary_remove" | "package.create" | "package.end_reset" | "package.end_set" | "package.entitlements_refresh" | "package.freeze" | "package.freeze_cancel" | "package.removal_undo" | "package.remove" | "package.retire" | "package.update" | "package_audience.exception_add" | "package_audience.exception_remove" | "package_audience.featured_update" | "package_audience.package_update" | "package_audience.update" | "package_request.activate_unpaid" | "package_request.collect" | "package_request.decline" | "pay_item.archive" | "pay_item.create" | "pay_item.update" | "pay_period.adjustment_add" | "pay_period.adjustment_delete" | "pay_period.approve" | "pay_period.calculate" | "pay_period.create" | "pay_period.item_line_add" | "pay_period.item_restore" | "pay_period.line_basis" | "pay_period.reopen" | "pay_rule.archive" | "pay_rule.create" | "pay_rule.update" | "payment.card_link" | "payment.charge_dismiss" | "payment.charge_retry" | "payment.receipt_email" | "payment.receive" | "payment.record" | "payment.refund" | "payment.retry" | "payment.reverse" | "payment.terminal_cancel" | "payment.terminal_result" | "payment.terminal_start" | "payment_account.connect" | "payment_account.disconnect" | "payment_account.options" | "payment_account.save" | "perk.claim_revoke" | "perk.claim_use" | "perk.codes_add" | "perk.create" | "perk.delete" | "perk.expire" | "perk.pause" | "perk.publish" | "perk.update" | "programme.archive" | "programme.cover_remove" | "programme.cover_set" | "programme.create" | "programme.publish" | "programme.refund" | "programme.restore" | "programme.review_moderate" | "programme.update" | "promotion.code_create" | "promotion.create" | "promotion.redeem" | "public_profile.photo_add" | "public_profile.publish" | "public_profile.unpublish" | "public_profile.update" | "rank.award" | "rank.revoke" | "rank.skill_check" | "rank.skills_batch" | "rank_ladder.create" | "rank_ladder.delete" | "rank_ladder.update" | "receipt.create" | "reconciliation.match" | "reconciliation.record" | "reconciliation.unmatch" | "referral.approve" | "referral.create" | "referral.friend_gift" | "referral.reassign" | "referral.reject" | "referral.reward_create" | "referral.reward_given" | "referral.reward_status" | "referral.status" | "referral_program.create" | "referral_program.update" | "review.status" | "review_asks.update" | "role_access.change" | "scale_levels.update" | "scaling_suggestion.approve" | "scaling_suggestion.dismiss" | "season.create" | "season.enrollment_confirm" | "season.enrollment_decline" | "season.enrollment_remove" | "season.update" | "settings.ai" | "settings.onboarding" | "settings.recipe_apply" | "settings.time_zone" | "settings.update" | "shop.desk_sale" | "shop.order_cancel" | "shop.order_fiscal_receipt" | "shop.order_payment" | "shop.order_pickup" | "shop.order_ready" | "shop.order_refund" | "shop.pricing_target" | "shop.product_create" | "shop.product_promote" | "shop.product_status" | "shop.product_update" | "shop.promotion_code_update" | "shop.stock_movement" | "shop.variant_archive" | "shop.variant_create" | "shop.variant_update" | "space.archive" | "space.cleaning_point_add" | "space.cleaning_point_delete" | "space.cleaning_point_update" | "space.cleaning_points_order" | "space.create" | "space.photo_add" | "space.photo_delete" | "space.photo_update" | "space.photos_order" | "space.restore" | "space.settings_update" | "space.unavailable" | "space.unavailable_end" | "space.update" | "training_goal.set" | "trial.accept" | "trial.attendance" | "trial.decline" | "trial_policy.update" | "video.archive" | "video.create" | "video.publish" | "video.update" | "website.domain_add" | "website.domain_instructions" | "website.domain_primary" | "website.domain_remove" | "website.draft_discard" | "website.publish" | "website.translations_keep" | "website.translations_machine" | "website.translations_save" | "website.update" | "workout.copy" | "workout.create" | "workout.delete" | "workout.duplicate" | "workout.exercise_matches" | "workout.goals_update" | "workout.publish" | "workout.reopen" | "workout.update" | "workout_folder.create" | "workout_folder.delete" | "workout_folder.update" | "workout_type.create" | "workout_type.merge" | "workout_type.update";
+            /** @enum {string} */
+            area: "members" | "money" | "packages" | "classes" | "training" | "spaces" | "shop" | "community" | "communication" | "staff_pay" | "settings";
+            /** @description What the use case added: `changes` (field, before, after as text), and keys of its own (e.g. `kind`, `starts_on`, `ends_on`, `amount_cents`) */
+            details: {
+                changes?: {
+                    after?: string | null;
+                    before?: string | null;
+                    field: string;
+                }[];
+            } & {
+                [key: string]: unknown;
+            };
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            occurred_at: string;
+            person: {
+                /** Format: uuid */
+                id: string;
+                name: string | null;
+            } | null;
+            reason: string | null;
+            redacted: boolean;
+            subject: {
+                [key: string]: string;
+            };
+            subject_label: string | null;
+        };
+        /** MemberActivityPage */
+        MemberActivityPage: {
+            entries: {
+                /** @enum {string} */
+                action: "accounting_export.request" | "appointment.attendance" | "appointment.book" | "appointment.cancel" | "appointment.slot_cancel" | "appointment.slot_create" | "assigned_workout.create" | "assigned_workout.delete" | "assigned_workout.update" | "attendance.record" | "attendance.remove" | "automation.update" | "benefit.give" | "benefit.revoke" | "booking.approve" | "booking.reject" | "box_review.reply" | "box_review.report" | "box_screen.create" | "box_screen.delete" | "box_screen.override_end" | "box_screen.override_set" | "box_screen.pairing_code" | "box_screen.update" | "branch.archive" | "branch.create" | "branch.update" | "business.activation_request" | "card_surcharge.update" | "challenge.create" | "challenge.delete" | "challenge.update" | "channel.settings_save" | "channel.template_delete" | "channel.template_save" | "check_in.door_rotate" | "check_in.member" | "check_in.member_code_revoke" | "check_in.nfc_rotate" | "check_in.nfc_update" | "check_in.poster_rotate" | "check_in.poster_update" | "check_in.record" | "check_in.settings_update" | "class.booking_workout" | "class.create" | "class.day_workout_follow" | "class.delete" | "class.live_workout" | "class.series_create" | "class.state_change" | "class.update" | "class.workout_link" | "class.workouts_set" | "class_notice.send" | "class_type.create" | "class_type.delete" | "class_type.update" | "cleaning.area_archive" | "cleaning.area_create" | "cleaning.area_update" | "cleaning.finish" | "cleaning.schedule_delete" | "cleaning.schedule_set" | "cleaning.start" | "club.archive" | "club.create" | "club.member_remove" | "club.request_answer" | "club.update" | "coach_note.create" | "coach_note.delete" | "coach_note.update" | "coaching_relationship.create" | "coaching_relationship.end" | "community.group_decide" | "community.group_reopen" | "community.report_act" | "community.settings_update" | "contact.consent" | "contact.delete" | "contact.save" | "corporate.client_create" | "corporate.client_update" | "corporate.invoice_create" | "corporate.invoice_send" | "corporate.invoice_status" | "corporate.payment_record" | "corporate.payment_reverse" | "corporate.seat_add" | "corporate.seat_end" | "credit.apply" | "credit.create" | "credit.reverse" | "data_export.create" | "day_workout.delete" | "day_workout.set" | "demo_data.remove" | "demo_data.seed" | "document.request" | "document.request_cancel" | "document.requirement_set" | "document.settings_update" | "document.template_archive" | "document.template_create" | "document.template_publish" | "door.create" | "door.delete" | "door.token_rotate" | "door.unlock" | "door.update" | "email_sender.delete" | "email_sender.save" | "event.attendee_remove" | "event.cancel" | "event.check_in" | "event.cohost_answer" | "event.cohost_invite" | "event.cohost_remove" | "event.cohost_trial_offer" | "event.create" | "event.mark_paid" | "event.message" | "event.refund" | "event.trial_offer" | "event.update" | "finance_record.purge" | "fiscal.buyer_delete" | "fiscal.buyer_save" | "fiscal.connection_save" | "fiscal.convert_to_invoice" | "fiscal.credit_note" | "fiscal.document_email" | "fiscal.einvoice_retry" | "fiscal.export_settings_save" | "fiscal.identity_save" | "fiscal.null_receipt" | "fiscal.tax_rates_save" | "fiscal.till_retry" | "fiscal.transmission_retry" | "fitness_display.update" | "floor_plan.create" | "floor_plan.delete" | "floor_plan.update" | "follower_invite.send" | "form_review.complete" | "health_certificate.add" | "health_certificate.delete" | "import.apply" | "import.create" | "import.delete" | "import.invite" | "import.undo" | "injury.create" | "injury.heal" | "injury.reopen" | "injury.update" | "injury_warning.acknowledge" | "integration.delivery_replay" | "integration.email_list_delete" | "integration.email_list_save" | "integration.email_list_sync" | "integration.key_create" | "integration.key_revoke" | "integration.key_rotate" | "integration.unsubscribe_url_rotate" | "integration.webhook_create" | "integration.webhook_delete" | "integration.webhook_secret_rotate" | "integration.webhook_update" | "inventory.machine_archive" | "inventory.machine_create" | "inventory.machine_event" | "inventory.machine_place" | "inventory.machine_update" | "inventory.supply_archive" | "inventory.supply_create" | "inventory.supply_low" | "inventory.supply_movement" | "inventory.supply_update" | "invoice.create" | "invoice.file_attach" | "invoice.issue" | "invoice.renewal_create" | "invoice.update" | "invoice.void" | "join_request.accept" | "join_request.decline" | "lead.contacted" | "lead.convert" | "lead.create" | "lead.delete" | "lead.import" | "lead.move" | "lead.note" | "lead.opt_out" | "lead.task_add" | "lead.task_done" | "lead.update" | "logo.remove" | "logo.set" | "member.branches_change" | "member.class_placement" | "member.coach_scope_change" | "member.guest_create" | "member.home_branch_change" | "member.leave_record" | "member.leave_undo" | "member.programming" | "member.remove" | "member.risk_contacted" | "member.risk_snooze" | "member.role_change" | "member.status_reset" | "member.status_set" | "member.update" | "message.cancel" | "message.retry" | "message.send" | "metric.reset" | "metric.reset_undo" | "nutrition_plan.save" | "organization.archive" | "organization.transfer" | "package.assign" | "package.auto_renew" | "package.beneficiary_add" | "package.beneficiary_remove" | "package.create" | "package.end_reset" | "package.end_set" | "package.entitlements_refresh" | "package.freeze" | "package.freeze_cancel" | "package.removal_undo" | "package.remove" | "package.retire" | "package.update" | "package_audience.exception_add" | "package_audience.exception_remove" | "package_audience.featured_update" | "package_audience.package_update" | "package_audience.update" | "package_request.activate_unpaid" | "package_request.collect" | "package_request.decline" | "pay_item.archive" | "pay_item.create" | "pay_item.update" | "pay_period.adjustment_add" | "pay_period.adjustment_delete" | "pay_period.approve" | "pay_period.calculate" | "pay_period.create" | "pay_period.item_line_add" | "pay_period.item_restore" | "pay_period.line_basis" | "pay_period.reopen" | "pay_rule.archive" | "pay_rule.create" | "pay_rule.update" | "payment.card_link" | "payment.charge_dismiss" | "payment.charge_retry" | "payment.receipt_email" | "payment.receive" | "payment.record" | "payment.refund" | "payment.retry" | "payment.reverse" | "payment.terminal_cancel" | "payment.terminal_result" | "payment.terminal_start" | "payment_account.connect" | "payment_account.disconnect" | "payment_account.options" | "payment_account.save" | "perk.claim_revoke" | "perk.claim_use" | "perk.codes_add" | "perk.create" | "perk.delete" | "perk.expire" | "perk.pause" | "perk.publish" | "perk.update" | "programme.archive" | "programme.cover_remove" | "programme.cover_set" | "programme.create" | "programme.publish" | "programme.refund" | "programme.restore" | "programme.review_moderate" | "programme.update" | "promotion.code_create" | "promotion.create" | "promotion.redeem" | "public_profile.photo_add" | "public_profile.publish" | "public_profile.unpublish" | "public_profile.update" | "rank.award" | "rank.revoke" | "rank.skill_check" | "rank.skills_batch" | "rank_ladder.create" | "rank_ladder.delete" | "rank_ladder.update" | "receipt.create" | "reconciliation.match" | "reconciliation.record" | "reconciliation.unmatch" | "referral.approve" | "referral.create" | "referral.friend_gift" | "referral.reassign" | "referral.reject" | "referral.reward_create" | "referral.reward_given" | "referral.reward_status" | "referral.status" | "referral_program.create" | "referral_program.update" | "review.status" | "review_asks.update" | "role_access.change" | "scale_levels.update" | "scaling_suggestion.approve" | "scaling_suggestion.dismiss" | "season.create" | "season.enrollment_confirm" | "season.enrollment_decline" | "season.enrollment_remove" | "season.update" | "settings.ai" | "settings.onboarding" | "settings.recipe_apply" | "settings.time_zone" | "settings.update" | "shop.desk_sale" | "shop.order_cancel" | "shop.order_fiscal_receipt" | "shop.order_payment" | "shop.order_pickup" | "shop.order_ready" | "shop.order_refund" | "shop.pricing_target" | "shop.product_create" | "shop.product_promote" | "shop.product_status" | "shop.product_update" | "shop.promotion_code_update" | "shop.stock_movement" | "shop.variant_archive" | "shop.variant_create" | "shop.variant_update" | "space.archive" | "space.cleaning_point_add" | "space.cleaning_point_delete" | "space.cleaning_point_update" | "space.cleaning_points_order" | "space.create" | "space.photo_add" | "space.photo_delete" | "space.photo_update" | "space.photos_order" | "space.restore" | "space.settings_update" | "space.unavailable" | "space.unavailable_end" | "space.update" | "training_goal.set" | "trial.accept" | "trial.attendance" | "trial.decline" | "trial_policy.update" | "video.archive" | "video.create" | "video.publish" | "video.update" | "website.domain_add" | "website.domain_instructions" | "website.domain_primary" | "website.domain_remove" | "website.draft_discard" | "website.publish" | "website.translations_keep" | "website.translations_machine" | "website.translations_save" | "website.update" | "workout.copy" | "workout.create" | "workout.delete" | "workout.duplicate" | "workout.exercise_matches" | "workout.goals_update" | "workout.publish" | "workout.reopen" | "workout.update" | "workout_folder.create" | "workout_folder.delete" | "workout_folder.update" | "workout_type.create" | "workout_type.merge" | "workout_type.update";
+                /** @enum {string} */
+                area: "members" | "money" | "packages" | "classes" | "training" | "spaces" | "shop" | "community" | "communication" | "staff_pay" | "settings";
+                /** @description What the use case added: `changes` (field, before, after as text), and keys of its own (e.g. `kind`, `starts_on`, `ends_on`, `amount_cents`) */
+                details: {
+                    changes?: {
+                        after?: string | null;
+                        before?: string | null;
+                        field: string;
+                    }[];
+                } & {
+                    [key: string]: unknown;
+                };
+                /** Format: uuid */
+                id: string;
+                /** Format: date-time */
+                occurred_at: string;
+                person: {
+                    /** Format: uuid */
+                    id: string;
+                    name: string | null;
+                } | null;
+                reason: string | null;
+                redacted: boolean;
+                subject: {
+                    [key: string]: string;
+                };
+                subject_label: string | null;
+            }[];
+            next_cursor: string | null;
+        };
+        /**
          * MemberBenefit
          * @description A grant from the insert-only ledger: what was given, by whom (their roles then), when, why and what it touched
          */
@@ -40037,6 +40443,7 @@ export interface components {
             };
             quantity?: number;
             reason?: string | null;
+            reason_shared?: boolean;
         };
         /** MemberBenefitResponse */
         MemberBenefitResponse: {
@@ -40087,6 +40494,7 @@ export interface components {
         MemberBenefitRevoke: {
             idempotency_key: string;
             reason?: string | null;
+            reason_shared?: boolean;
         };
         /** MemberBenefitsResponse */
         MemberBenefitsResponse: {
@@ -48925,6 +49333,7 @@ export interface components {
         /** RankAwardRevokeRequest */
         RankAwardRevokeRequest: {
             reason: string;
+            reason_shared?: boolean;
         };
         /** RankClassSkillsResponse */
         RankClassSkillsResponse: {
@@ -50747,6 +51156,7 @@ export interface components {
         /** SeasonDecline */
         SeasonDecline: {
             reason?: string | null;
+            reason_shared?: boolean;
         };
         /** SeasonEnrollment */
         SeasonEnrollment: {
@@ -51399,6 +51809,7 @@ export interface components {
         /** ShopOrderCancelBody */
         ShopOrderCancelBody: {
             reason?: string | null;
+            reason_shared?: boolean;
         };
         /** ShopOrderLine */
         ShopOrderLine: {
@@ -55446,6 +55857,8 @@ export interface components {
         };
         /** StaffMember */
         StaffMember: {
+            /** @description The person's photo */
+            avatar_url?: string | null;
             nickname?: string | null;
             /**
              * @description Primary role in this gym
@@ -57693,6 +58106,7 @@ export interface components {
         /** TrialDecline */
         TrialDecline: {
             reason?: string | null;
+            reason_shared?: boolean;
         };
         /** TrialFollowUp */
         TrialFollowUp: {
@@ -87566,6 +87980,151 @@ export interface operations {
             };
         };
     };
+    "PaleeWeb.AdminActivityLogController.index": {
+        parameters: {
+            query?: {
+                /** @description Comma list of areas (default: every area the reader may see) */
+                areas?: string;
+                /** @description Only rows about this person */
+                person_id?: string;
+                /** @description Only rows by this staff member */
+                actor_id?: string;
+                /** @description Comma list of action keys */
+                actions?: string;
+                /** @description First day (the box's own day) */
+                from?: string;
+                /** @description Last day, included (the box's own day) */
+                to?: string;
+                /** @description Text in the reason, the subject or a person's name */
+                q?: string;
+                /** @description Only the sensitive actions (the owner's daily summary links here, 12B) */
+                sensitive?: boolean;
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Activity log */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description The areas this reader may see */
+                        areas: ("members" | "money" | "packages" | "classes" | "training" | "spaces" | "shop" | "community" | "communication" | "staff_pay" | "settings")[];
+                        can_export: boolean;
+                        entries: {
+                            /** @enum {string} */
+                            action: "accounting_export.request" | "appointment.attendance" | "appointment.book" | "appointment.cancel" | "appointment.slot_cancel" | "appointment.slot_create" | "assigned_workout.create" | "assigned_workout.delete" | "assigned_workout.update" | "attendance.record" | "attendance.remove" | "automation.update" | "benefit.give" | "benefit.revoke" | "booking.approve" | "booking.reject" | "box_review.reply" | "box_review.report" | "box_screen.create" | "box_screen.delete" | "box_screen.override_end" | "box_screen.override_set" | "box_screen.pairing_code" | "box_screen.update" | "branch.archive" | "branch.create" | "branch.update" | "business.activation_request" | "card_surcharge.update" | "challenge.create" | "challenge.delete" | "challenge.update" | "channel.settings_save" | "channel.template_delete" | "channel.template_save" | "check_in.door_rotate" | "check_in.member" | "check_in.member_code_revoke" | "check_in.nfc_rotate" | "check_in.nfc_update" | "check_in.poster_rotate" | "check_in.poster_update" | "check_in.record" | "check_in.settings_update" | "class.booking_workout" | "class.create" | "class.day_workout_follow" | "class.delete" | "class.live_workout" | "class.series_create" | "class.state_change" | "class.update" | "class.workout_link" | "class.workouts_set" | "class_notice.send" | "class_type.create" | "class_type.delete" | "class_type.update" | "cleaning.area_archive" | "cleaning.area_create" | "cleaning.area_update" | "cleaning.finish" | "cleaning.schedule_delete" | "cleaning.schedule_set" | "cleaning.start" | "club.archive" | "club.create" | "club.member_remove" | "club.request_answer" | "club.update" | "coach_note.create" | "coach_note.delete" | "coach_note.update" | "coaching_relationship.create" | "coaching_relationship.end" | "community.group_decide" | "community.group_reopen" | "community.report_act" | "community.settings_update" | "contact.consent" | "contact.delete" | "contact.save" | "corporate.client_create" | "corporate.client_update" | "corporate.invoice_create" | "corporate.invoice_send" | "corporate.invoice_status" | "corporate.payment_record" | "corporate.payment_reverse" | "corporate.seat_add" | "corporate.seat_end" | "credit.apply" | "credit.create" | "credit.reverse" | "data_export.create" | "day_workout.delete" | "day_workout.set" | "demo_data.remove" | "demo_data.seed" | "document.request" | "document.request_cancel" | "document.requirement_set" | "document.settings_update" | "document.template_archive" | "document.template_create" | "document.template_publish" | "door.create" | "door.delete" | "door.token_rotate" | "door.unlock" | "door.update" | "email_sender.delete" | "email_sender.save" | "event.attendee_remove" | "event.cancel" | "event.check_in" | "event.cohost_answer" | "event.cohost_invite" | "event.cohost_remove" | "event.cohost_trial_offer" | "event.create" | "event.mark_paid" | "event.message" | "event.refund" | "event.trial_offer" | "event.update" | "finance_record.purge" | "fiscal.buyer_delete" | "fiscal.buyer_save" | "fiscal.connection_save" | "fiscal.convert_to_invoice" | "fiscal.credit_note" | "fiscal.document_email" | "fiscal.einvoice_retry" | "fiscal.export_settings_save" | "fiscal.identity_save" | "fiscal.null_receipt" | "fiscal.tax_rates_save" | "fiscal.till_retry" | "fiscal.transmission_retry" | "fitness_display.update" | "floor_plan.create" | "floor_plan.delete" | "floor_plan.update" | "follower_invite.send" | "form_review.complete" | "health_certificate.add" | "health_certificate.delete" | "import.apply" | "import.create" | "import.delete" | "import.invite" | "import.undo" | "injury.create" | "injury.heal" | "injury.reopen" | "injury.update" | "injury_warning.acknowledge" | "integration.delivery_replay" | "integration.email_list_delete" | "integration.email_list_save" | "integration.email_list_sync" | "integration.key_create" | "integration.key_revoke" | "integration.key_rotate" | "integration.unsubscribe_url_rotate" | "integration.webhook_create" | "integration.webhook_delete" | "integration.webhook_secret_rotate" | "integration.webhook_update" | "inventory.machine_archive" | "inventory.machine_create" | "inventory.machine_event" | "inventory.machine_place" | "inventory.machine_update" | "inventory.supply_archive" | "inventory.supply_create" | "inventory.supply_low" | "inventory.supply_movement" | "inventory.supply_update" | "invoice.create" | "invoice.file_attach" | "invoice.issue" | "invoice.renewal_create" | "invoice.update" | "invoice.void" | "join_request.accept" | "join_request.decline" | "lead.contacted" | "lead.convert" | "lead.create" | "lead.delete" | "lead.import" | "lead.move" | "lead.note" | "lead.opt_out" | "lead.task_add" | "lead.task_done" | "lead.update" | "logo.remove" | "logo.set" | "member.branches_change" | "member.class_placement" | "member.coach_scope_change" | "member.guest_create" | "member.home_branch_change" | "member.leave_record" | "member.leave_undo" | "member.programming" | "member.remove" | "member.risk_contacted" | "member.risk_snooze" | "member.role_change" | "member.status_reset" | "member.status_set" | "member.update" | "message.cancel" | "message.retry" | "message.send" | "metric.reset" | "metric.reset_undo" | "nutrition_plan.save" | "organization.archive" | "organization.transfer" | "package.assign" | "package.auto_renew" | "package.beneficiary_add" | "package.beneficiary_remove" | "package.create" | "package.end_reset" | "package.end_set" | "package.entitlements_refresh" | "package.freeze" | "package.freeze_cancel" | "package.removal_undo" | "package.remove" | "package.retire" | "package.update" | "package_audience.exception_add" | "package_audience.exception_remove" | "package_audience.featured_update" | "package_audience.package_update" | "package_audience.update" | "package_request.activate_unpaid" | "package_request.collect" | "package_request.decline" | "pay_item.archive" | "pay_item.create" | "pay_item.update" | "pay_period.adjustment_add" | "pay_period.adjustment_delete" | "pay_period.approve" | "pay_period.calculate" | "pay_period.create" | "pay_period.item_line_add" | "pay_period.item_restore" | "pay_period.line_basis" | "pay_period.reopen" | "pay_rule.archive" | "pay_rule.create" | "pay_rule.update" | "payment.card_link" | "payment.charge_dismiss" | "payment.charge_retry" | "payment.receipt_email" | "payment.receive" | "payment.record" | "payment.refund" | "payment.retry" | "payment.reverse" | "payment.terminal_cancel" | "payment.terminal_result" | "payment.terminal_start" | "payment_account.connect" | "payment_account.disconnect" | "payment_account.options" | "payment_account.save" | "perk.claim_revoke" | "perk.claim_use" | "perk.codes_add" | "perk.create" | "perk.delete" | "perk.expire" | "perk.pause" | "perk.publish" | "perk.update" | "programme.archive" | "programme.cover_remove" | "programme.cover_set" | "programme.create" | "programme.publish" | "programme.refund" | "programme.restore" | "programme.review_moderate" | "programme.update" | "promotion.code_create" | "promotion.create" | "promotion.redeem" | "public_profile.photo_add" | "public_profile.publish" | "public_profile.unpublish" | "public_profile.update" | "rank.award" | "rank.revoke" | "rank.skill_check" | "rank.skills_batch" | "rank_ladder.create" | "rank_ladder.delete" | "rank_ladder.update" | "receipt.create" | "reconciliation.match" | "reconciliation.record" | "reconciliation.unmatch" | "referral.approve" | "referral.create" | "referral.friend_gift" | "referral.reassign" | "referral.reject" | "referral.reward_create" | "referral.reward_given" | "referral.reward_status" | "referral.status" | "referral_program.create" | "referral_program.update" | "review.status" | "review_asks.update" | "role_access.change" | "scale_levels.update" | "scaling_suggestion.approve" | "scaling_suggestion.dismiss" | "season.create" | "season.enrollment_confirm" | "season.enrollment_decline" | "season.enrollment_remove" | "season.update" | "settings.ai" | "settings.onboarding" | "settings.recipe_apply" | "settings.time_zone" | "settings.update" | "shop.desk_sale" | "shop.order_cancel" | "shop.order_fiscal_receipt" | "shop.order_payment" | "shop.order_pickup" | "shop.order_ready" | "shop.order_refund" | "shop.pricing_target" | "shop.product_create" | "shop.product_promote" | "shop.product_status" | "shop.product_update" | "shop.promotion_code_update" | "shop.stock_movement" | "shop.variant_archive" | "shop.variant_create" | "shop.variant_update" | "space.archive" | "space.cleaning_point_add" | "space.cleaning_point_delete" | "space.cleaning_point_update" | "space.cleaning_points_order" | "space.create" | "space.photo_add" | "space.photo_delete" | "space.photo_update" | "space.photos_order" | "space.restore" | "space.settings_update" | "space.unavailable" | "space.unavailable_end" | "space.update" | "training_goal.set" | "trial.accept" | "trial.attendance" | "trial.decline" | "trial_policy.update" | "video.archive" | "video.create" | "video.publish" | "video.update" | "website.domain_add" | "website.domain_instructions" | "website.domain_primary" | "website.domain_remove" | "website.draft_discard" | "website.publish" | "website.translations_keep" | "website.translations_machine" | "website.translations_save" | "website.update" | "workout.copy" | "workout.create" | "workout.delete" | "workout.duplicate" | "workout.exercise_matches" | "workout.goals_update" | "workout.publish" | "workout.reopen" | "workout.update" | "workout_folder.create" | "workout_folder.delete" | "workout_folder.update" | "workout_type.create" | "workout_type.merge" | "workout_type.update";
+                            /** @description Who on the staff did it, with their roles then; null for the system */
+                            actor: {
+                                /** Format: uuid */
+                                id: string;
+                                name: string | null;
+                                roles: string[];
+                            } | null;
+                            /** @enum {string} */
+                            area: "members" | "money" | "packages" | "classes" | "training" | "spaces" | "shop" | "community" | "communication" | "staff_pay" | "settings";
+                            /** @description What the use case added: `changes` (field, before, after as text), and keys of its own (e.g. `kind`, `starts_on`, `ends_on`, `amount_cents`) */
+                            details: {
+                                changes?: {
+                                    after?: string | null;
+                                    before?: string | null;
+                                    field: string;
+                                }[];
+                            } & {
+                                [key: string]: unknown;
+                            };
+                            /** Format: uuid */
+                            id: string;
+                            /** Format: date-time */
+                            occurred_at: string;
+                            person: {
+                                /** Format: uuid */
+                                id: string;
+                                name: string | null;
+                            } | null;
+                            reason: string | null;
+                            /** @description The member sees this row (5A) */
+                            reason_shared: boolean;
+                            /** @description The person's account was deleted: reason and details are gone (9A) */
+                            redacted: boolean;
+                            /** @description In the owner's daily summary (12B) */
+                            sensitive: boolean;
+                            /** @enum {string} */
+                            source: "request" | "backfill" | "system";
+                            /** @description The ids the request named (path parameters) */
+                            subject: {
+                                [key: string]: string;
+                            };
+                            subject_label: string | null;
+                        }[];
+                        next_cursor: string | null;
+                    };
+                };
+            };
+            /** @description No area of the log for this role */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+        };
+    };
+    "PaleeWeb.AdminActivityLogController.export": {
+        parameters: {
+            query?: {
+                /** @description Comma list of areas (default: every area the reader may see) */
+                areas?: string;
+                /** @description Only rows about this person */
+                person_id?: string;
+                /** @description Only rows by this staff member */
+                actor_id?: string;
+                /** @description Comma list of action keys */
+                actions?: string;
+                /** @description First day (the box's own day) */
+                from?: string;
+                /** @description Last day, included (the box's own day) */
+                to?: string;
+                /** @description Text in the reason, the subject or a person's name */
+                q?: string;
+                /** @description Only the sensitive actions (the owner's daily summary links here, 12B) */
+                sensitive?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description CSV */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": string;
+                };
+            };
+            /** @description Not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+        };
+    };
     "PaleeWeb.AdminAiSettingsController.show": {
         parameters: {
             query?: never;
@@ -103387,6 +103946,7 @@ export interface operations {
                     };
                     quantity?: number;
                     reason?: string | null;
+                    reason_shared?: boolean;
                 };
             };
         };
@@ -103541,6 +104101,7 @@ export interface operations {
                 "application/json": {
                     idempotency_key: string;
                     reason?: string | null;
+                    reason_shared?: boolean;
                 };
             };
         };
@@ -103848,6 +104409,7 @@ export interface operations {
             content: {
                 "application/json": {
                     reason?: string | null;
+                    reason_shared?: boolean;
                 };
             };
         };
@@ -103948,6 +104510,7 @@ export interface operations {
                 "application/json": {
                     commitment_override_reason?: string | null;
                     reason?: string | null;
+                    reason_shared?: boolean;
                     /** Format: uuid */
                     subscription_id?: string | null;
                     value: string;
@@ -104060,6 +104623,9 @@ export interface operations {
                             package_name: string;
                             /** Format: date */
                             removed_on: string;
+                            replacement_package_name?: string | null;
+                            /** Format: uuid */
+                            replacement_subscription_id?: string | null;
                             /** Format: uuid */
                             subscription_id: string;
                             /** Format: date-time */
@@ -104158,6 +104724,24 @@ export interface operations {
                     description?: string | null;
                     /** Format: uuid */
                     finance_invoice_id?: string | null;
+                    fiscal_document?: {
+                        buyer?: {
+                            building_number?: string | null;
+                            city?: string | null;
+                            country_code?: string | null;
+                            email?: string | null;
+                            name?: string | null;
+                            postal_code?: string | null;
+                            street?: string | null;
+                            tax_id?: string | null;
+                            tax_office?: string | null;
+                            vat_number?: string | null;
+                        };
+                        /** @enum {string} */
+                        kind: "receipt" | "invoice";
+                        /** @description Keep the billing details for the member's next payments. */
+                        remember?: boolean;
+                    } | null;
                     idempotency_key: string;
                     /** Format: uuid */
                     membership_package_subscription_id?: string | null;
@@ -104430,6 +105014,11 @@ export interface operations {
                     invoice_choice?: "void" | "keep" | null;
                     reason?: string | null;
                     reason_shared?: boolean;
+                    /**
+                     * Format: uuid
+                     * @description «Αλλαγή πακέτου»: this package starts today in the same step, in place of the removed one
+                     */
+                    replacement_package_id?: string | null;
                 };
             };
         };
@@ -104449,6 +105038,9 @@ export interface operations {
                             package_name: string;
                             /** Format: date */
                             removed_on: string;
+                            replacement_package_name?: string | null;
+                            /** Format: uuid */
+                            replacement_subscription_id?: string | null;
                             /** Format: uuid */
                             subscription_id: string;
                             /** Format: date-time */
@@ -104619,6 +105211,24 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": {
+                    fiscal_document?: {
+                        buyer?: {
+                            building_number?: string | null;
+                            city?: string | null;
+                            country_code?: string | null;
+                            email?: string | null;
+                            name?: string | null;
+                            postal_code?: string | null;
+                            street?: string | null;
+                            tax_id?: string | null;
+                            tax_office?: string | null;
+                            vat_number?: string | null;
+                        };
+                        /** @enum {string} */
+                        kind: "receipt" | "invoice";
+                        /** @description Keep the billing details for the member's next payments. */
+                        remember?: boolean;
+                    } | null;
                     notes?: string | null;
                     /** @enum {string} */
                     payment_method: "cash" | "card_manual" | "bank_transfer" | "other";
@@ -106796,6 +107406,329 @@ export interface operations {
             };
         };
     };
+    "PaleeWeb.AdminFiscalBuyersController.show_corporate_client": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Billing details */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string|null} */
+                        document_issuance: "receipts" | "invoices" | "receipts_and_invoices" | "none" | null;
+                        /** @description The box's AADE registry is connected: the ΑΦΜ fills in the rest. */
+                        lookup: boolean;
+                        profile: {
+                            building_number?: string | null;
+                            city: string | null;
+                            country_code: string;
+                            email?: string | null;
+                            /** Format: uuid */
+                            id: string;
+                            name: string | null;
+                            postal_code: string | null;
+                            street: string | null;
+                            tax_id?: string | null;
+                            tax_office?: string | null;
+                            /** Format: date-time */
+                            updated_at?: string;
+                            vat_number?: string | null;
+                        } | null;
+                    };
+                };
+            };
+        };
+    };
+    "PaleeWeb.AdminFiscalBuyersController.save_corporate_client": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    building_number?: string | null;
+                    city?: string | null;
+                    country_code?: string | null;
+                    email?: string | null;
+                    name?: string | null;
+                    postal_code?: string | null;
+                    street?: string | null;
+                    tax_id?: string | null;
+                    tax_office?: string | null;
+                    vat_number?: string | null;
+                };
+            };
+        };
+        responses: {
+            /** @description Billing details */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string|null} */
+                        document_issuance: "receipts" | "invoices" | "receipts_and_invoices" | "none" | null;
+                        /** @description The box's AADE registry is connected: the ΑΦΜ fills in the rest. */
+                        lookup: boolean;
+                        profile: {
+                            building_number?: string | null;
+                            city: string | null;
+                            country_code: string;
+                            email?: string | null;
+                            /** Format: uuid */
+                            id: string;
+                            name: string | null;
+                            postal_code: string | null;
+                            street: string | null;
+                            tax_id?: string | null;
+                            tax_office?: string | null;
+                            /** Format: date-time */
+                            updated_at?: string;
+                            vat_number?: string | null;
+                        } | null;
+                    };
+                };
+            };
+        };
+    };
+    "PaleeWeb.AdminFiscalBuyersController.delete_corporate_client": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Billing details */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string|null} */
+                        document_issuance: "receipts" | "invoices" | "receipts_and_invoices" | "none" | null;
+                        /** @description The box's AADE registry is connected: the ΑΦΜ fills in the rest. */
+                        lookup: boolean;
+                        profile: {
+                            building_number?: string | null;
+                            city: string | null;
+                            country_code: string;
+                            email?: string | null;
+                            /** Format: uuid */
+                            id: string;
+                            name: string | null;
+                            postal_code: string | null;
+                            street: string | null;
+                            tax_id?: string | null;
+                            tax_office?: string | null;
+                            /** Format: date-time */
+                            updated_at?: string;
+                            vat_number?: string | null;
+                        } | null;
+                    };
+                };
+            };
+        };
+    };
+    "PaleeWeb.AdminFiscalBuyersController.lookup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tax_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Billing details */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        buyer: {
+                            building_number?: string;
+                            city?: string;
+                            country_code?: string;
+                            email?: string;
+                            name?: string;
+                            postal_code?: string;
+                            street?: string;
+                            tax_id?: string;
+                            tax_office?: string;
+                            vat_number?: string;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    "PaleeWeb.AdminFiscalBuyersController.show_user": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                user_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Billing details */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string|null} */
+                        document_issuance: "receipts" | "invoices" | "receipts_and_invoices" | "none" | null;
+                        /** @description The box's AADE registry is connected: the ΑΦΜ fills in the rest. */
+                        lookup: boolean;
+                        profile: {
+                            building_number?: string | null;
+                            city: string | null;
+                            country_code: string;
+                            email?: string | null;
+                            /** Format: uuid */
+                            id: string;
+                            name: string | null;
+                            postal_code: string | null;
+                            street: string | null;
+                            tax_id?: string | null;
+                            tax_office?: string | null;
+                            /** Format: date-time */
+                            updated_at?: string;
+                            vat_number?: string | null;
+                        } | null;
+                    };
+                };
+            };
+        };
+    };
+    "PaleeWeb.AdminFiscalBuyersController.save_user": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                user_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    building_number?: string | null;
+                    city?: string | null;
+                    country_code?: string | null;
+                    email?: string | null;
+                    name?: string | null;
+                    postal_code?: string | null;
+                    street?: string | null;
+                    tax_id?: string | null;
+                    tax_office?: string | null;
+                    vat_number?: string | null;
+                };
+            };
+        };
+        responses: {
+            /** @description Billing details */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string|null} */
+                        document_issuance: "receipts" | "invoices" | "receipts_and_invoices" | "none" | null;
+                        /** @description The box's AADE registry is connected: the ΑΦΜ fills in the rest. */
+                        lookup: boolean;
+                        profile: {
+                            building_number?: string | null;
+                            city: string | null;
+                            country_code: string;
+                            email?: string | null;
+                            /** Format: uuid */
+                            id: string;
+                            name: string | null;
+                            postal_code: string | null;
+                            street: string | null;
+                            tax_id?: string | null;
+                            tax_office?: string | null;
+                            /** Format: date-time */
+                            updated_at?: string;
+                            vat_number?: string | null;
+                        } | null;
+                    };
+                };
+            };
+        };
+    };
+    "PaleeWeb.AdminFiscalBuyersController.delete_user": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                user_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Billing details */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string|null} */
+                        document_issuance: "receipts" | "invoices" | "receipts_and_invoices" | "none" | null;
+                        /** @description The box's AADE registry is connected: the ΑΦΜ fills in the rest. */
+                        lookup: boolean;
+                        profile: {
+                            building_number?: string | null;
+                            city: string | null;
+                            country_code: string;
+                            email?: string | null;
+                            /** Format: uuid */
+                            id: string;
+                            name: string | null;
+                            postal_code: string | null;
+                            street: string | null;
+                            tax_id?: string | null;
+                            tax_office?: string | null;
+                            /** Format: date-time */
+                            updated_at?: string;
+                            vat_number?: string | null;
+                        } | null;
+                    };
+                };
+            };
+        };
+    };
     "PaleeWeb.AdminFiscalController.closings": {
         parameters: {
             query?: {
@@ -107300,10 +108233,10 @@ export interface operations {
                             corrects_document_id?: string | null;
                             country_code: string;
                             /**
-                             * @description Why a credit note was issued (ADR-265); null on other documents.
+                             * @description Why a credit note was issued (ADR-265; `invoice_requested`: the receipt was replaced by an invoice, ADR-830); null on other documents.
                              * @enum {string|null}
                              */
-                            credit_reason?: "product_return" | "billing_error" | "subscription_cancelled" | "other" | null;
+                            credit_reason?: "product_return" | "billing_error" | "subscription_cancelled" | "other" | "invoice_requested" | null;
                             currency: string;
                             /** @description The document's Peppol submission (ADR-250). */
                             einvoice?: {
@@ -107483,6 +108416,7 @@ export interface operations {
                                 [key: string]: unknown;
                             } | null;
                             content_hash: string;
+                            convertible?: boolean;
                             /** Format: uuid */
                             corrects_document_id?: string | null;
                             country_code: string;
@@ -107495,10 +108429,10 @@ export interface operations {
                                 corrects_document_id?: string | null;
                                 country_code: string;
                                 /**
-                                 * @description Why a credit note was issued (ADR-265); null on other documents.
+                                 * @description Why a credit note was issued (ADR-265; `invoice_requested`: the receipt was replaced by an invoice, ADR-830); null on other documents.
                                  * @enum {string|null}
                                  */
-                                credit_reason?: "product_return" | "billing_error" | "subscription_cancelled" | "other" | null;
+                                credit_reason?: "product_return" | "billing_error" | "subscription_cancelled" | "other" | "invoice_requested" | null;
                                 currency: string;
                                 /** @description The document's Peppol submission (ADR-250). */
                                 einvoice?: {
@@ -107650,10 +108584,10 @@ export interface operations {
                                 } | null;
                             }[];
                             /**
-                             * @description Why a credit note was issued (ADR-265); null on other documents.
+                             * @description Why a credit note was issued (ADR-265; `invoice_requested`: the receipt was replaced by an invoice, ADR-830); null on other documents.
                              * @enum {string|null}
                              */
-                            credit_reason?: "product_return" | "billing_error" | "subscription_cancelled" | "other" | null;
+                            credit_reason?: "product_return" | "billing_error" | "subscription_cancelled" | "other" | "invoice_requested" | null;
                             currency: string;
                             /** @description The document's Peppol submission (ADR-250). */
                             einvoice?: {
@@ -107719,6 +108653,169 @@ export interface operations {
                                 card_last4?: string | null;
                                 provider: string;
                                 refundable_cents: number;
+                            } | null;
+                            replaced_by?: {
+                                buyer?: {
+                                    [key: string]: unknown;
+                                } | null;
+                                content_hash: string;
+                                /** Format: uuid */
+                                corrects_document_id?: string | null;
+                                country_code: string;
+                                /**
+                                 * @description Why a credit note was issued (ADR-265; `invoice_requested`: the receipt was replaced by an invoice, ADR-830); null on other documents.
+                                 * @enum {string|null}
+                                 */
+                                credit_reason?: "product_return" | "billing_error" | "subscription_cancelled" | "other" | "invoice_requested" | null;
+                                currency: string;
+                                /** @description The document's Peppol submission (ADR-250). */
+                                einvoice?: {
+                                    attempts: number;
+                                    /** Format: date-time */
+                                    delivered_at?: string | null;
+                                    /** Format: uuid */
+                                    document_id: string;
+                                    environment?: string | null;
+                                    /** Format: uuid */
+                                    id: string;
+                                    /** Format: date-time */
+                                    inserted_at?: string;
+                                    last_error_code?: string | null;
+                                    last_error_message?: string | null;
+                                    /** @enum {string} */
+                                    network: "peppol";
+                                    /** Format: date-time */
+                                    next_attempt_at?: string | null;
+                                    polls?: number;
+                                    provider_submission_id?: string | null;
+                                    recipient_identifier: string;
+                                    recipient_scheme: string;
+                                    /** @enum {string} */
+                                    status: "pending" | "sending" | "submitted" | "delivered" | "rejected" | "failed" | "uncertain";
+                                    /** Format: date-time */
+                                    submitted_at?: string | null;
+                                    /** Format: date-time */
+                                    updated_at?: string;
+                                } | null;
+                                gross_cents: number;
+                                /** Format: uuid */
+                                id: string;
+                                /** Format: date */
+                                issue_date: string;
+                                /** Format: date-time */
+                                issued_at: string;
+                                journal_position: number;
+                                /** @enum {string} */
+                                kind: "receipt" | "invoice" | "credit_note";
+                                language: string;
+                                lines?: {
+                                    amount_cents: number;
+                                    corrects_position?: number | null;
+                                    description: string;
+                                    discount_cents: number;
+                                    exemption_reason?: string | null;
+                                    gross_cents: number;
+                                    net_cents: number;
+                                    position: number;
+                                    quantity: number;
+                                    rate_bp: number;
+                                    tax_category: string;
+                                    tax_cents: number;
+                                    unit_price_cents: number;
+                                }[];
+                                net_cents: number;
+                                number: string;
+                                payment_method?: string | null;
+                                prices_include_tax: boolean;
+                                seller: {
+                                    [key: string]: unknown;
+                                };
+                                sequence: number;
+                                series: string;
+                                /** Format: uuid */
+                                source_id?: string | null;
+                                source_type?: string | null;
+                                tax_breakdown: {
+                                    gross_cents: number;
+                                    net_cents: number;
+                                    rate_bp: number;
+                                    tax_category: string;
+                                    tax_cents: number;
+                                }[];
+                                tax_cents: number;
+                                /** @description A receipt's TSE/RKSV signature (ADR-251); `print` is what the receipt prints. */
+                                till_signature?: {
+                                    attempts: number;
+                                    /** @enum {string} */
+                                    device: "tse" | "rksv" | "sign_fr";
+                                    /** Format: uuid */
+                                    document_id?: string | null;
+                                    environment?: string | null;
+                                    /** Format: date-time */
+                                    failed_at?: string | null;
+                                    /** Format: date-time */
+                                    finished_at_device?: string | null;
+                                    /** Format: uuid */
+                                    id: string;
+                                    /** Format: date-time */
+                                    inserted_at?: string;
+                                    /** @enum {string} */
+                                    kind: "receipt" | "start" | "null" | "monthly" | "yearly" | "closing";
+                                    last_error_code?: string | null;
+                                    last_error_message?: string | null;
+                                    /** Format: date-time */
+                                    next_attempt_at?: string | null;
+                                    /** Format: date */
+                                    period?: string | null;
+                                    print: {
+                                        label: string;
+                                        value?: string | null;
+                                    }[];
+                                    qr_code_data?: string | null;
+                                    receipt_number?: string | null;
+                                    register_serial?: string | null;
+                                    signature_algorithm?: string | null;
+                                    signature_counter?: number | null;
+                                    signature_value?: string | null;
+                                    /** Format: date-time */
+                                    signed_at?: string | null;
+                                    /** Format: date-time */
+                                    started_at_device?: string | null;
+                                    /** @enum {string} */
+                                    status: "pending" | "sending" | "signed" | "uncertain" | "device_failed" | "rejected" | "failed";
+                                    time_format?: string | null;
+                                    transaction_number?: number | null;
+                                    unit_serial?: string | null;
+                                    /** Format: date-time */
+                                    updated_at?: string;
+                                } | null;
+                                /** @description The document's report to the tax authority (ADR-243). */
+                                transmission?: {
+                                    /** Format: date-time */
+                                    accepted_at?: string | null;
+                                    attempts: number;
+                                    authentication_code?: string | null;
+                                    /** @enum {string} */
+                                    authority: "mydata";
+                                    /** Format: uuid */
+                                    document_id: string;
+                                    environment?: string | null;
+                                    /** Format: uuid */
+                                    id: string;
+                                    /** Format: date-time */
+                                    inserted_at?: string;
+                                    last_error_code?: string | null;
+                                    last_error_message?: string | null;
+                                    mark?: string | null;
+                                    /** Format: date-time */
+                                    next_attempt_at?: string | null;
+                                    qr_url?: string | null;
+                                    /** @enum {string} */
+                                    status: "pending" | "sending" | "accepted" | "rejected" | "failed";
+                                    uid?: string | null;
+                                    /** Format: date-time */
+                                    updated_at?: string;
+                                } | null;
                             } | null;
                             seller: {
                                 [key: string]: unknown;
@@ -107856,10 +108953,10 @@ export interface operations {
                             corrects_document_id?: string | null;
                             country_code: string;
                             /**
-                             * @description Why a credit note was issued (ADR-265); null on other documents.
+                             * @description Why a credit note was issued (ADR-265; `invoice_requested`: the receipt was replaced by an invoice, ADR-830); null on other documents.
                              * @enum {string|null}
                              */
-                            credit_reason?: "product_return" | "billing_error" | "subscription_cancelled" | "other" | null;
+                            credit_reason?: "product_return" | "billing_error" | "subscription_cancelled" | "other" | "invoice_requested" | null;
                             currency: string;
                             /** @description The document's Peppol submission (ADR-250). */
                             einvoice?: {
@@ -108045,10 +109142,10 @@ export interface operations {
                             corrects_document_id?: string | null;
                             country_code: string;
                             /**
-                             * @description Why a credit note was issued (ADR-265); null on other documents.
+                             * @description Why a credit note was issued (ADR-265; `invoice_requested`: the receipt was replaced by an invoice, ADR-830); null on other documents.
                              * @enum {string|null}
                              */
-                            credit_reason?: "product_return" | "billing_error" | "subscription_cancelled" | "other" | null;
+                            credit_reason?: "product_return" | "billing_error" | "subscription_cancelled" | "other" | "invoice_requested" | null;
                             currency: string;
                             /** @description The document's Peppol submission (ADR-250). */
                             einvoice?: {
@@ -108352,6 +109449,372 @@ export interface operations {
                 };
                 content: {
                     "text/html": string;
+                };
+            };
+        };
+    };
+    "PaleeWeb.AdminFiscalBuyersController.convert": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    buyer: {
+                        building_number?: string | null;
+                        city?: string | null;
+                        country_code?: string | null;
+                        email?: string | null;
+                        name?: string | null;
+                        postal_code?: string | null;
+                        street?: string | null;
+                        tax_id?: string | null;
+                        tax_office?: string | null;
+                        vat_number?: string | null;
+                    };
+                };
+            };
+        };
+        responses: {
+            /** @description Credit note and invoice */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        credit_note: {
+                            buyer?: {
+                                [key: string]: unknown;
+                            } | null;
+                            content_hash: string;
+                            /** Format: uuid */
+                            corrects_document_id?: string | null;
+                            country_code: string;
+                            /**
+                             * @description Why a credit note was issued (ADR-265; `invoice_requested`: the receipt was replaced by an invoice, ADR-830); null on other documents.
+                             * @enum {string|null}
+                             */
+                            credit_reason?: "product_return" | "billing_error" | "subscription_cancelled" | "other" | "invoice_requested" | null;
+                            currency: string;
+                            /** @description The document's Peppol submission (ADR-250). */
+                            einvoice?: {
+                                attempts: number;
+                                /** Format: date-time */
+                                delivered_at?: string | null;
+                                /** Format: uuid */
+                                document_id: string;
+                                environment?: string | null;
+                                /** Format: uuid */
+                                id: string;
+                                /** Format: date-time */
+                                inserted_at?: string;
+                                last_error_code?: string | null;
+                                last_error_message?: string | null;
+                                /** @enum {string} */
+                                network: "peppol";
+                                /** Format: date-time */
+                                next_attempt_at?: string | null;
+                                polls?: number;
+                                provider_submission_id?: string | null;
+                                recipient_identifier: string;
+                                recipient_scheme: string;
+                                /** @enum {string} */
+                                status: "pending" | "sending" | "submitted" | "delivered" | "rejected" | "failed" | "uncertain";
+                                /** Format: date-time */
+                                submitted_at?: string | null;
+                                /** Format: date-time */
+                                updated_at?: string;
+                            } | null;
+                            gross_cents: number;
+                            /** Format: uuid */
+                            id: string;
+                            /** Format: date */
+                            issue_date: string;
+                            /** Format: date-time */
+                            issued_at: string;
+                            journal_position: number;
+                            /** @enum {string} */
+                            kind: "receipt" | "invoice" | "credit_note";
+                            language: string;
+                            lines?: {
+                                amount_cents: number;
+                                corrects_position?: number | null;
+                                description: string;
+                                discount_cents: number;
+                                exemption_reason?: string | null;
+                                gross_cents: number;
+                                net_cents: number;
+                                position: number;
+                                quantity: number;
+                                rate_bp: number;
+                                tax_category: string;
+                                tax_cents: number;
+                                unit_price_cents: number;
+                            }[];
+                            net_cents: number;
+                            number: string;
+                            payment_method?: string | null;
+                            prices_include_tax: boolean;
+                            seller: {
+                                [key: string]: unknown;
+                            };
+                            sequence: number;
+                            series: string;
+                            /** Format: uuid */
+                            source_id?: string | null;
+                            source_type?: string | null;
+                            tax_breakdown: {
+                                gross_cents: number;
+                                net_cents: number;
+                                rate_bp: number;
+                                tax_category: string;
+                                tax_cents: number;
+                            }[];
+                            tax_cents: number;
+                            /** @description A receipt's TSE/RKSV signature (ADR-251); `print` is what the receipt prints. */
+                            till_signature?: {
+                                attempts: number;
+                                /** @enum {string} */
+                                device: "tse" | "rksv" | "sign_fr";
+                                /** Format: uuid */
+                                document_id?: string | null;
+                                environment?: string | null;
+                                /** Format: date-time */
+                                failed_at?: string | null;
+                                /** Format: date-time */
+                                finished_at_device?: string | null;
+                                /** Format: uuid */
+                                id: string;
+                                /** Format: date-time */
+                                inserted_at?: string;
+                                /** @enum {string} */
+                                kind: "receipt" | "start" | "null" | "monthly" | "yearly" | "closing";
+                                last_error_code?: string | null;
+                                last_error_message?: string | null;
+                                /** Format: date-time */
+                                next_attempt_at?: string | null;
+                                /** Format: date */
+                                period?: string | null;
+                                print: {
+                                    label: string;
+                                    value?: string | null;
+                                }[];
+                                qr_code_data?: string | null;
+                                receipt_number?: string | null;
+                                register_serial?: string | null;
+                                signature_algorithm?: string | null;
+                                signature_counter?: number | null;
+                                signature_value?: string | null;
+                                /** Format: date-time */
+                                signed_at?: string | null;
+                                /** Format: date-time */
+                                started_at_device?: string | null;
+                                /** @enum {string} */
+                                status: "pending" | "sending" | "signed" | "uncertain" | "device_failed" | "rejected" | "failed";
+                                time_format?: string | null;
+                                transaction_number?: number | null;
+                                unit_serial?: string | null;
+                                /** Format: date-time */
+                                updated_at?: string;
+                            } | null;
+                            /** @description The document's report to the tax authority (ADR-243). */
+                            transmission?: {
+                                /** Format: date-time */
+                                accepted_at?: string | null;
+                                attempts: number;
+                                authentication_code?: string | null;
+                                /** @enum {string} */
+                                authority: "mydata";
+                                /** Format: uuid */
+                                document_id: string;
+                                environment?: string | null;
+                                /** Format: uuid */
+                                id: string;
+                                /** Format: date-time */
+                                inserted_at?: string;
+                                last_error_code?: string | null;
+                                last_error_message?: string | null;
+                                mark?: string | null;
+                                /** Format: date-time */
+                                next_attempt_at?: string | null;
+                                qr_url?: string | null;
+                                /** @enum {string} */
+                                status: "pending" | "sending" | "accepted" | "rejected" | "failed";
+                                uid?: string | null;
+                                /** Format: date-time */
+                                updated_at?: string;
+                            } | null;
+                        };
+                        invoice: {
+                            buyer?: {
+                                [key: string]: unknown;
+                            } | null;
+                            content_hash: string;
+                            /** Format: uuid */
+                            corrects_document_id?: string | null;
+                            country_code: string;
+                            /**
+                             * @description Why a credit note was issued (ADR-265; `invoice_requested`: the receipt was replaced by an invoice, ADR-830); null on other documents.
+                             * @enum {string|null}
+                             */
+                            credit_reason?: "product_return" | "billing_error" | "subscription_cancelled" | "other" | "invoice_requested" | null;
+                            currency: string;
+                            /** @description The document's Peppol submission (ADR-250). */
+                            einvoice?: {
+                                attempts: number;
+                                /** Format: date-time */
+                                delivered_at?: string | null;
+                                /** Format: uuid */
+                                document_id: string;
+                                environment?: string | null;
+                                /** Format: uuid */
+                                id: string;
+                                /** Format: date-time */
+                                inserted_at?: string;
+                                last_error_code?: string | null;
+                                last_error_message?: string | null;
+                                /** @enum {string} */
+                                network: "peppol";
+                                /** Format: date-time */
+                                next_attempt_at?: string | null;
+                                polls?: number;
+                                provider_submission_id?: string | null;
+                                recipient_identifier: string;
+                                recipient_scheme: string;
+                                /** @enum {string} */
+                                status: "pending" | "sending" | "submitted" | "delivered" | "rejected" | "failed" | "uncertain";
+                                /** Format: date-time */
+                                submitted_at?: string | null;
+                                /** Format: date-time */
+                                updated_at?: string;
+                            } | null;
+                            gross_cents: number;
+                            /** Format: uuid */
+                            id: string;
+                            /** Format: date */
+                            issue_date: string;
+                            /** Format: date-time */
+                            issued_at: string;
+                            journal_position: number;
+                            /** @enum {string} */
+                            kind: "receipt" | "invoice" | "credit_note";
+                            language: string;
+                            lines?: {
+                                amount_cents: number;
+                                corrects_position?: number | null;
+                                description: string;
+                                discount_cents: number;
+                                exemption_reason?: string | null;
+                                gross_cents: number;
+                                net_cents: number;
+                                position: number;
+                                quantity: number;
+                                rate_bp: number;
+                                tax_category: string;
+                                tax_cents: number;
+                                unit_price_cents: number;
+                            }[];
+                            net_cents: number;
+                            number: string;
+                            payment_method?: string | null;
+                            prices_include_tax: boolean;
+                            seller: {
+                                [key: string]: unknown;
+                            };
+                            sequence: number;
+                            series: string;
+                            /** Format: uuid */
+                            source_id?: string | null;
+                            source_type?: string | null;
+                            tax_breakdown: {
+                                gross_cents: number;
+                                net_cents: number;
+                                rate_bp: number;
+                                tax_category: string;
+                                tax_cents: number;
+                            }[];
+                            tax_cents: number;
+                            /** @description A receipt's TSE/RKSV signature (ADR-251); `print` is what the receipt prints. */
+                            till_signature?: {
+                                attempts: number;
+                                /** @enum {string} */
+                                device: "tse" | "rksv" | "sign_fr";
+                                /** Format: uuid */
+                                document_id?: string | null;
+                                environment?: string | null;
+                                /** Format: date-time */
+                                failed_at?: string | null;
+                                /** Format: date-time */
+                                finished_at_device?: string | null;
+                                /** Format: uuid */
+                                id: string;
+                                /** Format: date-time */
+                                inserted_at?: string;
+                                /** @enum {string} */
+                                kind: "receipt" | "start" | "null" | "monthly" | "yearly" | "closing";
+                                last_error_code?: string | null;
+                                last_error_message?: string | null;
+                                /** Format: date-time */
+                                next_attempt_at?: string | null;
+                                /** Format: date */
+                                period?: string | null;
+                                print: {
+                                    label: string;
+                                    value?: string | null;
+                                }[];
+                                qr_code_data?: string | null;
+                                receipt_number?: string | null;
+                                register_serial?: string | null;
+                                signature_algorithm?: string | null;
+                                signature_counter?: number | null;
+                                signature_value?: string | null;
+                                /** Format: date-time */
+                                signed_at?: string | null;
+                                /** Format: date-time */
+                                started_at_device?: string | null;
+                                /** @enum {string} */
+                                status: "pending" | "sending" | "signed" | "uncertain" | "device_failed" | "rejected" | "failed";
+                                time_format?: string | null;
+                                transaction_number?: number | null;
+                                unit_serial?: string | null;
+                                /** Format: date-time */
+                                updated_at?: string;
+                            } | null;
+                            /** @description The document's report to the tax authority (ADR-243). */
+                            transmission?: {
+                                /** Format: date-time */
+                                accepted_at?: string | null;
+                                attempts: number;
+                                authentication_code?: string | null;
+                                /** @enum {string} */
+                                authority: "mydata";
+                                /** Format: uuid */
+                                document_id: string;
+                                environment?: string | null;
+                                /** Format: uuid */
+                                id: string;
+                                /** Format: date-time */
+                                inserted_at?: string;
+                                last_error_code?: string | null;
+                                last_error_message?: string | null;
+                                mark?: string | null;
+                                /** Format: date-time */
+                                next_attempt_at?: string | null;
+                                qr_url?: string | null;
+                                /** @enum {string} */
+                                status: "pending" | "sending" | "accepted" | "rejected" | "failed";
+                                uid?: string | null;
+                                /** Format: date-time */
+                                updated_at?: string;
+                            } | null;
+                        };
+                    };
                 };
             };
         };
@@ -108690,6 +110153,8 @@ export interface operations {
                             city?: string | null;
                             country_code: string;
                             currency: string;
+                            /** @enum {string|null} */
+                            document_issuance?: "receipts" | "invoices" | "receipts_and_invoices" | "none" | null;
                             document_language?: string | null;
                             email?: string | null;
                             fiscal_year_start_month: number;
@@ -108751,6 +110216,8 @@ export interface operations {
                     building_number?: string | null;
                     city?: string | null;
                     country_code?: string;
+                    /** @enum {string|null} */
+                    document_issuance?: "receipts" | "invoices" | "receipts_and_invoices" | "none" | null;
                     document_language?: string | null;
                     email?: string | null;
                     fiscal_year_start_month?: number;
@@ -108787,6 +110254,8 @@ export interface operations {
                             city?: string | null;
                             country_code: string;
                             currency: string;
+                            /** @enum {string|null} */
+                            document_issuance?: "receipts" | "invoices" | "receipts_and_invoices" | "none" | null;
                             document_language?: string | null;
                             email?: string | null;
                             fiscal_year_start_month: number;
@@ -115012,6 +116481,7 @@ export interface operations {
                             /** Format: uuid */
                             user_id?: string | null;
                         } & {
+                            member_avatar_url?: string | null;
                             member_name: string | null;
                         })[];
                         total: number;
@@ -123949,6 +125419,7 @@ export interface operations {
             content: {
                 "application/json": {
                     reason?: string | null;
+                    reason_shared?: boolean;
                 };
             };
         };
@@ -128091,6 +129562,7 @@ export interface operations {
             content: {
                 "application/json": {
                     reason?: string | null;
+                    reason_shared?: boolean;
                 };
             };
         };
@@ -128285,6 +129757,144 @@ export interface operations {
             };
         };
     };
+    "PaleeWeb.AdminUserController.change_client_roles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    add?: ("owner" | "admin" | "coach" | "front_desk" | "accountant" | "janitor" | "member" | "athlete" | "guest")[];
+                    remove?: ("owner" | "admin" | "coach" | "front_desk" | "accountant" | "janitor" | "member" | "athlete" | "guest")[];
+                    user_ids: string[];
+                };
+            };
+        };
+        responses: {
+            /** @description One result per person */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        results: {
+                            /** @description Why the person was refused. */
+                            code?: string;
+                            impact?: {
+                                future_bookings: number;
+                                kept_package?: {
+                                    /** Format: date */
+                                    ends_on?: string | null;
+                                    name: string | null;
+                                } | null;
+                            };
+                            /** @description The roles after the change (preview: would be; refused: as they are). */
+                            roles: ("owner" | "admin" | "coach" | "front_desk" | "accountant" | "janitor" | "member" | "athlete" | "guest")[];
+                            /** @enum {string} */
+                            status: "changed" | "unchanged" | "preview" | "refused";
+                            /** Format: uuid */
+                            user_id: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description No right to change roles */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description No people, too many or no roles */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    "PaleeWeb.AdminUserController.preview_client_roles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    add?: ("owner" | "admin" | "coach" | "front_desk" | "accountant" | "janitor" | "member" | "athlete" | "guest")[];
+                    remove?: ("owner" | "admin" | "coach" | "front_desk" | "accountant" | "janitor" | "member" | "athlete" | "guest")[];
+                    user_ids: string[];
+                };
+            };
+        };
+        responses: {
+            /** @description One result per person */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        results: {
+                            /** @description Why the person was refused. */
+                            code?: string;
+                            impact?: {
+                                future_bookings: number;
+                                kept_package?: {
+                                    /** Format: date */
+                                    ends_on?: string | null;
+                                    name: string | null;
+                                } | null;
+                            };
+                            /** @description The roles after the change (preview: would be; refused: as they are). */
+                            roles: ("owner" | "admin" | "coach" | "front_desk" | "accountant" | "janitor" | "member" | "athlete" | "guest")[];
+                            /** @enum {string} */
+                            status: "changed" | "unchanged" | "preview" | "refused";
+                            /** Format: uuid */
+                            user_id: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description No right to change roles */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description No people, too many or no roles */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
     "PaleeWeb.AdminUserController.show": {
         parameters: {
             query?: never;
@@ -128375,7 +129985,10 @@ export interface operations {
     };
     "PaleeWeb.AdminUserController.class_placement_options": {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description ADR-790: only this class (the class page), however far away it is. */
+                slot_id?: string;
+            };
             header?: never;
             path: {
                 id: string;
@@ -128413,6 +130026,10 @@ export interface operations {
                             /** Format: uuid */
                             slot_id: string;
                             spots_remaining: number;
+                            /** @description ADR-790: the class is full and takes the member on its waitlist instead (not in a move). */
+                            waitlist: boolean;
+                            /** @description ADR-790: the place «Στο τέλος» gives the member, for a waitlist class. */
+                            waitlist_place: number | null;
                         }[];
                         lookahead_days: number;
                         /** @description The box's IANA time zone (ADR-179). */
@@ -128449,6 +130066,45 @@ export interface operations {
                 content: {
                     "application/json": {
                         [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    "PaleeWeb.AdminUserController.place_on_waitlist": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /**
+                     * @description «Στο τέλος» (default; package priority counts) or «Πρώτος στη σειρά».
+                     * @enum {string}
+                     */
+                    position?: "end" | "first";
+                    /** Format: uuid */
+                    slot_id: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Waitlist entry */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        booking: {
+                            [key: string]: unknown;
+                        };
+                        waitlist_position: number | null;
                     };
                 };
             };
@@ -128659,6 +130315,7 @@ export interface operations {
                     /** Format: date */
                     ends_on: string;
                     reason: string;
+                    reason_shared?: boolean;
                     /** Format: date */
                     starts_on: string;
                 };
@@ -128729,6 +130386,7 @@ export interface operations {
             content: {
                 "application/json": {
                     reason?: string | null;
+                    reason_shared?: boolean;
                 };
             };
         };
@@ -141885,6 +143543,179 @@ export interface operations {
             };
         };
     };
+    "PaleeWeb.MyBillingDetailsController.show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Billing details */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string|null} */
+                        document_issuance: "receipts" | "invoices" | "receipts_and_invoices" | "none" | null;
+                        /** @description The box's AADE registry is connected: the ΑΦΜ fills in the rest. */
+                        lookup: boolean;
+                        profile: {
+                            building_number?: string | null;
+                            city: string | null;
+                            country_code: string;
+                            email?: string | null;
+                            /** Format: uuid */
+                            id: string;
+                            name: string | null;
+                            postal_code: string | null;
+                            street: string | null;
+                            tax_id?: string | null;
+                            tax_office?: string | null;
+                            /** Format: date-time */
+                            updated_at?: string;
+                            vat_number?: string | null;
+                        } | null;
+                    };
+                };
+            };
+        };
+    };
+    "PaleeWeb.MyBillingDetailsController.save": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    building_number?: string | null;
+                    city?: string | null;
+                    country_code?: string | null;
+                    email?: string | null;
+                    name?: string | null;
+                    postal_code?: string | null;
+                    street?: string | null;
+                    tax_id?: string | null;
+                    tax_office?: string | null;
+                    vat_number?: string | null;
+                };
+            };
+        };
+        responses: {
+            /** @description Billing details */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string|null} */
+                        document_issuance: "receipts" | "invoices" | "receipts_and_invoices" | "none" | null;
+                        /** @description The box's AADE registry is connected: the ΑΦΜ fills in the rest. */
+                        lookup: boolean;
+                        profile: {
+                            building_number?: string | null;
+                            city: string | null;
+                            country_code: string;
+                            email?: string | null;
+                            /** Format: uuid */
+                            id: string;
+                            name: string | null;
+                            postal_code: string | null;
+                            street: string | null;
+                            tax_id?: string | null;
+                            tax_office?: string | null;
+                            /** Format: date-time */
+                            updated_at?: string;
+                            vat_number?: string | null;
+                        } | null;
+                    };
+                };
+            };
+        };
+    };
+    "PaleeWeb.MyBillingDetailsController.delete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Billing details */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string|null} */
+                        document_issuance: "receipts" | "invoices" | "receipts_and_invoices" | "none" | null;
+                        /** @description The box's AADE registry is connected: the ΑΦΜ fills in the rest. */
+                        lookup: boolean;
+                        profile: {
+                            building_number?: string | null;
+                            city: string | null;
+                            country_code: string;
+                            email?: string | null;
+                            /** Format: uuid */
+                            id: string;
+                            name: string | null;
+                            postal_code: string | null;
+                            street: string | null;
+                            tax_id?: string | null;
+                            tax_office?: string | null;
+                            /** Format: date-time */
+                            updated_at?: string;
+                            vat_number?: string | null;
+                        } | null;
+                    };
+                };
+            };
+        };
+    };
+    "PaleeWeb.MyBillingDetailsController.lookup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tax_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Billing details */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        buyer: {
+                            building_number?: string;
+                            city?: string;
+                            country_code?: string;
+                            email?: string;
+                            name?: string;
+                            postal_code?: string;
+                            street?: string;
+                            tax_id?: string;
+                            tax_office?: string;
+                            vat_number?: string;
+                        };
+                    };
+                };
+            };
+        };
+    };
     "PaleeWeb.MyBoxReviewsController.save": {
         parameters: {
             query?: never;
@@ -143870,6 +145701,61 @@ export interface operations {
                         text_version?: string | null;
                         /** Format: date-time */
                         withdrawn_at?: string | null;
+                    };
+                };
+            };
+        };
+    };
+    "PaleeWeb.MemberActivityController.index": {
+        parameters: {
+            query?: {
+                cursor?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Shared changes */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        entries: {
+                            /** @enum {string} */
+                            action: "accounting_export.request" | "appointment.attendance" | "appointment.book" | "appointment.cancel" | "appointment.slot_cancel" | "appointment.slot_create" | "assigned_workout.create" | "assigned_workout.delete" | "assigned_workout.update" | "attendance.record" | "attendance.remove" | "automation.update" | "benefit.give" | "benefit.revoke" | "booking.approve" | "booking.reject" | "box_review.reply" | "box_review.report" | "box_screen.create" | "box_screen.delete" | "box_screen.override_end" | "box_screen.override_set" | "box_screen.pairing_code" | "box_screen.update" | "branch.archive" | "branch.create" | "branch.update" | "business.activation_request" | "card_surcharge.update" | "challenge.create" | "challenge.delete" | "challenge.update" | "channel.settings_save" | "channel.template_delete" | "channel.template_save" | "check_in.door_rotate" | "check_in.member" | "check_in.member_code_revoke" | "check_in.nfc_rotate" | "check_in.nfc_update" | "check_in.poster_rotate" | "check_in.poster_update" | "check_in.record" | "check_in.settings_update" | "class.booking_workout" | "class.create" | "class.day_workout_follow" | "class.delete" | "class.live_workout" | "class.series_create" | "class.state_change" | "class.update" | "class.workout_link" | "class.workouts_set" | "class_notice.send" | "class_type.create" | "class_type.delete" | "class_type.update" | "cleaning.area_archive" | "cleaning.area_create" | "cleaning.area_update" | "cleaning.finish" | "cleaning.schedule_delete" | "cleaning.schedule_set" | "cleaning.start" | "club.archive" | "club.create" | "club.member_remove" | "club.request_answer" | "club.update" | "coach_note.create" | "coach_note.delete" | "coach_note.update" | "coaching_relationship.create" | "coaching_relationship.end" | "community.group_decide" | "community.group_reopen" | "community.report_act" | "community.settings_update" | "contact.consent" | "contact.delete" | "contact.save" | "corporate.client_create" | "corporate.client_update" | "corporate.invoice_create" | "corporate.invoice_send" | "corporate.invoice_status" | "corporate.payment_record" | "corporate.payment_reverse" | "corporate.seat_add" | "corporate.seat_end" | "credit.apply" | "credit.create" | "credit.reverse" | "data_export.create" | "day_workout.delete" | "day_workout.set" | "demo_data.remove" | "demo_data.seed" | "document.request" | "document.request_cancel" | "document.requirement_set" | "document.settings_update" | "document.template_archive" | "document.template_create" | "document.template_publish" | "door.create" | "door.delete" | "door.token_rotate" | "door.unlock" | "door.update" | "email_sender.delete" | "email_sender.save" | "event.attendee_remove" | "event.cancel" | "event.check_in" | "event.cohost_answer" | "event.cohost_invite" | "event.cohost_remove" | "event.cohost_trial_offer" | "event.create" | "event.mark_paid" | "event.message" | "event.refund" | "event.trial_offer" | "event.update" | "finance_record.purge" | "fiscal.buyer_delete" | "fiscal.buyer_save" | "fiscal.connection_save" | "fiscal.convert_to_invoice" | "fiscal.credit_note" | "fiscal.document_email" | "fiscal.einvoice_retry" | "fiscal.export_settings_save" | "fiscal.identity_save" | "fiscal.null_receipt" | "fiscal.tax_rates_save" | "fiscal.till_retry" | "fiscal.transmission_retry" | "fitness_display.update" | "floor_plan.create" | "floor_plan.delete" | "floor_plan.update" | "follower_invite.send" | "form_review.complete" | "health_certificate.add" | "health_certificate.delete" | "import.apply" | "import.create" | "import.delete" | "import.invite" | "import.undo" | "injury.create" | "injury.heal" | "injury.reopen" | "injury.update" | "injury_warning.acknowledge" | "integration.delivery_replay" | "integration.email_list_delete" | "integration.email_list_save" | "integration.email_list_sync" | "integration.key_create" | "integration.key_revoke" | "integration.key_rotate" | "integration.unsubscribe_url_rotate" | "integration.webhook_create" | "integration.webhook_delete" | "integration.webhook_secret_rotate" | "integration.webhook_update" | "inventory.machine_archive" | "inventory.machine_create" | "inventory.machine_event" | "inventory.machine_place" | "inventory.machine_update" | "inventory.supply_archive" | "inventory.supply_create" | "inventory.supply_low" | "inventory.supply_movement" | "inventory.supply_update" | "invoice.create" | "invoice.file_attach" | "invoice.issue" | "invoice.renewal_create" | "invoice.update" | "invoice.void" | "join_request.accept" | "join_request.decline" | "lead.contacted" | "lead.convert" | "lead.create" | "lead.delete" | "lead.import" | "lead.move" | "lead.note" | "lead.opt_out" | "lead.task_add" | "lead.task_done" | "lead.update" | "logo.remove" | "logo.set" | "member.branches_change" | "member.class_placement" | "member.coach_scope_change" | "member.guest_create" | "member.home_branch_change" | "member.leave_record" | "member.leave_undo" | "member.programming" | "member.remove" | "member.risk_contacted" | "member.risk_snooze" | "member.role_change" | "member.status_reset" | "member.status_set" | "member.update" | "message.cancel" | "message.retry" | "message.send" | "metric.reset" | "metric.reset_undo" | "nutrition_plan.save" | "organization.archive" | "organization.transfer" | "package.assign" | "package.auto_renew" | "package.beneficiary_add" | "package.beneficiary_remove" | "package.create" | "package.end_reset" | "package.end_set" | "package.entitlements_refresh" | "package.freeze" | "package.freeze_cancel" | "package.removal_undo" | "package.remove" | "package.retire" | "package.update" | "package_audience.exception_add" | "package_audience.exception_remove" | "package_audience.featured_update" | "package_audience.package_update" | "package_audience.update" | "package_request.activate_unpaid" | "package_request.collect" | "package_request.decline" | "pay_item.archive" | "pay_item.create" | "pay_item.update" | "pay_period.adjustment_add" | "pay_period.adjustment_delete" | "pay_period.approve" | "pay_period.calculate" | "pay_period.create" | "pay_period.item_line_add" | "pay_period.item_restore" | "pay_period.line_basis" | "pay_period.reopen" | "pay_rule.archive" | "pay_rule.create" | "pay_rule.update" | "payment.card_link" | "payment.charge_dismiss" | "payment.charge_retry" | "payment.receipt_email" | "payment.receive" | "payment.record" | "payment.refund" | "payment.retry" | "payment.reverse" | "payment.terminal_cancel" | "payment.terminal_result" | "payment.terminal_start" | "payment_account.connect" | "payment_account.disconnect" | "payment_account.options" | "payment_account.save" | "perk.claim_revoke" | "perk.claim_use" | "perk.codes_add" | "perk.create" | "perk.delete" | "perk.expire" | "perk.pause" | "perk.publish" | "perk.update" | "programme.archive" | "programme.cover_remove" | "programme.cover_set" | "programme.create" | "programme.publish" | "programme.refund" | "programme.restore" | "programme.review_moderate" | "programme.update" | "promotion.code_create" | "promotion.create" | "promotion.redeem" | "public_profile.photo_add" | "public_profile.publish" | "public_profile.unpublish" | "public_profile.update" | "rank.award" | "rank.revoke" | "rank.skill_check" | "rank.skills_batch" | "rank_ladder.create" | "rank_ladder.delete" | "rank_ladder.update" | "receipt.create" | "reconciliation.match" | "reconciliation.record" | "reconciliation.unmatch" | "referral.approve" | "referral.create" | "referral.friend_gift" | "referral.reassign" | "referral.reject" | "referral.reward_create" | "referral.reward_given" | "referral.reward_status" | "referral.status" | "referral_program.create" | "referral_program.update" | "review.status" | "review_asks.update" | "role_access.change" | "scale_levels.update" | "scaling_suggestion.approve" | "scaling_suggestion.dismiss" | "season.create" | "season.enrollment_confirm" | "season.enrollment_decline" | "season.enrollment_remove" | "season.update" | "settings.ai" | "settings.onboarding" | "settings.recipe_apply" | "settings.time_zone" | "settings.update" | "shop.desk_sale" | "shop.order_cancel" | "shop.order_fiscal_receipt" | "shop.order_payment" | "shop.order_pickup" | "shop.order_ready" | "shop.order_refund" | "shop.pricing_target" | "shop.product_create" | "shop.product_promote" | "shop.product_status" | "shop.product_update" | "shop.promotion_code_update" | "shop.stock_movement" | "shop.variant_archive" | "shop.variant_create" | "shop.variant_update" | "space.archive" | "space.cleaning_point_add" | "space.cleaning_point_delete" | "space.cleaning_point_update" | "space.cleaning_points_order" | "space.create" | "space.photo_add" | "space.photo_delete" | "space.photo_update" | "space.photos_order" | "space.restore" | "space.settings_update" | "space.unavailable" | "space.unavailable_end" | "space.update" | "training_goal.set" | "trial.accept" | "trial.attendance" | "trial.decline" | "trial_policy.update" | "video.archive" | "video.create" | "video.publish" | "video.update" | "website.domain_add" | "website.domain_instructions" | "website.domain_primary" | "website.domain_remove" | "website.draft_discard" | "website.publish" | "website.translations_keep" | "website.translations_machine" | "website.translations_save" | "website.update" | "workout.copy" | "workout.create" | "workout.delete" | "workout.duplicate" | "workout.exercise_matches" | "workout.goals_update" | "workout.publish" | "workout.reopen" | "workout.update" | "workout_folder.create" | "workout_folder.delete" | "workout_folder.update" | "workout_type.create" | "workout_type.merge" | "workout_type.update";
+                            /** @enum {string} */
+                            area: "members" | "money" | "packages" | "classes" | "training" | "spaces" | "shop" | "community" | "communication" | "staff_pay" | "settings";
+                            /** @description What the use case added: `changes` (field, before, after as text), and keys of its own (e.g. `kind`, `starts_on`, `ends_on`, `amount_cents`) */
+                            details: {
+                                changes?: {
+                                    after?: string | null;
+                                    before?: string | null;
+                                    field: string;
+                                }[];
+                            } & {
+                                [key: string]: unknown;
+                            };
+                            /** Format: uuid */
+                            id: string;
+                            /** Format: date-time */
+                            occurred_at: string;
+                            person: {
+                                /** Format: uuid */
+                                id: string;
+                                name: string | null;
+                            } | null;
+                            reason: string | null;
+                            redacted: boolean;
+                            subject: {
+                                [key: string]: string;
+                            };
+                            subject_label: string | null;
+                        }[];
+                        next_cursor: string | null;
                     };
                 };
             };
@@ -147700,6 +149586,7 @@ export interface operations {
             content: {
                 "application/json": {
                     reason?: string | null;
+                    reason_shared?: boolean;
                 };
             };
         };
@@ -153189,9 +155076,11 @@ export interface operations {
                 content: {
                     "application/json": {
                         relationships: {
+                            client_avatar_url?: string | null;
                             client_nickname?: string | null;
                             /** Format: uuid */
                             client_user_id: string;
+                            coach_avatar_url?: string | null;
                             coach_nickname?: string | null;
                             /** Format: uuid */
                             coach_user_id: string;
@@ -153234,9 +155123,11 @@ export interface operations {
                     "application/json": {
                         /** CoachingRelationship */
                         relationship: {
+                            client_avatar_url?: string | null;
                             client_nickname?: string | null;
                             /** Format: uuid */
                             client_user_id: string;
+                            coach_avatar_url?: string | null;
                             coach_nickname?: string | null;
                             /** Format: uuid */
                             coach_user_id: string;
@@ -153272,9 +155163,11 @@ export interface operations {
                     "application/json": {
                         /** CoachingRelationship */
                         relationship: {
+                            client_avatar_url?: string | null;
                             client_nickname?: string | null;
                             /** Format: uuid */
                             client_user_id: string;
+                            coach_avatar_url?: string | null;
                             coach_nickname?: string | null;
                             /** Format: uuid */
                             coach_user_id: string;
@@ -154905,6 +156798,8 @@ export interface operations {
                 content: {
                     "application/json": {
                         staff: {
+                            /** @description The person's photo */
+                            avatar_url?: string | null;
                             nickname?: string | null;
                             /**
                              * @description Primary role in this gym
@@ -154991,6 +156886,7 @@ export interface operations {
             content: {
                 "application/json": {
                     reason: string;
+                    reason_shared?: boolean;
                 };
             };
         };
@@ -156093,6 +157989,7 @@ export interface operations {
             content: {
                 "application/json": {
                     reason?: string | null;
+                    reason_shared?: boolean;
                 };
             };
         };

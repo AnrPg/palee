@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type KeyboardEvent, type MouseEvent } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 
@@ -12,6 +13,8 @@ import { mediaTile } from "@/components/social/social-model";
 import { LockIcon } from "@/components/ui/LockIcon";
 import { Layer } from "@/components/ui/Layer";
 import { useModalFocusTrap } from "@/hooks/useModalFocusTrap";
+import { adminHref } from "@/lib/organization-slug";
+import { isConsolePath } from "@/lib/view-mode";
 
 /** How many of the newest media the viewer shows under the photo (mockup C). */
 export const AVATAR_VIEWER_STRIP = 4;
@@ -19,6 +22,18 @@ export const AVATAR_VIEWER_STRIP = 4;
 /** A person's profile path; your own is Εγώ. */
 export function profileHref(personId: string, mine: boolean, query = "") {
   return `${mine ? "/me" : `/people/${personId}`}${query}`;
+}
+
+/**
+ * Where the viewer's «Προφίλ» goes. In the staff console (ANR 2026-11-28)
+ * it is the person's profile in the box (/admin/users/:id, under the same
+ * /org/:slug as the page), so staff stay in the console; elsewhere, and for
+ * your own photo, the social profile.
+ */
+export function viewerProfileHref(personId: string, mine: boolean, pathname: string | null | undefined) {
+  if (mine || !isConsolePath(pathname)) return profileHref(personId, mine);
+  const slug = pathname?.match(/^\/org\/([^/]+)/)?.[1] ?? null;
+  return adminHref(`/admin/users/${encodeURIComponent(personId)}`, slug);
 }
 
 /**
@@ -138,6 +153,7 @@ export function AvatarViewer({
     getNextPageParam: (page) => page.next_cursor ?? null,
   });
   const mine = Boolean(person.data?.is_me);
+  const pathname = usePathname();
   const tiles = (media.data?.pages[0]?.posts ?? [])
     .map((post) => ({ id: post.id, tile: mediaTile(post) }))
     .filter((entry) => entry.tile !== null)
@@ -231,7 +247,7 @@ export function AvatarViewer({
 
           <div className={`grid gap-2 ${onProfile ? "grid-cols-1" : "grid-cols-2"}`}>
             {onProfile ? null : (
-              <Link href={profileHref(personId, mine)} onClick={onClose} className={control} style={{ background: "var(--media-control-inverse)" }}>
+              <Link href={viewerProfileHref(personId, mine, pathname)} onClick={onClose} className={control} style={{ background: "var(--media-control-inverse)" }}>
                 {t("avatarViewerProfile")}
               </Link>
             )}

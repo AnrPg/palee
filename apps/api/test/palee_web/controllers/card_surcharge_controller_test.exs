@@ -60,7 +60,12 @@ defmodule PaleeWeb.CardSurchargeControllerTest do
 
   defp identity(ctx, identity) do
     {:ok, _identity} =
-      Fiscal.save_identity(ctx.context, identity, ctx.admin.id, DateTime.utc_now())
+      Fiscal.save_identity(
+        ctx.context,
+        Map.put(identity, :document_issuance, "receipts"),
+        ctx.admin.id,
+        DateTime.utc_now()
+      )
   end
 
   defp open_invoice(ctx, cents) do

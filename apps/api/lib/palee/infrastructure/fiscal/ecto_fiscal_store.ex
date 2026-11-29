@@ -8,6 +8,7 @@ defmodule Palee.Infrastructure.Fiscal.EctoFiscalStore do
   alias Palee.Fiscal.{
     AuthorityConnection,
     BusinessIdentity,
+    BuyerProfile,
     ConnectionSetting,
     Document,
     DocumentLine,
@@ -66,6 +67,58 @@ defmodule Palee.Infrastructure.Fiscal.EctoFiscalStore do
     identity
     |> Map.take([:id, :organization_id, :inserted_at, :updated_at | BusinessIdentity.fields()])
   end
+
+  # ── Buyers' billing details (ADR-830) ────────────────────────────────────
+
+  @impl true
+  def get_buyer_profile(%{organization_id: organization_id}, owner) do
+    BuyerProfile
+    |> where([p], p.organization_id == ^organization_id)
+    |> buyer_owner(owner)
+    |> Repo.one()
+    |> buyer_map()
+  end
+
+  @impl true
+  def save_buyer_profile(%{organization_id: organization_id}, owner, attrs) do
+    BuyerProfile
+    |> where([p], p.organization_id == ^organization_id)
+    |> buyer_owner(owner)
+    |> Repo.one()
+    |> case do
+      nil -> %BuyerProfile{organization_id: organization_id}
+      profile -> profile
+    end
+    |> BuyerProfile.changeset(Map.merge(attrs, owner_attrs(owner)))
+    |> Repo.insert_or_update()
+    |> case do
+      {:ok, profile} -> {:ok, buyer_map(profile)}
+      error -> error
+    end
+  end
+
+  @impl true
+  def delete_buyer_profile(%{organization_id: organization_id}, owner) do
+    BuyerProfile
+    |> where([p], p.organization_id == ^organization_id)
+    |> buyer_owner(owner)
+    |> Repo.delete_all()
+
+    :ok
+  end
+
+  defp buyer_owner(query, {:user, id}), do: where(query, [p], p.user_id == ^id)
+
+  defp buyer_owner(query, {:corporate_client, id}),
+    do: where(query, [p], p.corporate_client_id == ^id)
+
+  defp owner_attrs({:user, id}), do: %{user_id: id, corporate_client_id: nil}
+  defp owner_attrs({:corporate_client, id}), do: %{corporate_client_id: id, user_id: nil}
+
+  defp buyer_map(nil), do: nil
+
+  defp buyer_map(%BuyerProfile{} = profile),
+    do: profile |> Map.from_struct() |> Map.drop([:__meta__])
 
   # ── Who manages the connections (ADR-273) ─────────────────────────────────
 
@@ -419,6 +472,7 @@ defmodule Palee.Infrastructure.Fiscal.EctoFiscalStore do
 
       Map.new(
         [
+          {"fiscal_buyer_profiles", BuyerProfile},
           {"fiscal_export_settings", ExportSetting},
           {"fiscal_sales_tax_rates", SalesTaxRate},
           {"fiscal_till_signature_attempts", Palee.Fiscal.TillSignatureAttempt},

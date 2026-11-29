@@ -260,8 +260,24 @@ export type ClassPlacementOptions =
 export type ClassPlacementBooking = ClassPlacementOptions["bookings"][number];
 export type ClassPlacementClass = ClassPlacementOptions["classes"][number];
 
-export function fetchClassPlacementOptions(token: string, userId: string) {
-  return apiRequest<ClassPlacementOptions>(`/admin/users/${userId}/class-placement`, { token });
+/** ADR-790: `slotId` asks about that one class only (the class page's «+ Προσθήκη»). */
+export function fetchClassPlacementOptions(token: string, userId: string, slotId?: string) {
+  const query = slotId ? `?slot_id=${encodeURIComponent(slotId)}` : "";
+  return apiRequest<ClassPlacementOptions>(`/admin/users/${userId}/class-placement${query}`, { token });
+}
+
+export type WaitlistPosition = "end" | "first";
+
+/** ADR-790: staff put a member on a full class's waitlist, at the end or first in line. */
+export function placeAdminUserOnWaitlist(
+  token: string,
+  userId: string,
+  body: { slot_id: string; position: WaitlistPosition },
+) {
+  return apiRequest<{ booking: Record<string, unknown>; waitlist_position: number | null }>(
+    `/admin/users/${userId}/class-waitlist`,
+    { token, method: "POST", body },
+  );
 }
 
 export function placeAdminUserInClass(
@@ -341,15 +357,16 @@ export async function fetchAdminUserFreezes(token: string, userId: string) {
 export function createAdminUserFreeze(
   token: string,
   userId: string,
-  body: { starts_on: string; ends_on: string; reason: string },
+  body: { starts_on: string; ends_on: string; reason: string; reason_shared: boolean },
 ) {
   return apiRequest<{ freeze: MembershipFreeze }>(`/admin/users/${userId}/freezes`, { token, method: "POST", body });
 }
 
-export function cancelAdminUserFreeze(token: string, userId: string, freezeId: string, reason?: string) {
+/** ADR-760 (6A): `reasonShared` is «Να το δει και το μέλος», always sent. */
+export function cancelAdminUserFreeze(token: string, userId: string, freezeId: string, reason?: string, reasonShared = false) {
   return apiRequest<{ freeze: MembershipFreeze }>(`/admin/users/${userId}/freezes/${freezeId}/cancel`, {
     token,
     method: "POST",
-    body: reason ? { reason } : {},
+    body: { ...(reason ? { reason } : {}), reason_shared: reasonShared },
   });
 }

@@ -210,3 +210,6 @@ export function fromRegistry(business: RegistryDetails, current: Draft): { shown
   }
   return { shown, later };
 }
+
+/** The box's billing details (ADR-240), and which documents it issues (ADR-830). */
+export const FISCAL_IDENTITY_KEY = ["admin", "fiscal", "identity"] as const;

@@ -290,6 +290,13 @@ const SEMANTIC_KEYS: Record<string, string> = {
 };
 
 const API_ERROR_KEYS: Record<string, string> = {
+  // ADR-830: receipts and invoices.
+  billing_details_required: "apiErrorBillingDetailsRequired",
+  invoices_not_issued: "apiErrorInvoicesNotIssued",
+  receipts_not_issued: "apiErrorReceiptsNotIssued",
+  not_a_receipt: "apiErrorNotAReceipt",
+  receipt_already_credited: "apiErrorReceiptAlreadyCredited",
+  invalid_buyer: "apiErrorInvalidBuyer",
   // ADR-252: the booking gate (screens that cannot open the documents in place).
   documents_required: "apiErrorDocumentsRequired",
   // ADR-222: recording money received at the desk.
@@ -514,6 +521,8 @@ const API_ERROR_KEYS: Record<string, string> = {
   owner_location_scope: "apiErrorOwnerLocationScope",
   cannot_change_own_membership: "apiErrorCannotChangeOwnMembership",
   role_ceiling_exceeded: "apiErrorRoleCeilingExceeded",
+  // ADR-812: a ledger change keeps the person a client of the box.
+  client_role_required: "apiErrorClientRoleRequired",
   own_top_role_locked: "apiErrorOwnTopRoleLocked",
   promotion_location_not_included: "apiErrorPromotionLocationNotIncluded",
   location_not_found: "mbErrLocationNotFound",

@@ -15,7 +15,15 @@ defmodule Palee.Application.ListGymStaff do
     staff
     |> Enum.filter(&Map.has_key?(users, &1.user_id))
     |> Enum.map(fn %{user_id: user_id, role: role, roles: roles} ->
-      %{user_id: user_id, role: role, roles: roles, nickname: Map.fetch!(users, user_id).nickname}
+      user = Map.fetch!(users, user_id)
+
+      %{
+        user_id: user_id,
+        role: role,
+        roles: roles,
+        nickname: user.nickname,
+        avatar_url: Map.get(user, :avatar_url)
+      }
     end)
     |> Enum.sort_by(&String.downcase(&1.nickname || ""))
   end

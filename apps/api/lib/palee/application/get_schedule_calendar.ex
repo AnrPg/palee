@@ -98,7 +98,9 @@ defmodule Palee.Application.GetScheduleCalendar do
     do: ClassSpace.annotate(context, slots, admin_role?(context, actor))
 
   defp enrich_slots(slots, context, actor) do
-    nickname_cache = booking_nickname_cache(slots, admin_role?(context, actor))
+    # Staff see who booked: their name and their photo («παντού», ANR 2026-11-28).
+    people = booking_people(slots, admin_role?(context, actor))
+    nickname_cache = Map.new(people, fn {id, person} -> {id, person.nickname} end)
 
     variants =
       if admin_role?(context, actor),
@@ -176,12 +178,12 @@ defmodule Palee.Application.GetScheduleCalendar do
         current_user_booking:
           current_booking &&
             current_booking
-            |> enrich_booking(nickname_cache)
+            |> enrich_booking(people)
             |> Map.put(:waitlist_position, waitlist_position(waitlist, current_booking))
             |> Map.put(:attendance_status, Map.get(my_attendance, slot.id))
             |> Map.merge(workout_choice(current_booking, slot))
             |> Map.merge(check_in_window(slot)),
-        current_user_guest: current_guest && enrich_booking(current_guest, nickname_cache)
+        current_user_guest: current_guest && enrich_booking(current_guest, people)
       }
 
       if admin_role?(context, actor) do
@@ -191,7 +193,8 @@ defmodule Palee.Application.GetScheduleCalendar do
           Enum.map(
             slot.bookings,
             &(&1
-              |> roster_booking(slot.id, nickname_cache, roster_attendance)
+              |> roster_booking(slot.id, people, roster_attendance)
+              |> Map.put(:waitlist_position, waitlist_position(waitlist, &1))
               |> Map.merge(workout_choice(&1, slot)))
           )
         )
@@ -545,31 +548,36 @@ defmodule Palee.Application.GetScheduleCalendar do
     %{check_in_opens_at: opens_at, check_in_closes_at: closes_at}
   end
 
-  defp enrich_booking(booking, nickname_cache) do
+  defp enrich_booking(booking, people) do
+    person = Map.get(people, booking.user_id)
+
     %{
       id: booking.id,
       user_id: booking.user_id,
-      user_nickname: Map.get(nickname_cache, booking.user_id),
+      user_nickname: person && person.nickname,
+      user_avatar_url: person && person.avatar_url,
       status: to_string(booking.status),
       guest_name: Map.get(booking, :guest_name),
       # ADR-144: the roster tags trial seats (board 6 Q4).
       kind: Map.get(booking, :kind, "member"),
       entitlement_allowance: Map.get(booking, :entitlement_allowance),
       waitlist_priority: Map.get(booking, :waitlist_priority),
+      # ADR-790: staff put this person on the waitlist.
+      waitlisted_by_staff: not is_nil(Map.get(booking, :waitlisted_by_id)),
       admin_message: booking.admin_message,
       inserted_at: booking.inserted_at
     }
   end
 
   # Attendance is per member and class; a guest seat has none of its own.
-  defp roster_booking(booking, slot_id, nickname_cache, attendance) do
+  defp roster_booking(booking, slot_id, people, attendance) do
     status =
       if Map.get(booking, :guest_name),
         do: nil,
         else: attendance_status(attendance, slot_id, booking.user_id)
 
     booking
-    |> enrich_booking(nickname_cache)
+    |> enrich_booking(people)
     |> Map.put(:attendance_status, status)
   end
 
@@ -582,13 +590,14 @@ defmodule Palee.Application.GetScheduleCalendar do
 
   # Takes the already-resolved decision rather than re-deriving it from the
   # global account role, which says nothing about this organization (F-29).
-  defp booking_nickname_cache(slots, admin?) do
+  defp booking_people(slots, admin?) do
     if admin? do
       slots
       |> Enum.flat_map(& &1.bookings)
       |> Enum.map(& &1.user_id)
+      |> Enum.uniq()
       |> Identity.list_by_ids()
-      |> Map.new(&{&1.id, &1.nickname})
+      |> Map.new(&{&1.id, %{nickname: &1.nickname, avatar_url: Map.get(&1, :avatar_url)}})
     else
       %{}
     end

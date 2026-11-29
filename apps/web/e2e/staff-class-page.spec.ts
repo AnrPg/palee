@@ -328,4 +328,141 @@ test.describe("Staff class page", () => {
     await makeLive.click();
     await expect.poll(() => live).toEqual({ workout_id: "w-legs" });
   });
+
+  test("«+ Add» puts a member on a full class's waitlist, first in line (ADR-790)", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    const full = classAt(inMinutes(180), {
+      capacity: 2,
+      approved_booking_count: 2,
+      spots_remaining: 0,
+      waitlist_count: 1,
+      bookings: [
+        booking("b-1", "u-maria", "Maria D.", "approved"),
+        booking("b-2", "u-nikos", "Nikos K.", "approved"),
+        booking("b-4", "u-sofia", "Sofia L.", "waitlisted", { waitlist_position: 1 }),
+      ],
+    });
+    await asOwner(page, full);
+    const entries: unknown[] = [];
+    await page.route("**/api/org/box1/admin/athletes?**", (route) =>
+      route.fulfill(
+        json({
+          athletes: [
+            { id: "u-maria", nickname: "Maria D.", role: "member" },
+            { id: "u-dimitra", nickname: "Dimitra A.", role: "member" },
+            { id: "u-coachee", nickname: "Dina Online", role: "athlete" },
+          ],
+        }),
+      ),
+    );
+    await page.route("**/api/org/box1/admin/users/u-dimitra/class-placement?**", (route) =>
+      route.fulfill(
+        json({
+          timezone: "UTC",
+          lookahead_days: 30,
+          bookings: [],
+          classes: [
+            {
+              slot_id: "slot-1",
+              name: "Bodybuilding",
+              scheduled_at: full.scheduled_at,
+              duration_minutes: 60,
+              capacity: 2,
+              spots_remaining: 0,
+              blocked_reason: null,
+              waitlist: true,
+              waitlist_place: 2,
+            },
+          ],
+        }),
+      ),
+    );
+    await page.route("**/api/org/box1/admin/users/u-dimitra/class-waitlist", (route) => {
+      entries.push(JSON.parse(route.request().postData() ?? "{}"));
+      return route.fulfill(json({ booking: { id: "b-5", status: "waitlisted" }, waitlist_position: 1 }, 201));
+    });
+    await openClass(page);
+
+    const dialog = page.getByRole("dialog", { name: "Bodybuilding" });
+    const add = dialog.getByTestId("class-roster-add");
+    await add.scrollIntoViewIfNeeded();
+    await expect(add).toBeVisible();
+    await add.click();
+
+    const sheet = page.getByTestId("add-to-class-dialog");
+    await expect(sheet).toBeVisible();
+    await sheet.getByTestId("add-to-class-search").fill("D");
+    // Only members not in the class yet.
+    await expect(sheet.getByRole("button", { name: "Dimitra A." })).toBeVisible();
+    await expect(sheet.getByRole("button", { name: "Maria D." })).toHaveCount(0);
+    await expect(sheet.getByRole("button", { name: "Dina Online" })).toHaveCount(0);
+    await sheet.getByRole("button", { name: "Dimitra A." }).click();
+
+    const position = sheet.getByTestId("waitlist-position");
+    await expect(position.getByRole("radio", { name: "At the end (place 2)" })).toBeChecked();
+    await position.getByRole("radio", { name: "First in line" }).check();
+    const confirm = sheet.getByTestId("add-to-class-confirm");
+    await expect(confirm).toHaveText("Add to waitlist");
+    await expect(confirm).toBeEnabled();
+    await confirm.click();
+    await expect.poll(() => entries).toEqual([{ slot_id: "slot-1", position: "first" }]);
+    await expect(sheet).toBeHidden();
+  });
+
+  test("people show their photos; a photo opens full size with «Profile» to their console profile (ANR 2026-11-28)", async ({ page }) => {
+    await asOwner(
+      page,
+      classAt(inMinutes(180), {
+        bookings: [
+          booking("b-1", "u-maria", "Maria D.", "approved", { user_avatar_url: "/icon.svg" }),
+          booking("b-2", "u-nikos", "Nikos K.", "approved"),
+        ],
+      }),
+    );
+    await page.route("**/api/org/box1/schedule?**", (route) =>
+      route.fulfill(
+        json({
+          class_types: [{ id: "ct", name: "Bodybuilding", archived_at: null }],
+          locations: [],
+          coaches: [{ id: "owner-1", nickname: "Olga", avatar_url: "/icon.svg" }],
+          slots: [
+            classAt(inMinutes(180), {
+              bookings: [
+                booking("b-1", "u-maria", "Maria D.", "approved", { user_avatar_url: "/icon.svg" }),
+                booking("b-2", "u-nikos", "Nikos K.", "approved"),
+              ],
+            }),
+          ],
+        }),
+      ),
+    );
+    await page.route("**/api/people/u-maria", (route) =>
+      route.fulfill(json({ id: "u-maria", nickname: "Maria D.", handle: "maria", is_me: false, private: false, my_status: "none" })),
+    );
+    await page.route("**/api/people/u-maria/media**", (route) => route.fulfill(json({ posts: [], next_cursor: null })));
+    await openClass(page);
+
+    const dialog = page.getByRole("dialog", { name: "Bodybuilding" });
+    // The coach's photo next to «Coach: Olga».
+    await expect(dialog.getByRole("button", { name: /Olga/ }).locator("img")).toHaveAttribute("src", "/icon.svg");
+    // Maria has a photo; Nikos keeps his initials.
+    const roster = dialog.getByTestId("class-roster");
+    const photo = roster.getByRole("button", { name: /Maria D\./ }).first();
+    await expect(photo.locator("img")).toHaveAttribute("src", "/icon.svg");
+    await expect(roster.getByText("NK")).toBeVisible();
+
+    await expect(photo).toBeVisible();
+    await expect(photo).toBeEnabled();
+    await photo.click();
+    const viewer = page.getByRole("dialog", { name: "Profile photo: Maria D." });
+    await expect(viewer).toBeVisible();
+    await expect(viewer.getByRole("link", { name: "Profile" })).toHaveAttribute("href", "/admin/users/u-maria");
+    await expect(viewer.getByRole("link", { name: "Media" })).toHaveAttribute("href", "/people/u-maria?tab=media");
+
+    // Escape closes the photo only; the class stays open.
+    await page.keyboard.press("Escape");
+    await expect(viewer).toHaveCount(0);
+    await expect(dialog).toBeVisible();
+  });
 });
+

@@ -16,6 +16,7 @@ defmodule PaleeWeb.DeskCollectControllerTest do
   alias Palee.Payments.PaymentStore
 
   @identity %{
+    document_issuance: "receipts",
     legal_name: "CrossFit Αθήνα ΙΚΕ",
     country_code: "GR",
     tax_id: "090000045",
