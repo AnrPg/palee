@@ -9,12 +9,20 @@ defmodule Palee.Scheduling.Ports.DayWorkoutStore do
           class_type_id: Ecto.UUID.t() | nil,
           location_id: Ecto.UUID.t() | nil,
           master_workout_id: Ecto.UUID.t(),
+          additional_workout_ids: [Ecto.UUID.t()],
           set_by_id: Ecto.UUID.t() | nil
         }
 
   @type class_change ::
           {Ecto.UUID.t(),
-           {:inherit, %{id: Ecto.UUID.t(), master_workout_id: Ecto.UUID.t()}} | :clear | :detach}
+           {:inherit,
+            %{
+              required(:id) => Ecto.UUID.t(),
+              required(:master_workout_id) => Ecto.UUID.t(),
+              optional(:additional_workout_ids) => [Ecto.UUID.t()]
+            }}
+           | :clear
+           | :detach}
 
   @callback transaction(TenantContext.t(), (-> {:ok, term()} | {:error, term()})) ::
               {:ok, term()} | {:error, term()}

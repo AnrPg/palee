@@ -20798,7 +20798,10 @@
     "variationStartEachOwn": "ה-WOD שכל אחד מבצע",
     "variationStartClassWod": "{title} · של השיעור",
     "notifVariationTitle": "המאמן הכין לך וריאציה",
-    "notifVariationBody": "{title}: פתח את השיעור שלך כדי לראות אותה."
+    "notifVariationBody": "{title}: פתח את השיעור שלך כדי לראות אותה.",
+    "listWodNumber": "WOD {number}",
+    "listCancelAdd": "ביטול",
+    "addWodToDay": "הוספת WOD ליום"
   },
   "ActivityLog": {
     "title": "יומן פעולות",

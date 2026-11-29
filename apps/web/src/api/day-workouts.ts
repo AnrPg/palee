@@ -14,13 +14,28 @@ export type DayWorkout = {
   class_type_id: string | null;
   location_id: string | null;
   master_workout_id: string;
+  /** ADR-847: the day's WODs after the first, in order. */
+  additional_workout_ids?: string[];
   /** The whole WOD (sections with their exercises or text), as a class carries it. */
-  workout: (Pick<WorkoutPreview, "id" | "title"> & Partial<Omit<WorkoutPreview, "id" | "title">> & { type?: string | null }) | null;
+  workout: DayWorkoutWod | null;
+  /** ADR-847: every WOD of the day in order (the first is `workout`). */
+  workouts?: DayWorkoutWod[];
 };
+
+export type DayWorkoutWod = Pick<WorkoutPreview, "id" | "title"> &
+  Partial<Omit<WorkoutPreview, "id" | "title">> & { type?: string | null };
+
+/** ADR-847: the day's WODs in order (older answers carry only `workout`). */
+export function dayWorkoutWods(rule: Pick<DayWorkout, "workout" | "workouts">): DayWorkoutWod[] {
+  if (rule.workouts && rule.workouts.length) return rule.workouts;
+  return rule.workout ? [rule.workout] : [];
+}
 
 export type DayWorkoutRequest = {
   date: string;
   master_workout_id: string;
+  /** ADR-847: the day's WODs after the first, in order; inheriting classes take them all. */
+  additional_workout_ids?: string[];
   /** Empty: every class of the day. */
   class_type_ids?: string[];
   location_id?: string | null;

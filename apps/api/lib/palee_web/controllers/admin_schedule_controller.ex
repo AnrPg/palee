@@ -67,15 +67,23 @@ defmodule PaleeWeb.AdminScheduleController do
     ]
   }
 
+  # ADR-847: the class's WODs after the first, in order (the form's list).
+  # Missing: the class keeps the WODs it has.
+  @additional_workouts_schema %Schema{
+    type: :array,
+    items: %Schema{type: :string, format: :uuid},
+    uniqueItems: true,
+    description:
+      "ADR-847: the class's WODs after master_workout_id, in order; missing keeps them as they are"
+  }
+
   # ADR-186 §8: «Ισχύει για» — one class per listed branch, all or none.
   @slot_create_schema %{
     @slot_body_schema
     | properties:
-        Map.put(
-          @slot_body_schema.properties,
-          :location_ids,
-          PaleeWeb.Schemas.LocationScope.targets_schema()
-        )
+        @slot_body_schema.properties
+        |> Map.put(:location_ids, PaleeWeb.Schemas.LocationScope.targets_schema())
+        |> Map.put(:additional_workout_ids, @additional_workouts_schema)
   }
 
   # ADR-200: how far an edit to one class of a series goes.
@@ -92,6 +100,7 @@ defmodule PaleeWeb.AdminScheduleController do
     @slot_body_schema
     | properties:
         Map.merge(@slot_body_schema.properties, %{
+          additional_workout_ids: @additional_workouts_schema,
           series_scope: %Schema{
             type: :string,
             enum: ["this", "all", "range"],

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 
-import { followDayWorkout, type DayWorkout } from "@/api/day-workouts";
+import { dayWorkoutWods, followDayWorkout, type DayWorkout } from "@/api/day-workouts";
 import type { ScheduleSlot } from "@/api/schedule";
 import { ErrorNotice } from "@/components/ui/ErrorNotice";
 import { localizeError } from "@/i18n/presentation";
@@ -65,7 +65,12 @@ export function ClassDayWorkoutNote({
   return (
     <div className="space-y-2" data-testid="class-day-wod-note">
       <p className="flex flex-wrap items-center gap-2 text-xs" style={{ color: "var(--muted)" }}>
-        <span>{t("slotOwnWod", { title: dayWorkout.workout?.title ?? "WOD" })}</span>
+        <span>{t("slotOwnWod", {
+          title:
+            dayWorkoutWods(dayWorkout)
+              .map((workout) => workout.title)
+              .join(" + ") || "WOD",
+        })}</span>
         {isPast ? null : (
           <button
             type="button"

@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
 
-import { removeDayWorkout, setDayWorkout, type DayWorkout } from "@/api/day-workouts";
+import { dayWorkoutWods, removeDayWorkout, setDayWorkout, type DayWorkout } from "@/api/day-workouts";
 import type { ClassTypeRecord, ScheduleLocation, ScheduleSlot } from "@/api/schedule";
 import {
   ALL_CLASSES,
@@ -15,7 +15,7 @@ import {
   type DayWorkoutScopeValue,
 } from "@/components/schedule/DayWorkoutFields";
 import { dayLabel, dayWorkoutScope, dayWorkoutsOn, inheritedFrom } from "@/components/schedule/day-workouts";
-import { WodPicker } from "@/components/schedule/WodPicker";
+import { WodListPicker } from "@/components/schedule/WodListPicker";
 import { Dialog, DialogButton } from "@/components/ui/Dialog";
 import { ErrorNotice } from "@/components/ui/ErrorNotice";
 import { ContextualWorkoutCreator } from "@/components/workouts/creation/ContextualWorkoutCreator";
@@ -23,13 +23,17 @@ import { WorkoutPreviewDetail } from "@/components/workouts/WorkoutPreviewDetail
 import { localizeError } from "@/i18n/presentation";
 import { useUiTranslations } from "@/i18n/ui";
 
-type Editing = { rule: DayWorkout | null; workoutId: string | null; scope: DayWorkoutScopeValue; replaceOwn: boolean };
+/** ADR-847: `workoutIds` are the day's WODs in order (the first is the day's WOD). */
+type Editing = { rule: DayWorkout | null; workoutIds: string[]; scope: DayWorkoutScopeValue; replaceOwn: boolean };
 
 /**
  * ADR-230: the WOD of one day, opened from the day's strip in the schedule.
  * Lists the day's WODs (each for every class or for some class types) and
  * edits one: the WOD (suggestions, search, «+ Νέο WOD» that comes back
  * filled in), which classes it is for, and a preview of what it changes.
+ *
+ * ADR-847: a day may hold several WODs («+ WOD»), like a class; the classes
+ * that inherit take them all, in order.
  */
 export function DayWorkoutDialog({
   token,
@@ -55,15 +59,17 @@ export function DayWorkoutDialog({
   onChanged: () => void;
 }) {
   const t = useTranslations("Schedule");
+  const tWods = useTranslations("ClassWods");
   const i18n = useUiTranslations();
   const locale = useLocale();
   const queryClient = useQueryClient();
   const rules = dayWorkoutsOn(dayWorkouts, date, classTypes);
   const [editing, setEditing] = useState<Editing | null>(() =>
-    rules.length ? null : { rule: null, workoutId: null, scope: ALL_CLASSES, replaceOwn: false },
+    rules.length ? null : { rule: null, workoutIds: [], scope: ALL_CLASSES, replaceOwn: false },
   );
   const [confirmRemove, setConfirmRemove] = useState<string | null>(null);
-  const [creatingWod, setCreatingWod] = useState(false);
+  // ADR-847: «+ Νέο WOD» fills the WOD at this index (the list's length: a new one).
+  const [creatingWod, setCreatingWod] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -76,15 +82,20 @@ export function DayWorkoutDialog({
     });
 
   const request =
-    editing?.workoutId && scopeIsComplete(editing.scope)
-      ? { date, master_workout_id: editing.workoutId, ...scopeRequest(editing.scope) }
+    editing?.workoutIds.length && scopeIsComplete(editing.scope)
+      ? {
+          date,
+          master_workout_id: editing.workoutIds[0]!,
+          additional_workout_ids: editing.workoutIds.slice(1),
+          ...scopeRequest(editing.scope),
+        }
       : null;
 
   function edit(rule: DayWorkout) {
     setError(null);
     setEditing({
       rule,
-      workoutId: rule.master_workout_id,
+      workoutIds: [rule.master_workout_id, ...(rule.additional_workout_ids ?? [])],
       scope: {
         mode: rule.class_type_id ? "types" : "all",
         classTypeIds: rule.class_type_id ? [rule.class_type_id] : [],
@@ -157,7 +168,7 @@ export function DayWorkoutDialog({
               </DialogButton>
               <DialogButton
                 tone="secondary"
-                onClick={() => setEditing({ rule: null, workoutId: null, scope: { ...ALL_CLASSES, mode: "types" }, replaceOwn: false })}
+                onClick={() => setEditing({ rule: null, workoutIds: [], scope: { ...ALL_CLASSES, mode: "types" }, replaceOwn: false })}
                 disabled={busy}
               >
                 {t("dayWodAddScope")}
@@ -169,14 +180,17 @@ export function DayWorkoutDialog({
         <div className="space-y-4">
           {editing ? (
             <>
-              <WodPicker
+              <WodListPicker
                 label={editing.rule ? `${t("dayWodWorkoutLabel")} · ${scopeName(editing.rule)}` : t("dayWodWorkoutLabel")}
                 token={token}
-                value={editing.workoutId}
-                onChange={(workoutId) => setEditing((current) => (current ? { ...current, workoutId } : current))}
-                onCreateNew={() => setCreatingWod(true)}
+                values={editing.workoutIds}
+                onChange={(workoutIds) => setEditing((current) => (current ? { ...current, workoutIds } : current))}
+                onCreateNew={(index) => setCreatingWod(index)}
                 date={date}
                 classTypeId={editing.scope.mode === "types" ? editing.scope.classTypeIds[0] ?? null : null}
+                addLabel={tWods("addWodToDay")}
+                disabled={busy}
+                testId="day-wod-list-picker"
               />
               {editing.rule ? null : (
                 <DayWorkoutScopeFields
@@ -211,7 +225,9 @@ export function DayWorkoutDialog({
                           {scopeName(rule)}
                         </p>
                         <p className="mt-1 truncate text-sm font-semibold" style={{ color: "var(--text)" }}>
-                          {rule.workout?.title ?? "WOD"}
+                          {dayWorkoutWods(rule)
+                            .map((workout) => workout.title)
+                            .join(" · ") || "WOD"}
                         </p>
                         <p className="mt-0.5 text-xs" style={{ color: "var(--muted)" }}>
                           {t("dayWodInheritedCount", { count })}
@@ -238,19 +254,26 @@ export function DayWorkoutDialog({
                         </button>
                       </div>
                     </div>
-                    {/* The whole WOD, never its name alone. */}
-                    {rule.workout?.sections ? (
-                      <div className="mt-3" data-testid="day-wod-preview">
-                        <WorkoutPreviewDetail
-                          sections={rule.workout.sections}
-                          content={rule.workout.content}
-                          authoringMode={rule.workout.authoring_mode}
-                          freeTextBody={rule.workout.free_text_body}
-                          freeTextDocument={rule.workout.free_text_document}
-                          initiallyExpanded
-                        />
-                      </div>
-                    ) : null}
+                    {/* The whole WOD, never its name alone; ADR-847: each WOD of the day. */}
+                    {dayWorkoutWods(rule).map((workout, index, all) =>
+                      workout.sections ? (
+                        <div key={workout.id} className="mt-3" data-testid="day-wod-preview">
+                          {all.length > 1 ? (
+                            <p className="mb-1 text-xs font-semibold" style={{ color: "var(--muted)" }}>
+                              {tWods("listWodNumber", { number: index + 1 })} · {workout.title}
+                            </p>
+                          ) : null}
+                          <WorkoutPreviewDetail
+                            sections={workout.sections}
+                            content={workout.content}
+                            authoringMode={workout.authoring_mode}
+                            freeTextBody={workout.free_text_body}
+                            freeTextDocument={workout.free_text_document}
+                            initiallyExpanded
+                          />
+                        </div>
+                      ) : null,
+                    )}
                     {confirmRemove === rule.id ? (
                       <div className="mt-3 flex flex-wrap items-center gap-2 text-xs" style={{ color: "var(--text-soft)" }}>
                         <span className="flex-1">{t("dayWodRemoveConfirm", { count })}</span>
@@ -284,11 +307,18 @@ export function DayWorkoutDialog({
         </div>
       </Dialog>
 
-      {creatingWod ? (
+      {creatingWod !== null ? (
         <ContextualWorkoutCreator
           target={t("dayWodNewTarget", { date: dateLabel })}
-          onPublished={(workoutId) => setEditing((current) => (current ? { ...current, workoutId } : current))}
-          onClose={() => setCreatingWod(false)}
+          onPublished={(workoutId) =>
+            setEditing((current) => {
+              if (!current) return current;
+              const ids = current.workoutIds;
+              const next = creatingWod < ids.length ? ids.map((id, at) => (at === creatingWod ? workoutId : id)) : [...ids, workoutId];
+              return { ...current, workoutIds: next.filter((id, at) => next.indexOf(id) === at) };
+            })
+          }
+          onClose={() => setCreatingWod(null)}
         />
       ) : null}
     </>

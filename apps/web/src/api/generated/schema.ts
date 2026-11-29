@@ -124475,6 +124475,8 @@ export interface operations {
                 content: {
                     "application/json": {
                         day_workouts: ({
+                            /** @description ADR-847: the day's WODs after the first, in order */
+                            additional_workout_ids?: string[];
                             /**
                              * Format: uuid
                              * @description Null: every class (events only by type)
@@ -124497,6 +124499,13 @@ export interface operations {
                                 title?: string;
                                 type?: string | null;
                             } | null;
+                            /** @description ADR-847: every WOD of the day in order (the first is `workout`) */
+                            workouts?: ({
+                                /** Format: uuid */
+                                id?: string;
+                                title?: string;
+                                type?: string | null;
+                            } | null)[];
                         } & {
                             [key: string]: unknown;
                         })[];
@@ -124524,6 +124533,8 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": {
+                    /** @description ADR-847: the day's WODs after the first, in order; classes that inherit take them all */
+                    additional_workout_ids?: string[];
                     /** @description Empty or missing: every class of the day */
                     class_type_ids?: string[];
                     /**
@@ -124553,6 +124564,8 @@ export interface operations {
                     "application/json": {
                         changed_count: number;
                         day_workouts: ({
+                            /** @description ADR-847: the day's WODs after the first, in order */
+                            additional_workout_ids?: string[];
                             /**
                              * Format: uuid
                              * @description Null: every class (events only by type)
@@ -124575,6 +124588,13 @@ export interface operations {
                                 title?: string;
                                 type?: string | null;
                             } | null;
+                            /** @description ADR-847: every WOD of the day in order (the first is `workout`) */
+                            workouts?: ({
+                                /** Format: uuid */
+                                id?: string;
+                                title?: string;
+                                type?: string | null;
+                            } | null)[];
                         } & {
                             [key: string]: unknown;
                         })[];
@@ -124593,6 +124613,8 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": {
+                    /** @description ADR-847: the day's WODs after the first, in order; classes that inherit take them all */
+                    additional_workout_ids?: string[];
                     /** @description Empty or missing: every class of the day */
                     class_type_ids?: string[];
                     /**
@@ -124675,6 +124697,8 @@ export interface operations {
                     "application/json": {
                         changed_count: number;
                         day_workout: {
+                            /** @description ADR-847: the day's WODs after the first, in order */
+                            additional_workout_ids?: string[];
                             /**
                              * Format: uuid
                              * @description Null: every class (events only by type)
@@ -124697,6 +124721,13 @@ export interface operations {
                                 title?: string;
                                 type?: string | null;
                             } | null;
+                            /** @description ADR-847: every WOD of the day in order (the first is `workout`) */
+                            workouts?: ({
+                                /** Format: uuid */
+                                id?: string;
+                                title?: string;
+                                type?: string | null;
+                            } | null)[];
                         } & {
                             [key: string]: unknown;
                         };
@@ -124715,6 +124746,8 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": {
+                    /** @description ADR-847: the class's WODs after master_workout_id, in order; missing keeps them as they are */
+                    additional_workout_ids?: string[];
                     auto_approve: boolean;
                     booking_timeout_minutes: number | null;
                     capacity: number;
@@ -124844,6 +124877,8 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": {
+                    /** @description ADR-847: the class's WODs after master_workout_id, in order; missing keeps them as they are */
+                    additional_workout_ids?: string[];
                     auto_approve: boolean;
                     booking_timeout_minutes: number | null;
                     capacity: number;
@@ -152308,6 +152343,8 @@ export interface operations {
                         }[];
                         /** @description ADR-230, staff only (empty for others): the WOD of each day in the window, for every class (class_type_id null) or one class type, and every branch (location_id null) or one. */
                         day_workouts: ({
+                            /** @description ADR-847: the day's WODs after the first, in order */
+                            additional_workout_ids?: string[];
                             /** Format: uuid */
                             class_type_id: string | null;
                             /** Format: uuid */
@@ -152327,6 +152364,10 @@ export interface operations {
                             } & {
                                 [key: string]: unknown;
                             }) | null;
+                            /** @description ADR-847: every WOD of the day, whole and in order */
+                            workouts?: {
+                                [key: string]: unknown;
+                            }[];
                         } & {
                             [key: string]: unknown;
                         })[];

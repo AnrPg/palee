@@ -17,12 +17,22 @@ defmodule Palee.Application.DayWorkouts do
 
   Days are gym days (ADR-176); the WOD is the copy filed in that day's
   Classes folder, which every class of the day shares.
+
+  ADR-847: a day WOD may hold several WODs in order (`master_workout_id`
+  first, then `additional_workout_ids`), like a class (ADR-746). Each is
+  filed in the day's folder, and an inheriting class takes the whole list.
   """
 
-  alias Palee.Application.{ClassWorkoutFiling, ScheduleRealtime}
+  alias Palee.Application.{
+    ClassWorkoutFiling,
+    FileWorkoutCopy,
+    ScheduleRealtime,
+    WorkoutLibraryFolders
+  }
+
   alias Palee.{Organizations, Scheduling, Workouts}
   alias Palee.Scheduling.DayWorkoutStore
-  alias Palee.Scheduling.Domain.DayWorkoutInheritance
+  alias Palee.Scheduling.Domain.{ClassWorkouts, DayWorkoutInheritance}
   alias Palee.TimeZones.ZonedTime
 
   @max_class_types 50
@@ -67,7 +77,8 @@ defmodule Palee.Application.DayWorkouts do
             id: :candidate,
             class_type_id: type_id,
             location_id: request.location_id,
-            master_workout_id: request.master_workout_id
+            master_workout_id: request.master_workout_id,
+            additional_workout_ids: request.additional_workout_ids
           }
         end)
 
@@ -224,7 +235,8 @@ defmodule Palee.Application.DayWorkouts do
       },
       fn context, %{master_workout_id: filed_id} ->
         DayWorkoutStore.transaction(context, fn ->
-          with {:ok, rules} <- put_rules(context, request, filed_id),
+          with {:ok, additional} <- file_additional(context, request, filed_id),
+               {:ok, rules} <- put_rules(context, request, filed_id, additional),
                {:ok, changed_ids} <-
                  reconcile_date(context, request.date,
                    replace_own: request.replace_own,
@@ -237,7 +249,35 @@ defmodule Palee.Application.DayWorkouts do
     )
   end
 
-  defp put_rules(context, request, workout_id) do
+  # ADR-847: the day's other WODs are filed in its folder like the first
+  # (inside the save's transaction, so a failed save files nothing).
+  defp file_additional(_context, %{additional_workout_ids: []}, _first_id), do: {:ok, []}
+
+  defp file_additional(context, request, first_id) do
+    with {:ok, folder} <-
+           WorkoutLibraryFolders.class_day_folder(context, midday(context, request.date)) do
+      request.additional_workout_ids
+      |> Enum.reduce_while({:ok, []}, fn workout_id, {:ok, acc} ->
+        case FileWorkoutCopy.ensure_in_folder(context, workout_id, folder.id, reuse_copy: true) do
+          {:ok, filed} -> {:cont, {:ok, [filed.id | acc]}}
+          error -> {:halt, error}
+        end
+      end)
+      |> case do
+        {:ok, filed} ->
+          ids = Enum.reverse(filed)
+
+          if length(Enum.uniq([first_id | ids])) == length(ids) + 1,
+            do: {:ok, ids},
+            else: {:error, :duplicate_class_workout}
+
+        error ->
+          error
+      end
+    end
+  end
+
+  defp put_rules(context, request, workout_id, additional) do
     request.class_type_ids
     |> Enum.reduce_while({:ok, []}, fn type_id, {:ok, acc} ->
       context
@@ -246,6 +286,7 @@ defmodule Palee.Application.DayWorkouts do
         class_type_id: type_id,
         location_id: request.location_id,
         master_workout_id: workout_id,
+        additional_workout_ids: additional,
         set_by_id: Map.get(context, :user_id)
       })
       |> case do
@@ -317,13 +358,16 @@ defmodule Palee.Application.DayWorkouts do
          {:ok, type_ids} <- read_class_types(context, value(params, :class_type_ids)),
          location_id = blank_to_nil(value(params, :location_id)),
          :ok <- Organizations.authorize_location(context, location_id),
-         {:ok, workout_id} <- read_workout(context, value(params, :master_workout_id)) do
+         {:ok, workout_id} <- read_workout(context, value(params, :master_workout_id)),
+         {:ok, additional} <-
+           read_additional(context, workout_id, value(params, :additional_workout_ids)) do
       {:ok,
        %{
          date: date,
          class_type_ids: type_ids,
          location_id: location_id,
          master_workout_id: workout_id,
+         additional_workout_ids: additional,
          replace_own: value(params, :replace_own) in [true, "true"]
        }}
     end
@@ -379,6 +423,23 @@ defmodule Palee.Application.DayWorkouts do
 
   defp read_workout(_context, _id), do: {:error, :workout_not_found}
 
+  # ADR-847: the day's WODs after the first, in order: none, or WODs of the
+  # box, each once and never the first again.
+  defp read_additional(_context, _first_id, nil), do: {:ok, []}
+
+  defp read_additional(context, first_id, ids) when is_list(ids) do
+    with :ok <- ClassWorkouts.validate_list([first_id | ids]) do
+      Enum.reduce_while(ids, {:ok, ids}, fn id, ok ->
+        case read_workout(context, id) do
+          {:ok, _id} -> {:cont, ok}
+          error -> {:halt, error}
+        end
+      end)
+    end
+  end
+
+  defp read_additional(_context, _first_id, _value), do: {:error, :invalid_class_workouts}
+
   defp ensure_not_started(slot) do
     if DayWorkoutInheritance.started?(slot, DateTime.utc_now()),
       do: {:error, :day_class_started},
@@ -390,20 +451,25 @@ defmodule Palee.Application.DayWorkouts do
   defp with_workouts(rules, context) do
     titles =
       rules
-      |> Enum.map(& &1.master_workout_id)
+      |> Enum.flat_map(&ClassWorkouts.ids/1)
       |> Enum.uniq()
-      |> Map.new(fn id -> {id, Workouts.get_workout(context, id)} end)
+      |> Map.new(fn id -> {id, summary(Workouts.get_workout(context, id))} end)
 
     Enum.map(rules, fn rule ->
-      workout = Map.get(titles, rule.master_workout_id)
-
-      Map.put(
-        rule,
-        :workout,
-        workout && %{id: workout.id, title: workout.title, type: Map.get(workout, :type)}
+      rule
+      |> Map.put(:workout, Map.get(titles, rule.master_workout_id))
+      # ADR-847: every WOD of the day in order (the first is `workout`).
+      |> Map.put(
+        :workouts,
+        rule |> ClassWorkouts.ids() |> Enum.map(&Map.get(titles, &1)) |> Enum.reject(&is_nil/1)
       )
     end)
   end
+
+  defp summary(nil), do: nil
+
+  defp summary(workout),
+    do: %{id: workout.id, title: workout.title, type: Map.get(workout, :type)}
 
   defp class_summary(class) do
     Map.take(class, [:id, :name, :scheduled_at, :class_type_id, :class_type_name, :location_id])

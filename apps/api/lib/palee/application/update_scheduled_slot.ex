@@ -7,6 +7,7 @@ defmodule Palee.Application.UpdateScheduledSlot do
 
   alias Palee.Application.{
     ApprovePendingOnAutoApprove,
+    ClassWorkouts.SetClassWorkouts,
     ClassLocation,
     ClassSpace,
     ClassWorkoutFiling,
@@ -19,6 +20,8 @@ defmodule Palee.Application.UpdateScheduledSlot do
   alias Palee.Scheduling
   alias Palee.Scheduling.Domain.{BookingInviteEmail, SeriesEdit}
   alias Palee.Workouts
+
+  @list_keys [:additional_workout_ids, "additional_workout_ids"]
 
   @doc "Edits only this class; see `update_in_scope/3` for a series."
   def call(context, id, params) do
@@ -103,13 +106,21 @@ defmodule Palee.Application.UpdateScheduledSlot do
     end
   end
 
+  # ADR-847: the form's WODs after the first belong to this class only (a
+  # series edit passes on the first WOD, never this class's list), saved
+  # with the class in one transaction.
   defp update_one(context, id, params) do
-    ClassWorkoutFiling.with_filed_workout(
-      context,
-      params,
-      &update_slot(&1, id, &2),
-      current_workout_id(context, id)
-    )
+    Scheduling.transaction(context, fn ->
+      with {:ok, slot} <-
+             ClassWorkoutFiling.with_filed_workout(
+               context,
+               Map.drop(params, @list_keys),
+               &update_slot(&1, id, &2),
+               current_workout_id(context, id)
+             ) do
+        SetClassWorkouts.apply_form_list(context, slot, params)
+      end
+    end)
   end
 
   # ADR-230: a class moved to another day or type, or whose own WOD was

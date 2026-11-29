@@ -113,6 +113,16 @@ defmodule PaleeWeb.ScheduleController do
                    class_type_id: %Schema{type: :string, format: :uuid, nullable: true},
                    location_id: %Schema{type: :string, format: :uuid, nullable: true},
                    master_workout_id: %Schema{type: :string, format: :uuid},
+                   additional_workout_ids: %Schema{
+                     type: :array,
+                     items: %Schema{type: :string, format: :uuid},
+                     description: "ADR-847: the day's WODs after the first, in order"
+                   },
+                   workouts: %Schema{
+                     type: :array,
+                     items: %Schema{type: :object, additionalProperties: true},
+                     description: "ADR-847: every WOD of the day, whole and in order"
+                   },
                    workout: %Schema{
                      type: :object,
                      nullable: true,

@@ -34,6 +34,41 @@ defmodule Palee.Application.ClassWorkouts.SetClassWorkouts do
 
   def call(_context, _slot_id, _workout_ids), do: {:error, :organization_context_required}
 
+  @doc """
+  ADR-847: the class form's WODs. When `params` carry
+  `additional_workout_ids`, the class's WODs become its (saved) first WOD
+  and those, in order; without the key nothing changes. Extra WODs need a
+  first one. Runs inside the form's save, so a refused list refuses the save.
+  """
+  def apply_form_list(context, slot, params) do
+    case Map.fetch(params, :additional_workout_ids) do
+      :error -> Map.fetch(params, "additional_workout_ids")
+      found -> found
+    end
+    |> case do
+      :error -> {:ok, slot}
+      {:ok, nil} -> {:ok, slot}
+      {:ok, extras} when is_list(extras) -> apply_list(context, slot, extras)
+      {:ok, _invalid} -> {:error, :invalid_class_workouts}
+    end
+  end
+
+  defp apply_list(context, slot, extras) do
+    slot = Scheduling.get_slot(context, slot.id) || slot
+
+    target =
+      case slot.master_workout_id do
+        nil -> extras
+        first -> [first | extras]
+      end
+
+    cond do
+      is_nil(slot.master_workout_id) and extras != [] -> {:error, :invalid_class_workouts}
+      target == ClassWorkouts.ids(slot) -> {:ok, slot}
+      true -> call(context, slot.id, target)
+    end
+  end
+
   # Each id becomes `%{id, original, fresh?}`: WODs the class already has
   # are kept; new ones are filed in the day's folder.
   defp file_new(context, slot, workout_ids) do

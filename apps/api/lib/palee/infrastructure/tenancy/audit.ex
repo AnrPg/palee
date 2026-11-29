@@ -4,6 +4,7 @@ defmodule Palee.Infrastructure.Tenancy.Audit do
   @ready_tenant_tables ~w(
     activity_log_entries activity_log_backfills
     class_types scheduling_settings class_series scheduled_classes bookings day_workouts
+    day_workout_workouts
     scheduled_class_workouts
     scheduling_trial_policies scheduling_trial_requests
     organization_join_requests organization_follower_invites

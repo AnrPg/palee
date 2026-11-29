@@ -180,6 +180,43 @@ test.describe("Schedule › day WOD", () => {
     await expect(page.getByTestId("class-day-wod-note")).toContainText("From the day WOD; it changes with it.");
   });
 
+  test("ADR-847: a day holds several WODs with «+ WOD», and they are all saved in order", async ({ page }) => {
+    await asOwner(page);
+    // Two WODs other classes run that day, each one tap away.
+    await page.route("**/api/org/box1/admin/workouts/choices/suggested?**", (route) =>
+      route.fulfill(json({ same_day: [fran, grace], recent: [], newest: [] })),
+    );
+    await stubSchedule(page, { slots: [slot("s1", "07")], dayWorkouts: [] });
+
+    let saved: Record<string, unknown> | null = null;
+    await page.route("**/api/org/box1/admin/schedule/day-workouts", (route) => {
+      if (route.request().method() !== "PUT") return route.fallback();
+      saved = route.request().postDataJSON();
+      return route.fulfill(json({ day_workouts: [], changed_count: 1 }));
+    });
+
+    await openTomorrow(page);
+    await page.getByTestId(`day-wod-add-${tomorrow}`).click();
+    const dialog = page.getByTestId("day-wod-dialog");
+    const useFran = dialog.getByRole("button", { name: "Use Fran" });
+    await expect(useFran).toBeVisible();
+    await useFran.click();
+
+    const add = dialog.getByTestId("wod-list-add");
+    await expect(add).toBeVisible();
+    await add.click();
+    const second = dialog.getByTestId("wod-list-item").nth(1);
+    const useGrace = second.getByRole("button", { name: "Use Grace" });
+    await expect(useGrace).toBeVisible();
+    await useGrace.click();
+    await expect(dialog.getByTestId("wod-list-item")).toHaveCount(2);
+
+    const save = dialog.getByTestId("day-wod-save");
+    await expect(save).toBeEnabled();
+    await save.click();
+    await expect.poll(() => saved).toMatchObject({ master_workout_id: "w-fran", additional_workout_ids: ["w-grace"] });
+  });
+
   test("a day WOD for chosen class types needs at least one type", async ({ page }) => {
     await asOwner(page);
     await stubSchedule(page, { slots: [slot("s1", "07")], dayWorkouts: [] });

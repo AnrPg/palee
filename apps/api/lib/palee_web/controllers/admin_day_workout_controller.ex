@@ -18,6 +18,16 @@ defmodule PaleeWeb.AdminDayWorkoutController do
 
   @max_days 62
 
+  @workout_summary %Schema{
+    type: :object,
+    nullable: true,
+    properties: %{
+      id: %Schema{type: :string, format: :uuid},
+      title: %Schema{type: :string},
+      type: %Schema{type: :string, nullable: true}
+    }
+  }
+
   @day_workout_schema %Schema{
     type: :object,
     additionalProperties: true,
@@ -37,14 +47,16 @@ defmodule PaleeWeb.AdminDayWorkoutController do
         description: "Null: every branch"
       },
       master_workout_id: %Schema{type: :string, format: :uuid},
-      workout: %Schema{
-        type: :object,
-        nullable: true,
-        properties: %{
-          id: %Schema{type: :string, format: :uuid},
-          title: %Schema{type: :string},
-          type: %Schema{type: :string, nullable: true}
-        }
+      additional_workout_ids: %Schema{
+        type: :array,
+        items: %Schema{type: :string, format: :uuid},
+        description: "ADR-847: the day's WODs after the first, in order"
+      },
+      workout: @workout_summary,
+      workouts: %Schema{
+        type: :array,
+        items: @workout_summary,
+        description: "ADR-847: every WOD of the day in order (the first is `workout`)"
       }
     },
     required: [:id, :local_date, :class_type_id, :location_id, :master_workout_id]
@@ -68,6 +80,13 @@ defmodule PaleeWeb.AdminDayWorkoutController do
         description: "Null: every branch"
       },
       master_workout_id: %Schema{type: :string, format: :uuid},
+      additional_workout_ids: %Schema{
+        type: :array,
+        items: %Schema{type: :string, format: :uuid},
+        uniqueItems: true,
+        description:
+          "ADR-847: the day's WODs after the first, in order; classes that inherit take them all"
+      },
       replace_own: %Schema{
         type: :boolean,
         description: "Also replace the WODs set on single classes in this scope"

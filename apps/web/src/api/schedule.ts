@@ -291,6 +291,11 @@ export type ScheduleSlotPayload = {
   location_id?: string | null;
   /** Optional space of the branch (ADR-202). */
   space_id?: string | null;
+  /**
+   * ADR-847: the class's WODs after `master_workout_id`, in order. Missing:
+   * the class keeps the WODs it has.
+   */
+  additional_workout_ids?: string[];
 };
 
 export async function fetchSchedule(

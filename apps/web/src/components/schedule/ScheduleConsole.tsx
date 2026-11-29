@@ -9,6 +9,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 
 import {
+  classWorkouts,
   createScheduleSlot,
   createScheduleSlotsAt,
   createScheduleSeries,
@@ -69,6 +70,7 @@ import { dateTimeLocalInZone, dateTimeLocalToIso, formatInZone, zoneLabel, zoned
 import { useOrganizationTimeZone } from "@/lib/organization-slug";
 import { ContextualWorkoutCreator } from "@/components/workouts/creation/ContextualWorkoutCreator";
 import { WodPicker } from "@/components/schedule/WodPicker";
+import { WodListPicker } from "@/components/schedule/WodListPicker";
 import { DayWorkoutDialog } from "@/components/schedule/DayWorkoutDialog";
 import { coveringDayWorkout } from "@/components/schedule/day-workouts";
 import { fetchDayAssignmentTags, type DayWorkout } from "@/api/day-workouts";
@@ -143,6 +145,15 @@ type PendingCreate = { kind: "slot"; isoDate: string } | { kind: "series" };
 
 /** Which open class form «+ New WOD» writes a WOD for. */
 type NewWodTarget = "slot" | "series";
+
+/** ADR-847: the class form's WODs in order (the first is `master_workout_id`). */
+function formWorkouts(values: Pick<ClassPayload, "master_workout_id" | "additional_workout_ids">): string[] {
+  return [values.master_workout_id, ...(values.additional_workout_ids ?? [])].filter((id): id is string => Boolean(id));
+}
+
+function withFormWorkouts<T extends ClassPayload>(values: T, ids: string[]): T {
+  return { ...values, master_workout_id: ids[0] ?? null, additional_workout_ids: ids.slice(1) };
+}
 
 const hasActiveClassType = (types: ClassTypeRecord[]) => types.some((type) => !type.archived_at);
 
@@ -239,6 +250,8 @@ export function ScheduleConsole({
   const [pendingCreate, setPendingCreate] = useState<PendingCreate | null>(null);
   const [reopenSlotId, setReopenSlotId] = useState<string | null>(null);
   const [newWodFor, setNewWodFor] = useState<NewWodTarget | null>(null);
+  // ADR-847: which WOD of the class form «+ Νέο WOD» fills.
+  const [newWodIndex, setNewWodIndex] = useState(0);
   const [schedulingDefaults, setSchedulingDefaults] = useState<SchedulingSettings | undefined>();
   // ADR-176: series follow the gym's time zone, not the editing device's.
   const [gymTimeZone, setGymTimeZone] = useState<string | null>(null);
@@ -444,7 +457,13 @@ export function ScheduleConsole({
   // the published WOD becomes the form's WOD (saved with the class).
   function assignNewWod(target: NewWodTarget, workoutId: string) {
     if (target === "slot") {
-      setEditor((current) => (current ? { ...current, values: { ...current.values, master_workout_id: workoutId } } : current));
+      // ADR-847: the new WOD takes the place «+ Νέο WOD» was asked from.
+      setEditor((current) => {
+        if (!current) return current;
+        const ids = formWorkouts(current.values);
+        const next = newWodIndex < ids.length ? ids.map((id, at) => (at === newWodIndex ? workoutId : id)) : [...ids, workoutId];
+        return { ...current, values: withFormWorkouts(current.values, next.filter((id, at) => next.indexOf(id) === at)) };
+      });
     } else {
       setSeriesEditor((current) => (current ? { ...current, values: { ...current.values, master_workout_id: workoutId } } : current));
     }
@@ -728,6 +747,10 @@ export function ScheduleConsole({
   function slotValues(slot: ScheduleSlot): ClassPayload {
     return {
       master_workout_id: slot.master_workout_id,
+      // ADR-847: the class's other WODs stay in the form, in order.
+      additional_workout_ids: classWorkouts(slot)
+        .map((workout) => workout.id)
+        .filter((id) => id !== slot.master_workout_id),
       class_type_id: slot.class_type_id,
       name: slot.name,
       duration_minutes: slot.duration_minutes,
@@ -1072,18 +1095,21 @@ export function ScheduleConsole({
               ].map(({ label, type, field }) =>
                 type === "select" ? (
                   <div key={label} className="md:col-span-2">
-                    <WodPicker
+                    {/* ADR-847: a class may hold several WODs («+ WOD»). */}
+                    <WodListPicker
                       label={label}
                       token={tokens?.access_token ?? ""}
                       date={dateTimeLocalInZone(editor.values.scheduled_at, gymZone).slice(0, 10) || null}
                       classTypeId={editor.values.class_type_id || null}
-                      value={editor.values.master_workout_id ?? null}
-                      onChange={(workoutId) =>
-                        setEditor((current) =>
-                          current ? { ...current, values: { ...current.values, master_workout_id: workoutId } } : current,
-                        )
+                      values={formWorkouts(editor.values)}
+                      onChange={(ids) =>
+                        setEditor((current) => (current ? { ...current, values: withFormWorkouts(current.values, ids) } : current))
                       }
-                      onCreateNew={() => setNewWodFor("slot")}
+                      onCreateNew={(index) => {
+                        setNewWodIndex(index);
+                        setNewWodFor("slot");
+                      }}
+                      testId="slot-wod-list"
                     />
                     <FieldError id="slot-error-master_workout_id">{editorFieldErrors.master_workout_id}</FieldError>
                   </div>

@@ -304591,6 +304591,14 @@
                       "items": {
                         "additionalProperties": true,
                         "properties": {
+                          "additional_workout_ids": {
+                            "description": "ADR-847: the day's WODs after the first, in order",
+                            "items": {
+                              "format": "uuid",
+                              "type": "string"
+                            },
+                            "type": "array"
+                          },
                           "class_type_id": {
                             "description": "Null: every class (events only by type)",
                             "format": "uuid",
@@ -304631,6 +304639,27 @@
                               }
                             },
                             "type": "object"
+                          },
+                          "workouts": {
+                            "description": "ADR-847: every WOD of the day in order (the first is `workout`)",
+                            "items": {
+                              "nullable": true,
+                              "properties": {
+                                "id": {
+                                  "format": "uuid",
+                                  "type": "string"
+                                },
+                                "title": {
+                                  "type": "string"
+                                },
+                                "type": {
+                                  "nullable": true,
+                                  "type": "string"
+                                }
+                              },
+                              "type": "object"
+                            },
+                            "type": "array"
                           }
                         },
                         "required": [
@@ -304712,6 +304741,15 @@
               "schema": {
                 "additionalProperties": false,
                 "properties": {
+                  "additional_workout_ids": {
+                    "description": "ADR-847: the day's WODs after the first, in order; classes that inherit take them all",
+                    "items": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "type": "array",
+                    "uniqueItems": true
+                  },
                   "class_type_ids": {
                     "description": "Empty or missing: every class of the day",
                     "items": {
@@ -304764,6 +304802,14 @@
                       "items": {
                         "additionalProperties": true,
                         "properties": {
+                          "additional_workout_ids": {
+                            "description": "ADR-847: the day's WODs after the first, in order",
+                            "items": {
+                              "format": "uuid",
+                              "type": "string"
+                            },
+                            "type": "array"
+                          },
                           "class_type_id": {
                             "description": "Null: every class (events only by type)",
                             "format": "uuid",
@@ -304804,6 +304850,27 @@
                               }
                             },
                             "type": "object"
+                          },
+                          "workouts": {
+                            "description": "ADR-847: every WOD of the day in order (the first is `workout`)",
+                            "items": {
+                              "nullable": true,
+                              "properties": {
+                                "id": {
+                                  "format": "uuid",
+                                  "type": "string"
+                                },
+                                "title": {
+                                  "type": "string"
+                                },
+                                "type": {
+                                  "nullable": true,
+                                  "type": "string"
+                                }
+                              },
+                              "type": "object"
+                            },
+                            "type": "array"
                           }
                         },
                         "required": [
@@ -304851,6 +304918,15 @@
               "schema": {
                 "additionalProperties": false,
                 "properties": {
+                  "additional_workout_ids": {
+                    "description": "ADR-847: the day's WODs after the first, in order; classes that inherit take them all",
+                    "items": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "type": "array",
+                    "uniqueItems": true
+                  },
                   "class_type_ids": {
                     "description": "Empty or missing: every class of the day",
                     "items": {
@@ -305034,6 +305110,14 @@
                     "day_workout": {
                       "additionalProperties": true,
                       "properties": {
+                        "additional_workout_ids": {
+                          "description": "ADR-847: the day's WODs after the first, in order",
+                          "items": {
+                            "format": "uuid",
+                            "type": "string"
+                          },
+                          "type": "array"
+                        },
                         "class_type_id": {
                           "description": "Null: every class (events only by type)",
                           "format": "uuid",
@@ -305074,6 +305158,27 @@
                             }
                           },
                           "type": "object"
+                        },
+                        "workouts": {
+                          "description": "ADR-847: every WOD of the day in order (the first is `workout`)",
+                          "items": {
+                            "nullable": true,
+                            "properties": {
+                              "id": {
+                                "format": "uuid",
+                                "type": "string"
+                              },
+                              "title": {
+                                "type": "string"
+                              },
+                              "type": {
+                                "nullable": true,
+                                "type": "string"
+                              }
+                            },
+                            "type": "object"
+                          },
+                          "type": "array"
                         }
                       },
                       "required": [
@@ -305118,6 +305223,15 @@
             "application/json": {
               "schema": {
                 "properties": {
+                  "additional_workout_ids": {
+                    "description": "ADR-847: the class's WODs after master_workout_id, in order; missing keeps them as they are",
+                    "items": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "type": "array",
+                    "uniqueItems": true
+                  },
                   "auto_approve": {
                     "type": "boolean"
                   },
@@ -305432,6 +305546,15 @@
             "application/json": {
               "schema": {
                 "properties": {
+                  "additional_workout_ids": {
+                    "description": "ADR-847: the class's WODs after master_workout_id, in order; missing keeps them as they are",
+                    "items": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "type": "array",
+                    "uniqueItems": true
+                  },
                   "auto_approve": {
                     "type": "boolean"
                   },
@@ -383583,6 +383706,14 @@
                       "items": {
                         "additionalProperties": true,
                         "properties": {
+                          "additional_workout_ids": {
+                            "description": "ADR-847: the day's WODs after the first, in order",
+                            "items": {
+                              "format": "uuid",
+                              "type": "string"
+                            },
+                            "type": "array"
+                          },
                           "class_type_id": {
                             "format": "uuid",
                             "nullable": true,
@@ -383623,6 +383754,14 @@
                               }
                             },
                             "type": "object"
+                          },
+                          "workouts": {
+                            "description": "ADR-847: every WOD of the day, whole and in order",
+                            "items": {
+                              "additionalProperties": true,
+                              "type": "object"
+                            },
+                            "type": "array"
                           }
                         },
                         "required": [

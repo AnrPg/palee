@@ -1,6 +1,7 @@
 defmodule Palee.Application.CreateScheduledSlot do
   alias Palee.Application.{
     ClassLocation,
+    ClassWorkouts.SetClassWorkouts,
     ClassSpace,
     ClassWorkoutFiling,
     DayWorkouts,
@@ -10,6 +11,8 @@ defmodule Palee.Application.CreateScheduledSlot do
 
   alias Palee.Scheduling
   alias Palee.Workouts
+
+  @list_keys [:additional_workout_ids, "additional_workout_ids"]
 
   def call(context, params) do
     master_workout_id =
@@ -70,7 +73,15 @@ defmodule Palee.Application.CreateScheduledSlot do
 
   defp value(params, key), do: Map.get(params, key) || Map.get(params, Atom.to_string(key))
 
-  defp create_slot(context, params), do: Scheduling.create_slot(context, params)
+  # ADR-847: the form's other WODs join the class in the same transaction.
+  defp create_slot(context, params) do
+    Scheduling.transaction(context, fn ->
+      with {:ok, slot} <-
+             Scheduling.create_slot(context, Map.drop(params, @list_keys)) do
+        SetClassWorkouts.apply_form_list(context, slot, params)
+      end
+    end)
+  end
 
   # ADR-230: a class created on a day with a day WOD inherits it.
   defp inherit_day_workout(context, slots) do

@@ -18,14 +18,21 @@ defmodule Palee.Scheduling.Domain.DayWorkoutInheritance do
   people booked keeps a WOD (ADR-176): when its rule stops covering it, the WOD
   stays as its own instead of being removed.
 
+  ADR-847: a rule may hold several WODs (`master_workout_id` first, then
+  `additional_workout_ids`), and a class that inherits takes the whole list,
+  in order, like the list of its own (ADR-746).
+
   Pure: no Repo, no clock (`now` is passed in).
   """
+
+  alias Palee.Scheduling.Domain.ClassWorkouts
 
   @type rule :: %{
           required(:id) => String.t(),
           required(:class_type_id) => String.t() | nil,
           required(:location_id) => String.t() | nil,
           required(:master_workout_id) => String.t(),
+          optional(:additional_workout_ids) => [String.t()],
           optional(atom()) => term()
         }
 
@@ -34,6 +41,7 @@ defmodule Palee.Scheduling.Domain.DayWorkoutInheritance do
           required(:class_type_id) => String.t() | nil,
           required(:master_workout_id) => String.t() | nil,
           required(:day_workout_id) => String.t() | nil,
+          optional(:additional_workout_ids) => [String.t()],
           optional(:location_id) => String.t() | nil,
           optional(:class_kind) => String.t() | nil,
           optional(:class_series_id) => String.t() | nil,
@@ -125,7 +133,7 @@ defmodule Palee.Scheduling.Domain.DayWorkoutInheritance do
   end
 
   defp inherit(class, rule) do
-    if class.day_workout_id == rule.id and class.master_workout_id == rule.master_workout_id,
+    if class.day_workout_id == rule.id and ClassWorkouts.ids(class) == ClassWorkouts.ids(rule),
       do: :keep,
       else: {:inherit, rule}
   end

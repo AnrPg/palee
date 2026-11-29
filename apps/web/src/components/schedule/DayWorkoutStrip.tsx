@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 
-import type { DayWorkout } from "@/api/day-workouts";
+import { dayWorkoutWods, type DayWorkout } from "@/api/day-workouts";
 import type { ClassTypeRecord } from "@/api/schedule";
 
 const MAX_SHOWN = 2;
@@ -33,7 +33,10 @@ export function DayWorkoutStrip({
   const t = useTranslations("Schedule");
   const typeName = (id: string | null) => (id ? classTypes.find((type) => type.id === id)?.name ?? null : null);
   const label = (rule: DayWorkout) =>
-    [rule.workout?.title ?? "WOD", typeName(rule.class_type_id)].filter(Boolean).join(" · ");
+    // ADR-847: every WOD of the day, in order.
+    [dayWorkoutWods(rule).map((workout) => workout.title).join(" + ") || "WOD", typeName(rule.class_type_id)]
+      .filter(Boolean)
+      .join(" · ");
 
   if (!rules.length) {
     if (!canAdd || !onOpen || variant === "month") return null;

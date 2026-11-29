@@ -20798,7 +20798,10 @@
     "variationStartEachOwn": "Das WOD, das jede Person macht",
     "variationStartClassWod": "{title} · des Kurses",
     "notifVariationTitle": "Dein Coach hat dir eine Variante gemacht",
-    "notifVariationBody": "{title}: öffne deinen Kurs, um sie zu sehen."
+    "notifVariationBody": "{title}: öffne deinen Kurs, um sie zu sehen.",
+    "listWodNumber": "WOD {number}",
+    "listCancelAdd": "Abbrechen",
+    "addWodToDay": "Dem Tag ein WOD hinzufügen"
   },
   "ActivityLog": {
     "title": "Aktivitätsprotokoll",

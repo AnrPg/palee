@@ -421,15 +421,21 @@ defmodule Palee.Application.GetScheduleCalendar do
   defp with_whole_wods(day_workouts, context) do
     previews =
       day_workouts
-      |> Enum.map(& &1.master_workout_id)
-      |> Enum.reject(&is_nil/1)
+      |> Enum.flat_map(&ClassWorkouts.ids/1)
       |> Enum.uniq()
       |> Map.new(&{&1, context |> Workouts.get_workout(&1) |> preview_workout()})
 
     Enum.map(day_workouts, fn day_workout ->
+      # ADR-847: every WOD of the day, whole and in order.
+      whole =
+        day_workout
+        |> ClassWorkouts.ids()
+        |> Enum.map(&Map.get(previews, &1))
+        |> Enum.reject(&is_nil/1)
+
       case Map.get(previews, day_workout.master_workout_id) do
         nil -> day_workout
-        preview -> Map.put(day_workout, :workout, preview)
+        preview -> day_workout |> Map.put(:workout, preview) |> Map.put(:workouts, whole)
       end
     end)
   end

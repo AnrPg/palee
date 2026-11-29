@@ -20798,7 +20798,10 @@
     "variationStartEachOwn": "Το WOD που κάνει ο καθένας",
     "variationStartClassWod": "{title} · του τμήματος",
     "notifVariationTitle": "Ο coach σού έφτιαξε παραλλαγή",
-    "notifVariationBody": "{title}: άνοιξε το τμήμα σου για να τη δεις."
+    "notifVariationBody": "{title}: άνοιξε το τμήμα σου για να τη δεις.",
+    "listWodNumber": "WOD {number}",
+    "listCancelAdd": "Άκυρο",
+    "addWodToDay": "Προσθήκη WOD στην ημέρα"
   },
   "ActivityLog": {
     "title": "Αρχείο ενεργειών",

@@ -20798,7 +20798,10 @@
     "variationStartEachOwn": "الـWOD الذي يؤديه كل شخص",
     "variationStartClassWod": "{title} · من الحصة",
     "notifVariationTitle": "أعدّ لك المدرب تنويعًا",
-    "notifVariationBody": "{title}: افتح حصتك لتراه."
+    "notifVariationBody": "{title}: افتح حصتك لتراه.",
+    "listWodNumber": "WOD {number}",
+    "listCancelAdd": "إلغاء",
+    "addWodToDay": "أضف WOD إلى اليوم"
   },
   "ActivityLog": {
     "title": "سجل الإجراءات",

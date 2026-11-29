@@ -20798,7 +20798,10 @@
     "variationStartEachOwn": "WOD-ът, който прави всеки",
     "variationStartClassWod": "{title} · от часа",
     "notifVariationTitle": "Треньорът ти направи вариация",
-    "notifVariationBody": "{title}: отвори часа си, за да я видиш."
+    "notifVariationBody": "{title}: отвори часа си, за да я видиш.",
+    "listWodNumber": "WOD {number}",
+    "listCancelAdd": "Отказ",
+    "addWodToDay": "Добави WOD към деня"
   },
   "ActivityLog": {
     "title": "Дневник на действията",

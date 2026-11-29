@@ -20798,7 +20798,10 @@
     "variationStartEachOwn": "De WOD die ieder doet",
     "variationStartClassWod": "{title} · van de les",
     "notifVariationTitle": "Je coach heeft een variant voor je gemaakt",
-    "notifVariationBody": "{title}: open je les om hem te zien."
+    "notifVariationBody": "{title}: open je les om hem te zien.",
+    "listWodNumber": "WOD {number}",
+    "listCancelAdd": "Annuleren",
+    "addWodToDay": "Een WOD aan de dag toevoegen"
   },
   "ActivityLog": {
     "title": "Activiteitenlogboek",

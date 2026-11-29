@@ -20798,7 +20798,10 @@
     "variationStartEachOwn": "WOD, который делает каждый",
     "variationStartClassWod": "{title} · занятия",
     "notifVariationTitle": "Тренер подготовил тебе вариацию",
-    "notifVariationBody": "{title}: открой своё занятие, чтобы увидеть её."
+    "notifVariationBody": "{title}: открой своё занятие, чтобы увидеть её.",
+    "listWodNumber": "WOD {number}",
+    "listCancelAdd": "Отмена",
+    "addWodToDay": "Добавить WOD на день"
   },
   "ActivityLog": {
     "title": "Журнал действий",
