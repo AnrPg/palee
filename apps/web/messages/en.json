@@ -12961,7 +12961,18 @@
     "panelButton": "+ Record payment",
     "payInFull": "Pay in full · {amount}",
     "confirmPackageWayOut": "If you took no money, no payment is needed: the member already has {name} and it stays owed as «Will pay later».",
-    "confirmPackageWayOutAction": "Close without payment"
+    "confirmPackageWayOutAction": "Close without payment",
+    "purposeCharges": "Owed · {count, plural, one {# charge} other {# charges}} · {amount}",
+    "outcomeSplit": "Each ticked charge is paid with its own document.",
+    "splitLabel": "What it pays",
+    "splitOwed": "{amount} owed",
+    "splitShareAmount": "Amount for “{name}”",
+    "splitAll": "Tick all · {amount}",
+    "splitTotal": "Total: {amount}",
+    "splitNone": "Tick at least one charge.",
+    "splitAmountInvalid": "An amount is not a number above zero or is more than that charge still owes.",
+    "splitDoneTitle": "{amount} recorded on {count, plural, one {# charge} other {# charges}}",
+    "splitOpenDocument": "Document"
   },
   "OnlinePayments": {
     "sectionTitle": "Payments",

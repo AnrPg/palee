@@ -2,6 +2,11 @@ import { describe, expect, it } from "vitest";
 
 import {
   choosePurpose,
+  splitBody,
+  splitShares,
+  splitTotalCents,
+  tickAllCharges,
+  tickCharge,
   fieldForErrorCode,
   findPurpose,
   initialForm,
@@ -27,14 +32,23 @@ const profile = {
 const name = (subscription: Record<string, unknown>) => String(subscription.package_name ?? "");
 
 describe("receive payment form", () => {
-  it("offers open invoices oldest first, then active packages, then something else", () => {
+  it("offers all open charges together, then each oldest first, then active packages, then something else", () => {
     const purposes = paymentPurposes(profile, name);
-    expect(purposes.map((p) => (p.kind === "other" ? "other" : p.id))).toEqual(["inv-old", "inv-late", "sub-1", "other"]);
+    expect(purposes.map((p) => (p.kind === "other" || p.kind === "charges" ? p.kind : p.id))).toEqual([
+      "charges",
+      "inv-old",
+      "inv-late",
+      "sub-1",
+      "other",
+    ]);
   });
 
-  it("starts on the oldest open invoice with what it still owes, in cash", () => {
-    const form = initialForm(paymentPurposes(profile, name));
+  it("with one open charge starts on it with what it still owes, in cash", () => {
+    const single = { ...profile, invoices: profile.invoices.filter((invoice) => invoice.id !== "inv-late") };
+    expect(paymentPurposes(single, name).some((purpose) => purpose.kind === "charges")).toBe(false);
+    const form = initialForm(paymentPurposes(single, name));
     expect(form).toMatchObject({ purpose: "invoice:inv-old", amount: "10.00", method: "cash", paidOn: "" });
+    expect(initialForm(paymentPurposes(profile, name))).toMatchObject({ purpose: "charges", amount: "", split: {} });
     expect(initialForm(paymentPurposes({}, name))).toMatchObject({ purpose: "other", amount: "" });
   });
 
@@ -42,7 +56,7 @@ describe("receive payment form", () => {
     const purposes = paymentPurposes(profile, name);
     expect(initialForm(purposes, "invoice:inv-late")).toMatchObject({ purpose: "invoice:inv-late", amount: "" });
     // A charge that is no longer open falls back to the usual start.
-    expect(initialForm(purposes, "invoice:inv-paid")).toMatchObject({ purpose: "invoice:inv-old", amount: "10.00" });
+    expect(initialForm(purposes, "invoice:inv-paid")).toMatchObject({ purpose: "charges", amount: "" });
   });
 
   it("fills in what is owed when the purpose changes, and keeps a typed amount for something else", () => {
@@ -70,16 +84,16 @@ describe("receive payment form", () => {
   it("names the fields to fix before sending", () => {
     const purposes = paymentPurposes(profile, name);
     const invoice = findPurpose(purposes, "invoice:inv-old");
-    const base = initialForm(purposes);
-    expect(missingFields(base, invoice)).toEqual({});
+    const base = initialForm(purposes, "invoice:inv-old");
+    expect(missingFields({ ...base, amount: "10" }, invoice)).toEqual({});
     expect(missingFields({ ...base, amount: "11" }, invoice)).toEqual({ amount_cents: "amountAboveBalance" });
     expect(missingFields({ ...base, amount: "x" }, invoice)).toEqual({ amount_cents: "amountInvalid" });
-    expect(missingFields({ ...base, purpose: "other", description: " " }, { kind: "other" })).toEqual({ description: "descriptionRequired" });
+    expect(missingFields({ ...base, amount: "10", purpose: "other", description: " " }, { kind: "other" })).toEqual({ description: "descriptionRequired" });
   });
 
   it("sends only what belongs to the chosen purpose", () => {
     const purposes = paymentPurposes(profile, name);
-    const base = { ...initialForm(purposes), method: "card_manual" as const, notes: " front desk " };
+    const base = { ...initialForm(purposes, "invoice:inv-old"), amount: "10.00", method: "card_manual" as const, notes: " front desk " };
     expect(receiveBody(base, findPurpose(purposes, "invoice:inv-old"), "key-1")).toEqual({
       amount_cents: 1000,
       payment_method: "card_manual",
@@ -97,9 +111,43 @@ describe("receive payment form", () => {
     expect(other).not.toHaveProperty("finance_invoice_id");
   });
 
+  it("pays several ticked charges, each in full unless staff type less (ADR-786)", () => {
+    const purposes = paymentPurposes(profile, name);
+    const together = findPurpose(purposes, "charges");
+    if (together.kind !== "charges") throw new Error("no charges purpose");
+    const [old, late] = together.charges;
+    expect(together.amountCents).toBe(3500);
+
+    const base = initialForm(purposes);
+    expect(missingFields(base, together)).toEqual({ split: "splitNone" });
+
+    const ticked = tickCharge(tickCharge(base, late, true), old, true);
+    expect(splitShares(ticked, together.charges).map((share) => [share.charge.id, share.amountCents])).toEqual([
+      ["inv-old", 1000],
+      ["inv-late", 2500],
+    ]);
+    const less = { ...ticked, split: { ...ticked.split, "inv-late": "5" } };
+    expect(splitTotalCents(splitShares(less, together.charges))).toBe(1500);
+    expect(missingFields(less, together)).toEqual({});
+    expect(missingFields({ ...ticked, split: { ...ticked.split, "inv-late": "26" } }, together)).toEqual({ split: "splitAmountInvalid" });
+    expect(tickCharge(ticked, old, false).split).toEqual({ "inv-late": "25.00" });
+    expect(tickAllCharges(base, together.charges).split).toEqual({ "inv-old": "10.00", "inv-late": "25.00" });
+
+    expect(splitBody({ ...less, notes: " desk " }, splitShares(less, together.charges), "key-9")).toEqual({
+      allocations: [
+        { finance_invoice_id: "inv-old", amount_cents: 1000 },
+        { finance_invoice_id: "inv-late", amount_cents: 500 },
+      ],
+      payment_method: "cash",
+      paid_on: null,
+      notes: "desk",
+      idempotency_key: "key-9",
+    });
+  });
+
   it("adds the «Κάρτα στο POS» surcharge and the card only for a card on the POS", () => {
     const purposes = paymentPurposes(profile, name);
-    const base = { ...initialForm(purposes), method: "card_manual" as const };
+    const base = { ...initialForm(purposes, "invoice:inv-old"), amount: "10.00", method: "card_manual" as const };
     const surcharge = { cents: 15, card: { commercial: true } };
     expect(receiveBody(base, findPurpose(purposes, "invoice:inv-old"), "k", surcharge)).toMatchObject({ surcharge_cents: 15, card: { commercial: true } });
     expect(receiveBody({ ...base, method: "cash" }, findPurpose(purposes, "invoice:inv-old"), "k", surcharge)).not.toHaveProperty("surcharge_cents");

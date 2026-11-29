@@ -41,6 +41,8 @@ async function ledger(
     documentMode?: "invoice" | "receipt";
     profile?: Record<string, unknown>;
     receive?: (body: Record<string, unknown>) => Reply;
+    /** ADR-786: one payment for several open charges. */
+    receiveSplit?: (body: Record<string, unknown>) => Reply;
     /** ADR-274: fields of the ledger row (status, period, values set by hand). */
     row?: Record<string, unknown>;
     /** ADR-812: the owner may change roles from the ledger. */
@@ -117,6 +119,10 @@ async function ledger(
       }),
     ),
   );
+  await page.route(`**/api/org/kypseli/admin/finance/members/${MEMBER_ID}/payments/receive-split`, (route) => {
+    const reply = money.receiveSplit?.(route.request().postDataJSON()) ?? { status: 500, body: {} };
+    return route.fulfill(json(reply.body, reply.status));
+  });
   await page.route(`**/api/org/kypseli/admin/finance/members/${MEMBER_ID}/payments/receive`, (route) => {
     const reply = money.receive?.(route.request().postDataJSON()) ?? { status: 500, body: {} };
     return route.fulfill(json(reply.body, reply.status));
@@ -252,6 +258,64 @@ test.describe("finance ledger", () => {
     await expect(done).toContainText("still due");
     await expect(done.getByRole("button", { name: "Attach invoice file" })).toBeVisible();
     expect(sent[0]).toMatchObject({ amount_cents: 2000, payment_method: "bank_transfer", finance_invoice_id: "inv-7" });
+  });
+
+  test("one payment pays several ticked charges, each with its own document (ADR-786)", async ({ page }) => {
+    const sent: Record<string, unknown>[] = [];
+    await ledger(page, () => ({ status: 201, body: {} }), {
+      profile: {
+        invoices: [
+          { id: "inv-8", invoice_number: "INV-8", status: "issued", balance_due_cents: 3500, due_date: "2026-11-28" },
+          { id: "inv-7", invoice_number: "INV-7", status: "partially_paid", balance_due_cents: 2000, due_date: "2026-10-28" },
+        ],
+      },
+      receiveSplit: (body) => {
+        sent.push(body);
+        return {
+          status: 201,
+          body: {
+            split: {
+              amount_cents: 3500,
+              replayed: false,
+              received: [
+                received({ reference: "R-0007", amount_cents: 2000, invoice: { id: "inv-7", status: "paid", balance_due_cents: 0 }, payment: { id: "pay-7", payment_method: "cash" } }),
+                received({ reference: "R-0008", amount_cents: 1500, invoice: { id: "inv-8", status: "partially_paid", balance_due_cents: 2000 }, payment: { id: "pay-8", payment_method: "cash" } }),
+              ],
+            },
+          },
+        };
+      },
+    });
+
+    await page.getByRole("button", { name: "Record a payment from Maria" }).click();
+    const dialog = page.getByRole("dialog", { name: "Record payment" });
+    const rows = dialog.getByTestId("receive-payment-split-row");
+    await expect(rows).toHaveCount(2);
+    await expect(rows.first()).toContainText("INV-7");
+
+    await dialog.getByRole("button", { name: "Record payment" }).click();
+    await expect(dialog.getByText("Tick at least one charge.")).toBeVisible();
+    expect(sent).toHaveLength(0);
+
+    await dialog.getByTestId("receive-payment-split-all").click();
+    const second = rows.nth(1).getByTestId("receive-payment-split-amount");
+    await expect(second).toBeVisible();
+    await second.fill("15");
+    await expect(dialog.getByTestId("receive-payment-split-total")).toContainText("35.00");
+    await dialog.getByRole("button", { name: "Record payment" }).click();
+    await confirmMoney(page, /€\d/);
+
+    const done = page.getByTestId("receive-payment-split-done");
+    await expect(done).toContainText("Receipt R-0007");
+    await expect(done).toContainText("Receipt R-0008");
+    await expect(done).toContainText("still due");
+    expect(sent[0]).toMatchObject({
+      payment_method: "cash",
+      allocations: [
+        { finance_invoice_id: "inv-7", amount_cents: 2000 },
+        { finance_invoice_id: "inv-8", amount_cents: 1500 },
+      ],
+    });
   });
 
   test("a refusal from the server shows inside the form, under its field", async ({ page }) => {

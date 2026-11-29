@@ -12961,7 +12961,18 @@
     "panelButton": "+ Записване на плащане",
     "payInFull": "Изплати всичко · {amount}",
     "confirmPackageWayOut": "Ако не си получил пари, плащане не е нужно: членът вече има {name} и сумата остава като «Ще плати по-късно».",
-    "confirmPackageWayOutAction": "Затвори без плащане"
+    "confirmPackageWayOutAction": "Затвори без плащане",
+    "purposeCharges": "Дължимо · {count, plural, one {# такса} other {# такси}} · {amount}",
+    "outcomeSplit": "Всяка отметната такса се плаща със собствен документ.",
+    "splitLabel": "Какво плаща",
+    "splitOwed": "дължими {amount}",
+    "splitShareAmount": "Сума за „{name}“",
+    "splitAll": "Отметни всички · {amount}",
+    "splitTotal": "Общо: {amount}",
+    "splitNone": "Отметни поне една такса.",
+    "splitAmountInvalid": "Сума не е число над нула или е повече от остатъка по тази такса.",
+    "splitDoneTitle": "{amount} записани по {count, plural, one {# такса} other {# такси}}",
+    "splitOpenDocument": "Документ"
   },
   "OnlinePayments": {
     "sectionTitle": "Плащания",

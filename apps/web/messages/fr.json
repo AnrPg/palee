@@ -12961,7 +12961,18 @@
     "panelButton": "+ Enregistrer un paiement",
     "payInFull": "Tout régler · {amount}",
     "confirmPackageWayOut": "Si tu n'as pas reçu d'argent, aucun paiement n'est nécessaire : le membre a déjà {name} et le montant reste dû comme «Paiera plus tard».",
-    "confirmPackageWayOutAction": "Fermer sans paiement"
+    "confirmPackageWayOutAction": "Fermer sans paiement",
+    "purposeCharges": "Dû · {count, plural, one {# frais} other {# frais}} · {amount}",
+    "outcomeSplit": "Chaque frais coché est payé avec son propre justificatif.",
+    "splitLabel": "Ce que cela paie",
+    "splitOwed": "{amount} dû",
+    "splitShareAmount": "Montant pour « {name} »",
+    "splitAll": "Tout cocher · {amount}",
+    "splitTotal": "Total : {amount}",
+    "splitNone": "Coche au moins un frais.",
+    "splitAmountInvalid": "Un montant n’est pas un nombre supérieur à zéro ou dépasse ce que ce frais doit encore.",
+    "splitDoneTitle": "{amount} enregistrés sur {count, plural, one {# frais} other {# frais}}",
+    "splitOpenDocument": "Justificatif"
   },
   "OnlinePayments": {
     "sectionTitle": "Paiements",

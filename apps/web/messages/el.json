@@ -12961,7 +12961,18 @@
     "panelButton": "+ Καταγραφή πληρωμής",
     "payInFull": "Εξόφληση όλου · {amount}",
     "confirmPackageWayOut": "Αν δεν πήρες χρήματα, δεν χρειάζεται πληρωμή: το μέλος έχει ήδη το {name} και η οφειλή μένει ως «Θα πληρώσει αργότερα».",
-    "confirmPackageWayOutAction": "Κλείσιμο χωρίς πληρωμή"
+    "confirmPackageWayOutAction": "Κλείσιμο χωρίς πληρωμή",
+    "purposeCharges": "Οφειλές · {count, plural, one {# χρέωση} other {# χρεώσεις}} · {amount}",
+    "outcomeSplit": "Κάθε τσεκαρισμένη χρέωση πληρώνεται με δικό της παραστατικό.",
+    "splitLabel": "Τι πληρώνει",
+    "splitOwed": "οφείλονται {amount}",
+    "splitShareAmount": "Ποσό για «{name}»",
+    "splitAll": "Τσέκαρε όλες · {amount}",
+    "splitTotal": "Σύνολο: {amount}",
+    "splitNone": "Τσέκαρε τουλάχιστον μία χρέωση.",
+    "splitAmountInvalid": "Ένα ποσό δεν είναι αριθμός πάνω από μηδέν ή είναι περισσότερο από όσα οφείλονται σε εκείνη τη χρέωση.",
+    "splitDoneTitle": "Καταγράφηκαν {amount} σε {count, plural, one {# χρέωση} other {# χρεώσεις}}",
+    "splitOpenDocument": "Παραστατικό"
   },
   "OnlinePayments": {
     "sectionTitle": "Πληρωμές",

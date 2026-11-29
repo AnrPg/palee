@@ -450,6 +450,17 @@ export async function receiveFinancePayment(token: string, userId: string, body:
   });
 }
 
+/** ADR-786: one payment for several open charges; each share settles its charge with its own document. */
+export type ReceivedSplitPayment = { received: ReceivedPayment[]; amount_cents: number; replayed: boolean };
+
+export async function receiveFinanceSplitPayment(token: string, userId: string, body: FinanceRecord) {
+  return apiRequest<{ split: ReceivedSplitPayment }>(`/admin/finance/members/${userId}/payments/receive-split`, {
+    method: "POST",
+    token,
+    body,
+  });
+}
+
 export async function createFinanceInvoice(token: string, userId: string, body: FinanceRecord) {
   return apiRequest<{ invoice: FinanceRecord }>(`/admin/finance/members/${userId}/invoices`, {
     method: "POST",

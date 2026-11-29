@@ -37,6 +37,7 @@ defmodule PaleeWeb.AdminFinanceController do
     ListFinanceReferralRewards,
     PresignInvoiceUpload,
     ReceiveFinancePayment,
+    ReceiveFinancePaymentSplit,
     RecordFinancePayment,
     PurgeFinanceRecord,
     RedeemFinancePromotion,
@@ -680,6 +681,43 @@ defmodule PaleeWeb.AdminFinanceController do
     }
   }
 
+  # ADR-786: one payment for several open charges, a share per charge.
+  @receive_split_payment_request_body %RequestBody{
+    required: true,
+    content: %{
+      "application/json" => %MediaType{
+        schema: %Schema{
+          type: :object,
+          additionalProperties: false,
+          required: [:allocations, :idempotency_key, :payment_method],
+          properties: %{
+            allocations: %Schema{
+              type: :array,
+              minItems: 1,
+              maxItems: 50,
+              items: %Schema{
+                type: :object,
+                additionalProperties: false,
+                required: [:finance_invoice_id, :amount_cents],
+                properties: %{
+                  finance_invoice_id: %Schema{type: :string, format: :uuid},
+                  amount_cents: %Schema{type: :integer, minimum: 1}
+                }
+              }
+            },
+            currency: %Schema{type: :string, minLength: 3, maxLength: 3, nullable: true},
+            paid_on: %Schema{type: :string, format: :date, nullable: true},
+            payment_method: %Schema{type: :string, enum: Finance.received_payment_methods()},
+            notes: %Schema{type: :string, nullable: true},
+            # Each share's key is this key plus the charge's id (at most 200).
+            idempotency_key: %Schema{type: :string, minLength: 1, maxLength: 150},
+            fiscal_document: PaleeWeb.Schemas.Fiscal.document_request()
+          }
+        }
+      }
+    }
+  }
+
   @purge_request_body %RequestBody{
     required: true,
     content: %{
@@ -718,6 +756,7 @@ defmodule PaleeWeb.AdminFinanceController do
               :create_invoice,
               :create_receipt,
               :receive_payment,
+              :receive_split_payment,
               :apply_credit_to_payment,
               :apply_credit_to_invoice,
               :reverse_payment,
@@ -1486,6 +1525,31 @@ defmodule PaleeWeb.AdminFinanceController do
       conn
       |> put_status(if(received.replayed, do: :ok, else: :created))
       |> json(%{received: received})
+    end
+  end
+
+  operation(:receive_split_payment,
+    summary: "Record one payment that pays several open charges, a document per charge",
+    parameters: [@id_parameter],
+    request_body: @receive_split_payment_request_body,
+    responses: [
+      created:
+        {"Each charge's received payment and its document", "application/json", @open_object},
+      ok: {"The same request, already recorded", "application/json", @open_object}
+    ]
+  )
+
+  def receive_split_payment(conn, params) do
+    with {:ok, split} <-
+           ReceiveFinancePaymentSplit.call(
+             conn.assigns.tenant_context,
+             param_id(params),
+             current_user_id(conn),
+             body_params(conn, params)
+           ) do
+      conn
+      |> put_status(if(split.replayed, do: :ok, else: :created))
+      |> json(%{split: split})
     end
   end
 

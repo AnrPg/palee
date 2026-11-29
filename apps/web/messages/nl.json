@@ -12961,7 +12961,18 @@
     "panelButton": "+ Betaling vastleggen",
     "payInFull": "Alles voldoen · {amount}",
     "confirmPackageWayOut": "Heb je geen geld ontvangen, dan is geen betaling nodig: het lid heeft {name} al en het blijft open staan als «Betaalt later».",
-    "confirmPackageWayOutAction": "Sluiten zonder betaling"
+    "confirmPackageWayOutAction": "Sluiten zonder betaling",
+    "purposeCharges": "Open · {count, plural, one {# post} other {# posten}} · {amount}",
+    "outcomeSplit": "Elke aangevinkte post wordt betaald met een eigen bewijs.",
+    "splitLabel": "Wat het betaalt",
+    "splitOwed": "{amount} open",
+    "splitShareAmount": "Bedrag voor ‘{name}’",
+    "splitAll": "Alles aanvinken · {amount}",
+    "splitTotal": "Totaal: {amount}",
+    "splitNone": "Vink minstens één post aan.",
+    "splitAmountInvalid": "Een bedrag is geen getal boven nul of is meer dan die post nog openstaat.",
+    "splitDoneTitle": "{amount} geboekt op {count, plural, one {# post} other {# posten}}",
+    "splitOpenDocument": "Bewijs"
   },
   "OnlinePayments": {
     "sectionTitle": "Betalingen",

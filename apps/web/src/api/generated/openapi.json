@@ -246665,6 +246665,203 @@
         ]
       }
     },
+    "/api/org/{organization_slug}/admin/finance/members/{id}/payments/receive-split": {
+      "post": {
+        "callbacks": {},
+        "operationId": "PaleeWeb.AdminFinanceController.receive_split_payment",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "allocations": {
+                    "items": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "amount_cents": {
+                          "minimum": 1,
+                          "type": "integer"
+                        },
+                        "finance_invoice_id": {
+                          "format": "uuid",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "finance_invoice_id",
+                        "amount_cents"
+                      ],
+                      "type": "object"
+                    },
+                    "maxItems": 50,
+                    "minItems": 1,
+                    "type": "array"
+                  },
+                  "currency": {
+                    "maxLength": 3,
+                    "minLength": 3,
+                    "nullable": true,
+                    "type": "string"
+                  },
+                  "fiscal_document": {
+                    "additionalProperties": false,
+                    "nullable": true,
+                    "properties": {
+                      "buyer": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "building_number": {
+                            "maxLength": 200,
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "city": {
+                            "maxLength": 200,
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "country_code": {
+                            "maxLength": 2,
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "email": {
+                            "maxLength": 200,
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "name": {
+                            "maxLength": 200,
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "postal_code": {
+                            "maxLength": 200,
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "street": {
+                            "maxLength": 200,
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "tax_id": {
+                            "maxLength": 200,
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "tax_office": {
+                            "maxLength": 200,
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "vat_number": {
+                            "maxLength": 200,
+                            "nullable": true,
+                            "type": "string"
+                          }
+                        },
+                        "type": "object"
+                      },
+                      "kind": {
+                        "enum": [
+                          "receipt",
+                          "invoice"
+                        ],
+                        "type": "string"
+                      },
+                      "remember": {
+                        "description": "Keep the billing details for the member's next payments.",
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "kind"
+                    ],
+                    "type": "object"
+                  },
+                  "idempotency_key": {
+                    "maxLength": 150,
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "notes": {
+                    "nullable": true,
+                    "type": "string"
+                  },
+                  "paid_on": {
+                    "format": "date",
+                    "nullable": true,
+                    "type": "string"
+                  },
+                  "payment_method": {
+                    "enum": [
+                      "cash",
+                      "card_manual",
+                      "bank_transfer",
+                      "other"
+                    ],
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "allocations",
+                  "idempotency_key",
+                  "payment_method"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object"
+                }
+              }
+            },
+            "description": "The same request, already recorded"
+          },
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Each charge's received payment and its document"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Record one payment that pays several open charges, a document per charge",
+        "tags": [
+          "Admin Finance"
+        ]
+      }
+    },
     "/api/org/{organization_slug}/admin/finance/members/{id}/payments/{payment_id}/credits": {
       "post": {
         "callbacks": {},

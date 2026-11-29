@@ -12,8 +12,12 @@ import { buyerBody, missingBuyerFields, type BuyerDraft } from "@/components/fis
 export const PAYMENT_METHODS = ["cash", "card_manual", "bank_transfer", "other"] as const;
 export type PaymentMethod = (typeof PAYMENT_METHODS)[number];
 
+export type InvoicePurpose = { kind: "invoice"; id: string; number: string; amountCents: number; status: string; description: string };
+
 export type PaymentPurpose =
-  | { kind: "invoice"; id: string; number: string; amountCents: number; status: string }
+  | InvoicePurpose
+  /** ADR-786: one payment for several open charges, a share per ticked charge. */
+  | { kind: "charges"; charges: InvoicePurpose[]; amountCents: number }
   | { kind: "package"; id: string; name: string; amountCents: number }
   | { kind: "other" };
 
@@ -28,9 +32,11 @@ export type ReceivePaymentForm = {
   description: string;
   chargeCategory: string;
   notes: string;
+  /** ADR-786: the ticked charges and the amount typed for each (charge id → amount). */
+  split: Record<string, string>;
 };
 
-export type ReceivePaymentField = "purpose" | "amount_cents" | "payment_method" | "description";
+export type ReceivePaymentField = "purpose" | "amount_cents" | "payment_method" | "description" | "split";
 
 const OPEN_INVOICE_STATUSES = new Set(["issued", "partially_paid", "overdue"]);
 
@@ -44,10 +50,16 @@ function cents(record: FinanceRecord | null | undefined, key: string) {
   return typeof value === "number" ? value : Number(value ?? 0) || 0;
 }
 
+function invoiceDescription(invoice: FinanceRecord) {
+  const lines = ((invoice.lines as FinanceRecord[] | undefined) ?? []).map((line) => text(line, "description")).filter(Boolean);
+  return lines.length ? lines.join(" · ") : text(invoice, "notes");
+}
+
 /**
- * What the money can be for: the client's open invoices (oldest first, the
- * one to settle first), then their active πακέτα συνδρομής, then anything
- * else staff describe.
+ * What the money can be for: with two or more open charges, first all of
+ * them together (ADR-786, staff tick which ones it pays); then each open
+ * invoice (oldest first, the one to settle first), then their active πακέτα
+ * συνδρομής, then anything else staff describe.
  */
 export function paymentPurposes(
   profile: FinanceRecord | null | undefined,
@@ -62,6 +74,7 @@ export function paymentPurposes(
       number: text(invoice, "invoice_number") || text(invoice, "id"),
       amountCents: cents(invoice, "balance_due_cents"),
       status: text(invoice, "status"),
+      description: invoiceDescription(invoice),
     }));
 
   const packages = ((profile?.package_subscriptions as FinanceRecord[] | undefined) ?? [])
@@ -73,11 +86,16 @@ export function paymentPurposes(
       amountCents: cents(subscription, "price_cents_snapshot"),
     }));
 
-  return [...invoices, ...packages, { kind: "other" }];
+  const charges = invoices as InvoicePurpose[];
+  const together: PaymentPurpose[] =
+    charges.length >= 2 ? [{ kind: "charges", charges, amountCents: charges.reduce((sum, charge) => sum + charge.amountCents, 0) }] : [];
+
+  return [...together, ...invoices, ...packages, { kind: "other" }];
 }
 
 export function purposeValue(purpose: PaymentPurpose): string {
-  return purpose.kind === "other" ? "other" : `${purpose.kind}:${purpose.id}`;
+  if (purpose.kind === "other" || purpose.kind === "charges") return purpose.kind;
+  return `${purpose.kind}:${purpose.id}`;
 }
 
 export function findPurpose(purposes: PaymentPurpose[], value: string): PaymentPurpose {
@@ -106,12 +124,13 @@ export function initialForm(purposes: PaymentPurpose[], chosen?: string): Receiv
   const first = picked ?? purposes[0] ?? { kind: "other" };
   return {
     purpose: purposeValue(first),
-    amount: picked || first.kind === "other" ? "" : amountInput(first.amountCents),
+    amount: picked || first.kind === "other" || first.kind === "charges" ? "" : amountInput(first.amountCents),
     method: "cash",
     paidOn: "",
     description: "",
     chargeCategory: "",
     notes: "",
+    split: {},
   };
 }
 
@@ -121,18 +140,72 @@ export function choosePurpose(form: ReceivePaymentForm, purposes: PaymentPurpose
   return {
     ...form,
     purpose: value,
-    amount: purpose.kind === "other" ? form.amount : amountInput(purpose.amountCents),
+    amount: purpose.kind === "other" ? form.amount : purpose.kind === "charges" ? "" : amountInput(purpose.amountCents),
   };
 }
 
+/** ADR-786: ticking a charge fills in all it still owes; unticking drops it. */
+export function tickCharge(form: ReceivePaymentForm, charge: InvoicePurpose, on: boolean): ReceivePaymentForm {
+  const split = { ...form.split };
+  if (on) split[charge.id] = amountInput(charge.amountCents);
+  else delete split[charge.id];
+  return { ...form, split };
+}
+
+/** «Τσέκαρε όλες»: every open charge, each in full. */
+export function tickAllCharges(form: ReceivePaymentForm, charges: InvoicePurpose[]): ReceivePaymentForm {
+  return { ...form, split: Object.fromEntries(charges.map((charge) => [charge.id, amountInput(charge.amountCents)])) };
+}
+
+export type SplitShare = { charge: InvoicePurpose; amountCents: number | null; valid: boolean };
+
+/** The ticked charges, oldest due first, each with its amount and whether it is acceptable. */
+export function splitShares(form: ReceivePaymentForm, charges: InvoicePurpose[]): SplitShare[] {
+  return charges
+    .filter((charge) => charge.id in form.split)
+    .map((charge) => {
+      const amountCents = parseAmountCents(form.split[charge.id] ?? "");
+      return { charge, amountCents, valid: amountCents !== null && amountCents <= charge.amountCents };
+    });
+}
+
+/** What the person hands over in all: the sum of the ticked shares. */
+export function splitTotalCents(shares: SplitShare[]): number {
+  return shares.reduce((sum, share) => sum + (share.valid && share.amountCents ? share.amountCents : 0), 0);
+}
+
+/** The body of `POST /admin/finance/members/:id/payments/receive-split`. */
+export function splitBody(
+  form: ReceivePaymentForm,
+  shares: SplitShare[],
+  idempotencyKey: string,
+  fiscalDocument: FinanceRecord | null = null,
+): FinanceRecord {
+  const body: FinanceRecord = {
+    allocations: shares.map((share) => ({ finance_invoice_id: share.charge.id, amount_cents: share.amountCents })),
+    payment_method: form.method,
+    paid_on: form.paidOn || null,
+    notes: form.notes.trim() || null,
+    idempotency_key: idempotencyKey,
+  };
+  if (fiscalDocument) body.fiscal_document = fiscalDocument;
+  return body;
+}
+
 export function outcome(documentMode: string | null | undefined, purpose: PaymentPurpose): PaymentOutcome {
-  if (purpose.kind === "invoice") return "settles_invoice";
+  if (purpose.kind === "invoice" || purpose.kind === "charges") return "settles_invoice";
   return documentMode === "receipt" ? "receipt" : "invoice";
 }
 
 /** What must be filled in before the form can be sent; field → message key. */
 export function missingFields(form: ReceivePaymentForm, purpose: PaymentPurpose): Partial<Record<ReceivePaymentField, string>> {
   const missing: Partial<Record<ReceivePaymentField, string>> = {};
+  if (purpose.kind === "charges") {
+    const shares = splitShares(form, purpose.charges);
+    if (shares.length === 0) missing.split = "splitNone";
+    else if (shares.some((share) => !share.valid)) missing.split = "splitAmountInvalid";
+    return missing;
+  }
   const amountCents = parseAmountCents(form.amount);
   if (amountCents === null) missing.amount_cents = "amountInvalid";
   else if (purpose.kind === "invoice" && amountCents > purpose.amountCents) missing.amount_cents = "amountAboveBalance";
@@ -219,6 +292,7 @@ export function fieldForErrorCode(code: string | undefined): ReceivePaymentField
       return "description";
     case "invoice_already_paid":
     case "invoice_void":
+    case "invoice_not_issued":
       return "purpose";
     default:
       return null;
