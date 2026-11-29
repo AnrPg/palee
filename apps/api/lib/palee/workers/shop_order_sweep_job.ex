@@ -3,13 +3,15 @@ defmodule Palee.Workers.ShopOrderSweepJob do
   Every hour, for each business (ADR-190): releases unpaid online orders
   whose hold ran out (their buyers are told, `shop_order_cancelled`) and
   reminds buyers of orders waiting for pickup (`shop_order_reminder`).
+  ADR-831: it also issues the receipts, invoices and credit notes that
+  recent payments and refunds are still missing (`OrderDocuments`).
   """
 
   use Oban.Worker, queue: :default, max_attempts: 3, unique: [period: 1_800]
 
   require Logger
 
-  alias Palee.Application.Shop.Fulfilment
+  alias Palee.Application.Shop.{Fulfilment, OrderDocuments}
   alias Palee.Organizations
 
   @impl Oban.Worker
@@ -27,6 +29,15 @@ defmodule Palee.Workers.ShopOrderSweepJob do
         error ->
           Logger.warning(
             "shop_order_sweep_failed organization=#{organization.id} reason=#{Exception.message(error)}"
+          )
+      end
+
+      try do
+        OrderDocuments.sync_recent(context, now)
+      rescue
+        error ->
+          Logger.warning(
+            "shop_fiscal_sweep_failed organization=#{organization.id} reason=#{Exception.message(error)}"
           )
       end
     end)

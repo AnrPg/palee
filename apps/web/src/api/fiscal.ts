@@ -276,6 +276,11 @@ export function fetchMemberBillingDetails(token: string, userId: string) {
   return apiRequest<BillingDetails>(`/admin/fiscal/buyers/users/${userId}`, { token });
 }
 
+/** ADR-831: which documents a walk-in's sale at the desk leaves (no kept details). */
+export function fetchWalkInBillingDetails(token: string) {
+  return apiRequest<BillingDetails>("/admin/fiscal/buyers/walk-in", { token });
+}
+
 export function saveMemberBillingDetails(token: string, userId: string, body: BuyerBody) {
   return apiRequest<BillingDetails>(`/admin/fiscal/buyers/users/${userId}`, { token, method: "PUT", body });
 }

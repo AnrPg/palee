@@ -44,6 +44,8 @@ defmodule Palee.Shop.Order do
     field :reminded_at, :utc_datetime_usec
     field :finance_invoice_id, :binary_id
     field :fiscal_receipt_ref, :string
+    # ADR-831: the document the desk asked for this sale (nil = the box's rule).
+    field :fiscal_request, :map
     field :payment_provider, :string
     field :payment_reference, :string
     field :note, :string
@@ -87,7 +89,8 @@ defmodule Palee.Shop.Order do
     :idempotency_key,
     :placed_at,
     :expires_at,
-    :created_by_id
+    :created_by_id,
+    :fiscal_request
   ]
 
   @update_fields [
@@ -97,6 +100,7 @@ defmodule Palee.Shop.Order do
     :refunded_cents,
     :finance_invoice_id,
     :fiscal_receipt_ref,
+    :fiscal_request,
     :payment_provider,
     :payment_reference,
     :payment_idempotency_key,

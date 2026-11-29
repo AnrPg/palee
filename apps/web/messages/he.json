@@ -11178,7 +11178,8 @@
     "placedStepPay": "שלם/י שם {total}.",
     "placedStepTake": "קח/י את ההזמנה שלך.",
     "placedNote": "תמצא/י את הקוד שוב בהזמנה שלך, או שמור/י אותו עכשיו.",
-    "gotIt": "הבנתי"
+    "gotIt": "הבנתי",
+    "errorBillingDetails": "הבוקס מנפיק חשבוניות בלבד: הוסף קודם את פרטי החיוב שלך."
   },
   "Perks": {
     "benefitPercentOn": "−{value}% על {what}",
@@ -11737,7 +11738,8 @@
       "restock": "חזרה למלאי",
       "refundHint": "ההחזר מנפיק קבלת החזר. השאירו את חזרה למלאי כבוי לפריטים פגומים.",
       "confirmRefund": "ביצוע החזר",
-      "back": "חזרה"
+      "back": "חזרה",
+      "fiscalDocument": "קבלה / חשבונית"
     },
     "stock": {
       "title": "מלאי",

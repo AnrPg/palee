@@ -10,6 +10,7 @@ import { UserSearchField } from "@/components/admin/finance/shared/UserSearchFie
 import { formatMoney } from "@/components/inventory/inventory-helpers";
 import { Field } from "@/components/inventory/inventory-ui";
 import { Shell } from "@/components/shop/console/ShopConsole";
+import { ShopDocumentRow, useShopDocument } from "@/components/shop/console/ShopDocumentRow";
 import { useDemoGate, useDeskMember, usePosSale, useShopAccess, useShopPaymentMethods, useShopProducts } from "@/components/shop/console/use-shop";
 import { ProductThumb, QuantityStepper } from "@/components/shop/shared/ShopBits";
 import { useSession } from "@/components/session-provider";
@@ -64,6 +65,8 @@ export function PosDesk() {
   const [done, setDone] = useState<ShopOrder | null>(null);
   const idempotency = useRef(shopIdempotencyKey());
   const member = useDeskMember(walkIn || !userId ? null : userId);
+  // ADR-831: the sale's «Παραστατικό» (receipt or invoice), as at the finance desk.
+  const saleDocument = useShopDocument(walkIn ? null : userId || null, walkIn || Boolean(userId));
 
   const tiles = useMemo(() => {
     const needle = search.trim().toLocaleLowerCase();
@@ -102,7 +105,8 @@ export function PosDesk() {
     else setPicking(product);
   };
 
-  const charge = () =>
+  const charge = () => {
+    if (!saleDocument.ready()) return;
     gate(() =>
       sale.mutate(
         {
@@ -112,6 +116,7 @@ export function PosDesk() {
           payment_method: method,
           lines: cart.map((line) => ({ variant_id: line.variantId, quantity: line.quantity })),
           idempotency_key: idempotency.current,
+          fiscal_document: saleDocument.request,
         },
         {
           onSuccess: (order) => {
@@ -120,11 +125,13 @@ export function PosDesk() {
             setUserId("");
             setUserName("");
             setWalkInName("");
+            saleDocument.reset();
             idempotency.current = shopIdempotencyKey();
           },
         },
       ),
     );
+  };
 
   if (access.isLoading) {
     return (
@@ -305,6 +312,8 @@ export function PosDesk() {
               <Segmented label={t("payment")} value={method} onChange={setMethod} options={(["cash", "card_manual"] as const).map((value) => ({ value, label: t(`methods.${value}`) }))} />
               <span className="text-xs" style={{ color: "var(--dim)" }}>{onlineCard && !onlineCard.available ? t("manualNoteOnlineLater") : t("manualNote")}</span>
             </div>
+
+            <ShopDocumentRow document={saleDocument} error={sale.error} />
 
             <button
               type="button"

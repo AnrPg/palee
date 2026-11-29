@@ -89,11 +89,19 @@ defmodule Palee.Application.Payments.TerminalFulfilment do
 
   defp fulfil_sale(context, %{purpose_type: "shop_order"} = intent) do
     with {:ok, order} <-
-           Checkout.settle_at_terminal(context, intent.purpose_id, %{
-             provider: intent.provider,
-             reference: intent.provider_transaction_id,
-             idempotency_key: "terminal:" <> intent.id
-           }) do
+           Checkout.settle_at_terminal(
+             context,
+             intent.purpose_id,
+             # ADR-831: the surcharge rides on the payment, for the order's receipt.
+             Map.merge(
+               %{
+                 provider: intent.provider,
+                 reference: intent.provider_transaction_id,
+                 idempotency_key: "terminal:" <> intent.id
+               },
+               surcharge_params(context, intent)
+             )
+           ) do
       {:ok, %{finance_payment_id: shop_payment_id(context, order)}}
     end
   end
@@ -108,7 +116,7 @@ defmodule Palee.Application.Payments.TerminalFulfilment do
   defp record_surcharge(context, intent),
     do: CardSurcharges.record(context, intent, intent.user_id)
 
-  # The surcharge goes on the sale's receipt (shop orders have none in Palee yet).
+  # The surcharge goes on the sale's receipt (a shop order's too, ADR-831).
   defp surcharge_params(context, intent), do: CardSurcharges.receipt_params(context, intent)
 
   defp labels(context), do: CardSurcharges.labels(context)

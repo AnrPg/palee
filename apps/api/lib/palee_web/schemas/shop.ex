@@ -519,7 +519,9 @@ defmodule PaleeWeb.Schemas.Shop do
           payment_method: @desk_method,
           user_id: @nullable_uuid,
           customer_name: %Schema{type: :string, maxLength: 160, nullable: true},
-          location_id: @nullable_uuid
+          location_id: @nullable_uuid,
+          # ADR-831: the sale's «Παραστατικό» (receipt or invoice, ADR-830).
+          fiscal_document: PaleeWeb.Schemas.Fiscal.document_request()
         }),
       required: [:lines, :payment_method, :idempotency_key]
     }
@@ -530,7 +532,10 @@ defmodule PaleeWeb.Schemas.Shop do
       title: "ShopOrderPaymentBody",
       type: :object,
       additionalProperties: false,
-      properties: %{payment_method: @desk_method},
+      properties: %{
+        payment_method: @desk_method,
+        fiscal_document: PaleeWeb.Schemas.Fiscal.document_request()
+      },
       required: [:payment_method]
     }
   end
@@ -540,7 +545,10 @@ defmodule PaleeWeb.Schemas.Shop do
       title: "ShopOrderPickupBody",
       type: :object,
       additionalProperties: false,
-      properties: %{payment_method: @desk_method}
+      properties: %{
+        payment_method: @desk_method,
+        fiscal_document: PaleeWeb.Schemas.Fiscal.document_request()
+      }
     }
   end
 

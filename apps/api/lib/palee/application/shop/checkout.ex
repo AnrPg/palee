@@ -25,7 +25,8 @@ defmodule Palee.Application.Shop.Checkout do
   """
 
   alias Palee.Application.GoLive
-  alias Palee.Application.Shop.{ManageCatalog, Observability, OrderMoney}
+  alias Palee.Application.Fiscal.PaymentDocuments
+  alias Palee.Application.Shop.{ManageCatalog, Observability, OrderDocuments, OrderMoney}
   alias Palee.{Facility, Finance, Organizations, Payments, Shop}
 
   @doc """
@@ -105,6 +106,8 @@ defmodule Palee.Application.Shop.Checkout do
              online_available: online_payment(context).available,
              on_account_allowed: not is_nil(terms)
            }),
+         # ADR-831: a box that issues only invoices needs the buyer's details first.
+         :ok <- online_document_check(context, buyer, mode),
          {:ok, pickup} <-
            pickup_location(context, catalog, params[:pickup_location_id], :required),
          {:ok, order} <-
@@ -174,7 +177,8 @@ defmodule Palee.Application.Shop.Checkout do
         :pending_payment ->
           capture_key = "capture:" <> order.id
 
-          with {:ok, receipt} <-
+          with :ok <- PaymentDocuments.check(context, order.user_id),
+               {:ok, receipt} <-
                  Shop.payment_provider().capture(context, %{
                    order_id: order.id,
                    amount_cents: order.total_cents,
@@ -223,7 +227,7 @@ defmodule Palee.Application.Shop.Checkout do
              end
            end) do
       Observability.order(:paid, context, paid)
-      {:ok, paid}
+      {:ok, OrderDocuments.sync_and_reload(context, paid)}
     end
   end
 
@@ -254,7 +258,7 @@ defmodule Palee.Application.Shop.Checkout do
              end
            end) do
       Observability.order(:paid, context, paid)
-      {:ok, paid}
+      {:ok, OrderDocuments.sync_and_reload(context, paid)}
     end
   end
 
@@ -266,8 +270,12 @@ defmodule Palee.Application.Shop.Checkout do
   def desk_sale(context, params) do
     with {:ok, key} <- idempotency_key(params, "pos:" <> context.user_id) do
       case Shop.get_order_by_key(context, key) do
-        %{} = order -> {:ok, order, :replayed}
-        nil -> new_desk_sale(context, params, key)
+        %{} = order ->
+          # A replay also issues a document an earlier attempt left missing.
+          {:ok, OrderDocuments.sync_and_reload(context, order, context.user_id), :replayed}
+
+        nil ->
+          new_desk_sale(context, params, key)
       end
     end
   end
@@ -278,6 +286,9 @@ defmodule Palee.Application.Shop.Checkout do
 
     with :ok <- GoLive.check_payment(context, buyer),
          {:ok, method} <- Shop.desk_method(params[:payment_method]),
+         # ADR-831: the «Παραστατικό» of the sale, checked before money moves.
+         {:ok, request} <- PaymentDocuments.fiscal_request(context, params[:fiscal_document]),
+         :ok <- PaymentDocuments.check(context, buyer, request),
          {:ok, location} <- Organizations.desk_location(context, params[:location_id]),
          {:ok, priced, catalog, terms} <- price(context, params, :pos, buyer),
          {:ok, location} <- desk_covers(catalog, location),
@@ -305,7 +316,8 @@ defmodule Palee.Application.Shop.Checkout do
                         note: params[:note],
                         idempotency_key: key,
                         placed_at: now,
-                        created_by_id: context.user_id
+                        created_by_id: context.user_id,
+                        fiscal_request: OrderDocuments.stored(request)
                       },
                       lines: priced.lines,
                       stock: :sale
@@ -322,10 +334,14 @@ defmodule Palee.Application.Shop.Checkout do
       after_placed(context, order)
       Observability.order(:paid, context, order)
       Observability.order(:picked_up, context, order)
-      {:ok, order, :created}
+      _ = PaymentDocuments.remember(context, buyer, request, context.user_id)
+      {:ok, OrderDocuments.sync_and_reload(context, order, context.user_id), :created}
     end
     |> unique_key_race(context, key)
   end
+
+  defp online_document_check(context, buyer, :online), do: PaymentDocuments.check(context, buyer)
+  defp online_document_check(_context, _buyer, _mode), do: :ok
 
   # ── Shared ───────────────────────────────────────────────────────────────
 

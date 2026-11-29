@@ -15,6 +15,7 @@ import { formatMoney } from "@/components/inventory/inventory-helpers";
 import { Field } from "@/components/inventory/inventory-ui";
 import { branchName } from "@/components/shop/console/ShopConsole";
 import { useDemoGate, useOrderAction, useShopAccess, useShopOrder, useShopOrders } from "@/components/shop/console/use-shop";
+import { ShopDocumentRow, useShopDocument } from "@/components/shop/console/ShopDocumentRow";
 import { ProductThumb, QuantityStepper } from "@/components/shop/shared/ShopBits";
 import { dangerButtonStyle, inputClass, inputStyle, Pill, primaryButtonClass, primaryButtonStyle, secondaryButtonClass, secondaryButtonStyle, StatusText } from "@/components/staff/staff-ui";
 import { localizeError } from "@/i18n/presentation";
@@ -138,10 +139,20 @@ export function OrderPanel({ orderId, onClose }: { orderId: string; onClose: () 
   const pickupConfirmation = useMoneyConfirmation("shop_pickup");
   const [confirmingPickup, setConfirmingPickup] = useState(false);
 
+  // ADR-831: the «Παραστατικό» of the money taken at pickup.
+  const collecting = Boolean(data && step === "pickup" && pickupNeedsPayment(data));
+  const pickupDocument = useShopDocument(data?.user_id ?? null, collecting);
+
   const done = () => setStep(null);
   const pickup = () => {
     if (!data) return;
-    gate(() => act.mutate({ action: "pickup", payment_method: pickupNeedsPayment(data) ? method : undefined }, { onSuccess: done }));
+    const paying = pickupNeedsPayment(data);
+    gate(() =>
+      act.mutate(
+        { action: "pickup", payment_method: paying ? method : undefined, fiscal_document: paying ? pickupDocument.request : null },
+        { onSuccess: done },
+      ),
+    );
   };
   const actions = data ? orderActions(data) : [];
 
@@ -196,6 +207,7 @@ export function OrderPanel({ orderId, onClose }: { orderId: string; onClose: () 
             {data.refunded_cents > 0 ? <Row label={t("refunded")} value={formatMoney(data.refunded_cents, locale, data.currency)} /> : null}
             <Row label={t("paymentMode")} value={t(`mode.${data.payment_mode}`)} />
             {data.promotion_code ? <Row label={t("code")} value={data.promotion_code} /> : null}
+            {data.fiscal_receipt_ref ? <Row label={t("fiscalDocument")} value={data.fiscal_receipt_ref} /> : null}
           </dl>
 
           <ol className="flex flex-col gap-1 text-xs" style={{ color: "var(--muted)" }} aria-label={t("timeline")}>
@@ -215,6 +227,7 @@ export function OrderPanel({ orderId, onClose }: { orderId: string; onClose: () 
                   </span>
                   <Segmented label={t("method")} value={method} onChange={setMethod} options={(["cash", "card_manual"] as const).map((value) => ({ value, label: t(`mode.${value}`) }))} />
                   <span className="text-xs" style={{ color: "var(--dim)" }}>{t("collectHint")}</span>
+                  <ShopDocumentRow document={pickupDocument} error={act.error} />
                 </>
               ) : null}
               <div className="flex flex-wrap gap-2">
@@ -223,7 +236,12 @@ export function OrderPanel({ orderId, onClose }: { orderId: string; onClose: () 
                   className={primaryButtonClass}
                   style={primaryButtonStyle}
                   disabled={act.isPending}
-                  onClick={() => (pickupNeedsPayment(data) && pickupConfirmation.ask ? setConfirmingPickup(true) : pickup())}
+                  onClick={() => {
+                    const paying = pickupNeedsPayment(data);
+                    if (paying && !pickupDocument.ready()) return;
+                    if (paying && pickupConfirmation.ask) setConfirmingPickup(true);
+                    else pickup();
+                  }}
                 >
                   {t("confirmPickup")}
                 </button>

@@ -77,6 +77,12 @@ describe("order actions", () => {
     expect(orderActionRequest({ action: "cancel", reason: "Out of stock" })).toEqual({ path: "cancel", body: { reason: "Out of stock", reason_shared: false } });
     expect(orderActionRequest({ action: "cancel", reason: null, reason_shared: true })).toEqual({ path: "cancel", body: { reason: null, reason_shared: true } });
     expect(orderActionRequest({ action: "pickup", payment_method: "cash" })).toEqual({ path: "pickup", body: { payment_method: "cash" } });
+    // ADR-831: the «Παραστατικό» travels with the money taken at pickup, never without it.
+    expect(orderActionRequest({ action: "pickup", payment_method: "cash", fiscal_document: { kind: "receipt" } })).toEqual({
+      path: "pickup",
+      body: { payment_method: "cash", fiscal_document: { kind: "receipt" } },
+    });
+    expect(orderActionRequest({ action: "pickup", fiscal_document: { kind: "receipt" } })).toEqual({ path: "pickup", body: {} });
   });
 });
 

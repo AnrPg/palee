@@ -137,6 +137,8 @@ export type ShopOrder = {
   promotion_code?: string | null;
   finance_invoice_id?: string | null;
   invoice_number?: string | null;
+  /** ADR-831: the receipt or invoice the sale issued (or the one staff typed). */
+  fiscal_receipt_ref?: string | null;
   placed_at: string;
   expires_at?: string | null;
   ready_at?: string | null;
@@ -199,6 +201,8 @@ export type PosSaleInput = {
   payment_method: DeskPaymentMethod;
   lines: { variant_id: string; quantity: number }[];
   idempotency_key: string;
+  /** ADR-831: the sale's «Παραστατικό» (nil follows the box and the member's billing details). */
+  fiscal_document?: Record<string, unknown> | null;
 };
 
 /** «Προώθηση»: the club's announcements (default), a member group or PT squad (`channel_id`), or the public feed. */
@@ -584,7 +588,7 @@ export async function fetchShopOrder(token: string, orderId: string) {
 
 export type OrderAction =
   | { action: "ready" }
-  | { action: "pickup"; payment_method?: DeskPaymentMethod }
+  | { action: "pickup"; payment_method?: DeskPaymentMethod; fiscal_document?: Record<string, unknown> | null }
   | { action: "cancel"; reason?: string | null; reason_shared?: boolean }
   | { action: "refund"; lines: { line_id: string; quantity: number }[]; restock: boolean; reason?: string | null };
 
@@ -594,7 +598,12 @@ export function orderActionRequest(change: OrderAction, idempotencyKey: string =
     case "ready":
       return { path: "ready", body: {} };
     case "pickup":
-      return { path: "pickup", body: change.payment_method ? { payment_method: change.payment_method } : {} };
+      return {
+        path: "pickup",
+        body: change.payment_method
+          ? { payment_method: change.payment_method, ...(change.fiscal_document ? { fiscal_document: change.fiscal_document } : {}) }
+          : {},
+      };
     case "cancel":
       // ADR-760 (6A): «Να το δει και το μέλος», always sent.
       return { path: "cancel", body: { reason: change.reason ?? null, reason_shared: change.reason_shared ?? false } };

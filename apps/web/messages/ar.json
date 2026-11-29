@@ -11178,7 +11178,8 @@
     "placedStepPay": "ادفع هناك {total}.",
     "placedStepTake": "استلم طلبك.",
     "placedNote": "ستجد الرمز مجددًا في طلبك، أو احفظه الآن.",
-    "gotIt": "فهمت"
+    "gotIt": "فهمت",
+    "errorBillingDetails": "هذا البوكس يصدر فواتير ضريبية فقط: أضف بيانات الفوترة أولاً."
   },
   "Perks": {
     "benefitPercentOn": "−{value}% على {what}",
@@ -11737,7 +11738,8 @@
       "restock": "إعادة إلى المخزون",
       "refundHint": "يُصدر الاسترداد إيصال الاسترداد. اترك «إعادة إلى المخزون» مطفأ للقطع التالفة.",
       "confirmRefund": "استرداد",
-      "back": "رجوع"
+      "back": "رجوع",
+      "fiscalDocument": "إيصال / فاتورة"
     },
     "stock": {
       "title": "المخزون",

@@ -1788,6 +1788,8 @@ defmodule PaleeWeb.Router do
     get("/fiscal/registry/businesses/:tax_id", AdminFiscalRegistryController, :lookup)
     # ADR-830: buyers' billing details and «Μετατροπή σε τιμολόγιο».
     get("/fiscal/buyers/users/:user_id", AdminFiscalBuyersController, :show_user)
+    # ADR-831: a walk-in's sale at the shop desk (no member, no kept details).
+    get("/fiscal/buyers/walk-in", AdminFiscalBuyersController, :show_walk_in)
     put("/fiscal/buyers/users/:user_id", AdminFiscalBuyersController, :save_user)
     delete("/fiscal/buyers/users/:user_id", AdminFiscalBuyersController, :delete_user)
 

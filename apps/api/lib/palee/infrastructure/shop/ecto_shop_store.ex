@@ -568,6 +568,10 @@ defmodule Palee.Infrastructure.Shop.EctoShopStore do
       {:from, %DateTime{} = at}, query ->
         where(query, [order], order.placed_at >= ^at)
 
+      # ADR-831: the hourly retry of fiscal documents looks at recent payments.
+      {:paid_from, %DateTime{} = at}, query ->
+        where(query, [order], not is_nil(order.paid_at) and order.paid_at >= ^at)
+
       {:number, number}, query when is_integer(number) ->
         where(query, [order], order.number == ^number)
 

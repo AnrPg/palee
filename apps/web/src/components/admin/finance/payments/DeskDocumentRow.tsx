@@ -26,6 +26,7 @@ export function DeskDocumentRow({
   onChange,
   errors,
   showMissing,
+  canRemember = true,
 }: {
   token: string;
   details: BillingDetails;
@@ -33,6 +34,8 @@ export function DeskDocumentRow({
   onChange: (next: DeskFiscal) => void;
   errors: BuyerErrors;
   showMissing: boolean;
+  /** False for a walk-in (ADR-831): there is no one to keep the details on. */
+  canRemember?: boolean;
 }) {
   const t = useTranslations("Invoicing");
   const issuance = details.document_issuance;
@@ -40,7 +43,7 @@ export function DeskDocumentRow({
   const document = deskDocument(issuance, Boolean(profile), fiscal);
   if (document === "none" || issuance === "receipts") return null;
 
-  const openForm = () => onChange({ ...fiscal, mode: "invoice", buyer: fiscal.buyer.tax_id ? fiscal.buyer : buyerDraftOf(profile), remember: !profile });
+  const openForm = () => onChange({ ...fiscal, mode: "invoice", buyer: fiscal.buyer.tax_id ? fiscal.buyer : buyerDraftOf(profile), remember: canRemember && !profile });
   const linkStyle = { color: "var(--primary-strong)" };
 
   return (
@@ -55,15 +58,17 @@ export function DeskDocumentRow({
             errors={errors}
             lookup={details.lookup ? (taxId) => lookupBuyer(token, taxId) : undefined}
           />
-          <label className="flex items-center gap-2 text-sm" style={{ color: "var(--text-soft)" }}>
-            <input
-              type="checkbox"
-              data-testid="desk-document-remember"
-              checked={fiscal.remember}
-              onChange={(event) => onChange({ ...fiscal, remember: event.target.checked })}
-            />
-            {t("rememberDetails")}
-          </label>
+          {canRemember ? (
+            <label className="flex items-center gap-2 text-sm" style={{ color: "var(--text-soft)" }}>
+              <input
+                type="checkbox"
+                data-testid="desk-document-remember"
+                checked={fiscal.remember}
+                onChange={(event) => onChange({ ...fiscal, remember: event.target.checked })}
+              />
+              {t("rememberDetails")}
+            </label>
+          ) : null}
           {issuance === "receipts_and_invoices" ? (
             <button type="button" className={LINK_CLASS} style={linkStyle} onClick={() => onChange({ ...fiscal, mode: "auto" })}>
               {t("backToReceipt")}

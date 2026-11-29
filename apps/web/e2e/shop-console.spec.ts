@@ -281,4 +281,45 @@ test.describe("shop console", () => {
       }),
     ]);
   });
+
+  test("ADR-831: the till gives a walk-in company an invoice instead of the receipt", async ({ page }) => {
+    await signedIn(page);
+    const calls = await shopApi(page, { products: [product()] });
+    await page.route("**/api/org/kypseli/admin/fiscal/buyers/walk-in", (route) =>
+      route.fulfill(json({ document_issuance: "receipts_and_invoices", lookup: false, profile: null })),
+    );
+
+    await page.goto("/admin/shop/pos");
+    await expect(page.getByRole("heading", { name: "Till" })).toBeVisible();
+    await page.getByRole("region", { name: "Products" }).getByRole("button", { name: /Box T-shirt/ }).click();
+    await page.getByRole("switch", { name: "Customer without an account" }).click();
+
+    const row = page.getByTestId("desk-document");
+    await expect(row.getByTestId("desk-document-receipt")).toHaveText("Receipt (default)");
+    await expect(row.getByTestId("desk-document-want-invoice")).toBeVisible();
+    await row.getByTestId("desk-document-want-invoice").click();
+    // Nobody to keep the details on.
+    await expect(row.getByTestId("buyer-details")).toBeVisible();
+    await expect(row.getByTestId("desk-document-remember")).toHaveCount(0);
+
+    // Incomplete details stop the sale before any money is recorded.
+    await page.getByRole("button", { name: /^Charge/ }).click();
+    await expect(row.getByTestId("buyer-name")).toHaveAttribute("aria-invalid", "true");
+    expect(calls.sales).toEqual([]);
+
+    await row.getByTestId("buyer-tax_id").fill("094014201");
+    await row.getByTestId("buyer-name").fill("Acme SA");
+    await row.getByTestId("buyer-street").fill("Panepistimiou");
+    await row.getByTestId("buyer-postal_code").fill("10564");
+    await row.getByTestId("buyer-city").fill("Athens");
+    await page.getByRole("button", { name: /^Charge/ }).click();
+
+    await expect(page.getByText("Charged · K-1043.", { exact: false })).toBeVisible();
+    expect(calls.sales).toEqual([
+      expect.objectContaining({
+        user_id: null,
+        fiscal_document: expect.objectContaining({ kind: "invoice", buyer: expect.objectContaining({ tax_id: "094014201", name: "Acme SA" }) }),
+      }),
+    ]);
+  });
 });

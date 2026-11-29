@@ -332,15 +332,29 @@ defmodule PaleeWeb.RouteCapabilities do
     {W.AdminFiscalRegistryController, :save_connection} => [:manage_billing],
     {W.AdminFiscalRegistryController, :lookup} => [:manage_billing],
     # ADR-830: the desk reads, keeps and looks up a member's billing details
-    # and turns a receipt into an invoice; companies are billing's.
+    # and turns a receipt into an invoice; companies are billing's. ADR-831:
+    # the shop's desk too, for the «Παραστατικό» of a sale.
     {W.AdminFiscalBuyersController, :show_user} => [
       :take_payments,
       :manage_billing,
-      :view_finance_reports
+      :view_finance_reports,
+      :manage_shop,
+      :sell_shop
+    ],
+    {W.AdminFiscalBuyersController, :show_walk_in} => [
+      :take_payments,
+      :manage_billing,
+      :manage_shop,
+      :sell_shop
     ],
     {W.AdminFiscalBuyersController, :save_user} => [:take_payments, :manage_billing],
     {W.AdminFiscalBuyersController, :delete_user} => [:take_payments, :manage_billing],
-    {W.AdminFiscalBuyersController, :lookup} => [:take_payments, :manage_billing],
+    {W.AdminFiscalBuyersController, :lookup} => [
+      :take_payments,
+      :manage_billing,
+      :manage_shop,
+      :sell_shop
+    ],
     {W.AdminFiscalBuyersController, :convert} => [:take_payments, :manage_billing],
     {W.AdminFiscalBuyersController, :show_corporate_client} => [
       :manage_billing,

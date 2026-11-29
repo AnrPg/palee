@@ -21,6 +21,17 @@ defmodule Palee.Application.Fiscal.BillingDetails do
   @doc "`%{document_issuance, lookup, profile}` of a member of the box."
   def for_user(context, user_id), do: answer(context, {:user, user_id})
 
+  @doc """
+  ADR-831: `%{document_issuance, lookup, profile: nil}` for a walk-in's sale
+  at the desk (no member, no kept details).
+  """
+  def for_walk_in(context),
+    do: %{
+      document_issuance: Fiscal.document_issuance(context),
+      lookup: lookup_available?(context),
+      profile: nil
+    }
+
   @doc "`%{document_issuance, lookup, profile}` of a corporate client."
   def for_corporate_client(context, client_id),
     do: answer(context, {:corporate_client, client_id})
