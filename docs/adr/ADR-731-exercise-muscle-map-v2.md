@@ -32,3 +32,6 @@ Mobility drills keep their meaning: primary = stretched, secondary = stretched a
 - WODs show many more muscles; stored goals the coach edited are not changed (ADR-671 only adds what new exercises bring).
 - Exercises approved later (`origin = reviewed`) still have no targets until the Palee team maps them.
 - Adding a node later: add it to the next seed, the web mirror (`lib/anatomy/taxonomy.ts`, checked by `taxonomy.test.ts`) and the 12 message files.
+
+## Later seed changes
+- 2027-11-29 seed (migration `20271129140000`): «Shoulder Dislocate» renamed «Shoulder Pass-through» (id `shoulder-dislocate` kept, so links, memories and rules stay valid); old name, «Shoulder Dislocates», «PVC Pass-through», «Band Pass-through» resolve, «Dislocates» and «Περάσματα ώμων» search; serratus anterior added as secondary. The migration is a generic seed-to-seed diff (label, aliases, targets) to reuse for the next catalog edit. `Palee.Catalog.Cache` now re-pushes the catalog to the search index whenever it loads a new revision, so no manual reindex is needed after such a migration.

@@ -4876,8 +4876,8 @@ msgstr "Cossack squat לעומק מלא לכל צד"
 msgid "Head-on-floor bridge (crown) with control"
 msgstr "גשר עם ראש על הרצפה (קודקוד) בשליטה"
 
-msgid "Shoulder dislocates with band or dowel"
-msgstr "Shoulder dislocates עם גומייה או מקל"
+msgid "Shoulder pass-throughs with band or dowel"
+msgstr "Shoulder pass-throughs עם גומייה או מקל"
 
 msgid "Front split with hips on cushion or blocks"
 msgstr "שפגט קדמי עם אגן על כרית או בלוקים"
