@@ -12945,7 +12945,18 @@
     "panelButton": "+ Registrar pago",
     "payInFull": "Pagar todo · {amount}",
     "confirmPackageWayOut": "Si no cobraste dinero, no hace falta un pago: el miembro ya tiene {name} y queda como deuda «Pagará más tarde».",
-    "confirmPackageWayOutAction": "Cerrar sin pago"
+    "confirmPackageWayOutAction": "Cerrar sin pago",
+    "purposeCharges": "Pendiente · {count, plural, one {# cargo} other {# cargos}} · {amount}",
+    "outcomeSplit": "Cada cargo marcado se paga con su propio comprobante.",
+    "splitLabel": "Qué paga",
+    "splitOwed": "{amount} pendiente",
+    "splitShareAmount": "Importe para «{name}»",
+    "splitAll": "Marcar todos · {amount}",
+    "splitTotal": "Total: {amount}",
+    "splitNone": "Marca al menos un cargo.",
+    "splitAmountInvalid": "Un importe no es un número mayor que cero o supera lo que ese cargo aún debe.",
+    "splitDoneTitle": "{amount} registrados en {count, plural, one {# cargo} other {# cargos}}",
+    "splitOpenDocument": "Comprobante"
   },
   "OnlinePayments": {
     "sectionTitle": "Pagos",

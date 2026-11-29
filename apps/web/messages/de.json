@@ -12945,7 +12945,18 @@
     "panelButton": "+ Zahlung erfassen",
     "payInFull": "Alles begleichen · {amount}",
     "confirmPackageWayOut": "Wenn du kein Geld bekommen hast, braucht es keine Zahlung: Das Mitglied hat {name} schon, und der Betrag bleibt als «Zahlt später» offen.",
-    "confirmPackageWayOutAction": "Ohne Zahlung schließen"
+    "confirmPackageWayOutAction": "Ohne Zahlung schließen",
+    "purposeCharges": "Offen · {count, plural, one {# Forderung} other {# Forderungen}} · {amount}",
+    "outcomeSplit": "Jede angehakte Forderung wird mit eigenem Beleg bezahlt.",
+    "splitLabel": "Was bezahlt wird",
+    "splitOwed": "{amount} offen",
+    "splitShareAmount": "Betrag für „{name}“",
+    "splitAll": "Alle anhaken · {amount}",
+    "splitTotal": "Gesamt: {amount}",
+    "splitNone": "Hake mindestens eine Forderung an.",
+    "splitAmountInvalid": "Ein Betrag ist keine Zahl über null oder höher als das, was diese Forderung noch offen hat.",
+    "splitDoneTitle": "{amount} auf {count, plural, one {# Forderung} other {# Forderungen}} erfasst",
+    "splitOpenDocument": "Beleg"
   },
   "OnlinePayments": {
     "sectionTitle": "Zahlungen",

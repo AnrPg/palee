@@ -2176,6 +2176,13 @@ defmodule PaleeWeb.Router do
     delete("/finance/members/:id/leave", AdminFinanceController, :undo_member_left)
     post("/finance/members/:id/payments", AdminFinanceController, :record_payment)
     post("/finance/members/:id/payments/receive", AdminFinanceController, :receive_payment)
+
+    post(
+      "/finance/members/:id/payments/receive-split",
+      AdminFinanceController,
+      :receive_split_payment
+    )
+
     # ADR-291: packages waiting to be paid at the front desk.
     get("/finance/package-requests", AdminPackageRequestController, :index)
     post("/finance/package-requests/:id/collect", AdminPackageRequestController, :collect)

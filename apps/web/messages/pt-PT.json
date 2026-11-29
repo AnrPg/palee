@@ -12945,7 +12945,18 @@
     "panelButton": "+ Registar pagamento",
     "payInFull": "Liquidar tudo · {amount}",
     "confirmPackageWayOut": "Se não recebeste dinheiro, não é preciso pagamento: o membro já tem {name} e fica em dívida como «Vai pagar mais tarde».",
-    "confirmPackageWayOutAction": "Fechar sem pagamento"
+    "confirmPackageWayOutAction": "Fechar sem pagamento",
+    "purposeCharges": "Em dívida · {count, plural, one {# cobrança} other {# cobranças}} · {amount}",
+    "outcomeSplit": "Cada cobrança assinalada é paga com o seu próprio documento.",
+    "splitLabel": "O que paga",
+    "splitOwed": "{amount} em dívida",
+    "splitShareAmount": "Montante para «{name}»",
+    "splitAll": "Assinalar todas · {amount}",
+    "splitTotal": "Total: {amount}",
+    "splitNone": "Assinala pelo menos uma cobrança.",
+    "splitAmountInvalid": "Um montante não é um número acima de zero ou é maior do que essa cobrança ainda deve.",
+    "splitDoneTitle": "{amount} registados em {count, plural, one {# cobrança} other {# cobranças}}",
+    "splitOpenDocument": "Documento"
   },
   "OnlinePayments": {
     "sectionTitle": "Pagamentos",

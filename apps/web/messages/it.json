@@ -12945,7 +12945,18 @@
     "panelButton": "+ Registra pagamento",
     "payInFull": "Salda tutto · {amount}",
     "confirmPackageWayOut": "Se non hai ricevuto denaro, non serve un pagamento: il membro ha già {name} e resta un debito come «Pagherà più tardi».",
-    "confirmPackageWayOutAction": "Chiudi senza pagamento"
+    "confirmPackageWayOutAction": "Chiudi senza pagamento",
+    "purposeCharges": "Da pagare · {count, plural, one {# addebito} other {# addebiti}} · {amount}",
+    "outcomeSplit": "Ogni addebito spuntato viene pagato con il proprio documento.",
+    "splitLabel": "Cosa paga",
+    "splitOwed": "{amount} da pagare",
+    "splitShareAmount": "Importo per «{name}»",
+    "splitAll": "Spunta tutti · {amount}",
+    "splitTotal": "Totale: {amount}",
+    "splitNone": "Spunta almeno un addebito.",
+    "splitAmountInvalid": "Un importo non è un numero maggiore di zero o supera quanto resta di quell’addebito.",
+    "splitDoneTitle": "{amount} registrati su {count, plural, one {# addebito} other {# addebiti}}",
+    "splitOpenDocument": "Documento"
   },
   "OnlinePayments": {
     "sectionTitle": "Pagamenti",

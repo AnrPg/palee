@@ -10,8 +10,10 @@ import {
   fetchFinanceMember,
   getInvoiceUploadUrl,
   receiveFinancePayment,
+  receiveFinanceSplitPayment,
   type FinanceRecord,
   type ReceivedPayment,
+  type ReceivedSplitPayment,
 } from "@/api/finance";
 import { fetchMemberBillingDetails } from "@/api/fiscal";
 import { fetchAdminSettings } from "@/api/settings";
@@ -48,7 +50,13 @@ import {
   paymentPurposes,
   purposeValue,
   receiveBody,
+  splitBody,
+  splitShares,
+  splitTotalCents,
+  tickAllCharges,
+  tickCharge,
   type DeskFiscal,
+  type InvoicePurpose,
   type DeskSurcharge,
   type PaymentPurpose,
   type ReceivePaymentField,
@@ -120,19 +128,33 @@ export function ReceivePaymentDialog({
   const [idempotencyKey] = useState(() => crypto.randomUUID());
   const [checked, setChecked] = useState(false);
   const [received, setReceived] = useState<ReceivedPayment | null>(null);
+  const [splitReceived, setSplitReceived] = useState<ReceivedSplitPayment | null>(null);
   // ADR-340: «Τι κάρτα έδωσε;» for «Κάρτα στο POS»; «Δεν ξέρω» adds nothing.
   const [cardKind, setCardKind] = useState<DeskCardKind>("unknown");
   const [surcharge, setSurcharge] = useState<DeskSurcharge | null>(null);
   const onSurcharge = useCallback((next: DeskSurcharge | null) => setSurcharge(next), []);
-  const amountCents = parseAmountCents(form.amount);
+  // ADR-786: one payment for several ticked charges; the total adds itself up.
+  const shares = purpose.kind === "charges" ? splitShares(form, purpose.charges) : [];
+  const amountCents = purpose.kind === "charges" ? splitTotalCents(shares) || null : parseAmountCents(form.amount);
 
   const money = (cents: number, currency = "EUR") =>
     new Intl.NumberFormat(uiLocale, { style: "currency", currency }).format(cents / 100);
 
   const mutation = useMutation({
-    mutationFn: () => receiveFinancePayment(token, userId, receiveBody(form, purpose, idempotencyKey, surcharge, fiscalDocumentRequest(issuance, fiscal))),
-    onSuccess: async ({ received: result }) => {
-      setReceived(result);
+    mutationFn: async (): Promise<{ kind: "split"; split: ReceivedSplitPayment } | { kind: "single"; received: ReceivedPayment }> =>
+      purpose.kind === "charges"
+        ? {
+            kind: "split",
+            split: (await receiveFinanceSplitPayment(token, userId, splitBody(form, shares, idempotencyKey, fiscalDocumentRequest(issuance, fiscal)))).split,
+          }
+        : {
+            kind: "single",
+            received: (await receiveFinancePayment(token, userId, receiveBody(form, purpose, idempotencyKey, surcharge, fiscalDocumentRequest(issuance, fiscal))))
+              .received,
+          },
+    onSuccess: async (result) => {
+      if (result.kind === "split") setSplitReceived(result.split);
+      else setReceived(result.received);
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ["admin", "finance"] }),
         queryClient.invalidateQueries({ queryKey: ["admin", "dashboard"] }),
@@ -149,7 +171,9 @@ export function ReceivePaymentDialog({
   // one notice inside the dialog.
   const missing = checked ? missingFields(form, purpose) : {};
   const errorCode = mutation.error instanceof ApiError ? mutation.error.payload.code : undefined;
-  const serverField = mutation.error ? fieldForErrorCode(errorCode) : null;
+  const errorField = mutation.error ? fieldForErrorCode(errorCode) : null;
+  // In a split the shares hold the amounts and the charges, so their reasons sit there.
+  const serverField = purpose.kind === "charges" && (errorField === "amount_cents" || errorField === "purpose") ? "split" : errorField;
   const serverMessage = mutation.error ? localizeError(mutation.error, i18n) : null;
   const fieldMessage = (field: ReceivePaymentField) =>
     (missing[field] ? t(missing[field]!) : null) ?? (serverField === field ? serverMessage : null);
@@ -176,6 +200,10 @@ export function ReceivePaymentDialog({
     return <ReceivedView received={received} nickname={nickname} money={money} onClose={onClose} />;
   }
 
+  if (splitReceived) {
+    return <SplitReceivedView split={splitReceived} nickname={nickname} money={money} onClose={onClose} />;
+  }
+
   if (confirming) {
     return (
       <MoneyConfirmDialog
@@ -198,6 +226,7 @@ export function ReceivePaymentDialog({
   }
 
   const purposeLabel = (option: PaymentPurpose) => {
+    if (option.kind === "charges") return t("purposeCharges", { count: option.charges.length, amount: money(option.amountCents) });
     if (option.kind === "invoice") return t("purposeInvoice", { number: option.number, amount: money(option.amountCents) });
     if (option.kind === "package") return t("purposePackage", { name: option.name || t("packageFallback"), amount: money(option.amountCents) });
     return t("purposeOther");
@@ -221,7 +250,9 @@ export function ReceivePaymentDialog({
       error={formMessage ? <ErrorNotice variant="field">{formMessage}</ErrorNotice> : null}
       footerStart={
         <p className="text-xs leading-5" style={{ color: "var(--dim)" }} data-testid="receive-payment-outcome">
-          {next === "settles_invoice" && purpose.kind === "invoice"
+          {purpose.kind === "charges"
+            ? t("outcomeSplit")
+            : next === "settles_invoice" && purpose.kind === "invoice"
             ? t("outcomeSettlesInvoice", { number: purpose.number })
             : fiscalNext === "receipt"
               ? tInvoicing("outcomeFiscalReceipt")
@@ -283,6 +314,16 @@ export function ReceivePaymentDialog({
             </>
           ) : null}
 
+          {purpose.kind === "charges" ? (
+            <SplitCharges
+              charges={purpose.charges}
+              form={form}
+              money={money}
+              error={fieldMessage("split")}
+              errorId={`${ids}-split`}
+              onChange={setDraft}
+            />
+          ) : (
           <FormRow label={t("amount")} errorId={`${ids}-amount`} error={fieldMessage("amount_cents")}>
             <input
               aria-label={t("amount")}
@@ -305,6 +346,7 @@ export function ReceivePaymentDialog({
               </button>
             ) : null}
           </FormRow>
+          )}
 
           <FormRow label={t("method")} errorId={`${ids}-method`} error={fieldMessage("payment_method")}>
             <div role="radiogroup" aria-label={t("method")} className="flex flex-wrap gap-2">
@@ -331,7 +373,7 @@ export function ReceivePaymentDialog({
             </div>
           </FormRow>
 
-          {form.method === "card_manual" && amountCents !== null ? (
+          {form.method === "card_manual" && amountCents !== null && purpose.kind !== "charges" ? (
             <DeskSurchargeQuestion amountCents={amountCents} currency="EUR" kind={cardKind} onKind={setCardKind} onSurcharge={onSurcharge} />
           ) : null}
 
@@ -371,6 +413,95 @@ export function ReceivePaymentDialog({
   );
 }
 
+/**
+ * ADR-786 (ANR pick B): the open charges, oldest due first. Ticking one
+ * fills in all it still owes; staff may type less. The total is the sum.
+ */
+function SplitCharges({
+  charges,
+  form,
+  money,
+  error,
+  errorId,
+  onChange,
+}: {
+  charges: InvoicePurpose[];
+  form: ReceivePaymentForm;
+  money: (cents: number) => string;
+  error: string | null;
+  errorId: string;
+  onChange: (form: ReceivePaymentForm) => void;
+}) {
+  const t = useTranslations("ReceivePayment");
+  const shares = splitShares(form, charges);
+  const total = splitTotalCents(shares);
+  const owed = charges.reduce((sum, charge) => sum + charge.amountCents, 0);
+
+  return (
+    <FormRow label={t("splitLabel")} errorId={errorId} error={error}>
+      <div className="space-y-2" data-testid="receive-payment-split">
+        {charges.map((charge) => {
+          const ticked = charge.id in form.split;
+          const share = shares.find((item) => item.charge.id === charge.id);
+          const name = charge.description || charge.number;
+          return (
+            <div
+              key={charge.id}
+              className="flex flex-wrap items-center gap-3 rounded-xl px-3 py-2.5"
+              style={{ background: "var(--panel-muted)", border: "1px solid var(--border)" }}
+              data-testid="receive-payment-split-row"
+            >
+              <label className="flex min-w-0 flex-1 cursor-pointer items-center gap-3">
+                <input
+                  type="checkbox"
+                  className="h-4 w-4 shrink-0"
+                  style={{ accentColor: "var(--primary)" }}
+                  checked={ticked}
+                  onChange={(event) => onChange(tickCharge(form, charge, event.target.checked))}
+                  data-testid="receive-payment-split-tick"
+                />
+                <span className="min-w-0">
+                  <span className="block text-sm font-semibold" style={{ color: "var(--text)", overflowWrap: "anywhere" }}>{name}</span>
+                  <span className="block text-xs" style={{ color: "var(--dim)" }}>
+                    {charge.description ? `${charge.number} · ` : ""}
+                    {t("splitOwed", { amount: money(charge.amountCents) })}
+                  </span>
+                </span>
+              </label>
+              {ticked ? (
+                <input
+                  aria-label={t("splitShareAmount", { name })}
+                  className="w-28 rounded-xl px-3 py-2 text-end text-sm outline-none"
+                  style={{ ...CONTROL, border: fieldBorder(share && !share.valid ? "invalid" : null) }}
+                  inputMode="decimal"
+                  value={form.split[charge.id] ?? ""}
+                  onChange={(event) => onChange({ ...form, split: { ...form.split, [charge.id]: event.target.value } })}
+                  aria-invalid={share && !share.valid ? true : undefined}
+                  data-testid="receive-payment-split-amount"
+                />
+              ) : null}
+            </div>
+          );
+        })}
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <button
+            type="button"
+            className="rounded-full px-3.5 py-2 text-sm font-semibold"
+            style={{ background: "transparent", color: "var(--text)", border: "1px solid var(--border)" }}
+            onClick={() => onChange(tickAllCharges(form, charges))}
+            data-testid="receive-payment-split-all"
+          >
+            {t("splitAll", { amount: money(owed) })}
+          </button>
+          <p className="text-sm" style={{ color: "var(--text)" }} data-testid="receive-payment-split-total">
+            {t("splitTotal", { amount: money(total) })}
+          </p>
+        </div>
+      </div>
+    </FormRow>
+  );
+}
+
 function FormRow({
   label,
   hint,
@@ -391,6 +522,69 @@ function FormRow({
       {hint && !error ? <p className="text-xs" style={{ color: "var(--dim)" }}>{hint}</p> : null}
       {errorId ? <FieldError id={errorId}>{error}</FieldError> : null}
     </div>
+  );
+}
+
+/** ADR-786: what one payment for several charges left, a document per charge. */
+function SplitReceivedView({
+  split,
+  nickname,
+  money,
+  onClose,
+}: {
+  split: ReceivedSplitPayment;
+  nickname: string;
+  money: (cents: number, currency?: string) => string;
+  onClose: () => void;
+}) {
+  const t = useTranslations("ReceivePayment");
+  const [open, setOpen] = useState<ReceivedPayment | null>(null);
+
+  if (open) return <ReceivedView received={open} nickname={nickname} money={money} onClose={() => setOpen(null)} />;
+
+  return (
+    <Dialog
+      onClose={onClose}
+      title={t("splitDoneTitle", { amount: money(split.amount_cents), count: split.received.length })}
+      description={nickname}
+      size="md"
+      variant="center"
+      testId="receive-payment-split-done"
+      footer={
+        <DialogButton tone="primary" onClick={onClose}>
+          {t("done")}
+        </DialogButton>
+      }
+    >
+      <div className="space-y-2">
+        {split.replayed ? <p className="text-sm" style={{ color: "var(--dim)" }}>{t("alreadyRecorded")}</p> : null}
+        {split.received.map((received) => {
+          const balance = Number(received.invoice.balance_due_cents ?? 0);
+          return (
+            <div
+              key={String(received.payment.id)}
+              className="flex flex-wrap items-center justify-between gap-3 rounded-2xl p-3"
+              style={{ background: "var(--panel-muted)", border: "1px solid var(--border)" }}
+              data-testid="receive-payment-split-done-row"
+            >
+              <div className="min-w-0">
+                <p className="text-sm font-semibold" style={{ color: "var(--text)" }}>
+                  {received.document_type === "receipt"
+                    ? t("doneReceipt", { reference: received.reference })
+                    : t("doneInvoice", { reference: received.reference })}
+                  {" · "}
+                  {money(received.amount_cents, received.currency)}
+                </p>
+                <p className="text-xs" style={{ color: balance > 0 ? "var(--danger)" : "var(--success)" }}>
+                  {balance > 0 ? t("stillDue", { amount: money(balance) }) : t("settled")}
+                </p>
+              </div>
+              <DialogButton onClick={() => setOpen(received)}>{t("splitOpenDocument")}</DialogButton>
+            </div>
+          );
+        })}
+      </div>
+    </Dialog>
   );
 }
 

@@ -618,6 +618,7 @@ defmodule PaleeWeb.RouteCapabilities do
     # ADR-222: front desk takes the money and leaves the document the billing
     # setup calls for, a paid invoice included.
     {W.AdminFinanceController, :receive_payment} => [:take_payments],
+    {W.AdminFinanceController, :receive_split_payment} => [:take_payments],
     # ADR-291: «Περιμένουν πληρωμή» and its «Είσπραξη».
     {W.AdminPackageRequestController, :index} => [
       :take_payments,

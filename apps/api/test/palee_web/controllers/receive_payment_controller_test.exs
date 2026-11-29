@@ -235,4 +235,85 @@ defmodule PaleeWeb.ReceivePaymentControllerTest do
 
     membership
   end
+
+  describe "ADR-786: one payment for several charges" do
+    defp open_charge(ctx, cents) do
+      {:ok, invoice} =
+        Finance.create_invoice(ctx.context, ctx.membership.id, %{
+          membership_package_subscription_id: ctx.subscription.id,
+          amount_cents: cents
+        })
+
+      {:ok, issued} = Finance.issue_invoice(ctx.context, invoice.id, %{})
+      issued
+    end
+
+    defp receive_split(conn, %{admin: admin, organization: organization, member: member}, body) do
+      conn
+      |> put_bearer_token(admin)
+      |> post(
+        "/api/org/#{organization.slug}/admin/finance/members/#{member.id}/payments/receive-split",
+        body
+      )
+    end
+
+    defp balance(ctx, invoice_id) do
+      %{invoices: invoices} = Finance.get_member_profile(ctx.context, ctx.member.id)
+      Enum.find(invoices, &(&1.id == invoice_id)).balance_due_cents
+    end
+
+    test "pays each ticked charge with its own payment and document", %{conn: conn} = ctx do
+      first = open_charge(ctx, 2_000)
+      second = open_charge(ctx, 3_500)
+      key = Ecto.UUID.generate()
+
+      body = %{
+        payment_method: "cash",
+        idempotency_key: key,
+        allocations: [
+          %{finance_invoice_id: second.id, amount_cents: 1_500},
+          %{finance_invoice_id: first.id, amount_cents: 2_000}
+        ]
+      }
+
+      split = conn |> receive_split(ctx, body) |> json_response(201) |> Map.fetch!("split")
+
+      assert split["amount_cents"] == 3_500
+      assert split["replayed"] == false
+
+      assert Enum.map(split["received"], & &1["payment"]["finance_invoice_id"]) == [
+               first.id,
+               second.id
+             ]
+
+      assert Enum.map(split["received"], & &1["payment"]["amount_cents"]) == [2_000, 1_500]
+      assert balance(ctx, first.id) == 0
+      assert balance(ctx, second.id) == 2_000
+
+      again =
+        build_conn() |> receive_split(ctx, body) |> json_response(200) |> Map.fetch!("split")
+
+      assert again["replayed"] == true
+      assert balance(ctx, second.id) == 2_000
+    end
+
+    test "records nothing when one share is more than its charge owes", %{conn: conn} = ctx do
+      first = open_charge(ctx, 2_000)
+      second = open_charge(ctx, 3_500)
+
+      conn
+      |> receive_split(ctx, %{
+        payment_method: "cash",
+        idempotency_key: Ecto.UUID.generate(),
+        allocations: [
+          %{finance_invoice_id: first.id, amount_cents: 2_000},
+          %{finance_invoice_id: second.id, amount_cents: 3_600}
+        ]
+      })
+      |> json_response(409)
+
+      assert balance(ctx, first.id) == 2_000
+      assert balance(ctx, second.id) == 3_500
+    end
+  end
 end

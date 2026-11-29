@@ -12945,7 +12945,18 @@
     "panelButton": "+ Записать оплату",
     "payInFull": "Погасить всё · {amount}",
     "confirmPackageWayOut": "Если денег не было, оплата не нужна: у участника уже есть {name}, а сумма остаётся долгом как «Заплатит позже».",
-    "confirmPackageWayOutAction": "Закрыть без оплаты"
+    "confirmPackageWayOutAction": "Закрыть без оплаты",
+    "purposeCharges": "Долг · {count, plural, one {# начисление} few {# начисления} many {# начислений} other {# начисления}} · {amount}",
+    "outcomeSplit": "Каждое отмеченное начисление оплачивается отдельным документом.",
+    "splitLabel": "Что оплачивается",
+    "splitOwed": "долг {amount}",
+    "splitShareAmount": "Сумма для «{name}»",
+    "splitAll": "Отметить все · {amount}",
+    "splitTotal": "Итого: {amount}",
+    "splitNone": "Отметь хотя бы одно начисление.",
+    "splitAmountInvalid": "Сумма не число больше нуля или больше остатка по этому начислению.",
+    "splitDoneTitle": "{amount} записано на {count, plural, one {# начисление} few {# начисления} many {# начислений} other {# начисления}}",
+    "splitOpenDocument": "Документ"
   },
   "OnlinePayments": {
     "sectionTitle": "Платежи",

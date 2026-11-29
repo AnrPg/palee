@@ -443,6 +443,7 @@ defmodule PaleeWeb.RouteActivity do
     {W.AdminFinanceController, :undo_member_left} => "member.leave_undo",
     {W.AdminFinanceController, :record_payment} => "payment.record",
     {W.AdminFinanceController, :receive_payment} => "payment.receive",
+    {W.AdminFinanceController, :receive_split_payment} => "payment.receive",
     {W.AdminPackageRequestController, :collect} => "package_request.collect",
     {W.AdminPackageRequestController, :activate_unpaid} => "package_request.activate_unpaid",
     {W.AdminPackageRequestController, :decline} => "package_request.decline",

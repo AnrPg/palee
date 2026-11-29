@@ -12945,7 +12945,18 @@
     "panelButton": "+ רישום תשלום",
     "payInFull": "תשלום מלא · {amount}",
     "confirmPackageWayOut": "אם לא קיבלת כסף, אין צורך בתשלום: למנוי כבר יש את {name} והסכום נשאר חוב כ«ישלם מאוחר יותר».",
-    "confirmPackageWayOutAction": "סגירה בלי תשלום"
+    "confirmPackageWayOutAction": "סגירה בלי תשלום",
+    "purposeCharges": "חוב · {count, plural, one {חיוב אחד} two {שני חיובים} other {# חיובים}} · {amount}",
+    "outcomeSplit": "כל חיוב מסומן משולם עם מסמך משלו.",
+    "splitLabel": "מה זה משלם",
+    "splitOwed": "חוב {amount}",
+    "splitShareAmount": "סכום עבור „{name}”",
+    "splitAll": "סמן הכול · {amount}",
+    "splitTotal": "סה״כ: {amount}",
+    "splitNone": "סמן לפחות חיוב אחד.",
+    "splitAmountInvalid": "סכום אינו מספר מעל אפס או גבוה ממה שנותר בחיוב הזה.",
+    "splitDoneTitle": "נרשמו {amount} על {count, plural, one {חיוב אחד} two {שני חיובים} other {# חיובים}}",
+    "splitOpenDocument": "מסמך"
   },
   "OnlinePayments": {
     "sectionTitle": "תשלומים",

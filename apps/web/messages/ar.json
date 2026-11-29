@@ -12945,7 +12945,18 @@
     "panelButton": "+ تسجيل دفعة",
     "payInFull": "سداد الكل · {amount}",
     "confirmPackageWayOut": "إن لم تستلم مالًا فلا حاجة إلى دفعة: لدى العضو {name} بالفعل ويبقى المبلغ مستحقًا كـ «سيدفع لاحقًا».",
-    "confirmPackageWayOutAction": "إغلاق دون دفع"
+    "confirmPackageWayOutAction": "إغلاق دون دفع",
+    "purposeCharges": "مستحق · {count, plural, zero {# رسوم} one {رسم واحد} two {رسمان} few {# رسوم} many {# رسمًا} other {# رسم}} · {amount}",
+    "outcomeSplit": "يُدفع كل رسم محدد بمستند خاص به.",
+    "splitLabel": "ما الذي يدفعه",
+    "splitOwed": "مستحق {amount}",
+    "splitShareAmount": "المبلغ لـ «{name}»",
+    "splitAll": "تحديد الكل · {amount}",
+    "splitTotal": "المجموع: {amount}",
+    "splitNone": "حدد رسمًا واحدًا على الأقل.",
+    "splitAmountInvalid": "أحد المبالغ ليس رقمًا أكبر من صفر أو يتجاوز ما تبقى على ذلك الرسم.",
+    "splitDoneTitle": "سُجّل {amount} على {count, plural, zero {# رسوم} one {رسم واحد} two {رسمين} few {# رسوم} many {# رسمًا} other {# رسم}}",
+    "splitOpenDocument": "المستند"
   },
   "OnlinePayments": {
     "sectionTitle": "المدفوعات",

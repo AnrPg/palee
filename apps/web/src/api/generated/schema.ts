@@ -8946,6 +8946,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/org/{organization_slug}/admin/finance/members/{id}/payments/receive-split": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Record one payment that pays several open charges, a document per charge */
+        post: operations["PaleeWeb.AdminFinanceController.receive_split_payment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/org/{organization_slug}/admin/finance/members/{id}/payments/{payment_id}/credits": {
         parameters: {
             query?: never;
@@ -104767,6 +104784,76 @@ export interface operations {
                 };
             };
             /** @description Received payment and its document */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    "PaleeWeb.AdminFinanceController.receive_split_payment": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    allocations: {
+                        amount_cents: number;
+                        /** Format: uuid */
+                        finance_invoice_id: string;
+                    }[];
+                    currency?: string | null;
+                    fiscal_document?: {
+                        buyer?: {
+                            building_number?: string | null;
+                            city?: string | null;
+                            country_code?: string | null;
+                            email?: string | null;
+                            name?: string | null;
+                            postal_code?: string | null;
+                            street?: string | null;
+                            tax_id?: string | null;
+                            tax_office?: string | null;
+                            vat_number?: string | null;
+                        };
+                        /** @enum {string} */
+                        kind: "receipt" | "invoice";
+                        /** @description Keep the billing details for the member's next payments. */
+                        remember?: boolean;
+                    } | null;
+                    idempotency_key: string;
+                    notes?: string | null;
+                    /** Format: date */
+                    paid_on?: string | null;
+                    /** @enum {string} */
+                    payment_method: "cash" | "card_manual" | "bank_transfer" | "other";
+                };
+            };
+        };
+        responses: {
+            /** @description The same request, already recorded */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Each charge's received payment and its document */
             201: {
                 headers: {
                     [name: string]: unknown;
