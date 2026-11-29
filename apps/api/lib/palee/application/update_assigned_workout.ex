@@ -4,10 +4,12 @@ defmodule Palee.Application.UpdateAssignedWorkout do
   athletes or members (tenant membership roles); people newly added to the
   assignment need online programming or personal training (ADR-225), and a class variant
   keeps exactly one member who must still hold the class booking when the
-  member is changed.
+  member is changed. A member taken off the assignment gets back the class
+  visit their day WOD used (ADR-805).
   """
 
   alias Palee.Application.{
+    AuthorizeMemberDayWod,
     AuthorizeProgramming,
     BroadcastUserSync,
     CoveringBranches,
@@ -47,6 +49,8 @@ defmodule Palee.Application.UpdateAssignedWorkout do
 
       if valid_athletes?(context, athlete_ids, athletes) do
         with {:ok, assignment} <- update_assigned_workout(context, id, params) do
+          # ADR-805: a member taken off a day WOD gets its class visit back.
+          AuthorizeMemberDayWod.return_visits(context, id, removed(params, previous_ids, assignment))
           broadcast_assignment_refresh(context, previous_assignment, assignment)
           {:ok, assignment}
         end
@@ -57,6 +61,15 @@ defmodule Palee.Application.UpdateAssignedWorkout do
   end
 
   defp update(_context, _id, _params), do: {:error, :organization_context_required}
+
+  # Only people the edit really took off (an edit without assignees keeps them).
+  defp removed(params, previous_ids, assignment) do
+    if Map.has_key?(params, :athlete_ids) or Map.has_key?(params, "athlete_ids") do
+      previous_ids -- (Map.get(assignment, :athlete_ids) || [])
+    else
+      []
+    end
+  end
 
   # ADR-186 §8: a coach changes only programmes inside their branches, and
   # moves them only between those.

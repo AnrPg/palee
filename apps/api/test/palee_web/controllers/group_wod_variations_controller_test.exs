@@ -273,6 +273,54 @@ defmodule PaleeWeb.GroupWodVariationsControllerTest do
     assert reason == "finance_allowance_not_included"
   end
 
+  # ANR (2026-11-29): deleting a member's day WOD gives its class visit back.
+  test "deleting a member's day WOD returns the class visit it used", %{conn: conn} do
+    gym = tenant("grp_return")
+    counted = member(gym, "grp_return_counted", @visits_plan)
+    wod = workout_fixture(gym.admin, %{title: "Return WOD", tenant_context: gym.context})
+    day = gym.context |> Organizations.local_today() |> Date.to_iso8601()
+
+    visits = fn ->
+      Finance.get_effective_entitlement(gym.context, counted.id).allowances.class_visits.committed
+    end
+
+    %{"association" => %{"id" => assignment_id}} =
+      conn
+      |> program_many(gym, %{
+        user_ids: [counted.id],
+        master_workout_id: wod.id,
+        scheduled_for: day,
+        copy_source: true,
+        mode: "personal"
+      })
+      |> json_response(200)
+      |> Map.fetch!("results")
+      |> hd()
+
+    assert visits.() == 1
+
+    assert conn
+           |> recycle()
+           |> put_bearer_token(gym.admin)
+           |> delete("/api/org/#{gym.organization.slug}/admin/assigned-workouts/#{assignment_id}")
+           |> response(204)
+
+    assert visits.() == 0
+
+    # The visit can be used again, and a second removal changes nothing.
+    assert {:ok, 0} =
+             Finance.return_finalized_entitlement(
+               gym.context,
+               counted.id,
+               "workouts",
+               assignment_id,
+               :class_visits,
+               %{idempotency_key: "again"}
+             )
+
+    assert visits.() == 0
+  end
+
   test "duplicate ids are programmed once; an empty or oversized list is refused", %{conn: conn} do
     gym = tenant("grp_dedupe")
     anna = member(gym, "grp_dedupe_anna", @programming_plan)

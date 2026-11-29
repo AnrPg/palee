@@ -15,7 +15,9 @@ defmodule Palee.Application.AuthorizeMemberDayWod do
       still serve as before (ADR-225), so an online client keeps working.
 
   The visit is reserved before the assignment is written and consumed once it
-  is (`AssignWorkout`), with an idempotency key per delivery and member.
+  is (`AssignWorkout`), with an idempotency key per delivery and member. It
+  comes back when the assignment is deleted or the member is taken off it
+  (`return_visits/3`).
   """
 
   alias Palee.Application.AuthorizeProgramming
@@ -99,6 +101,31 @@ defmodule Palee.Application.AuthorizeMemberDayWod do
       idempotency_key: "member-day-wod:#{delivery_id}:#{member_id}",
       metadata: %{"kind" => "member_day_wod", "date" => Date.to_iso8601(date)}
     })
+  end
+
+  @doc """
+  Gives the class visits a day WOD used back to each member's package, when
+  the assignment is deleted or the member is taken off it (ANR, 2026-11-29).
+  A member who used none (booked class, online programming) is untouched.
+  """
+  def return_visits(_context, _assignment_id, []), do: :ok
+
+  def return_visits(context, assignment_id, member_ids) when is_binary(assignment_id) do
+    Enum.each(member_ids, fn member_id ->
+      {:ok, _count} =
+        Finance.return_finalized_entitlement(
+          context,
+          member_id,
+          "workouts",
+          assignment_id,
+          :class_visits,
+          %{
+            reason: "Member day WOD removed",
+            idempotency_key: "member-day-wod-returned:#{assignment_id}:#{member_id}",
+            metadata: %{"kind" => "member_day_wod", "assignment_id" => assignment_id}
+          }
+        )
+    end)
   end
 
   @doc "The date an assignment is for (today when none is given), in the gym's own calendar."

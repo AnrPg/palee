@@ -179,6 +179,17 @@ defmodule Palee.Finance.FinanceStore do
         )
 
   @impl true
+  def return_finalized_entitlement(user_id, source_context, source_id, allowance, params),
+    do:
+      adapter().return_finalized_entitlement(
+        user_id,
+        source_context,
+        source_id,
+        allowance,
+        params
+      )
+
+  @impl true
   def list_expiring_memberships(days), do: adapter().list_expiring_memberships(days)
   @impl true
   def package_holder_user_ids(package_id, date),

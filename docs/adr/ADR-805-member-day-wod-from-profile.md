@@ -23,7 +23,7 @@ The WOD stands in for a class: the member trains at the box that day either way,
 - Require online programming as before: contradicts ANR's semantics.
 
 ## Consequences
-- Removing such an assignment does not give the visit back (the same as touchpoints today).
+- Deleting such an assignment, or taking the member off it, gives the visit back (ANR, 2026-11-29): `Finance.return_finalized_entitlement/6` reopens the finalized visit (source `workouts`, source id = the assignment) and releases its reservation. Coaching touchpoints of online programming stay used, as before.
 - Two separate day WODs on the same day without a booking use two visits.
 - `UpdateAssignedWorkout` still checks newly added people through ADR-225.
 

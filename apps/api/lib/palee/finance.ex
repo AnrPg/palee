@@ -436,6 +436,19 @@ defmodule Palee.Finance do
         release_entitlement_source(user_id, source_context, source_id, allowance, params)
       end)
 
+  @doc "ADR-805: returns what `source_id` used (finalized entries) to the person's package."
+  def return_finalized_entitlement(context, user_id, source_context, source_id, allowance, params),
+    do:
+      scoped(context, fn ->
+        FinanceStore.return_finalized_entitlement(
+          user_id,
+          source_context,
+          source_id,
+          allowance,
+          params
+        )
+      end)
+
   defdelegate reopen_entitlement_source(user_id, source_context, source_id, allowance, params),
     to: ReopenEntitlementSource,
     as: :call

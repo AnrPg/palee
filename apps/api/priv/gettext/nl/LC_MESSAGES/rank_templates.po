@@ -4876,8 +4876,8 @@ msgstr "Cossack squat tot volledige diepte per kant"
 msgid "Head-on-floor bridge (crown) with control"
 msgstr "Brug met hoofd op de vloer (kruin) met controle"
 
-msgid "Shoulder dislocates with band or dowel"
-msgstr "Shoulder dislocates met band of stok"
+msgid "Shoulder pass-throughs with band or dowel"
+msgstr "Shoulder pass-throughs met band of stok"
 
 msgid "Front split with hips on cushion or blocks"
 msgstr "Voorwaartse spagaat met heupen op een kussen of blokken"

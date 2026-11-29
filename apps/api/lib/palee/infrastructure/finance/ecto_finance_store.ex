@@ -3225,6 +3225,35 @@ defmodule Palee.Infrastructure.Finance.EctoFinanceStore do
     end
   end
 
+  @impl true
+  def return_finalized_entitlement(user_id, source_context, source_id, allowance, params) do
+    params = atom_key_map(params)
+
+    Repo.transaction(fn ->
+      from(entry in tenant_scope(FinanceEntitlementUsageEntry), as: :entry)
+      |> join(:inner, [entry], membership in Membership, on: membership.id == entry.membership_id)
+      |> where([entry, membership], membership.user_id == ^user_id)
+      |> where([entry], entry.source_context == ^to_string(source_context))
+      |> where([entry], entry.source_id == ^source_id)
+      |> where([entry], entry.event_type == "finalize")
+      |> where_allowance_key(allowance)
+      |> lock("FOR UPDATE")
+      |> Repo.all()
+      |> Enum.reduce(0, fn finalize, count ->
+        {:ok, _deleted} = Repo.delete(finalize)
+
+        case release_entitlement(finalize.parent_entry_id, %{
+               reason: Map.get(params, :reason),
+               idempotency_key: "#{Map.fetch!(params, :idempotency_key)}:#{finalize.parent_entry_id}",
+               metadata: Map.get(params, :metadata, %{})
+             }) do
+          {:ok, _release} -> count + 1
+          {:error, reason} -> Repo.rollback(reason)
+        end
+      end)
+    end)
+  end
+
   defp reserve_for_membership!(membership, request) do
     case authorize_reservation(membership, request) do
       {:ok, %{decision: decision, subscription: subscription} = evaluation}

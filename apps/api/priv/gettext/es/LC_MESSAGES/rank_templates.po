@@ -4876,8 +4876,8 @@ msgstr "Sentadilla cosaca completa por cada lado"
 msgid "Head-on-floor bridge (crown) with control"
 msgstr "Puente con la cabeza en el suelo (coronilla) con control"
 
-msgid "Shoulder dislocates with band or dowel"
-msgstr "Dislocaciones de hombro con banda o pica"
+msgid "Shoulder pass-throughs with band or dowel"
+msgstr "Pass-throughs de hombro con banda o pica"
 
 msgid "Front split with hips on cushion or blocks"
 msgstr "Spagat frontal con caderas sobre cojín o bloques"

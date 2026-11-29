@@ -191,3 +191,4 @@ config :palee,
 
 # ADR-560: tests refresh the reference catalog copy explicitly.
 config :palee, :reference_catalog_poll_ms, nil
+config :palee, :reference_catalog_sync_search, false

@@ -65,6 +65,33 @@ defmodule Palee.Catalog.ReferenceTest do
     assert "DL" in Reference.search_aliases(db, "deadlift")
   end
 
+  test "Shoulder Pass-through keeps its id; the old name and PVC/band spellings still resolve" do
+    db = from_db()
+
+    assert {:ok, %{id: "shoulder-dislocate", label: "Shoulder Pass-through"}, :canonical} =
+             Reference.resolve(db, "shoulder pass-through")
+
+    for name <- [
+          "Shoulder Dislocate",
+          "Shoulder Dislocates",
+          "shoulder-dislocate",
+          "PVC pass-through",
+          "Band Pass-through",
+          "Pass-through"
+        ] do
+      assert {:ok, %{id: "shoulder-dislocate"}, :alias} = Reference.resolve(db, name)
+    end
+
+    assert "Dislocates" in Reference.search_aliases(db, "shoulder-dislocate")
+
+    roles = Map.new(Reference.targets(db, "shoulder-dislocate").muscles, &{&1.id, &1.role})
+
+    assert %{"deltoid" => :primary, "rotator-cuff" => :primary, "pectoralis-major" => :primary} =
+             roles
+
+    assert %{"latissimus-dorsi" => :secondary, "serratus-anterior" => :secondary} = roles
+  end
+
   test "the database refuses a stabilizer on a region and an unknown role" do
     assert_raise Postgrex.Error, ~r/exercise_muscle_targets_(kind_check|muscle_fkey)/, fn ->
       Repo.query!(
