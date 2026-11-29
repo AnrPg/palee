@@ -62,7 +62,22 @@ defmodule PaleeWeb.NotificationController do
         nullable: true,
         description: "ADR-600: similar notifications share it; nil never stacks."
       },
-      stack: S.stack()
+      stack: S.stack(),
+      people: %Schema{
+        type: :array,
+        description:
+          "Who it is about (ANR 2026-11-29): one person, or up to three of a stack, " <>
+            "with their current name and photo; empty when it is about nobody.",
+        items: %Schema{
+          type: :object,
+          properties: %{
+            id: %Schema{type: :string, format: :uuid},
+            nickname: %Schema{type: :string, nullable: true},
+            avatar_url: %Schema{type: :string, nullable: true}
+          },
+          required: [:id]
+        }
+      }
     },
     required: [:id, :user_id, :type, :payload, :inserted_at]
   }

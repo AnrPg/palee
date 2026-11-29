@@ -1,5 +1,6 @@
 import { clubInitials } from "@/components/community/community";
 import { AvatarButton } from "@/components/social/AvatarViewer";
+import { PersonCardTrigger } from "@/components/social/PersonCard";
 
 /**
  * A person's photo, or their initials on a neutral disc. `size` is pixels, or
@@ -8,6 +9,10 @@ import { AvatarButton } from "@/components/social/AvatarViewer";
  * With `personId` a photo opens full size on a press (ANR 2026-11-28); the
  * row or card around it keeps going to the profile. Initials stay as they
  * are, so pressing them still reaches whatever wraps them (the profile).
+ *
+ * With `personId` (and not on their own profile) resting the pointer on the
+ * photo or initials, or a long press on a phone, opens the person card
+ * (ANR 2026-11-29: everywhere a person's photo is).
  */
 export function PersonAvatar({
   name,
@@ -23,6 +28,28 @@ export function PersonAvatar({
   personId?: string | null;
   /** Already on this person's profile (the viewer then offers only «Πολυμέσα»). */
   onProfile?: boolean;
+}) {
+  const avatar = <Avatar name={name} url={url} size={size} personId={personId} onProfile={onProfile} />;
+  if (!personId || onProfile || size === "fill") return avatar;
+  return (
+    <PersonCardTrigger personId={personId} name={name ?? "?"}>
+      {avatar}
+    </PersonCardTrigger>
+  );
+}
+
+function Avatar({
+  name,
+  url,
+  size,
+  personId,
+  onProfile,
+}: {
+  name?: string | null;
+  url?: string | null;
+  size: number | "fill";
+  personId?: string | null;
+  onProfile: boolean;
 }) {
   const box = size === "fill" ? "100%" : size;
   if (url) {

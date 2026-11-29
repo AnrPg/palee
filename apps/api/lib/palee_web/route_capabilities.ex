@@ -117,6 +117,16 @@ defmodule PaleeWeb.RouteCapabilities do
     {W.AdminUserController, :index_athletes} => [:view_directory],
     {W.AdminUserController, :show} => [:view_directory, :view_billing_contacts],
     {W.AdminUserController, :finance} => [:manage_billing, :take_payments],
+    # ANR 2026-11-29: the hover card; each part checks its own right (GetPersonCard).
+    {W.AdminUserController, :card} => [
+      :view_directory,
+      :view_billing_contacts,
+      :view_membership_status,
+      :run_classes,
+      :check_in,
+      :take_payments,
+      :view_finance_reports
+    ],
     {W.AdminUserController, :training_history} => [:view_client_training],
     {W.AdminUserController, :schedule} => [:view_client_training, :run_classes],
     {W.AdminUserController, :program_workout} => [:manage_coaching],

@@ -140,6 +140,36 @@ defmodule Palee.Infrastructure.Notifications.EctoNotificationStore do
   defp stack(_group_key, _size, _unread, _min_size), do: nil
 
   @impl true
+  def recent_payloads_in_groups(_user_id, [], _per_group), do: %{}
+
+  def recent_payloads_in_groups(user_id, group_keys, per_group) do
+    ranked =
+      user_id
+      |> live_inbox()
+      |> where([n], n.group_key in ^group_keys)
+      |> select([n], %{
+        group_key: n.group_key,
+        payload: n.payload,
+        inserted_at: n.inserted_at,
+        rank:
+          fragment(
+            "row_number() OVER (PARTITION BY ? ORDER BY ? DESC, ? DESC)",
+            n.group_key,
+            n.inserted_at,
+            n.id
+          )
+      })
+
+    from(r in subquery(ranked),
+      where: r.rank <= ^per_group,
+      order_by: [asc: r.group_key, asc: r.rank],
+      select: {r.group_key, r.payload}
+    )
+    |> Repo.all()
+    |> Enum.group_by(&elem(&1, 0), &(elem(&1, 1) || %{}))
+  end
+
+  @impl true
   def count_unread_in_group(_user_id, nil), do: 0
 
   def count_unread_in_group(user_id, group_key) do

@@ -73,6 +73,7 @@ import { useOrganizationSlug } from "@/lib/organization-slug";
 import { FollowRequestsRow } from "@/components/social/FollowRequestsRow";
 import { SegmentPicker } from "@/components/filters/SegmentPicker";
 import { NavIcon } from "@/components/nav/NavIcons";
+import { PersonAvatar } from "@/components/social/PersonAvatar";
 import { Dialog } from "@/components/ui/Dialog";
 import { clockFormat } from "@/lib/clock";
 import { boxInboxNotificationText } from "@/components/chat/inbox/box-inbox-notices";
@@ -976,7 +977,8 @@ export function NotificationCard({
       }
     >
       <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
+        <NotificationPeople people={notification.people ?? []} />
+        <div className="min-w-0 flex-1">
           {origin ? (
             <span
               className="mb-2 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold"
@@ -1035,6 +1037,34 @@ export function NotificationCard({
 
 const actionButtonClass =
   "inline-flex h-8 w-8 items-center justify-center rounded-full transition-colors hover:bg-[var(--panel-raised)]";
+
+type NotificationPerson = NonNullable<NotificationRecord["people"]>[number];
+
+/**
+ * ANR 2026-11-29 (mockup C): who the notification is about, by photo; a
+ * stack shows up to three, overlapping. Resting the pointer on one (a long
+ * press on a phone) opens their card; a notification about nobody shows none.
+ */
+function NotificationPeople({ people }: { people: NotificationPerson[] }) {
+  if (people.length === 0) return null;
+  const size = people.length > 1 ? 32 : 40;
+  return (
+    <span className="flex shrink-0 items-center" data-testid="notification-people">
+      {people.slice(0, 3).map((person, index) => (
+        <span
+          key={person.id}
+          className="rounded-full"
+          style={{
+            marginInlineStart: index === 0 ? 0 : -10,
+            boxShadow: index === 0 ? undefined : "0 0 0 2px var(--panel)",
+          }}
+        >
+          <PersonAvatar name={person.nickname} url={person.avatar_url} size={size} personId={person.id} />
+        </span>
+      ))}
+    </span>
+  );
+}
 
 function TrashIcon() {
   return (

@@ -13709,6 +13709,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/org/{organization_slug}/admin/users/{id}/card": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The person card staff see on hover (ANR 2026-11-29)
+         * @description Name, @handle and photo for any staff member of the box; `directory` (roles, member since, last class) with `view_directory`, `membership` (package and standing) with `view_membership_status` (the debt only with `take_payments`/`view_finance_reports`), `contact` with `view_billing_contacts`. A coach with scope `own` gets those for their own clients only; null where the caller may not see it.
+         */
+        get: operations["PaleeWeb.AdminUserController.card"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/org/{organization_slug}/admin/users/{id}/class-placement": {
         parameters: {
             query?: never;
@@ -44347,6 +44367,46 @@ export interface components {
         /** PerkVersionList */
         PerkVersionList: {
             versions: components["schemas"]["PerkVersion"][];
+        };
+        /** PersonCard */
+        PersonCard: {
+            contact?: {
+                email?: string | null;
+                phone_e164?: string | null;
+            } | null;
+            directory?: {
+                /** Format: date-time */
+                last_visit_at?: string | null;
+                /** Format: date-time */
+                member_since?: string | null;
+                roles: string[];
+            } | null;
+            /** @description Whether the caller may open the person's «Οικονομικά». */
+            finance_access: boolean;
+            membership?: {
+                package?: {
+                    /** Format: date */
+                    ends_on?: string | null;
+                    name?: string | null;
+                    renews?: boolean;
+                } | null;
+                /** @description The one standing every screen shows (MemberStatus.standing/3). */
+                standing?: {
+                    access_until?: string | null;
+                    benefit?: string | null;
+                    grace_until?: string | null;
+                    outstanding_cents?: number;
+                    status?: string | null;
+                    unpaid_since?: string | null;
+                } | null;
+            } | null;
+            person: {
+                avatar_url?: string | null;
+                handle?: string | null;
+                /** Format: uuid */
+                id: string;
+                nickname?: string | null;
+            };
         };
         /** PersonConversation */
         PersonConversation: {
@@ -87166,6 +87226,13 @@ export interface operations {
                             payload: {
                                 [key: string]: unknown;
                             };
+                            /** @description Who it is about (ANR 2026-11-29): one person, or up to three of a stack, with their current name and photo; empty when it is about nobody. */
+                            people?: {
+                                avatar_url?: string | null;
+                                /** Format: uuid */
+                                id: string;
+                                nickname?: string | null;
+                            }[];
                             /** Format: date-time */
                             read_at?: string | null;
                             /** NotificationStack */
@@ -129972,6 +130039,77 @@ export interface operations {
             };
             /** @description Deletion blocked */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                };
+            };
+        };
+    };
+    "PaleeWeb.AdminUserController.card": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Person card */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        contact?: {
+                            email?: string | null;
+                            phone_e164?: string | null;
+                        } | null;
+                        directory?: {
+                            /** Format: date-time */
+                            last_visit_at?: string | null;
+                            /** Format: date-time */
+                            member_since?: string | null;
+                            roles: string[];
+                        } | null;
+                        /** @description Whether the caller may open the person's «Οικονομικά». */
+                        finance_access: boolean;
+                        membership?: {
+                            package?: {
+                                /** Format: date */
+                                ends_on?: string | null;
+                                name?: string | null;
+                                renews?: boolean;
+                            } | null;
+                            /** @description The one standing every screen shows (MemberStatus.standing/3). */
+                            standing?: {
+                                access_until?: string | null;
+                                benefit?: string | null;
+                                grace_until?: string | null;
+                                outstanding_cents?: number;
+                                status?: string | null;
+                                unpaid_since?: string | null;
+                            } | null;
+                        } | null;
+                        person: {
+                            avatar_url?: string | null;
+                            handle?: string | null;
+                            /** Format: uuid */
+                            id: string;
+                            nickname?: string | null;
+                        };
+                    };
+                };
+            };
+            /** @description Not found */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

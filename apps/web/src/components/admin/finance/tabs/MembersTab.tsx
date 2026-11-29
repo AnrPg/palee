@@ -46,6 +46,7 @@ import {
   type ColumnKey,
 } from "@/components/admin/finance/hooks/useSortFilter";
 import { buildFinanceMembersDocument } from "@/lib/document-export";
+import { PersonAvatar } from "@/components/social/PersonAvatar";
 
 function field(record: FinanceRecord | null | undefined, key: string, fallback = "") {
   const value = record?.[key];
@@ -820,12 +821,14 @@ function MemberRow({
     <tr style={{ borderBottom: borderStyle }}>
       {/* Nickname — sticky, opens detail panel */}
       <td className="sticky start-0 z-10 px-4 py-3" style={{ background: "var(--panel)" }}>
+        {/* ANR 2026-11-29 (mockup C): the photo by the name; resting on it opens the person card. */}
         <button
-          className="text-sm font-semibold text-start hover:opacity-70 transition-opacity"
+          className="flex items-center gap-2.5 text-sm font-semibold text-start hover:opacity-70 transition-opacity"
           style={{ color: "var(--text)" }}
           onClick={onOpenPanel}
           type="button"
         >
+          <PersonAvatar name={field(member, "nickname")} url={field(member, "avatar_url") || null} size={30} personId={field(member, "id")} />
           {field(member, "nickname")}
         </button>
       </td>

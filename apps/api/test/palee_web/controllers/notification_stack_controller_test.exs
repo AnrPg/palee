@@ -319,4 +319,42 @@ defmodule PaleeWeb.NotificationStackControllerTest do
              )
     end
   end
+
+  test "a notification about a person carries them with their current photo; a stack up to three (ANR 2026-11-29)",
+       %{conn: conn, user: user, box: box} do
+    maria = user_fixture(%{nickname: "people_maria"})
+    nikos = user_fixture(%{nickname: "people_nikos"})
+    eleni = user_fixture(%{nickname: "people_eleni"})
+    olga = user_fixture(%{nickname: "people_olga"})
+    {:ok, _} = Palee.Identity.update_avatar(maria.id, "https://media.example/maria.jpg")
+
+    follower =
+      notify(user, :new_follower, %{payload: %{"follower_id" => maria.id, "url" => "/people"}})
+
+    [olga, eleni, nikos, maria]
+    |> Enum.with_index()
+    |> Enum.each(fn {person, index} ->
+      user
+      |> notify(:booking_pending, %{
+        organization_id: box.id,
+        payload: %{"user_id" => person.id, "slot_id" => Ecto.UUID.generate()}
+      })
+      |> at_seconds_ago(10 - index)
+    end)
+
+    quiet = missing_wod(user, box, "CrossFit 07:00")
+
+    rows = inbox(conn)["notifications"]
+    by_id = Map.new(rows, &{&1["id"], &1})
+
+    assert [%{"id" => id, "avatar_url" => "https://media.example/maria.jpg"}] =
+             by_id[follower.id]["people"]
+
+    assert id == maria.id
+    assert by_id[quiet.id]["people"] == []
+
+    stack = Enum.find(rows, &(&1["type"] == "booking_pending"))
+    assert stack["stack"]["count"] == 4
+    assert Enum.map(stack["people"], & &1["id"]) == [maria.id, nikos.id, eleni.id]
+  end
 end

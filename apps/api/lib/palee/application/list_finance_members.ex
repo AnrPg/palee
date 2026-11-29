@@ -67,6 +67,8 @@ defmodule Palee.Application.ListFinanceMembers do
     %{
       id: user.id,
       nickname: user.nickname,
+      # ANR 2026-11-29: the ledger shows the person's photo (and card) by the name.
+      avatar_url: Map.get(user, :avatar_url),
       identity_role: client_role(roles_by_user, user),
       # ADR-812: every role the person holds in the box, client roles first;
       # the ledger shows them all and filters by any of them.

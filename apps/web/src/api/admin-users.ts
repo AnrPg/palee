@@ -370,3 +370,12 @@ export function cancelAdminUserFreeze(token: string, userId: string, freezeId: s
     body: { ...(reason ? { reason } : {}), reason_shared: reasonShared },
   });
 }
+
+/** ANR 2026-11-29: the person card staff see on hover; each part is null without the right to see it. */
+export type PersonCard = import("@/api/generated/schema").components["schemas"]["PersonCard"];
+
+export const personCardKey = (userId: string) => ["admin", "users", userId, "card"] as const;
+
+export function fetchPersonCard(token: string, userId: string) {
+  return apiRequest<PersonCard>(`/admin/users/${encodeURIComponent(userId)}/card`, { token });
+}

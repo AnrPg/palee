@@ -86,6 +86,7 @@ defmodule Palee.Workers.NotificationEventJobTest do
     def count_unread_inbox(_user_id), do: 0
     def count_inbox(_user_id, _filter), do: 0
     def count_unread_in_group(_user_id, _group_key), do: 0
+    def recent_payloads_in_groups(_user_id, _group_keys, _per_group), do: %{}
     def mark_read_matching(_user_id, _filter), do: 0
     def restore_matching(_user_id, _filter, _deleted_since), do: 0
     def soft_delete(_user_id, _notification_id, _at), do: false
