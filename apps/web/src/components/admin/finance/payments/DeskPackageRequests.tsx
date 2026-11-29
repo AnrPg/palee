@@ -285,9 +285,12 @@ function ActivateDialog({ request, onClose }: { request: DeskPackageRequest; onC
   const mutation = useMutation({
     mutationFn: async () => {
       if (how === "paid" && !free) {
+        // Like every desk payment body, a document is sent only when the desk chose one:
+        // no field means the box's setting and the member's billing details decide (ADR-830).
+        const fiscalDocument = fiscalDocumentRequest(issuance, fiscal) as CollectBody["fiscal_document"] | null;
         const result = await collectPackageRequest(tokens!.access_token, slug!, request.id, {
           payment_method: method!,
-          fiscal_document: fiscalDocumentRequest(issuance, fiscal) as CollectBody["fiscal_document"],
+          ...(fiscalDocument ? { fiscal_document: fiscalDocument } : {}),
         });
         return result.received as unknown as ReceivedPayment;
       }
