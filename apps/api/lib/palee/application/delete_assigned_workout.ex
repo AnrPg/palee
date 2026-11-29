@@ -1,5 +1,11 @@
 defmodule Palee.Application.DeleteAssignedWorkout do
-  alias Palee.Application.{BroadcastUserSync, CoveringBranches, TrackAnalyticsEvent}
+  alias Palee.Application.{
+    AuthorizeMemberDayWod,
+    BroadcastUserSync,
+    CoveringBranches,
+    TrackAnalyticsEvent
+  }
+
   alias Palee.{Organizations, Workouts}
 
   def call(context, id) do
@@ -14,6 +20,8 @@ defmodule Palee.Application.DeleteAssignedWorkout do
     with %{id: ^id} <- assignment,
          :ok <- CoveringBranches.authorize(context, CoveringBranches.of_row(assignment)),
          :ok <- delete_assigned_workout(context, id) do
+      # ADR-805: a member's day WOD gives its class visit back.
+      AuthorizeMemberDayWod.return_visits(context, id, Map.get(assignment, :athlete_ids) || [])
       broadcast_assignment_refresh(context, assignment)
       TrackAnalyticsEvent.call("workout_assignment_deleted", context, assignment)
       :ok

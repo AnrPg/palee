@@ -81,6 +81,18 @@ defmodule Palee.Finance.Ports.FinanceStore do
               :finalize | :release | :reopen,
               map()
             ) :: {:ok, map()} | {:error, term()}
+  @doc """
+  ADR-805: gives back what a source already used. Finds the finalized
+  entries (`event_type: "finalize"`) of `allowance` written with `source_id`
+  for the user, reopens each and releases its reservation.
+  """
+  @callback return_finalized_entitlement(
+              Ecto.UUID.t(),
+              String.t(),
+              Ecto.UUID.t(),
+              atom(),
+              map()
+            ) :: {:ok, non_neg_integer()} | {:error, term()}
   @callback list_expiring_memberships(non_neg_integer()) :: [map()]
   @doc "ADR-252: people whose subscription to `package_id` covers `date`."
   @callback package_holder_user_ids(Ecto.UUID.t(), Date.t()) :: [Ecto.UUID.t()]
