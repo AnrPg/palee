@@ -105172,6 +105172,12 @@ export interface operations {
                              * @description The box's last day the package is held; it is removed the day after
                              */
                             hold_until: string;
+                            /** @description Staff queue only: another package the person already holds now (the desk gave them something else); the request can be declined saying so */
+                            holds_package?: {
+                                package_name: string;
+                                /** Format: uuid */
+                                subscription_id: string;
+                            } | null;
                             /** Format: uuid */
                             id: string;
                             /** Format: uuid */
@@ -105232,6 +105238,12 @@ export interface operations {
                              * @description The box's last day the package is held; it is removed the day after
                              */
                             hold_until: string;
+                            /** @description Staff queue only: another package the person already holds now (the desk gave them something else); the request can be declined saying so */
+                            holds_package?: {
+                                package_name: string;
+                                /** Format: uuid */
+                                subscription_id: string;
+                            } | null;
                             /** Format: uuid */
                             id: string;
                             /** Format: uuid */
@@ -105323,6 +105335,12 @@ export interface operations {
                              * @description The box's last day the package is held; it is removed the day after
                              */
                             hold_until: string;
+                            /** @description Staff queue only: another package the person already holds now (the desk gave them something else); the request can be declined saying so */
+                            holds_package?: {
+                                package_name: string;
+                                /** Format: uuid */
+                                subscription_id: string;
+                            } | null;
                             /** Format: uuid */
                             id: string;
                             /** Format: uuid */
@@ -105390,6 +105408,12 @@ export interface operations {
                              * @description The box's last day the package is held; it is removed the day after
                              */
                             hold_until: string;
+                            /** @description Staff queue only: another package the person already holds now (the desk gave them something else); the request can be declined saying so */
+                            holds_package?: {
+                                package_name: string;
+                                /** Format: uuid */
+                                subscription_id: string;
+                            } | null;
                             /** Format: uuid */
                             id: string;
                             /** Format: uuid */
@@ -146127,6 +146151,12 @@ export interface operations {
                              * @description The box's last day the package is held; it is removed the day after
                              */
                             hold_until: string;
+                            /** @description Staff queue only: another package the person already holds now (the desk gave them something else); the request can be declined saying so */
+                            holds_package?: {
+                                package_name: string;
+                                /** Format: uuid */
+                                subscription_id: string;
+                            } | null;
                             /** Format: uuid */
                             id: string;
                             /** Format: uuid */
@@ -146187,6 +146217,12 @@ export interface operations {
                              * @description The box's last day the package is held; it is removed the day after
                              */
                             hold_until: string;
+                            /** @description Staff queue only: another package the person already holds now (the desk gave them something else); the request can be declined saying so */
+                            holds_package?: {
+                                package_name: string;
+                                /** Format: uuid */
+                                subscription_id: string;
+                            } | null;
                             /** Format: uuid */
                             id: string;
                             /** Format: uuid */
@@ -146431,6 +146467,12 @@ export interface operations {
                              * @description The box's last day the package is held; it is removed the day after
                              */
                             hold_until: string;
+                            /** @description Staff queue only: another package the person already holds now (the desk gave them something else); the request can be declined saying so */
+                            holds_package?: {
+                                package_name: string;
+                                /** Format: uuid */
+                                subscription_id: string;
+                            } | null;
                             /** Format: uuid */
                             id: string;
                             /** Format: uuid */
@@ -146479,6 +146521,12 @@ export interface operations {
                              * @description The box's last day the package is held; it is removed the day after
                              */
                             hold_until: string;
+                            /** @description Staff queue only: another package the person already holds now (the desk gave them something else); the request can be declined saying so */
+                            holds_package?: {
+                                package_name: string;
+                                /** Format: uuid */
+                                subscription_id: string;
+                            } | null;
                             /** Format: uuid */
                             id: string;
                             /** Format: uuid */

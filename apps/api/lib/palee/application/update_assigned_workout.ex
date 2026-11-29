@@ -50,7 +50,12 @@ defmodule Palee.Application.UpdateAssignedWorkout do
       if valid_athletes?(context, athlete_ids, athletes) do
         with {:ok, assignment} <- update_assigned_workout(context, id, params) do
           # ADR-805: a member taken off a day WOD gets its class visit back.
-          AuthorizeMemberDayWod.return_visits(context, id, removed(params, previous_ids, assignment))
+          AuthorizeMemberDayWod.return_visits(
+            context,
+            id,
+            removed(params, previous_ids, assignment)
+          )
+
           broadcast_assignment_refresh(context, previous_assignment, assignment)
           {:ok, assignment}
         end

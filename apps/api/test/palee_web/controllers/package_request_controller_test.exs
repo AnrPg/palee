@@ -279,6 +279,42 @@ defmodule PaleeWeb.PackageRequestControllerTest do
     assert conn |> ask(ctx, ctx.monthly) |> json_response(201)
   end
 
+  test "the desk sees that someone already got another package, and declines saying so",
+       %{conn: conn} = ctx do
+    request = conn |> ask(ctx, ctx.monthly) |> json_response(201) |> Map.fetch!("request")
+    assert [%{"holds_package" => nil}] = desk_queue(conn, ctx)
+
+    {:ok, membership} =
+      Finance.upsert_membership(ctx.context, ctx.member.id, %{
+        user_type_snapshot: "member",
+        status: "active",
+        signup_source: "direct"
+      })
+
+    {:ok, given} =
+      Finance.create_package(ctx.context, %{
+        name: "10 επισκέψεις",
+        family: "unlimited",
+        billing_period: "one_off",
+        base_price_cents: 4_000
+      })
+
+    {:ok, subscription} = Finance.assign_package(ctx.context, membership.id, given.id, %{})
+
+    assert [%{"id" => id, "holds_package" => holds}] = desk_queue(conn, ctx)
+    assert id == request["id"]
+    assert holds == %{"subscription_id" => subscription.id, "package_name" => "10 επισκέψεις"}
+
+    conn
+    |> put_bearer_token(ctx.admin)
+    |> post(admin_path(ctx, "/finance/package-requests/#{id}/decline"), %{
+      reason: "Σου δώσαμε το «10 επισκέψεις» αντί για το «Μηνιαίο απεριόριστο»."
+    })
+    |> json_response(200)
+
+    assert desk_queue(conn, ctx) == []
+  end
+
   defp tenant_fixture(user, name) do
     {:ok, organization} =
       Organizations.create_organization(%{name: "#{name} #{System.unique_integer([:positive])}"})

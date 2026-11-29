@@ -337,6 +337,55 @@ test("the desk activates with payment pending, or declines with a reason", async
   expect(writes.find((write) => write.path.endsWith("/req-2/decline"))?.body).toEqual({ reason: "Ζήτησε λάθος πακέτο" });
 });
 
+test("the desk gave another package: the request says so and is declined with the reason written", async ({ page }) => {
+  const writes: Write[] = [];
+  let open = [
+    {
+      ...REQUEST,
+      person: { user_id: "maria", display_name: "Μαρία Κωνσταντίνου", handle: "maria", avatar_url: null },
+      holds_package: { subscription_id: "sub-9", package_name: "10 επισκέψεις" },
+    },
+  ];
+  await page.context().addCookies([{ name: "palee_locale", value: "el", url: "http://127.0.0.1" }]);
+  await page.route("**/api/**", async (route) => {
+    const path = tenantless(new URL(route.request().url()).pathname);
+    const method = route.request().method();
+    if (method !== "GET") writes.push({ method, path, body: route.request().postDataJSON() });
+    if (path === "/api/auth/refresh") return json(route, { access_token: tokenFor(DESK.id, "admin"), refresh_token: "refresh" });
+    if (path === "/api/auth/me") return json(route, DESK);
+    if (path === "/api/memberships") return json(route, [DESK_MEMBERSHIP]);
+    if (path.startsWith("/api/notifications")) return json(route, { notifications: [], unread_count: 0 });
+    if (path === "/api/admin/finance/queues") return json(route, { queues: {} });
+    if (path === "/api/admin/finance/package-catalog") return json(route, { types: [], modules: [] });
+    if (path.startsWith("/api/admin/finance/members")) return json(route, { members: [], meta: {} });
+    if (path === "/api/admin/payments/attention") return json(route, { payments: [], total: 0 });
+    if (path === "/api/join-link") return json(route, { member: { enabled: false }, athlete: { enabled: false, key: null } });
+    if (path === "/api/admin/finance/package-requests") return json(route, { requests: open });
+    if (path === "/api/admin/finance/package-rule") return json(route, { since: null, people: [] });
+    if (path === `/api/admin/finance/package-requests/${REQUEST.id}/decline`) {
+      open = [];
+      return json(route, { request: { ...REQUEST, status: "declined" }, cancelled_bookings: 0 });
+    }
+    return json(route, {});
+  });
+
+  await page.goto("/admin/finance?tab=queues&queue=awaiting");
+  await expect(page.getByTestId(`desk-holds-other-${REQUEST.id}`)).toHaveText("Έχει ήδη: 10 επισκέψεις");
+
+  const declineButton = page.getByTestId(`desk-decline-${REQUEST.id}`);
+  await expect(declineButton).toBeVisible();
+  await expect(declineButton).toBeEnabled();
+  await declineButton.click();
+  const decline = page.getByTestId("desk-decline");
+  const reason = `Σου δώσαμε το «10 επισκέψεις» αντί για το «${REQUEST.package_name}».`;
+  await expect(decline.getByTestId("desk-decline-reason")).toHaveValue(reason);
+  const confirm = decline.getByTestId("desk-decline-confirm");
+  await expect(confirm).toBeEnabled();
+  await confirm.click();
+  await expect(page.getByTestId(`desk-request-${REQUEST.id}`)).toHaveCount(0);
+  expect(writes.find((write) => write.path.endsWith(`/${REQUEST.id}/decline`))?.body).toEqual({ reason });
+});
+
 test("ADR-681: the desk activates a free package with nothing to collect", async ({ page }) => {
   const writes: Write[] = [];
   let open = [

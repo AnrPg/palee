@@ -25,6 +25,7 @@ import { useBusinessFeatures } from "@/lib/use-business-features";
 import { useSession } from "@/components/session-provider";
 import { InlineCell } from "@/components/admin/finance/shared/InlineCell";
 import { MemberStatusCell, SubscriptionEndCell, useStatusLabel } from "@/components/admin/finance/shared/MemberStandingCells";
+import { OpenRequestNotice } from "@/components/admin/finance/payments/DeskPackageRequests";
 import { memberEndsOn, overrideFor, shownStatus } from "@/components/admin/finance/shared/member-standing";
 import { Combobox, type ComboboxOption } from "@/components/admin/finance/shared/Combobox";
 import { roleLabel } from "@/i18n/presentation";
@@ -866,6 +867,8 @@ function MemberRow({
           onReceive={onReceivePayment}
           onGiveFree={onGiveFreePackage}
         />
+        {/* «Το θέλω» for another package than the one given: decline it saying so. */}
+        <OpenRequestNotice userId={field(member, "id")} />
       </td>
 
       {/* Expires */}

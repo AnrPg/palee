@@ -201,6 +201,14 @@ defmodule PaleeWeb.Schemas.Payments do
           description: "Staff queue only (ADR-717): the box's number of classes while waiting"
         },
         decline_reason: %{@text | nullable: true},
+        holds_package: %Schema{
+          type: :object,
+          nullable: true,
+          description:
+            "Staff queue only: another package the person already holds now (the desk gave them something else); the request can be declined saying so",
+          properties: %{subscription_id: @uuid, package_name: %Schema{type: :string}},
+          required: [:subscription_id, :package_name]
+        },
         person: %Schema{
           type: :object,
           nullable: true,

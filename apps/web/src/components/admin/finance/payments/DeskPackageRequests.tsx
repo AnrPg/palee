@@ -30,7 +30,9 @@ import { Dialog, DialogButton } from "@/components/ui/Dialog";
 import { localizeError } from "@/i18n/presentation";
 import { useUiTranslations } from "@/i18n/ui";
 import { useUiLocale } from "@/i18n/use-ui-locale";
+import { useSelectedMembershipRole } from "@/lib/membership-role";
 import { adminHref, useOrganizationSlug } from "@/lib/organization-slug";
+import { can } from "@/lib/role-navigation";
 import { PersonAvatar } from "@/components/social/PersonAvatar";
 
 import { DeskDocumentRow } from "./DeskDocumentRow";
@@ -120,6 +122,11 @@ export function DeskPackageRequestRows({
               <span className="text-xs" style={{ color: "var(--muted)" }}>
                 {t("removedIn", { days: row.days_left, date: holdDateLabel(locale, row.hold_until) })}
               </span>
+              {row.holds_package ? (
+                <span className="text-xs font-semibold" style={{ color: "var(--amber)" }} data-testid={`desk-holds-other-${row.id}`}>
+                  {t("holdsOther", { name: row.holds_package.package_name })}
+                </span>
+              ) : null}
               {row.wait_bookings_used ? (
                 <span className="text-xs font-semibold" style={{ color: "var(--amber)" }} data-testid={`desk-wait-bookings-${row.id}`}>
                   {t(row.price_cents === 0 ? "waitBookingsUsedFree" : "waitBookingsUsed", { used: row.wait_bookings_used, allowed: row.wait_bookings_allowed ?? row.wait_bookings_used })}
@@ -154,6 +161,41 @@ export function DeskPackageRequestRows({
       {activating ? <ActivateDialog request={activating} onClose={() => setActivating(null)} /> : null}
       {declining ? <DeclineDialog request={declining} onClose={() => setDeclining(null)} /> : null}
     </>
+  );
+}
+
+/**
+ * Where staff give packages (the ledger row, the member's Finance tab): a
+ * «Το θέλω» still open for a package other than the one the person now
+ * holds. «Απόρριψη» declines it with the reason already written («Σου δώσαμε
+ * το Β αντί για το Α»), so the member hears why and nothing closes silently.
+ */
+export function OpenRequestNotice({ userId }: { userId: string }) {
+  const t = useTranslations("DeskPay");
+  const { membership } = useSelectedMembershipRole();
+  // Declining takes payments rights; the same queue query the Queues tab uses (one fetch for all rows).
+  const query = useDeskPackageRequests(undefined, can(membership, "take_payments"));
+  const [declining, setDeclining] = useState<DeskPackageRequest | null>(null);
+  const rows = (query.data?.requests ?? []).filter((row) => row.user_id === userId && row.holds_package);
+  if (rows.length === 0) return null;
+  return (
+    <span className="mt-1 flex flex-col items-start gap-1">
+      {rows.map((row) => (
+        <span key={row.id} className="flex flex-wrap items-center gap-2 text-xs" style={{ color: "var(--amber)" }} data-testid={`open-request-${row.id}`}>
+          {t("openRequestFor", { name: row.package_name })}
+          <button
+            type="button"
+            onClick={() => setDeclining(row)}
+            className="font-semibold underline underline-offset-2"
+            style={{ color: "var(--text-soft)" }}
+            data-testid={`open-request-decline-${row.id}`}
+          >
+            {t("decline")}
+          </button>
+        </span>
+      ))}
+      {declining ? <DeclineDialog request={declining} onClose={() => setDeclining(null)} /> : null}
+    </span>
   );
 }
 
@@ -386,7 +428,10 @@ function DeclineDialog({ request, onClose }: { request: DeskPackageRequest; onCl
   const { tokens } = useSession();
   const slug = useOrganizationSlug();
   const queryClient = useQueryClient();
-  const [reason, setReason] = useState("");
+  // The desk already gave another package: the reason says so, and staff may change it.
+  const [reason, setReason] = useState(() =>
+    request.holds_package ? t("declineGivenOther", { given: request.holds_package.package_name, asked: request.package_name }) : "",
+  );
   const name = request.person?.display_name || request.person?.handle || t("someone");
   const ready = reason.trim().length > 0 && reason.length <= DECLINE_REASON_MAX;
 

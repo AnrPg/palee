@@ -3244,7 +3244,8 @@ defmodule Palee.Infrastructure.Finance.EctoFinanceStore do
 
         case release_entitlement(finalize.parent_entry_id, %{
                reason: Map.get(params, :reason),
-               idempotency_key: "#{Map.fetch!(params, :idempotency_key)}:#{finalize.parent_entry_id}",
+               idempotency_key:
+                 "#{Map.fetch!(params, :idempotency_key)}:#{finalize.parent_entry_id}",
                metadata: Map.get(params, :metadata, %{})
              }) do
           {:ok, _release} -> count + 1

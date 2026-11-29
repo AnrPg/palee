@@ -152,6 +152,7 @@ defmodule Palee.Application.Finance.PackageRequests do
     # ADR-717: how many classes each person booked while waiting.
     used = PackageRule.wait_bookings_used_by(context, Enum.map(requests, & &1.user_id))
     allowed = PackageRule.wait_bookings_allowed(context)
+    held = held_packages(context, requests, today)
 
     Enum.map(requests, fn request ->
       request
@@ -159,8 +160,51 @@ defmodule Palee.Application.Finance.PackageRequests do
       |> Map.put(:person, person(Map.get(people, request.user_id)))
       |> Map.put(:wait_bookings_used, Map.get(used, request.user_id, 0))
       |> Map.put(:wait_bookings_allowed, allowed)
+      |> Map.put(:holds_package, holds_other(Map.get(held, request.user_id), request))
     end)
   end
+
+  # The packages each person holds now (running subscriptions), by user.
+  defp held_packages(_context, [], _today), do: %{}
+
+  defp held_packages(context, requests, today) do
+    user_ids = requests |> Enum.map(& &1.user_id) |> Enum.uniq()
+
+    context
+    |> Finance.search_member_summaries(%{user_ids: user_ids, limit: length(user_ids)})
+    |> Map.new(fn {user_id, summary} ->
+      {user_id, summary |> Map.get(:package_subscriptions, []) |> Enum.filter(&held?(&1, today))}
+    end)
+  end
+
+  defp held?(subscription, today) do
+    subscription.status in ["active", "paused"] and is_nil(Map.get(subscription, :removed_on)) and
+      running_on?(subscription.ends_on, today)
+  end
+
+  defp running_on?(%Date{} = ends_on, today), do: Date.compare(ends_on, today) != :lt
+  defp running_on?(_open_ended, _today), do: true
+
+  # The desk gave the person another package than the one they asked for:
+  # the request is answered, and staff decline it saying so (the member
+  # reads the reason), instead of it waiting until it lapses. Holding the
+  # package asked for is not this (the hourly run fulfils that request).
+  defp holds_other(held, request) when is_list(held) and held != [] do
+    if Enum.any?(held, &(&1.membership_package_id == request.membership_package_id)) do
+      nil
+    else
+      subscription = hd(held)
+
+      %{
+        subscription_id: subscription.id,
+        package_name:
+          Map.get(subscription, :package_name) ||
+            Map.get(subscription, :package_code_snapshot) || ""
+      }
+    end
+  end
+
+  defp holds_other(_held, _request), do: nil
 
   defp person(nil), do: nil
 

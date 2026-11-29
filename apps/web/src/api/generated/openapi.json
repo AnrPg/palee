@@ -247389,6 +247389,24 @@
                             "format": "date",
                             "type": "string"
                           },
+                          "holds_package": {
+                            "description": "Staff queue only: another package the person already holds now (the desk gave them something else); the request can be declined saying so",
+                            "nullable": true,
+                            "properties": {
+                              "package_name": {
+                                "type": "string"
+                              },
+                              "subscription_id": {
+                                "format": "uuid",
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "subscription_id",
+                              "package_name"
+                            ],
+                            "type": "object"
+                          },
                           "id": {
                             "format": "uuid",
                             "type": "string"
@@ -247543,6 +247561,24 @@
                           "description": "The box's last day the package is held; it is removed the day after",
                           "format": "date",
                           "type": "string"
+                        },
+                        "holds_package": {
+                          "description": "Staff queue only: another package the person already holds now (the desk gave them something else); the request can be declined saying so",
+                          "nullable": true,
+                          "properties": {
+                            "package_name": {
+                              "type": "string"
+                            },
+                            "subscription_id": {
+                              "format": "uuid",
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "subscription_id",
+                            "package_name"
+                          ],
+                          "type": "object"
                         },
                         "id": {
                           "format": "uuid",
@@ -247812,6 +247848,24 @@
                           "format": "date",
                           "type": "string"
                         },
+                        "holds_package": {
+                          "description": "Staff queue only: another package the person already holds now (the desk gave them something else); the request can be declined saying so",
+                          "nullable": true,
+                          "properties": {
+                            "package_name": {
+                              "type": "string"
+                            },
+                            "subscription_id": {
+                              "format": "uuid",
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "subscription_id",
+                            "package_name"
+                          ],
+                          "type": "object"
+                        },
                         "id": {
                           "format": "uuid",
                           "type": "string"
@@ -247989,6 +248043,24 @@
                           "description": "The box's last day the package is held; it is removed the day after",
                           "format": "date",
                           "type": "string"
+                        },
+                        "holds_package": {
+                          "description": "Staff queue only: another package the person already holds now (the desk gave them something else); the request can be declined saying so",
+                          "nullable": true,
+                          "properties": {
+                            "package_name": {
+                              "type": "string"
+                            },
+                            "subscription_id": {
+                              "format": "uuid",
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "subscription_id",
+                            "package_name"
+                          ],
+                          "type": "object"
                         },
                         "id": {
                           "format": "uuid",
@@ -367519,6 +367591,24 @@
                             "format": "date",
                             "type": "string"
                           },
+                          "holds_package": {
+                            "description": "Staff queue only: another package the person already holds now (the desk gave them something else); the request can be declined saying so",
+                            "nullable": true,
+                            "properties": {
+                              "package_name": {
+                                "type": "string"
+                              },
+                              "subscription_id": {
+                                "format": "uuid",
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "subscription_id",
+                              "package_name"
+                            ],
+                            "type": "object"
+                          },
                           "id": {
                             "format": "uuid",
                             "type": "string"
@@ -367672,6 +367762,24 @@
                           "description": "The box's last day the package is held; it is removed the day after",
                           "format": "date",
                           "type": "string"
+                        },
+                        "holds_package": {
+                          "description": "Staff queue only: another package the person already holds now (the desk gave them something else); the request can be declined saying so",
+                          "nullable": true,
+                          "properties": {
+                            "package_name": {
+                              "type": "string"
+                            },
+                            "subscription_id": {
+                              "format": "uuid",
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "subscription_id",
+                            "package_name"
+                          ],
+                          "type": "object"
                         },
                         "id": {
                           "format": "uuid",
@@ -368342,6 +368450,24 @@
                           "format": "date",
                           "type": "string"
                         },
+                        "holds_package": {
+                          "description": "Staff queue only: another package the person already holds now (the desk gave them something else); the request can be declined saying so",
+                          "nullable": true,
+                          "properties": {
+                            "package_name": {
+                              "type": "string"
+                            },
+                            "subscription_id": {
+                              "format": "uuid",
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "subscription_id",
+                            "package_name"
+                          ],
+                          "type": "object"
+                        },
                         "id": {
                           "format": "uuid",
                           "type": "string"
@@ -368469,6 +368595,24 @@
                           "description": "The box's last day the package is held; it is removed the day after",
                           "format": "date",
                           "type": "string"
+                        },
+                        "holds_package": {
+                          "description": "Staff queue only: another package the person already holds now (the desk gave them something else); the request can be declined saying so",
+                          "nullable": true,
+                          "properties": {
+                            "package_name": {
+                              "type": "string"
+                            },
+                            "subscription_id": {
+                              "format": "uuid",
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "subscription_id",
+                            "package_name"
+                          ],
+                          "type": "object"
                         },
                         "id": {
                           "format": "uuid",
