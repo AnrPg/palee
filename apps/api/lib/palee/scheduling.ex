@@ -168,6 +168,10 @@ defmodule Palee.Scheduling do
   def list_user_attendance(%{organization_id: _} = context, user_id, slot_ids),
     do: Palee.Scheduling.SchedulingStore.list_user_attendance(context, user_id, slot_ids)
 
+  @doc "When the person last came to a class of the box (attended), nil if never."
+  def last_attended_at(%{organization_id: _} = context, user_id),
+    do: Palee.Scheduling.SchedulingStore.last_attended_at(context, user_id)
+
   @doc """
   ADR-198: everyone's attendance on the classes given, keyed by
   `{slot_id, user_id}`, for the staff roster (the coach's check-in desk).

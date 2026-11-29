@@ -12,6 +12,7 @@ defmodule PaleeWeb.AdminUserController do
     GetAdminUserSchedule,
     GetAdminUserTrainingHistory,
     GetClassPlacementOptions,
+    GetPersonCard,
     DeleteAdminUser,
     ListAdminUsers,
     ListAthletes,
@@ -412,6 +413,106 @@ defmodule PaleeWeb.AdminUserController do
         {"User directory", "application/json", %Schema{type: :object, additionalProperties: true}}
     ]
   )
+
+  @standing %Schema{
+    type: :object,
+    description: "The one standing every screen shows (MemberStatus.standing/3).",
+    properties: %{
+      status: %Schema{type: :string, nullable: true},
+      grace_until: %Schema{type: :string, nullable: true},
+      benefit: %Schema{type: :string, nullable: true},
+      access_until: %Schema{type: :string, nullable: true},
+      outstanding_cents: %Schema{type: :integer},
+      unpaid_since: %Schema{type: :string, nullable: true}
+    }
+  }
+
+  operation(:card,
+    summary: "The person card staff see on hover (ANR 2026-11-29)",
+    description:
+      "Name, @handle and photo for any staff member of the box; `directory` (roles, member " <>
+        "since, last class) with `view_directory`, `membership` (package and standing) with " <>
+        "`view_membership_status` (the debt only with `take_payments`/`view_finance_reports`), " <>
+        "`contact` with `view_billing_contacts`. A coach with scope `own` gets those for their " <>
+        "own clients only; null where the caller may not see it.",
+    parameters: [
+      %Parameter{
+        name: :id,
+        in: :path,
+        required: true,
+        schema: %Schema{type: :string, format: :uuid}
+      }
+    ],
+    responses: [
+      ok:
+        {"Person card", "application/json",
+         %Schema{
+           title: "PersonCard",
+           type: :object,
+           properties: %{
+             person: %Schema{
+               type: :object,
+               properties: %{
+                 id: %Schema{type: :string, format: :uuid},
+                 nickname: %Schema{type: :string, nullable: true},
+                 handle: %Schema{type: :string, nullable: true},
+                 avatar_url: %Schema{type: :string, nullable: true}
+               },
+               required: [:id]
+             },
+             directory: %Schema{
+               type: :object,
+               nullable: true,
+               properties: %{
+                 roles: %Schema{type: :array, items: %Schema{type: :string}},
+                 member_since: %Schema{type: :string, format: :"date-time", nullable: true},
+                 last_visit_at: %Schema{type: :string, format: :"date-time", nullable: true}
+               },
+               required: [:roles]
+             },
+             membership: %Schema{
+               type: :object,
+               nullable: true,
+               properties: %{
+                 standing: %{@standing | nullable: true},
+                 package: %Schema{
+                   type: :object,
+                   nullable: true,
+                   properties: %{
+                     name: %Schema{type: :string, nullable: true},
+                     ends_on: %Schema{type: :string, format: :date, nullable: true},
+                     renews: %Schema{type: :boolean}
+                   }
+                 }
+               }
+             },
+             contact: %Schema{
+               type: :object,
+               nullable: true,
+               properties: %{
+                 email: %Schema{type: :string, nullable: true},
+                 phone_e164: %Schema{type: :string, nullable: true}
+               }
+             },
+             finance_access: %Schema{
+               type: :boolean,
+               description: "Whether the caller may open the person's «Οικονομικά»."
+             }
+           },
+           required: [:person, :finance_access]
+         }},
+      not_found:
+        {"Not found", "application/json",
+         %Schema{type: :object, properties: %{error: %Schema{type: :string}}, required: [:error]}}
+    ]
+  )
+
+  def card(conn, params) do
+    with {:ok, payload} <-
+           GetPersonCard.call(conn.assigns.tenant_context, params["id"] || params[:id]) do
+      json(conn, payload)
+    end
+  end
 
   operation(:show,
     summary: "Get the common role-aware admin user profile shell",

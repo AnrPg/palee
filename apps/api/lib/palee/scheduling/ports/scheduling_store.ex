@@ -102,6 +102,7 @@ defmodule Palee.Scheduling.Ports.SchedulingStore do
   @callback list_recent_class_check_ins(TenantContext.t(), DateTime.t(), Ecto.UUID.t() | nil) ::
               [map()]
   @callback list_user_attendance(TenantContext.t(), Ecto.UUID.t(), [Ecto.UUID.t()]) :: map()
+  @callback last_attended_at(TenantContext.t(), Ecto.UUID.t()) :: DateTime.t() | nil
   @callback list_class_attendance(TenantContext.t(), [Ecto.UUID.t()]) :: map()
   @callback get_attendance_for_user_class(TenantContext.t(), Ecto.UUID.t(), Ecto.UUID.t()) ::
               map() | nil

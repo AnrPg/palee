@@ -69,6 +69,8 @@ defmodule PaleeWeb.StaffFinanceProfilesTest do
     refute owner.id in ids
     refute coach.id in ids
     assert Enum.find(rows, &(&1["id"] == coach_member.id))["identity_role"] == "member"
+    # ANR 2026-11-29: every row carries the person's photo for the ledger's avatar.
+    assert Enum.all?(rows, &Map.has_key?(&1, "avatar_url"))
   end
 
   test "staff-only people cannot get a finance profile or a package", %{

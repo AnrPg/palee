@@ -20,6 +20,7 @@ defmodule Palee.Notifications do
   alias Palee.Notifications.Domain.NotificationCategories
   alias Palee.Notifications.Domain.NotificationDedupe
   alias Palee.Notifications.Domain.NotificationFilter
+  alias Palee.Notifications.Domain.NotificationPeople
   alias Palee.Notifications.NativePush
   alias Palee.Notifications.NativePushTokenStore
   alias Palee.Notifications.PushConfig
@@ -77,6 +78,41 @@ defmodule Palee.Notifications do
          }}
       end
     end)
+  end
+
+  @doc """
+  Who each notification of an inbox page is about (ANR 2026-11-29), by
+  notification id: one person, or up to three different people of a stack,
+  newest first. Notifications about nobody are left out.
+  """
+  def subject_ids(user_id, notifications) do
+    group_keys =
+      for %{stack: %{key: key}} when is_binary(key) <- notifications, uniq: true, do: key
+
+    payloads =
+      NotificationStore.with_user_context(%{user_id: user_id}, fn ->
+        NotificationStore.recent_payloads_in_groups(
+          user_id,
+          group_keys,
+          NotificationPeople.max_people() * 4
+        )
+      end)
+
+    notifications
+    |> Enum.map(fn notification ->
+      ids =
+        case notification do
+          %{stack: %{key: key}} when is_binary(key) ->
+            NotificationPeople.stack_ids(Map.get(payloads, key, []), user_id)
+
+          %{payload: payload} ->
+            NotificationPeople.ids(payload, user_id)
+        end
+
+      {notification.id, ids}
+    end)
+    |> Enum.reject(fn {_id, ids} -> ids == [] end)
+    |> Map.new()
   end
 
   @doc """

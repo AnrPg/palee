@@ -210,6 +210,9 @@ defmodule Palee.Scheduling.SchedulingStore do
     do: tenant_call(context, :list_user_attendance, [user_id, slot_ids])
 
   @impl true
+  def last_attended_at(context, user_id), do: tenant_call(context, :last_attended_at, [user_id])
+
+  @impl true
   def list_class_attendance(context, slot_ids),
     do: tenant_call(context, :list_class_attendance, [slot_ids])
 

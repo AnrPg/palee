@@ -1084,6 +1084,18 @@ defmodule Palee.Infrastructure.Scheduling.EctoSchedulingStore do
   end
 
   @impl true
+  def last_attended_at(%{organization_id: organization_id}, user_id) do
+    ClassAttendanceRecord
+    |> where(
+      [record],
+      record.organization_id == ^organization_id and record.user_id == ^user_id and
+        record.status == "attended"
+    )
+    |> select([record], max(record.marked_at))
+    |> Repo.one()
+  end
+
+  @impl true
   def list_class_attendance(_context, []), do: %{}
 
   def list_class_attendance(%{organization_id: organization_id}, slot_ids) do

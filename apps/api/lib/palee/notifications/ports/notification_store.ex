@@ -9,6 +9,10 @@ defmodule Palee.Notifications.Ports.NotificationStore do
   @callback count_unread_inbox(Ecto.UUID.t()) :: non_neg_integer()
   # ADR-600: unread notifications of one stack (the push says "+N more").
   @callback count_unread_in_group(Ecto.UUID.t(), String.t()) :: non_neg_integer()
+  # The payloads of each stack's newest `per_group` notifications (who it is about).
+  @callback recent_payloads_in_groups(Ecto.UUID.t(), [String.t()], pos_integer()) :: %{
+              String.t() => [map()]
+            }
   # ADR-600: the closed eye of a stack marks every notification a filter matches.
   @callback mark_read_matching(Ecto.UUID.t(), map()) :: non_neg_integer()
   # ADR-600: «Αναίρεση» of a stack's delete.

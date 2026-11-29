@@ -74791,6 +74791,137 @@
         "title": "PerkVersionList",
         "type": "object"
       },
+      "PersonCard": {
+        "properties": {
+          "contact": {
+            "nullable": true,
+            "properties": {
+              "email": {
+                "nullable": true,
+                "type": "string"
+              },
+              "phone_e164": {
+                "nullable": true,
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "directory": {
+            "nullable": true,
+            "properties": {
+              "last_visit_at": {
+                "format": "date-time",
+                "nullable": true,
+                "type": "string"
+              },
+              "member_since": {
+                "format": "date-time",
+                "nullable": true,
+                "type": "string"
+              },
+              "roles": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "roles"
+            ],
+            "type": "object"
+          },
+          "finance_access": {
+            "description": "Whether the caller may open the person's «Οικονομικά».",
+            "type": "boolean"
+          },
+          "membership": {
+            "nullable": true,
+            "properties": {
+              "package": {
+                "nullable": true,
+                "properties": {
+                  "ends_on": {
+                    "format": "date",
+                    "nullable": true,
+                    "type": "string"
+                  },
+                  "name": {
+                    "nullable": true,
+                    "type": "string"
+                  },
+                  "renews": {
+                    "type": "boolean"
+                  }
+                },
+                "type": "object"
+              },
+              "standing": {
+                "description": "The one standing every screen shows (MemberStatus.standing/3).",
+                "nullable": true,
+                "properties": {
+                  "access_until": {
+                    "nullable": true,
+                    "type": "string"
+                  },
+                  "benefit": {
+                    "nullable": true,
+                    "type": "string"
+                  },
+                  "grace_until": {
+                    "nullable": true,
+                    "type": "string"
+                  },
+                  "outstanding_cents": {
+                    "type": "integer"
+                  },
+                  "status": {
+                    "nullable": true,
+                    "type": "string"
+                  },
+                  "unpaid_since": {
+                    "nullable": true,
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            },
+            "type": "object"
+          },
+          "person": {
+            "properties": {
+              "avatar_url": {
+                "nullable": true,
+                "type": "string"
+              },
+              "handle": {
+                "nullable": true,
+                "type": "string"
+              },
+              "id": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "nickname": {
+                "nullable": true,
+                "type": "string"
+              }
+            },
+            "required": [
+              "id"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "person",
+          "finance_access"
+        ],
+        "title": "PersonCard",
+        "type": "object"
+      },
       "PersonConversation": {
         "properties": {
           "buddy": {
@@ -198805,6 +198936,30 @@
                             "additionalProperties": true,
                             "type": "object"
                           },
+                          "people": {
+                            "description": "Who it is about (ANR 2026-11-29): one person, or up to three of a stack, with their current name and photo; empty when it is about nobody.",
+                            "items": {
+                              "properties": {
+                                "avatar_url": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "id": {
+                                  "format": "uuid",
+                                  "type": "string"
+                                },
+                                "nickname": {
+                                  "nullable": true,
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "id"
+                              ],
+                              "type": "object"
+                            },
+                            "type": "array"
+                          },
                           "read_at": {
                             "format": "date-time",
                             "nullable": true,
@@ -319769,6 +319924,191 @@
           }
         ],
         "summary": "Get the common role-aware admin user profile shell",
+        "tags": [
+          "Admin Users"
+        ]
+      }
+    },
+    "/api/org/{organization_slug}/admin/users/{id}/card": {
+      "get": {
+        "callbacks": {},
+        "description": "Name, @handle and photo for any staff member of the box; `directory` (roles, member since, last class) with `view_directory`, `membership` (package and standing) with `view_membership_status` (the debt only with `take_payments`/`view_finance_reports`), `contact` with `view_billing_contacts`. A coach with scope `own` gets those for their own clients only; null where the caller may not see it.",
+        "operationId": "PaleeWeb.AdminUserController.card",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "contact": {
+                      "nullable": true,
+                      "properties": {
+                        "email": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "phone_e164": {
+                          "nullable": true,
+                          "type": "string"
+                        }
+                      },
+                      "type": "object"
+                    },
+                    "directory": {
+                      "nullable": true,
+                      "properties": {
+                        "last_visit_at": {
+                          "format": "date-time",
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "member_since": {
+                          "format": "date-time",
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "roles": {
+                          "items": {
+                            "type": "string"
+                          },
+                          "type": "array"
+                        }
+                      },
+                      "required": [
+                        "roles"
+                      ],
+                      "type": "object"
+                    },
+                    "finance_access": {
+                      "description": "Whether the caller may open the person's «Οικονομικά».",
+                      "type": "boolean"
+                    },
+                    "membership": {
+                      "nullable": true,
+                      "properties": {
+                        "package": {
+                          "nullable": true,
+                          "properties": {
+                            "ends_on": {
+                              "format": "date",
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "name": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "renews": {
+                              "type": "boolean"
+                            }
+                          },
+                          "type": "object"
+                        },
+                        "standing": {
+                          "description": "The one standing every screen shows (MemberStatus.standing/3).",
+                          "nullable": true,
+                          "properties": {
+                            "access_until": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "benefit": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "grace_until": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "outstanding_cents": {
+                              "type": "integer"
+                            },
+                            "status": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "unpaid_since": {
+                              "nullable": true,
+                              "type": "string"
+                            }
+                          },
+                          "type": "object"
+                        }
+                      },
+                      "type": "object"
+                    },
+                    "person": {
+                      "properties": {
+                        "avatar_url": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "handle": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "id": {
+                          "format": "uuid",
+                          "type": "string"
+                        },
+                        "nickname": {
+                          "nullable": true,
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "person",
+                    "finance_access"
+                  ],
+                  "title": "PersonCard",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Person card"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Not found"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "The person card staff see on hover (ANR 2026-11-29)",
         "tags": [
           "Admin Users"
         ]

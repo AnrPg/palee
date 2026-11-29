@@ -438,6 +438,16 @@ defmodule Palee.Organizations do
     end
   end
 
+  @doc "When the person joined the box (their membership), nil when they hold none."
+  def joined_at(context, user_id) do
+    RepoContext.run(context, fn ->
+      case OrganizationStore.get_membership(context.organization_id, user_id) do
+        %{joined_at: joined_at} -> joined_at
+        _none -> nil
+      end
+    end)
+  end
+
   @doc """
   Sets the location a member's gym opens on (Phase 2). Callers decide who may
   set it; the database keeps the location inside the same gym.

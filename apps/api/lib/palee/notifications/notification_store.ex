@@ -27,6 +27,10 @@ defmodule Palee.Notifications.NotificationStore do
     do: adapter().count_unread_in_group(user_id, group_key)
 
   @impl true
+  def recent_payloads_in_groups(user_id, group_keys, per_group),
+    do: adapter().recent_payloads_in_groups(user_id, group_keys, per_group)
+
+  @impl true
   def mark_read_matching(user_id, filter), do: adapter().mark_read_matching(user_id, filter)
 
   @impl true

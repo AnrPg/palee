@@ -1392,6 +1392,7 @@ defmodule PaleeWeb.Router do
     post("/users/roles/changes/preview", AdminUserController, :preview_client_roles)
     post("/users/roles/changes", AdminUserController, :change_client_roles)
     get("/users/:id", AdminUserController, :show)
+    get("/users/:id/card", AdminUserController, :card)
     get("/users/:id/finance", AdminUserController, :finance)
     get("/users/:id/training-history", AdminUserController, :training_history)
     get("/users/:id/history", TrainingHistoryController, :for_user)
