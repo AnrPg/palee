@@ -7,6 +7,12 @@ defmodule PaleeWeb.Schemas.Fiscal do
   @date %Schema{type: :string, format: :date}
   @time %Schema{type: :string, format: :"date-time"}
   @text %Schema{type: :string, nullable: true, maxLength: 200}
+  # ADR-830: which documents the box issues; null until the box chooses.
+  @document_issuance %Schema{
+    type: :string,
+    nullable: true,
+    enum: ["receipts", "invoices", "receipts_and_invoices", "none"]
+  }
 
   def uuid, do: @uuid
 
@@ -75,6 +81,7 @@ defmodule PaleeWeb.Schemas.Fiscal do
           id: @uuid,
           country_code: %Schema{type: :string},
           vat_scheme: %Schema{type: :string, enum: ["standard", "small_business", "exempt"]},
+          document_issuance: @document_issuance,
           currency: %Schema{type: :string},
           branch_code: %Schema{type: :integer},
           fiscal_year_start_month: %Schema{type: :integer},
@@ -114,9 +121,111 @@ defmodule PaleeWeb.Schemas.Fiscal do
         |> Map.merge(%{
           country_code: %Schema{type: :string, minLength: 2, maxLength: 2},
           vat_scheme: %Schema{type: :string, enum: ["standard", "small_business", "exempt"]},
+          document_issuance: @document_issuance,
           branch_code: %Schema{type: :integer, minimum: 0, maximum: 9999},
           fiscal_year_start_month: %Schema{type: :integer, minimum: 1, maximum: 12}
         })
+    }
+  end
+
+  @buyer_text ~w(name tax_id vat_number tax_office street building_number postal_code city
+                 email)a
+
+  @doc "ADR-830: a buyer's billing details, as typed (checked by the server)."
+  def buyer_body do
+    %Schema{
+      type: :object,
+      additionalProperties: false,
+      properties:
+        @buyer_text
+        |> Map.new(&{&1, @text})
+        |> Map.put(:country_code, %Schema{type: :string, nullable: true, maxLength: 2})
+    }
+  end
+
+  @doc "ADR-830: billing details kept for a member or a corporate client."
+  def buyer_profile do
+    %Schema{
+      type: :object,
+      nullable: true,
+      properties:
+        @buyer_text
+        |> Map.new(&{&1, @text})
+        |> Map.merge(%{
+          id: @uuid,
+          country_code: %Schema{type: :string},
+          updated_at: @time
+        }),
+      required: [:city, :country_code, :id, :name, :postal_code, :street]
+    }
+  end
+
+  @doc "ADR-830: billing details, which documents the box issues and the ΑΦΜ look-up."
+  def billing_details do
+    %Schema{
+      type: :object,
+      properties: %{
+        document_issuance: @document_issuance,
+        lookup: %Schema{
+          type: :boolean,
+          description: "The box's AADE registry is connected: the ΑΦΜ fills in the rest."
+        },
+        profile: buyer_profile()
+      },
+      required: [:document_issuance, :lookup, :profile]
+    }
+  end
+
+  @doc "ADR-830: what AADE's registry holds for an ΑΦΜ, shaped as a buyer."
+  def buyer_lookup do
+    %Schema{
+      type: :object,
+      properties: %{
+        buyer: %Schema{
+          type: :object,
+          properties:
+            @buyer_text
+            |> Map.new(&{&1, %Schema{type: :string}})
+            |> Map.put(:country_code, %Schema{type: :string})
+        }
+      },
+      required: [:buyer]
+    }
+  end
+
+  @doc "ADR-830: «Μετατροπή σε τιμολόγιο»."
+  def convert_body do
+    %Schema{
+      type: :object,
+      additionalProperties: false,
+      properties: %{buyer: buyer_body()},
+      required: [:buyer]
+    }
+  end
+
+  def conversion do
+    %Schema{
+      type: :object,
+      properties: %{credit_note: document(), invoice: document()},
+      required: [:credit_note, :invoice]
+    }
+  end
+
+  @doc "ADR-830: the document one desk payment asks for."
+  def document_request do
+    %Schema{
+      type: :object,
+      nullable: true,
+      additionalProperties: false,
+      properties: %{
+        kind: %Schema{type: :string, enum: ["receipt", "invoice"]},
+        buyer: buyer_body(),
+        remember: %Schema{
+          type: :boolean,
+          description: "Keep the billing details for the member's next payments."
+        }
+      },
+      required: [:kind]
     }
   end
 
@@ -194,8 +303,16 @@ defmodule PaleeWeb.Schemas.Fiscal do
         credit_reason: %Schema{
           type: :string,
           nullable: true,
-          enum: ["product_return", "billing_error", "subscription_cancelled", "other"],
-          description: "Why a credit note was issued (ADR-265); null on other documents."
+          enum: [
+            "product_return",
+            "billing_error",
+            "subscription_cancelled",
+            "other",
+            "invoice_requested"
+          ],
+          description:
+            "Why a credit note was issued (ADR-265; `invoice_requested`: the receipt was " <>
+              "replaced by an invoice, ADR-830); null on other documents."
         },
         source_type: %Schema{type: :string, nullable: true},
         source_id: %Schema{@uuid | nullable: true},
@@ -239,6 +356,9 @@ defmodule PaleeWeb.Schemas.Fiscal do
           document().properties
           |> Map.put(:credit_notes, %Schema{type: :array, items: document()})
           |> Map.put(:refund_option, refund_option())
+          # ADR-830: the invoice that replaced this receipt, and whether it can be.
+          |> Map.put(:replaced_by, %Schema{document() | nullable: true})
+          |> Map.put(:convertible, %Schema{type: :boolean})
     }
   end
 

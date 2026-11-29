@@ -23,6 +23,7 @@ import { YourDataSection } from "@/components/account/YourDataSection";
 import { BusinessAccountSettings } from "@/components/business/BusinessAccountSettings";
 import { AvatarEditorModal } from "@/components/profile/AvatarEditorModal";
 import { CollapsibleSection } from "@/components/profile/CollapsibleSection";
+import { MyBillingDetailsSection } from "@/components/billing/MyBillingDetailsSection";
 import { DiplomaSignatureSection } from "@/components/profile/DiplomaSignatureSection";
 import { NotificationSettings } from "@/components/notifications/NotificationSettings";
 import { AutomaticMessagesSettings } from "@/components/settings/AutomaticMessagesSettings";
@@ -296,6 +297,9 @@ export function ProfilePage() {
         >
           <IdentitySettings />
         </CollapsibleSection>
+
+        {/* ADR-830: «Στοιχεία τιμολόγησης», only where a box of theirs issues invoices. */}
+        <MyBillingDetailsSection />
 
         <CollapsibleSection id="avatar" title={i18n("avatar7631b26")} description={i18n("profilePictureaeb8371")}>
           <div className="space-y-5">

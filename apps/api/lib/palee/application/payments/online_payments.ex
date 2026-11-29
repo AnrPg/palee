@@ -6,6 +6,7 @@ defmodule Palee.Application.Payments.OnlinePayments do
   later invoices, and manage their saved cards.
   """
 
+  alias Palee.Application.Fiscal.PaymentDocuments
   alias Palee.Application.Payments.{CardSurcharges, OnlineSales, Webhooks}
   alias Palee.Application.{PublicURL, SignedToken}
   alias Palee.Identity
@@ -238,7 +239,9 @@ defmodule Palee.Application.Payments.OnlinePayments do
   def pay_invoice(context, invoice_id, params) do
     language = language(params[:language])
 
-    with {:ok, invoice} <- member_invoice(context, invoice_id) do
+    with {:ok, invoice} <- member_invoice(context, invoice_id),
+         # ADR-830: a box that issues only invoices needs the buyer's details.
+         :ok <- PaymentDocuments.check(context, context.user_id) do
       save? = params[:save_card] == true
       base = PublicURL.base_url() |> String.trim_trailing("/")
 

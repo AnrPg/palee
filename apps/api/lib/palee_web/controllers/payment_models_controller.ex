@@ -232,7 +232,13 @@ defmodule PaleeWeb.PaymentModelsController do
       Map.get(body_params(conn), :on) ||
         Palee.Organizations.local_today(conn.assigns.tenant_context.organization_id)
 
-    with {:ok, invoice} <- Finance.generate_corporate_invoice(conn.assigns.tenant_context, id, on) do
+    with {:ok, invoice} <-
+           CorporateInvoicing.generate(
+             conn.assigns.tenant_context,
+             id,
+             on,
+             GuardianPlug.current_resource(conn).id
+           ) do
       conn |> put_status(:created) |> json(%{invoice: invoice})
     end
   end
@@ -256,7 +262,12 @@ defmodule PaleeWeb.PaymentModelsController do
     status = Map.get(conn.body_params, :status)
 
     with {:ok, invoice} <-
-           Finance.set_corporate_invoice_status(conn.assigns.tenant_context, id, status) do
+           CorporateInvoicing.set_status(
+             conn.assigns.tenant_context,
+             id,
+             status,
+             GuardianPlug.current_resource(conn).id
+           ) do
       json(conn, %{invoice: invoice})
     end
   end

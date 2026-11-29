@@ -114,6 +114,10 @@ msgstr "Verwijderde financiële gegevens"
 msgid "Credit notes"
 msgstr "Creditnota’s"
 
+# Kind `fiscal.convert_to_invoice`.
+msgid "Receipts turned into invoices"
+msgstr "Bonnen omgezet in facturen"
+
 # Kind `fiscal.connection_save`.
 msgid "Fiscal connection changes"
 msgstr "Wijzigingen in fiscale koppelingen"

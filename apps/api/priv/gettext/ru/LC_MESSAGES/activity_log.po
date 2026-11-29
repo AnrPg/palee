@@ -115,6 +115,10 @@ msgstr "Удалённые финансовые записи"
 msgid "Credit notes"
 msgstr "Кредит-ноты"
 
+# Kind `fiscal.convert_to_invoice`.
+msgid "Receipts turned into invoices"
+msgstr "Чеки, заменённые счетами-фактурами"
+
 # Kind `fiscal.connection_save`.
 msgid "Fiscal connection changes"
 msgstr "Изменения налоговых подключений"

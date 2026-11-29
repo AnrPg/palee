@@ -13,7 +13,13 @@ defmodule Palee.Application.Payments.TerminalPayments do
   ADR-264, a walk-in).
   """
 
-  alias Palee.Application.Fiscal.{FiscalDocumentRendering, FiscalReporting, ReceiptLinks}
+  alias Palee.Application.Fiscal.{
+    FiscalDocumentRendering,
+    FiscalReporting,
+    PaymentDocuments,
+    ReceiptLinks
+  }
+
   alias Palee.Application.{GoLive, UpdateFinanceMember}
   alias Palee.Application.Payments.CardSurcharges
   alias Palee.{Finance, Fiscal, Identity, Organizations}
@@ -42,6 +48,8 @@ defmodule Palee.Application.Payments.TerminalPayments do
     with :ok <- purpose_named(params),
          {:ok, purpose} <- resolve(context, params[:purpose], params),
          :ok <- GoLive.check_payment(context, purpose.user_id || user_id),
+         # ADR-830: a box that issues only invoices needs the buyer's details.
+         :ok <- PaymentDocuments.check(context, purpose.user_id || user_id),
          {:ok, payment} <-
            Terminal.start(
              context,

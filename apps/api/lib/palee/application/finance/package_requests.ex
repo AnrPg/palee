@@ -195,6 +195,7 @@ defmodule Palee.Application.Finance.PackageRequests do
                "currency" => request.currency,
                "payment_method" => params["payment_method"],
                "notes" => params["notes"],
+               "fiscal_document" => params["fiscal_document"],
                "idempotency_key" => "package-request:" <> request.id
              })
            end),

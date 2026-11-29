@@ -12,6 +12,7 @@ defmodule PaleeWeb.AdminFiscalCreditRefundTest do
   import Palee.TestFixtures
 
   @identity %{
+    "document_issuance" => "receipts",
     "legal_name" => "CrossFit Κυψέλη ΙΚΕ",
     "country_code" => "GR",
     "tax_id" => "090000045",

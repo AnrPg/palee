@@ -655,6 +655,8 @@ defmodule PaleeWeb.AdminFinanceController do
             },
             notes: %Schema{type: :string, nullable: true},
             idempotency_key: %Schema{type: :string, minLength: 1, maxLength: 200},
+            # ADR-830: the document this payment asks for (receipt or invoice).
+            fiscal_document: PaleeWeb.Schemas.Fiscal.document_request(),
             # ADR-340: the card surcharge the box's own card machine added
             # (card_manual only), and the card facts the law reads.
             surcharge_cents: %Schema{type: :integer, minimum: 0, nullable: true},

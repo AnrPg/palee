@@ -114,6 +114,10 @@ msgstr "Изтрити финансови записи"
 msgid "Credit notes"
 msgstr "Кредитни известия"
 
+# Kind `fiscal.convert_to_invoice`.
+msgid "Receipts turned into invoices"
+msgstr "Касови бележки, заменени с фактури"
+
 # Kind `fiscal.connection_save`.
 msgid "Fiscal connection changes"
 msgstr "Промени в данъчните връзки"

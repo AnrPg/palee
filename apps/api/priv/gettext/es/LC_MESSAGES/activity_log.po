@@ -114,6 +114,10 @@ msgstr "Registros financieros eliminados"
 msgid "Credit notes"
 msgstr "Notas de crédito"
 
+# Kind `fiscal.convert_to_invoice`.
+msgid "Receipts turned into invoices"
+msgstr "Recibos convertidos en facturas"
+
 # Kind `fiscal.connection_save`.
 msgid "Fiscal connection changes"
 msgstr "Cambios en las conexiones fiscales"

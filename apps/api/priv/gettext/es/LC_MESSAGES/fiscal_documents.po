@@ -202,6 +202,9 @@ msgstr "Error de facturación"
 msgid "Subscription cancelled"
 msgstr "Cancelación de la suscripción"
 
+msgid "Invoice issued instead"
+msgstr "Factura emitida en su lugar"
+
 msgid "Technical security system (TSE)"
 msgstr "Dispositivo técnico de seguridad (TSE)"
 

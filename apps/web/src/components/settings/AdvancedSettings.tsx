@@ -49,7 +49,7 @@ export const DEFAULT_VERDICTS: Record<string, SettingVerdict> = {
   "workouts.wod_goals_visible_by_default": "advanced",
   "workouts.wod_assistant_enabled": "advanced",
   "onboarding.checklist": "derive",
-  "finance.document_mode": "derive",
+  "finance.document_mode": "advanced",
   "finance.package_modules": "derive",
   "finance.subscription_grace_days": "advanced",
   "finance.subscription_expiry_reminder_days": "advanced",

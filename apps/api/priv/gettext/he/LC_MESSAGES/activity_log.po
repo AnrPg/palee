@@ -114,6 +114,10 @@ msgstr "רשומות כספיות שנמחקו"
 msgid "Credit notes"
 msgstr "חשבוניות זיכוי"
 
+# Kind `fiscal.convert_to_invoice`.
+msgid "Receipts turned into invoices"
+msgstr "קבלות שהומרו לחשבוניות"
+
 # Kind `fiscal.connection_save`.
 msgid "Fiscal connection changes"
 msgstr "שינויים בחיבורי המס"

@@ -1,4 +1,6 @@
 import type { FinanceRecord } from "@/api/finance";
+import { issuesInvoices, type DocumentIssuance } from "@/api/fiscal";
+import { buyerBody, missingBuyerFields, type BuyerDraft } from "@/components/fiscal/BuyerDetailsFields";
 
 /**
  * ADR-222: «Είσπραξη», money a client handed over at the desk. These are the
@@ -141,11 +143,47 @@ export function missingFields(form: ReceivePaymentForm, purpose: PaymentPurpose)
 /** ADR-340: a card surcharge on «Κάρτα στο POS», with the card facts the law read. */
 export type DeskSurcharge = { cents: number; card: Record<string, unknown> };
 
+/**
+ * ADR-830 (mockup 1A): the document this one payment leaves. `auto` follows
+ * the box and the member's kept billing details; staff may give a receipt
+ * once to a member who has them, or type billing details for an invoice
+ * (and keep them for next time).
+ */
+export type DeskFiscal = { mode: "auto" | "receipt" | "invoice"; buyer: BuyerDraft; remember: boolean };
+
+export type DeskDocument = "none" | "receipt" | "invoice" | "details_missing";
+
+export function deskDocument(issuance: DocumentIssuance | null | undefined, hasProfile: boolean, fiscal: DeskFiscal): DeskDocument {
+  if (issuance !== "receipts" && !issuesInvoices(issuance)) return "none";
+  if (issuance === "receipts") return "receipt";
+  if (fiscal.mode === "invoice") return "invoice";
+  if (fiscal.mode === "receipt" && issuance === "receipts_and_invoices") return "receipt";
+  if (hasProfile) return "invoice";
+  return issuance === "invoices" ? "details_missing" : "receipt";
+}
+
+/** The `fiscal_document` of the body: nil follows the box and the member's billing details. */
+export function fiscalDocumentRequest(issuance: DocumentIssuance | null | undefined, fiscal: DeskFiscal): FinanceRecord | null {
+  if (!issuesInvoices(issuance)) return null;
+  if (fiscal.mode === "invoice") return { kind: "invoice", buyer: buyerBody(fiscal.buyer), remember: fiscal.remember };
+  if (fiscal.mode === "receipt" && issuance === "receipts_and_invoices") return { kind: "receipt" };
+  return null;
+}
+
+/** Whether the payment can be recorded as far as its document goes. */
+export function fiscalReady(issuance: DocumentIssuance | null | undefined, hasProfile: boolean, fiscal: DeskFiscal): boolean {
+  const document = deskDocument(issuance, hasProfile, fiscal);
+  if (document === "details_missing") return false;
+  if (fiscal.mode === "invoice") return Object.keys(missingBuyerFields(fiscal.buyer)).length === 0;
+  return true;
+}
+
 export function receiveBody(
   form: ReceivePaymentForm,
   purpose: PaymentPurpose,
   idempotencyKey: string,
   surcharge: DeskSurcharge | null = null,
+  fiscalDocument: FinanceRecord | null = null,
 ): FinanceRecord {
   const body: FinanceRecord = {
     amount_cents: parseAmountCents(form.amount),
@@ -165,6 +203,7 @@ export function receiveBody(
     body.surcharge_cents = surcharge.cents;
     body.card = surcharge.card;
   }
+  if (fiscalDocument) body.fiscal_document = fiscalDocument;
   return body;
 }
 

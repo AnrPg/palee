@@ -32,7 +32,9 @@ defmodule Palee.Fiscal.Domain.FiscalDocumentPolicy do
   @max_lines 200
   @max_text 300
   # ADR-265: why a credit note was issued; part of the issued document.
-  @credit_reasons ~w(product_return billing_error subscription_cancelled other)
+  # ADR-830: `invoice_requested` is the note of a receipt replaced by an
+  # invoice («Μετατροπή σε τιμολόγιο»); only that use case gives it.
+  @credit_reasons ~w(product_return billing_error subscription_cancelled other invoice_requested)
 
   def kinds, do: @kinds ++ ["credit_note"]
   def credit_reasons, do: @credit_reasons
@@ -150,8 +152,8 @@ defmodule Palee.Fiscal.Domain.FiscalDocumentPolicy do
     buyer =
       buyer
       |> Map.take(
-        ~w(name tax_id vat_number street building_number postal_code city region country_code email
-           peppol_id reference)a
+        ~w(name tax_id vat_number tax_office street building_number postal_code city region
+           country_code email peppol_id reference)a
       )
       |> Map.new(fn {key, value} -> {key, clean(value)} end)
       |> Map.reject(fn {_key, value} -> is_nil(value) end)

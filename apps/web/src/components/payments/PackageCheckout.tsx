@@ -18,6 +18,7 @@ import { useUiLocale } from "@/i18n/use-ui-locale";
 import { formatMinorUnits } from "@/lib/finance-accounting";
 
 import { isRecurring, providerLabel, type CheckoutOrigin } from "./checkout-flow";
+import { CheckoutDocument, checkoutBlocked, useMyBillingDetails } from "./CheckoutDocument";
 import { ChoiceLabel, ChoiceRow, PayButton, usePayError, useStartCheckout } from "./PayParts";
 import { payableCents, surchargeShown, SurchargeTotal } from "./SurchargeTotal";
 
@@ -58,7 +59,10 @@ export function usePackageCheckout({
 
   const recurring = isRecurring(pkg.billing_period);
   const asksStart = Boolean(terms.data?.withdrawal_days);
-  const ready = Boolean(terms.data?.available) && (!asksStart || startNow) && (!recurring || autopay !== null);
+  // ADR-830 β: a box that issues only invoices needs the payer's billing details first.
+  const billing = useMyBillingDetails(slug);
+  const ready =
+    Boolean(terms.data?.available) && (!asksStart || startNow) && (!recurring || autopay !== null) && !checkoutBlocked(billing.data);
 
   const pay = useMutation({
     mutationFn: async () => {
@@ -81,7 +85,7 @@ export function usePackageCheckout({
     },
   });
 
-  return { terms, recurring, asksStart, startNow, setStartNow, autopay, setAutopay, ready, pay };
+  return { slug, terms, recurring, asksStart, startNow, setStartNow, autopay, setAutopay, ready, pay };
 }
 
 export function money(locale: string, cents: number, currency: string) {
@@ -168,6 +172,7 @@ export function BeforePaying({
       {surchargeShown(data.surcharge) ? (
         <SurchargeTotal label={pkg.name} amountCents={pkg.base_price_cents} currency={pkg.currency} surcharge={data.surcharge} />
       ) : null}
+      <CheckoutDocument slug={checkout.slug} />
       {!data.available ? <ErrorNotice>{t("errorUnavailable")}</ErrorNotice> : null}
       <PayButton disabled={!ready || pay.isPending} onClick={() => pay.mutate()} testId="pay-submit">
         {payLabel(payableCents(pkg.base_price_cents, data.surcharge), pkg.currency, data.provider, andBook)}

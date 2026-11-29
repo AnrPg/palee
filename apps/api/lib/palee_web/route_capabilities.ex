@@ -331,6 +331,23 @@ defmodule PaleeWeb.RouteCapabilities do
     {W.AdminFiscalRegistryController, :connection} => [:view_finance_reports],
     {W.AdminFiscalRegistryController, :save_connection} => [:manage_billing],
     {W.AdminFiscalRegistryController, :lookup} => [:manage_billing],
+    # ADR-830: the desk reads, keeps and looks up a member's billing details
+    # and turns a receipt into an invoice; companies are billing's.
+    {W.AdminFiscalBuyersController, :show_user} => [
+      :take_payments,
+      :manage_billing,
+      :view_finance_reports
+    ],
+    {W.AdminFiscalBuyersController, :save_user} => [:take_payments, :manage_billing],
+    {W.AdminFiscalBuyersController, :delete_user} => [:take_payments, :manage_billing],
+    {W.AdminFiscalBuyersController, :lookup} => [:take_payments, :manage_billing],
+    {W.AdminFiscalBuyersController, :convert} => [:take_payments, :manage_billing],
+    {W.AdminFiscalBuyersController, :show_corporate_client} => [
+      :manage_billing,
+      :view_finance_reports
+    ],
+    {W.AdminFiscalBuyersController, :save_corporate_client} => [:manage_billing],
+    {W.AdminFiscalBuyersController, :delete_corporate_client} => [:manage_billing],
     # ADR-273: the box's fiscal connections as one set and «Δοκιμή σύνδεσης».
     {W.AdminFiscalConnectionsController, :index} => [:view_finance_reports],
     {W.AdminFiscalConnectionsController, :check} => [:manage_billing],

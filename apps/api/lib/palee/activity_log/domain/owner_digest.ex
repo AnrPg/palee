@@ -42,6 +42,7 @@ defmodule Palee.ActivityLog.Domain.OwnerDigest do
     "corporate.payment_reverse" => "Company payments reversed",
     "finance_record.purge" => "Financial records deleted",
     "fiscal.credit_note" => "Credit notes",
+    "fiscal.convert_to_invoice" => "Receipts turned into invoices",
     "fiscal.connection_save" => "Fiscal connection changes",
     "package.remove" => "Subscription packages removed",
     "package.end_set" => "Subscription package end dates set by hand",

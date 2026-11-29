@@ -114,6 +114,10 @@ msgstr "Gelöschte Finanzeinträge"
 msgid "Credit notes"
 msgstr "Gutschriften"
 
+# Kind `fiscal.convert_to_invoice`.
+msgid "Receipts turned into invoices"
+msgstr "In Rechnungen umgewandelte Quittungen"
+
 # Kind `fiscal.connection_save`.
 msgid "Fiscal connection changes"
 msgstr "Änderungen an Steuerverbindungen"

@@ -43,6 +43,9 @@ function useAudienceSettings(token: string) {
 }
 
 /** The row above the package list, and its sheet. */
+// A retired package shows the «nobody» eye.
+const RETIRED_AUDIENCE: Parameters<typeof AudienceIcon>[0]["audience"] = "none";
+
 export function BoxAudienceRow({ token }: { token: string }) {
   const t = useTranslations("PackageAudience");
   const settings = useAudienceSettings(token);
@@ -190,7 +193,7 @@ export function PackageAudienceRow({ token, pkg, canManage }: { token: string; p
   const interactive = canManage && !retired;
   const body = (
     <>
-      <AudienceIcon audience={retired ? "none" : audience} muted={retired} />
+      <AudienceIcon audience={retired ? RETIRED_AUDIENCE : audience} muted={retired} />
       <span className="min-w-0 flex-1">
         <span className="block text-sm font-semibold" style={{ color: "var(--text)" }}>{t("packageTitle")}</span>
         <span className="block truncate text-xs" style={{ color: "var(--dim)" }} data-testid="package-audience-row-summary">

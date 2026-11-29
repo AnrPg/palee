@@ -8,7 +8,56 @@ defmodule Palee.Application.CorporateInvoicing do
   a new email each time.
   """
 
+  require Logger
+
+  alias Palee.Application.Fiscal.CorporateDocuments
   alias Palee.{Email, Finance, Organizations}
+
+  @doc """
+  Staff invoice a client's period now: the corporate invoice and, when the
+  box issues invoices, its legal invoice (ADR-830).
+  """
+  def generate(context, client_id, %Date{} = on, actor_id) do
+    with {:ok, invoice} <- Finance.generate_corporate_invoice(context, client_id, on) do
+      issue_document(context, invoice, actor_id)
+      {:ok, invoice}
+    end
+  end
+
+  @doc """
+  Staff void a corporate invoice with no payments; its legal invoice, if
+  one was issued, is credited in full (ADR-830).
+  """
+  def set_status(context, invoice_id, status, actor_id) do
+    with {:ok, invoice} <- Finance.set_corporate_invoice_status(context, invoice_id, status) do
+      if invoice.status == "void", do: credit_document(context, invoice, actor_id)
+      {:ok, invoice}
+    end
+  end
+
+  # The corporate invoice stands whatever happens to its legal document;
+  # a failure is logged and the daily run's next pass does not retry it, so
+  # staff see the missing document in «Παραστατικά».
+  defp issue_document(context, invoice, actor_id) do
+    case CorporateDocuments.issue(context, invoice, actor_id, DateTime.utc_now()) do
+      {:ok, _issued} -> :ok
+      {:error, reason} -> log_failure("issue", invoice, reason)
+    end
+  end
+
+  defp credit_document(context, invoice, actor_id) do
+    case CorporateDocuments.credit(context, invoice, actor_id, DateTime.utc_now()) do
+      {:ok, _credited} -> :ok
+      {:error, reason} -> log_failure("credit", invoice, reason)
+    end
+  end
+
+  defp log_failure(step, invoice, reason) do
+    Logger.warning(
+      "corporate_fiscal_document_failed step=#{step} corporate_invoice_id=#{invoice.id} " <>
+        "reason=#{inspect(reason)}"
+    )
+  end
 
   @doc "The daily run for one organization; returns what it did."
   def run(%{organization: organization, settings: settings}, %Date{} = today) do
@@ -16,6 +65,8 @@ defmodule Palee.Application.CorporateInvoicing do
     sender = sender(organization, settings)
 
     issued = Finance.issue_due_corporate_invoices(context, today)
+    # ADR-830: the box's legal invoice, when it issues invoices.
+    CorporateDocuments.issue_all(context, issued, DateTime.utc_now())
     Enum.each(issued, &deliver(:issued, &1, &1.client, sender, "issued"))
 
     overdue = Finance.mark_overdue_corporate_invoices(context, today)

@@ -118,6 +118,10 @@ msgstr "سجلات مالية حُذفت"
 msgid "Credit notes"
 msgstr "إشعارات دائنة"
 
+# Kind `fiscal.convert_to_invoice`.
+msgid "Receipts turned into invoices"
+msgstr "إيصالات حُوّلت إلى فواتير"
+
 # Kind `fiscal.connection_save`.
 msgid "Fiscal connection changes"
 msgstr "تغييرات الاتصالات الضريبية"

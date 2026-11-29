@@ -507,3 +507,86 @@ test.describe("Finance › Documents", () => {
     await expect(page.getByTestId("fiscal-export-format-datev")).toHaveAttribute("aria-checked", "true");
   });
 });
+
+// ADR-830 (mockups 2A and γ): «Τι παραστατικό εκδίδει το box» and
+// «Μετατροπή σε τιμολόγιο».
+test.describe("Receipts and invoices", () => {
+  test("a box that has not chosen picks what it issues on the billing details page", async ({ page }) => {
+    await signIn(page);
+    let saved: Record<string, unknown> | null = null;
+    await page.route("**/api/org/box1/admin/fiscal/countries", (route) => route.fulfill(json({ countries: [DE, GR], vat_schemes: ["standard", "small_business", "exempt"] })));
+    await page.route("**/api/org/box1/admin/fiscal/connections", (route) => route.fulfill(json(connections({}))));
+    await page.route("**/api/org/box1/admin/fiscal/identity", (route) => {
+      if (route.request().method() === "PUT") {
+        saved = bodyOf(route.request());
+        return route.fulfill(json({ ...greekIdentity, identity: { ...greekIdentity.identity, ...saved } }));
+      }
+      return route.fulfill(json({ ...greekIdentity, identity: { ...greekIdentity.identity, document_issuance: null } }));
+    });
+
+    await page.goto("/admin/settings/billing");
+    const card = page.getByTestId("document-issuance");
+    await expect(card.getByTestId("document-issuance-unset")).toBeVisible();
+    await expect(card).toContainText("myDATA");
+    const both = card.getByTestId("document-issuance-receipts_and_invoices");
+    await expect(both).toBeVisible();
+    await expect(both).toBeEnabled();
+    await both.click();
+    await expect.poll(() => saved).toEqual({ document_issuance: "receipts_and_invoices" });
+    await expect(card.getByTestId("document-issuance-unset")).toBeHidden();
+  });
+
+  test("a receipt becomes an invoice: credit note and invoice in one step", async ({ page }) => {
+    await signIn(page);
+    let converted: Record<string, unknown> | null = null;
+    const invoice = { ...i031, id: "d9", number: "I-000032", issue_date: today, issued_at: `${today}T11:00:00`, buyer: { name: "ACME S.A.", tax_id: "094014201" } };
+    await page.route("**/api/org/box1/admin/fiscal/documents?**", (route) => route.fulfill(json({ documents: [r418], total: 1 })));
+    await page.route("**/api/org/box1/admin/fiscal/closings?**", (route) => route.fulfill(json({ closings: [] })));
+    await page.route("**/api/org/box1/admin/fiscal/documents/d1", (route) =>
+      route.fulfill(
+        json({
+          document: {
+            ...r418,
+            lines,
+            tax_breakdown: [{ tax_category: "standard", rate_bp: 2400, net_cents: 10000, tax_cents: 2400, gross_cents: 12400 }],
+            credit_notes: [],
+            convertible: !converted,
+            replaced_by: converted ? invoice : null,
+          },
+        }),
+      ),
+    );
+    await page.route("**/api/org/box1/admin/fiscal/documents/d9", (route) =>
+      route.fulfill(json({ document: { ...invoice, lines, credit_notes: [], convertible: false, replaced_by: null } })),
+    );
+    await page.route("**/api/org/box1/admin/fiscal/documents/d1/invoice", (route) => {
+      converted = bodyOf(route.request());
+      return route.fulfill(
+        json({ credit_note: { ...r418, id: "c11", number: "C-000011", kind: "credit_note", credit_reason: "invoice_requested" }, invoice }, 201),
+      );
+    });
+
+    await page.goto("/admin/finance?tab=documents");
+    await page.getByTestId("fiscal-doc-R-000418").click();
+    const open = page.getByTestId("fiscal-document-panel").getByTestId("fiscal-doc-convert");
+    await expect(open).toBeVisible();
+    await expect(open).toBeEnabled();
+    await open.click();
+
+    const panel = page.getByTestId("fiscal-convert-panel");
+    const confirm = panel.getByTestId("fiscal-convert-confirm");
+    await expect(confirm).toBeEnabled();
+    await confirm.click();
+    await expect(panel.getByTestId("buyer-name")).toHaveAttribute("aria-invalid", "true");
+
+    await panel.getByTestId("buyer-tax_id").fill("094014201");
+    await panel.getByTestId("buyer-name").fill("ACME S.A.");
+    await panel.getByTestId("buyer-street").fill("Panepistimiou");
+    await panel.getByTestId("buyer-postal_code").fill("10564");
+    await panel.getByTestId("buyer-city").fill("Athens");
+    await confirm.click();
+
+    await expect.poll(() => converted).toMatchObject({ buyer: { tax_id: "094014201", name: "ACME S.A.", city: "Athens" } });
+    await expect(page.getByTestId("fiscal-document-panel")).toContainText("I-000032");
+  });
+});

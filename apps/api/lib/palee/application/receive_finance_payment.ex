@@ -16,14 +16,31 @@ defmodule Palee.Application.ReceiveFinancePayment do
   """
   def call(context, user_id, admin_id, params) do
     {surcharge, params} = desk_surcharge(params)
+    {fiscal_document, params} = Map.pop(params, "fiscal_document")
 
     with :ok <- desk_method(params),
          :ok <- check_desk_surcharge(context, surcharge, params),
          :ok <- GoLive.check_payment(context, user_id),
+         # ADR-830: the document staff chose, checked before money is recorded.
+         {:ok, request} <- PaymentDocuments.fiscal_request(context, fiscal_document),
+         :ok <- PaymentDocuments.check(context, user_id, request),
          {:ok, received} <- call(user_id, admin_id, params),
          {:ok, received} <- record_desk_surcharge(context, user_id, admin_id, surcharge, received) do
+      remember_buyer(context, user_id, request, admin_id)
+
       # ADR-262: the legal document of the money received.
+      received =
+        Map.merge(received, %{payer_user_id: user_id, fiscal_request: request})
+
       {:ok, PaymentDocuments.attach(context, received, admin_id)}
+    end
+  end
+
+  # The billing details were validated above; keeping them never undoes the payment.
+  defp remember_buyer(context, user_id, request, admin_id) do
+    case PaymentDocuments.remember(context, user_id, request, admin_id) do
+      {:ok, _profile} -> :ok
+      {:error, _reason} -> :ok
     end
   end
 
@@ -112,6 +129,7 @@ defmodule Palee.Application.ReceiveFinancePayment do
       # ADR-340: the card surcharge the member was shown, on the same receipt.
       received
       |> Map.merge(surcharge(params))
+      |> Map.put(:payer_user_id, user_id)
       |> then(&with_fiscal_document(context, &1, nil))
     end
   end
@@ -137,6 +155,7 @@ defmodule Palee.Application.ReceiveFinancePayment do
            end) do
       received
       |> Map.merge(surcharge(params))
+      |> Map.put(:payer_user_id, user_id)
       |> then(&with_fiscal_document(context, &1, params["created_by_id"]))
     end
   end

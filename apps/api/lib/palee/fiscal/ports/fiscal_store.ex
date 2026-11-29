@@ -22,6 +22,12 @@ defmodule Palee.Fiscal.Ports.FiscalStore do
   @callback get_identity(context()) :: map() | nil
   @callback save_identity(context(), map()) :: result(map())
 
+  @typedoc "ADR-830: whose billing details: a member or a corporate client."
+  @type buyer_owner :: {:user, Ecto.UUID.t()} | {:corporate_client, Ecto.UUID.t()}
+  @callback get_buyer_profile(context(), buyer_owner()) :: map() | nil
+  @callback save_buyer_profile(context(), buyer_owner(), map()) :: result(map())
+  @callback delete_buyer_profile(context(), buyer_owner()) :: :ok
+
   # Who manages the connections (ADR-273)
   @doc "`%{managed_by, updated_by_id, updated_at}` or nil (no row: the owner)."
   @callback get_connection_setting(context()) :: map() | nil

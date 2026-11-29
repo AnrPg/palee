@@ -10,6 +10,9 @@ defmodule Palee.Fiscal.Domain.BusinessIdentityPolicy do
   alias Palee.Fiscal.Domain.{CountryProfile, Iban, TaxId}
 
   @vat_schemes ~w(standard small_business exempt)
+  # ADR-830: which fiscal documents the box issues (`none`: it issues them
+  # elsewhere). Nil until the box chooses; Palee then issues nothing.
+  @document_issuances ~w(receipts invoices receipts_and_invoices none)
   @text_fields ~w(legal_name trade_name tax_office activity_code street building_number
                   postal_code city region email phone)a
   @id_fields ~w(tax_id vat_number registration_number)a
@@ -17,11 +20,19 @@ defmodule Palee.Fiscal.Domain.BusinessIdentityPolicy do
   @max_text 200
 
   def vat_schemes, do: @vat_schemes
+  def document_issuances, do: @document_issuances
 
   @doc "Fields a caller may set."
   def fields,
     do:
-      [:country_code, :vat_scheme, :document_language, :branch_code, :fiscal_year_start_month] ++
+      [
+        :country_code,
+        :vat_scheme,
+        :document_language,
+        :branch_code,
+        :fiscal_year_start_month,
+        :document_issuance
+      ] ++
         @text_fields ++ @id_fields ++ @bank_fields
 
   @doc """
@@ -37,6 +48,7 @@ defmodule Palee.Fiscal.Domain.BusinessIdentityPolicy do
       %{}
       |> check_country(country)
       |> check_scheme(merged[:vat_scheme] || "standard")
+      |> check_issuance(merged[:document_issuance])
       |> check_language(country, merged[:document_language])
       |> check_branch(merged[:branch_code])
       |> check_year_start(merged[:fiscal_year_start_month])
@@ -82,6 +94,10 @@ defmodule Palee.Fiscal.Domain.BusinessIdentityPolicy do
 
   defp check_scheme(errors, scheme) when scheme in @vat_schemes, do: errors
   defp check_scheme(errors, _scheme), do: Map.put(errors, :vat_scheme, :invalid)
+
+  defp check_issuance(errors, nil), do: errors
+  defp check_issuance(errors, issuance) when issuance in @document_issuances, do: errors
+  defp check_issuance(errors, _issuance), do: Map.put(errors, :document_issuance, :invalid)
 
   defp check_language(errors, _country, nil), do: errors
 

@@ -1306,7 +1306,10 @@
               "event.trial_offer",
               "event.update",
               "finance_record.purge",
+              "fiscal.buyer_delete",
+              "fiscal.buyer_save",
               "fiscal.connection_save",
+              "fiscal.convert_to_invoice",
               "fiscal.credit_note",
               "fiscal.document_email",
               "fiscal.einvoice_retry",
@@ -1895,7 +1898,10 @@
                     "event.trial_offer",
                     "event.update",
                     "finance_record.purge",
+                    "fiscal.buyer_delete",
+                    "fiscal.buyer_save",
                     "fiscal.connection_save",
+                    "fiscal.convert_to_invoice",
                     "fiscal.credit_note",
                     "fiscal.document_email",
                     "fiscal.einvoice_retry",
@@ -60398,7 +60404,10 @@
               "event.trial_offer",
               "event.update",
               "finance_record.purge",
+              "fiscal.buyer_delete",
+              "fiscal.buyer_save",
               "fiscal.connection_save",
+              "fiscal.convert_to_invoice",
               "fiscal.credit_note",
               "fiscal.document_email",
               "fiscal.einvoice_retry",
@@ -60916,7 +60925,10 @@
                     "event.trial_offer",
                     "event.update",
                     "finance_record.purge",
+                    "fiscal.buyer_delete",
+                    "fiscal.buyer_save",
                     "fiscal.connection_save",
+                    "fiscal.convert_to_invoice",
                     "fiscal.credit_note",
                     "fiscal.document_email",
                     "fiscal.einvoice_retry",
@@ -200907,7 +200919,10 @@
                               "event.trial_offer",
                               "event.update",
                               "finance_record.purge",
+                              "fiscal.buyer_delete",
+                              "fiscal.buyer_save",
                               "fiscal.connection_save",
+                              "fiscal.convert_to_invoice",
                               "fiscal.credit_note",
                               "fiscal.document_email",
                               "fiscal.einvoice_retry",
@@ -246325,6 +246340,83 @@
                     "nullable": true,
                     "type": "string"
                   },
+                  "fiscal_document": {
+                    "additionalProperties": false,
+                    "nullable": true,
+                    "properties": {
+                      "buyer": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "building_number": {
+                            "maxLength": 200,
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "city": {
+                            "maxLength": 200,
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "country_code": {
+                            "maxLength": 2,
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "email": {
+                            "maxLength": 200,
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "name": {
+                            "maxLength": 200,
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "postal_code": {
+                            "maxLength": 200,
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "street": {
+                            "maxLength": 200,
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "tax_id": {
+                            "maxLength": 200,
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "tax_office": {
+                            "maxLength": 200,
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "vat_number": {
+                            "maxLength": 200,
+                            "nullable": true,
+                            "type": "string"
+                          }
+                        },
+                        "type": "object"
+                      },
+                      "kind": {
+                        "enum": [
+                          "receipt",
+                          "invoice"
+                        ],
+                        "type": "string"
+                      },
+                      "remember": {
+                        "description": "Keep the billing details for the member's next payments.",
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "kind"
+                    ],
+                    "type": "object"
+                  },
                   "idempotency_key": {
                     "maxLength": 200,
                     "minLength": 1,
@@ -247421,6 +247513,83 @@
             "application/json": {
               "schema": {
                 "properties": {
+                  "fiscal_document": {
+                    "additionalProperties": false,
+                    "nullable": true,
+                    "properties": {
+                      "buyer": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "building_number": {
+                            "maxLength": 200,
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "city": {
+                            "maxLength": 200,
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "country_code": {
+                            "maxLength": 2,
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "email": {
+                            "maxLength": 200,
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "name": {
+                            "maxLength": 200,
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "postal_code": {
+                            "maxLength": 200,
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "street": {
+                            "maxLength": 200,
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "tax_id": {
+                            "maxLength": 200,
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "tax_office": {
+                            "maxLength": 200,
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "vat_number": {
+                            "maxLength": 200,
+                            "nullable": true,
+                            "type": "string"
+                          }
+                        },
+                        "type": "object"
+                      },
+                      "kind": {
+                        "enum": [
+                          "receipt",
+                          "invoice"
+                        ],
+                        "type": "string"
+                      },
+                      "remember": {
+                        "description": "Keep the billing details for the member's next payments.",
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "kind"
+                    ],
+                    "type": "object"
+                  },
                   "notes": {
                     "maxLength": 500,
                     "nullable": true,
@@ -253486,6 +253655,977 @@
         ]
       }
     },
+    "/api/org/{organization_slug}/admin/fiscal/buyers/corporate-clients/{id}": {
+      "delete": {
+        "callbacks": {},
+        "operationId": "PaleeWeb.AdminFiscalBuyersController.delete_corporate_client",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "document_issuance": {
+                      "enum": [
+                        "receipts",
+                        "invoices",
+                        "receipts_and_invoices",
+                        "none"
+                      ],
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "lookup": {
+                      "description": "The box's AADE registry is connected: the ΑΦΜ fills in the rest.",
+                      "type": "boolean"
+                    },
+                    "profile": {
+                      "nullable": true,
+                      "properties": {
+                        "building_number": {
+                          "maxLength": 200,
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "city": {
+                          "maxLength": 200,
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "country_code": {
+                          "type": "string"
+                        },
+                        "email": {
+                          "maxLength": 200,
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "id": {
+                          "format": "uuid",
+                          "type": "string"
+                        },
+                        "name": {
+                          "maxLength": 200,
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "postal_code": {
+                          "maxLength": 200,
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "street": {
+                          "maxLength": 200,
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "tax_id": {
+                          "maxLength": 200,
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "tax_office": {
+                          "maxLength": 200,
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "updated_at": {
+                          "format": "date-time",
+                          "type": "string"
+                        },
+                        "vat_number": {
+                          "maxLength": 200,
+                          "nullable": true,
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "city",
+                        "country_code",
+                        "id",
+                        "name",
+                        "postal_code",
+                        "street"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "document_issuance",
+                    "lookup",
+                    "profile"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Billing details"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Forget a corporate client's billing details",
+        "tags": [
+          "Fiscal"
+        ]
+      },
+      "get": {
+        "callbacks": {},
+        "operationId": "PaleeWeb.AdminFiscalBuyersController.show_corporate_client",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "document_issuance": {
+                      "enum": [
+                        "receipts",
+                        "invoices",
+                        "receipts_and_invoices",
+                        "none"
+                      ],
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "lookup": {
+                      "description": "The box's AADE registry is connected: the ΑΦΜ fills in the rest.",
+                      "type": "boolean"
+                    },
+                    "profile": {
+                      "nullable": true,
+                      "properties": {
+                        "building_number": {
+                          "maxLength": 200,
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "city": {
+                          "maxLength": 200,
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "country_code": {
+                          "type": "string"
+                        },
+                        "email": {
+                          "maxLength": 200,
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "id": {
+                          "format": "uuid",
+                          "type": "string"
+                        },
+                        "name": {
+                          "maxLength": 200,
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "postal_code": {
+                          "maxLength": 200,
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "street": {
+                          "maxLength": 200,
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "tax_id": {
+                          "maxLength": 200,
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "tax_office": {
+                          "maxLength": 200,
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "updated_at": {
+                          "format": "date-time",
+                          "type": "string"
+                        },
+                        "vat_number": {
+                          "maxLength": 200,
+                          "nullable": true,
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "city",
+                        "country_code",
+                        "id",
+                        "name",
+                        "postal_code",
+                        "street"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "document_issuance",
+                    "lookup",
+                    "profile"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Billing details"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "A corporate client's billing details for its invoices",
+        "tags": [
+          "Fiscal"
+        ]
+      },
+      "put": {
+        "callbacks": {},
+        "operationId": "PaleeWeb.AdminFiscalBuyersController.save_corporate_client",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "building_number": {
+                    "maxLength": 200,
+                    "nullable": true,
+                    "type": "string"
+                  },
+                  "city": {
+                    "maxLength": 200,
+                    "nullable": true,
+                    "type": "string"
+                  },
+                  "country_code": {
+                    "maxLength": 2,
+                    "nullable": true,
+                    "type": "string"
+                  },
+                  "email": {
+                    "maxLength": 200,
+                    "nullable": true,
+                    "type": "string"
+                  },
+                  "name": {
+                    "maxLength": 200,
+                    "nullable": true,
+                    "type": "string"
+                  },
+                  "postal_code": {
+                    "maxLength": 200,
+                    "nullable": true,
+                    "type": "string"
+                  },
+                  "street": {
+                    "maxLength": 200,
+                    "nullable": true,
+                    "type": "string"
+                  },
+                  "tax_id": {
+                    "maxLength": 200,
+                    "nullable": true,
+                    "type": "string"
+                  },
+                  "tax_office": {
+                    "maxLength": 200,
+                    "nullable": true,
+                    "type": "string"
+                  },
+                  "vat_number": {
+                    "maxLength": 200,
+                    "nullable": true,
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "document_issuance": {
+                      "enum": [
+                        "receipts",
+                        "invoices",
+                        "receipts_and_invoices",
+                        "none"
+                      ],
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "lookup": {
+                      "description": "The box's AADE registry is connected: the ΑΦΜ fills in the rest.",
+                      "type": "boolean"
+                    },
+                    "profile": {
+                      "nullable": true,
+                      "properties": {
+                        "building_number": {
+                          "maxLength": 200,
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "city": {
+                          "maxLength": 200,
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "country_code": {
+                          "type": "string"
+                        },
+                        "email": {
+                          "maxLength": 200,
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "id": {
+                          "format": "uuid",
+                          "type": "string"
+                        },
+                        "name": {
+                          "maxLength": 200,
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "postal_code": {
+                          "maxLength": 200,
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "street": {
+                          "maxLength": 200,
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "tax_id": {
+                          "maxLength": 200,
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "tax_office": {
+                          "maxLength": 200,
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "updated_at": {
+                          "format": "date-time",
+                          "type": "string"
+                        },
+                        "vat_number": {
+                          "maxLength": 200,
+                          "nullable": true,
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "city",
+                        "country_code",
+                        "id",
+                        "name",
+                        "postal_code",
+                        "street"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "document_issuance",
+                    "lookup",
+                    "profile"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Billing details"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Keep a corporate client's billing details: its period invoices become invoices",
+        "tags": [
+          "Fiscal"
+        ]
+      }
+    },
+    "/api/org/{organization_slug}/admin/fiscal/buyers/lookup/{tax_id}": {
+      "get": {
+        "callbacks": {},
+        "description": "Errors: `invalid_tax_id`, `registry_not_connected`, `registry_credentials_rejected`, `registry_not_found`, `registry_limit_reached`, `registry_unavailable`.",
+        "operationId": "PaleeWeb.AdminFiscalBuyersController.lookup",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "tax_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "buyer": {
+                      "properties": {
+                        "building_number": {
+                          "type": "string"
+                        },
+                        "city": {
+                          "type": "string"
+                        },
+                        "country_code": {
+                          "type": "string"
+                        },
+                        "email": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "postal_code": {
+                          "type": "string"
+                        },
+                        "street": {
+                          "type": "string"
+                        },
+                        "tax_id": {
+                          "type": "string"
+                        },
+                        "tax_office": {
+                          "type": "string"
+                        },
+                        "vat_number": {
+                          "type": "string"
+                        }
+                      },
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "buyer"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Billing details"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Billing details of a Greek business or professional by ΑΦΜ (AADE registry)",
+        "tags": [
+          "Fiscal"
+        ]
+      }
+    },
+    "/api/org/{organization_slug}/admin/fiscal/buyers/users/{user_id}": {
+      "delete": {
+        "callbacks": {},
+        "operationId": "PaleeWeb.AdminFiscalBuyersController.delete_user",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "user_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "document_issuance": {
+                      "enum": [
+                        "receipts",
+                        "invoices",
+                        "receipts_and_invoices",
+                        "none"
+                      ],
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "lookup": {
+                      "description": "The box's AADE registry is connected: the ΑΦΜ fills in the rest.",
+                      "type": "boolean"
+                    },
+                    "profile": {
+                      "nullable": true,
+                      "properties": {
+                        "building_number": {
+                          "maxLength": 200,
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "city": {
+                          "maxLength": 200,
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "country_code": {
+                          "type": "string"
+                        },
+                        "email": {
+                          "maxLength": 200,
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "id": {
+                          "format": "uuid",
+                          "type": "string"
+                        },
+                        "name": {
+                          "maxLength": 200,
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "postal_code": {
+                          "maxLength": 200,
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "street": {
+                          "maxLength": 200,
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "tax_id": {
+                          "maxLength": 200,
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "tax_office": {
+                          "maxLength": 200,
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "updated_at": {
+                          "format": "date-time",
+                          "type": "string"
+                        },
+                        "vat_number": {
+                          "maxLength": 200,
+                          "nullable": true,
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "city",
+                        "country_code",
+                        "id",
+                        "name",
+                        "postal_code",
+                        "street"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "document_issuance",
+                    "lookup",
+                    "profile"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Billing details"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Forget a member's billing details: their next payments get receipts",
+        "tags": [
+          "Fiscal"
+        ]
+      },
+      "get": {
+        "callbacks": {},
+        "operationId": "PaleeWeb.AdminFiscalBuyersController.show_user",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "user_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "document_issuance": {
+                      "enum": [
+                        "receipts",
+                        "invoices",
+                        "receipts_and_invoices",
+                        "none"
+                      ],
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "lookup": {
+                      "description": "The box's AADE registry is connected: the ΑΦΜ fills in the rest.",
+                      "type": "boolean"
+                    },
+                    "profile": {
+                      "nullable": true,
+                      "properties": {
+                        "building_number": {
+                          "maxLength": 200,
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "city": {
+                          "maxLength": 200,
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "country_code": {
+                          "type": "string"
+                        },
+                        "email": {
+                          "maxLength": 200,
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "id": {
+                          "format": "uuid",
+                          "type": "string"
+                        },
+                        "name": {
+                          "maxLength": 200,
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "postal_code": {
+                          "maxLength": 200,
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "street": {
+                          "maxLength": 200,
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "tax_id": {
+                          "maxLength": 200,
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "tax_office": {
+                          "maxLength": 200,
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "updated_at": {
+                          "format": "date-time",
+                          "type": "string"
+                        },
+                        "vat_number": {
+                          "maxLength": 200,
+                          "nullable": true,
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "city",
+                        "country_code",
+                        "id",
+                        "name",
+                        "postal_code",
+                        "street"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "document_issuance",
+                    "lookup",
+                    "profile"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Billing details"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "A member's billing details for invoices, and which documents the box issues",
+        "tags": [
+          "Fiscal"
+        ]
+      },
+      "put": {
+        "callbacks": {},
+        "description": "Only in a box that issues invoices (`invoices_not_issued`). The tax number is checked against its country's rules; field errors come back as `validation_failed`.",
+        "operationId": "PaleeWeb.AdminFiscalBuyersController.save_user",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "user_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "building_number": {
+                    "maxLength": 200,
+                    "nullable": true,
+                    "type": "string"
+                  },
+                  "city": {
+                    "maxLength": 200,
+                    "nullable": true,
+                    "type": "string"
+                  },
+                  "country_code": {
+                    "maxLength": 2,
+                    "nullable": true,
+                    "type": "string"
+                  },
+                  "email": {
+                    "maxLength": 200,
+                    "nullable": true,
+                    "type": "string"
+                  },
+                  "name": {
+                    "maxLength": 200,
+                    "nullable": true,
+                    "type": "string"
+                  },
+                  "postal_code": {
+                    "maxLength": 200,
+                    "nullable": true,
+                    "type": "string"
+                  },
+                  "street": {
+                    "maxLength": 200,
+                    "nullable": true,
+                    "type": "string"
+                  },
+                  "tax_id": {
+                    "maxLength": 200,
+                    "nullable": true,
+                    "type": "string"
+                  },
+                  "tax_office": {
+                    "maxLength": 200,
+                    "nullable": true,
+                    "type": "string"
+                  },
+                  "vat_number": {
+                    "maxLength": 200,
+                    "nullable": true,
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "document_issuance": {
+                      "enum": [
+                        "receipts",
+                        "invoices",
+                        "receipts_and_invoices",
+                        "none"
+                      ],
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "lookup": {
+                      "description": "The box's AADE registry is connected: the ΑΦΜ fills in the rest.",
+                      "type": "boolean"
+                    },
+                    "profile": {
+                      "nullable": true,
+                      "properties": {
+                        "building_number": {
+                          "maxLength": 200,
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "city": {
+                          "maxLength": 200,
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "country_code": {
+                          "type": "string"
+                        },
+                        "email": {
+                          "maxLength": 200,
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "id": {
+                          "format": "uuid",
+                          "type": "string"
+                        },
+                        "name": {
+                          "maxLength": 200,
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "postal_code": {
+                          "maxLength": 200,
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "street": {
+                          "maxLength": 200,
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "tax_id": {
+                          "maxLength": 200,
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "tax_office": {
+                          "maxLength": 200,
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "updated_at": {
+                          "format": "date-time",
+                          "type": "string"
+                        },
+                        "vat_number": {
+                          "maxLength": 200,
+                          "nullable": true,
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "city",
+                        "country_code",
+                        "id",
+                        "name",
+                        "postal_code",
+                        "street"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "document_issuance",
+                    "lookup",
+                    "profile"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Billing details"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Keep a member's billing details: their next payments get invoices",
+        "tags": [
+          "Fiscal"
+        ]
+      }
+    },
     "/api/org/{organization_slug}/admin/fiscal/closings": {
       "get": {
         "callbacks": {},
@@ -255049,12 +256189,13 @@
                             "type": "string"
                           },
                           "credit_reason": {
-                            "description": "Why a credit note was issued (ADR-265); null on other documents.",
+                            "description": "Why a credit note was issued (ADR-265; `invoice_requested`: the receipt was replaced by an invoice, ADR-830); null on other documents.",
                             "enum": [
                               "product_return",
                               "billing_error",
                               "subscription_cancelled",
-                              "other"
+                              "other",
+                              "invoice_requested"
                             ],
                             "nullable": true,
                             "type": "string"
@@ -255642,6 +256783,9 @@
                         "content_hash": {
                           "type": "string"
                         },
+                        "convertible": {
+                          "type": "boolean"
+                        },
                         "corrects_document_id": {
                           "format": "uuid",
                           "nullable": true,
@@ -255670,12 +256814,13 @@
                                 "type": "string"
                               },
                               "credit_reason": {
-                                "description": "Why a credit note was issued (ADR-265); null on other documents.",
+                                "description": "Why a credit note was issued (ADR-265; `invoice_requested`: the receipt was replaced by an invoice, ADR-830); null on other documents.",
                                 "enum": [
                                   "product_return",
                                   "billing_error",
                                   "subscription_cancelled",
-                                  "other"
+                                  "other",
+                                  "invoice_requested"
                                 ],
                                 "nullable": true,
                                 "type": "string"
@@ -256207,12 +257352,13 @@
                           "type": "array"
                         },
                         "credit_reason": {
-                          "description": "Why a credit note was issued (ADR-265); null on other documents.",
+                          "description": "Why a credit note was issued (ADR-265; `invoice_requested`: the receipt was replaced by an invoice, ADR-830); null on other documents.",
                           "enum": [
                             "product_return",
                             "billing_error",
                             "subscription_cancelled",
-                            "other"
+                            "other",
+                            "invoice_requested"
                           ],
                           "nullable": true,
                           "type": "string"
@@ -256438,6 +257584,561 @@
                           "required": [
                             "provider",
                             "refundable_cents"
+                          ],
+                          "type": "object"
+                        },
+                        "replaced_by": {
+                          "nullable": true,
+                          "properties": {
+                            "buyer": {
+                              "additionalProperties": true,
+                              "nullable": true,
+                              "type": "object"
+                            },
+                            "content_hash": {
+                              "type": "string"
+                            },
+                            "corrects_document_id": {
+                              "format": "uuid",
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "country_code": {
+                              "type": "string"
+                            },
+                            "credit_reason": {
+                              "description": "Why a credit note was issued (ADR-265; `invoice_requested`: the receipt was replaced by an invoice, ADR-830); null on other documents.",
+                              "enum": [
+                                "product_return",
+                                "billing_error",
+                                "subscription_cancelled",
+                                "other",
+                                "invoice_requested"
+                              ],
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "currency": {
+                              "type": "string"
+                            },
+                            "einvoice": {
+                              "description": "The document's Peppol submission (ADR-250).",
+                              "nullable": true,
+                              "properties": {
+                                "attempts": {
+                                  "type": "integer"
+                                },
+                                "delivered_at": {
+                                  "format": "date-time",
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "document_id": {
+                                  "format": "uuid",
+                                  "type": "string"
+                                },
+                                "environment": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "id": {
+                                  "format": "uuid",
+                                  "type": "string"
+                                },
+                                "inserted_at": {
+                                  "format": "date-time",
+                                  "type": "string"
+                                },
+                                "last_error_code": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "last_error_message": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "network": {
+                                  "enum": [
+                                    "peppol"
+                                  ],
+                                  "type": "string"
+                                },
+                                "next_attempt_at": {
+                                  "format": "date-time",
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "polls": {
+                                  "type": "integer"
+                                },
+                                "provider_submission_id": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "recipient_identifier": {
+                                  "type": "string"
+                                },
+                                "recipient_scheme": {
+                                  "type": "string"
+                                },
+                                "status": {
+                                  "enum": [
+                                    "pending",
+                                    "sending",
+                                    "submitted",
+                                    "delivered",
+                                    "rejected",
+                                    "failed",
+                                    "uncertain"
+                                  ],
+                                  "type": "string"
+                                },
+                                "submitted_at": {
+                                  "format": "date-time",
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "updated_at": {
+                                  "format": "date-time",
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "attempts",
+                                "document_id",
+                                "id",
+                                "network",
+                                "recipient_identifier",
+                                "recipient_scheme",
+                                "status"
+                              ],
+                              "type": "object"
+                            },
+                            "gross_cents": {
+                              "type": "integer"
+                            },
+                            "id": {
+                              "format": "uuid",
+                              "type": "string"
+                            },
+                            "issue_date": {
+                              "format": "date",
+                              "type": "string"
+                            },
+                            "issued_at": {
+                              "format": "date-time",
+                              "type": "string"
+                            },
+                            "journal_position": {
+                              "type": "integer"
+                            },
+                            "kind": {
+                              "enum": [
+                                "receipt",
+                                "invoice",
+                                "credit_note"
+                              ],
+                              "type": "string"
+                            },
+                            "language": {
+                              "type": "string"
+                            },
+                            "lines": {
+                              "items": {
+                                "properties": {
+                                  "amount_cents": {
+                                    "type": "integer"
+                                  },
+                                  "corrects_position": {
+                                    "nullable": true,
+                                    "type": "integer"
+                                  },
+                                  "description": {
+                                    "type": "string"
+                                  },
+                                  "discount_cents": {
+                                    "type": "integer"
+                                  },
+                                  "exemption_reason": {
+                                    "nullable": true,
+                                    "type": "string"
+                                  },
+                                  "gross_cents": {
+                                    "type": "integer"
+                                  },
+                                  "net_cents": {
+                                    "type": "integer"
+                                  },
+                                  "position": {
+                                    "type": "integer"
+                                  },
+                                  "quantity": {
+                                    "type": "integer"
+                                  },
+                                  "rate_bp": {
+                                    "type": "integer"
+                                  },
+                                  "tax_category": {
+                                    "type": "string"
+                                  },
+                                  "tax_cents": {
+                                    "type": "integer"
+                                  },
+                                  "unit_price_cents": {
+                                    "type": "integer"
+                                  }
+                                },
+                                "required": [
+                                  "amount_cents",
+                                  "description",
+                                  "discount_cents",
+                                  "gross_cents",
+                                  "net_cents",
+                                  "position",
+                                  "quantity",
+                                  "rate_bp",
+                                  "tax_category",
+                                  "tax_cents",
+                                  "unit_price_cents"
+                                ],
+                                "type": "object"
+                              },
+                              "type": "array"
+                            },
+                            "net_cents": {
+                              "type": "integer"
+                            },
+                            "number": {
+                              "type": "string"
+                            },
+                            "payment_method": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "prices_include_tax": {
+                              "type": "boolean"
+                            },
+                            "seller": {
+                              "additionalProperties": true,
+                              "type": "object"
+                            },
+                            "sequence": {
+                              "type": "integer"
+                            },
+                            "series": {
+                              "type": "string"
+                            },
+                            "source_id": {
+                              "format": "uuid",
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "source_type": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "tax_breakdown": {
+                              "items": {
+                                "properties": {
+                                  "gross_cents": {
+                                    "type": "integer"
+                                  },
+                                  "net_cents": {
+                                    "type": "integer"
+                                  },
+                                  "rate_bp": {
+                                    "type": "integer"
+                                  },
+                                  "tax_category": {
+                                    "type": "string"
+                                  },
+                                  "tax_cents": {
+                                    "type": "integer"
+                                  }
+                                },
+                                "required": [
+                                  "gross_cents",
+                                  "net_cents",
+                                  "rate_bp",
+                                  "tax_category",
+                                  "tax_cents"
+                                ],
+                                "type": "object"
+                              },
+                              "type": "array"
+                            },
+                            "tax_cents": {
+                              "type": "integer"
+                            },
+                            "till_signature": {
+                              "description": "A receipt's TSE/RKSV signature (ADR-251); `print` is what the receipt prints.",
+                              "nullable": true,
+                              "properties": {
+                                "attempts": {
+                                  "type": "integer"
+                                },
+                                "device": {
+                                  "enum": [
+                                    "tse",
+                                    "rksv",
+                                    "sign_fr"
+                                  ],
+                                  "type": "string"
+                                },
+                                "document_id": {
+                                  "format": "uuid",
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "environment": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "failed_at": {
+                                  "format": "date-time",
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "finished_at_device": {
+                                  "format": "date-time",
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "id": {
+                                  "format": "uuid",
+                                  "type": "string"
+                                },
+                                "inserted_at": {
+                                  "format": "date-time",
+                                  "type": "string"
+                                },
+                                "kind": {
+                                  "enum": [
+                                    "receipt",
+                                    "start",
+                                    "null",
+                                    "monthly",
+                                    "yearly",
+                                    "closing"
+                                  ],
+                                  "type": "string"
+                                },
+                                "last_error_code": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "last_error_message": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "next_attempt_at": {
+                                  "format": "date-time",
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "period": {
+                                  "format": "date",
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "print": {
+                                  "items": {
+                                    "properties": {
+                                      "label": {
+                                        "type": "string"
+                                      },
+                                      "value": {
+                                        "nullable": true,
+                                        "type": "string"
+                                      }
+                                    },
+                                    "required": [
+                                      "label"
+                                    ],
+                                    "type": "object"
+                                  },
+                                  "type": "array"
+                                },
+                                "qr_code_data": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "receipt_number": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "register_serial": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "signature_algorithm": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "signature_counter": {
+                                  "nullable": true,
+                                  "type": "integer"
+                                },
+                                "signature_value": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "signed_at": {
+                                  "format": "date-time",
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "started_at_device": {
+                                  "format": "date-time",
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "status": {
+                                  "enum": [
+                                    "pending",
+                                    "sending",
+                                    "signed",
+                                    "uncertain",
+                                    "device_failed",
+                                    "rejected",
+                                    "failed"
+                                  ],
+                                  "type": "string"
+                                },
+                                "time_format": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "transaction_number": {
+                                  "nullable": true,
+                                  "type": "integer"
+                                },
+                                "unit_serial": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "updated_at": {
+                                  "format": "date-time",
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "attempts",
+                                "device",
+                                "id",
+                                "kind",
+                                "print",
+                                "status"
+                              ],
+                              "type": "object"
+                            },
+                            "transmission": {
+                              "description": "The document's report to the tax authority (ADR-243).",
+                              "nullable": true,
+                              "properties": {
+                                "accepted_at": {
+                                  "format": "date-time",
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "attempts": {
+                                  "type": "integer"
+                                },
+                                "authentication_code": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "authority": {
+                                  "enum": [
+                                    "mydata"
+                                  ],
+                                  "type": "string"
+                                },
+                                "document_id": {
+                                  "format": "uuid",
+                                  "type": "string"
+                                },
+                                "environment": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "id": {
+                                  "format": "uuid",
+                                  "type": "string"
+                                },
+                                "inserted_at": {
+                                  "format": "date-time",
+                                  "type": "string"
+                                },
+                                "last_error_code": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "last_error_message": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "mark": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "next_attempt_at": {
+                                  "format": "date-time",
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "qr_url": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "status": {
+                                  "enum": [
+                                    "pending",
+                                    "sending",
+                                    "accepted",
+                                    "rejected",
+                                    "failed"
+                                  ],
+                                  "type": "string"
+                                },
+                                "uid": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "updated_at": {
+                                  "format": "date-time",
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "attempts",
+                                "authority",
+                                "document_id",
+                                "id",
+                                "status"
+                              ],
+                              "type": "object"
+                            }
+                          },
+                          "required": [
+                            "content_hash",
+                            "country_code",
+                            "currency",
+                            "gross_cents",
+                            "id",
+                            "issue_date",
+                            "issued_at",
+                            "journal_position",
+                            "kind",
+                            "language",
+                            "net_cents",
+                            "number",
+                            "prices_include_tax",
+                            "seller",
+                            "sequence",
+                            "series",
+                            "tax_breakdown",
+                            "tax_cents"
                           ],
                           "type": "object"
                         },
@@ -256885,12 +258586,13 @@
                           "type": "string"
                         },
                         "credit_reason": {
-                          "description": "Why a credit note was issued (ADR-265); null on other documents.",
+                          "description": "Why a credit note was issued (ADR-265; `invoice_requested`: the receipt was replaced by an invoice, ADR-830); null on other documents.",
                           "enum": [
                             "product_return",
                             "billing_error",
                             "subscription_cancelled",
-                            "other"
+                            "other",
+                            "invoice_requested"
                           ],
                           "nullable": true,
                           "type": "string"
@@ -257508,12 +259210,13 @@
                           "type": "string"
                         },
                         "credit_reason": {
-                          "description": "Why a credit note was issued (ADR-265); null on other documents.",
+                          "description": "Why a credit note was issued (ADR-265; `invoice_requested`: the receipt was replaced by an invoice, ADR-830); null on other documents.",
                           "enum": [
                             "product_return",
                             "billing_error",
                             "subscription_cancelled",
-                            "other"
+                            "other",
+                            "invoice_requested"
                           ],
                           "nullable": true,
                           "type": "string"
@@ -258463,6 +260166,1231 @@
         ]
       }
     },
+    "/api/org/{organization_slug}/admin/fiscal/documents/{id}/invoice": {
+      "post": {
+        "callbacks": {},
+        "description": "The receipt is credited in full (reason `invoice_requested`) and an invoice with the same lines is issued to `buyer`, both today. Repeating it returns the same pair. Errors: `invoices_not_issued`, `not_a_receipt`, `receipt_already_credited`.",
+        "operationId": "PaleeWeb.AdminFiscalBuyersController.convert",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "buyer": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "building_number": {
+                        "maxLength": 200,
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "city": {
+                        "maxLength": 200,
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "country_code": {
+                        "maxLength": 2,
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "email": {
+                        "maxLength": 200,
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "name": {
+                        "maxLength": 200,
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "postal_code": {
+                        "maxLength": 200,
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "street": {
+                        "maxLength": 200,
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "tax_id": {
+                        "maxLength": 200,
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "tax_office": {
+                        "maxLength": 200,
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "vat_number": {
+                        "maxLength": 200,
+                        "nullable": true,
+                        "type": "string"
+                      }
+                    },
+                    "type": "object"
+                  }
+                },
+                "required": [
+                  "buyer"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "credit_note": {
+                      "properties": {
+                        "buyer": {
+                          "additionalProperties": true,
+                          "nullable": true,
+                          "type": "object"
+                        },
+                        "content_hash": {
+                          "type": "string"
+                        },
+                        "corrects_document_id": {
+                          "format": "uuid",
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "country_code": {
+                          "type": "string"
+                        },
+                        "credit_reason": {
+                          "description": "Why a credit note was issued (ADR-265; `invoice_requested`: the receipt was replaced by an invoice, ADR-830); null on other documents.",
+                          "enum": [
+                            "product_return",
+                            "billing_error",
+                            "subscription_cancelled",
+                            "other",
+                            "invoice_requested"
+                          ],
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "currency": {
+                          "type": "string"
+                        },
+                        "einvoice": {
+                          "description": "The document's Peppol submission (ADR-250).",
+                          "nullable": true,
+                          "properties": {
+                            "attempts": {
+                              "type": "integer"
+                            },
+                            "delivered_at": {
+                              "format": "date-time",
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "document_id": {
+                              "format": "uuid",
+                              "type": "string"
+                            },
+                            "environment": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "id": {
+                              "format": "uuid",
+                              "type": "string"
+                            },
+                            "inserted_at": {
+                              "format": "date-time",
+                              "type": "string"
+                            },
+                            "last_error_code": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "last_error_message": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "network": {
+                              "enum": [
+                                "peppol"
+                              ],
+                              "type": "string"
+                            },
+                            "next_attempt_at": {
+                              "format": "date-time",
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "polls": {
+                              "type": "integer"
+                            },
+                            "provider_submission_id": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "recipient_identifier": {
+                              "type": "string"
+                            },
+                            "recipient_scheme": {
+                              "type": "string"
+                            },
+                            "status": {
+                              "enum": [
+                                "pending",
+                                "sending",
+                                "submitted",
+                                "delivered",
+                                "rejected",
+                                "failed",
+                                "uncertain"
+                              ],
+                              "type": "string"
+                            },
+                            "submitted_at": {
+                              "format": "date-time",
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "updated_at": {
+                              "format": "date-time",
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "attempts",
+                            "document_id",
+                            "id",
+                            "network",
+                            "recipient_identifier",
+                            "recipient_scheme",
+                            "status"
+                          ],
+                          "type": "object"
+                        },
+                        "gross_cents": {
+                          "type": "integer"
+                        },
+                        "id": {
+                          "format": "uuid",
+                          "type": "string"
+                        },
+                        "issue_date": {
+                          "format": "date",
+                          "type": "string"
+                        },
+                        "issued_at": {
+                          "format": "date-time",
+                          "type": "string"
+                        },
+                        "journal_position": {
+                          "type": "integer"
+                        },
+                        "kind": {
+                          "enum": [
+                            "receipt",
+                            "invoice",
+                            "credit_note"
+                          ],
+                          "type": "string"
+                        },
+                        "language": {
+                          "type": "string"
+                        },
+                        "lines": {
+                          "items": {
+                            "properties": {
+                              "amount_cents": {
+                                "type": "integer"
+                              },
+                              "corrects_position": {
+                                "nullable": true,
+                                "type": "integer"
+                              },
+                              "description": {
+                                "type": "string"
+                              },
+                              "discount_cents": {
+                                "type": "integer"
+                              },
+                              "exemption_reason": {
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "gross_cents": {
+                                "type": "integer"
+                              },
+                              "net_cents": {
+                                "type": "integer"
+                              },
+                              "position": {
+                                "type": "integer"
+                              },
+                              "quantity": {
+                                "type": "integer"
+                              },
+                              "rate_bp": {
+                                "type": "integer"
+                              },
+                              "tax_category": {
+                                "type": "string"
+                              },
+                              "tax_cents": {
+                                "type": "integer"
+                              },
+                              "unit_price_cents": {
+                                "type": "integer"
+                              }
+                            },
+                            "required": [
+                              "amount_cents",
+                              "description",
+                              "discount_cents",
+                              "gross_cents",
+                              "net_cents",
+                              "position",
+                              "quantity",
+                              "rate_bp",
+                              "tax_category",
+                              "tax_cents",
+                              "unit_price_cents"
+                            ],
+                            "type": "object"
+                          },
+                          "type": "array"
+                        },
+                        "net_cents": {
+                          "type": "integer"
+                        },
+                        "number": {
+                          "type": "string"
+                        },
+                        "payment_method": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "prices_include_tax": {
+                          "type": "boolean"
+                        },
+                        "seller": {
+                          "additionalProperties": true,
+                          "type": "object"
+                        },
+                        "sequence": {
+                          "type": "integer"
+                        },
+                        "series": {
+                          "type": "string"
+                        },
+                        "source_id": {
+                          "format": "uuid",
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "source_type": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "tax_breakdown": {
+                          "items": {
+                            "properties": {
+                              "gross_cents": {
+                                "type": "integer"
+                              },
+                              "net_cents": {
+                                "type": "integer"
+                              },
+                              "rate_bp": {
+                                "type": "integer"
+                              },
+                              "tax_category": {
+                                "type": "string"
+                              },
+                              "tax_cents": {
+                                "type": "integer"
+                              }
+                            },
+                            "required": [
+                              "gross_cents",
+                              "net_cents",
+                              "rate_bp",
+                              "tax_category",
+                              "tax_cents"
+                            ],
+                            "type": "object"
+                          },
+                          "type": "array"
+                        },
+                        "tax_cents": {
+                          "type": "integer"
+                        },
+                        "till_signature": {
+                          "description": "A receipt's TSE/RKSV signature (ADR-251); `print` is what the receipt prints.",
+                          "nullable": true,
+                          "properties": {
+                            "attempts": {
+                              "type": "integer"
+                            },
+                            "device": {
+                              "enum": [
+                                "tse",
+                                "rksv",
+                                "sign_fr"
+                              ],
+                              "type": "string"
+                            },
+                            "document_id": {
+                              "format": "uuid",
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "environment": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "failed_at": {
+                              "format": "date-time",
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "finished_at_device": {
+                              "format": "date-time",
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "id": {
+                              "format": "uuid",
+                              "type": "string"
+                            },
+                            "inserted_at": {
+                              "format": "date-time",
+                              "type": "string"
+                            },
+                            "kind": {
+                              "enum": [
+                                "receipt",
+                                "start",
+                                "null",
+                                "monthly",
+                                "yearly",
+                                "closing"
+                              ],
+                              "type": "string"
+                            },
+                            "last_error_code": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "last_error_message": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "next_attempt_at": {
+                              "format": "date-time",
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "period": {
+                              "format": "date",
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "print": {
+                              "items": {
+                                "properties": {
+                                  "label": {
+                                    "type": "string"
+                                  },
+                                  "value": {
+                                    "nullable": true,
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "label"
+                                ],
+                                "type": "object"
+                              },
+                              "type": "array"
+                            },
+                            "qr_code_data": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "receipt_number": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "register_serial": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "signature_algorithm": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "signature_counter": {
+                              "nullable": true,
+                              "type": "integer"
+                            },
+                            "signature_value": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "signed_at": {
+                              "format": "date-time",
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "started_at_device": {
+                              "format": "date-time",
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "status": {
+                              "enum": [
+                                "pending",
+                                "sending",
+                                "signed",
+                                "uncertain",
+                                "device_failed",
+                                "rejected",
+                                "failed"
+                              ],
+                              "type": "string"
+                            },
+                            "time_format": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "transaction_number": {
+                              "nullable": true,
+                              "type": "integer"
+                            },
+                            "unit_serial": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "updated_at": {
+                              "format": "date-time",
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "attempts",
+                            "device",
+                            "id",
+                            "kind",
+                            "print",
+                            "status"
+                          ],
+                          "type": "object"
+                        },
+                        "transmission": {
+                          "description": "The document's report to the tax authority (ADR-243).",
+                          "nullable": true,
+                          "properties": {
+                            "accepted_at": {
+                              "format": "date-time",
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "attempts": {
+                              "type": "integer"
+                            },
+                            "authentication_code": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "authority": {
+                              "enum": [
+                                "mydata"
+                              ],
+                              "type": "string"
+                            },
+                            "document_id": {
+                              "format": "uuid",
+                              "type": "string"
+                            },
+                            "environment": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "id": {
+                              "format": "uuid",
+                              "type": "string"
+                            },
+                            "inserted_at": {
+                              "format": "date-time",
+                              "type": "string"
+                            },
+                            "last_error_code": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "last_error_message": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "mark": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "next_attempt_at": {
+                              "format": "date-time",
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "qr_url": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "status": {
+                              "enum": [
+                                "pending",
+                                "sending",
+                                "accepted",
+                                "rejected",
+                                "failed"
+                              ],
+                              "type": "string"
+                            },
+                            "uid": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "updated_at": {
+                              "format": "date-time",
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "attempts",
+                            "authority",
+                            "document_id",
+                            "id",
+                            "status"
+                          ],
+                          "type": "object"
+                        }
+                      },
+                      "required": [
+                        "content_hash",
+                        "country_code",
+                        "currency",
+                        "gross_cents",
+                        "id",
+                        "issue_date",
+                        "issued_at",
+                        "journal_position",
+                        "kind",
+                        "language",
+                        "net_cents",
+                        "number",
+                        "prices_include_tax",
+                        "seller",
+                        "sequence",
+                        "series",
+                        "tax_breakdown",
+                        "tax_cents"
+                      ],
+                      "type": "object"
+                    },
+                    "invoice": {
+                      "properties": {
+                        "buyer": {
+                          "additionalProperties": true,
+                          "nullable": true,
+                          "type": "object"
+                        },
+                        "content_hash": {
+                          "type": "string"
+                        },
+                        "corrects_document_id": {
+                          "format": "uuid",
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "country_code": {
+                          "type": "string"
+                        },
+                        "credit_reason": {
+                          "description": "Why a credit note was issued (ADR-265; `invoice_requested`: the receipt was replaced by an invoice, ADR-830); null on other documents.",
+                          "enum": [
+                            "product_return",
+                            "billing_error",
+                            "subscription_cancelled",
+                            "other",
+                            "invoice_requested"
+                          ],
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "currency": {
+                          "type": "string"
+                        },
+                        "einvoice": {
+                          "description": "The document's Peppol submission (ADR-250).",
+                          "nullable": true,
+                          "properties": {
+                            "attempts": {
+                              "type": "integer"
+                            },
+                            "delivered_at": {
+                              "format": "date-time",
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "document_id": {
+                              "format": "uuid",
+                              "type": "string"
+                            },
+                            "environment": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "id": {
+                              "format": "uuid",
+                              "type": "string"
+                            },
+                            "inserted_at": {
+                              "format": "date-time",
+                              "type": "string"
+                            },
+                            "last_error_code": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "last_error_message": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "network": {
+                              "enum": [
+                                "peppol"
+                              ],
+                              "type": "string"
+                            },
+                            "next_attempt_at": {
+                              "format": "date-time",
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "polls": {
+                              "type": "integer"
+                            },
+                            "provider_submission_id": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "recipient_identifier": {
+                              "type": "string"
+                            },
+                            "recipient_scheme": {
+                              "type": "string"
+                            },
+                            "status": {
+                              "enum": [
+                                "pending",
+                                "sending",
+                                "submitted",
+                                "delivered",
+                                "rejected",
+                                "failed",
+                                "uncertain"
+                              ],
+                              "type": "string"
+                            },
+                            "submitted_at": {
+                              "format": "date-time",
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "updated_at": {
+                              "format": "date-time",
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "attempts",
+                            "document_id",
+                            "id",
+                            "network",
+                            "recipient_identifier",
+                            "recipient_scheme",
+                            "status"
+                          ],
+                          "type": "object"
+                        },
+                        "gross_cents": {
+                          "type": "integer"
+                        },
+                        "id": {
+                          "format": "uuid",
+                          "type": "string"
+                        },
+                        "issue_date": {
+                          "format": "date",
+                          "type": "string"
+                        },
+                        "issued_at": {
+                          "format": "date-time",
+                          "type": "string"
+                        },
+                        "journal_position": {
+                          "type": "integer"
+                        },
+                        "kind": {
+                          "enum": [
+                            "receipt",
+                            "invoice",
+                            "credit_note"
+                          ],
+                          "type": "string"
+                        },
+                        "language": {
+                          "type": "string"
+                        },
+                        "lines": {
+                          "items": {
+                            "properties": {
+                              "amount_cents": {
+                                "type": "integer"
+                              },
+                              "corrects_position": {
+                                "nullable": true,
+                                "type": "integer"
+                              },
+                              "description": {
+                                "type": "string"
+                              },
+                              "discount_cents": {
+                                "type": "integer"
+                              },
+                              "exemption_reason": {
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "gross_cents": {
+                                "type": "integer"
+                              },
+                              "net_cents": {
+                                "type": "integer"
+                              },
+                              "position": {
+                                "type": "integer"
+                              },
+                              "quantity": {
+                                "type": "integer"
+                              },
+                              "rate_bp": {
+                                "type": "integer"
+                              },
+                              "tax_category": {
+                                "type": "string"
+                              },
+                              "tax_cents": {
+                                "type": "integer"
+                              },
+                              "unit_price_cents": {
+                                "type": "integer"
+                              }
+                            },
+                            "required": [
+                              "amount_cents",
+                              "description",
+                              "discount_cents",
+                              "gross_cents",
+                              "net_cents",
+                              "position",
+                              "quantity",
+                              "rate_bp",
+                              "tax_category",
+                              "tax_cents",
+                              "unit_price_cents"
+                            ],
+                            "type": "object"
+                          },
+                          "type": "array"
+                        },
+                        "net_cents": {
+                          "type": "integer"
+                        },
+                        "number": {
+                          "type": "string"
+                        },
+                        "payment_method": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "prices_include_tax": {
+                          "type": "boolean"
+                        },
+                        "seller": {
+                          "additionalProperties": true,
+                          "type": "object"
+                        },
+                        "sequence": {
+                          "type": "integer"
+                        },
+                        "series": {
+                          "type": "string"
+                        },
+                        "source_id": {
+                          "format": "uuid",
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "source_type": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "tax_breakdown": {
+                          "items": {
+                            "properties": {
+                              "gross_cents": {
+                                "type": "integer"
+                              },
+                              "net_cents": {
+                                "type": "integer"
+                              },
+                              "rate_bp": {
+                                "type": "integer"
+                              },
+                              "tax_category": {
+                                "type": "string"
+                              },
+                              "tax_cents": {
+                                "type": "integer"
+                              }
+                            },
+                            "required": [
+                              "gross_cents",
+                              "net_cents",
+                              "rate_bp",
+                              "tax_category",
+                              "tax_cents"
+                            ],
+                            "type": "object"
+                          },
+                          "type": "array"
+                        },
+                        "tax_cents": {
+                          "type": "integer"
+                        },
+                        "till_signature": {
+                          "description": "A receipt's TSE/RKSV signature (ADR-251); `print` is what the receipt prints.",
+                          "nullable": true,
+                          "properties": {
+                            "attempts": {
+                              "type": "integer"
+                            },
+                            "device": {
+                              "enum": [
+                                "tse",
+                                "rksv",
+                                "sign_fr"
+                              ],
+                              "type": "string"
+                            },
+                            "document_id": {
+                              "format": "uuid",
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "environment": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "failed_at": {
+                              "format": "date-time",
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "finished_at_device": {
+                              "format": "date-time",
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "id": {
+                              "format": "uuid",
+                              "type": "string"
+                            },
+                            "inserted_at": {
+                              "format": "date-time",
+                              "type": "string"
+                            },
+                            "kind": {
+                              "enum": [
+                                "receipt",
+                                "start",
+                                "null",
+                                "monthly",
+                                "yearly",
+                                "closing"
+                              ],
+                              "type": "string"
+                            },
+                            "last_error_code": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "last_error_message": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "next_attempt_at": {
+                              "format": "date-time",
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "period": {
+                              "format": "date",
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "print": {
+                              "items": {
+                                "properties": {
+                                  "label": {
+                                    "type": "string"
+                                  },
+                                  "value": {
+                                    "nullable": true,
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "label"
+                                ],
+                                "type": "object"
+                              },
+                              "type": "array"
+                            },
+                            "qr_code_data": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "receipt_number": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "register_serial": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "signature_algorithm": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "signature_counter": {
+                              "nullable": true,
+                              "type": "integer"
+                            },
+                            "signature_value": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "signed_at": {
+                              "format": "date-time",
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "started_at_device": {
+                              "format": "date-time",
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "status": {
+                              "enum": [
+                                "pending",
+                                "sending",
+                                "signed",
+                                "uncertain",
+                                "device_failed",
+                                "rejected",
+                                "failed"
+                              ],
+                              "type": "string"
+                            },
+                            "time_format": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "transaction_number": {
+                              "nullable": true,
+                              "type": "integer"
+                            },
+                            "unit_serial": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "updated_at": {
+                              "format": "date-time",
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "attempts",
+                            "device",
+                            "id",
+                            "kind",
+                            "print",
+                            "status"
+                          ],
+                          "type": "object"
+                        },
+                        "transmission": {
+                          "description": "The document's report to the tax authority (ADR-243).",
+                          "nullable": true,
+                          "properties": {
+                            "accepted_at": {
+                              "format": "date-time",
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "attempts": {
+                              "type": "integer"
+                            },
+                            "authentication_code": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "authority": {
+                              "enum": [
+                                "mydata"
+                              ],
+                              "type": "string"
+                            },
+                            "document_id": {
+                              "format": "uuid",
+                              "type": "string"
+                            },
+                            "environment": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "id": {
+                              "format": "uuid",
+                              "type": "string"
+                            },
+                            "inserted_at": {
+                              "format": "date-time",
+                              "type": "string"
+                            },
+                            "last_error_code": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "last_error_message": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "mark": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "next_attempt_at": {
+                              "format": "date-time",
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "qr_url": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "status": {
+                              "enum": [
+                                "pending",
+                                "sending",
+                                "accepted",
+                                "rejected",
+                                "failed"
+                              ],
+                              "type": "string"
+                            },
+                            "uid": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "updated_at": {
+                              "format": "date-time",
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "attempts",
+                            "authority",
+                            "document_id",
+                            "id",
+                            "status"
+                          ],
+                          "type": "object"
+                        }
+                      },
+                      "required": [
+                        "content_hash",
+                        "country_code",
+                        "currency",
+                        "gross_cents",
+                        "id",
+                        "issue_date",
+                        "issued_at",
+                        "journal_position",
+                        "kind",
+                        "language",
+                        "net_cents",
+                        "number",
+                        "prices_include_tax",
+                        "seller",
+                        "sequence",
+                        "series",
+                        "tax_breakdown",
+                        "tax_cents"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "credit_note",
+                    "invoice"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Credit note and invoice"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Replace a receipt with an invoice («Μετατροπή σε τιμολόγιο»)",
+        "tags": [
+          "Fiscal"
+        ]
+      }
+    },
     "/api/org/{organization_slug}/admin/fiscal/documents/{id}/pdf": {
       "get": {
         "callbacks": {},
@@ -259342,6 +262270,16 @@
                         "currency": {
                           "type": "string"
                         },
+                        "document_issuance": {
+                          "enum": [
+                            "receipts",
+                            "invoices",
+                            "receipts_and_invoices",
+                            "none"
+                          ],
+                          "nullable": true,
+                          "type": "string"
+                        },
                         "document_language": {
                           "maxLength": 200,
                           "nullable": true,
@@ -259596,6 +262534,16 @@
                     "minLength": 2,
                     "type": "string"
                   },
+                  "document_issuance": {
+                    "enum": [
+                      "receipts",
+                      "invoices",
+                      "receipts_and_invoices",
+                      "none"
+                    ],
+                    "nullable": true,
+                    "type": "string"
+                  },
                   "document_language": {
                     "maxLength": 200,
                     "nullable": true,
@@ -259720,6 +262668,16 @@
                           "type": "string"
                         },
                         "currency": {
+                          "type": "string"
+                        },
+                        "document_issuance": {
+                          "enum": [
+                            "receipts",
+                            "invoices",
+                            "receipts_and_invoices",
+                            "none"
+                          ],
+                          "nullable": true,
                           "type": "string"
                         },
                         "document_language": {
@@ -357830,6 +360788,500 @@
         ]
       }
     },
+    "/api/org/{organization_slug}/me/billing-details": {
+      "delete": {
+        "callbacks": {},
+        "operationId": "PaleeWeb.MyBillingDetailsController.delete",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "document_issuance": {
+                      "enum": [
+                        "receipts",
+                        "invoices",
+                        "receipts_and_invoices",
+                        "none"
+                      ],
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "lookup": {
+                      "description": "The box's AADE registry is connected: the ΑΦΜ fills in the rest.",
+                      "type": "boolean"
+                    },
+                    "profile": {
+                      "nullable": true,
+                      "properties": {
+                        "building_number": {
+                          "maxLength": 200,
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "city": {
+                          "maxLength": 200,
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "country_code": {
+                          "type": "string"
+                        },
+                        "email": {
+                          "maxLength": 200,
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "id": {
+                          "format": "uuid",
+                          "type": "string"
+                        },
+                        "name": {
+                          "maxLength": 200,
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "postal_code": {
+                          "maxLength": 200,
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "street": {
+                          "maxLength": 200,
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "tax_id": {
+                          "maxLength": 200,
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "tax_office": {
+                          "maxLength": 200,
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "updated_at": {
+                          "format": "date-time",
+                          "type": "string"
+                        },
+                        "vat_number": {
+                          "maxLength": 200,
+                          "nullable": true,
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "city",
+                        "country_code",
+                        "id",
+                        "name",
+                        "postal_code",
+                        "street"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "document_issuance",
+                    "lookup",
+                    "profile"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Billing details"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Remove my billing details: my next payments get receipts",
+        "tags": [
+          "Member Finance"
+        ]
+      },
+      "get": {
+        "callbacks": {},
+        "operationId": "PaleeWeb.MyBillingDetailsController.show",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "document_issuance": {
+                      "enum": [
+                        "receipts",
+                        "invoices",
+                        "receipts_and_invoices",
+                        "none"
+                      ],
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "lookup": {
+                      "description": "The box's AADE registry is connected: the ΑΦΜ fills in the rest.",
+                      "type": "boolean"
+                    },
+                    "profile": {
+                      "nullable": true,
+                      "properties": {
+                        "building_number": {
+                          "maxLength": 200,
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "city": {
+                          "maxLength": 200,
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "country_code": {
+                          "type": "string"
+                        },
+                        "email": {
+                          "maxLength": 200,
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "id": {
+                          "format": "uuid",
+                          "type": "string"
+                        },
+                        "name": {
+                          "maxLength": 200,
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "postal_code": {
+                          "maxLength": 200,
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "street": {
+                          "maxLength": 200,
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "tax_id": {
+                          "maxLength": 200,
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "tax_office": {
+                          "maxLength": 200,
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "updated_at": {
+                          "format": "date-time",
+                          "type": "string"
+                        },
+                        "vat_number": {
+                          "maxLength": 200,
+                          "nullable": true,
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "city",
+                        "country_code",
+                        "id",
+                        "name",
+                        "postal_code",
+                        "street"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "document_issuance",
+                    "lookup",
+                    "profile"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Billing details"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "My billing details at this box, and which documents it issues",
+        "tags": [
+          "Member Finance"
+        ]
+      },
+      "put": {
+        "callbacks": {},
+        "description": "Only at a box that issues invoices (`invoices_not_issued`).",
+        "operationId": "PaleeWeb.MyBillingDetailsController.save",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "building_number": {
+                    "maxLength": 200,
+                    "nullable": true,
+                    "type": "string"
+                  },
+                  "city": {
+                    "maxLength": 200,
+                    "nullable": true,
+                    "type": "string"
+                  },
+                  "country_code": {
+                    "maxLength": 2,
+                    "nullable": true,
+                    "type": "string"
+                  },
+                  "email": {
+                    "maxLength": 200,
+                    "nullable": true,
+                    "type": "string"
+                  },
+                  "name": {
+                    "maxLength": 200,
+                    "nullable": true,
+                    "type": "string"
+                  },
+                  "postal_code": {
+                    "maxLength": 200,
+                    "nullable": true,
+                    "type": "string"
+                  },
+                  "street": {
+                    "maxLength": 200,
+                    "nullable": true,
+                    "type": "string"
+                  },
+                  "tax_id": {
+                    "maxLength": 200,
+                    "nullable": true,
+                    "type": "string"
+                  },
+                  "tax_office": {
+                    "maxLength": 200,
+                    "nullable": true,
+                    "type": "string"
+                  },
+                  "vat_number": {
+                    "maxLength": 200,
+                    "nullable": true,
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "document_issuance": {
+                      "enum": [
+                        "receipts",
+                        "invoices",
+                        "receipts_and_invoices",
+                        "none"
+                      ],
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "lookup": {
+                      "description": "The box's AADE registry is connected: the ΑΦΜ fills in the rest.",
+                      "type": "boolean"
+                    },
+                    "profile": {
+                      "nullable": true,
+                      "properties": {
+                        "building_number": {
+                          "maxLength": 200,
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "city": {
+                          "maxLength": 200,
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "country_code": {
+                          "type": "string"
+                        },
+                        "email": {
+                          "maxLength": 200,
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "id": {
+                          "format": "uuid",
+                          "type": "string"
+                        },
+                        "name": {
+                          "maxLength": 200,
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "postal_code": {
+                          "maxLength": 200,
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "street": {
+                          "maxLength": 200,
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "tax_id": {
+                          "maxLength": 200,
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "tax_office": {
+                          "maxLength": 200,
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "updated_at": {
+                          "format": "date-time",
+                          "type": "string"
+                        },
+                        "vat_number": {
+                          "maxLength": 200,
+                          "nullable": true,
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "city",
+                        "country_code",
+                        "id",
+                        "name",
+                        "postal_code",
+                        "street"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "document_issuance",
+                    "lookup",
+                    "profile"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Billing details"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Keep my billing details: my next payments at this box get invoices",
+        "tags": [
+          "Member Finance"
+        ]
+      }
+    },
+    "/api/org/{organization_slug}/me/billing-details/lookup/{tax_id}": {
+      "get": {
+        "callbacks": {},
+        "operationId": "PaleeWeb.MyBillingDetailsController.lookup",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "tax_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "buyer": {
+                      "properties": {
+                        "building_number": {
+                          "type": "string"
+                        },
+                        "city": {
+                          "type": "string"
+                        },
+                        "country_code": {
+                          "type": "string"
+                        },
+                        "email": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "postal_code": {
+                          "type": "string"
+                        },
+                        "street": {
+                          "type": "string"
+                        },
+                        "tax_id": {
+                          "type": "string"
+                        },
+                        "tax_office": {
+                          "type": "string"
+                        },
+                        "vat_number": {
+                          "type": "string"
+                        }
+                      },
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "buyer"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Billing details"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Fill in billing details from a Greek ΑΦΜ (AADE registry of the box)",
+        "tags": [
+          "Member Finance"
+        ]
+      }
+    },
     "/api/org/{organization_slug}/me/box-review": {
       "delete": {
         "callbacks": {},
@@ -362888,7 +366340,10 @@
                               "event.trial_offer",
                               "event.update",
                               "finance_record.purge",
+                              "fiscal.buyer_delete",
+                              "fiscal.buyer_save",
                               "fiscal.connection_save",
+                              "fiscal.convert_to_invoice",
                               "fiscal.credit_note",
                               "fiscal.document_email",
                               "fiscal.einvoice_retry",

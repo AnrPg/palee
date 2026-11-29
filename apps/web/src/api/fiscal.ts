@@ -253,3 +253,55 @@ export function saveBlob(blob: Blob, fileName: string) {
   anchor.click();
   URL.revokeObjectURL(url);
 }
+
+// ADR-830: which documents the box issues, the billing details («Στοιχεία
+// τιμολόγησης») of the people and companies it invoices, and «Μετατροπή σε
+// τιμολόγιο» of a receipt.
+export type DocumentIssuance = NonNullable<BusinessIdentity["document_issuance"]>;
+export const DOCUMENT_ISSUANCES: readonly DocumentIssuance[] = ["receipts", "invoices", "receipts_and_invoices", "none"];
+export type BillingDetails = Json<"PaleeWeb.AdminFiscalBuyersController.show_user">;
+export type BuyerProfile = NonNullable<BillingDetails["profile"]>;
+export type BuyerBody = NonNullable<
+  operations["PaleeWeb.AdminFiscalBuyersController.save_user"]["requestBody"]
+>["content"]["application/json"];
+export type BuyerLookup = Json<"PaleeWeb.AdminFiscalBuyersController.lookup">;
+export type Conversion = Json<"PaleeWeb.AdminFiscalBuyersController.convert", 201>;
+
+/** Whether the box issues invoices at all (`invoices` or both). */
+export function issuesInvoices(issuance: DocumentIssuance | null | undefined) {
+  return issuance === "invoices" || issuance === "receipts_and_invoices";
+}
+
+export function fetchMemberBillingDetails(token: string, userId: string) {
+  return apiRequest<BillingDetails>(`/admin/fiscal/buyers/users/${userId}`, { token });
+}
+
+export function saveMemberBillingDetails(token: string, userId: string, body: BuyerBody) {
+  return apiRequest<BillingDetails>(`/admin/fiscal/buyers/users/${userId}`, { token, method: "PUT", body });
+}
+
+export function deleteMemberBillingDetails(token: string, userId: string) {
+  return apiRequest<BillingDetails>(`/admin/fiscal/buyers/users/${userId}`, { token, method: "DELETE" });
+}
+
+export function fetchCorporateBillingDetails(token: string, clientId: string) {
+  return apiRequest<BillingDetails>(`/admin/fiscal/buyers/corporate-clients/${clientId}`, { token });
+}
+
+export function saveCorporateBillingDetails(token: string, clientId: string, body: BuyerBody) {
+  return apiRequest<BillingDetails>(`/admin/fiscal/buyers/corporate-clients/${clientId}`, { token, method: "PUT", body });
+}
+
+export function deleteCorporateBillingDetails(token: string, clientId: string) {
+  return apiRequest<BillingDetails>(`/admin/fiscal/buyers/corporate-clients/${clientId}`, { token, method: "DELETE" });
+}
+
+/** Fills billing details in from a Greek ΑΦΜ (the box's AADE registry connection). */
+export function lookupBuyer(token: string, taxId: string) {
+  return apiRequest<BuyerLookup>(`/admin/fiscal/buyers/lookup/${encodeURIComponent(taxId)}`, { token });
+}
+
+/** «Μετατροπή σε τιμολόγιο»: credits the receipt and issues the invoice, one step. */
+export function convertToInvoice(token: string, documentId: string, buyer: BuyerBody) {
+  return apiRequest<Conversion>(`/admin/fiscal/documents/${documentId}/invoice`, { token, method: "POST", body: { buyer } });
+}

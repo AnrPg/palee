@@ -13,7 +13,9 @@ import {
   type FinanceRecord,
   type ReceivedPayment,
 } from "@/api/finance";
+import { fetchMemberBillingDetails } from "@/api/fiscal";
 import { fetchAdminSettings } from "@/api/settings";
+import { EMPTY_BUYER, buyerErrorsFrom, missingBuyerFields, type BuyerErrors } from "@/components/fiscal/BuyerDetailsFields";
 import { ChargeCategorySelect } from "@/components/admin/finance/shared/ChargeCategorySelect";
 import { useSession } from "@/components/session-provider";
 import { DateInput } from "@/components/ui/DateInput";
@@ -27,14 +29,18 @@ import { fieldBorder, invalidFieldProps } from "@/lib/form-errors";
 
 import type { DeskCardKind } from "@/components/admin/payments/card-surcharge";
 
+import { DeskDocumentRow } from "./DeskDocumentRow";
 import { DeskSurchargeQuestion } from "./DeskSurchargeQuestion";
 import { downloadExportDocument, receiptDocument } from "./receipt-pdf";
 import {
   PAYMENT_METHODS,
   amountInput,
   choosePurpose,
+  deskDocument,
   fieldForErrorCode,
   findPurpose,
+  fiscalDocumentRequest,
+  fiscalReady,
   initialForm,
   missingFields,
   outcome,
@@ -42,6 +48,7 @@ import {
   paymentPurposes,
   purposeValue,
   receiveBody,
+  type DeskFiscal,
   type DeskSurcharge,
   type PaymentPurpose,
   type ReceivePaymentField,
@@ -76,6 +83,7 @@ export function ReceivePaymentDialog({
   chargeId?: string;
 }) {
   const t = useTranslations("ReceivePayment");
+  const tInvoicing = useTranslations("Invoicing");
   const i18n = useUiTranslations();
   const uiLocale = useUiLocale();
   const { tokens } = useSession();
@@ -93,6 +101,15 @@ export function ReceivePaymentDialog({
     enabled: Boolean(token),
     queryFn: () => fetchAdminSettings(token),
   });
+  // ADR-830: which documents the box issues and the member's billing details.
+  const billingQuery = useQuery({
+    queryKey: ["admin", "fiscal", "buyers", "users", userId],
+    enabled: Boolean(token && userId),
+    queryFn: () => fetchMemberBillingDetails(token, userId),
+  });
+  const [fiscal, setFiscal] = useState<DeskFiscal>({ mode: "auto", buyer: EMPTY_BUYER, remember: true });
+  const issuance = billingQuery.data?.document_issuance ?? null;
+  const hasProfile = Boolean(billingQuery.data?.profile);
 
   const purposes = useMemo(() => paymentPurposes(profileQuery.data, subscriptionName), [profileQuery.data]);
   const [draft, setDraft] = useState<ReceivePaymentForm | null>(null);
@@ -113,7 +130,7 @@ export function ReceivePaymentDialog({
     new Intl.NumberFormat(uiLocale, { style: "currency", currency }).format(cents / 100);
 
   const mutation = useMutation({
-    mutationFn: () => receiveFinancePayment(token, userId, receiveBody(form, purpose, idempotencyKey, surcharge)),
+    mutationFn: () => receiveFinancePayment(token, userId, receiveBody(form, purpose, idempotencyKey, surcharge, fiscalDocumentRequest(issuance, fiscal))),
     onSuccess: async ({ received: result }) => {
       setReceived(result);
       await Promise.all([
@@ -121,6 +138,7 @@ export function ReceivePaymentDialog({
         queryClient.invalidateQueries({ queryKey: ["admin", "dashboard"] }),
         queryClient.invalidateQueries({ queryKey: ["admin", "analytics"] }),
         queryClient.invalidateQueries({ queryKey: ["admin", "users", userId, "finance"] }),
+        queryClient.invalidateQueries({ queryKey: ["admin", "fiscal"] }),
       ]);
     },
   });
@@ -135,7 +153,12 @@ export function ReceivePaymentDialog({
   const serverMessage = mutation.error ? localizeError(mutation.error, i18n) : null;
   const fieldMessage = (field: ReceivePaymentField) =>
     (missing[field] ? t(missing[field]!) : null) ?? (serverField === field ? serverMessage : null);
-  const formMessage = mutation.error && !serverField ? serverMessage : null;
+  const buyerServerErrors = buyerErrorsFrom(mutation.error, (key) => tInvoicing(key));
+  const formMessage = mutation.error && !serverField && Object.keys(buyerServerErrors).length === 0 ? serverMessage : null;
+  const buyerErrors: BuyerErrors = {
+    ...buyerServerErrors,
+    ...(checked && fiscal.mode === "invoice" ? missingBuyerFields(fiscal.buyer) : {}),
+  };
 
   // ADR-795: «Έλαβες πραγματικά τα χρήματα;» unless skipped for today.
   const confirmation = useMoneyConfirmation("record_payment");
@@ -144,6 +167,7 @@ export function ReceivePaymentDialog({
   function submit() {
     setChecked(true);
     if (Object.keys(missingFields(form, purpose)).length > 0) return;
+    if (!fiscalReady(issuance, hasProfile, fiscal)) return;
     if (confirmation.ask) setConfirming(true);
     else mutation.mutate();
   }
@@ -179,6 +203,7 @@ export function ReceivePaymentDialog({
     return t("purposeOther");
   };
   const next = outcome(documentMode, purpose);
+  const fiscalNext = deskDocument(issuance, hasProfile, fiscal);
 
   return (
     <Dialog
@@ -198,9 +223,13 @@ export function ReceivePaymentDialog({
         <p className="text-xs leading-5" style={{ color: "var(--dim)" }} data-testid="receive-payment-outcome">
           {next === "settles_invoice" && purpose.kind === "invoice"
             ? t("outcomeSettlesInvoice", { number: purpose.number })
-            : next === "receipt"
-              ? t("outcomeReceipt")
-              : t("outcomeInvoice")}
+            : fiscalNext === "receipt"
+              ? tInvoicing("outcomeFiscalReceipt")
+              : fiscalNext === "invoice"
+                ? tInvoicing("outcomeFiscalInvoice")
+                : next === "receipt"
+                  ? t("outcomeReceipt")
+                  : t("outcomeInvoice")}
         </p>
       }
       footer={
@@ -315,6 +344,17 @@ export function ReceivePaymentDialog({
               onValueChange={(paidOn) => update({ paidOn })}
             />
           </FormRow>
+
+          {billingQuery.data ? (
+            <DeskDocumentRow
+              token={token}
+              details={billingQuery.data}
+              fiscal={fiscal}
+              onChange={setFiscal}
+              errors={buyerErrors}
+              showMissing={checked}
+            />
+          ) : null}
 
           <FormRow label={t("notes")}>
             <input

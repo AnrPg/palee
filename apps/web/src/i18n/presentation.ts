@@ -290,6 +290,13 @@ const SEMANTIC_KEYS: Record<string, string> = {
 };
 
 const API_ERROR_KEYS: Record<string, string> = {
+  // ADR-830: receipts and invoices.
+  billing_details_required: "apiErrorBillingDetailsRequired",
+  invoices_not_issued: "apiErrorInvoicesNotIssued",
+  receipts_not_issued: "apiErrorReceiptsNotIssued",
+  not_a_receipt: "apiErrorNotAReceipt",
+  receipt_already_credited: "apiErrorReceiptAlreadyCredited",
+  invalid_buyer: "apiErrorInvalidBuyer",
   // ADR-252: the booking gate (screens that cannot open the documents in place).
   documents_required: "apiErrorDocumentsRequired",
   // ADR-222: recording money received at the desk.

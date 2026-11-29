@@ -62,6 +62,7 @@ import { RankLaddersSettings } from "@/components/body-devices/RankLaddersSettin
 import { canKeepRankLadders } from "@/lib/body-devices";
 import { useSettingLevels, type SettingLevels } from "@/components/settings/AdvancedSettings";
 import { AdvancedSettingsCard } from "@/components/settings/AdvancedSettingsCard";
+import { DocumentIssuanceCard } from "@/components/fiscal/DocumentIssuanceCard";
 
 // ADR-255 (mockup s10 A): every form below shows either its basic fields (the
 // main screen) or its advanced ones (inside «Προχωρημένα»).
@@ -1185,6 +1186,10 @@ export function AdminSettingsHub() {
               {/* Mockup s1 (ADR-240): the business's billing details. */}
               <div className="mb-3">
                 <FiscalIdentityLink />
+              </div>
+              {/* ADR-830 (mockup 2A): «Τι παραστατικό εκδίδει το box». */}
+              <div className="mb-5">
+                <DocumentIssuanceCard token={token} />
               </div>
               <FinanceSection token={token} />
             </CollapsibleSection>

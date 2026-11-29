@@ -11,7 +11,7 @@ defmodule Palee.Application.CreateFinanceReceipt do
     with :ok <- GoLive.check_payment(context, user_id),
          {:ok, receipt} <- call(user_id, admin_id, params) do
       # ADR-262: the legal document of the money received.
-      {:ok, PaymentDocuments.attach(context, receipt, admin_id)}
+      {:ok, PaymentDocuments.attach(context, Map.put(receipt, :payer_user_id, user_id), admin_id)}
     end
   end
 

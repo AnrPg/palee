@@ -769,6 +769,11 @@ defmodule PaleeWeb.Router do
     # ADR-380: the member's own yes or no to the box's marketing email.
     get("/marketing-consent", MarketingConsentController, :show)
     put("/marketing-consent", MarketingConsentController, :update)
+    # ADR-830: my billing details for invoices at this box.
+    get("/billing-details", MyBillingDetailsController, :show)
+    put("/billing-details", MyBillingDetailsController, :save)
+    delete("/billing-details", MyBillingDetailsController, :delete)
+    get("/billing-details/lookup/:tax_id", MyBillingDetailsController, :lookup)
     # ADR-246/247: paying invoices online and saved cards.
     get("/invoices/:id/payment-terms", MyPaymentsController, :terms)
     post("/invoices/:id/pay", MyPaymentsController, :pay)
@@ -1781,6 +1786,31 @@ defmodule PaleeWeb.Router do
     get("/fiscal/registry-connection", AdminFiscalRegistryController, :connection)
     put("/fiscal/registry-connection", AdminFiscalRegistryController, :save_connection)
     get("/fiscal/registry/businesses/:tax_id", AdminFiscalRegistryController, :lookup)
+    # ADR-830: buyers' billing details and «Μετατροπή σε τιμολόγιο».
+    get("/fiscal/buyers/users/:user_id", AdminFiscalBuyersController, :show_user)
+    put("/fiscal/buyers/users/:user_id", AdminFiscalBuyersController, :save_user)
+    delete("/fiscal/buyers/users/:user_id", AdminFiscalBuyersController, :delete_user)
+
+    get(
+      "/fiscal/buyers/corporate-clients/:id",
+      AdminFiscalBuyersController,
+      :show_corporate_client
+    )
+
+    put(
+      "/fiscal/buyers/corporate-clients/:id",
+      AdminFiscalBuyersController,
+      :save_corporate_client
+    )
+
+    delete(
+      "/fiscal/buyers/corporate-clients/:id",
+      AdminFiscalBuyersController,
+      :delete_corporate_client
+    )
+
+    get("/fiscal/buyers/lookup/:tax_id", AdminFiscalBuyersController, :lookup)
+    post("/fiscal/documents/:id/invoice", AdminFiscalBuyersController, :convert)
     # ADR-273: the box's fiscal connections as one set and «Δοκιμή σύνδεσης».
     get("/fiscal/connections", AdminFiscalConnectionsController, :index)
     post("/fiscal/connections/:kind/check", AdminFiscalConnectionsController, :check)

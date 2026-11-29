@@ -114,6 +114,10 @@ msgstr "Διαγραφές οικονομικών εγγραφών"
 msgid "Credit notes"
 msgstr "Πιστωτικά"
 
+# Kind `fiscal.convert_to_invoice`.
+msgid "Receipts turned into invoices"
+msgstr "Αποδείξεις που έγιναν τιμολόγια"
+
 # Kind `fiscal.connection_save`.
 msgid "Fiscal connection changes"
 msgstr "Αλλαγές φορολογικών συνδέσεων"

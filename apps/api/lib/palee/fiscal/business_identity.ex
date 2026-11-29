@@ -10,7 +10,7 @@ defmodule Palee.Fiscal.BusinessIdentity do
   @fields ~w(legal_name trade_name country_code tax_id vat_number tax_office registration_number
              activity_code vat_scheme street building_number postal_code city region email phone
              document_language currency branch_code fiscal_year_start_month iban qr_iban
-             updated_by_id)a
+             document_issuance updated_by_id)a
 
   schema "fiscal_business_identities" do
     field :organization_id, :binary_id, read_after_writes: true
@@ -37,6 +37,8 @@ defmodule Palee.Fiscal.BusinessIdentity do
     # ADR-245: bank details printed on invoices and used by the Swiss QR-bill.
     field :iban, :string
     field :qr_iban, :string
+    # ADR-830: which documents the box issues; nil until the box chooses.
+    field :document_issuance, :string
     field :updated_by_id, :binary_id
 
     timestamps(type: :utc_datetime_usec)
@@ -50,5 +52,8 @@ defmodule Palee.Fiscal.BusinessIdentity do
     |> validate_required([:country_code, :currency, :vat_scheme])
     |> unique_constraint(:organization_id)
     |> check_constraint(:vat_scheme, name: :fiscal_business_identities_scheme_check)
+    |> check_constraint(:document_issuance,
+      name: :fiscal_business_identities_issuance_check
+    )
   end
 end
