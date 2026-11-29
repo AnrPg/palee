@@ -188,9 +188,14 @@ async function stubMember(page: Page, options: { sessions?: number } = {}) {
   return atlasRequests;
 }
 
-test("the goals sheet opens the atlas on a muscle; the panel, breadcrumb, figure and heat map work", async ({ page }) => {
-  await requireWebgl(page);
-  const atlasRequests = await stubMember(page);
+// One long walk through the whole atlas (sheet, panel, breadcrumb, 3D figure, heat map,
+// picking) outlasted its 5-minute budget on a loaded CI runner (mobile-chrome, Gitea
+// 2026-11-29: "Tearing down "page" exceeded the test timeout"), so it runs as three
+// tests, each with its own budget. Only the figure test needs WebGL.
+const ATLAS_URL = "/journal/atlas?primary=quadriceps,latissimus-dorsi&secondary=glutes";
+
+test("the goals sheet opens the atlas with every muscle of the WOD and leads to the full atlas", async ({ page }) => {
+  await stubMember(page);
   await page.goto("/box");
   await page.getByTestId("wod-goals-open").click();
   const sheet = page.getByRole("dialog", { name: "Workout goals" });
@@ -205,7 +210,14 @@ test("the goals sheet opens the atlas on a muscle; the panel, breadcrumb, figure
   // The first visit compiles the route in the dev server. The atlas carries
   // every muscle of the WOD, not only the first one.
   await expect(page).toHaveURL(/\/journal\/atlas\?primary=quadriceps,latissimus-dorsi&secondary=glutes$/, { timeout: 60_000 });
+  const panel = page.getByTestId("atlas-panel");
+  await expect(page.getByRole("radio", { name: "This WOD" })).toBeChecked();
+  await expect(panel.getByRole("heading", { name: "Muscles in this WOD" })).toBeVisible();
+});
 
+test("the atlas panel shows a muscle of the WOD, the member's sets, the exercises and the breadcrumb", async ({ page }) => {
+  await stubMember(page);
+  await page.goto(ATLAS_URL);
   const panel = page.getByTestId("atlas-panel");
   await expect(page.getByRole("radio", { name: "This WOD" })).toBeChecked();
   await expect(panel.getByRole("heading", { name: "Muscles in this WOD" })).toBeVisible();
@@ -227,6 +239,25 @@ test("the goals sheet opens the atlas on a muscle; the panel, breadcrumb, figure
   await expect(list.getByRole("link", { name: "Video: Squat basics" })).toHaveAttribute("href", "https://videos.example/squat");
   await expect(list).toContainText("Romanian Deadlift");
 
+  // A head, then up the breadcrumb.
+  await panel.getByRole("button", { name: "Rectus femoris" }).click();
+  await expect(panel.getByRole("heading", { name: "Rectus femoris" })).toBeVisible();
+  await expect(page).toHaveURL(/node=rectus-femoris$/);
+  const crumbs = panel.getByRole("navigation", { name: "Level" });
+  await crumbs.getByRole("button", { name: "Thighs" }).click();
+  await expect(panel.getByRole("heading", { name: "Thighs" })).toBeVisible();
+  await expect(panel.getByRole("button", { name: /Hamstrings/ })).toContainText("9 sets");
+  await crumbs.getByRole("button", { name: "Body" }).click();
+  await expect(panel.getByRole("heading", { name: "Muscles in this WOD" })).toBeVisible();
+});
+
+test("the 3D figure frames a muscle, paints the WOD and the heat map, and picks a group on a tap", async ({ page }) => {
+  await requireWebgl(page);
+  const atlasRequests = await stubMember(page);
+  await page.goto(`${ATLAS_URL}&node=quadriceps`);
+  const panel = page.getByTestId("atlas-panel");
+  await expect(panel.getByRole("heading", { name: "Quadriceps" })).toBeVisible();
+
   // The 3D figure loads and frames the muscle.
   const figure = page.getByTestId("atlas-figure").locator("[data-anatomy-status]");
   await waitForFigure(figure);
@@ -238,15 +269,8 @@ test("the goals sheet opens the atlas on a muscle; the panel, breadcrumb, figure
   await expect(figure).toHaveAttribute("aria-label", /Secondary: Glutes/);
   await shot(page, "atlas-group");
 
-  // A head, then up the breadcrumb.
-  await panel.getByRole("button", { name: "Rectus femoris" }).click();
-  await expect(panel.getByRole("heading", { name: "Rectus femoris" })).toBeVisible();
-  await expect(page).toHaveURL(/node=rectus-femoris$/);
-  const crumbs = panel.getByRole("navigation", { name: "Level" });
-  await crumbs.getByRole("button", { name: "Thighs" }).click();
-  await expect(panel.getByRole("heading", { name: "Thighs" })).toBeVisible();
-  await expect(panel.getByRole("button", { name: /Hamstrings/ })).toContainText("9 sets");
-  await crumbs.getByRole("button", { name: "Body" }).click();
+  // Back to the body level, then «Explore» frames the whole figure.
+  await panel.getByRole("navigation", { name: "Level" }).getByRole("button", { name: "Body" }).click();
   await expect(panel.getByRole("heading", { name: "Muscles in this WOD" })).toBeVisible();
   await page.getByRole("radio", { name: "Explore" }).click();
   await expect(panel.getByRole("heading", { name: "Whole body" })).toBeVisible();
@@ -266,6 +290,7 @@ test("the goals sheet opens the atlas on a muscle; the panel, breadcrumb, figure
   // A tap on the figure picks a muscle group.
   const canvas = figure.locator("canvas");
   await figure.scrollIntoViewIfNeeded();
+  await expect(canvas).toBeVisible();
   const box = (await canvas.boundingBox())!;
   await page.mouse.click(box.x + box.width * 0.21, box.y + box.height * 0.6);
   await expect(panel.getByRole("heading", { name: "Whole body" })).toBeHidden();
