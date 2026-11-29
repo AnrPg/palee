@@ -408,5 +408,61 @@ test.describe("Staff class page", () => {
     await expect.poll(() => entries).toEqual([{ slot_id: "slot-1", position: "first" }]);
     await expect(sheet).toBeHidden();
   });
+
+  test("people show their photos; a photo opens full size with «Profile» to their console profile (ANR 2026-11-28)", async ({ page }) => {
+    await asOwner(
+      page,
+      classAt(inMinutes(180), {
+        bookings: [
+          booking("b-1", "u-maria", "Maria D.", "approved", { user_avatar_url: "/icon.svg" }),
+          booking("b-2", "u-nikos", "Nikos K.", "approved"),
+        ],
+      }),
+    );
+    await page.route("**/api/org/box1/schedule?**", (route) =>
+      route.fulfill(
+        json({
+          class_types: [{ id: "ct", name: "Bodybuilding", archived_at: null }],
+          locations: [],
+          coaches: [{ id: "owner-1", nickname: "Olga", avatar_url: "/icon.svg" }],
+          slots: [
+            classAt(inMinutes(180), {
+              bookings: [
+                booking("b-1", "u-maria", "Maria D.", "approved", { user_avatar_url: "/icon.svg" }),
+                booking("b-2", "u-nikos", "Nikos K.", "approved"),
+              ],
+            }),
+          ],
+        }),
+      ),
+    );
+    await page.route("**/api/people/u-maria", (route) =>
+      route.fulfill(json({ id: "u-maria", nickname: "Maria D.", handle: "maria", is_me: false, private: false, my_status: "none" })),
+    );
+    await page.route("**/api/people/u-maria/media**", (route) => route.fulfill(json({ posts: [], next_cursor: null })));
+    await openClass(page);
+
+    const dialog = page.getByRole("dialog", { name: "Bodybuilding" });
+    // The coach's photo next to «Coach: Olga».
+    await expect(dialog.getByRole("button", { name: /Olga/ }).locator("img")).toHaveAttribute("src", "/icon.svg");
+    // Maria has a photo; Nikos keeps his initials.
+    const roster = dialog.getByTestId("class-roster");
+    const photo = roster.getByRole("button", { name: /Maria D\./ }).first();
+    await expect(photo.locator("img")).toHaveAttribute("src", "/icon.svg");
+    await expect(roster.getByText("NK")).toBeVisible();
+
+    await expect(photo).toBeVisible();
+    await expect(photo).toBeEnabled();
+    await photo.click();
+    const viewer = page.getByRole("dialog", { name: "Profile photo: Maria D." });
+    await expect(viewer).toBeVisible();
+    await expect(viewer.getByRole("link", { name: "Profile" })).toHaveAttribute("href", "/admin/users/u-maria");
+    await expect(viewer.getByRole("link", { name: "Media" })).toHaveAttribute("href", "/people/u-maria?tab=media");
+
+    // Escape closes the photo only; the class stays open.
+    await page.keyboard.press("Escape");
+    await expect(viewer).toHaveCount(0);
+    await expect(dialog).toBeVisible();
+  });
 });
 

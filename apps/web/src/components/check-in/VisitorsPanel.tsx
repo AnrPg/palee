@@ -9,6 +9,7 @@ import { subscribeNever } from "@/lib/maps";
 import { subscribeToTopic } from "@/lib/realtime";
 import { ErrorNotice } from "@/components/ui/ErrorNotice";
 import { clockFormat } from "@/lib/clock";
+import { PersonAvatar } from "@/components/social/PersonAvatar";
 
 const readVisitor = () => new URLSearchParams(window.location.search).get("visitor");
 const serverVisitor = () => null;
@@ -77,8 +78,7 @@ export function VisitorsPanel({ token, organizationId, date }: { token: string; 
               aria-current={active ? "true" : undefined}
             >
               {visitor.avatar_url ? (
-                // eslint-disable-next-line @next/next/no-img-element -- profile photo from the media origin
-                <img src={visitor.avatar_url} alt="" className="h-9 w-9 shrink-0 rounded-full object-cover" />
+                <PersonAvatar name={name} url={visitor.avatar_url} personId={visitor.user_id} size={36} />
               ) : (
                 <span aria-hidden="true" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-xs font-bold" style={{ background: "var(--border)", color: "var(--text)" }}>
                   {name.slice(0, 2).toUpperCase()}

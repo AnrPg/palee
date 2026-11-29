@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
 
+import { PersonAvatar } from "@/components/social/PersonAvatar";
 import { deskCheckIn, revokeMemberCode, scanMemberCode, type DeskResult } from "@/api/check-in";
 
 import { parseScannedCode, shouldAutoCheckIn } from "./check-in";
@@ -286,8 +287,8 @@ function DeskResultCard({
     >
       <div className="flex items-center gap-3">
         {result.member.avatar_url ? (
-          // eslint-disable-next-line @next/next/no-img-element -- member photo from the media origin
-          <img src={result.member.avatar_url} alt="" className="h-16 w-16 shrink-0 rounded-full object-cover" />
+          // Full size on a press, so the desk can tell it is them.
+          <PersonAvatar name={name} url={result.member.avatar_url} personId={result.member.id} size={64} />
         ) : (
           <span aria-hidden="true" className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full text-xl font-extrabold" style={{ background: "var(--primary)", color: "var(--primary-contrast)" }}>
             {name.slice(0, 2).toUpperCase() || "?"}

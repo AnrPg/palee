@@ -56,6 +56,7 @@ import { Popover } from "@/components/ui/Popover";
 import { ErrorNotice } from "@/components/ui/ErrorNotice";
 import { OnlinePaymentsSettings } from "@/components/admin/payments/OnlinePaymentsSettings";
 import { FinanceCleanupSection } from "@/components/admin/finance/FinanceCleanup";
+import { BoxAudienceSetting } from "@/components/admin/finance/packages/PackageAudience";
 import { PayItemsCatalog } from "@/components/admin/coach-pay/PayItemsCatalog";
 import { CardSurchargeSettings } from "@/components/admin/payments/CardSurchargeSettings";
 import { RankLaddersSettings } from "@/components/body-devices/RankLaddersSettings";
@@ -1192,6 +1193,12 @@ export function AdminSettingsHub() {
                 <DocumentIssuanceCard token={token} />
               </div>
               <FinanceSection token={token} />
+              {/* ANR 2026-11-28: the box default every package follows («Όπως το box»). */}
+              {can(membership, "manage_packages") ? (
+                <div className="mt-6 border-t pt-6" style={{ borderColor: "var(--border)" }}>
+                  <BoxAudienceSetting token={token} />
+                </div>
+              ) : null}
             </CollapsibleSection>
 
             <CollapsibleSection

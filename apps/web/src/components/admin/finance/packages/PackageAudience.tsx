@@ -20,7 +20,10 @@ import {
   type PackageAudience,
   type PackageAudienceSettings,
 } from "@/api/package-audience";
+import Link from "next/link";
+
 import { HoverHint } from "@/components/HelpTooltip";
+import { adminHref, useOrganizationSlug } from "@/lib/organization-slug";
 import { useSession } from "@/components/session-provider";
 import { Combobox } from "@/components/ui/Combobox";
 import { Dialog } from "@/components/ui/Dialog";
@@ -38,46 +41,38 @@ import { BOX_AUDIENCES, PACKAGE_AUDIENCES, exceptionsFor, normalizeSettings, pac
  * or never shows its packages to stay folded away until asked for.
  */
 
+/** Where the box default lives (ANR 2026-11-28): Ρυθμίσεις › Οικονομικά. */
+export const BOX_AUDIENCE_SETTINGS_HREF = "/admin/settings#finance";
+
 function useAudienceSettings(token: string) {
   return useQuery({ queryKey: PACKAGE_AUDIENCE_KEY, queryFn: () => fetchPackageAudience(token), enabled: Boolean(token), select: normalizeSettings });
 }
 
-/** The row above the package list, and its sheet. */
+/**
+ * ANR 2026-11-28: the box-wide choice is the default every package follows
+ * («Όπως το box»), so it lives in Ρυθμίσεις › Οικονομικά, styled like the
+ * other settings there; the packages tab is per package only.
+ */
 // A retired package shows the «nobody» eye.
 const RETIRED_AUDIENCE: Parameters<typeof AudienceIcon>[0]["audience"] = "none";
 
-export function BoxAudienceRow({ token }: { token: string }) {
+export function BoxAudienceSetting({ token }: { token: string }) {
   const t = useTranslations("PackageAudience");
   const settings = useAudienceSettings(token);
-  const [open, setOpen] = useState(false);
-  const audience = settings.data?.audience ?? "all";
-  const people = exceptionsFor(settings.data, null).length;
-
   return (
-    <>
-      {/* ANR 2026-11-08: a box-wide setting, not a package, so it is one
-          dark row and never looks like the package cards below it. */}
-      <button
-        type="button"
-        onClick={() => setOpen(true)}
-        className="flex min-h-11 w-full items-center gap-3 rounded-xl px-4 py-2.5 text-start"
-        style={{ background: "var(--text)", color: "var(--bg)" }}
-        data-testid="package-audience-row"
+    <fieldset className="space-y-3" id="package-audience" data-testid="package-audience-setting">
+      <legend className="text-xs font-semibold uppercase tracking-[0.18em]" style={{ color: "var(--muted)" }}>
+        {t("title")}
+      </legend>
+      <p
+        className="rounded-xl px-3 py-2 text-xs leading-5"
+        style={{ background: "color-mix(in srgb, var(--warning) 12%, transparent)", color: "var(--text-soft)" }}
+        data-testid="package-audience-default-note"
       >
-        <AudienceIcon audience={audience} inverse />
-        <span className="min-w-0 flex-1 truncate text-sm font-semibold">{t("title")}</span>
-        <span className="shrink-0 text-sm" style={{ opacity: 0.75 }} data-testid="package-audience-summary">
-          {settings.isLoading ? "…" : t(`summary_${audience}`)}
-          {people > 0 ? ` · ${t("peopleCount", { count: people })}` : ""}
-        </span>
-        <span aria-hidden="true" style={{ opacity: 0.75 }}>›</span>
-      </button>
-      {open ? (
-        <Dialog onClose={() => setOpen(false)} title={t("title")} size="sm" variant="sheet" testId="package-audience-sheet">
-          <BoxAudienceChoice token={token} settings={settings.data} />
-        </Dialog>
-      ) : null}
-    </>
+        {t("settingsNote")}
+      </p>
+      <BoxAudienceChoice token={token} settings={settings.data} />
+    </fieldset>
   );
 }
 
@@ -96,7 +91,7 @@ function BoxAudienceChoice({ token, settings }: { token: string; settings: Packa
 
   return (
     <div className="flex flex-col gap-4">
-      <p className="text-sm" style={{ color: "var(--text-soft)" }}>{t("intro")}</p>
+      <p className="text-xs leading-5" style={{ color: "var(--dim)" }}>{t("intro")}</p>
       <ChoiceList
         label={t("title")}
         value={value}
@@ -105,6 +100,7 @@ function BoxAudienceChoice({ token, settings }: { token: string; settings: Packa
         options={BOX_AUDIENCES.map((audience) => ({ value: audience, label: t(`box_${audience}`), hint: t(`boxHint_${audience}`) }))}
         testId="package-audience-box"
       />
+      {mutation.isSuccess ? <p role="status" className="text-xs font-semibold" style={{ color: "var(--success)" }}>{t("saved")}</p> : null}
       {mutation.error ? <ErrorNotice>{localizeError(mutation.error, ui)}</ErrorNotice> : null}
       <PeopleExceptions token={token} settings={settings} packageId={null} />
     </div>
@@ -122,7 +118,7 @@ function usePackageAudienceSummary(token: string, pkg: FinanceRecord) {
   const summary = [own === null ? `${t("package_inherit")} · ${t(`summary_${boxAudience}`)}` : t(`package_${own}`), people > 0 ? t("peopleCount", { count: people }) : null]
     .filter(Boolean)
     .join(" · ");
-  return { audience, summary, loading: settings.isLoading };
+  return { audience, summary, inherits: own === null, people, loading: settings.isLoading };
 }
 
 /**
@@ -145,6 +141,7 @@ function PackageAudienceChoice({ token, pkg }: { token: string; pkg: FinanceReco
   const ui = useUiTranslations();
   const queryClient = useQueryClient();
   const settings = useAudienceSettings(token);
+  const slug = useOrganizationSlug();
   const packageId = String(pkg.id ?? "");
   const mutation = useMutation({
     mutationFn: (audience: PackageAudience) => setPackageAudience(token, packageId, audience),
@@ -174,6 +171,9 @@ function PackageAudienceChoice({ token, pkg }: { token: string; pkg: FinanceReco
         testId="package-audience-package"
       />
       <p className="text-xs" style={{ color: "var(--dim)" }}>{t("bothPlaces")}</p>
+      <Link href={adminHref(BOX_AUDIENCE_SETTINGS_HREF, slug)} className="self-start text-xs font-semibold" style={{ color: "var(--primary)" }} data-testid="package-audience-box-default-link">
+        {t("boxDefaultLink")} ›
+      </Link>
       {mutation.error ? <ErrorNotice>{localizeError(mutation.error, ui)}</ErrorNotice> : null}
       <PeopleExceptions token={token} settings={settings.data} packageId={packageId} />
     </div>
@@ -486,9 +486,11 @@ function AudienceIcon({ audience, inverse = false, muted = false }: { audience: 
 export function PackageAudienceBadge({ pkg, onOpen }: { pkg: FinanceRecord; onOpen?: () => void }) {
   const t = useTranslations("PackageAudience");
   const { tokens } = useSession();
-  const { audience, summary } = usePackageAudienceSummary(tokens?.access_token ?? "", pkg);
+  const { audience, inherits, people } = usePackageAudienceSummary(tokens?.access_token ?? "", pkg);
   const retired = pkg.active === false;
-  const label = retired ? t("retiredNoOne") : `${t(`badge_${audience}`)} · ${summary}`;
+  const label = retired
+    ? t("retiredNoOne")
+    : [t(`badge_${audience}`), inherits ? t("package_inherit") : null, people > 0 ? t("peopleCount", { count: people }) : null].filter(Boolean).join(" · ");
   const shown = retired ? "none" : audience;
   return (
     <HoverHint hint={label}>

@@ -38,7 +38,7 @@ export function usePackageAuthoring(token: string) {
   };
 }
 
-export type CoachOption = { id: string; name: string | null };
+export type CoachOption = { id: string; name: string | null; avatarUrl?: string | null };
 
 /**
  * Staff who can be named as a package's personal trainer: the gym's owners,
@@ -53,5 +53,5 @@ export function useStaffCoaches(enabled = true): CoachOption[] {
     queryFn: () => fetchGymStaff(token),
     staleTime: 5 * 60 * 1000,
   });
-  return (query.data ?? []).map((member) => ({ id: member.user_id, name: member.nickname ?? null }));
+  return (query.data ?? []).map((member) => ({ id: member.user_id, name: member.nickname ?? null, avatarUrl: member.avatar_url ?? null }));
 }

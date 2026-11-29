@@ -73,25 +73,6 @@ export function GrossNet({ gross, net, currency, testId }: { gross: number; net:
   );
 }
 
-export function Initials({ name }: { name: string }) {
-  const letters = name
-    .trim()
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0]!.toLocaleUpperCase())
-    .join("");
-  return (
-    <span
-      aria-hidden="true"
-      className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-sm font-bold"
-      style={{ background: "var(--panel-muted)", color: "var(--text)", border: "1px solid var(--border)" }}
-    >
-      {letters || "?"}
-    </span>
-  );
-}
-
 export function FormRow({ label, htmlFor, hint, error, errorId, children }: { label: string; htmlFor?: string; hint?: string; error?: string | null; errorId?: string; children: ReactNode }) {
   return (
     <div className="space-y-1.5">

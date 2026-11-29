@@ -33037,12 +33037,20 @@
       },
       "CoachingRelationship": {
         "properties": {
+          "client_avatar_url": {
+            "nullable": true,
+            "type": "string"
+          },
           "client_nickname": {
             "nullable": true,
             "type": "string"
           },
           "client_user_id": {
             "format": "uuid",
+            "type": "string"
+          },
+          "coach_avatar_url": {
+            "nullable": true,
             "type": "string"
           },
           "coach_nickname": {
@@ -112944,6 +112952,11 @@
       },
       "StaffMember": {
         "properties": {
+          "avatar_url": {
+            "description": "The person's photo",
+            "nullable": true,
+            "type": "string"
+          },
           "nickname": {
             "nullable": true,
             "type": "string"
@@ -280945,6 +280958,10 @@
                           },
                           {
                             "properties": {
+                              "member_avatar_url": {
+                                "nullable": true,
+                                "type": "string"
+                              },
                               "member_name": {
                                 "nullable": true,
                                 "type": "string"
@@ -391114,12 +391131,20 @@
                     "relationships": {
                       "items": {
                         "properties": {
+                          "client_avatar_url": {
+                            "nullable": true,
+                            "type": "string"
+                          },
                           "client_nickname": {
                             "nullable": true,
                             "type": "string"
                           },
                           "client_user_id": {
                             "format": "uuid",
+                            "type": "string"
+                          },
+                          "coach_avatar_url": {
+                            "nullable": true,
                             "type": "string"
                           },
                           "coach_nickname": {
@@ -391215,12 +391240,20 @@
                   "properties": {
                     "relationship": {
                       "properties": {
+                        "client_avatar_url": {
+                          "nullable": true,
+                          "type": "string"
+                        },
                         "client_nickname": {
                           "nullable": true,
                           "type": "string"
                         },
                         "client_user_id": {
                           "format": "uuid",
+                          "type": "string"
+                        },
+                        "coach_avatar_url": {
+                          "nullable": true,
                           "type": "string"
                         },
                         "coach_nickname": {
@@ -391302,12 +391335,20 @@
                   "properties": {
                     "relationship": {
                       "properties": {
+                        "client_avatar_url": {
+                          "nullable": true,
+                          "type": "string"
+                        },
                         "client_nickname": {
                           "nullable": true,
                           "type": "string"
                         },
                         "client_user_id": {
                           "format": "uuid",
+                          "type": "string"
+                        },
+                        "coach_avatar_url": {
+                          "nullable": true,
                           "type": "string"
                         },
                         "coach_nickname": {
@@ -395997,6 +396038,11 @@
                     "staff": {
                       "items": {
                         "properties": {
+                          "avatar_url": {
+                            "description": "The person's photo",
+                            "nullable": true,
+                            "type": "string"
+                          },
                           "nickname": {
                             "nullable": true,
                             "type": "string"

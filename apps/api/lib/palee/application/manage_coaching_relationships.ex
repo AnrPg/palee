@@ -85,17 +85,23 @@ defmodule Palee.Application.ManageCoachingRelationships do
 
     relationships = Coaching.list_relationships(context, filters)
 
-    nicknames =
+    people =
       relationships
       |> Enum.flat_map(&[&1.coach_user_id, &1.client_user_id])
       |> Enum.uniq()
       |> Identity.list_by_ids()
-      |> Map.new(&{&1.id, &1.nickname})
+      |> Map.new(&{&1.id, &1})
 
+    # Names and photos of both sides (photos «παντού», ANR 2026-11-28).
     Enum.map(relationships, fn relationship ->
+      coach = Map.get(people, relationship.coach_user_id)
+      client = Map.get(people, relationship.client_user_id)
+
       Map.merge(relationship, %{
-        coach_nickname: Map.get(nicknames, relationship.coach_user_id),
-        client_nickname: Map.get(nicknames, relationship.client_user_id)
+        coach_nickname: coach && coach.nickname,
+        coach_avatar_url: coach && Map.get(coach, :avatar_url),
+        client_nickname: client && client.nickname,
+        client_avatar_url: client && Map.get(client, :avatar_url)
       })
     end)
   end

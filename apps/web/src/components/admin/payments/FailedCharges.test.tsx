@@ -95,6 +95,13 @@ describe("FailedChargesList", () => {
     expect(within(row).getByRole("button", { name: "Πληρώθηκε στο ταμείο" })).toBeVisible();
   });
 
+  it("shows the member's photo, which opens full size (ANR 2026-11-28)", () => {
+    wrap([charge({ user_id: "u-1", member_avatar_url: "https://cdn/eleni.jpg" })]);
+    const row = screen.getByTestId("failed-charge");
+    const photo = within(row).getByRole("button", { name: /Ελένη Νικολάου/ });
+    expect(photo.querySelector("img")).toHaveAttribute("src", "https://cdn/eleni.jpg");
+  });
+
   it("closes a charge paid at the desk", async () => {
     api.actOnFailedCharge.mockResolvedValue({ payment: charge({ status: "failed" }) });
     wrap([charge()]);

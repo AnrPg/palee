@@ -31701,9 +31701,11 @@ export interface components {
         };
         /** CoachingRelationship */
         CoachingRelationship: {
+            client_avatar_url?: string | null;
             client_nickname?: string | null;
             /** Format: uuid */
             client_user_id: string;
+            coach_avatar_url?: string | null;
             coach_nickname?: string | null;
             /** Format: uuid */
             coach_user_id: string;
@@ -55855,6 +55857,8 @@ export interface components {
         };
         /** StaffMember */
         StaffMember: {
+            /** @description The person's photo */
+            avatar_url?: string | null;
             nickname?: string | null;
             /**
              * @description Primary role in this gym
@@ -116477,6 +116481,7 @@ export interface operations {
                             /** Format: uuid */
                             user_id?: string | null;
                         } & {
+                            member_avatar_url?: string | null;
                             member_name: string | null;
                         })[];
                         total: number;
@@ -155071,9 +155076,11 @@ export interface operations {
                 content: {
                     "application/json": {
                         relationships: {
+                            client_avatar_url?: string | null;
                             client_nickname?: string | null;
                             /** Format: uuid */
                             client_user_id: string;
+                            coach_avatar_url?: string | null;
                             coach_nickname?: string | null;
                             /** Format: uuid */
                             coach_user_id: string;
@@ -155116,9 +155123,11 @@ export interface operations {
                     "application/json": {
                         /** CoachingRelationship */
                         relationship: {
+                            client_avatar_url?: string | null;
                             client_nickname?: string | null;
                             /** Format: uuid */
                             client_user_id: string;
+                            coach_avatar_url?: string | null;
                             coach_nickname?: string | null;
                             /** Format: uuid */
                             coach_user_id: string;
@@ -155154,9 +155163,11 @@ export interface operations {
                     "application/json": {
                         /** CoachingRelationship */
                         relationship: {
+                            client_avatar_url?: string | null;
                             client_nickname?: string | null;
                             /** Format: uuid */
                             client_user_id: string;
+                            coach_avatar_url?: string | null;
                             coach_nickname?: string | null;
                             /** Format: uuid */
                             coach_user_id: string;
@@ -156787,6 +156798,8 @@ export interface operations {
                 content: {
                     "application/json": {
                         staff: {
+                            /** @description The person's photo */
+                            avatar_url?: string | null;
                             nickname?: string | null;
                             /**
                              * @description Primary role in this gym

@@ -414,7 +414,10 @@ defmodule PaleeWeb.Schemas.Payments do
         intent(),
         %Schema{
           type: :object,
-          properties: %{member_name: @text},
+          properties: %{
+            member_name: @text,
+            member_avatar_url: %Schema{type: :string, nullable: true}
+          },
           required: [:member_name]
         }
       ]
