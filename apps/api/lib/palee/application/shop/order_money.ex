@@ -39,11 +39,14 @@ defmodule Palee.Application.Shop.OrderMoney do
 
   @doc """
   Records the payment of the whole order with `method` and moves it to
-  `paid`. `extra` lands in the payment's params (provider, reference).
+  `paid`. `extra` lands in the payment's params (provider, reference);
+  its `fiscal_request` (ADR-831, the desk's «Παραστατικό») is kept on the
+  order only.
   """
   def settle(context, order, method, extra \\ %{}) do
     today = Organizations.local_today(context.organization_id)
     now = DateTime.utc_now()
+    {fiscal_request, extra} = Map.pop(extra, :fiscal_request)
 
     with {:ok, attrs} <-
            Shop.order_transition(order, :pay, %{at: now, amount_cents: order.total_cents}),
@@ -61,10 +64,14 @@ defmodule Palee.Application.Shop.OrderMoney do
                payment_reference: extra[:reference],
                payment_idempotency_key: extra[:idempotency_key]
              })
+             |> put_request(fiscal_request)
            ) do
       {:ok, order, payment}
     end
   end
+
+  defp put_request(attrs, nil), do: attrs
+  defp put_request(attrs, request), do: Map.put(attrs, :fiscal_request, request)
 
   @doc """
   Refunds `amount_cents` of the order's payment and moves the order to

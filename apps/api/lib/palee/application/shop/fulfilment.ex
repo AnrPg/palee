@@ -19,7 +19,8 @@ defmodule Palee.Application.Shop.Fulfilment do
   branches.
   """
 
-  alias Palee.Application.Shop.{ManageCatalog, Observability, OrderMoney}
+  alias Palee.Application.Fiscal.PaymentDocuments
+  alias Palee.Application.Shop.{ManageCatalog, Observability, OrderDocuments, OrderMoney}
   alias Palee.{Identity, Organizations, Shop}
 
   @doc "Orders for the staff console (`filters`: states, user_id, location_ids, from)."
@@ -82,18 +83,42 @@ defmodule Palee.Application.Shop.Fulfilment do
     end
   end
 
-  @doc "Records the payment of an unpaid order at the desk (cash, card at the terminal, ...)."
+  @doc """
+  Records the payment of an unpaid order at the desk (cash, card at the
+  terminal, ...). ADR-831: `fiscal_document` is the sale's «Παραστατικό»
+  (`PaymentDocuments.fiscal_request/2`), checked before money moves; the
+  document is issued once the payment commits.
+  """
   def record_payment(context, id, params) do
+    user_id = order_user(context, id)
+
     with {:ok, method} <- Shop.desk_method(params[:payment_method]),
-         :ok <- Palee.Application.GoLive.check_payment(context, order_user(context, id)),
+         :ok <- Palee.Application.GoLive.check_payment(context, user_id),
+         {:ok, request} <- document_request(context, user_id, params),
          {:ok, order} <-
            change(context, id, fn order ->
-             with {:ok, paid, _payment} <- OrderMoney.settle(context, order, method),
+             with {:ok, paid, _payment} <-
+                    OrderMoney.settle(context, order, method, %{
+                      fiscal_request: OrderDocuments.stored(request)
+                    }),
                   do: {:ok, paid}
            end) do
       Observability.order(:paid, context, order)
-      {:ok, order}
+      {:ok, after_paid(context, order, request)}
     end
+  end
+
+  # ADR-831: the desk's choice of document, and the β check of a box that
+  # issues only invoices (a walk-in has no member and is exempt).
+  defp document_request(context, user_id, params) do
+    with {:ok, request} <- PaymentDocuments.fiscal_request(context, params[:fiscal_document]),
+         :ok <- PaymentDocuments.check(context, user_id, request),
+         do: {:ok, request}
+  end
+
+  defp after_paid(context, order, request) do
+    _ = PaymentDocuments.remember(context, order.user_id, request, context.user_id)
+    OrderDocuments.sync_and_reload(context, order, context.user_id)
   end
 
   @doc """
@@ -104,9 +129,10 @@ defmodule Palee.Application.Shop.Fulfilment do
     method = params[:payment_method]
 
     with :ok <- maybe_go_live(context, id, method),
+         {:ok, request} <- pickup_request(context, id, method, params),
          {:ok, %{order: order, paid?: paid?, rows: rows}} <-
            change_with(context, id, fn order ->
-             with {:ok, order, paid?} <- maybe_settle(context, order, method),
+             with {:ok, order, paid?} <- maybe_settle(context, order, method, request),
                   {:ok, attrs} <-
                     Shop.order_transition(order, :pick_up, %{
                       at: DateTime.utc_now(),
@@ -122,7 +148,7 @@ defmodule Palee.Application.Shop.Fulfilment do
       Observability.order(:picked_up, context, order)
       Observability.stock_moved(context, rows)
       refresh(context, order)
-      {:ok, order}
+      {:ok, if(paid?, do: after_paid(context, order, request), else: order)}
     end
   end
 
@@ -131,12 +157,22 @@ defmodule Palee.Application.Shop.Fulfilment do
   defp maybe_go_live(context, id, _method),
     do: Palee.Application.GoLive.check_payment(context, order_user(context, id))
 
-  defp maybe_settle(_context, %{payment_status: :paid} = order, _method), do: {:ok, order, false}
-  defp maybe_settle(_context, order, nil), do: {:ok, order, false}
+  defp pickup_request(_context, _id, nil, _params), do: {:ok, nil}
 
-  defp maybe_settle(context, order, method) do
+  defp pickup_request(context, id, _method, params),
+    do: document_request(context, order_user(context, id), params)
+
+  defp maybe_settle(_context, %{payment_status: :paid} = order, _method, _request),
+    do: {:ok, order, false}
+
+  defp maybe_settle(_context, order, nil, _request), do: {:ok, order, false}
+
+  defp maybe_settle(context, order, method, request) do
     with {:ok, method} <- Shop.desk_method(method),
-         {:ok, paid, _payment} <- OrderMoney.settle(context, order, method) do
+         {:ok, paid, _payment} <-
+           OrderMoney.settle(context, order, method, %{
+             fiscal_request: OrderDocuments.stored(request)
+           }) do
       {:ok, paid, true}
     end
   end
@@ -269,7 +305,13 @@ defmodule Palee.Application.Shop.Fulfilment do
         refresh(context, order)
       end
 
-      {:ok, %{order: order, reversal: reversal}}
+      # ADR-831: the refund credits the order's document (a retry issues a
+      # note an earlier attempt left missing).
+      {:ok,
+       %{
+         order: OrderDocuments.sync_and_reload(context, order, context.user_id),
+         reversal: reversal
+       }}
     end
   end
 

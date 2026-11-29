@@ -99195,6 +99195,83 @@
             "nullable": true,
             "type": "string"
           },
+          "fiscal_document": {
+            "additionalProperties": false,
+            "nullable": true,
+            "properties": {
+              "buyer": {
+                "additionalProperties": false,
+                "properties": {
+                  "building_number": {
+                    "maxLength": 200,
+                    "nullable": true,
+                    "type": "string"
+                  },
+                  "city": {
+                    "maxLength": 200,
+                    "nullable": true,
+                    "type": "string"
+                  },
+                  "country_code": {
+                    "maxLength": 2,
+                    "nullable": true,
+                    "type": "string"
+                  },
+                  "email": {
+                    "maxLength": 200,
+                    "nullable": true,
+                    "type": "string"
+                  },
+                  "name": {
+                    "maxLength": 200,
+                    "nullable": true,
+                    "type": "string"
+                  },
+                  "postal_code": {
+                    "maxLength": 200,
+                    "nullable": true,
+                    "type": "string"
+                  },
+                  "street": {
+                    "maxLength": 200,
+                    "nullable": true,
+                    "type": "string"
+                  },
+                  "tax_id": {
+                    "maxLength": 200,
+                    "nullable": true,
+                    "type": "string"
+                  },
+                  "tax_office": {
+                    "maxLength": 200,
+                    "nullable": true,
+                    "type": "string"
+                  },
+                  "vat_number": {
+                    "maxLength": 200,
+                    "nullable": true,
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              },
+              "kind": {
+                "enum": [
+                  "receipt",
+                  "invoice"
+                ],
+                "type": "string"
+              },
+              "remember": {
+                "description": "Keep the billing details for the member's next payments.",
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "kind"
+            ],
+            "type": "object"
+          },
           "idempotency_key": {
             "maxLength": 120,
             "minLength": 8,
@@ -101118,6 +101195,83 @@
       "ShopOrderPaymentBody": {
         "additionalProperties": false,
         "properties": {
+          "fiscal_document": {
+            "additionalProperties": false,
+            "nullable": true,
+            "properties": {
+              "buyer": {
+                "additionalProperties": false,
+                "properties": {
+                  "building_number": {
+                    "maxLength": 200,
+                    "nullable": true,
+                    "type": "string"
+                  },
+                  "city": {
+                    "maxLength": 200,
+                    "nullable": true,
+                    "type": "string"
+                  },
+                  "country_code": {
+                    "maxLength": 2,
+                    "nullable": true,
+                    "type": "string"
+                  },
+                  "email": {
+                    "maxLength": 200,
+                    "nullable": true,
+                    "type": "string"
+                  },
+                  "name": {
+                    "maxLength": 200,
+                    "nullable": true,
+                    "type": "string"
+                  },
+                  "postal_code": {
+                    "maxLength": 200,
+                    "nullable": true,
+                    "type": "string"
+                  },
+                  "street": {
+                    "maxLength": 200,
+                    "nullable": true,
+                    "type": "string"
+                  },
+                  "tax_id": {
+                    "maxLength": 200,
+                    "nullable": true,
+                    "type": "string"
+                  },
+                  "tax_office": {
+                    "maxLength": 200,
+                    "nullable": true,
+                    "type": "string"
+                  },
+                  "vat_number": {
+                    "maxLength": 200,
+                    "nullable": true,
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              },
+              "kind": {
+                "enum": [
+                  "receipt",
+                  "invoice"
+                ],
+                "type": "string"
+              },
+              "remember": {
+                "description": "Keep the billing details for the member's next payments.",
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "kind"
+            ],
+            "type": "object"
+          },
           "payment_method": {
             "enum": [
               "cash",
@@ -101137,6 +101291,83 @@
       "ShopOrderPickupBody": {
         "additionalProperties": false,
         "properties": {
+          "fiscal_document": {
+            "additionalProperties": false,
+            "nullable": true,
+            "properties": {
+              "buyer": {
+                "additionalProperties": false,
+                "properties": {
+                  "building_number": {
+                    "maxLength": 200,
+                    "nullable": true,
+                    "type": "string"
+                  },
+                  "city": {
+                    "maxLength": 200,
+                    "nullable": true,
+                    "type": "string"
+                  },
+                  "country_code": {
+                    "maxLength": 2,
+                    "nullable": true,
+                    "type": "string"
+                  },
+                  "email": {
+                    "maxLength": 200,
+                    "nullable": true,
+                    "type": "string"
+                  },
+                  "name": {
+                    "maxLength": 200,
+                    "nullable": true,
+                    "type": "string"
+                  },
+                  "postal_code": {
+                    "maxLength": 200,
+                    "nullable": true,
+                    "type": "string"
+                  },
+                  "street": {
+                    "maxLength": 200,
+                    "nullable": true,
+                    "type": "string"
+                  },
+                  "tax_id": {
+                    "maxLength": 200,
+                    "nullable": true,
+                    "type": "string"
+                  },
+                  "tax_office": {
+                    "maxLength": 200,
+                    "nullable": true,
+                    "type": "string"
+                  },
+                  "vat_number": {
+                    "maxLength": 200,
+                    "nullable": true,
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              },
+              "kind": {
+                "enum": [
+                  "receipt",
+                  "invoice"
+                ],
+                "type": "string"
+              },
+              "remember": {
+                "description": "Keep the billing details for the member's next payments.",
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "kind"
+            ],
+            "type": "object"
+          },
           "payment_method": {
             "enum": [
               "cash",
@@ -255063,6 +255294,125 @@
         ]
       }
     },
+    "/api/org/{organization_slug}/admin/fiscal/buyers/walk-in": {
+      "get": {
+        "callbacks": {},
+        "operationId": "PaleeWeb.AdminFiscalBuyersController.show_walk_in",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "document_issuance": {
+                      "enum": [
+                        "receipts",
+                        "invoices",
+                        "receipts_and_invoices",
+                        "none"
+                      ],
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "lookup": {
+                      "description": "The box's AADE registry is connected: the ΑΦΜ fills in the rest.",
+                      "type": "boolean"
+                    },
+                    "profile": {
+                      "nullable": true,
+                      "properties": {
+                        "building_number": {
+                          "maxLength": 200,
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "city": {
+                          "maxLength": 200,
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "country_code": {
+                          "type": "string"
+                        },
+                        "email": {
+                          "maxLength": 200,
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "id": {
+                          "format": "uuid",
+                          "type": "string"
+                        },
+                        "name": {
+                          "maxLength": 200,
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "postal_code": {
+                          "maxLength": 200,
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "street": {
+                          "maxLength": 200,
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "tax_id": {
+                          "maxLength": 200,
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "tax_office": {
+                          "maxLength": 200,
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "updated_at": {
+                          "format": "date-time",
+                          "type": "string"
+                        },
+                        "vat_number": {
+                          "maxLength": 200,
+                          "nullable": true,
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "city",
+                        "country_code",
+                        "id",
+                        "name",
+                        "postal_code",
+                        "street"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "document_issuance",
+                    "lookup",
+                    "profile"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Billing details"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Which documents the box issues, for a walk-in's sale at the desk (no kept details)",
+        "tags": [
+          "Fiscal"
+        ]
+      }
+    },
     "/api/org/{organization_slug}/admin/fiscal/closings": {
       "get": {
         "callbacks": {},
@@ -398629,6 +398979,83 @@
                     "nullable": true,
                     "type": "string"
                   },
+                  "fiscal_document": {
+                    "additionalProperties": false,
+                    "nullable": true,
+                    "properties": {
+                      "buyer": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "building_number": {
+                            "maxLength": 200,
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "city": {
+                            "maxLength": 200,
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "country_code": {
+                            "maxLength": 2,
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "email": {
+                            "maxLength": 200,
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "name": {
+                            "maxLength": 200,
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "postal_code": {
+                            "maxLength": 200,
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "street": {
+                            "maxLength": 200,
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "tax_id": {
+                            "maxLength": 200,
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "tax_office": {
+                            "maxLength": 200,
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "vat_number": {
+                            "maxLength": 200,
+                            "nullable": true,
+                            "type": "string"
+                          }
+                        },
+                        "type": "object"
+                      },
+                      "kind": {
+                        "enum": [
+                          "receipt",
+                          "invoice"
+                        ],
+                        "type": "string"
+                      },
+                      "remember": {
+                        "description": "Keep the billing details for the member's next payments.",
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "kind"
+                    ],
+                    "type": "object"
+                  },
                   "idempotency_key": {
                     "maxLength": 120,
                     "minLength": 8,
@@ -401136,6 +401563,83 @@
               "schema": {
                 "additionalProperties": false,
                 "properties": {
+                  "fiscal_document": {
+                    "additionalProperties": false,
+                    "nullable": true,
+                    "properties": {
+                      "buyer": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "building_number": {
+                            "maxLength": 200,
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "city": {
+                            "maxLength": 200,
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "country_code": {
+                            "maxLength": 2,
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "email": {
+                            "maxLength": 200,
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "name": {
+                            "maxLength": 200,
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "postal_code": {
+                            "maxLength": 200,
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "street": {
+                            "maxLength": 200,
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "tax_id": {
+                            "maxLength": 200,
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "tax_office": {
+                            "maxLength": 200,
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "vat_number": {
+                            "maxLength": 200,
+                            "nullable": true,
+                            "type": "string"
+                          }
+                        },
+                        "type": "object"
+                      },
+                      "kind": {
+                        "enum": [
+                          "receipt",
+                          "invoice"
+                        ],
+                        "type": "string"
+                      },
+                      "remember": {
+                        "description": "Keep the billing details for the member's next payments.",
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "kind"
+                    ],
+                    "type": "object"
+                  },
                   "payment_method": {
                     "enum": [
                       "cash",
@@ -401448,6 +401952,83 @@
               "schema": {
                 "additionalProperties": false,
                 "properties": {
+                  "fiscal_document": {
+                    "additionalProperties": false,
+                    "nullable": true,
+                    "properties": {
+                      "buyer": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "building_number": {
+                            "maxLength": 200,
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "city": {
+                            "maxLength": 200,
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "country_code": {
+                            "maxLength": 2,
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "email": {
+                            "maxLength": 200,
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "name": {
+                            "maxLength": 200,
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "postal_code": {
+                            "maxLength": 200,
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "street": {
+                            "maxLength": 200,
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "tax_id": {
+                            "maxLength": 200,
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "tax_office": {
+                            "maxLength": 200,
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "vat_number": {
+                            "maxLength": 200,
+                            "nullable": true,
+                            "type": "string"
+                          }
+                        },
+                        "type": "object"
+                      },
+                      "kind": {
+                        "enum": [
+                          "receipt",
+                          "invoice"
+                        ],
+                        "type": "string"
+                      },
+                      "remember": {
+                        "description": "Keep the billing details for the member's next payments.",
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "kind"
+                    ],
+                    "type": "object"
+                  },
                   "payment_method": {
                     "enum": [
                       "cash",

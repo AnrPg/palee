@@ -36,6 +36,14 @@ defmodule PaleeWeb.AdminFiscalBuyersController do
   def show_user(conn, %{user_id: user_id}),
     do: json(conn, BillingDetails.for_user(conn.assigns.tenant_context, user_id))
 
+  operation(:show_walk_in,
+    summary: "Which documents the box issues, for a walk-in's sale at the desk (no kept details)",
+    responses: [ok: {"Billing details", "application/json", F.billing_details()}]
+  )
+
+  def show_walk_in(conn, _params),
+    do: json(conn, BillingDetails.for_walk_in(conn.assigns.tenant_context))
+
   operation(:save_user,
     summary: "Keep a member's billing details: their next payments get invoices",
     description:

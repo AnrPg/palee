@@ -11194,7 +11194,8 @@
     "placedStepPay": "Bezahle dort {total}.",
     "placedStepTake": "Nimm deine Bestellung mit.",
     "placedNote": "Du findest den Code in deiner Bestellung wieder oder speicherst ihn jetzt.",
-    "gotIt": "Verstanden"
+    "gotIt": "Verstanden",
+    "errorBillingDetails": "Diese Box stellt nur Rechnungen aus: Gib zuerst deine Rechnungsdaten an."
   },
   "Perks": {
     "benefitPercentOn": "−{value}% auf {what}",
@@ -11753,7 +11754,8 @@
       "restock": "Zurück in den Bestand",
       "refundHint": "Eine Erstattung stellt den Erstattungsbeleg aus. Lass „Zurück in den Bestand“ bei beschädigter Ware aus.",
       "confirmRefund": "Erstatten",
-      "back": "Zurück"
+      "back": "Zurück",
+      "fiscalDocument": "Beleg / Rechnung"
     },
     "stock": {
       "title": "Bestand",

@@ -11194,7 +11194,8 @@
     "placedStepPay": "Paie {total} sur place.",
     "placedStepTake": "Récupère ta commande.",
     "placedNote": "Tu retrouveras le code dans ta commande, ou enregistre-le maintenant.",
-    "gotIt": "Compris"
+    "gotIt": "Compris",
+    "errorBillingDetails": "Cette box n’émet que des factures : ajoute d’abord tes coordonnées de facturation."
   },
   "Perks": {
     "benefitPercentOn": "−{value}% sur {what}",
@@ -11753,7 +11754,8 @@
       "restock": "Remettre en stock",
       "refundHint": "Un remboursement émet le reçu de remboursement. Laisse Remettre en stock désactivé pour les articles abîmés.",
       "confirmRefund": "Rembourser",
-      "back": "Retour"
+      "back": "Retour",
+      "fiscalDocument": "Reçu / facture"
     },
     "stock": {
       "title": "Stock",

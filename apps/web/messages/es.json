@@ -11194,7 +11194,8 @@
     "placedStepPay": "Paga allí {total}.",
     "placedStepTake": "Recoge tu pedido.",
     "placedNote": "Encontrarás el código de nuevo en tu pedido, o guárdalo ahora.",
-    "gotIt": "Entendido"
+    "gotIt": "Entendido",
+    "errorBillingDetails": "Este box solo emite facturas: añade primero tus datos de facturación."
   },
   "Perks": {
     "benefitPercentOn": "−{value}% en {what}",
@@ -11753,7 +11754,8 @@
       "restock": "Volver al stock",
       "refundHint": "Un reembolso emite el recibo de devolución. Deja Volver al stock desactivado para artículos dañados.",
       "confirmRefund": "Reembolsar",
-      "back": "Atrás"
+      "back": "Atrás",
+      "fiscalDocument": "Recibo / factura"
     },
     "stock": {
       "title": "Stock",

@@ -11194,7 +11194,8 @@
     "placedStepPay": "Betaal daar {total}.",
     "placedStepTake": "Neem je bestelling mee.",
     "placedNote": "Je vindt de code terug in je bestelling, of sla hem nu op.",
-    "gotIt": "Begrepen"
+    "gotIt": "Begrepen",
+    "errorBillingDetails": "Deze box geeft alleen facturen uit: vul eerst je factuurgegevens in."
   },
   "Perks": {
     "benefitPercentOn": "−{value}% op {what}",
@@ -11753,7 +11754,8 @@
       "restock": "Terug in voorraad",
       "refundHint": "Een terugbetaling maakt het terugbetalingsbewijs aan. Laat Terug in voorraad uit voor beschadigde artikelen.",
       "confirmRefund": "Terugbetalen",
-      "back": "Terug"
+      "back": "Terug",
+      "fiscalDocument": "Bon / factuur"
     },
     "stock": {
       "title": "Voorraad",

@@ -424,7 +424,9 @@ defmodule Palee.Application.Payments.OnlineSales do
   def pay_shop_order(context, order_id, params) do
     with %{} = order <- Shop.get_order(context, order_id) || {:error, :not_found},
          true <- order.user_id == context.user_id || {:error, :not_found},
-         true <- order.payment_status == :pending_payment || {:error, :order_not_payable} do
+         true <- order.payment_status == :pending_payment || {:error, :order_not_payable},
+         # ADR-831: a box that issues only invoices needs the buyer's details first.
+         :ok <- PaymentDocuments.check(context, context.user_id) do
       base = PublicURL.base_url() |> String.trim_trailing("/")
       language = language(params[:language])
 

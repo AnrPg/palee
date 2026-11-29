@@ -11194,7 +11194,8 @@
     "placedStepPay": "Pay {total} there.",
     "placedStepTake": "Take your order.",
     "placedNote": "You can find the code again in your order, or save it now.",
-    "gotIt": "Got it"
+    "gotIt": "Got it",
+    "errorBillingDetails": "This box issues invoices only: add your billing details first."
   },
   "Perks": {
     "benefitPercentOn": "−{value}% on {what}",
@@ -11753,7 +11754,8 @@
       "restock": "Back to stock",
       "refundHint": "A refund issues the refund receipt. Leave Back to stock off for damaged items.",
       "confirmRefund": "Refund",
-      "back": "Back"
+      "back": "Back",
+      "fiscalDocument": "Receipt / invoice"
     },
     "stock": {
       "title": "Stock",

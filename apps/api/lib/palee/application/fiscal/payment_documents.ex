@@ -36,6 +36,9 @@ defmodule Palee.Application.Fiscal.PaymentDocuments do
     "online" => "online"
   }
 
+  @doc "The fiscal payment method of a Finance payment method (ADR-831 shop orders too)."
+  def method(finance_method), do: Map.get(@methods, finance_method, "other")
+
   @doc """
   `{:ok, document}`, `{:ok, :not_configured}` or `{:error, reason}` for a
   Finance `received` result (`ReceiveFinancePayment`).
@@ -171,7 +174,7 @@ defmodule Palee.Application.Fiscal.PaymentDocuments do
                currency: sale.currency,
                prices_include_tax: true,
                buyer: buyer,
-               payment_method: Map.get(@methods, payment.payment_method, "other"),
+               payment_method: method(payment.payment_method),
                lines: lines,
                source_type: "finance_payment",
                source_id: payment.id,

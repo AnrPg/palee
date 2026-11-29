@@ -11194,7 +11194,8 @@
     "placedStepPay": "Paga lì {total}.",
     "placedStepTake": "Ritira il tuo ordine.",
     "placedNote": "Ritrovi il codice nel tuo ordine, oppure salvalo ora.",
-    "gotIt": "Ho capito"
+    "gotIt": "Ho capito",
+    "errorBillingDetails": "Questo box emette solo fatture: aggiungi prima i tuoi dati di fatturazione."
   },
   "Perks": {
     "benefitPercentOn": "−{value}% su {what}",
@@ -11753,7 +11754,8 @@
       "restock": "Rimetti in magazzino",
       "refundHint": "Un rimborso emette la ricevuta di rimborso. Lascia spento Rimetti in magazzino per gli articoli danneggiati.",
       "confirmRefund": "Rimborsa",
-      "back": "Indietro"
+      "back": "Indietro",
+      "fiscalDocument": "Ricevuta / fattura"
     },
     "stock": {
       "title": "Magazzino",

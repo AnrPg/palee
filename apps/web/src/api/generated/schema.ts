@@ -9707,6 +9707,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/org/{organization_slug}/admin/fiscal/buyers/walk-in": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Which documents the box issues, for a walk-in's sale at the desk (no kept details) */
+        get: operations["PaleeWeb.AdminFiscalBuyersController.show_walk_in"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/org/{organization_slug}/admin/fiscal/closings": {
         parameters: {
             query?: never;
@@ -51517,6 +51534,24 @@ export interface components {
         /** ShopDeskSaleBody */
         ShopDeskSaleBody: {
             customer_name?: string | null;
+            fiscal_document?: {
+                buyer?: {
+                    building_number?: string | null;
+                    city?: string | null;
+                    country_code?: string | null;
+                    email?: string | null;
+                    name?: string | null;
+                    postal_code?: string | null;
+                    street?: string | null;
+                    tax_id?: string | null;
+                    tax_office?: string | null;
+                    vat_number?: string | null;
+                };
+                /** @enum {string} */
+                kind: "receipt" | "invoice";
+                /** @description Keep the billing details for the member's next payments. */
+                remember?: boolean;
+            } | null;
             idempotency_key: string;
             lines: {
                 quantity: number;
@@ -52102,11 +52137,47 @@ export interface components {
         };
         /** ShopOrderPaymentBody */
         ShopOrderPaymentBody: {
+            fiscal_document?: {
+                buyer?: {
+                    building_number?: string | null;
+                    city?: string | null;
+                    country_code?: string | null;
+                    email?: string | null;
+                    name?: string | null;
+                    postal_code?: string | null;
+                    street?: string | null;
+                    tax_id?: string | null;
+                    tax_office?: string | null;
+                    vat_number?: string | null;
+                };
+                /** @enum {string} */
+                kind: "receipt" | "invoice";
+                /** @description Keep the billing details for the member's next payments. */
+                remember?: boolean;
+            } | null;
             /** @enum {string} */
             payment_method: "cash" | "card_manual" | "bank_transfer" | "other";
         };
         /** ShopOrderPickupBody */
         ShopOrderPickupBody: {
+            fiscal_document?: {
+                buyer?: {
+                    building_number?: string | null;
+                    city?: string | null;
+                    country_code?: string | null;
+                    email?: string | null;
+                    name?: string | null;
+                    postal_code?: string | null;
+                    street?: string | null;
+                    tax_id?: string | null;
+                    tax_office?: string | null;
+                    vat_number?: string | null;
+                };
+                /** @enum {string} */
+                kind: "receipt" | "invoice";
+                /** @description Keep the billing details for the member's next payments. */
+                remember?: boolean;
+            } | null;
             /** @enum {string} */
             payment_method?: "cash" | "card_manual" | "bank_transfer" | "other";
         };
@@ -107907,6 +107978,47 @@ export interface operations {
             };
         };
     };
+    "PaleeWeb.AdminFiscalBuyersController.show_walk_in": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Billing details */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string|null} */
+                        document_issuance: "receipts" | "invoices" | "receipts_and_invoices" | "none" | null;
+                        /** @description The box's AADE registry is connected: the ΑΦΜ fills in the rest. */
+                        lookup: boolean;
+                        profile: {
+                            building_number?: string | null;
+                            city: string | null;
+                            country_code: string;
+                            email?: string | null;
+                            /** Format: uuid */
+                            id: string;
+                            name: string | null;
+                            postal_code: string | null;
+                            street: string | null;
+                            tax_id?: string | null;
+                            tax_office?: string | null;
+                            /** Format: date-time */
+                            updated_at?: string;
+                            vat_number?: string | null;
+                        } | null;
+                    };
+                };
+            };
+        };
+    };
     "PaleeWeb.AdminFiscalController.closings": {
         parameters: {
             query?: {
@@ -157804,6 +157916,24 @@ export interface operations {
             content: {
                 "application/json": {
                     customer_name?: string | null;
+                    fiscal_document?: {
+                        buyer?: {
+                            building_number?: string | null;
+                            city?: string | null;
+                            country_code?: string | null;
+                            email?: string | null;
+                            name?: string | null;
+                            postal_code?: string | null;
+                            street?: string | null;
+                            tax_id?: string | null;
+                            tax_office?: string | null;
+                            vat_number?: string | null;
+                        };
+                        /** @enum {string} */
+                        kind: "receipt" | "invoice";
+                        /** @description Keep the billing details for the member's next payments. */
+                        remember?: boolean;
+                    } | null;
                     idempotency_key: string;
                     lines: {
                         quantity: number;
@@ -158589,6 +158719,24 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": {
+                    fiscal_document?: {
+                        buyer?: {
+                            building_number?: string | null;
+                            city?: string | null;
+                            country_code?: string | null;
+                            email?: string | null;
+                            name?: string | null;
+                            postal_code?: string | null;
+                            street?: string | null;
+                            tax_id?: string | null;
+                            tax_office?: string | null;
+                            vat_number?: string | null;
+                        };
+                        /** @enum {string} */
+                        kind: "receipt" | "invoice";
+                        /** @description Keep the billing details for the member's next payments. */
+                        remember?: boolean;
+                    } | null;
                     /** @enum {string} */
                     payment_method: "cash" | "card_manual" | "bank_transfer" | "other";
                 };
@@ -158690,6 +158838,24 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": {
+                    fiscal_document?: {
+                        buyer?: {
+                            building_number?: string | null;
+                            city?: string | null;
+                            country_code?: string | null;
+                            email?: string | null;
+                            name?: string | null;
+                            postal_code?: string | null;
+                            street?: string | null;
+                            tax_id?: string | null;
+                            tax_office?: string | null;
+                            vat_number?: string | null;
+                        };
+                        /** @enum {string} */
+                        kind: "receipt" | "invoice";
+                        /** @description Keep the billing details for the member's next payments. */
+                        remember?: boolean;
+                    } | null;
                     /** @enum {string} */
                     payment_method?: "cash" | "card_manual" | "bank_transfer" | "other";
                 };

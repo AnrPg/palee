@@ -14,6 +14,7 @@ import { orderableUnits } from "@/lib/shop/variants";
 import { ErrorNotice, Eyebrow, LoadingLine, Money, Panel, ShopHeader } from "./ShopParts";
 import { ProductThumb, QuantityStepper } from "./shared/ShopBits";
 import { shopHref, useCart, useCartPreview, usePlaceOrder, usePricedCatalog, useShopBox, useShopProducts, useStorefront } from "./use-shop";
+import { CheckoutDocument, checkoutBlocked, useMyBillingDetails } from "@/components/payments/CheckoutDocument";
 
 const ORDER_ERRORS: Record<string, string> = {
   per_person_limit_exceeded: "errorLimit",
@@ -25,6 +26,7 @@ const ORDER_ERRORS: Record<string, string> = {
   promotion_code_exhausted: "errorCode",
   promotion_code_changed: "errorCode",
   promotion_code_not_applicable: "errorCode",
+  billing_details_required: "errorBillingDetails",
 };
 
 const isCodeError = (error: unknown) => error instanceof ApiError && String(error.payload.code ?? "").startsWith("promotion_code_");
@@ -91,6 +93,9 @@ export function CartPage() {
   const code = typedCode ?? promotion ?? "";
   const [idempotencyKey] = useState(newKey);
   const place = usePlaceOrder(slug);
+  // ADR-831: the order's receipt or invoice; a box that issues only invoices needs the details first.
+  const billing = useMyBillingDetails(slug ?? "");
+  const blocked = checkoutBlocked(billing.data);
   const currency = quote?.currency ?? totals.currency ?? shop?.currency ?? "EUR";
   const back = shopHref("", slug, explicit);
 
@@ -100,7 +105,7 @@ export function CartPage() {
   }
 
   function placeOrder() {
-    if (!slug || totals.lines.length === 0) return;
+    if (!slug || totals.lines.length === 0 || blocked) return;
     place.mutate(
       {
         lines: cartItems({ ...cart, lines: orderable }),
@@ -282,11 +287,13 @@ export function CartPage() {
         </dl>
       </Panel>
 
+      {slug ? <CheckoutDocument slug={slug} /> : null}
+
       {place.isError ? <ErrorNotice message={t(errorKey(place.error))} /> : null}
       <button
         type="button"
         onClick={placeOrder}
-        disabled={place.isPending || totals.lines.length === 0 || (mode === "online" && !onlineAvailable)}
+        disabled={place.isPending || totals.lines.length === 0 || blocked || (mode === "online" && !onlineAvailable)}
         className="min-h-12 rounded-2xl px-4 text-base font-bold disabled:opacity-50"
         style={{ background: "var(--primary)", color: "var(--primary-contrast)" }}
         data-testid="shop-place-order"

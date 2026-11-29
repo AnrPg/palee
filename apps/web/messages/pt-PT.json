@@ -11194,7 +11194,8 @@
     "placedStepPay": "Paga lá {total}.",
     "placedStepTake": "Leva a tua encomenda.",
     "placedNote": "Voltas a encontrar o código na tua encomenda, ou guarda-o agora.",
-    "gotIt": "Percebi"
+    "gotIt": "Percebi",
+    "errorBillingDetails": "Esta box só emite faturas: adiciona primeiro os teus dados de faturação."
   },
   "Perks": {
     "benefitPercentOn": "−{value}% em {what}",
@@ -11753,7 +11754,8 @@
       "restock": "Voltar ao stock",
       "refundHint": "Um reembolso emite o recibo de reembolso. Deixa Voltar ao stock desligado para artigos danificados.",
       "confirmRefund": "Reembolsar",
-      "back": "Voltar"
+      "back": "Voltar",
+      "fiscalDocument": "Recibo / fatura"
     },
     "stock": {
       "title": "Stock",
