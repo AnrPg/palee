@@ -23,6 +23,8 @@ defmodule Palee.Application.LinkClassWorkout do
            ),
          {:ok, updated} <- fetch_slot(context, slot.id) do
       ScheduleRealtime.broadcast("slot_updated", updated)
+      # ADR-860: the class can get back the WOD it had.
+      Palee.Application.Undo.Scheduling.ClassWorkouts.offer_change(slot, updated)
 
       TrackAnalyticsEvent.call("class_workout_linked", context, updated, %{
         metadata: %{was_published: Scheduling.class_published?(slot)}

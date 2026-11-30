@@ -4531,6 +4531,8 @@
     "ntfClassCancelledTitle": "Class cancelled",
     "ntfClassCancelledBody": "{class} ({time}) was cancelled. Your place was released.",
     "ntfClassCancelledReasonBody": "{class} ({time}) was cancelled: {reason}. Your place was released.",
+    "ntfClassRestoredTitle": "Class back on",
+    "ntfClassRestoredBody": "{class} ({time}) is on again. Your place is back.",
     "apiErrorInvalidSeriesEvery": "Choose every 1 to 52 classes.",
     "apiErrorInvalidClassAction": "Unknown class action.",
     "apiErrorClassCancelled": "This class is cancelled.",

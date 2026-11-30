@@ -703,6 +703,12 @@ msgstr "Занятие %{class} (%{time}) отменено: %{reason}. Ваше 
 msgid "%{class} (%{time}) was cancelled. Your place was released."
 msgstr "Занятие %{class} (%{time}) отменено. Ваше место освобождено."
 
+msgid "Class back on"
+msgstr "Занятие снова в расписании"
+
+msgid "%{class} (%{time}) is on again. Your place is back."
+msgstr "%{class} (%{time}) снова состоится. Твоё место вернулось."
+
 msgid "The email key expires soon"
 msgstr "Ключ для email скоро истечёт"
 

@@ -4531,6 +4531,8 @@
     "ntfClassCancelledTitle": "Занятието е отменено",
     "ntfClassCancelledBody": "{class} ({time}) беше отменено. Мястото ти е освободено.",
     "ntfClassCancelledReasonBody": "{class} ({time}) беше отменено: {reason}. Мястото ти е освободено.",
+    "ntfClassRestoredTitle": "Часът отново е в графика",
+    "ntfClassRestoredBody": "{class} ({time}) отново ще се проведе. Мястото ти е върнато.",
     "apiErrorInvalidSeriesEvery": "Избери през 1 до 52 занятия.",
     "apiErrorInvalidClassAction": "Непознато действие със занятие.",
     "apiErrorClassCancelled": "Това занятие е отменено.",

@@ -19,6 +19,8 @@ defmodule Palee.Application.ClassWorkouts.SetClassLiveWorkout do
       })
 
       ClassTimerView.broadcast_current(context, updated.id)
+      # ADR-860: «Τώρα» can go back where it was.
+      Palee.Application.Undo.Scheduling.ClassWorkouts.offer_live(slot, updated)
       {:ok, updated}
     end
   end

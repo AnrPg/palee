@@ -4531,6 +4531,8 @@
     "ntfClassCancelledTitle": "تم إلغاء الحصة",
     "ntfClassCancelledBody": "تم إلغاء {class} ({time}). تم تحرير مكانك.",
     "ntfClassCancelledReasonBody": "تم إلغاء {class} ({time}): {reason}. تم تحرير مكانك.",
+    "ntfClassRestoredTitle": "عادت الحصة إلى الجدول",
+    "ntfClassRestoredBody": "{class} ({time}) ستُقام مجددًا. عاد مكانك إليك.",
     "apiErrorInvalidSeriesEvery": "اختر حصة واحدة من كل 1 إلى 52.",
     "apiErrorInvalidClassAction": "إجراء غير معروف على الحصة.",
     "apiErrorClassCancelled": "تم إلغاء هذه الحصة.",

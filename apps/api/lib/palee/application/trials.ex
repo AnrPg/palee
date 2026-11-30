@@ -18,6 +18,8 @@ defmodule Palee.Application.Trials do
 
   require Logger
 
+  alias Palee.Application.Undo.Scheduling.TrialPolicy, as: UndoTrialPolicy
+
   alias Palee.Application.{
     AdminRecordAttendance,
     BoxConversation,
@@ -200,9 +202,13 @@ defmodule Palee.Application.Trials do
   end
 
   def update_policy(context, attrs) do
+    before = UndoTrialPolicy.snapshot(Trials.policy(context))
+
     with :ok <-
            valid_package(context, attrs[:conversion_package_id] || attrs["conversion_package_id"]),
-         {:ok, _policy} <- Trials.update_policy(context, attrs) do
+         {:ok, saved} <- Trials.update_policy(context, attrs) do
+      # ADR-860: the settings before can come back.
+      UndoTrialPolicy.offer_update(before, UndoTrialPolicy.snapshot(saved))
       {:ok, policy(context)}
     end
   end

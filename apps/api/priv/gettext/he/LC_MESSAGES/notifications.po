@@ -703,6 +703,12 @@ msgstr "השיעור %{class} (%{time}) בוטל: %{reason}. המקום שלך �
 msgid "%{class} (%{time}) was cancelled. Your place was released."
 msgstr "השיעור %{class} (%{time}) בוטל. המקום שלך שוחרר."
 
+msgid "Class back on"
+msgstr "השיעור חזר ללוח"
+
+msgid "%{class} (%{time}) is on again. Your place is back."
+msgstr "%{class} (%{time}) מתקיים שוב. המקום שלך חזר."
+
 msgid "The email key expires soon"
 msgstr "מפתח המייל יפוג בקרוב"
 

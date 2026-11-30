@@ -4,7 +4,11 @@ defmodule Palee.Application.DeleteScheduledSlot do
 
   def call(context, id) do
     with :ok <- ClassLocation.authorize_class(context, id),
+         slot = Scheduling.get_slot(context, id),
          :ok <- Scheduling.delete_slot(context, id) do
+      # ADR-860: a standalone class nobody booked can come back.
+      if slot, do: Palee.Application.Undo.Scheduling.ClassEdits.offer_delete(slot)
+
       broadcast_slot_deleted(context.organization_id, id)
 
       Palee.DomainEvents.publish(:class_cancelled, %{

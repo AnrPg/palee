@@ -703,6 +703,12 @@ msgstr "%{class} (%{time}) wurde abgesagt: %{reason}. Dein Platz wurde freigegeb
 msgid "%{class} (%{time}) was cancelled. Your place was released."
 msgstr "%{class} (%{time}) wurde abgesagt. Dein Platz wurde freigegeben."
 
+msgid "Class back on"
+msgstr "Kurs findet doch statt"
+
+msgid "%{class} (%{time}) is on again. Your place is back."
+msgstr "%{class} (%{time}) findet doch statt. Dein Platz ist wieder da."
+
 msgid "The email key expires soon"
 msgstr "Der E-Mail-Schlüssel läuft bald ab"
 

@@ -60,6 +60,13 @@ defmodule Palee.Notifications do
     to: Palee.Notifications.Domain.PushDeliveryOutcome,
     as: :classify
 
+  @doc "ADR-860: whether the person already got the notification keyed `key`."
+  def has_dedupe_key?(user_id, key) when is_binary(user_id) and is_binary(key),
+    do:
+      NotificationStore.with_user_context(%{user_id: user_id}, fn ->
+        NotificationStore.has_dedupe_key?(user_id, key)
+      end)
+
   def list_for_user(user_id),
     do:
       NotificationStore.with_user_context(%{user_id: user_id}, fn ->
@@ -1155,6 +1162,20 @@ defmodule Palee.Notifications do
         reason: field(payload, :reason),
         dedupe_key:
           "class_cancelled:#{field(payload, :scheduled_class_id)}:#{field(payload, :cancelled_at)}",
+        url: "/box/schedule"
+      })
+
+  # ADR-860: the class's cancel was undone after the member heard of it;
+  # their place is back (once per class and cancel).
+  def process_event("class_restored", payload),
+    do:
+      enqueue_simple(:class_restored, payload, %{
+        organization_id: field(payload, :organization_id),
+        scheduled_class_id: field(payload, :scheduled_class_id),
+        class_name: field(payload, :class_name),
+        class_starts_at: field(payload, :class_starts_at),
+        dedupe_key:
+          "class_restored:#{field(payload, :scheduled_class_id)}:#{field(payload, :cancelled_at)}",
         url: "/box/schedule"
       })
 

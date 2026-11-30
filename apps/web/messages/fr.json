@@ -4531,6 +4531,8 @@
     "ntfClassCancelledTitle": "Cours annulé",
     "ntfClassCancelledBody": "{class} ({time}) a été annulé. Ta place a été libérée.",
     "ntfClassCancelledReasonBody": "{class} ({time}) a été annulé : {reason}. Ta place a été libérée.",
+    "ntfClassRestoredTitle": "Le cours est maintenu",
+    "ntfClassRestoredBody": "{class} ({time}) est de nouveau maintenu. Ta place est revenue.",
     "apiErrorInvalidSeriesEvery": "Choisis une fréquence d’un cours sur 1 à 52.",
     "apiErrorInvalidClassAction": "Action de cours inconnue.",
     "apiErrorClassCancelled": "Ce cours est annulé.",

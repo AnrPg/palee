@@ -1705,6 +1705,19 @@ defmodule Palee.Notifications.Domain.PushMessageBuilder do
     }
   end
 
+  # ADR-860: the cancel was undone after the member heard of it.
+  def build("class_restored", payload, localize) do
+    %{
+      title: localize.("Class back on", %{}),
+      body:
+        localize.("%{class} (%{time}) is on again. Your place is back.", %{
+          class: payload["class_name"] || "",
+          time: payload["class_when"] || payload["class_starts_at"] || ""
+        }),
+      url: payload["url"] || "/box/schedule"
+    }
+  end
+
   def build("appointment_cancelled", payload, localize) do
     %{
       title: localize.("Appointment cancelled", %{}),

@@ -104,8 +104,17 @@ defmodule Palee.Application.DayWorkouts do
   """
   def set(%{organization_id: _} = context, params) do
     with {:ok, request} <- read_request(context, params),
+         before =
+           Palee.Application.Undo.Scheduling.DayWorkouts.scope_rules(
+             context,
+             request.date,
+             request.class_type_ids,
+             request.location_id
+           ),
          {:ok, %{rules: rules, changed_ids: changed_ids}} <- file_and_save(context, request) do
       after_change(context, changed_ids)
+      # ADR-860: each scope can get back the WODs it had.
+      Palee.Application.Undo.Scheduling.DayWorkouts.offer_set(request, before, rules)
 
       {:ok,
        %{
@@ -134,6 +143,8 @@ defmodule Palee.Application.DayWorkouts do
                   do: {:ok, changed_ids}
            end) do
       after_change(context, changed_ids)
+      # ADR-860: the day WOD can come back.
+      Palee.Application.Undo.Scheduling.DayWorkouts.offer_clear(rule)
       {:ok, %{day_workout: rule, changed_count: length(changed_ids)}}
     end
   end
@@ -156,7 +167,10 @@ defmodule Palee.Application.DayWorkouts do
          {:ok, changed_ids} <-
            DayWorkoutStore.apply_changes(context, [{slot.id, {:inherit, rule}}]) do
       after_change(context, changed_ids)
-      {:ok, Scheduling.get_slot(context, slot.id)}
+      updated = Scheduling.get_slot(context, slot.id)
+      # ADR-860: the class can get back its own WOD.
+      Palee.Application.Undo.Scheduling.ClassWorkouts.offer_change(slot, updated)
+      {:ok, updated}
     end
   end
 

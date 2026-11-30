@@ -4531,6 +4531,8 @@
     "ntfClassCancelledTitle": "Kurs abgesagt",
     "ntfClassCancelledBody": "{class} ({time}) wurde abgesagt. Dein Platz wurde freigegeben.",
     "ntfClassCancelledReasonBody": "{class} ({time}) wurde abgesagt: {reason}. Dein Platz wurde freigegeben.",
+    "ntfClassRestoredTitle": "Kurs findet doch statt",
+    "ntfClassRestoredBody": "{class} ({time}) findet doch statt. Dein Platz ist wieder da.",
     "apiErrorInvalidSeriesEvery": "Wähle einen Wert von jedem 1. bis jedem 52. Kurs.",
     "apiErrorInvalidClassAction": "Unbekannte Kursaktion.",
     "apiErrorClassCancelled": "Dieser Kurs ist abgesagt.",

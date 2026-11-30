@@ -14,7 +14,13 @@ defmodule Palee.Application.ClassWorkouts.SetClassWorkouts do
   alias Palee.{Organizations, Scheduling}
   alias Palee.Scheduling.Domain.ClassWorkouts
 
-  def call(%{organization_id: _} = context, slot_id, workout_ids) do
+  @doc """
+  `offer: false` when the list is saved as part of another action (the class
+  form): that action offers its own undo (ADR-860).
+  """
+  def call(context, slot_id, workout_ids, opts \\ [])
+
+  def call(%{organization_id: _} = context, slot_id, workout_ids, opts) do
     with :ok <- ClassWorkouts.validate_list(workout_ids),
          %{} = slot <- Scheduling.get_slot(context, slot_id) || {:error, :not_found},
          :ok <- Organizations.authorize_location(context, Map.get(slot, :location_id)),
@@ -23,6 +29,14 @@ defmodule Palee.Application.ClassWorkouts.SetClassWorkouts do
       case Scheduling.set_class_workouts(context, slot.id, Enum.map(filed, & &1.id)) do
         {:ok, updated} ->
           announce(updated)
+          # ADR-860: the class's WODs as they were can come back.
+          if Keyword.get(opts, :offer, true),
+            do:
+              Palee.Application.Undo.Scheduling.ClassWorkouts.offer_change(
+                slot,
+                Scheduling.get_slot(context, slot.id)
+              )
+
           {:ok, updated}
 
         error ->
@@ -32,7 +46,7 @@ defmodule Palee.Application.ClassWorkouts.SetClassWorkouts do
     end
   end
 
-  def call(_context, _slot_id, _workout_ids), do: {:error, :organization_context_required}
+  def call(_context, _slot_id, _workout_ids, _opts), do: {:error, :organization_context_required}
 
   @doc """
   ADR-847: the class form's WODs. When `params` carry
@@ -65,7 +79,7 @@ defmodule Palee.Application.ClassWorkouts.SetClassWorkouts do
     cond do
       is_nil(slot.master_workout_id) and extras != [] -> {:error, :invalid_class_workouts}
       target == ClassWorkouts.ids(slot) -> {:ok, slot}
-      true -> call(context, slot.id, target)
+      true -> call(context, slot.id, target, offer: false)
     end
   end
 

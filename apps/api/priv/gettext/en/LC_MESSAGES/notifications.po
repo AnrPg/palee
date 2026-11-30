@@ -703,6 +703,12 @@ msgstr "%{class} (%{time}) was cancelled: %{reason}. Your place was released."
 msgid "%{class} (%{time}) was cancelled. Your place was released."
 msgstr "%{class} (%{time}) was cancelled. Your place was released."
 
+msgid "Class back on"
+msgstr "Class back on"
+
+msgid "%{class} (%{time}) is on again. Your place is back."
+msgstr "%{class} (%{time}) is on again. Your place is back."
+
 msgid "The email key expires soon"
 msgstr "The email key expires soon"
 

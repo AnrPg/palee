@@ -4531,6 +4531,8 @@
     "ntfClassCancelledTitle": "השיעור בוטל",
     "ntfClassCancelledBody": "{class} ({time}) בוטל. המקום שלך שוחרר.",
     "ntfClassCancelledReasonBody": "{class} ({time}) בוטל: {reason}. המקום שלך שוחרר.",
+    "ntfClassRestoredTitle": "השיעור חזר ללוח",
+    "ntfClassRestoredBody": "{class} ({time}) מתקיים שוב. המקום שלך חזר.",
     "apiErrorInvalidSeriesEvery": "בחר אחד מכל 1 עד 52 שיעורים.",
     "apiErrorInvalidClassAction": "פעולת שיעור לא מוכרת.",
     "apiErrorClassCancelled": "השיעור הזה בוטל.",

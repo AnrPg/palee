@@ -703,6 +703,12 @@ msgstr "أُلغي الصف %{class} (%{time}): %{reason}. تم تحرير مك�
 msgid "%{class} (%{time}) was cancelled. Your place was released."
 msgstr "أُلغي الصف %{class} (%{time}). تم تحرير مكانك."
 
+msgid "Class back on"
+msgstr "عادت الحصة إلى الجدول"
+
+msgid "%{class} (%{time}) is on again. Your place is back."
+msgstr "%{class} (%{time}) ستُقام مجددًا. عاد مكانك إليك."
+
 msgid "The email key expires soon"
 msgstr "مفتاح البريد الإلكتروني سينتهي قريبًا"
 

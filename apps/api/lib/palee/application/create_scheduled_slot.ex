@@ -44,8 +44,12 @@ defmodule Palee.Application.CreateScheduledSlot do
   def call_at_branches(context, params) do
     listed? = Map.has_key?(params, :location_ids) or Map.has_key?(params, "location_ids")
 
-    with {:ok, items} <- ClassLocation.targets(context, params) do
-      if listed?, do: create_many(context, params, items), else: one(context, hd(items))
+    with {:ok, items} <- ClassLocation.targets(context, params),
+         {:ok, slots} <-
+           if(listed?, do: create_many(context, params, items), else: one(context, hd(items))) do
+      # ADR-860: the classes just created can go again.
+      Palee.Application.Undo.Scheduling.ClassEdits.offer_create(context, slots, params)
+      {:ok, slots}
     end
   end
 

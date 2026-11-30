@@ -75,42 +75,39 @@ defmodule PaleeWeb.RouteUndo do
 
   @pending ~w(
     appointment.attendance appointment.book appointment.cancel appointment.slot_cancel
-    appointment.slot_create assigned_workout.create assigned_workout.delete
-    assigned_workout.update booking.approve booking.reject challenge.create challenge.delete
-    challenge.update class.booking_workout class.create class.day_workout_follow class.delete
-    class.live_workout class.series_create class.state_change class.update class.workout_link
-    class.workouts_set class_type.create class_type.delete class_type.update cleaning.finish
-    cleaning.start club.archive club.create club.member_remove club.request_answer club.update
-    coaching_relationship.create coaching_relationship.end community.group_decide
+    assigned_workout.create assigned_workout.delete assigned_workout.update booking.approve
+    booking.reject challenge.create challenge.delete challenge.update class.series_create
+    cleaning.finish cleaning.start club.archive club.create club.member_remove club.request_answer
+    club.update coaching_relationship.create coaching_relationship.end community.group_decide
     community.group_reopen community.report_act community.settings_update contact.delete
-    contact.save day_workout.delete day_workout.set document.request_cancel
-    document.requirement_set document.settings_update document.template_archive
-    document.template_create document.template_publish event.attendee_remove event.cancel
-    event.check_in event.cohost_answer event.cohost_remove event.create event.update
-    form_review.complete health_certificate.add health_certificate.delete import.create
-    import.delete injury.create injury.heal injury.reopen injury.update injury_warning.acknowledge
-    integration.email_list_delete integration.webhook_create integration.webhook_delete
-    inventory.machine_event inventory.supply_low inventory.supply_movement join_request.accept
-    join_request.decline lead.contacted lead.convert lead.create lead.delete lead.move lead.note
-    lead.opt_out lead.task_add lead.task_done lead.update logo.remove logo.set
-    member.branches_change member.class_placement member.coach_scope_change member.guest_create
-    member.home_branch_change member.leave_record member.programming member.remove
-    member.risk_contacted member.risk_snooze member.role_change member.status_reset
-    member.status_set member.update metric.reset nutrition_plan.save perk.claim_revoke
-    perk.claim_use perk.codes_add perk.create perk.delete perk.expire perk.pause perk.publish
-    perk.update programme.archive programme.cover_remove programme.cover_set programme.create
-    programme.publish programme.restore programme.review_moderate programme.update rank.award
-    rank.revoke rank.skill_check rank.skills_batch rank_ladder.create rank_ladder.delete
-    rank_ladder.update review.status review_asks.update role_access.change scale_levels.update
-    scaling_suggestion.approve scaling_suggestion.dismiss settings.recipe_apply
-    shop.pricing_target shop.product_create shop.product_promote shop.product_status
-    shop.product_update shop.promotion_code_update shop.stock_movement shop.variant_archive
-    shop.variant_create shop.variant_update training_goal.set trial.accept trial.attendance
-    trial.decline trial_policy.update video.archive video.create video.publish video.update
-    website.publish website.translations_keep website.translations_save workout.copy
-    workout.create workout.delete workout.duplicate workout.exercise_matches workout.goals_update
-    workout.publish workout.reopen workout.update workout_folder.create workout_folder.delete
-    workout_folder.update workout_type.create workout_type.merge workout_type.update
+    contact.save document.request_cancel document.requirement_set document.settings_update
+    document.template_archive document.template_create document.template_publish
+    event.attendee_remove event.cancel event.check_in event.cohost_answer event.cohost_remove
+    event.create event.update form_review.complete health_certificate.add
+    health_certificate.delete import.create import.delete injury.create injury.heal injury.reopen
+    injury.update injury_warning.acknowledge integration.email_list_delete
+    integration.webhook_create integration.webhook_delete inventory.machine_event
+    inventory.supply_low inventory.supply_movement join_request.accept join_request.decline
+    lead.contacted lead.convert lead.create lead.delete lead.move lead.note lead.opt_out
+    lead.task_add lead.task_done lead.update logo.remove logo.set member.branches_change
+    member.class_placement member.coach_scope_change member.guest_create member.home_branch_change
+    member.leave_record member.programming member.remove member.risk_contacted member.risk_snooze
+    member.role_change member.status_reset member.status_set member.update metric.reset
+    nutrition_plan.save perk.claim_revoke perk.claim_use perk.codes_add perk.create perk.delete
+    perk.expire perk.pause perk.publish perk.update programme.archive programme.cover_remove
+    programme.cover_set programme.create programme.publish programme.restore
+    programme.review_moderate programme.update rank.award rank.revoke rank.skill_check
+    rank.skills_batch rank_ladder.create rank_ladder.delete rank_ladder.update review.status
+    review_asks.update role_access.change scale_levels.update scaling_suggestion.approve
+    scaling_suggestion.dismiss settings.recipe_apply shop.pricing_target shop.product_create
+    shop.product_promote shop.product_status shop.product_update shop.promotion_code_update
+    shop.stock_movement shop.variant_archive shop.variant_create shop.variant_update
+    training_goal.set trial.accept trial.attendance trial.decline video.archive video.create
+    video.publish video.update website.publish website.translations_keep website.translations_save
+    workout.copy workout.create workout.delete workout.duplicate workout.exercise_matches
+    workout.goals_update workout.publish workout.reopen workout.update workout_folder.create
+    workout_folder.delete workout_folder.update workout_type.create workout_type.merge
+    workout_type.update
   )
 
   @type class :: :reversible | :finance | :never | :pending | :unclassified

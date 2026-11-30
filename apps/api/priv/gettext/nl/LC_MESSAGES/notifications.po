@@ -703,6 +703,12 @@ msgstr "%{class} (%{time}) is geannuleerd: %{reason}. Je plek is vrijgegeven."
 msgid "%{class} (%{time}) was cancelled. Your place was released."
 msgstr "%{class} (%{time}) is geannuleerd. Je plek is vrijgegeven."
 
+msgid "Class back on"
+msgstr "Les gaat toch door"
+
+msgid "%{class} (%{time}) is on again. Your place is back."
+msgstr "%{class} (%{time}) gaat toch door. Je plek is terug."
+
 msgid "The email key expires soon"
 msgstr "De e-mailsleutel verloopt binnenkort"
 
