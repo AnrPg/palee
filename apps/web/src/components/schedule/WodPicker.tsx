@@ -69,6 +69,7 @@ export function WodPicker({
   classTypeId,
   noneHint,
   variant = "field",
+  showCreate = true,
 }: {
   label: string;
   token: string;
@@ -86,6 +87,8 @@ export function WodPicker({
    * plain calls to action («Choose a WOD», «+ New WOD») instead of a field.
    */
   variant?: "field" | "actions";
+  /** ADR-847: a list of WODs offers «+ Νέο WOD» once for the list, not in each filled field. */
+  showCreate?: boolean;
 }) {
   const t = useTranslations("Schedule");
   const queryClient = useQueryClient();
@@ -148,9 +151,11 @@ export function WodPicker({
         <>
           <div className="flex items-center justify-between gap-2">
             <span id={labelId}>{label}</span>
-            <button type="button" className="rounded-full px-2.5 py-0.5 text-xs font-semibold" style={SPARK_CREATE_STYLE} onClick={onCreateNew}>
-              + {t("wodPickerNew")}
-            </button>
+            {showCreate ? (
+              <button type="button" className="rounded-full px-2.5 py-0.5 text-xs font-semibold" style={SPARK_CREATE_STYLE} onClick={onCreateNew}>
+                + {t("wodPickerNew")}
+              </button>
+            ) : null}
           </div>
 
           <div className="relative">

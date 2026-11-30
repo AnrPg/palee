@@ -13,6 +13,7 @@ import { StaffWodGoalsStrip } from "@/components/wod-goals/WodGoalsStrip";
 import { ErrorNotice } from "@/components/ui/ErrorNotice";
 import { MoreMenu, type MoreMenuItem } from "@/components/ui/MoreMenu";
 import type { ClassWodLink } from "./use-class-wod-link";
+import { SPARK_CREATE_STYLE } from "@/lib/spark";
 
 /**
  * The class's WOD on its page (ANR pick A, 2026-11-21): the one Deep hero
@@ -23,8 +24,8 @@ import type { ClassWodLink } from "./use-class-wod-link";
  *
  * ADR-746 (ANR picks 2A, 5A): a class may hold several WODs. A row of chips
  * above the hero picks which one it shows, «ΤΩΡΑ» marks the one the class
- * timer and the box screens follow, and «+ WOD» adds one (with a single WOD
- * only «+» shows, so the screen stays as calm as before).
+ * timer and the box screens follow, and «+ WOD» adds one; beside it the
+ * green «+ Νέο WOD» makes a new one for the list (ANR, 2026-11-30).
  */
 export function StaffClassWod({
   slot,
@@ -70,6 +71,7 @@ export function StaffClassWod({
         liveId={liveId}
         onView={onView}
         onAdd={wod.openAdd}
+        onCreateNew={wod.openCreateAdd}
         busy={wod.busy}
       />
       <div className="flex items-start justify-between gap-3">
@@ -107,7 +109,7 @@ export function StaffClassWod({
 
 /**
  * ADR-746: one chip per WOD of the class, «ΤΩΡΑ» on the one the timer and
- * screens follow, then «+ WOD». With a single WOD only a small «+» shows.
+ * screens follow, then «+ WOD» and the green «+ Νέο WOD» (ADR-847).
  */
 function ClassWodChips({
   workouts,
@@ -115,6 +117,7 @@ function ClassWodChips({
   liveId,
   onView,
   onAdd,
+  onCreateNew,
   busy,
 }: {
   workouts: WorkoutPreview[];
@@ -122,9 +125,11 @@ function ClassWodChips({
   liveId: string | null;
   onView: (workoutId: string) => void;
   onAdd: () => void;
+  onCreateNew: () => void;
   busy: boolean;
 }) {
   const t = useTranslations("ClassWods");
+  const tSchedule = useTranslations("Schedule");
   const several = workouts.length > 1;
   const chip = "flex min-h-9 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-sm font-semibold disabled:opacity-60";
 
@@ -133,7 +138,7 @@ function ClassWodChips({
       role="group"
       aria-label={t("classWodsLabel")}
       data-testid="class-wod-chips"
-      className={several ? "-mx-1 mb-3 flex gap-2 overflow-x-auto px-1 pb-1" : "mb-2 flex justify-end"}
+      className={several ? "-mx-1 mb-3 flex gap-2 overflow-x-auto px-1 pb-1" : "mb-2 flex flex-wrap justify-end gap-2"}
     >
       {several
         ? workouts.map((item) => {
@@ -175,7 +180,18 @@ function ClassWodChips({
         style={{ border: "1px dashed var(--border-strong)", color: "var(--text-soft)" }}
         onClick={onAdd}
       >
-        {several ? t("addWodChip") : "+"}
+        {t("addWodChip")}
+      </button>
+      {/* ANR (2026-11-30): the green «+ Νέο WOD» beside «+ WOD», for the list. */}
+      <button
+        type="button"
+        disabled={busy}
+        data-testid="class-wod-create-new"
+        className={chip}
+        style={SPARK_CREATE_STYLE}
+        onClick={onCreateNew}
+      >
+        + {tSchedule("wodPickerNew")}
       </button>
     </div>
   );

@@ -264,6 +264,47 @@ test.describe("Schedule › day WOD", () => {
     await expect(page.getByTestId("class-day-wod-note")).toContainText("From the day WOD");
   });
 
+  test("ANR 2026-11-30: «+ WOD» adds a WOD to a set day WOD; «Change» and «Remove» belong to each WOD", async ({ page }) => {
+    await asOwner(page);
+    await page.route("**/api/org/box1/admin/workouts/choices/suggested?**", (route) =>
+      route.fulfill(json({ same_day: [fran, grace], recent: [], newest: [] })),
+    );
+    await stubSchedule(page, { slots: [slot("s1", "07")], dayWorkouts: [rule] });
+
+    const saves: Record<string, unknown>[] = [];
+    await page.route("**/api/org/box1/admin/schedule/day-workouts", (route) => {
+      if (route.request().method() !== "PUT") return route.fallback();
+      saves.push(route.request().postDataJSON());
+      return route.fulfill(json({ day_workouts: [], changed_count: 1 }));
+    });
+
+    await openTomorrow(page);
+    await page.getByTestId(`day-wod-${tomorrow}`).click();
+    const list = page.getByTestId("day-wod-list");
+
+    // Each WOD has its own «Change» and «Remove»; adding sits below, for the list.
+    const item = list.getByTestId("day-wod-item");
+    await expect(item).toHaveCount(1);
+    await expect(item.getByRole("button", { name: "Change" })).toBeVisible();
+    await expect(item.getByRole("button", { name: "Remove" })).toBeVisible();
+    await expect(item.getByTestId("day-wod-add-more")).toHaveCount(0);
+    await expect(list.getByTestId("day-wod-create-new")).toBeVisible();
+
+    const add = list.getByTestId("day-wod-add-more");
+    await expect(add).toBeVisible();
+    await add.click();
+    const grace = page.getByRole("option", { name: /Grace/ });
+    await expect(grace).toBeVisible();
+    await grace.click();
+
+    await expect.poll(() => saves.at(-1)).toMatchObject({
+      date: tomorrow,
+      master_workout_id: "w-fran-day",
+      additional_workout_ids: ["w-grace"],
+      class_type_ids: [],
+    });
+  });
+
   test("removing a day WOD says how many classes followed it", async ({ page }) => {
     await asOwner(page);
     const inherited = slot("s1", "07", {
