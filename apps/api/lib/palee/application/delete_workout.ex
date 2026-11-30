@@ -39,7 +39,7 @@ defmodule Palee.Application.DeleteWorkout do
 
   defp broadcast_deleted_slots(slot_ids, organization_id) do
     Enum.each(slot_ids, fn slot_id ->
-      Phoenix.PubSub.broadcast(
+      Palee.AfterCommit.broadcast(
         Palee.PubSub,
         "schedule:slot_deleted",
         {:schedule_slot_deleted, %{slot_id: slot_id, organization_id: organization_id}}

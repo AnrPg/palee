@@ -225,7 +225,7 @@ defmodule Palee.Application.PublishWorkout do
   defp broadcast_schedule_refresh([], _workout), do: :ok
 
   defp broadcast_schedule_refresh(slot_ids, workout) do
-    Phoenix.PubSub.broadcast(
+    Palee.AfterCommit.broadcast(
       Palee.PubSub,
       "schedule:workout_updated",
       {:schedule_workout_updated,

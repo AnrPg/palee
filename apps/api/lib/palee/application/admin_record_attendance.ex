@@ -35,7 +35,7 @@ defmodule Palee.Application.AdminRecordAttendance do
         })
 
         announce_attendance(attendance)
-        offer_undo(context, attendance, previous)
+        offer_undo(context, attendance, restorable(previous, waived?))
 
         {:ok, attendance}
       end
@@ -130,6 +130,9 @@ defmodule Palee.Application.AdminRecordAttendance do
       %{status: "attended"} ->
         :ok
 
+      :not_restorable ->
+        :ok
+
       %{status: status} ->
         Palee.Undo.offer(%{
           action: "attendance.record",
@@ -142,6 +145,14 @@ defmodule Palee.Application.AdminRecordAttendance do
   end
 
   defp offer_undo(_context, _attendance, _previous), do: :ok
+
+  # ADR-860: only a mark whose visit stays used can be put back. A
+  # cancellation or a waived no-show gave the visit back under a key that is
+  # spent already, so putting it back would keep the visit used: no undo.
+  defp restorable(nil, _waived?), do: nil
+  defp restorable(%{status: "cancelled"}, _waived?), do: :not_restorable
+  defp restorable(%{status: "no_show"}, true), do: :not_restorable
+  defp restorable(previous, _waived?), do: previous
 
   defp no_show_waived?(context, %{scheduled_class: %{scheduled_at: _} = slot, user_id: user_id}),
     do: BookingTerms.for_slot(context, user_id, slot).no_show_penalty_waived
