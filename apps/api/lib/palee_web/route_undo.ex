@@ -36,10 +36,12 @@ defmodule PaleeWeb.RouteUndo do
   # Workouts (ADR-860): a new box type enters the Palee team's queue; a
   # merge rewrites the box's WODs and which ones moved is not kept; a deleted
   # WOD takes its classes, series and assignments and tells their members; a
-  # published programme version is frozen and delivered to buyers.
+  # published programme version is frozen and delivered to buyers; an
+  # injury warning acknowledged only records that the coach saw it.
   @never ~w(
     undo.undo undo.redo
     workout_type.create workout_type.merge workout.delete programme.publish
+    injury_warning.acknowledge
     box_review.reply box_review.report box_screen.pairing_code business.activation_request
     check_in.door_rotate check_in.member_code_revoke check_in.nfc_rotate check_in.poster_rotate
     class_notice.send contact.consent data_export.create demo_data.remove demo_data.seed
@@ -75,7 +77,7 @@ defmodule PaleeWeb.RouteUndo do
     event.update fitness_display.update floor_plan.create floor_plan.delete floor_plan.update
     form_review.complete health_certificate.add health_certificate.delete import.create
     import.delete injury.create injury.update
-    injury_warning.acknowledge integration.email_list_delete integration.email_list_save
+    integration.email_list_delete integration.email_list_save
     integration.webhook_create integration.webhook_delete integration.webhook_update
     inventory.machine_archive inventory.machine_create inventory.machine_event
     inventory.machine_place inventory.machine_update inventory.supply_archive
