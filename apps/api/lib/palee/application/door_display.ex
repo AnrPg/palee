@@ -81,6 +81,7 @@ defmodule Palee.Application.DoorDisplay do
   def set_poster(context, location_id, enabled) when is_boolean(enabled) do
     with {:ok, location} <- location(context, location_id),
          {:ok, _location} <- Facility.set_poster_enabled(context, location.id, enabled) do
+      offer_switch("check_in.poster", location, location.poster_enabled, enabled)
       poster(context, location.id)
     end
   end
@@ -121,11 +122,23 @@ defmodule Palee.Application.DoorDisplay do
   def set_nfc_tag(context, location_id, enabled) when is_boolean(enabled) do
     with {:ok, location} <- location(context, location_id),
          {:ok, _location} <- Facility.set_nfc_enabled(context, location.id, enabled) do
+      offer_switch("check_in.nfc", location, location.nfc_enabled, enabled)
       nfc_tag(context, location.id)
     end
   end
 
   def set_nfc_tag(_context, _location_id, _enabled), do: {:error, :invalid_nfc_setting}
+
+  # ADR-860: the poster or the tag goes back on (or off) as it was.
+  defp offer_switch(op, location, before, enabled) do
+    args = %{"location_id" => location.id}
+
+    Palee.Undo.offer(%{
+      undo: {op, Map.merge(args, %{"enabled" => before == true, "expect" => enabled})},
+      redo: {op, Map.merge(args, %{"enabled" => enabled, "expect" => before == true})},
+      label: location.name
+    })
+  end
 
   @doc "«Νέος κωδικός ετικέτας»: every written tag stops working."
   def rotate_nfc_tag(context, location_id, now \\ DateTime.utc_now()) do

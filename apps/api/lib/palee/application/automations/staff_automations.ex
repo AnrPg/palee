@@ -6,6 +6,7 @@ defmodule Palee.Application.Automations.StaffAutomations do
   cancels what it had queued.
   """
 
+  alias Palee.Application.Undo.Settings.Integrations, as: IntegrationsUndo
   alias Palee.{Automations, Identity, Leads, Organizations}
 
   @stats_days 30
@@ -36,20 +37,32 @@ defmodule Palee.Application.Automations.StaffAutomations do
   def update(context, recipe_key, params, locale \\ "el") do
     with {:ok, recipe} <- Automations.fetch_recipe(recipe_key),
          {:ok, attrs} <- attrs(recipe, params),
+         before = Automations.get_automation(context, recipe_key),
          {:ok, saved} <-
            Automations.put_automation(
              context,
              recipe_key,
              Map.put(attrs, :updated_by_id, Map.get(context, :user_id))
            ) do
-      unless saved.enabled do
-        Automations.cancel_pending(context, %{recipe: recipe_key, reason: "recipe_off"})
-      end
+      cancelled =
+        unless saved.enabled do
+          Automations.cancel_pending(context, %{recipe: recipe_key, reason: "recipe_off"})
+        end
 
       stats =
         Automations.delivery_stats(context, DateTime.add(Automations.now(), -@stats_days, :day))
 
-      {:ok, present(recipe, saved, Map.get(stats, recipe_key, %{}), locale)}
+      view = present(recipe, saved, Map.get(stats, recipe_key, %{}), locale)
+      # ADR-860: the recipe's previous fields can be put back.
+      :ok =
+        IntegrationsUndo.offer_recipe(
+          recipe_key,
+          present(recipe, before, %{}, locale),
+          view,
+          cancelled
+        )
+
+      {:ok, view}
     end
   end
 

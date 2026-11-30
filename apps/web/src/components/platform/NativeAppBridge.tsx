@@ -34,11 +34,8 @@ export function NativeAppBridge() {
   useEffect(() => {
     if (!hasCapability("pushButtons")) return;
     void (async () => {
-      const { registerPlugin } = await import("@capacitor/core");
-      const plugin = registerPlugin<{ setActionTitles: (options: { titles: Record<string, string> }) => Promise<void> }>(
-        "PaleeNotifications",
-      );
-      await plugin.setActionTitles({ titles: JSON.parse(buttonWords) as Record<string, string> });
+      const { setPushButtonTitles } = await import("@/lib/platform/push-buttons");
+      await setPushButtonTitles(JSON.parse(buttonWords) as Record<string, string>);
     })().catch(() => undefined);
   }, [buttonWords]);
   const { tokens } = useSession();

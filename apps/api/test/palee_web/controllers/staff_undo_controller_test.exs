@@ -128,8 +128,8 @@ defmodule PaleeWeb.StaffUndoControllerTest do
 
     assert details["by_user_id"] == ctx.other_user.id
     assert details["by_action"] == "space.restore"
-    # The row is gone for good: nothing left to undo.
-    assert %{"state" => %{"undo" => nil}} =
+    # The row is gone for good: undo reaches the action before it (adding the space).
+    assert %{"state" => %{"undo" => %{"action" => "space.create"}}} =
              ctx.owner |> recycle() |> get("#{ctx.staff}/undo") |> json_response(200)
   end
 

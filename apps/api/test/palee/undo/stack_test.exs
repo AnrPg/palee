@@ -34,6 +34,25 @@ defmodule Palee.Undo.Domain.StackTest do
              Stack.state([undone_first, done, undone_last], @now)
   end
 
+  test "an undo without a redo ends what can be redone (no older one is reached)" do
+    older =
+      entry("a", 10, %{
+        status: "undone",
+        redo_op: "x",
+        changed_at: DateTime.add(@now, -120, :second)
+      })
+
+    no_redo =
+      entry("b", 8, %{
+        status: "undone",
+        redo_op: nil,
+        changed_at: DateTime.add(@now, -60, :second)
+      })
+
+    assert %{redo: nil} = Stack.state([older, no_redo], @now)
+    assert %{redo: %{id: "a"}} = Stack.state([older], @now)
+  end
+
   test "only the last hour and the last 20 actions count" do
     old = entry("old", 61)
     assert %{undo: nil} = Stack.state([old], @now)

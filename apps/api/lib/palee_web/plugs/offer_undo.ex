@@ -5,7 +5,12 @@ defmodule PaleeWeb.Plugs.OfferUndo do
   screens in the `x-palee-undo` header (URI-encoded JSON of
   `Palee.Undo.present/1`):
 
-    * the use case offered an undo (`Palee.Undo.offer/1`): a reversible row;
+    * the use case offered an undo (`Palee.Undo.offer/1`) that belongs to
+      this route (its key is `:reversible` in `PaleeWeb.RouteUndo`, the
+      offer names that key or none, and its undo operation is one the key
+      lists): a reversible row, with the route's capabilities, so an undo
+      later needs one of them still. An offer of a use case reused inside
+      another action, or two offers in one request, give nothing to undo;
     * the route is a money change (`PaleeWeb.RouteUndo`): a finance row, so
       the screens show «🔒 Αναίρεση» (ANR pick 12);
     * anything else: nothing to undo, but what could be redone is discarded
@@ -19,7 +24,7 @@ defmodule PaleeWeb.Plugs.OfferUndo do
   import Plug.Conn
 
   alias Palee.Undo
-  alias PaleeWeb.{RouteActivity, RouteUndo}
+  alias PaleeWeb.{RouteActivity, RouteCapabilities, RouteUndo}
   alias PaleeWeb.Plugs.RecordActivity
 
   require Logger
@@ -42,7 +47,7 @@ defmodule PaleeWeb.Plugs.OfferUndo do
     offer = Undo.take_offer()
 
     with false <- conn.private[:phoenix_controller] == PaleeWeb.StaffUndoController,
-         false <- replayed?(conn),
+         false <- RecordActivity.replayed?(conn),
          %{organization_id: _, user_id: user_id} = context when is_binary(user_id) <-
            conn.assigns[:tenant_context] do
       key = route_key(conn)
@@ -61,15 +66,29 @@ defmodule PaleeWeb.Plugs.OfferUndo do
     conn
   end
 
-  defp remember(conn, context, %{} = offer, key, _class) do
-    attrs =
-      Map.merge(offer, %{
-        action: offer[:action] || key,
-        kind: "reversible",
-        subject: subject(conn)
-      })
+  defp remember(conn, context, %{} = offer, key, :reversible) do
+    if offer[:action] in [nil, key] and offer.undo_op in RouteUndo.operations(key) and
+         (offer.redo_op == nil or offer.redo_op in RouteUndo.operations(key)) do
+      attrs =
+        Map.merge(offer, %{
+          action: key,
+          kind: "reversible",
+          subject: Map.merge(subject(conn), offer[:subject] || %{}),
+          capabilities: capabilities(conn)
+        })
 
-    store(conn, context, attrs)
+      store(conn, context, attrs)
+    else
+      foreign(conn, context, offer, key)
+    end
+  end
+
+  defp remember(conn, context, %{} = offer, key, _class), do: foreign(conn, context, offer, key)
+
+  defp remember(conn, context, :ambiguous, key, _class) do
+    Logger.warning("undo_offer_ambiguous key=#{inspect(key)}")
+    Undo.discard_redos(context)
+    conn
   end
 
   defp remember(conn, context, nil, key, :finance) do
@@ -79,6 +98,27 @@ defmodule PaleeWeb.Plugs.OfferUndo do
   defp remember(conn, context, nil, _key, _class) do
     Undo.discard_redos(context)
     conn
+  end
+
+  # An offer that is not this route's own: nothing to undo (the inverse
+  # would be wrong), and a newer action still ends the redos.
+  defp foreign(conn, context, offer, key) do
+    Logger.warning(
+      "undo_offer_foreign key=#{inspect(key)} offer_action=#{inspect(offer[:action])} op=#{inspect(offer.undo_op)}"
+    )
+
+    Undo.discard_redos(context)
+    conn
+  end
+
+  defp capabilities(conn) do
+    case RouteCapabilities.for_action(
+           conn.private[:phoenix_controller],
+           conn.private[:phoenix_action]
+         ) do
+      list when is_list(list) -> Enum.map(list, &to_string/1)
+      _none -> []
+    end
   end
 
   defp store(conn, context, attrs) do
@@ -118,12 +158,4 @@ defmodule PaleeWeb.Plugs.OfferUndo do
       _none -> ids
     end
   end
-
-  defp replayed?(%{resp_body: body}) when is_binary(body),
-    do: String.contains?(body, ~s("replayed":true))
-
-  defp replayed?(%{resp_body: body}) when is_list(body),
-    do: body |> IO.iodata_to_binary() |> String.contains?(~s("replayed":true))
-
-  defp replayed?(_conn), do: false
 end

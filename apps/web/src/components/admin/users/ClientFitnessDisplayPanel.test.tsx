@@ -104,7 +104,7 @@ describe("the client's body weight and birth year", () => {
     vi.mocked(fetchClientFitnessDisplay).mockResolvedValue(view(null));
     renderPanel("el");
 
-    expect(await screen.findByText("Ο/Η Maria δεν έχει συμπληρώσει βάρος σώματος και έτος γέννησης.")).toBeInTheDocument();
+    expect(await screen.findByText("Maria δεν έχει συμπληρώσει βάρος σώματος και έτος γέννησης.")).toBeInTheDocument();
     expect(screen.getByRole("radio", { name: "Η επιλογή του/της (Όλα)" })).toHaveAttribute("aria-checked", "true");
     expect(screen.getByText("Με «Μόνο πρόοδος» ή «Τίποτα», η κάρτα του/της γράφει «Το όρισε ο coach σου».")).toBeInTheDocument();
   });

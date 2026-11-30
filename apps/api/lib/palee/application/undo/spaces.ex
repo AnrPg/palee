@@ -1,34 +1,27 @@
 defmodule Palee.Application.Undo.Spaces do
-  @moduledoc "ADR-860: undo in spaces: archived and brought back."
+  @moduledoc """
+  ADR-860: undo in Settings › Spaces, in three parts: the spaces themselves
+  (`Spaces.Rooms`: added, edited, archived, unavailable, the settings), their
+  room photos and cleaning points (`Spaces.Photos`) and the floor plans
+  (`Spaces.FloorPlans`).
+  """
 
   @behaviour Palee.Application.Undo.Area
 
-  import Palee.Application.Undo.Area, only: [expect: 1]
+  alias Palee.Application.Undo.Area
+  alias Palee.Application.Undo.Spaces.{FloorPlans, Photos, Rooms}
 
-  alias Palee.Application.SpaceDirectory
-
-  @impl true
-  def reversible_keys do
-    %{
-      "space.archive" => ~w(space.restore space.archive),
-      "space.restore" => ~w(space.archive space.restore)
-    }
-  end
+  @parts [Rooms, Photos, FloorPlans]
 
   @impl true
-  def run("space.archive", %{"id" => id}, context) do
-    with {:ok, space} <- SpaceDirectory.fetch(context, id),
-         :ok <- expect(is_nil(space.archived_at)),
-         {:ok, _space} <- SpaceDirectory.archive(context, id),
-         do: {:ok, %{}}
-  end
+  def reversible_keys,
+    do: Enum.reduce(@parts, %{}, &Map.merge(&2, &1.reversible_keys()))
 
-  def run("space.restore", %{"id" => id}, context) do
-    with {:ok, space} <- SpaceDirectory.fetch(context, id),
-         :ok <- expect(not is_nil(space.archived_at)),
-         {:ok, _space} <- SpaceDirectory.restore(context, id),
-         do: {:ok, %{}}
+  @impl true
+  def run(name, args, context) do
+    case Enum.find(@parts, &(name in Area.operations(&1))) do
+      nil -> {:error, :invalid_undo_arguments}
+      part -> part.run(name, args, context)
+    end
   end
-
-  def run(_name, _args, _context), do: {:error, :invalid_undo_arguments}
 end

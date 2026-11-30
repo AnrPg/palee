@@ -1,6 +1,34 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { apiRequest, REFRESH_LOCK_WAIT_MS, SELECTED_ORGANIZATION_SLUG_KEY } from "@/api/client";
+import { apiRequest, REFRESH_LOCK_WAIT_MS, SELECTED_ORGANIZATION_SLUG_KEY, UNDO_OFFERED_EVENT } from "@/api/client";
+
+describe("ADR-860 undo offers", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+    window.localStorage.clear();
+  });
+
+  it("announces an x-palee-undo header as palee:undo-offered and ignores a malformed one", async () => {
+    window.localStorage.setItem(SELECTED_ORGANIZATION_SLUG_KEY, "box");
+    const item = { id: "u1", action: "attendance.record", kind: "reversible", label: "Μαρία Κ.", person_user_id: "p1", at: "2026-11-30T10:00:00Z" };
+    const offers: unknown[] = [];
+    const listener = (event: Event) => offers.push((event as CustomEvent).detail);
+    window.addEventListener(UNDO_OFFERED_EVENT, listener);
+    vi.spyOn(window, "fetch")
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ ok: true }), { status: 200, headers: { "x-palee-undo": encodeURIComponent(JSON.stringify(item)) } }),
+      )
+      .mockResolvedValueOnce(new Response(JSON.stringify({ ok: true }), { status: 200, headers: { "x-palee-undo": "%E0%A4%A" } }))
+      .mockResolvedValueOnce(new Response(null, { status: 204 }));
+
+    await apiRequest("/admin/schedule/slots/s1/attendance/p1", { token: "token", method: "POST", body: {} });
+    await expect(apiRequest("/admin/users", { token: "token", method: "POST", body: {} })).resolves.toEqual({ ok: true });
+    await apiRequest("/admin/users/p1", { token: "token", method: "DELETE" });
+    window.removeEventListener(UNDO_OFFERED_EVENT, listener);
+
+    expect(offers).toEqual([item]);
+  });
+});
 
 describe("apiRequest tenant headers", () => {
   afterEach(() => {

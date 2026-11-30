@@ -4,6 +4,10 @@ defmodule Palee.Undo.Ports.UndoStore do
   @type entry :: map()
 
   @callback insert(map()) :: {:ok, entry()} | {:error, term()}
+  @doc "In one transaction: drops rows expired before `now`, discards the person's redos, inserts the row."
+  @callback record(Ecto.UUID.t(), map(), DateTime.t()) :: {:ok, entry()} | {:error, term()}
+  @doc "Discards the person's rows left `undoing`/`redoing` since before `before` (a run that died)."
+  @callback discard_stale(Ecto.UUID.t(), DateTime.t()) :: non_neg_integer()
   @doc "The person's rows newer than `since`, newest first, at most `limit`."
   @callback recent(Ecto.UUID.t(), DateTime.t(), pos_integer()) :: [entry()]
   @callback get(Ecto.UUID.t()) :: entry() | nil
