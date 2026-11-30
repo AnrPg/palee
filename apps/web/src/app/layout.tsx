@@ -14,6 +14,7 @@ import { SessionProvider } from "@/components/session-provider";
 import { ServiceWorkerBootstrap } from "@/components/service-worker-bootstrap";
 import { PersonalThemeBridge, ThemeProvider } from "@/components/theme-provider";
 import { TopNav } from "@/components/TopNav";
+import { StaffUndoProvider } from "@/components/undo/StaffUndoProvider";
 import { EmailVerificationBanner } from "@/components/auth/EmailVerificationBanner";
 import { ServiceStatusStrip } from "@/components/status/ServiceStatusStrip";
 import { BottomNav } from "@/components/nav/BottomNav";
@@ -149,21 +150,24 @@ export default async function RootLayout({
                 <WidgetsGeofenceBridge />
                 {/* ADR-193: in-app walkthroughs; the overlay survives page changes. */}
                 <GuideProvider>
-                  <TopNav />
-                  {/* ADR-213: the quiet "confirm your email" line. */}
-                  <EmailVerificationBanner />
-                  {/* ADR-366: an active incident, for the people it affects. */}
-                  <ServiceStatusStrip />
-                  {children}
-                  <BottomNav />
-                  <ScreenPreloader />
-                  <AppOpenTracker />
-                  <OnboardingHost />
-                  <DemoModeHost />
-                  <Suspense fallback={null}>
-                    <GuideOffer />
-                    <GuideOverlay />
-                  </Suspense>
+                  {/* ADR-860: staff undo and redo (snackbar, ↶ ↷, Ctrl/⌘+Z). */}
+                  <StaffUndoProvider>
+                    <TopNav />
+                    {/* ADR-213: the quiet "confirm your email" line. */}
+                    <EmailVerificationBanner />
+                    {/* ADR-366: an active incident, for the people it affects. */}
+                    <ServiceStatusStrip />
+                    {children}
+                    <BottomNav />
+                    <ScreenPreloader />
+                    <AppOpenTracker />
+                    <OnboardingHost />
+                    <DemoModeHost />
+                    <Suspense fallback={null}>
+                      <GuideOffer />
+                      <GuideOverlay />
+                    </Suspense>
+                  </StaffUndoProvider>
                 </GuideProvider>
                 <HydrationMarker />
               </SessionProvider>
