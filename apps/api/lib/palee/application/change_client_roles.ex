@@ -24,6 +24,7 @@ defmodule Palee.Application.ChangeClientRoles do
   """
 
   alias Palee.Application.ChangeMembershipRoles
+  alias Palee.Application.Undo.People.Access
   alias Palee.{Finance, Organizations, Scheduling}
   alias Palee.Organizations.Commands.SetMembershipRole
   alias Palee.Organizations.Domain.{MembershipPolicy, TenantAuthorization}
@@ -44,10 +45,15 @@ defmodule Palee.Application.ChangeClientRoles do
          :ok <- not_both(add, remove) do
       summaries = if dry_run?, do: package_summaries(context, ids), else: %{}
 
-      results =
-        Enum.map(ids, fn user_id ->
+      {results, changes} =
+        ids
+        |> Enum.map(fn user_id ->
           change_one(context, user_id, add, remove, dry_run?, Map.get(summaries, user_id))
         end)
+        |> Enum.unzip()
+
+      # ADR-860: one undo for everyone the request changed.
+      if not dry_run?, do: Access.offer_roles(Enum.reject(changes, &is_nil/1))
 
       {:ok, %{results: results}}
     end
@@ -61,24 +67,29 @@ defmodule Palee.Application.ChangeClientRoles do
 
     cond do
       current == [] ->
-        refused(user_id, current, :not_found)
+        {refused(user_id, current, :not_found), nil}
 
       next == current ->
-        result(user_id, "unchanged", current)
+        {result(user_id, "unchanged", current), nil}
 
       not MembershipPolicy.buyer?(next) ->
-        refused(user_id, current, :client_role_required)
+        {refused(user_id, current, :client_role_required), nil}
 
       dry_run? ->
-        user_id
-        |> result("preview", next)
-        |> Map.put(:impact, impact(context, user_id, current, next, summary))
+        {user_id
+         |> result("preview", next)
+         |> Map.put(:impact, impact(context, user_id, current, next, summary)), nil}
 
       true ->
-        case ChangeMembershipRoles.set_roles(context, user_id, next) do
-          {:ok, membership} -> result(user_id, "changed", membership.roles)
-          {:error, reason} -> refused(user_id, current, reason)
-          _other -> refused(user_id, current, :unexpected_server_error)
+        case ChangeMembershipRoles.set_roles(context, user_id, next, offer: false) do
+          {:ok, membership} ->
+            {result(user_id, "changed", membership.roles), {user_id, current, membership.roles}}
+
+          {:error, reason} ->
+            {refused(user_id, current, reason), nil}
+
+          _other ->
+            {refused(user_id, current, :unexpected_server_error), nil}
         end
     end
   end

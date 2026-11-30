@@ -140,6 +140,8 @@ defmodule Palee.Application.Leads.StaffLeads do
            {:ok, updated} <- Leads.update(context, lead, details),
            {:ok, updated} <- owner_change(context, updated, params, now),
            :ok <- details_event(context, lead, details, now) do
+        # ADR-860: «Αναίρεση» puts the details and owner back.
+        Palee.Application.Undo.People.Leads.offer_update(lead, updated)
         {:ok, updated}
       end
     end)

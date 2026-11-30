@@ -47,6 +47,11 @@ defmodule PaleeWeb.RouteUndo do
     organization.archive organization.transfer website.domain_instructions
   )
 
+  # People (ADR-860): imports keep their own 7-day undo on the import page;
+  # a lead's erasure was the person's request to be forgotten; an opt-out is
+  # the person's own no to marketing, which staff never take back.
+  @never @never ++ ~w(import.create import.delete lead.delete lead.opt_out)
+
   @pending ~w(
     appointment.attendance appointment.book appointment.cancel appointment.slot_cancel
     appointment.slot_create assigned_workout.create assigned_workout.delete
@@ -60,35 +65,35 @@ defmodule PaleeWeb.RouteUndo do
     class.workout_link class.workouts_set class_type.create class_type.delete class_type.update
     cleaning.area_archive cleaning.area_create cleaning.area_update cleaning.finish
     cleaning.schedule_delete cleaning.schedule_set cleaning.start club.archive club.create
-    club.member_remove club.request_answer club.update coaching_relationship.create
+    club.member_remove club.request_answer coaching_relationship.create
     coaching_relationship.end community.group_decide community.group_reopen
-    community.report_act community.settings_update contact.delete contact.save
+    community.report_act contact.delete
     day_workout.delete day_workout.set document.request_cancel document.requirement_set
-    document.settings_update document.template_archive document.template_create
+    document.template_archive document.template_create
     document.template_publish door.create door.delete door.update event.attendee_remove
     event.cancel event.check_in event.cohost_answer event.cohost_remove event.create
     event.update fitness_display.update floor_plan.create floor_plan.delete floor_plan.update
-    form_review.complete health_certificate.add health_certificate.delete import.create
-    import.delete injury.create injury.heal injury.reopen injury.update
+    form_review.complete health_certificate.add health_certificate.delete
+    injury.create injury.heal injury.reopen injury.update
     injury_warning.acknowledge integration.email_list_delete integration.email_list_save
     integration.webhook_create integration.webhook_delete integration.webhook_update
     inventory.machine_archive inventory.machine_create inventory.machine_event
     inventory.machine_place inventory.machine_update inventory.supply_archive
     inventory.supply_create inventory.supply_low inventory.supply_movement
     inventory.supply_update join_request.accept join_request.decline lead.contacted
-    lead.convert lead.create lead.delete lead.move lead.note lead.opt_out lead.task_add
-    lead.task_done lead.update logo.remove logo.set member.branches_change
-    member.class_placement member.coach_scope_change member.guest_create
-    member.home_branch_change member.leave_record member.programming member.remove
-    member.risk_contacted member.risk_snooze member.role_change member.status_reset
+    lead.convert lead.create lead.move lead.note lead.task_add
+    lead.task_done logo.remove logo.set
+    member.class_placement member.guest_create
+    member.leave_record member.programming member.remove
+    member.risk_contacted member.status_reset
     member.status_set member.update metric.reset nutrition_plan.save perk.claim_revoke
     perk.claim_use perk.codes_add perk.create perk.delete perk.expire perk.pause perk.publish
     perk.update programme.archive programme.cover_remove programme.cover_set programme.create
     programme.publish programme.restore programme.review_moderate programme.update
     public_profile.photo_add public_profile.publish public_profile.unpublish
     public_profile.update rank.award rank.revoke rank.skill_check rank.skills_batch
-    rank_ladder.create rank_ladder.delete rank_ladder.update review.status review_asks.update
-    role_access.change scale_levels.update scaling_suggestion.approve
+    rank_ladder.create rank_ladder.delete rank_ladder.update review.status
+    scale_levels.update scaling_suggestion.approve
     scaling_suggestion.dismiss settings.ai settings.onboarding settings.recipe_apply
     settings.time_zone settings.update shop.pricing_target shop.product_create
     shop.product_promote shop.product_status shop.product_update shop.promotion_code_update

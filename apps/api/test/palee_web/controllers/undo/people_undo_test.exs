@@ -1,0 +1,380 @@
+defmodule PaleeWeb.Undo.PeopleUndoTest do
+  @moduledoc """
+  ADR-860, people: roles, head coach, branches, home branch, role access,
+  «Το είδα», contacts, the people settings pages, a lead's details and an
+  open club come back with «Αναίρεση» and go again with «Επανάληψη»,
+  through the same rules as the screens; a change by someone else in
+  between refuses the undo.
+  """
+
+  use PaleeWeb.ConnCase, async: false
+
+  import Palee.TestFixtures
+
+  alias Palee.{Channels, Documents, Facility, Organizations, Repo, Retention}
+
+  setup %{conn: conn} do
+    {:ok, organization} = Organizations.ensure_legacy_organization_for_migration()
+    Repo.query!("SELECT set_config($1, $2, false)", ["app.organization_id", organization.id])
+
+    person = fn role ->
+      user = if role == :owner, do: admin_fixture(), else: user_fixture()
+      {:ok, _} = Organizations.ensure_legacy_membership_for_migration(user, role)
+      user
+    end
+
+    owner_user = person.(:owner)
+    other_user = person.(:admin)
+    slug = Organizations.legacy_organization_slug()
+    {:ok, context} = Organizations.resolve_tenant_context(owner_user, slug)
+
+    %{
+      organization: organization,
+      person: person,
+      owner_user: owner_user,
+      owner: put_bearer_token(conn, owner_user),
+      other_user: other_user,
+      other: put_bearer_token(conn, other_user),
+      context: context,
+      admin: "/api/org/#{slug}/admin",
+      staff: "/api/org/#{slug}/staff"
+    }
+  end
+
+  defp send_json(conn, method, path, body \\ %{}) do
+    conn
+    |> recycle()
+    |> put_req_header("content-type", "application/json")
+    |> dispatch(@endpoint, method, path, Jason.encode!(body))
+  end
+
+  defp offered(conn) do
+    [value] = get_resp_header(conn, "x-palee-undo")
+    value |> URI.decode() |> Jason.decode!()
+  end
+
+  defp undo(ctx, conn \\ nil), do: send_json(conn || ctx.owner, :post, "#{ctx.staff}/undo")
+  defp redo(ctx, conn \\ nil), do: send_json(conn || ctx.owner, :post, "#{ctx.staff}/redo")
+
+  defp roles(ctx, user),
+    do: ctx.organization.id |> Organizations.member_roles(user.id) |> Enum.map(&to_string/1)
+
+  defp summary(ctx, user), do: Organizations.membership_summary(ctx.organization.id, user.id)
+
+  describe "roles" do
+    test "a role change comes back, and goes again", ctx do
+      coach = ctx.person.(:coach)
+
+      conn = send_json(ctx.owner, :patch, "#{ctx.admin}/users/#{coach.id}/role", %{role: "admin"})
+      assert json_response(conn, 200)
+      assert %{"action" => "member.role_change", "kind" => "reversible"} = offered(conn)
+      assert roles(ctx, coach) == ["admin"]
+
+      assert %{"done" => %{"action" => "member.role_change"}} =
+               ctx |> undo() |> json_response(200)
+
+      assert roles(ctx, coach) == ["coach"]
+
+      ctx |> redo() |> json_response(200)
+      assert roles(ctx, coach) == ["admin"]
+    end
+
+    test "someone else's change in between refuses the undo", ctx do
+      desk = ctx.person.(:front_desk)
+
+      ctx.owner
+      |> send_json(:put, "#{ctx.admin}/users/#{desk.id}/roles", %{roles: ["coach"]})
+      |> json_response(200)
+
+      ctx.other
+      |> send_json(:put, "#{ctx.admin}/users/#{desk.id}/roles", %{roles: ["janitor"]})
+      |> json_response(200)
+
+      assert %{"code" => "undo_conflict"} = ctx |> undo() |> json_response(409)
+      assert roles(ctx, desk) == ["janitor"]
+    end
+
+    test "the undo keeps the rules: someone who may no longer grant roles cannot", ctx do
+      desk = ctx.person.(:front_desk)
+
+      ctx.other
+      |> send_json(:put, "#{ctx.admin}/users/#{desk.id}/roles", %{roles: ["coach"]})
+      |> json_response(200)
+
+      # The admin is now a coach: undoing their own role change is refused.
+      ctx.owner
+      |> send_json(:put, "#{ctx.admin}/users/#{ctx.other_user.id}/roles", %{roles: ["coach"]})
+      |> json_response(200)
+
+      conn = undo(ctx, ctx.other)
+      assert conn.status in [403, 409, 422]
+      assert roles(ctx, desk) == ["coach"]
+    end
+
+    test "leaving a client role offers nothing (bookings and programmes would not come back)",
+         ctx do
+      member = ctx.person.(:member)
+
+      conn =
+        send_json(ctx.owner, :put, "#{ctx.admin}/users/#{member.id}/roles", %{roles: ["coach"]})
+
+      assert json_response(conn, 200)
+      assert get_resp_header(conn, "x-palee-undo") == []
+    end
+
+    test "a ledger change of several people is one undo", ctx do
+      one = ctx.person.(:member)
+      two = ctx.person.(:member)
+
+      conn =
+        send_json(ctx.owner, :post, "#{ctx.admin}/users/roles/changes", %{
+          user_ids: [one.id, two.id],
+          add: ["guest"]
+        })
+
+      assert json_response(conn, 200)
+      assert %{"action" => "member.role_change"} = offered(conn)
+      assert roles(ctx, one) == ["member", "guest"]
+
+      ctx |> undo() |> json_response(200)
+      assert roles(ctx, one) == ["member"]
+      assert roles(ctx, two) == ["member"]
+
+      ctx |> redo() |> json_response(200)
+      assert roles(ctx, two) == ["member", "guest"]
+    end
+  end
+
+  test "head coach comes back and goes again", ctx do
+    coach = ctx.person.(:coach)
+    path = "#{ctx.admin}/users/#{coach.id}/coach-scope"
+
+    conn = send_json(ctx.owner, :patch, path, %{coach_scope: "all"})
+    assert %{"action" => "member.coach_scope_change"} = offered(conn)
+
+    ctx |> undo() |> json_response(200)
+    assert summary(ctx, coach).coach_scope == "own"
+
+    ctx |> redo() |> json_response(200)
+    assert summary(ctx, coach).coach_scope == "all"
+
+    # Someone else sets it back meanwhile: nothing to undo any more.
+    ctx.other |> send_json(:patch, path, %{coach_scope: "own"}) |> json_response(200)
+    assert %{"code" => "undo_conflict"} = ctx |> undo() |> json_response(409)
+  end
+
+  test "staff branches and home branch come back and go again", ctx do
+    {:ok, kifisia} = Facility.create_location(ctx.context, %{name: "Kifisia"})
+    desk = ctx.person.(:front_desk)
+
+    conn =
+      send_json(ctx.owner, :put, "#{ctx.admin}/users/#{desk.id}/location-scope", %{
+        all_locations: false,
+        location_ids: [kifisia.id]
+      })
+
+    assert %{"action" => "member.branches_change"} = offered(conn)
+
+    ctx |> undo() |> json_response(200)
+    assert Organizations.stored_location_scope(ctx.context, desk.id) == :all
+
+    ctx |> redo() |> json_response(200)
+    assert Organizations.stored_location_scope(ctx.context, desk.id) == [kifisia.id]
+
+    member = ctx.person.(:member)
+    path = "#{ctx.admin}/users/#{member.id}/home-location"
+
+    conn = send_json(ctx.owner, :put, path, %{location_id: kifisia.id})
+    assert %{"action" => "member.home_branch_change"} = offered(conn)
+
+    ctx |> undo() |> json_response(200)
+    assert summary(ctx, member).home_location_id == nil
+
+    ctx |> redo() |> json_response(200)
+    assert summary(ctx, member).home_location_id == kifisia.id
+
+    ctx.other |> send_json(:put, path, %{location_id: nil}) |> json_response(200)
+    assert %{"code" => "undo_conflict"} = ctx |> undo() |> json_response(409)
+  end
+
+  test "what a role unlocks comes back and goes again", ctx do
+    path = "#{ctx.admin}/role-access/front_desk"
+    grants = fn -> ctx.context |> Organizations.get_role_grants() |> elem(1) end
+
+    conn = send_json(ctx.owner, :put, path, %{capabilities: ["manage_billing"]})
+    assert %{"action" => "role_access.change", "label" => "front_desk"} = offered(conn)
+
+    ctx |> undo() |> json_response(200)
+    assert Map.get(grants.(), "front_desk", []) == []
+
+    ctx |> redo() |> json_response(200)
+    assert grants.()["front_desk"] == ["manage_billing"]
+
+    ctx.other |> send_json(:put, path, %{capabilities: []}) |> json_response(200)
+    assert %{"code" => "undo_conflict"} = ctx |> undo() |> json_response(409)
+  end
+
+  test "«Το είδα» comes back and goes again", ctx do
+    member = ctx.person.(:member)
+    now = DateTime.utc_now()
+
+    {:ok, _risk} =
+      Retention.put(ctx.context, member.id, %{
+        score: 80,
+        level: "high",
+        computed_at: now,
+        level_since: now
+      })
+
+    path = "#{ctx.admin}/members-at-risk/#{member.id}/snooze"
+    conn = send_json(ctx.owner, :post, path, %{days: 7})
+    assert %{"action" => "member.risk_snooze"} = offered(conn)
+
+    ctx |> undo() |> json_response(200)
+    assert Retention.get(ctx.context, member.id).snoozed_until == nil
+
+    ctx |> redo() |> json_response(200)
+    assert %Date{} = Retention.get(ctx.context, member.id).snoozed_until
+
+    ctx.other |> send_json(:post, path, %{days: 0}) |> json_response(200)
+    assert %{"code" => "undo_conflict"} = ctx |> undo() |> json_response(409)
+  end
+
+  test "a contact saved by staff goes, or gets its number back", ctx do
+    member = ctx.person.(:member)
+    path = "#{ctx.admin}/channels/contacts"
+    contact = fn -> Channels.find_contact(ctx.context, {:user, member.id}) end
+
+    conn = send_json(ctx.owner, :put, path, %{user_id: member.id, phone: "6941112233"})
+    assert %{"action" => "contact.save"} = offered(conn)
+
+    # It was new: the undo takes it away, the redo brings it back.
+    ctx |> undo() |> json_response(200)
+    assert contact.() == nil
+
+    ctx |> redo() |> json_response(200)
+    assert %{phone_e164: "+306941112233"} = contact.()
+
+    send_json(ctx.owner, :put, path, %{user_id: member.id, phone: "6949998877"})
+    |> json_response(200)
+
+    ctx |> undo() |> json_response(200)
+    assert %{phone_e164: "+306941112233"} = contact.()
+
+    send_json(ctx.owner, :put, path, %{user_id: member.id, locale: "en"}) |> json_response(200)
+    ctx.other |> send_json(:put, path, %{user_id: member.id, locale: "de"}) |> json_response(200)
+    assert %{"code" => "undo_conflict"} = ctx |> undo() |> json_response(409)
+  end
+
+  describe "settings pages" do
+    test "community: who may start groups comes back", ctx do
+      path = "#{ctx.admin}/community/settings"
+
+      conn = send_json(ctx.owner, :put, path, %{member_groups: "none"})
+      assert %{"action" => "community.settings_update"} = offered(conn)
+
+      ctx |> undo() |> json_response(200)
+      assert Palee.Community.community_settings(ctx.context).member_groups == "approval"
+
+      ctx |> redo() |> json_response(200)
+      assert Palee.Community.community_settings(ctx.context).member_groups == "none"
+
+      ctx.other |> send_json(:put, path, %{member_groups: "free"}) |> json_response(200)
+      assert %{"code" => "undo_conflict"} = ctx |> undo() |> json_response(409)
+    end
+
+    test "documents: the fields a save changed come back", ctx do
+      path = "#{ctx.admin}/documents/settings"
+
+      conn =
+        send_json(ctx.owner, :put, path, %{
+          health_certificate_required: true,
+          health_certificate_validity_months: 6
+        })
+
+      assert %{"action" => "document.settings_update"} = offered(conn)
+
+      ctx |> undo() |> json_response(200)
+
+      assert %{health_certificate_required: false, health_certificate_validity_months: 12} =
+               Documents.settings(ctx.context)
+
+      ctx |> redo() |> json_response(200)
+      assert %{health_certificate_validity_months: 6} = Documents.settings(ctx.context)
+
+      ctx.other
+      |> send_json(:put, path, %{health_certificate_validity_months: 3})
+      |> json_response(200)
+
+      assert %{"code" => "undo_conflict"} = ctx |> undo() |> json_response(409)
+    end
+
+    test "review asks: switched on, back off", ctx do
+      path = "#{ctx.admin}/review-asks/settings"
+
+      conn = send_json(ctx.owner, :put, path, %{lock_version: 0, enabled: true})
+      assert %{"action" => "review_asks.update"} = offered(conn)
+
+      ctx |> undo() |> json_response(200)
+      refute Palee.ReviewAsks.settings(ctx.context).enabled
+
+      ctx |> redo() |> json_response(200)
+      assert Palee.ReviewAsks.settings(ctx.context).enabled
+    end
+  end
+
+  test "a lead's details and owner come back and go again", ctx do
+    %{"lead" => %{"id" => id}} =
+      ctx.owner
+      |> send_json(:post, "#{ctx.admin}/leads", %{
+        name: "Maria",
+        phone: "6941112233",
+        source: "walk_in"
+      })
+      |> json_response(201)
+
+    path = "#{ctx.admin}/leads/#{id}"
+
+    conn =
+      send_json(ctx.owner, :patch, path, %{name: "Maria P.", owner_id: ctx.other_user.id})
+
+    assert %{"action" => "lead.update", "label" => "Maria P."} = offered(conn)
+
+    ctx |> undo() |> json_response(200)
+    assert %{name: "Maria", owner_id: nil} = Palee.Leads.get(ctx.context, id)
+
+    ctx |> redo() |> json_response(200)
+    assert %{name: "Maria P."} = Palee.Leads.get(ctx.context, id)
+
+    ctx.other |> send_json(:patch, path, %{name: "Mary"}) |> json_response(200)
+    assert %{"code" => "undo_conflict"} = ctx |> undo() |> json_response(409)
+  end
+
+  test "an open club's details come back and go again", ctx do
+    %{"club" => %{"id" => id}} =
+      ctx.owner
+      |> send_json(:post, "#{ctx.admin}/community/clubs", %{
+        name: "Trail runs",
+        join_policy: "approval"
+      })
+      |> json_response(201)
+
+    path = "#{ctx.admin}/community/clubs/#{id}"
+
+    conn = send_json(ctx.owner, :patch, path, %{name: "Saturday trail", join_policy: "open"})
+    assert %{"action" => "club.update", "label" => "Saturday trail"} = offered(conn)
+
+    club = fn ->
+      ctx.owner |> recycle() |> get(path) |> json_response(200) |> Map.fetch!("club")
+    end
+
+    ctx |> undo() |> json_response(200)
+    assert %{"name" => "Trail runs", "join_policy" => "approval"} = club.()
+
+    ctx |> redo() |> json_response(200)
+    assert %{"name" => "Saturday trail", "join_policy" => "open"} = club.()
+
+    ctx.other |> send_json(:patch, path, %{name: "Sunday trail"}) |> json_response(200)
+    assert %{"code" => "undo_conflict"} = ctx |> undo() |> json_response(409)
+  end
+end

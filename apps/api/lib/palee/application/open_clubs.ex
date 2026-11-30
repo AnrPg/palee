@@ -139,6 +139,10 @@ defmodule Palee.Application.OpenClubs do
          {:ok, club} <- own_club(context, club_id),
          :ok <- cover_ready(context, attrs),
          {:ok, updated} <- Community.update_open_club(context, club, gym_club.role, attrs) do
+      # ADR-860: undoable while the cover stays (a replaced cover is settled away).
+      if club.cover_media_id == updated.cover_media_id,
+        do: Palee.Application.Undo.People.Community.offer_club_update(club, updated)
+
       settle_cover(context, club.cover_media_id, updated.cover_media_id)
       announce(club)
       staff_show(context, club.id)

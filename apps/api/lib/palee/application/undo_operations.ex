@@ -18,6 +18,7 @@ defmodule Palee.Application.UndoOperations do
   # One line per area; each area keeps its own module.
   @areas [
     Undo.Classes,
+    Undo.People,
     Undo.Spaces,
     Undo.Training
   ]

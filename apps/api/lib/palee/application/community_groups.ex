@@ -230,8 +230,18 @@ defmodule Palee.Application.CommunityGroups do
   def put_settings(context, params) do
     with {:ok, club} <- ClubScope.gym_club(context),
          :ok <- staff(club),
+         before = Community.community_settings(context),
          {:ok, settings} <-
            Community.put_community_settings(context, %{member_groups: params[:member_groups]}) do
+      # ADR-860: «Αναίρεση» puts the choice back.
+      Palee.Application.Undo.People.Settings.offer(
+        "community.settings_set",
+        before,
+        settings,
+        [:member_groups],
+        nil
+      )
+
       announce(club)
       {:ok, Map.put(settings, :lifecycle, Community.group_lifecycle())}
     end
