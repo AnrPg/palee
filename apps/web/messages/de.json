@@ -181,7 +181,7 @@
     "firstClassTypePlaceholder": "CrossFit",
     "firstClassTypeCreate": "Anlegen und weiter",
     "firstClassTypeFailed": "Der Kurstyp konnte nicht angelegt werden.",
-    "wodPickerNew": "Neues WOD",
+    "wodPickerNew": "Neues WOD schreiben",
     "wodPickerNone": "Noch kein WOD",
     "wodPickerNoneHint": "Später verknüpfen. Mitglieder sehen den Kurs, sobald er eines hat.",
     "wodPickerNoMatch": "Kein WOD passt zu „{query}“.",
@@ -310,7 +310,6 @@
     "dayWodReplaceOwn": "Auch ihnen das Tages-WOD geben",
     "dayWodPreviewStarted": "{count, plural, one {# Kurs hat begonnen und bleibt, wie er war.} other {# Kurse haben begonnen und bleiben, wie sie waren.}}",
     "dayWodSave": "Tages-WOD festlegen",
-    "dayWodChange": "Ändern",
     "dayWodRemove": "Entfernen",
     "dayWodRemoveConfirm": "{count, plural, =0 {Dieses Tages-WOD entfernen?} one {Entfernen? Der # Kurs, der es bekam, fällt auf ein allgemeineres Tages-WOD zurück oder hat keins.} other {Entfernen? Die # Kurse, die es bekamen, fallen auf ein allgemeineres Tages-WOD zurück oder haben keins.}}",
     "dayWodRemoveYes": "Ja, entfernen",
@@ -20718,7 +20717,7 @@
     "unmarkArrived": "„Da“ für {name} zurücknehmen",
     "wodActions": "WOD-Aktionen",
     "editWod": "WOD bearbeiten",
-    "changeWod": "WOD ändern",
+    "changeWod": "Durch anderes WOD ersetzen",
     "noWodTitle": "Noch kein WOD",
     "noWodBody": "Die Teilnehmenden sehen es, sobald du es festlegst.",
     "startClass": "Kurs starten",
@@ -20727,7 +20726,9 @@
   },
   "ClassWods": {
     "addWod": "WOD zum Kurs hinzufügen",
-    "addWodChip": "+ WOD",
+    "addWodChip": "+ Gespeichertes WOD hinzufügen",
+    "classWodTitle": "WOD der Stunde",
+    "availableWods": "Verfügbare WODs:",
     "backTo": "Zurück dazu",
     "classWodsLabel": "Die WODs des Kurses",
     "coachSetYou": "Dein Coach hat dich bei {title} eingetragen. Du kannst es ändern.",
@@ -21854,6 +21855,9 @@
     "financeClose": "Schließen",
     "noticeBody": "Die Mitglieder wurden bereits benachrichtigt. Das Rückgängigmachen schickt ihnen eine kurze Korrektur.",
     "noticeConfirm": "Rückgängig und korrigieren",
-    "noticeCancel": "Abbrechen"
+    "noticeCancel": "Abbrechen",
+    "notOnTop": "Die Aktion hat sich in einem anderen Tab geändert. Die letzte steht im Menü.",
+    "refusedUndo": "{reason, select, forbidden {Du hast für diese Aktion keine Berechtigung mehr, daher wird sie nicht rückgängig gemacht.} not_found {Was du geändert hast, gibt es nicht mehr.} other {Diese Aktion lässt sich nicht mehr rückgängig machen.}}",
+    "refusedRedo": "{reason, select, forbidden {Du hast für diese Aktion keine Berechtigung mehr, daher wird sie nicht wiederholt.} not_found {Was du geändert hast, gibt es nicht mehr.} other {Diese Aktion lässt sich nicht mehr wiederholen.}}"
   }
 }

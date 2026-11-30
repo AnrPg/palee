@@ -12,6 +12,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { ApiError } from "@/api/client";
 import {
   cancelBooking,
+  classWorkouts,
   joinWaitlist,
   sendSlotMessage,
   type ClassAction,
@@ -24,6 +25,7 @@ import { downloadIcsEvent } from "@/lib/ics";
 import { WorkoutPreviewDetail, type PreviewSection } from "@/components/workouts/WorkoutPreviewDetail";
 import { workoutTypeColor } from "@/lib/workout-colors";
 import { ClassStateNotice } from "@/components/schedule/ClassState";
+import { ClassWodChips } from "@/components/schedule/ClassWodChips";
 import type { DayWorkout } from "@/api/day-workouts";
 import { adminHref, useOrganizationSlug } from "@/lib/organization-slug";
 import Link from "next/link";
@@ -155,9 +157,17 @@ function MemberClassPage({
   const ownBookingActive =
     slot.current_user_booking?.status === "approved" || slot.current_user_booking?.status === "pending";
 
+  const workouts = classWorkouts(slot);
+  const [viewedId, setViewedId] = useState<string | null>(null);
+  const shownWorkout =
+    workouts.find((w) => w.id === viewedId) ??
+    workouts.find((w) => w.id === slot.live_workout_id) ??
+    workouts[0] ??
+    null;
+
   const allScales = (() => {
     const seen = new Map<string, { slug: string; label: string; sortOrder: number }>();
-    for (const section of slot.workout?.sections ?? []) {
+    for (const section of shownWorkout?.sections ?? []) {
       for (const ex of section.exercises) {
         for (const v of ex.variations ?? []) {
           const slug = v.scale_level?.slug;
@@ -578,9 +588,24 @@ function MemberClassPage({
           >
             <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
               <h3 className="min-w-0 text-lg font-semibold" style={{ color: "var(--text)" }}>
-                {slot.workout?.title ? `${i18n("workout39463a5")} · ${slot.workout.title}` : i18n("workout39463a5")}
+                {shownWorkout?.title ? `${i18n("workout39463a5")} · ${shownWorkout.title}` : i18n("workout39463a5")}
               </h3>
             </div>
+
+            {workouts.length > 1 ? (
+              <div className="mb-4">
+                <ClassWodChips
+                  workouts={workouts}
+                  viewedId={shownWorkout?.id ?? null}
+                  liveId={slot.live_workout_id ?? null}
+                  onView={(id) => {
+                    setViewedId(id);
+                    setActiveScale(null);
+                  }}
+                  testId="slot-wods"
+                />
+              </div>
+            ) : null}
 
             {/* Scale chips — member-facing global scale selector */}
             {allScales.length > 0 ? (
@@ -615,15 +640,15 @@ function MemberClassPage({
               </div>
             ) : null}
 
-            {slot.workout ? (
+            {shownWorkout ? (
               <WorkoutPreviewDetail
-                sections={slot.workout.sections}
-                content={slot.workout.content}
+                sections={shownWorkout.sections}
+                content={shownWorkout.content}
                 activeScaleOverride={activeScale}
                 hideScaleChips
-                authoringMode={slot.workout.authoring_mode}
-                freeTextBody={slot.workout.free_text_body}
-                freeTextDocument={slot.workout.free_text_document}
+                authoringMode={shownWorkout.authoring_mode}
+                freeTextBody={shownWorkout.free_text_body}
+                freeTextDocument={shownWorkout.free_text_document}
               />
             ) : (
               <p className="text-sm" style={{ color: "var(--dim)" }}>
@@ -631,11 +656,11 @@ function MemberClassPage({
               </p>
             )}
 
-            {slot.workout && ownBookingActive ? (
+            {shownWorkout && ownBookingActive ? (
               <div className="mt-5">
                 <MyInjuryWarningsPanel
                   accessToken={accessToken}
-                  workoutId={slot.workout.id}
+                  workoutId={shownWorkout.id}
                   surface="class_detail"
                   sourceContextId={slot.id}
                 />

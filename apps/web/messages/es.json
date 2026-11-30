@@ -181,7 +181,7 @@
     "firstClassTypePlaceholder": "CrossFit",
     "firstClassTypeCreate": "Crear y continuar",
     "firstClassTypeFailed": "No se pudo crear el tipo de clase.",
-    "wodPickerNew": "Nuevo WOD",
+    "wodPickerNew": "Escribir un WOD nuevo",
     "wodPickerNone": "Aún sin WOD",
     "wodPickerNoneHint": "Vincúlalo más tarde. Los socios ven la clase en cuanto tiene uno.",
     "wodPickerNoMatch": "Ningún WOD coincide con «{query}».",
@@ -310,7 +310,6 @@
     "dayWodReplaceOwn": "Darles también el WOD del día",
     "dayWodPreviewStarted": "{count, plural, one {# clase ya empezó y queda como estaba.} other {# clases ya empezaron y quedan como estaban.}}",
     "dayWodSave": "Fijar WOD del día",
-    "dayWodChange": "Cambiar",
     "dayWodRemove": "Quitar",
     "dayWodRemoveConfirm": "{count, plural, =0 {¿Quitar este WOD del día?} one {¿Quitarlo? La # clase que lo recibió pasa a un WOD del día más general o se queda sin WOD.} other {¿Quitarlo? Las # clases que lo recibieron pasan a un WOD del día más general o se quedan sin WOD.}}",
     "dayWodRemoveYes": "Sí, quitar",
@@ -20718,7 +20717,7 @@
     "unmarkArrived": "Deshacer que {name} llegó",
     "wodActions": "Acciones del WOD",
     "editWod": "Editar WOD",
-    "changeWod": "Cambiar WOD",
+    "changeWod": "Sustituir por otro WOD",
     "noWodTitle": "Aún no hay WOD",
     "noWodBody": "Los participantes lo verán en cuanto lo elijas.",
     "startClass": "Empezar la clase",
@@ -20727,7 +20726,9 @@
   },
   "ClassWods": {
     "addWod": "Añadir un WOD a la clase",
-    "addWodChip": "+ WOD",
+    "addWodChip": "+ Añadir un WOD guardado",
+    "classWodTitle": "WOD de la clase",
+    "availableWods": "WOD disponibles:",
     "backTo": "Volver a él",
     "classWodsLabel": "Los WOD de la clase",
     "coachSetYou": "Tu coach te puso en {title}. Puedes cambiarlo.",
@@ -21854,6 +21855,9 @@
     "financeClose": "Cerrar",
     "noticeBody": "Los miembros ya han sido avisados. Al deshacer, recibirán una breve corrección.",
     "noticeConfirm": "Deshacer y corregir",
-    "noticeCancel": "Cancelar"
+    "noticeCancel": "Cancelar",
+    "notOnTop": "La acción cambió en otra pestaña. Mira el menú para ver la última.",
+    "refusedUndo": "{reason, select, forbidden {Ya no tienes permiso para esta acción, así que no se deshace.} not_found {Lo que cambiaste ya no existe.} other {Esta acción ya no se puede deshacer.}}",
+    "refusedRedo": "{reason, select, forbidden {Ya no tienes permiso para esta acción, así que no se rehace.} not_found {Lo que cambiaste ya no existe.} other {Esta acción ya no se puede rehacer.}}"
   }
 }

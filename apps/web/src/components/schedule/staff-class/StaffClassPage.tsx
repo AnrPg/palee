@@ -17,7 +17,7 @@ import { slotCoachName } from "@/components/schedule/member-booking";
 import { ClassRoomDialog } from "@/components/spaces/ClassRoomDialog";
 import { Dialog } from "@/components/ui/Dialog";
 import { ErrorNotice } from "@/components/ui/ErrorNotice";
-import { MoreMenu, type MoreMenuItem } from "@/components/ui/MoreMenu";
+import { MoreMenu, SOLID_ICON_STYLE, type MoreMenuItem } from "@/components/ui/MoreMenu";
 import { InjuryWarningBadge, RosterInjuryWarningsPanel, useSlotInjuryWarnings } from "@/components/wellbeing/InjuryWarnings";
 import { useSession } from "@/components/session-provider";
 import { PersonAvatar } from "@/components/social/PersonAvatar";
@@ -286,7 +286,9 @@ export function StaffClassPage({
     <>
       <Dialog onClose={onClose} bare variant="drawer" size="lg" ariaLabel={slot.class_type.name}>
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
-          {/* Top bar: what this is, ✎ and ⋯ away from the thumb, and close. */}
+          {/* Top bar: what this is, ✎ and ⋯ away from the thumb, and close.
+              Filled, the strongest contrast (ANR pick Q5 A, 2026-11-30); the
+              WOD card's own ⋯ is a ring, so the two menus never look alike. */}
           <div
             className="sticky top-0 z-10 flex items-center justify-between gap-3 px-4 py-3 sm:px-6"
             style={{ background: "var(--panel)", borderBottom: "1px solid var(--border)" }}
@@ -301,16 +303,16 @@ export function StaffClassPage({
                   aria-label={i18n("editSlot4754d1f")}
                   title={i18n("editSlot4754d1f")}
                   className="flex h-10 w-10 items-center justify-center rounded-full text-base"
-                  style={{ background: "var(--card)", color: "var(--text-soft)" }}
+                  style={SOLID_ICON_STYLE}
                   onClick={onEdit}
                 >
                   <span aria-hidden="true">✎</span>
                 </button>
-                <MoreMenu variant="pill" label={tSchedule("classMoreActions")} testId="class-more-actions" items={classMenu} />
+                <MoreMenu variant="solid" label={tSchedule("classMoreActions")} testId="class-more-actions" items={classMenu} />
               </div>
               <button
-                className="shrink-0 rounded-full px-3 py-2 text-sm font-semibold"
-                style={{ background: "var(--card)", color: "var(--text-soft)" }}
+                className="flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-sm font-semibold"
+                style={SOLID_ICON_STYLE}
                 onClick={onClose}
                 type="button"
               >

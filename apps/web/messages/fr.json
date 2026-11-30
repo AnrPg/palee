@@ -181,7 +181,7 @@
     "firstClassTypePlaceholder": "CrossFit",
     "firstClassTypeCreate": "Créer et continuer",
     "firstClassTypeFailed": "Impossible de créer le type de cours.",
-    "wodPickerNew": "Nouveau WOD",
+    "wodPickerNew": "Écrire un nouveau WOD",
     "wodPickerNone": "Pas encore de WOD",
     "wodPickerNoneHint": "Lie-le plus tard. Les membres voient le cours dès qu'il en a un.",
     "wodPickerNoMatch": "Aucun WOD ne correspond à « {query} ».",
@@ -310,7 +310,6 @@
     "dayWodReplaceOwn": "Leur donner aussi le WOD du jour",
     "dayWodPreviewStarted": "{count, plural, one {# cours a commencé et reste tel quel.} other {# cours ont commencé et restent tels quels.}}",
     "dayWodSave": "Définir le WOD du jour",
-    "dayWodChange": "Modifier",
     "dayWodRemove": "Retirer",
     "dayWodRemoveConfirm": "{count, plural, =0 {Retirer ce WOD du jour ?} one {Le retirer ? Le # cours qui l'a reçu passe à un WOD du jour plus général, ou n'en a plus.} other {Le retirer ? Les # cours qui l'ont reçu passent à un WOD du jour plus général, ou n'en ont plus.}}",
     "dayWodRemoveYes": "Oui, retirer",
@@ -20718,7 +20717,7 @@
     "unmarkArrived": "Annuler la présence de {name}",
     "wodActions": "Actions du WOD",
     "editWod": "Modifier le WOD",
-    "changeWod": "Changer de WOD",
+    "changeWod": "Remplacer par un autre WOD",
     "noWodTitle": "Pas encore de WOD",
     "noWodBody": "Les participants le verront dès que tu le définis.",
     "startClass": "Démarrer le cours",
@@ -20727,7 +20726,9 @@
   },
   "ClassWods": {
     "addWod": "Ajouter un WOD au cours",
-    "addWodChip": "+ WOD",
+    "addWodChip": "+ Ajouter un WOD existant",
+    "classWodTitle": "WOD du cours",
+    "availableWods": "WOD disponibles :",
     "backTo": "Y revenir",
     "classWodsLabel": "Les WOD du cours",
     "coachSetYou": "Ton coach t'a mis sur {title}. Tu peux le changer.",
@@ -21854,6 +21855,9 @@
     "financeClose": "Fermer",
     "noticeBody": "Les membres ont déjà été prévenus. L'annulation leur enverra une courte correction.",
     "noticeConfirm": "Annuler et corriger",
-    "noticeCancel": "Annuler"
+    "noticeCancel": "Annuler",
+    "notOnTop": "L’action a changé dans un autre onglet. Voyez le menu pour la dernière.",
+    "refusedUndo": "{reason, select, forbidden {Vous n’avez plus le droit pour cette action, elle n’est donc pas annulée.} not_found {Ce que vous avez modifié n’existe plus.} other {Cette action ne peut plus être annulée.}}",
+    "refusedRedo": "{reason, select, forbidden {Vous n’avez plus le droit pour cette action, elle n’est donc pas rétablie.} not_found {Ce que vous avez modifié n’existe plus.} other {Cette action ne peut plus être rétablie.}}"
   }
 }

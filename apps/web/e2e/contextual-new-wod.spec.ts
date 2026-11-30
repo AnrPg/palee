@@ -135,7 +135,7 @@ test.describe("Schedule › «+ New WOD» comes back to the class", () => {
 
     await page.goto("/admin/schedule");
     await page.getByRole("button", { name: /CrossFit/ }).first().click();
-    await page.getByRole("button", { name: "+ New WOD" }).click();
+    await page.getByRole("button", { name: "+ Write a new WOD" }).click();
     await expect(page).toHaveURL(/\/admin\/schedule/);
 
     await publishFromCreator(page);
@@ -166,7 +166,7 @@ test.describe("Schedule › «+ New WOD» comes back to the class", () => {
 
     await page.goto("/admin/schedule");
     await page.getByRole("button", { name: /CrossFit/ }).first().click();
-    await page.getByRole("button", { name: "+ New WOD" }).click();
+    await page.getByRole("button", { name: "+ Write a new WOD" }).click();
     await publishFromCreator(page);
 
     const notice = page.getByTestId("class-wod-notice");
@@ -187,7 +187,7 @@ test.describe("Schedule › «+ New WOD» comes back to the class", () => {
     await page.getByRole("button", { name: "+ Class" }).first().click();
     const form = page.getByRole("dialog");
     await form.getByLabel("Class name").fill("Friday Barbell");
-    await form.getByRole("button", { name: "+ New WOD" }).click();
+    await form.getByRole("button", { name: "+ Write a new WOD" }).click();
     await publishFromCreator(page);
 
     await expect(form.getByLabel("Class name")).toHaveValue("Friday Barbell");

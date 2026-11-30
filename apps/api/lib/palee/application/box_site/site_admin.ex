@@ -11,6 +11,7 @@ defmodule Palee.Application.BoxSite.SiteAdmin do
 
   alias Palee.Application.{PublicURL, SignedToken}
   alias Palee.Application.BoxSite.{PublicSite, SiteDomainChecks, SiteIngresses, SiteTranslations}
+  alias Palee.Application.Undo.Settings.Website, as: WebsiteUndo
   alias Palee.{BoxSite, ContentTranslations, Email, Organizations}
   alias Palee.Email.Domain.Address
 
@@ -35,9 +36,12 @@ defmodule Palee.Application.BoxSite.SiteAdmin do
   @doc "Saves an edit; answers the new settings and languages."
   def update(context, params) do
     params = stringify(params)
+    before = BoxSite.settings(context)
 
     with {:ok, params} <- SiteTranslations.clean_languages(context, params),
          {:ok, settings} <- BoxSite.update_settings(context, params, user_id(context)) do
+      # ADR-860: the fields the edit changed can be put back.
+      :ok = WebsiteUndo.offer_update(params, before, settings)
       {:ok, %{settings: present_settings(settings), languages: languages(context, settings)}}
     end
   end
@@ -46,8 +50,15 @@ defmodule Palee.Application.BoxSite.SiteAdmin do
   def publish(context), do: settings_answer(BoxSite.publish(context, user_id(context)))
 
   @doc "ADR-530 «Απόρριψη αλλαγών»: throws the draft away; answers the settings."
-  def discard_draft(context),
-    do: settings_answer(BoxSite.discard_draft(context, user_id(context)))
+  def discard_draft(context) do
+    before = BoxSite.settings(context)
+
+    with {:ok, _settings} = answer <- BoxSite.discard_draft(context, user_id(context)) do
+      # ADR-860: the draft thrown away can come back.
+      :ok = WebsiteUndo.offer_draft_discard(before)
+      settings_answer(answer)
+    end
+  end
 
   @doc "ADR-530: hides the notice of a moved site; answers the settings."
   def dismiss_notice(context),
@@ -109,10 +120,19 @@ defmodule Palee.Application.BoxSite.SiteAdmin do
 
   @doc "Makes a host the site's primary (canonical) one."
   def make_primary(context, id) do
+    previous = WebsiteUndo.primary(context)
+
     case BoxSite.make_primary(context, id) do
-      {:ok, domain} -> {:ok, present_domain(domain)}
-      {:error, :not_found} -> {:error, :site_domain_not_found}
-      error -> error
+      {:ok, domain} ->
+        # ADR-860: the host that was primary can be primary again.
+        :ok = WebsiteUndo.offer_primary(previous, domain)
+        {:ok, present_domain(domain)}
+
+      {:error, :not_found} ->
+        {:error, :site_domain_not_found}
+
+      error ->
+        error
     end
   end
 

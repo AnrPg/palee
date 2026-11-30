@@ -33,8 +33,13 @@ export function MoreMenu({
   label: string;
   items: MoreMenuItem[];
   testId?: string;
-  /** `pill` matches the rounded action buttons next to it on a card; `tile` the big square controls of a dock. */
-  variant?: "plain" | "pill" | "tile";
+  /**
+   * `pill` matches the rounded action buttons next to it on a card; `tile` the
+   * big square controls of a dock. ANR picks 2026-11-30: `solid` (filled, the
+   * strongest contrast) for a page's own top bar, `outline` (ring, no fill)
+   * for a card's ⋯, so the two menus never look like the same thing.
+   */
+  variant?: "plain" | "pill" | "tile" | "solid" | "outline";
   /** Show each item's `hint` under its label (a screen's «?» help mode). */
   showHints?: boolean;
   /**
@@ -86,7 +91,7 @@ export function MoreMenu({
         className={
           trigger
             ? trigger.className
-            : variant === "pill"
+            : variant === "pill" || variant === "solid" || variant === "outline"
             ? "flex h-10 min-w-10 items-center justify-center rounded-full px-3 text-lg font-bold leading-none"
             : variant === "tile"
               ? "flex h-full min-h-14 w-14 items-center justify-center rounded-2xl text-xl font-bold"
@@ -97,6 +102,10 @@ export function MoreMenu({
             ? trigger.style
             : variant === "pill"
             ? { background: "var(--card)", color: "var(--text-soft)" }
+            : variant === "solid"
+            ? SOLID_ICON_STYLE
+            : variant === "outline"
+            ? OUTLINE_ICON_STYLE
             : variant === "tile"
               ? { background: "var(--panel)", border: "1px solid var(--border)", color: "var(--text)" }
               : { color: "var(--dim)" }
@@ -124,3 +133,13 @@ export function MoreMenu({
     </div>
   );
 }
+
+/** A page top bar's ✎, ⋯ and «Κλείσιμο»: filled, the strongest contrast in either theme. */
+export const SOLID_ICON_STYLE: CSSProperties = { background: "var(--text)", color: "var(--bg)" };
+
+/** A card's own ⋯: a ring in the text colour, no fill, so it differs from the page's menu. */
+export const OUTLINE_ICON_STYLE: CSSProperties = {
+  background: "transparent",
+  color: "var(--text)",
+  border: "2px solid var(--text)",
+};

@@ -15,8 +15,9 @@ export type StaffUndoContextValue = {
   busy: boolean;
   /** ⌘ instead of Ctrl in the hints. */
   mac: boolean;
-  requestUndo: () => void;
-  requestRedo: () => void;
+  /** Undo `expectId` (the entry the person sees); the server refuses another one. */
+  requestUndo: (expectId?: string) => void;
+  requestRedo: (expectId?: string) => void;
   /** «Κατέγραψε παρουσία · Μαρία Κ.» */
   describe: (item: UndoItem) => string;
 };

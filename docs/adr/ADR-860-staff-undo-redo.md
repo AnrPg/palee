@@ -52,7 +52,12 @@ The staff UI is Next.js calling the Phoenix JSON API through one function
   hour count.
 * **Offering.** A use case that can be undone calls `Palee.Undo.offer/1`
   during the request with the inverse and the redo operation (process
-  dictionary, like `ActivityLog.note/1`). **`PaleeWeb.Plugs.OfferUndo`** (in
+  dictionary, like `ActivityLog.note/1`). An offer counts only on its own
+  route: the route key is `:reversible`, the offer names that key or none,
+  and its operations are the ones the key lists; an offer of a use case
+  reused inside another action, or two offers in one request, give nothing
+  to undo (the inverse would be wrong or partial). Offers may add `subject`
+  ids so a later change by someone else is found. **`PaleeWeb.Plugs.OfferUndo`** (in
   the staff pipelines) stores it after a 2xx and answers the header
   `x-palee-undo` (`{id, action, label, kind}`); the web client turns that
   header into the snackbar, so no screen has to know about undo. A finance
@@ -65,11 +70,21 @@ The staff UI is Next.js calling the Phoenix JSON API through one function
   inverse re-creates something), `{:error, :conflict}` when the thing is no
   longer as the action left it, or an error.
 * **Running.** `Palee.Application.UndoStaffAction` claims the entry with an
-  atomic status update (two tabs cannot undo it twice), runs the operation
-  with offers switched off (`Palee.Undo.replaying/1`), and marks the entry.
-  A conflict discards the entry and names the last person who changed the
-  same thing (from the activity log). The undo request itself is recorded
-  in the «Αρχείο ενεργειών» as `undo.undo` / `undo.redo` with the label.
+  atomic status update (two tabs cannot undo it twice), checks that the
+  person still holds one of the original route's capabilities (stored with
+  the entry), runs the operation with offers switched off
+  (`Palee.Undo.replaying/1`), and marks the entry. A conflict discards the
+  entry and names the last person who changed the same thing (from the
+  activity log). A refusal that will not change (no right any more, gone,
+  invalid) discards it too and answers `undo_refused`, and a run that raises
+  discards it, so a broken entry never blocks the ones before it; a row
+  left running for over a minute is discarded. `expect_id` names the entry
+  the person sees (snackbar, menu); another on top answers `not_on_top`.
+  Redo is gone once anything newer was done, even while the undo still ran.
+  Passing over a money row happens only once the undo behind it went
+  through. The undo request itself is recorded
+  in the «Αρχείο ενεργειών» as `undo.undo` / `undo.redo` with the label,
+  the subject and the person, in the area of the action it reached.
 * **Catalog.** `PaleeWeb.RouteUndo` classifies every activity key:
   `:reversible`, `:finance`, `:never` (it reaches people or other systems:
   sending, door opening, exports) or `:pending` (not reversible yet).
@@ -112,14 +127,29 @@ undoable by adding its inverse in one use case and one catalog line.
   restored, coach notes created / edited / deleted. The other non-finance
   keys are `:pending` in `RouteUndo`, each waiting for its inverse; the
   catalog is the backlog.
-* Held notices (pick 6) apply once a `:reversible` key reaches members
-  (class cancel is the first planned); the operations of this round tell no
-  one outside the staff.
+* Held notices (pick 6): the use case that tells members holds the notice
+  `Palee.Undo.hold_seconds/0` (class cancel is the first, through an Oban
+  job that re-checks the class before announcing) and offers `notice:
+  true`; undone after that, the operation gets `"notice_sent" => true` and
+  sends the correction.
+* «Ήρθε» recorded over another mark (a no-show, a cancellation) is undone by
+  putting that mark back. Recording or removing «Ήρθε», by hand or by undo,
+  sets off what it always does (automations, webhooks, referral steps,
+  package start); an undo does not un-start a package, as with the class
+  page's own undo (ADR-155).
+* Finance: of 122 money-area keys, only the five `package_audience.*` keys
+  (who sees which package) are reversible; they move no money and change
+  no holdings. The list with reasons:
+  `/mnt/project-files/milos/undo-redo/finance-undo-list-2026-11-30.md`.
 * People imports keep their own 7-day undo on the import page: applying runs
   in a background job, so it is not a request-time action.
 * A coach note deleted and brought back is a new note with the same text.
 
 ## Implementation Notes
 
-* Migration `20271130170000_undo_entries`.
+* Migration `20271130170000_undo_entries` (with `capabilities`).
+* Area contract (`Palee.Application.Undo.Area`): conflict means the thing is
+  no longer as the action left it; `:not_found`/`:forbidden`/other errors
+  end the entry; only `:timeout`/`:busy`/`:unavailable`/`:locked` put it
+  back.
 * Header `x-palee-undo` is exposed by the CORS plug.

@@ -22,6 +22,15 @@ defmodule PaleeWeb.RouteUndo do
 
   @finance_areas ~w(money packages staff_pay)a
 
+  # Finance-area keys that are reversible all the same, because they move no
+  # money: the `package_audience.*` settings (who sees which package, the
+  # featured package) change no charge, payment, receipt, holding, balance
+  # or provider object and tell no one. `Palee.Application.Undo.FinanceSettings`
+  # lists them; `class/1` checks reversible keys first. Every other key of the
+  # money, packages and staff_pay areas stays `:finance` (reviewed one by one
+  # for ANR on 2026-11-30: each moves money or changes what people pay, hold
+  # or are paid).
+
   # Money outside the money areas: paid events, card surcharges, a box's
   # payment and fiscal connections, shop orders and desk sales (pick 13).
   @finance_keys ~w(
@@ -40,6 +49,11 @@ defmodule PaleeWeb.RouteUndo do
   # WOD takes its classes, series and assignments and tells their members; a
   # published programme version is frozen and delivered to buyers; an
   # injury warning acknowledged only records that the coach saw it.
+  # Settings (ADR-860): saving an email list syncs the members to the provider
+  # at once; a photo upload is a step (the photo joins the page with
+  # public_profile.update, whose undo covers it); a custom domain added or
+  # removed reaches DNS, the Ingress and its certificate, and adding it again
+  # draws a new verification token; machine translation runs a paid AI call.
   @never ~w(
     undo.undo undo.redo
     workout_type.merge workout.delete programme.publish
@@ -54,63 +68,50 @@ defmodule PaleeWeb.RouteUndo do
     integration.key_rotate integration.unsubscribe_url_rotate integration.webhook_secret_rotate
     lead.import member.leave_undo message.cancel message.retry message.send metric.reset_undo
     organization.archive organization.transfer website.domain_instructions
+    integration.email_list_save public_profile.photo_add website.domain_add
+    website.domain_remove website.translations_machine
   )
+
+  # Places and equipment: gone for good. A removed room photo or cleaning
+  # point deletes its image; a removed door's controller secrets and event
+  # URL are not kept; a removed box screen is cut off from its TV, which
+  # must be paired again.
+  @never @never ++
+           ~w(space.photo_delete space.cleaning_point_delete door.delete box_screen.delete)
 
   @pending ~w(
     appointment.attendance appointment.book appointment.cancel appointment.slot_cancel
     appointment.slot_create assigned_workout.create assigned_workout.delete
-    assigned_workout.update automation.update booking.approve booking.reject box_screen.create
-    box_screen.delete box_screen.override_end box_screen.override_set box_screen.update
-    branch.archive branch.create branch.update challenge.create challenge.delete
-    channel.settings_save channel.template_delete channel.template_save
-    check_in.member check_in.nfc_update check_in.poster_update check_in.record
-    check_in.settings_update class.booking_workout class.create class.day_workout_follow
-    class.delete class.live_workout class.series_create class.state_change class.update
-    class.workout_link class.workouts_set class_type.create class_type.delete class_type.update
-    cleaning.area_archive cleaning.area_create cleaning.area_update cleaning.finish
-    cleaning.schedule_delete cleaning.schedule_set cleaning.start club.archive club.create
-    club.member_remove club.request_answer club.update
-    coaching_relationship.end community.group_decide community.group_reopen
-    community.report_act community.settings_update contact.delete contact.save
-    day_workout.delete day_workout.set document.request_cancel document.requirement_set
-    document.settings_update document.template_archive document.template_create
-    document.template_publish door.create door.delete door.update event.attendee_remove
-    event.cancel event.check_in event.cohost_answer event.cohost_remove event.create
-    event.update fitness_display.update floor_plan.create floor_plan.delete floor_plan.update
-    form_review.complete health_certificate.add health_certificate.delete import.create
-    import.delete injury.create injury.update
-    integration.email_list_delete integration.email_list_save
-    integration.webhook_create integration.webhook_delete integration.webhook_update
-    inventory.machine_archive inventory.machine_create inventory.machine_event
-    inventory.machine_place inventory.machine_update inventory.supply_archive
-    inventory.supply_create inventory.supply_low inventory.supply_movement
-    inventory.supply_update join_request.accept join_request.decline lead.contacted
-    lead.convert lead.create lead.delete lead.move lead.note lead.opt_out lead.task_add
-    lead.task_done lead.update logo.remove logo.set member.branches_change
-    member.class_placement member.coach_scope_change member.guest_create
+    assigned_workout.update booking.approve booking.reject challenge.create challenge.delete
+    class.booking_workout class.create class.day_workout_follow class.delete class.live_workout
+    class.series_create class.state_change class.update class.workout_link class.workouts_set
+    class_type.create class_type.delete class_type.update cleaning.finish cleaning.start
+    club.archive club.create club.member_remove club.request_answer club.update
+    coaching_relationship.end community.group_decide community.group_reopen community.report_act
+    community.settings_update contact.delete contact.save day_workout.delete day_workout.set
+    document.request_cancel document.requirement_set document.settings_update
+    document.template_archive document.template_create document.template_publish
+    event.attendee_remove event.cancel event.check_in event.cohost_answer event.cohost_remove
+    event.create event.update form_review.complete health_certificate.add
+    health_certificate.delete import.create import.delete injury.create injury.update
+    integration.email_list_delete integration.webhook_create integration.webhook_delete
+    inventory.machine_event inventory.supply_low inventory.supply_movement join_request.accept
+    join_request.decline lead.contacted lead.convert lead.create lead.delete lead.move lead.note
+    lead.opt_out lead.task_add lead.task_done lead.update logo.remove logo.set
+    member.branches_change member.class_placement member.coach_scope_change member.guest_create
     member.home_branch_change member.leave_record member.programming member.remove
     member.risk_contacted member.risk_snooze member.role_change member.status_reset
     member.status_set member.update nutrition_plan.save perk.claim_revoke
     perk.claim_use perk.codes_add perk.create perk.delete perk.expire perk.pause perk.publish
-    perk.update programme.cover_remove programme.cover_set programme.create
-    public_profile.photo_add public_profile.publish public_profile.unpublish
-    public_profile.update rank.award rank.revoke rank.skill_check rank.skills_batch
-    rank_ladder.update review.status review_asks.update
-    role_access.change scale_levels.update scaling_suggestion.approve
-    scaling_suggestion.dismiss settings.ai settings.onboarding settings.recipe_apply
-    settings.time_zone settings.update shop.pricing_target shop.product_create
-    shop.product_promote shop.product_status shop.product_update shop.promotion_code_update
-    shop.stock_movement shop.variant_archive shop.variant_create shop.variant_update
-    space.cleaning_point_add space.cleaning_point_delete space.cleaning_point_update
-    space.cleaning_points_order space.create space.photo_add space.photo_delete
-    space.photo_update space.photos_order space.settings_update space.unavailable
-    space.unavailable_end space.update training_goal.set trial.accept trial.attendance
-    trial.decline trial_policy.update
-    website.domain_add website.domain_primary website.domain_remove website.draft_discard
-    website.publish website.translations_keep website.translations_machine
-    website.translations_save website.update
-    workout.exercise_matches workout.goals_update workout.publish workout_type.create
-    workout.reopen
+    perk.update programme.cover_remove programme.cover_set programme.create rank.award rank.revoke
+    rank.skill_check rank.skills_batch rank_ladder.update review.status review_asks.update
+    role_access.change scale_levels.update scaling_suggestion.approve scaling_suggestion.dismiss
+    settings.recipe_apply shop.pricing_target shop.product_create shop.product_promote
+    shop.product_status shop.product_update shop.promotion_code_update shop.stock_movement
+    shop.variant_archive shop.variant_create shop.variant_update training_goal.set trial.accept
+    trial.attendance trial.decline trial_policy.update website.publish website.translations_keep
+    website.translations_save workout.exercise_matches workout.goals_update workout.publish
+    workout_type.create workout.reopen
   )
 
   @type class :: :reversible | :finance | :never | :pending | :unclassified

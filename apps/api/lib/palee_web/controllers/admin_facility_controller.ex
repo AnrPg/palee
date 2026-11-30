@@ -5,7 +5,7 @@ defmodule PaleeWeb.AdminFacilityController do
   use PaleeWeb.ControllerSpecs
 
   alias Guardian.Plug, as: GuardianPlug
-  alias Palee.Application.CheckInOpenGym
+  alias Palee.Application.{Branches, DeskCheckIn}
   alias Palee.{Facility, Organizations}
   alias PaleeWeb.Schemas.Facility, as: FacilitySchemas
   alias OpenApiSpex.{MediaType, Parameter, RequestBody, Schema}
@@ -76,8 +76,7 @@ defmodule PaleeWeb.AdminFacilityController do
   )
 
   def create_location(conn, _params) do
-    with {:ok, location} <-
-           Facility.create_location(conn.assigns.tenant_context, conn.body_params) do
+    with {:ok, location} <- Branches.create(conn.assigns.tenant_context, conn.body_params) do
       conn
       |> put_status(:created)
       |> json(%{location: location})
@@ -96,9 +95,7 @@ defmodule PaleeWeb.AdminFacilityController do
   )
 
   def update_location(conn, %{id: id}) do
-    with :ok <- Organizations.authorize_location(conn.assigns.tenant_context, id),
-         {:ok, location} <-
-           Facility.update_location(conn.assigns.tenant_context, id, conn.body_params) do
+    with {:ok, location} <- Branches.update(conn.assigns.tenant_context, id, conn.body_params) do
       json(conn, %{location: location})
     end
   end
@@ -113,8 +110,7 @@ defmodule PaleeWeb.AdminFacilityController do
   )
 
   def archive_location(conn, %{id: id}) do
-    with :ok <- Organizations.authorize_location(conn.assigns.tenant_context, id),
-         {:ok, location} <- Facility.archive_location(conn.assigns.tenant_context, id) do
+    with {:ok, location} <- Branches.archive(conn.assigns.tenant_context, id) do
       json(conn, %{location: location})
     end
   end
@@ -291,10 +287,13 @@ defmodule PaleeWeb.AdminFacilityController do
     context = conn.assigns.tenant_context
 
     # ADR-186: the desk checks people in at its own branches.
-    with {:ok, location_id} <-
-           Organizations.desk_location(context, Map.get(conn.body_params, :location_id)),
-         {:ok, check_in} <-
-           CheckInOpenGym.call(context, staff, user_id, %{"location_id" => location_id}) do
+    with {:ok, check_in} <-
+           DeskCheckIn.record_open_gym(
+             context,
+             staff,
+             user_id,
+             Map.get(conn.body_params, :location_id)
+           ) do
       conn
       |> put_status(:created)
       |> json(%{check_in: check_in})

@@ -31,7 +31,7 @@ export function UndoBarIcons() {
         type="button"
         className={ICON}
         style={{ color: "var(--dim)" }}
-        onClick={requestUndo}
+        onClick={() => requestUndo(state.undo?.id)}
         disabled={!undoItem || busy}
         title={undoTitle}
         aria-label={undoTitle}
@@ -43,7 +43,7 @@ export function UndoBarIcons() {
         type="button"
         className={ICON}
         style={{ color: "var(--dim)" }}
-        onClick={requestRedo}
+        onClick={() => requestRedo(state.redo?.id)}
         disabled={!state.redo || busy}
         title={redoTitle}
         aria-label={redoTitle}

@@ -24,13 +24,14 @@ export function NoticeUndoDialog({
   const t = useTranslations("StaffUndo");
   const describe = useUndoItemText();
 
+  // The standard modal layer: equal layers stack in the order they opened
+  // (globals.css layering scale), so it sits above a class sheet left open.
   return (
     <Dialog
       onClose={onClose}
       title={t("undoAria", { item: describe(item) })}
       size="sm"
       variant="center"
-      layer="toast"
       dismissible={!busy}
       testId="notice-undo-dialog"
       footer={

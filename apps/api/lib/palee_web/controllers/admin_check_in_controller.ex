@@ -260,7 +260,7 @@ defmodule PaleeWeb.AdminCheckInController do
 
   def update_settings(conn, _params) do
     with {:ok, settings} <-
-           UpdateCheckInRules.call(conn.assigns.tenant_context, conn.body_params),
+           UpdateCheckInRules.from_screen(conn.assigns.tenant_context, conn.body_params),
          do: json(conn, %{settings: settings})
   end
 
