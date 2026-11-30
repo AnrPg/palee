@@ -14,7 +14,7 @@ defmodule Palee.Application.BroadcastUserSync do
     |> Enum.reject(&is_nil/1)
     |> Enum.uniq()
     |> Enum.each(fn user_id ->
-      Phoenix.PubSub.broadcast(
+      Palee.AfterCommit.broadcast(
         Palee.PubSub,
         "user:sync",
         {:user_sync, Map.put(payload, :user_id, user_id)}

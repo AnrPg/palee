@@ -39,6 +39,11 @@ defmodule Palee.DomainEvents do
 
   @spec publish(name(), map()) :: :ok
   def publish(name, payload) when is_atom(name) and is_map(payload) do
+    # ADR-860: inside an undo's transaction the handlers wait for the commit.
+    Palee.AfterCommit.defer(fn -> run_handlers(name, payload) end)
+  end
+
+  defp run_handlers(name, payload) do
     for handler <- handlers(name) do
       try do
         handler.handle_event(name, payload)

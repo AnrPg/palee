@@ -3,6 +3,6 @@ defmodule Palee.Infrastructure.Realtime.PhoenixRealtimePublisher do
 
   @impl true
   def broadcast(topic, event, payload) do
-    PaleeWeb.Endpoint.broadcast(topic, event, payload)
+    Palee.AfterCommit.endpoint_broadcast(PaleeWeb.Endpoint, topic, event, payload)
   end
 end

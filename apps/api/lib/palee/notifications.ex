@@ -2274,7 +2274,7 @@ defmodule Palee.Notifications do
   end
 
   defp broadcast_notification_changed(user_id) do
-    Phoenix.PubSub.broadcast(
+    Palee.AfterCommit.broadcast(
       Palee.PubSub,
       "notifications:changed",
       {:notifications_changed, %{user_id: user_id}}

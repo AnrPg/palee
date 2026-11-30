@@ -33,6 +33,16 @@ defmodule Palee.Infrastructure.Undo.EctoUndoStore do
   end
 
   @impl true
+  def atomically(fun) when is_function(fun, 0) do
+    Repo.transaction(fn ->
+      case fun.() do
+        {:ok, value} -> value
+        {:error, reason} -> Repo.rollback(reason)
+      end
+    end)
+  end
+
+  @impl true
   def discard_stale(actor_user_id, %DateTime{} = before) do
     {count, _rows} =
       Entry

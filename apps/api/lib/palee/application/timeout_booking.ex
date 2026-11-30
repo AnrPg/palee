@@ -72,7 +72,7 @@ defmodule Palee.Application.TimeoutBooking do
   end
 
   defp broadcast_timeout(booking) do
-    Phoenix.PubSub.broadcast(
+    Palee.AfterCommit.broadcast(
       Palee.PubSub,
       "booking:timeout",
       {:booking_timed_out, booking}
