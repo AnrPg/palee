@@ -22,6 +22,15 @@ const SURFACE = { background: "var(--text)", color: "var(--bg)" } as const;
 /** The accent of the buttons on that surface, readable in both themes. */
 const ACCENT = "color-mix(in srgb, var(--primary) 55%, var(--bg))";
 
+// Focus from the keyboard (Tab) holds the time; a tap's focus does not.
+function keyboardFocus(target: EventTarget): boolean {
+  try {
+    return target instanceof Element && target.matches(":focus-visible");
+  } catch {
+    return true;
+  }
+}
+
 /**
  * ADR-860: the quiet bar at the bottom centre for 5″ after a staff action:
  * «✓ Κατέγραψε παρουσία · Μαρία Κ.  ↶ Αναίρεση». Pointer or focus on it
@@ -67,11 +76,16 @@ export function UndoSnackbar({ snack, onExpire }: { snack: UndoSnack; onExpire: 
         data-testid="undo-snackbar"
         className="fixed inset-x-3 z-(--z-toast) mx-auto flex max-w-[27.5rem] items-center gap-1.5 overflow-hidden rounded-2xl py-1.5 ps-3.5 pe-1.5 text-[13px] leading-snug shadow-[var(--shadow-lg)]"
         style={{ ...SURFACE, bottom: "calc(var(--bottom-float-inset, 0px) + 0.875rem)" }}
-        onMouseEnter={() => setHovered(true)}
-        onMouseLeave={() => setHovered(false)}
+        // A mouse over it, or a finger on it, holds the time. A tap's
+        // follow-up mouse events and focus never do: on a phone they would
+        // hold it for good, since no pointer ever leaves.
+        onPointerEnter={(event) => {
+          if (event.pointerType === "mouse") setHovered(true);
+        }}
+        onPointerLeave={() => setHovered(false)}
         onTouchStart={() => setHovered(true)}
         onTouchEnd={() => setHovered(false)}
-        onFocus={() => setFocused(true)}
+        onFocus={(event) => setFocused(keyboardFocus(event.target))}
         onBlur={(event) => {
           if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setFocused(false);
         }}

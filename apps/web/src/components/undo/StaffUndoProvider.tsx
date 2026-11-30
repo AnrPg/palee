@@ -282,9 +282,12 @@ export function StaffUndoProvider({ children }: { children: ReactNode }) {
   return (
     <StaffUndoContext.Provider value={value}>
       {children}
-      <div role="status" aria-live="polite" aria-atomic="true" className="sr-only" data-testid="undo-live">
-        {enabled ? announcement : ""}
-      </div>
+      {/* Staff only: a public page keeps its own status as the only one. */}
+      {enabled ? (
+        <div role="status" aria-live="polite" aria-atomic="true" className="sr-only" data-testid="undo-live">
+          {announcement}
+        </div>
+      ) : null}
       {enabled && snack ? <UndoSnackbar snack={snack} onExpire={() => setSnack(null)} /> : null}
       {enabled && financeItem ? (
         <FinanceUndoDialog

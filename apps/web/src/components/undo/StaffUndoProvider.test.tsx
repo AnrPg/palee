@@ -14,7 +14,8 @@ const api = vi.hoisted(() => ({
   redoLast: vi.fn(),
 }));
 
-vi.mock("@/components/undo/use-staff-console", () => ({ useStaffConsoleToken: () => "token" }));
+const staffConsole = vi.hoisted(() => ({ token: "token" as string | null }));
+vi.mock("@/components/undo/use-staff-console", () => ({ useStaffConsoleToken: () => staffConsole.token }));
 vi.mock("@/lib/organization-slug", () => ({
   useOrganizationSlug: () => "box",
   adminHref: (href: string, slug: string | null) => (slug ? `/org/${slug}${href}` : href),
@@ -73,6 +74,14 @@ describe("StaffUndoProvider (ADR-860)", () => {
   });
   afterEach(() => {
     vi.useRealTimers();
+    staffConsole.token = "token";
+  });
+
+  it("adds no status region for someone not on the staff (a public page keeps its own)", () => {
+    staffConsole.token = null;
+    wrap();
+    expect(screen.queryByTestId("undo-live")).not.toBeInTheDocument();
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
   });
 
   it("shows «✓ action · label» for 5″, and pointer on it stops the time until it leaves", () => {
@@ -89,15 +98,28 @@ describe("StaffUndoProvider (ADR-860)", () => {
     expect(screen.getByRole("button", { name: "Undo: Recorded attendance · Maria K." })).toBeInTheDocument();
 
     act(() => vi.advanceTimersByTime(4_000));
-    fireEvent.mouseEnter(bar);
+    fireEvent.pointerEnter(bar, { pointerType: "mouse" });
     expect(screen.getByTestId("undo-snackbar-time")).toHaveAttribute("data-paused", "true");
     act(() => vi.advanceTimersByTime(20_000));
     expect(screen.getByTestId("undo-snackbar")).toBeInTheDocument();
 
-    fireEvent.mouseLeave(bar);
+    fireEvent.pointerLeave(bar, { pointerType: "mouse" });
     act(() => vi.advanceTimersByTime(900));
     expect(screen.getByTestId("undo-snackbar")).toBeInTheDocument();
     act(() => vi.advanceTimersByTime(200));
+    expect(screen.queryByTestId("undo-snackbar")).toBeNull();
+  });
+
+  it("is not held for good by a tap on a phone (its mouse events and focus)", () => {
+    vi.useFakeTimers();
+    wrap();
+    offer(came);
+    const bar = screen.getByTestId("undo-snackbar");
+    fireEvent.touchStart(bar);
+    fireEvent.touchEnd(bar);
+    fireEvent.pointerEnter(bar, { pointerType: "touch" });
+    expect(screen.getByTestId("undo-snackbar-time")).toHaveAttribute("data-paused", "false");
+    act(() => vi.advanceTimersByTime(5_100));
     expect(screen.queryByTestId("undo-snackbar")).toBeNull();
   });
 

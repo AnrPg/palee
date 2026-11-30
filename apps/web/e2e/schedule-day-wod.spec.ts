@@ -298,9 +298,9 @@ test.describe("Schedule › day WOD", () => {
     const add = list.getByTestId("day-wod-add-more");
     await expect(add).toBeVisible();
     await add.click();
-    const grace = page.getByRole("option", { name: /Grace/ });
-    await expect(grace).toBeVisible();
-    await grace.click();
+    const graceOption = page.getByRole("option", { name: /Grace/ });
+    await expect(graceOption).toBeVisible();
+    await graceOption.click();
 
     await expect.poll(() => saves.at(-1)).toMatchObject({
       date: tomorrow,
