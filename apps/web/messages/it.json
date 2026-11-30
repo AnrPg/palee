@@ -21458,6 +21458,10 @@
         "create": "Tipo di allenamento aggiunto",
         "merge": "Tipi di allenamento uniti",
         "update": "Tipo di allenamento modificato"
+      },
+      "undo": {
+        "undo": "Ha annullato",
+        "redo": "Ha ripetuto"
       }
     },
     "sensitiveOnly": "Solo azioni sensibili",
@@ -21817,5 +21821,39 @@
       "late": "Arrivo un po' tardi",
       "write": "Scrivi com'è andata"
     }
+  },
+  "StaffUndo": {
+    "done": "✓ {item}",
+    "undone": "Annullato: {item}",
+    "undo": "Annulla",
+    "redo": "Ripeti",
+    "undoAria": "Annulla: {item}",
+    "redoAria": "Ripeti: {item}",
+    "lockedAria": "Operazione di denaro, non si annulla da qui: {item}",
+    "undoTitle": "Annulla: {item} ({shortcut})",
+    "redoTitle": "Ripeti: {item} ({shortcut})",
+    "nothingToUndo": "Niente da annullare",
+    "nothingToRedo": "Niente da ripetere",
+    "last": "Ultima: {item} · {minutes, plural, =0 {proprio ora} other {# min fa}}",
+    "lastFinance": "Ultima: {item} · finanze",
+    "noneYet": "Nessuna azione da annullare",
+    "group": "Annulla e ripeti",
+    "conflictUndo": "Non annullato: {name} ha cambiato «{thing}» nel frattempo.",
+    "conflictUndoAnonymous": "Non annullato: qualcun altro ha cambiato «{thing}» nel frattempo.",
+    "conflictRedo": "Non ripetuto: {name} ha cambiato «{thing}» nel frattempo.",
+    "conflictRedoAnonymous": "Non ripetuto: qualcun altro ha cambiato «{thing}» nel frattempo.",
+    "goneUndo": "Non c'è più niente da annullare.",
+    "goneRedo": "Non c'è più niente da ripetere.",
+    "failed": "Non è andato a buon fine. Riprova.",
+    "unknownAction": "Azione",
+    "financeTitle": "I pagamenti non si annullano da qui",
+    "financeBody": "«{item}» è stato registrato in cassa e potrebbe essere già stata emessa una ricevuta. Perché cassa, ricevute e dichiarazioni fiscali restino corrette, tutto ciò che riguarda il denaro si corregge solo in Finanze, con un movimento inverso e un motivo visibile nello storico.",
+    "financeOpen": "Apri in Finanze",
+    "financeOpenHint": "Lì: storna il pagamento o rimborsa",
+    "financePrevious": "↶ Annulla la precedente",
+    "financeClose": "Chiudi",
+    "noticeBody": "I membri sono già stati avvisati. Annullando riceveranno una breve correzione.",
+    "noticeConfirm": "Annulla e correggi",
+    "noticeCancel": "Annulla"
   }
 }

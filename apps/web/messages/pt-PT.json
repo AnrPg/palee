@@ -21458,6 +21458,10 @@
         "create": "Adicionou um tipo de treino",
         "merge": "Fundiu tipos de treino",
         "update": "Editou um tipo de treino"
+      },
+      "undo": {
+        "undo": "Anulou",
+        "redo": "Refez"
       }
     },
     "sensitiveOnly": "Apenas ações sensíveis",
@@ -21817,5 +21821,39 @@
       "late": "Vou chegar um pouco atrasado",
       "write": "Escreve como correu"
     }
+  },
+  "StaffUndo": {
+    "done": "✓ {item}",
+    "undone": "Anulado: {item}",
+    "undo": "Anular",
+    "redo": "Refazer",
+    "undoAria": "Anular: {item}",
+    "redoAria": "Refazer: {item}",
+    "lockedAria": "Operação de dinheiro, não se anula daqui: {item}",
+    "undoTitle": "Anular: {item} ({shortcut})",
+    "redoTitle": "Refazer: {item} ({shortcut})",
+    "nothingToUndo": "Nada para anular",
+    "nothingToRedo": "Nada para refazer",
+    "last": "Última: {item} · {minutes, plural, =0 {agora mesmo} other {há # min}}",
+    "lastFinance": "Última: {item} · finanças",
+    "noneYet": "Nenhuma ação para anular",
+    "group": "Anular e refazer",
+    "conflictUndo": "Não anulado: {name} alterou «{thing}» entretanto.",
+    "conflictUndoAnonymous": "Não anulado: outra pessoa alterou «{thing}» entretanto.",
+    "conflictRedo": "Não refeito: {name} alterou «{thing}» entretanto.",
+    "conflictRedoAnonymous": "Não refeito: outra pessoa alterou «{thing}» entretanto.",
+    "goneUndo": "Já não há nada para anular.",
+    "goneRedo": "Já não há nada para refazer.",
+    "failed": "Não resultou. Tente novamente.",
+    "unknownAction": "Ação",
+    "financeTitle": "Os pagamentos não se anulam daqui",
+    "financeBody": "«{item}» ficou registado na caixa e pode já ter sido emitido um recibo. Para que a caixa, os recibos e as declarações fiscais fiquem certos, tudo o que envolve dinheiro corrige-se apenas em Finanças, com um movimento inverso e um motivo que fica no histórico.",
+    "financeOpen": "Abrir em Finanças",
+    "financeOpenHint": "Lá: estornar o pagamento ou reembolsar",
+    "financePrevious": "↶ Anular a anterior",
+    "financeClose": "Fechar",
+    "noticeBody": "Os membros já foram avisados. Ao anular, vão receber uma breve correção.",
+    "noticeConfirm": "Anular e corrigir",
+    "noticeCancel": "Cancelar"
   }
 }

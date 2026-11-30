@@ -26,6 +26,7 @@ defmodule Palee.Application.AdminRecordAttendance do
 
       allowance = BookingEntitlement.allowance(approved_booking)
       waived? = no_show_waived?(context, approved_booking)
+      previous = Scheduling.get_attendance_for_user_class(context, user_id, slot_id)
 
       with {:ok, attendance} <- Scheduling.record_attendance(context, attendance_params),
            {:ok, _transition} <- reconcile_visit(context, attendance, allowance, waived?) do
@@ -34,7 +35,7 @@ defmodule Palee.Application.AdminRecordAttendance do
         })
 
         announce_attendance(attendance)
-        offer_undo(attendance)
+        offer_undo(context, attendance, previous)
 
         {:ok, attendance}
       end
@@ -91,25 +92,45 @@ defmodule Palee.Application.AdminRecordAttendance do
     )
   end
 
-  # ADR-860: a «Ήρθε» by staff can be taken back; a no-show or a cancelled
-  # attendance is not taken back by the class page, so none is offered.
-  defp offer_undo(%{status: "attended"} = attendance) do
-    Palee.Undo.offer(%{
-      undo:
-        {"attendance.remove",
-         %{
-           slot_id: attendance.scheduled_class_id,
-           user_id: attendance.user_id,
-           attendance_id: attendance.id
-         }},
-      redo:
-        {"attendance.record",
-         %{slot_id: attendance.scheduled_class_id, user_id: attendance.user_id}},
-      label: Palee.Application.UndoOperations.person_label(attendance.user_id)
-    })
+  # ADR-860: a «Ήρθε» by staff can be taken back. Over no mark it is
+  # removed; over another mark (a no-show, a cancellation) that mark comes
+  # back. The record is an upsert, so its id is read back from the store.
+  # Other marks are not taken back by the class page, so none is offered.
+  defp offer_undo(context, %{status: "attended"} = attendance, previous) do
+    stored =
+      Scheduling.get_attendance_for_user_class(
+        context,
+        attendance.user_id,
+        attendance.scheduled_class_id
+      ) || attendance
+
+    target = %{slot_id: stored.scheduled_class_id, user_id: stored.user_id}
+    label = Palee.Application.UndoOperations.person_label(stored.user_id)
+
+    case previous do
+      nil ->
+        Palee.Undo.offer(%{
+          action: "attendance.record",
+          undo: {"attendance.remove", Map.put(target, :attendance_id, stored.id)},
+          redo: {"attendance.record", target},
+          label: label
+        })
+
+      %{status: "attended"} ->
+        :ok
+
+      %{status: status} ->
+        Palee.Undo.offer(%{
+          action: "attendance.record",
+          undo:
+            {"attendance.restore", Map.merge(target, %{status: status, attendance_id: stored.id})},
+          redo: {"attendance.record", Map.put(target, :from_status, status)},
+          label: label
+        })
+    end
   end
 
-  defp offer_undo(_attendance), do: :ok
+  defp offer_undo(_context, _attendance, _previous), do: :ok
 
   defp no_show_waived?(context, %{scheduled_class: %{scheduled_at: _} = slot, user_id: user_id}),
     do: BookingTerms.for_slot(context, user_id, slot).no_show_penalty_waived

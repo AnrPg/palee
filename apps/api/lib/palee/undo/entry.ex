@@ -22,6 +22,7 @@ defmodule Palee.Undo.Entry do
     field :label, :string
     field :notice, :boolean, default: false
     field :subject, :map, default: %{}
+    field :capabilities, {:array, :string}, default: []
     field :undo_op, :string
     field :undo_args, :map, default: %{}
     field :redo_op, :string
@@ -39,6 +40,7 @@ defmodule Palee.Undo.Entry do
     :label,
     :notice,
     :subject,
+    :capabilities,
     :undo_op,
     :undo_args,
     :redo_op,

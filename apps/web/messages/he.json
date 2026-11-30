@@ -21458,6 +21458,10 @@
         "create": "הוסיף סוג אימון",
         "merge": "מיזג סוגי אימון",
         "update": "ערך סוג אימון"
+      },
+      "undo": {
+        "undo": "ביטל/ה",
+        "redo": "ביצע/ה מחדש"
       }
     },
     "sensitiveOnly": "פעולות רגישות בלבד",
@@ -21817,5 +21821,39 @@
       "late": "מאחר/ת קצת",
       "write": "כתוב/י איך היה"
     }
+  },
+  "StaffUndo": {
+    "done": "✓ {item}",
+    "undone": "בוטל: {item}",
+    "undo": "ביטול פעולה",
+    "redo": "ביצוע מחדש",
+    "undoAria": "ביטול פעולה: {item}",
+    "redoAria": "ביצוע מחדש: {item}",
+    "lockedAria": "פעולה כספית, לא מתבטלת מכאן: {item}",
+    "undoTitle": "ביטול פעולה: {item} ({shortcut})",
+    "redoTitle": "ביצוע מחדש: {item} ({shortcut})",
+    "nothingToUndo": "אין מה לבטל",
+    "nothingToRedo": "אין מה לבצע מחדש",
+    "last": "אחרונה: {item} · {minutes, plural, =0 {עכשיו} other {לפני # דק׳}}",
+    "lastFinance": "אחרונה: {item} · כספית",
+    "noneYet": "אין פעולה לביטול",
+    "group": "ביטול וביצוע מחדש",
+    "conflictUndo": "הפעולה לא בוטלה: {name} שינה את „{thing}” בינתיים.",
+    "conflictUndoAnonymous": "הפעולה לא בוטלה: מישהו אחר שינה את „{thing}” בינתיים.",
+    "conflictRedo": "הפעולה לא בוצעה מחדש: {name} שינה את „{thing}” בינתיים.",
+    "conflictRedoAnonymous": "הפעולה לא בוצעה מחדש: מישהו אחר שינה את „{thing}” בינתיים.",
+    "goneUndo": "לא נשאר מה לבטל.",
+    "goneRedo": "לא נשאר מה לבצע מחדש.",
+    "failed": "זה לא הצליח. נסו שוב.",
+    "unknownAction": "פעולה",
+    "financeTitle": "תשלומים לא מתבטלים מכאן",
+    "financeBody": "„{item}” נרשם בקופה וייתכן שכבר הופקה קבלה. כדי שהקופה, הקבלות והדיווח למס יישארו נכונים, כל מה שקשור לכסף מתוקן רק בכספים, בתנועה הפוכה ועם סיבה שמופיעה בהיסטוריה.",
+    "financeOpen": "פתיחה בכספים",
+    "financeOpenHint": "שם: ביטול התשלום או החזר כספי",
+    "financePrevious": "↶ ביטול הקודמת",
+    "financeClose": "סגירה",
+    "noticeBody": "החברים כבר קיבלו הודעה. ביטול הפעולה ישלח להם תיקון קצר.",
+    "noticeConfirm": "ביטול ותיקון",
+    "noticeCancel": "ביטול"
   }
 }

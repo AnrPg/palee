@@ -21458,6 +21458,10 @@
         "create": "Trainingstype toegevoegd",
         "merge": "Trainingstypes samengevoegd",
         "update": "Trainingstype bewerkt"
+      },
+      "undo": {
+        "undo": "Maakte ongedaan",
+        "redo": "Deed opnieuw"
       }
     },
     "sensitiveOnly": "Alleen gevoelige acties",
@@ -21817,5 +21821,39 @@
       "late": "Ik ben iets later",
       "write": "Schrijf hoe het ging"
     }
+  },
+  "StaffUndo": {
+    "done": "✓ {item}",
+    "undone": "Ongedaan gemaakt: {item}",
+    "undo": "Ongedaan maken",
+    "redo": "Opnieuw",
+    "undoAria": "Ongedaan maken: {item}",
+    "redoAria": "Opnieuw: {item}",
+    "lockedAria": "Geldactie, wordt hier niet ongedaan gemaakt: {item}",
+    "undoTitle": "Ongedaan maken: {item} ({shortcut})",
+    "redoTitle": "Opnieuw: {item} ({shortcut})",
+    "nothingToUndo": "Niets om ongedaan te maken",
+    "nothingToRedo": "Niets om opnieuw te doen",
+    "last": "Laatste: {item} · {minutes, plural, =0 {zojuist} other {# min geleden}}",
+    "lastFinance": "Laatste: {item} · financiën",
+    "noneYet": "Geen actie om ongedaan te maken",
+    "group": "Ongedaan maken en opnieuw",
+    "conflictUndo": "Niet ongedaan gemaakt: {name} heeft „{thing}” intussen gewijzigd.",
+    "conflictUndoAnonymous": "Niet ongedaan gemaakt: iemand anders heeft „{thing}” intussen gewijzigd.",
+    "conflictRedo": "Niet opnieuw gedaan: {name} heeft „{thing}” intussen gewijzigd.",
+    "conflictRedoAnonymous": "Niet opnieuw gedaan: iemand anders heeft „{thing}” intussen gewijzigd.",
+    "goneUndo": "Er is niets meer om ongedaan te maken.",
+    "goneRedo": "Er is niets meer om opnieuw te doen.",
+    "failed": "Dat is niet gelukt. Probeer het opnieuw.",
+    "unknownAction": "Actie",
+    "financeTitle": "Betalingen worden hier niet ongedaan gemaakt",
+    "financeBody": "„{item}” is in de kassa vastgelegd en er is misschien al een bon uitgegeven. Om de kassa, de bonnen en de belastingaangifte juist te houden, wordt alles met geld alleen in Financiën gecorrigeerd, met een tegenboeking en een reden die in de geschiedenis staat.",
+    "financeOpen": "Openen in Financiën",
+    "financeOpenHint": "Daar: betaling terugdraaien of terugbetalen",
+    "financePrevious": "↶ De vorige ongedaan maken",
+    "financeClose": "Sluiten",
+    "noticeBody": "De leden zijn al op de hoogte gebracht. Ongedaan maken stuurt hun een korte correctie.",
+    "noticeConfirm": "Ongedaan maken en corrigeren",
+    "noticeCancel": "Annuleren"
   }
 }

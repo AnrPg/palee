@@ -56,10 +56,23 @@ defmodule PaleeWeb.Schemas.Undo do
     }
   end
 
+  defp expect_id,
+    do: %Schema{
+      type: :string,
+      format: :uuid,
+      description:
+        "The row the person means (the snackbar's, the menu's): another on top answers not_on_top"
+    }
+
+  def redo_body do
+    %Schema{type: :object, properties: %{expect_id: expect_id()}}
+  end
+
   def undo_body do
     %Schema{
       type: :object,
       properties: %{
+        expect_id: expect_id(),
         skip_finance: %Schema{
           type: :boolean,
           description: "Pass over the money action on top and undo the one before it"
@@ -83,15 +96,18 @@ defmodule PaleeWeb.Schemas.Undo do
             "undo_conflict",
             "finance_locked",
             "notice_confirm_required",
+            "not_on_top",
+            "undo_refused",
             "nothing_to_undo",
-            "nothing_to_redo"
+            "nothing_to_redo",
+            "forbidden"
           ]
         },
         details: %Schema{
           type: :object,
           additionalProperties: true,
           description:
-            "undo_conflict: entry, state and, when known, by_name, by_user_id, by_action, at; finance_locked and notice_confirm_required: entry"
+            "undo_conflict: entry, state and, when known, by_name, by_user_id, by_action, at; finance_locked and notice_confirm_required: entry; not_on_top: state; undo_refused: entry, state, reason (forbidden, not_found, invalid; the row left the stack)"
         }
       },
       required: [:error, :code]
