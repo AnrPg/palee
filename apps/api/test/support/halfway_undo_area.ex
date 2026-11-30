@@ -31,6 +31,7 @@ defmodule Palee.TestSupport.HalfwayUndoArea do
       {_name, "deadlock"} -> raise %Postgrex.Error{postgres: %{code: :deadlock_detected}}
       {_name, "db_failed"} -> failed_statement(context)
       {_name, "inner_rollback"} -> inner_rollback(context)
+      {_name, "bare_ok"} -> :ok
       {_name, _end} -> {:error, :space_not_found}
     end
   end

@@ -435,6 +435,27 @@ defmodule PaleeWeb.Undo.PeopleUndoTest do
                Channels.find_contact(ctx.context, {:user, member.id})
     end
 
+    test "a STOP reply to the removed number does not bring it back", ctx do
+      member = ctx.person.(:member)
+
+      %{"contact" => %{"id" => contact_id}} =
+        ctx.owner
+        |> send_json(:put, "#{ctx.admin}/channels/contacts", %{
+          user_id: member.id,
+          phone: "6941112233"
+        })
+        |> json_response(200)
+
+      _message = sent_message(ctx, contact_id)
+      ctx |> undo() |> json_response(200)
+
+      {:ok, _stopped} =
+        Palee.Channels.Contacts.stop(ctx.context, "+306941112233", DateTime.utc_now())
+
+      assert Channels.find_contact(ctx.context, {:user, member.id}) == nil
+      assert contact_rows(contact_id) == [[1]]
+    end
+
     test "without messages: deleted", ctx do
       member = ctx.person.(:member)
 

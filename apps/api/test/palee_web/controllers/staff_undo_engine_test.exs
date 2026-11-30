@@ -435,6 +435,16 @@ defmodule PaleeWeb.StaffUndoEngineTest do
                undo(ctx) |> json_response(409)
     end
 
+    test "an operation answering something unexpected: a refusal, nothing stays", ctx do
+      entry = halfway(ctx, "bare_ok")
+
+      assert %{"code" => "undo_refused", "details" => %{"reason" => "invalid"}} =
+               undo(ctx) |> json_response(409)
+
+      assert spaces(ctx) == []
+      assert row_status(entry.id) == "discarded"
+    end
+
     test "a deadlock: nothing stays and the row can be tried again", ctx do
       entry = halfway(ctx, "deadlock")
       assert %{"code" => "undo_busy"} = undo(ctx) |> json_response(409)

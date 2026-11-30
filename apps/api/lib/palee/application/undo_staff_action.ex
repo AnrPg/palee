@@ -109,6 +109,11 @@ defmodule Palee.Application.UndoStaffAction do
           {:error, :busy}
 
         :refused ->
+          # A real bug (a bad column, a cast) also lands here: keep it seen.
+          Logger.warning(
+            "undo_database_refused #{database_code(error)} #{Exception.message(error)}"
+          )
+
           refuse(context, entry, direction, :invalid)
 
         :other ->
@@ -140,6 +145,9 @@ defmodule Palee.Application.UndoStaffAction do
   defp database_failure(%Ecto.ConstraintError{}), do: :refused
   defp database_failure(_error), do: :other
 
+  defp database_code(%Postgrex.Error{postgres: %{code: code}}), do: "code=#{code}"
+  defp database_code(_error), do: "code=none"
+
   defp raised(context, entry, direction, error, stacktrace) do
     _dropped = Undo.drop(context, entry, direction)
     ActivityLog.note(%{skip: true})
@@ -156,7 +164,18 @@ defmodule Palee.Application.UndoStaffAction do
         _dismissed = passed_over && Undo.dismiss(context, passed_over)
         {:ok, claimed}
       end
+      |> expected_result()
     end)
+  end
+
+  # An operation answering anything but {:ok, map} or {:error, _} is a
+  # refusal, never a crash of the engine.
+  defp expected_result({:ok, _claimed} = ok), do: ok
+  defp expected_result({:error, _reason} = error), do: error
+
+  defp expected_result(other) do
+    Logger.warning("undo_unexpected_result #{inspect(other, limit: 5)}")
+    {:error, :invalid}
   end
 
   defp claim(context, entry, direction) do

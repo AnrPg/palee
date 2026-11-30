@@ -143,13 +143,17 @@ defmodule Palee.Infrastructure.Channels.EctoChannelStore do
         %Contact{organization_id: context.organization_id}
         |> Contact.changeset(Map.merge(person_attrs(person), attrs))
 
-      # A contact taken off the person comes back with the number saved.
+      # A contact taken off the person comes back only when the number is
+      # saved again; a STOP reply (opted_out_at alone) leaves it off.
       contact ->
-        Contact.changeset(contact, Map.put(attrs, :removed_at, nil))
+        Contact.changeset(contact, restored(attrs))
     end
     |> Repo.insert_or_update()
     |> result()
   end
+
+  defp restored(%{phone_e164: _phone} = attrs), do: Map.put(attrs, :removed_at, nil)
+  defp restored(attrs), do: attrs
 
   defp person_attrs({:user, id}), do: %{user_id: id}
   defp person_attrs({:lead, id}), do: %{lead_id: id}
