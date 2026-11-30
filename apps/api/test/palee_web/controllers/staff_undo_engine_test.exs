@@ -325,6 +325,12 @@ defmodule PaleeWeb.StaffUndoEngineTest do
       set: [notice: true, inserted_at: held]
     )
 
+    # The space's creation (also undoable) stays below the archive.
+    Repo.update_all(
+      from(e in Palee.Undo.Entry, where: e.id != ^entry.id),
+      set: [inserted_at: DateTime.add(held, -1, :second)]
+    )
+
     assert %{"code" => "notice_confirm_required", "details" => %{"entry" => %{"notice" => true}}} =
              undo(ctx, %{expect_id: entry.id}) |> json_response(409)
 

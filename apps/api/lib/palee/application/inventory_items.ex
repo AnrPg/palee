@@ -21,7 +21,7 @@ defmodule Palee.Application.InventoryItems do
   def create_machine(context, params) do
     with :ok <- Organizations.authorize_location(context, Map.get(params, :location_id)),
          {:ok, machine} <- Inventory.save_machine(context, nil, params) do
-      offer_archive("machine", machine, "archive", "restore")
+      offer_archive("machine", machine, "archive", "restore", %{"created" => true})
       {:ok, machine}
     end
   end
@@ -73,7 +73,7 @@ defmodule Palee.Application.InventoryItems do
 
   def create_supply(context, params) do
     with {:ok, supply} <- Inventory.save_supply(context, nil, params) do
-      offer_archive("supply", supply, "archive", "restore")
+      offer_archive("supply", supply, "archive", "restore", %{"created" => true})
       {:ok, supply}
     end
   end
@@ -108,12 +108,12 @@ defmodule Palee.Application.InventoryItems do
   # ── Helpers ─────────────────────────────────────────────────────────────
 
   # ADR-860: archiving and bringing back are each other's undo; an added
-  # item goes to the archive.
-  defp offer_archive(kind, item, undo, redo) do
+  # item goes to the archive while nothing uses it (`created`).
+  defp offer_archive(kind, item, undo, redo, extra \\ %{}) do
     args = %{"id" => item.id}
 
     Palee.Undo.offer(%{
-      undo: {"inventory.#{kind}_#{undo}", args},
+      undo: {"inventory.#{kind}_#{undo}", Map.merge(args, extra)},
       redo: {"inventory.#{kind}_#{redo}", args},
       label: item.name
     })

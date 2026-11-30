@@ -10,7 +10,7 @@ defmodule Palee.Application.Undo.Facility.Branches do
   import Palee.Application.Undo.Area, only: [expect: 1]
 
   alias Palee.Application.Branches
-  alias Palee.Application.Undo.Values
+  alias Palee.Application.Undo.{InUse, Values}
 
   @impl true
   def reversible_keys do
@@ -22,10 +22,12 @@ defmodule Palee.Application.Undo.Facility.Branches do
   end
 
   @impl true
-  def run("branch.archive", %{"id" => id}, context) do
+  # The undo of an addition (`created`) also needs nothing at the branch since.
+  def run("branch.archive", %{"id" => id} = args, context) do
     with :ok <- Values.allow(context, :manage_settings),
          {:ok, location} <- Branches.fetch(context, id),
          :ok <- expect(is_nil(location.archived_at)),
+         :ok <- expect(args["created"] != true or not InUse.branch?(context, id)),
          {:ok, _location} <- Branches.archive(context, id),
          do: {:ok, %{}}
   end

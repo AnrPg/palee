@@ -14,7 +14,7 @@ defmodule Palee.Application.Undo.Spaces.Photos do
 
   alias Palee.Application.SpacePhotos
   alias Palee.Application.Undo.Values
-  alias Palee.Spaces
+  alias Palee.{Housekeeping, Spaces}
 
   @rights [:manage_spaces, :edit_space_details]
   @fields [:caption, :public, :instruction]
@@ -35,9 +35,14 @@ defmodule Palee.Application.Undo.Spaces.Photos do
   def run("space.photo_remove", %{"kind" => kind, "id" => id, "media_id" => media_id}, context) do
     with :ok <- Values.allow(context, @rights),
          {:ok, kind} <- SpacePhotos.kind(kind),
-         :ok <- expect(match?(%{media_id: ^media_id}, Spaces.get_photo(context, kind, id))),
-         {:ok, _deleted} <- SpacePhotos.delete(context, kind, id),
-         do: {:ok, %{}}
+         %{media_id: ^media_id} = row <- Spaces.get_photo(context, kind, id) || :gone,
+         :ok <- expect(not answered?(context, kind, row)),
+         {:ok, _deleted} <- SpacePhotos.delete(context, kind, id) do
+      {:ok, %{}}
+    else
+      {:error, _reason} = error -> error
+      _gone_or_replaced -> {:error, :conflict}
+    end
   end
 
   def run("space.photo_update", %{"kind" => kind, "id" => id} = args, context) do
@@ -61,4 +66,17 @@ defmodule Palee.Application.Undo.Spaces.Photos do
   def run(_name, _args, _context), do: {:error, :invalid_undo_arguments}
 
   defp ids(rows), do: Enum.map(rows, & &1.id)
+
+  # A cleaning already answered the point: the log keeps its photo.
+  defp answered?(_context, :photos, _row), do: false
+
+  defp answered?(context, :points, row) do
+    context
+    |> Housekeeping.list_entries(%{area_id: row.space_id, limit: 1_000})
+    |> Enum.any?(fn entry ->
+      Enum.any?(entry.point_results || [], &(point_id(&1) == row.id))
+    end)
+  end
+
+  defp point_id(result), do: Map.get(result, "point_id") || Map.get(result, :point_id)
 end

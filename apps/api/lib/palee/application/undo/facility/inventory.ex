@@ -14,7 +14,7 @@ defmodule Palee.Application.Undo.Facility.Inventory do
   import Palee.Application.Undo.Area, only: [expect: 1]
 
   alias Palee.Application.{InventoryItems, PlaceMachine}
-  alias Palee.Application.Undo.Values
+  alias Palee.Application.Undo.{InUse, Values}
   alias Palee.Inventory
 
   @impl true
@@ -35,9 +35,11 @@ defmodule Palee.Application.Undo.Facility.Inventory do
     with :ok <- Values.allow(context, :manage_inventory), do: do_run(name, args, context)
   end
 
-  defp do_run("inventory.machine_archive", %{"id" => id}, context) do
+  # The undo of an addition (`created`) also needs nothing to use it since.
+  defp do_run("inventory.machine_archive", %{"id" => id} = args, context) do
     with {:ok, machine} <- InventoryItems.fetch_machine(context, id),
          :ok <- expect(is_nil(machine.archived_at)),
+         :ok <- expect(args["created"] != true or not InUse.machine?(context, id)),
          {:ok, _machine} <- InventoryItems.archive_machine(context, id),
          do: {:ok, %{}}
   end
@@ -63,9 +65,10 @@ defmodule Palee.Application.Undo.Facility.Inventory do
          do: {:ok, %{}}
   end
 
-  defp do_run("inventory.supply_archive", %{"id" => id}, context) do
+  defp do_run("inventory.supply_archive", %{"id" => id} = args, context) do
     with %{} = supply <- Inventory.get_supply(context, id) || {:error, :not_found},
          :ok <- expect(is_nil(supply.archived_at)),
+         :ok <- expect(args["created"] != true or not InUse.supply?(context, id)),
          {:ok, _supply} <- InventoryItems.archive_supply(context, id),
          do: {:ok, %{}}
   end

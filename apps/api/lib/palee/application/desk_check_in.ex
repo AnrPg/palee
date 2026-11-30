@@ -27,7 +27,8 @@ defmodule Palee.Application.DeskCheckIn do
     VisitBadges
   }
 
-  alias Palee.{Facility, Identity, Organizations}
+  alias Palee.Application.Finance.PackageStarts
+  alias Palee.{Facility, Identity, Organizations, Scheduling}
   alias Palee.Facility.Domain.{CheckInPolicy, DeskAssessment, ResolveScan}
 
   @methods ~w(member_qr wallet desk_search)
@@ -146,9 +147,10 @@ defmodule Palee.Application.DeskCheckIn do
 
   # ADR-860: the desk's check-in is taken back within the hour of staff
   # undo, like a scan's within its minute. An open-gym check-in that used a
-  # package visit at once is not offered: the visit goes back in finance.
+  # package visit at once is not offered: the visit goes back in finance;
+  # nor a class check-in that started (or put up for review) a package.
   defp offer_undo(context, user_id, %{kind: kind, id: id}, trial_was, redo) do
-    if kind == "class" or match?(%{reservation_id: nil}, Facility.get_check_in_by_id(context, id)) do
+    if undoable?(context, user_id, kind, id) do
       Palee.Undo.offer(%{
         undo:
           {"check_in.undo",
@@ -158,6 +160,27 @@ defmodule Palee.Application.DeskCheckIn do
       })
     end
   end
+
+  @doc """
+  ADR-860: whether a desk check-in may be taken back by staff undo: an
+  open-gym one that used no package visit, or a class one that started no
+  package.
+  """
+  def undoable?(context, user_id, "class", id) do
+    case Scheduling.get_attendance(context, id) do
+      %{user_id: ^user_id, scheduled_class_id: class_id} ->
+        not PackageStarts.started_by_class?(context, user_id, class_id)
+
+      _gone ->
+        false
+    end
+  end
+
+  def undoable?(context, user_id, "open_gym", id),
+    do:
+      match?(%{user_id: ^user_id, reservation_id: nil}, Facility.get_check_in_by_id(context, id))
+
+  def undoable?(_context, _user_id, _kind, _id), do: false
 
   defp trial_was(context, {:check_in_class, booking}),
     do: CheckInActions.trial_status(context, booking.id)

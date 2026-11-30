@@ -80,7 +80,7 @@ defmodule Palee.Application.SpaceDirectory do
          :ok <- check_plan(context, params, Map.get(params, :location_id)),
          {:ok, space} <- Spaces.create_space(context, params) do
       # ADR-860: a new space goes to the archive, and comes back.
-      offer_undo(space, "space.archive", "space.restore")
+      offer_undo(space, "space.archive", "space.restore", %{created: true})
       {:ok, space}
     end
   end
@@ -128,9 +128,10 @@ defmodule Palee.Application.SpaceDirectory do
   end
 
   # ADR-860: archiving and bringing back are each other's undo.
-  defp offer_undo(space, undo_op, redo_op) do
+  # A new space's undo archives it only while nothing uses it (`created`).
+  defp offer_undo(space, undo_op, redo_op, extra \\ %{}) do
     Palee.Undo.offer(%{
-      undo: {undo_op, %{id: space.id}},
+      undo: {undo_op, Map.merge(%{id: space.id}, extra)},
       redo: {redo_op, %{id: space.id}},
       label: Map.get(space, :name)
     })

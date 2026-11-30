@@ -15,6 +15,8 @@ defmodule Palee.Application.Undo.Spaces.FloorPlans do
   alias Palee.Application.Undo.Values
   alias Palee.Spaces
 
+  require Logger
+
   @impl true
   def reversible_keys do
     %{
@@ -32,8 +34,9 @@ defmodule Palee.Application.Undo.Spaces.FloorPlans do
 
     with :ok <- Values.allow(context, :manage_spaces),
          {:ok, plan} <- SpaceDirectory.create_floor_plan(context, params) do
-      Enum.each(args["spaces"] || [], &redraw(context, plan.id, &1))
-      {:ok, %{"id" => plan.id}}
+      # The spaces that are back on the plan: removing it again expects them.
+      redrawn = Enum.filter(args["spaces"] || [], &redraw(context, plan.id, &1))
+      {:ok, %{"id" => plan.id, "spaces" => redrawn}}
     end
   end
 
@@ -59,15 +62,22 @@ defmodule Palee.Application.Undo.Spaces.FloorPlans do
 
   def run(_name, _args, _context), do: {:error, :invalid_undo_arguments}
 
+  # Whether the space is drawn on the plan again (not when it was drawn
+  # elsewhere since, is gone, or the drawing is refused).
   defp redraw(context, plan_id, %{"id" => space_id, "area" => area}) do
-    case Spaces.get_space(context, space_id) do
-      %{floor_plan_id: nil} ->
-        _redrawn = SpaceDirectory.update(context, space_id, %{floor_plan_id: plan_id, area: area})
+    with %{floor_plan_id: nil} <- Spaces.get_space(context, space_id),
+         {:ok, _space} <-
+           SpaceDirectory.update(context, space_id, %{floor_plan_id: plan_id, area: area}) do
+      true
+    else
+      {:error, reason} ->
+        Logger.warning("undo_floor_plan_redraw_failed space_id=#{space_id} #{inspect(reason)}")
+        false
 
       _elsewhere_or_gone ->
-        :ok
+        false
     end
   end
 
-  defp redraw(_context, _plan_id, _space), do: :ok
+  defp redraw(_context, _plan_id, _space), do: false
 end

@@ -11,7 +11,8 @@ defmodule Palee.Application.Undo.Spaces.Rooms do
   import Palee.Application.Undo.Area, only: [expect: 1]
 
   alias Palee.Application.SpaceDirectory
-  alias Palee.Application.Undo.Values
+  alias Palee.Application.Undo.{InUse, Values}
+  alias Palee.Spaces
   alias Palee.Spaces.Domain.SpacePolicy
 
   @impl true
@@ -28,10 +29,12 @@ defmodule Palee.Application.Undo.Spaces.Rooms do
   end
 
   @impl true
-  def run("space.archive", %{"id" => id}, context) do
+  # The undo of an addition (`created`) also needs nothing to use it since.
+  def run("space.archive", %{"id" => id} = args, context) do
     with :ok <- Values.allow(context, :manage_spaces),
          {:ok, space} <- SpaceDirectory.fetch(context, id),
          :ok <- expect(is_nil(space.archived_at)),
+         :ok <- expect(args["created"] != true or not InUse.space?(context, id)),
          {:ok, _space} <- SpaceDirectory.archive(context, id),
          do: {:ok, %{}}
   end
@@ -70,6 +73,7 @@ defmodule Palee.Application.Undo.Spaces.Rooms do
     }
 
     with :ok <- Values.allow(context, [:manage_spaces, :set_space_unavailable]),
+         :ok <- expect(not overlapped?(context, space_id, params)),
          {:ok, %{unavailability: window}} <-
            SpaceDirectory.make_unavailable(context, space_id, params),
          do: {:ok, %{"id" => window.id}}
@@ -87,4 +91,13 @@ defmodule Palee.Application.Undo.Spaces.Rooms do
   end
 
   def run(_name, _args, _context), do: {:error, :invalid_undo_arguments}
+
+  # Someone made the space unavailable at that time meanwhile.
+  defp overlapped?(context, space_id, %{starts_at: %DateTime{} = from, ends_at: %DateTime{} = to}) do
+    context
+    |> Spaces.list_unavailabilities([space_id], from)
+    |> Enum.any?(&SpacePolicy.overlap?(&1.starts_at, &1.ends_at, from, to))
+  end
+
+  defp overlapped?(_context, _space_id, _params), do: false
 end

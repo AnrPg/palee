@@ -26,16 +26,16 @@ defmodule Palee.Application.Undo.Facility.Doors do
   end
 
   @impl true
-  def run("door.remove", %{"id" => id, "expect" => expected}, context) do
+  def run("door.remove", %{"id" => id, "expect" => expected} = args, context) do
     with :ok <- Values.allow(context, @rights),
-         :ok <- still(context, id, expected),
+         :ok <- still(context, id, expected, args["credentials"]),
          :ok <- DoorSettings.delete(context, id),
          do: {:ok, %{}}
   end
 
-  def run("door.update", %{"id" => id, "values" => values, "expect" => expected}, context) do
+  def run("door.update", %{"id" => id, "values" => values, "expect" => expected} = args, context) do
     with :ok <- Values.allow(context, @rights),
-         :ok <- still(context, id, expected),
+         :ok <- still(context, id, expected, args["credentials"]),
          {:ok, _door} <-
            DoorSettings.update(context, id, Values.params(values, DoorSettings.door_fields())),
          do: {:ok, %{}}
@@ -43,10 +43,17 @@ defmodule Palee.Application.Undo.Facility.Doors do
 
   def run(_name, _args, _context), do: {:error, :invalid_undo_arguments}
 
-  defp still(context, id, expected) do
+  # The door reads as the action left it, with the same secrets.
+  defp still(context, id, expected, credentials) do
     case Access.get_door(context, id) do
-      {:ok, door} -> expect(Values.still?(door, expected))
-      {:error, :not_found} -> {:error, :conflict}
+      {:ok, door} ->
+        expect(
+          Values.still?(door, expected) and
+            DoorSettings.credentials_fingerprint(context, id) == credentials
+        )
+
+      {:error, :not_found} ->
+        {:error, :conflict}
     end
   end
 end

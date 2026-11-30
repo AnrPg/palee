@@ -15,7 +15,7 @@ defmodule Palee.Application.Branches do
 
   def create(context, params) do
     with {:ok, location} <- Facility.create_location(context, params) do
-      offer_archive(location, "branch.archive", "branch.restore")
+      offer_archive(location, "branch.archive", "branch.restore", %{"created" => true})
       {:ok, location}
     end
   end
@@ -54,9 +54,10 @@ defmodule Palee.Application.Branches do
     end
   end
 
-  defp offer_archive(location, undo_op, redo_op) do
+  # A new branch's undo archives it while nothing uses it (`created`).
+  defp offer_archive(location, undo_op, redo_op, extra \\ %{}) do
     Palee.Undo.offer(%{
-      undo: {undo_op, %{"id" => location.id}},
+      undo: {undo_op, Map.merge(%{"id" => location.id}, extra)},
       redo: {redo_op, %{"id" => location.id}},
       label: location.name
     })

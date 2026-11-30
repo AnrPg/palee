@@ -4,13 +4,15 @@ defmodule Palee.Application.Undo.Classes do
 
   A «Ήρθε» over another mark (a no-show, a cancellation) is undone by
   putting that mark back (`attendance.restore`), not by removing the
-  record. Package starts and automations that a «Ήρθε» set off stay, as with
-  the class page's own undo (ADR-155).
+  record. A «Ήρθε» that started (or put up for review) a package is not
+  taken back (a conflict; the package is finance's); automations it set off
+  stay, as with the class page's own undo (ADR-155).
   """
 
   @behaviour Palee.Application.Undo.Area
 
   alias Palee.Application.{AdminRecordAttendance, AdminRemoveAttendance}
+  alias Palee.Application.Finance.PackageStarts
   alias Palee.Scheduling
 
   @impl true
@@ -28,7 +30,8 @@ defmodule Palee.Application.Undo.Classes do
     case Scheduling.get_attendance_for_user_class(context, user_id, slot_id) do
       %{status: "attended"} = attendance ->
         if args["attendance_id"] in [nil, attendance.id] do
-          with {:ok, _removed} <-
+          with :ok <- no_package_start(context, user_id, slot_id),
+               {:ok, _removed} <-
                  AdminRemoveAttendance.call(context, slot_id, user_id, context.user_id),
                do: {:ok, %{}}
         else
@@ -51,7 +54,8 @@ defmodule Palee.Application.Undo.Classes do
 
     case Scheduling.get_attendance_for_user_class(context, user_id, slot_id) do
       %{status: "attended", id: id} when is_nil(expected_id) or expected_id == id ->
-        with {:ok, _attendance} <-
+        with :ok <- no_package_start(context, user_id, slot_id),
+             {:ok, _attendance} <-
                AdminRecordAttendance.call(context, slot_id, user_id, context.user_id, %{
                  "status" => status
                }),
@@ -79,6 +83,14 @@ defmodule Palee.Application.Undo.Classes do
   end
 
   def run(_name, _args, _context), do: {:error, :invalid_undo_arguments}
+
+  # ADR-860: a «Ήρθε» that started (or put up for review) a package is
+  # never taken back here; the package is finance's.
+  defp no_package_start(context, user_id, slot_id) do
+    if PackageStarts.started_by_class?(context, user_id, slot_id),
+      do: {:error, :conflict},
+      else: :ok
+  end
 
   defp unchanged?(nil, nil), do: true
   defp unchanged?(%{status: status}, status) when is_binary(status), do: true

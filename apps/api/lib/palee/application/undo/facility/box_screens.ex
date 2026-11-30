@@ -32,8 +32,9 @@ defmodule Palee.Application.Undo.Facility.BoxScreens do
     with :ok <- Values.allow(context, @rights), do: do_run(name, args, context)
   end
 
+  # Only while no TV paired with it: a paired screen is in use.
   defp do_run("box_screen.remove", %{"id" => id, "expect" => expected}, context) do
-    with :ok <- still(context, id, &Values.still?(&1, expected)),
+    with :ok <- still(context, id, &(is_nil(&1.paired_at) and Values.still?(&1, expected))),
          :ok <- BoxScreenAdmin.delete(context, id),
          do: {:ok, %{}}
   end

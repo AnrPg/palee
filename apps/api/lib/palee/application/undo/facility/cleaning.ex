@@ -13,7 +13,7 @@ defmodule Palee.Application.Undo.Facility.Cleaning do
   import Palee.Application.Undo.Area, only: [expect: 1]
 
   alias Palee.Application.{CleaningLog, SpaceDirectory}
-  alias Palee.Application.Undo.Values
+  alias Palee.Application.Undo.{InUse, Values}
 
   @impl true
   def reversible_keys do
@@ -27,10 +27,11 @@ defmodule Palee.Application.Undo.Facility.Cleaning do
   end
 
   @impl true
-  def run("cleaning.area_archive", %{"id" => id}, context) do
+  def run("cleaning.area_archive", %{"id" => id} = args, context) do
     with :ok <- Values.allow(context, :manage_cleaning_areas),
          {:ok, space} <- SpaceDirectory.fetch(context, id),
          :ok <- expect(is_nil(space.archived_at)),
+         :ok <- expect(args["created"] != true or not InUse.space?(context, id)),
          {:ok, _area} <- CleaningLog.archive_area(context, id),
          do: {:ok, %{}}
   end

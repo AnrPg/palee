@@ -42,7 +42,13 @@ defmodule Palee.Application.Access.DoorSettings do
       # ADR-860: a new door can be taken back; it cannot be made again (its
       # secrets and its one-time event URL are not kept).
       Palee.Undo.offer(%{
-        undo: {"door.remove", %{"id" => door.id, "expect" => door_values(door)}},
+        undo:
+          {"door.remove",
+           %{
+             "id" => door.id,
+             "expect" => door_values(door),
+             "credentials" => credentials_fingerprint(context, door.id)
+           }},
         label: door.name
       })
 
@@ -59,8 +65,10 @@ defmodule Palee.Application.Access.DoorSettings do
            Access.update_door(context, id, Map.take(attrs(params), keys), context.user_id) do
       # ADR-860: new secrets are never read back, so only a change without
       # them can be undone.
-      unless :credentials in keys,
-        do: Values.offer_edit("door.update", %{"id" => id}, door, updated, keys, updated.name)
+      unless :credentials in keys do
+        base = %{"id" => id, "credentials" => credentials_fingerprint(context, id)}
+        Values.offer_edit("door.update", base, door, updated, keys, updated.name)
+      end
 
       {:ok, updated}
     end
@@ -68,6 +76,22 @@ defmodule Palee.Application.Access.DoorSettings do
 
   @doc "What a door's undo checks: it still reads as the action left it."
   def door_values(door), do: Values.pick(door, @door_fields)
+
+  @doc """
+  A digest of a door's saved secrets, never the secrets: an undo checks
+  that nobody gave the door new ones since (ADR-860).
+  """
+  def credentials_fingerprint(context, id) do
+    case Access.door_for_unlock(context, id) do
+      %{credentials: credentials} ->
+        :sha256
+        |> :crypto.hash(:erlang.term_to_binary(credentials, [:deterministic]))
+        |> Base.encode16(case: :lower)
+
+      nil ->
+        nil
+    end
+  end
 
   @doc "The fields a door's undo may write back."
   def door_fields, do: @door_fields

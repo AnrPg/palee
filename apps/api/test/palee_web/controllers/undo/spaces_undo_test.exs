@@ -271,6 +271,39 @@ defmodule PaleeWeb.Undo.SpacesUndoTest do
     assert [%{"id" => ^point_id}] = show(ctx, id)["points"]
   end
 
+  test "a space added and then used since is not archived", ctx do
+    %{"id" => id} = space(ctx, %{name: "Hall F"})
+
+    ctx.other
+    |> send_json(:post, "#{ctx.staff}/spaces/#{id}/cleaning-points", %{
+      media_id: ready_media(ctx, "cleaning-photos"),
+      instruction: "Rings"
+    })
+    |> json_response(201)
+
+    assert %{"code" => "undo_conflict"} = undo(ctx, 409)
+    assert is_nil(listed(ctx, id)["archived_at"])
+  end
+
+  test "a removed window does not come back over a newer one", ctx do
+    %{"id" => id} = space(ctx, %{name: "Hall G"})
+    path = "#{ctx.staff}/spaces/#{id}/unavailability"
+
+    %{"unavailability" => %{"id" => window_id}} =
+      ctx.owner
+      |> send_json(:post, path, %{starts_at: future(1), ends_at: future(3), reason: "Paint"})
+      |> json_response(201)
+
+    ctx.owner |> send_json(:delete, "#{path}/#{window_id}") |> json_response(200)
+
+    ctx.other
+    |> send_json(:post, path, %{starts_at: future(2), ends_at: future(4), reason: "Event"})
+    |> json_response(201)
+
+    assert %{"code" => "undo_conflict"} = undo(ctx, 409)
+    assert [%{"reason" => "Event"}] = show(ctx, id)["unavailability"]
+  end
+
   test "floor plans: added, edited and removed (with the areas drawn on it) come back", ctx do
     media_id = ready_media(ctx, "floor-plans")
 

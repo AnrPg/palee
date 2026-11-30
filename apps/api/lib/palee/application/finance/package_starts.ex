@@ -89,6 +89,16 @@ defmodule Palee.Application.Finance.PackageStarts do
     end
   end
 
+  @doc """
+  Whether this class started (or put up for review) one of the member's
+  packages: ADR-860 never takes back a «Ήρθε» that did.
+  """
+  def started_by_class?(context, user_id, class_id) do
+    context
+    |> Finance.list_package_starts(%{user_id: user_id})
+    |> Enum.any?(&(&1.session_kind == "class" and &1.session_id == class_id))
+  end
+
   @doc "The member's packages that wait or are in review at the box."
   def for_member(context, user_id),
     do: Finance.list_package_starts(context, %{user_id: user_id, statuses: ["waiting", "review"]})

@@ -97,6 +97,16 @@ defmodule Palee.Application.CheckInActions do
          {:ok, _deleted} <- Scheduling.delete_attendance(context, id) do
       undo_trial_attend(context, attendance.booking_id, Keyword.get(opts, :trial_was))
       broadcast(context, "check_in_undone", %{kind: "class", user_id: user_id, at: now})
+
+      # What reacted to the «Ήρθε» (wallet, box screens, referrals) hears it went.
+      Palee.DomainEvents.publish(:attendance_removed, %{
+        organization_id: context.organization_id,
+        scheduled_class_id: attendance.scheduled_class_id,
+        user_id: user_id,
+        booking_id: attendance.booking_id,
+        at: now
+      })
+
       {:ok, %{kind: "class", id: id}}
     else
       %{} -> {:error, :not_found}

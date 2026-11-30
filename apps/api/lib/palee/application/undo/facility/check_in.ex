@@ -5,8 +5,11 @@ defmodule Palee.Application.Undo.Facility.CheckIn do
     * A person checked in from the desk (`check_in.member`, `check_in.record`)
       is taken back through the scan's own undo (`CheckInActions.undo/6`,
       ADR-155), here within the hour of staff undo (ANR pick 10: existing
-      undos join the system). An open-gym check-in that used a package visit
-      at once is not offered (`DeskCheckIn`): the visit goes back in finance.
+      undos join the system), at the desk's own branches. Staff undo never
+      touches entitlements or package starts: an open-gym check-in holding a
+      package visit (also one a redo made) and a class check-in that started
+      or put up for review a package are a conflict (`DeskCheckIn.undoable?/4`),
+      and are not offered in the first place.
     * The door poster and NFC tag switched on or off, and the check-in rules
       (`UpdateCheckInRules`; a change of code mode that revokes codes is
       never offered).
@@ -18,7 +21,7 @@ defmodule Palee.Application.Undo.Facility.CheckIn do
 
   alias Palee.Application.{CheckInActions, DeskCheckIn, DoorDisplay, UpdateCheckInRules}
   alias Palee.Application.Undo.Values
-  alias Palee.Facility
+  alias Palee.{Facility, Organizations, Scheduling}
   alias Palee.Undo.Domain.Stack
 
   @door_rights [:manage_settings, :manage_locations]
@@ -38,7 +41,9 @@ defmodule Palee.Application.Undo.Facility.CheckIn do
   def run("check_in.undo", %{"kind" => kind, "id" => id, "user_id" => user_id} = args, context) do
     opts = [trial_was: args["trial_was"], within: Stack.window_seconds()]
 
-    with :ok <- Values.allow(context, :check_in) do
+    with :ok <- Values.allow(context, :check_in),
+         :ok <- in_scope(context, kind, id),
+         :ok <- expect(DeskCheckIn.undoable?(context, user_id, kind, id)) do
       case CheckInActions.undo(context, kind, id, user_id, DateTime.utc_now(), opts) do
         {:ok, _undone} -> {:ok, %{}}
         {:error, :not_found} -> {:error, :conflict}
@@ -93,6 +98,26 @@ defmodule Palee.Application.Undo.Facility.CheckIn do
   end
 
   def run(_name, _args, _context), do: {:error, :invalid_undo_arguments}
+
+  # The desk takes back check-ins only at its own branches (ADR-186). A
+  # check-in that is gone is left to `undoable?/4` (a conflict).
+  defp in_scope(context, "open_gym", id) do
+    case Facility.get_check_in_by_id(context, id) do
+      %{location_id: location_id} -> Organizations.authorize_location(context, location_id)
+      nil -> :ok
+    end
+  end
+
+  defp in_scope(context, "class", id) do
+    with %{scheduled_class_id: class_id} <- Scheduling.get_attendance(context, id),
+         %{} = slot <- Scheduling.get_slot(context, class_id) do
+      Organizations.authorize_location(context, Map.get(slot, :location_id))
+    else
+      _gone -> :ok
+    end
+  end
+
+  defp in_scope(_context, _kind, _id), do: {:error, :invalid_undo_arguments}
 
   # The desk's check-ins are recorded as made by the person undoing.
   defp actor(context), do: %{id: context.user_id}

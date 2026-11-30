@@ -34,7 +34,7 @@ defmodule Palee.Application.CleaningLog do
     with :ok <- Organizations.authorize_location(context, Map.get(params, :location_id)),
          {:ok, space} <-
            Spaces.create_space(context, Map.take(params, @area_fields)) do
-      offer_archive(space, "cleaning.area_archive", "cleaning.area_restore")
+      offer_archive(space, "cleaning.area_archive", "cleaning.area_restore", %{"created" => true})
       {:ok, area(space, nil)}
     end
   end
@@ -78,9 +78,9 @@ defmodule Palee.Application.CleaningLog do
 
   # ADR-860: archiving and bringing back are each other's undo; a new area
   # goes to the archive.
-  defp offer_archive(space, undo_op, redo_op) do
+  defp offer_archive(space, undo_op, redo_op, extra \\ %{}) do
     Palee.Undo.offer(%{
-      undo: {undo_op, %{"id" => space.id}},
+      undo: {undo_op, Map.merge(%{"id" => space.id}, extra)},
       redo: {redo_op, %{"id" => space.id}},
       label: space.name
     })
