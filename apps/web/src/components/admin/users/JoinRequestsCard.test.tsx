@@ -53,7 +53,7 @@ describe("JoinRequestsCard (ADR-552)", () => {
     const onAccepted = renderCard();
     expect(await screen.findByText("1 άτομο ζητά να γίνει μέλος")).toBeInTheDocument();
     expect(screen.getByText(/@maria/)).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Αποδοχή του/της Μαρία ως μέλος box" }));
+    fireEvent.click(screen.getByRole("button", { name: "Μαρία: αποδοχή ως μέλος box" }));
     await waitFor(() => expect(decideJoinRequest).toHaveBeenCalledWith("access", "r1", "accept"));
     await waitFor(() => expect(onAccepted).toHaveBeenCalled());
   });
