@@ -16,6 +16,9 @@ defmodule Palee.Content do
 
   def archive_video(context, id), do: ContentStore.archive_video(context, id)
 
+  @doc "ADR-860: an archived video comes back (its undo)."
+  def restore_video(context, id), do: ContentStore.restore_video(context, id)
+
   # Tenant data lifecycle (ADR-117).
   def tenant_data_policy, do: Palee.Content.Domain.TenantDataPolicy.policy()
 

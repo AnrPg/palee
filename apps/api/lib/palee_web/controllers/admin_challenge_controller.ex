@@ -2,6 +2,7 @@ defmodule PaleeWeb.AdminChallengeController do
   use PaleeWeb, :controller
   use PaleeWeb.ControllerSpecs
 
+  alias Palee.Application.Undo.Workouts.Goals, as: GoalsUndo
   alias Guardian.Plug, as: GuardianPlug
 
   alias Palee.Application.{
@@ -193,13 +194,15 @@ defmodule PaleeWeb.AdminChallengeController do
     end
   end
 
-  def update(conn, %{"id" => id} = params) do
+  # CastAndValidate leaves the path id atom-keyed; read either spelling.
+  def update(conn, params) do
+    id = params[:id] || params["id"]
+    context = conn.assigns.tenant_context
+    before = GoalsUndo.challenge(context, id)
+
     with {:ok, challenge} <-
-           UpdateSeasonalChallenge.call(
-             conn.assigns.tenant_context,
-             id,
-             body_params(conn, params)
-           ) do
+           UpdateSeasonalChallenge.call(context, id, body_params(conn, params)) do
+      if before, do: GoalsUndo.offer_challenge_updated(before, challenge)
       json(conn, %{challenge: challenge})
     end
   end
@@ -215,7 +218,9 @@ defmodule PaleeWeb.AdminChallengeController do
     ]
   )
 
-  def delete(conn, %{"id" => id}) do
+  def delete(conn, params) do
+    id = params[:id] || params["id"]
+
     with :ok <- DeleteSeasonalChallenge.call(conn.assigns.tenant_context, id) do
       send_resp(conn, :no_content, "")
     end

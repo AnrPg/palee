@@ -17,6 +17,10 @@ defmodule Palee.Ranks.RankStore do
   def update_ladder(ladder, attrs, ranks), do: adapter().update_ladder(ladder, attrs, ranks)
   @impl true
   def archive_ladder(ladder, now), do: adapter().archive_ladder(ladder, now)
+  @impl true
+  def restore_ladder(organization_id, id), do: adapter().restore_ladder(organization_id, id)
+  @impl true
+  def ladder_in_use?(id), do: adapter().ladder_in_use?(id)
 
   @impl true
   def list_awards(user_id), do: adapter().list_awards(user_id)

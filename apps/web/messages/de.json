@@ -4151,6 +4151,8 @@
     "rhYou": "Du",
     "ntfCoachClientAssignedTitle": "Ein Coach hat einen neuen Athleten übernommen",
     "ntfCoachClientAssignedBody": "{coach} betreut jetzt {client}.",
+    "ntfCoachClientUndoneTitle": "Eine Coach-Zuweisung wurde rückgängig gemacht",
+    "ntfCoachClientUndoneBody": "{coach} betreut {client} nicht mehr: die Zuweisung wurde rückgängig gemacht.",
     "ntfCoachNoteViewedTitle": "Ein Admin hat deine Notiz gelesen",
     "ntfCoachNoteViewedBody": "{reader} hat deine Notiz zu {client} am {time} gelesen.",
     "ntfRepairNeededTitle": "Ein Gerät muss geprüft werden",

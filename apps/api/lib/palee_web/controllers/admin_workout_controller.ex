@@ -18,6 +18,7 @@ defmodule PaleeWeb.AdminWorkoutController do
     UpdateDraftWorkout
   }
 
+  alias Palee.Application.Undo.Workouts.Wods, as: WodUndo
   alias OpenApiSpex.{MediaType, Parameter, RequestBody, Schema}
   alias PaleeWeb.Schemas.Workout, as: WorkoutSchema
 
@@ -275,10 +276,14 @@ defmodule PaleeWeb.AdminWorkoutController do
   def create(conn, _params) do
     admin = GuardianPlug.current_resource(conn)
 
-    case CreateDraftWorkout.call(conn.assigns.tenant_context, admin, folder_id(conn),
+    context = conn.assigns.tenant_context
+
+    case CreateDraftWorkout.call(context, admin, folder_id(conn),
            awaiting_filing: awaiting_filing?(conn)
          ) do
       {:ok, draft} ->
+        WodUndo.offer_new(context, draft)
+
         conn
         |> put_status(:created)
         |> json(%{draft: draft})
@@ -320,13 +325,12 @@ defmodule PaleeWeb.AdminWorkoutController do
 
   def update_library(conn, params) do
     id = params["id"] || params[:id]
+    context = conn.assigns.tenant_context
+    before = WodUndo.before(context, id)
 
     with {:ok, metadata} <-
-           Palee.Workouts.update_library_metadata(
-             conn.assigns.tenant_context,
-             id,
-             library_move(conn.body_params)
-           ) do
+           Palee.Workouts.update_library_metadata(context, id, library_move(conn.body_params)) do
+      WodUndo.offer_moved(before, metadata)
       json(conn, metadata)
     end
   end
@@ -404,7 +408,11 @@ defmodule PaleeWeb.AdminWorkoutController do
   def copy(conn, params) do
     id = Map.get(params, "id") || Map.get(params, :id)
 
-    with {:ok, workout} <- FileWorkoutCopy.copy(conn.assigns.tenant_context, id, folder_id(conn)) do
+    context = conn.assigns.tenant_context
+
+    with {:ok, workout} <- FileWorkoutCopy.copy(context, id, folder_id(conn)) do
+      WodUndo.offer_new(context, workout)
+
       conn
       |> put_status(:created)
       |> json(%{workout: workout})
@@ -434,7 +442,11 @@ defmodule PaleeWeb.AdminWorkoutController do
     id = Map.get(params, "id") || Map.get(params, :id)
     icon = Map.get(conn.body_params, :icon) || Map.get(conn.body_params, "icon")
 
-    with {:ok, result} <- SetWorkoutIcon.call(conn.assigns.tenant_context, id, icon) do
+    context = conn.assigns.tenant_context
+    before = WodUndo.before(context, id)
+
+    with {:ok, result} <- SetWorkoutIcon.call(context, id, icon) do
+      WodUndo.offer_icon(before, result)
       json(conn, result)
     end
   end
@@ -480,7 +492,11 @@ defmodule PaleeWeb.AdminWorkoutController do
     id = Map.get(params, "id") || Map.get(params, :id)
     key = Map.get(conn.body_params, :benchmark_key)
 
-    with {:ok, result} <- SetWorkoutBenchmark.call(conn.assigns.tenant_context, id, key) do
+    context = conn.assigns.tenant_context
+    before = WodUndo.before(context, id)
+
+    with {:ok, result} <- SetWorkoutBenchmark.call(context, id, key) do
+      WodUndo.offer_benchmark(before, result)
       json(conn, result)
     end
   end
@@ -505,8 +521,12 @@ defmodule PaleeWeb.AdminWorkoutController do
       slot_id: Map.get(conn.body_params, "slot_id")
     ]
 
-    case DuplicateWorkout.call(conn.assigns.tenant_context, id, opts) do
+    context = conn.assigns.tenant_context
+
+    case DuplicateWorkout.call(context, id, opts) do
       {:ok, draft} ->
+        WodUndo.offer_new(context, draft)
+
         conn
         |> put_status(:created)
         |> json(%{draft: draft})

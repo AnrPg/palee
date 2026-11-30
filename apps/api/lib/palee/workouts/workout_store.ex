@@ -126,6 +126,12 @@ defmodule Palee.Workouts.WorkoutStore do
 
   def delete_folder(context, id), do: within_tenant(context, fn -> delete_folder(id) end)
 
+  def folder_contents(context, id),
+    do: within_tenant(context, fn -> adapter().folder_contents(id) end)
+
+  def library_places(context, ids),
+    do: within_tenant(context, fn -> adapter().library_places(ids) end)
+
   def update_library_metadata(context, id, params),
     do: within_tenant(context, fn -> update_library_metadata(id, params) end)
 

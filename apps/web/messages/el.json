@@ -4151,6 +4151,8 @@
     "rhYou": "Εσύ",
     "ntfCoachClientAssignedTitle": "Ένας coach ανέλαβε νέο αθλητή",
     "ntfCoachClientAssignedBody": "{client}: νέος coach είναι πλέον {coach}.",
+    "ntfCoachClientUndoneTitle": "Μια ανάθεση coach αναιρέθηκε",
+    "ntfCoachClientUndoneBody": "{client}: ο/η {coach} δεν είναι πλέον coach, η ανάθεση αναιρέθηκε.",
     "ntfCoachNoteViewedTitle": "Ένας διαχειριστής διάβασε τη σημείωσή σου",
     "ntfCoachNoteViewedBody": "{reader} διάβασε τη σημείωσή σου για {client} στις {time}.",
     "ntfRepairNeededTitle": "Ένα μηχάνημα χρειάζεται προσοχή",

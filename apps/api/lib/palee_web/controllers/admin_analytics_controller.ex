@@ -2,6 +2,8 @@ defmodule PaleeWeb.AdminAnalyticsController do
   use PaleeWeb, :controller
   use PaleeWeb.ControllerSpecs
 
+  alias Palee.Application.Undo.Workouts.Care, as: CareUndo
+
   alias Palee.Application.{
     GetAdminAnalyticsSummary,
     ListAnalyticsMetricResets,
@@ -43,6 +45,7 @@ defmodule PaleeWeb.AdminAnalyticsController do
   def reset_metric(conn, %{"metric_key" => key}) do
     with {:ok, reset} <-
            ResetAnalyticsMetric.call(conn.assigns.tenant_context, :organization, key) do
+      CareUndo.offer_reset(reset)
       conn |> put_status(:created) |> json(%{reset: reset})
     end
   end

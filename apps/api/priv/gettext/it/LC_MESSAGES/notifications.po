@@ -196,6 +196,12 @@ msgstr "Un coach ha preso in carico un nuovo atleta"
 msgid "%{coach} is now coaching %{client}."
 msgstr "%{coach} ora allena %{client}."
 
+msgid "A coach assignment was undone"
+msgstr "Un’assegnazione del coach è stata annullata"
+
+msgid "%{coach} is no longer coaching %{client}: the assignment was undone."
+msgstr "%{coach} non segue più %{client}: l’assegnazione è stata annullata."
+
 msgid "An admin read your note"
 msgstr "Un amministratore ha letto la tua nota"
 

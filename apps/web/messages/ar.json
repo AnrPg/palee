@@ -4151,6 +4151,8 @@
     "rhYou": "أنت",
     "ntfCoachClientAssignedTitle": "أخذ مدرب رياضيًا جديدًا",
     "ntfCoachClientAssignedBody": "يدرّب {coach} الآن {client}.",
+    "ntfCoachClientUndoneTitle": "تم التراجع عن تعيين مدرب",
+    "ntfCoachClientUndoneBody": "لم يعد {coach} يدرّب {client}: تم التراجع عن التعيين.",
     "ntfCoachNoteViewedTitle": "قرأ أحد المسؤولين ملاحظتك",
     "ntfCoachNoteViewedBody": "قرأ {reader} ملاحظتك عن {client} في {time}.",
     "ntfRepairNeededTitle": "جهاز يحتاج إلى صيانة",

@@ -24,7 +24,8 @@ defmodule Palee.Application.UndoOperations do
     Undo.Settings,
     Undo.Shop,
     Undo.Spaces,
-    Undo.Training
+    Undo.Training,
+    Undo.Workouts
   ]
 
   # Tests add an area of their own (an operation that fails halfway); the

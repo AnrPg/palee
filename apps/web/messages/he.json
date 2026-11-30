@@ -4151,6 +4151,8 @@
     "rhYou": "את/ה",
     "ntfCoachClientAssignedTitle": "מאמן לקח ספורטאי חדש",
     "ntfCoachClientAssignedBody": "{coach} מאמן/ת עכשיו את {client}.",
+    "ntfCoachClientUndoneTitle": "שיוך מאמן בוטל",
+    "ntfCoachClientUndoneBody": "{coach} כבר לא מאמן/ת את {client}: השיוך בוטל.",
     "ntfCoachNoteViewedTitle": "מנהל קרא את ההערה שלך",
     "ntfCoachNoteViewedBody": "{reader} קרא/ה את ההערה שלך על {client} ב-{time}.",
     "ntfRepairNeededTitle": "מכשיר דורש טיפול",

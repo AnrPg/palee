@@ -4,6 +4,7 @@ defmodule PaleeWeb.CoachingRelationshipsController do
   use PaleeWeb, :controller
   use PaleeWeb.ControllerSpecs
 
+  alias Palee.Application.Undo.Workouts.Care, as: CareUndo
   alias Palee.Application.ManageCoachingRelationships
   alias OpenApiSpex.{MediaType, Parameter, RequestBody, Schema}
 
@@ -98,6 +99,7 @@ defmodule PaleeWeb.CoachingRelationshipsController do
         else: ManageCoachingRelationships.assign(context, coach_id, client_id)
 
     with {:ok, relationship} <- result do
+      CareUndo.offer_relationship_started(context, relationship)
       conn |> put_status(:created) |> json(%{relationship: relationship})
     end
   end

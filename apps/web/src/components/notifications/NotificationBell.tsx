@@ -620,7 +620,11 @@ export function useNotificationText() {
         });
       // ADR-100, ADR-101, ADR-104.
       case "coach_client_assigned":
-        return i18n("ntfCoachClientAssignedBody", { coach: text("coach_nickname") || "—", client: client() });
+        // ADR-860: the same news, taken back by an undo.
+        return i18n(notification.payload.undone === true ? "ntfCoachClientUndoneBody" : "ntfCoachClientAssignedBody", {
+          coach: text("coach_nickname") || "—",
+          client: client(),
+        });
       case "coach_note_viewed":
         return i18n("ntfCoachNoteViewedBody", {
           reader: text("reader_nickname") || "—",
@@ -771,7 +775,7 @@ export function useNotificationText() {
       case "class_restored":
         return i18n("ntfClassRestoredTitle");
       case "coach_client_assigned":
-        return i18n("ntfCoachClientAssignedTitle");
+        return i18n(payload.undone === true ? "ntfCoachClientUndoneTitle" : "ntfCoachClientAssignedTitle");
       case "coach_note_viewed":
         return i18n("ntfCoachNoteViewedTitle");
       case "inventory_repair_needed":

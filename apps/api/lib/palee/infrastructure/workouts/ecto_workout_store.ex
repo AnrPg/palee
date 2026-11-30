@@ -584,6 +584,44 @@ defmodule Palee.Infrastructure.Workouts.EctoWorkoutStore do
   end
 
   @impl true
+  def folder_contents(id) do
+    %{
+      folders:
+        WorkoutFolder
+        |> scoped_to_tenant()
+        |> where([folder], folder.parent_id == ^id)
+        |> select([folder], folder.id)
+        |> Repo.all(),
+      workouts:
+        MasterWorkout
+        |> scoped_to_tenant()
+        |> where([workout], workout.folder_id == ^id)
+        |> select([workout], workout.id)
+        |> Repo.all()
+    }
+  end
+
+  @impl true
+  def library_places([]), do: %{}
+
+  def library_places(ids) do
+    MasterWorkout
+    |> scoped_to_tenant()
+    |> where([workout], workout.id in ^ids)
+    |> select(
+      [workout],
+      {workout.id,
+       %{
+         folder_id: workout.folder_id,
+         library_visibility: workout.library_visibility,
+         awaiting_filing: workout.awaiting_filing
+       }}
+    )
+    |> Repo.all()
+    |> Map.new()
+  end
+
+  @impl true
   def update_library_metadata(id, params) do
     case MasterWorkout |> scoped_to_tenant() |> Repo.get(id) do
       nil ->

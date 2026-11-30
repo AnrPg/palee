@@ -42,6 +42,13 @@ defmodule PaleeWeb.RouteUndo do
     shop.order_refund
   )
 
+  # Workouts (ADR-860): a type merge marks the type merged for good (the
+  # store has no way back) and rewrites, in one pass, the types, families and
+  # section types of every WOD of the box that had it, merged with what they
+  # had already, without keeping which WODs or sections had which; a deleted
+  # WOD takes its classes, series and assignments and tells their members; a
+  # published programme version is frozen and delivered to buyers; an
+  # injury warning acknowledged only records that the coach saw it.
   # Settings (ADR-860):
   #   * integration.email_list_save syncs the members to the outside provider at once;
   #   * public_profile.photo_add is an upload step, not a change: the photo joins
@@ -53,6 +60,8 @@ defmodule PaleeWeb.RouteUndo do
   # shop.product_promote: a club post members (or the public feed) already saw.
   @never ~w(
     undo.undo undo.redo
+    workout_type.merge workout.delete programme.publish
+    injury_warning.acknowledge
     box_review.reply box_review.report box_screen.pairing_code business.activation_request
     check_in.door_rotate check_in.member_code_revoke check_in.nfc_rotate check_in.poster_rotate
     class_notice.send contact.consent data_export.create demo_data.remove demo_data.seed
@@ -77,34 +86,28 @@ defmodule PaleeWeb.RouteUndo do
   @pending ~w(
     appointment.attendance appointment.book appointment.cancel appointment.slot_cancel
     assigned_workout.create assigned_workout.delete assigned_workout.update booking.approve
-    booking.reject challenge.create challenge.delete challenge.update class.series_create
-    cleaning.finish cleaning.start club.archive club.create club.member_remove club.request_answer
-    club.update coaching_relationship.create coaching_relationship.end community.group_decide
-    community.group_reopen community.report_act community.settings_update contact.delete
-    contact.save document.request_cancel document.requirement_set document.settings_update
-    document.template_archive document.template_create document.template_publish
-    event.attendee_remove event.cancel event.check_in event.cohost_answer event.cohost_remove
-    event.create event.update form_review.complete health_certificate.add
-    health_certificate.delete import.create import.delete injury.create injury.heal injury.reopen
-    injury.update injury_warning.acknowledge integration.email_list_delete
+    booking.reject challenge.create challenge.delete class.series_create cleaning.finish
+    cleaning.start club.archive club.create club.member_remove club.request_answer club.update
+    coaching_relationship.end community.group_decide community.group_reopen community.report_act
+    community.settings_update contact.delete contact.save document.request_cancel
+    document.requirement_set document.settings_update document.template_archive
+    document.template_create document.template_publish event.attendee_remove event.cancel
+    event.check_in event.cohost_answer event.cohost_remove event.create event.update
+    form_review.complete health_certificate.add health_certificate.delete import.create
+    import.delete injury.create injury.update integration.email_list_delete
     integration.webhook_create integration.webhook_delete inventory.machine_event
     inventory.supply_low inventory.supply_movement join_request.accept join_request.decline
     lead.contacted lead.convert lead.create lead.delete lead.move lead.note lead.opt_out
     lead.task_add lead.task_done lead.update logo.remove logo.set member.branches_change
     member.class_placement member.coach_scope_change member.guest_create member.home_branch_change
     member.leave_record member.programming member.remove member.risk_contacted member.risk_snooze
-    member.role_change member.status_reset member.status_set member.update metric.reset
-    nutrition_plan.save perk.delete programme.archive programme.cover_remove programme.cover_set
-    programme.create programme.publish programme.restore programme.review_moderate
-    programme.update rank.award rank.revoke rank.skill_check rank.skills_batch rank_ladder.create
-    rank_ladder.delete rank_ladder.update review.status review_asks.update role_access.change
-    scale_levels.update scaling_suggestion.approve scaling_suggestion.dismiss
+    member.role_change member.status_reset member.status_set member.update nutrition_plan.save
+    perk.delete programme.cover_remove programme.cover_set programme.create rank.award rank.revoke
+    rank.skill_check rank.skills_batch rank_ladder.update review.status review_asks.update
+    role_access.change scale_levels.update scaling_suggestion.approve scaling_suggestion.dismiss
     settings.recipe_apply training_goal.set trial.accept trial.attendance trial.decline
-    video.archive video.create video.publish video.update website.publish
-    website.translations_keep website.translations_save workout.copy workout.create workout.delete
-    workout.duplicate workout.exercise_matches workout.goals_update workout.publish workout.reopen
-    workout.update workout_folder.create workout_folder.delete workout_folder.update
-    workout_type.create workout_type.merge workout_type.update
+    website.publish website.translations_keep website.translations_save workout.exercise_matches
+    workout.goals_update workout.publish workout.reopen workout_type.create
   )
 
   @type class :: :reversible | :finance | :never | :pending | :unclassified

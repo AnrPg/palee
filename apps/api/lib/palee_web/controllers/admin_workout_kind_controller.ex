@@ -8,6 +8,7 @@ defmodule PaleeWeb.AdminWorkoutKindController do
   use PaleeWeb, :controller
   use PaleeWeb.ControllerSpecs
 
+  alias Palee.Application.Undo.Workouts.Library, as: Undo
   alias Palee.Application.WorkoutKinds
   alias OpenApiSpex.{MediaType, Parameter, RequestBody, Schema}
   alias PaleeWeb.Schemas.WorkoutKinds, as: KindSchemas
@@ -93,8 +94,11 @@ defmodule PaleeWeb.AdminWorkoutKindController do
   )
 
   def update(conn, %{id: id}) do
-    with {:ok, kind} <-
-           WorkoutKinds.update(conn.assigns.tenant_context, id, conn.body_params) do
+    context = conn.assigns.tenant_context
+    before = Undo.kind(context, id)
+
+    with {:ok, kind} <- WorkoutKinds.update(context, id, conn.body_params) do
+      if before, do: Undo.offer_kind_updated(before, kind)
       json(conn, %{workout_kind: KindSchemas.render_box_kind(kind)})
     end
   end

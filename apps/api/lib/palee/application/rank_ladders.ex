@@ -103,6 +103,15 @@ defmodule Palee.Application.RankLadders do
     end)
   end
 
+  @doc "ADR-860: an archived ladder comes back (the undo of its archive)."
+  def restore(context, id) do
+    with :ok <- authorize(context) do
+      Ranks.with_context(context, fn ->
+        with {:ok, _ladder} <- Ranks.restore_ladder(context.organization_id, id), do: :ok
+      end)
+    end
+  end
+
   defp present({:ok, ladder}), do: {:ok, RankStanding.present_ladder(ladder)}
   defp present(error), do: error
 

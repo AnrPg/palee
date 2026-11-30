@@ -9,6 +9,7 @@ defmodule PaleeWeb.AdminProgrammeController do
 
   alias Palee.Application.{CompleteMediaUpload, RequestMediaUpload}
   alias Palee.Application.Programmes.Studio
+  alias Palee.Application.Undo.Workouts.Programmes, as: Undo
   alias PaleeWeb.Schemas.Programmes, as: S
   alias OpenApiSpex.{Parameter, Schema}
 
@@ -73,8 +74,13 @@ defmodule PaleeWeb.AdminProgrammeController do
   )
 
   def update(conn, %{id: id}) do
-    with {:ok, programme} <- Studio.update(conn.assigns.tenant_context, id, conn.body_params),
-         do: json(conn, %{programme: programme})
+    context = conn.assigns.tenant_context
+    before = Undo.before(context, id)
+
+    with {:ok, programme} <- Studio.update(context, id, conn.body_params) do
+      Undo.offer_updated(before, context, conn.body_params)
+      json(conn, %{programme: programme})
+    end
   end
 
   operation(:publish,
@@ -99,8 +105,10 @@ defmodule PaleeWeb.AdminProgrammeController do
   )
 
   def archive(conn, %{id: id}) do
-    with {:ok, programme} <- Studio.archive(conn.assigns.tenant_context, id),
-         do: json(conn, %{programme: programme})
+    with {:ok, programme} <- Studio.archive(conn.assigns.tenant_context, id) do
+      Undo.offer_archived(conn.assigns.tenant_context, programme)
+      json(conn, %{programme: programme})
+    end
   end
 
   operation(:restore,
@@ -110,8 +118,10 @@ defmodule PaleeWeb.AdminProgrammeController do
   )
 
   def restore(conn, %{id: id}) do
-    with {:ok, programme} <- Studio.restore(conn.assigns.tenant_context, id),
-         do: json(conn, %{programme: programme})
+    with {:ok, programme} <- Studio.restore(conn.assigns.tenant_context, id) do
+      Undo.offer_restored(conn.assigns.tenant_context, programme)
+      json(conn, %{programme: programme})
+    end
   end
 
   operation(:purchases,
@@ -159,13 +169,14 @@ defmodule PaleeWeb.AdminProgrammeController do
   )
 
   def moderate_review(conn, %{id: id}) do
+    context = conn.assigns.tenant_context
+    before = Undo.review(context, id)
+
     with {:ok, review} <-
-           Studio.moderate_review(
-             conn.assigns.tenant_context,
-             id,
-             conn.body_params[:hidden_reason]
-           ),
-         do: json(conn, %{review: review})
+           Studio.moderate_review(context, id, conn.body_params[:hidden_reason]) do
+      Undo.offer_moderated(before, context)
+      json(conn, %{review: review})
+    end
   end
 
   # ── Cover (ADR-541) ─────────────────────────────────────────────────────

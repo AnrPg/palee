@@ -196,6 +196,12 @@ msgstr "تولّى مدرب رياضيًا جديدًا"
 msgid "%{coach} is now coaching %{client}."
 msgstr "يدرّب %{coach} الآن %{client}."
 
+msgid "A coach assignment was undone"
+msgstr "تم التراجع عن تعيين مدرب"
+
+msgid "%{coach} is no longer coaching %{client}: the assignment was undone."
+msgstr "لم يعد %{coach} يدرّب %{client}: تم التراجع عن التعيين."
+
 msgid "An admin read your note"
 msgstr "قرأ مسؤول ملاحظتك"
 

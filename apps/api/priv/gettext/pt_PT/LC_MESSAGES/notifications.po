@@ -196,6 +196,12 @@ msgstr "Um treinador assumiu um novo atleta"
 msgid "%{coach} is now coaching %{client}."
 msgstr "%{coach} treina agora %{client}."
 
+msgid "A coach assignment was undone"
+msgstr "Uma atribuição de coach foi anulada"
+
+msgid "%{coach} is no longer coaching %{client}: the assignment was undone."
+msgstr "%{coach} já não está a treinar %{client}: a atribuição foi anulada."
+
 msgid "An admin read your note"
 msgstr "Um administrador leu a sua nota"
 

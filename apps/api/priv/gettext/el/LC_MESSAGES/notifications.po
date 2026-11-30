@@ -196,6 +196,12 @@ msgstr "Ένας coach ανέλαβε νέο αθλητή"
 msgid "%{coach} is now coaching %{client}."
 msgstr "%{client}: νέος coach είναι πλέον %{coach}."
 
+msgid "A coach assignment was undone"
+msgstr "Μια ανάθεση coach αναιρέθηκε"
+
+msgid "%{coach} is no longer coaching %{client}: the assignment was undone."
+msgstr "%{client}: ο/η %{coach} δεν είναι πλέον coach, η ανάθεση αναιρέθηκε."
+
 msgid "An admin read your note"
 msgstr "Ένας διαχειριστής διάβασε τη σημείωσή σου"
 

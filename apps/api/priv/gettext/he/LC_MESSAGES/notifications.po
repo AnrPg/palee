@@ -196,6 +196,12 @@ msgstr "מאמן לקח אתלט חדש"
 msgid "%{coach} is now coaching %{client}."
 msgstr "%{coach} מאמן/ת כעת את %{client}."
 
+msgid "A coach assignment was undone"
+msgstr "שיוך מאמן בוטל"
+
+msgid "%{coach} is no longer coaching %{client}: the assignment was undone."
+msgstr "%{coach} כבר לא מאמן/ת את %{client}: השיוך בוטל."
+
 msgid "An admin read your note"
 msgstr "מנהל קרא את ההערה שלך"
 

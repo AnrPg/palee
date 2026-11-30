@@ -4151,6 +4151,8 @@
     "rhYou": "Jij",
     "ntfCoachClientAssignedTitle": "Een coach heeft een nieuwe atleet aangenomen",
     "ntfCoachClientAssignedBody": "{coach} coacht nu {client}.",
+    "ntfCoachClientUndoneTitle": "Een coachtoewijzing is ongedaan gemaakt",
+    "ntfCoachClientUndoneBody": "{coach} coacht {client} niet meer: de toewijzing is ongedaan gemaakt.",
     "ntfCoachNoteViewedTitle": "Een beheerder heeft je notitie gelezen",
     "ntfCoachNoteViewedBody": "{reader} las je notitie over {client} om {time}.",
     "ntfRepairNeededTitle": "Een toestel heeft aandacht nodig",

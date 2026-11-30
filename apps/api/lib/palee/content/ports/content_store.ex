@@ -9,4 +9,5 @@ defmodule Palee.Content.Ports.ContentStore do
   @callback update_video(context(), binary(), map()) :: {:ok, map()} | {:error, term()}
   @callback set_video_published(context(), binary(), boolean()) :: {:ok, map()} | {:error, term()}
   @callback archive_video(context(), binary()) :: {:ok, map()} | {:error, term()}
+  @callback restore_video(context(), binary()) :: {:ok, map()} | {:error, term()}
 end
