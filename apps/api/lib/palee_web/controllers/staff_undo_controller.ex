@@ -7,7 +7,6 @@ defmodule PaleeWeb.StaffUndoController do
   use PaleeWeb, :controller
   use PaleeWeb.ControllerSpecs
 
-  alias OpenApiSpex.Schema
   alias Palee.Application.UndoStaffAction
   alias Palee.Undo
   alias PaleeWeb.Schemas.Undo, as: S
@@ -34,40 +33,52 @@ defmodule PaleeWeb.StaffUndoController do
     responses: [
       ok: {"Undone, and the new state", "application/json", S.done_response()},
       conflict:
-        {"Changed since (undo_conflict), a money action on top (finance_locked) or members heard of it (notice_confirm_required)",
+        {"Changed since (undo_conflict), a money action on top (finance_locked), members heard of it (notice_confirm_required), another action on top (not_on_top) or it can never run (undo_refused)",
          "application/json", S.error()},
-      unprocessable_entity: {"Nothing to undo", "application/json", S.error()}
+      unprocessable_entity: {"Nothing to undo", "application/json", S.error()},
+      forbidden: {"Not on the staff of the box", "application/json", S.error()}
     ]
   )
 
   def undo(conn, params) do
-    body = body(conn, params)
-
-    opts =
-      for {field, key} <- [{"skip_finance", :skip_finance}, {"confirm_notice", :confirm_notice}],
-          body[field] == true,
-          into: %{},
-          do: {key, true}
-
     conn.assigns.tenant_context
-    |> UndoStaffAction.call(:undo, opts)
+    |> UndoStaffAction.call(:undo, opts(body(conn, params)))
     |> respond(conn)
   end
 
   operation(:redo,
     summary: "Do again the action the person undid most recently",
-    request_body: {"Redo", "application/json", %Schema{type: :object}},
+    request_body: {"Redo", "application/json", S.redo_body()},
     responses: [
       ok: {"Done again, and the new state", "application/json", S.done_response()},
-      conflict: {"Changed since (undo_conflict)", "application/json", S.error()},
-      unprocessable_entity: {"Nothing to redo", "application/json", S.error()}
+      conflict:
+        {"Changed since (undo_conflict), another action on top (not_on_top) or it can never run (undo_refused)",
+         "application/json", S.error()},
+      unprocessable_entity: {"Nothing to redo", "application/json", S.error()},
+      forbidden: {"Not on the staff of the box", "application/json", S.error()}
     ]
   )
 
-  def redo(conn, _params) do
+  def redo(conn, params) do
     conn.assigns.tenant_context
-    |> UndoStaffAction.call(:redo, %{})
+    |> UndoStaffAction.call(
+      :redo,
+      Map.drop(opts(body(conn, params)), [:skip_finance, :confirm_notice])
+    )
     |> respond(conn)
+  end
+
+  defp opts(body) do
+    flags =
+      for {field, key} <- [{"skip_finance", :skip_finance}, {"confirm_notice", :confirm_notice}],
+          body[field] == true,
+          into: %{},
+          do: {key, true}
+
+    case body["expect_id"] do
+      id when is_binary(id) and id != "" -> Map.put(flags, :expect_id, id)
+      _none -> flags
+    end
   end
 
   defp respond({:ok, result}, conn), do: json(conn, result)
@@ -86,6 +97,12 @@ defmodule PaleeWeb.StaffUndoController do
       refuse(conn, :conflict, "notice_confirm_required", "Members heard of it already", %{
         entry: entry
       })
+
+  defp respond({:error, {:not_on_top, info}}, conn),
+    do: refuse(conn, :conflict, "not_on_top", "Another action is on top now", info)
+
+  defp respond({:error, {:undo_refused, info}}, conn),
+    do: refuse(conn, :conflict, "undo_refused", "It can no longer run", info)
 
   defp respond({:error, reason}, conn) when reason in [:nothing_to_undo, :nothing_to_redo],
     do: refuse(conn, :unprocessable_entity, Atom.to_string(reason), "Nothing to do", %{})

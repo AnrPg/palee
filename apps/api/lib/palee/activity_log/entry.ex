@@ -78,8 +78,10 @@ defmodule Palee.ActivityLog.Entry do
     end
   end
 
+  # ADR-860: an undo or redo sits in the area of the action it reached, so
+  # whoever reads that area sees it was taken back.
   defp put_area(changeset) do
-    case get_field(changeset, :action) do
+    case area_key(changeset) do
       key when is_binary(key) ->
         if Actions.known?(key) do
           changeset
@@ -91,6 +93,17 @@ defmodule Palee.ActivityLog.Entry do
 
       _none ->
         changeset
+    end
+  end
+
+  defp area_key(changeset) do
+    case get_field(changeset, :action) do
+      key when key in ["undo.undo", "undo.redo"] ->
+        reached = (get_field(changeset, :details) || %{})["action"]
+        if is_binary(reached) and Actions.known?(reached), do: reached, else: key
+
+      key ->
+        key
     end
   end
 end
