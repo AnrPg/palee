@@ -19,6 +19,7 @@ defmodule Palee.Application.UndoOperations do
   @areas [
     Undo.Classes,
     Undo.FinanceSettings,
+    Undo.Settings,
     Undo.Spaces,
     Undo.Training
   ]
