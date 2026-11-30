@@ -31,8 +31,10 @@ export function FinanceUndoDialog({
   const describe = useUndoItemText();
   const slug = useOrganizationSlug();
 
+  // The standard modal layer: dialogs portal into <body>, so one opened over
+  // another modal (a class sheet) stacks above it (globals.css layering scale).
   return (
-    <Dialog onClose={onClose} title={t("financeTitle")} size="sm" variant="sheet" layer="toast" testId="finance-undo-dialog">
+    <Dialog onClose={onClose} title={t("financeTitle")} size="sm" variant="sheet" testId="finance-undo-dialog">
       <p className="text-sm leading-6" style={{ color: "var(--text-soft)" }}>
         {t("financeBody", { item: describe(item) })}
       </p>

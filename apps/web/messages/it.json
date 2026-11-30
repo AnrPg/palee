@@ -21854,6 +21854,9 @@
     "financeClose": "Chiudi",
     "noticeBody": "I membri sono già stati avvisati. Annullando riceveranno una breve correzione.",
     "noticeConfirm": "Annulla e correggi",
-    "noticeCancel": "Annulla"
+    "noticeCancel": "Annulla",
+    "notOnTop": "L’azione è cambiata in un’altra scheda. Guarda il menu per l’ultima.",
+    "refusedUndo": "{reason, select, forbidden {Non hai più il permesso per questa azione, quindi non viene annullata.} not_found {Ciò che hai cambiato non esiste più.} other {Questa azione non si può più annullare.}}",
+    "refusedRedo": "{reason, select, forbidden {Non hai più il permesso per questa azione, quindi non viene ripetuta.} not_found {Ciò che hai cambiato non esiste più.} other {Questa azione non si può più ripetere.}}"
   }
 }

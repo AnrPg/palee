@@ -80,9 +80,12 @@ describe("StaffUndoProvider (ADR-860)", () => {
     wrap();
     offer(came);
     const bar = screen.getByTestId("undo-snackbar");
-    expect(bar).toHaveAttribute("role", "status");
-    expect(bar).toHaveAttribute("aria-live", "polite");
     expect(bar).toHaveTextContent("✓ Recorded attendance · Maria K.");
+    // The live region was there before the first words, so they are heard.
+    const live = screen.getByTestId("undo-live");
+    expect(live).toHaveAttribute("role", "status");
+    expect(live).toHaveAttribute("aria-live", "polite");
+    expect(live).toHaveTextContent("✓ Recorded attendance · Maria K.");
     expect(screen.getByRole("button", { name: "Undo: Recorded attendance · Maria K." })).toBeInTheDocument();
 
     act(() => vi.advanceTimersByTime(4_000));
@@ -108,11 +111,11 @@ describe("StaffUndoProvider (ADR-860)", () => {
     api.fetchUndoState.mockResolvedValue({ undo: null, redo: came, finance: null });
     fireEvent.click(screen.getByTestId("undo-snackbar-undo"));
     await waitFor(() => expect(screen.getByTestId("undo-snackbar")).toHaveTextContent("Undone: Recorded attendance · Maria K."));
-    expect(api.undoLast).toHaveBeenCalledWith("token", {});
+    expect(api.undoLast).toHaveBeenCalledWith("token", { expect_id: "u1" });
     expect(invalidate).toHaveBeenCalledWith();
 
     fireEvent.click(screen.getByRole("button", { name: "Redo: Recorded attendance · Maria K." }));
-    await waitFor(() => expect(api.redoLast).toHaveBeenCalledWith("token"));
+    await waitFor(() => expect(api.redoLast).toHaveBeenCalledWith("token", { expect_id: "u1" }));
     await waitFor(() => expect(screen.getByTestId("undo-snackbar")).toHaveTextContent("✓ Recorded attendance · Maria K."));
   });
 
@@ -148,7 +151,7 @@ describe("StaffUndoProvider (ADR-860)", () => {
     expect(api.undoLast).not.toHaveBeenCalled();
 
     fireEvent.click(screen.getByTestId("finance-undo-previous"));
-    await waitFor(() => expect(api.undoLast).toHaveBeenCalledWith("token", { skip_finance: true }));
+    await waitFor(() => expect(api.undoLast).toHaveBeenCalledWith("token", { skip_finance: true, expect_id: "u1" }));
     expect(screen.queryByTestId("finance-undo-dialog")).toBeNull();
   });
 
@@ -183,12 +186,88 @@ describe("StaffUndoProvider (ADR-860)", () => {
 
     const dialog = await screen.findByTestId("notice-undo-dialog");
     expect(dialog).toHaveTextContent("Members have already been notified. Undoing will send them a short correction.");
-    expect(api.undoLast).toHaveBeenNthCalledWith(1, "token", {});
+    expect(api.undoLast).toHaveBeenNthCalledWith(1, "token", { expect_id: "u1" });
 
     fireEvent.click(screen.getByTestId("notice-undo-confirm"));
-    await waitFor(() => expect(api.undoLast).toHaveBeenNthCalledWith(2, "token", { confirm_notice: true }));
+    await waitFor(() => expect(api.undoLast).toHaveBeenNthCalledWith(2, "token", { expect_id: "u1", confirm_notice: true }));
     await waitFor(() => expect(screen.queryByTestId("notice-undo-dialog")).toBeNull());
     expect(screen.getByTestId("undo-snackbar")).toHaveTextContent("Undone: Recorded attendance · Maria K.");
+  });
+
+  it("sends one request for a double tap and ignores a held key", async () => {
+    let finish: (value: unknown) => void = () => undefined;
+    api.fetchUndoState.mockResolvedValue({ ...empty, undo: came });
+    api.undoLast.mockImplementation(() => new Promise((resolve) => (finish = resolve)));
+    wrap(<UndoBarIcons />);
+    const undo = await screen.findByTestId("undo-bar-undo");
+    await waitFor(() => expect(undo).toBeEnabled());
+
+    // The guard is set before the request leaves, so the second tap and the key, in the same tick, send nothing.
+    fireEvent.click(undo);
+    fireEvent.click(undo);
+    ctrlZ();
+    await waitFor(() => expect(api.undoLast).toHaveBeenCalledWith("token", { expect_id: "u1" }));
+    await act(async () => undefined);
+    expect(api.undoLast).toHaveBeenCalledTimes(1);
+
+    await act(async () => finish({ state: { ...empty, undo: came }, done: came }));
+    await waitFor(() => expect(screen.getByTestId("undo-snackbar")).toHaveTextContent("Undone"));
+    fireEvent.keyDown(document.body, { key: "z", ctrlKey: true, repeat: true });
+    await act(async () => undefined);
+    expect(api.undoLast).toHaveBeenCalledTimes(1);
+    ctrlZ();
+    await waitFor(() => expect(api.undoLast).toHaveBeenCalledTimes(2));
+  });
+
+  it("leaves Ctrl+Z to an open dialog", async () => {
+    api.fetchUndoState.mockResolvedValue({ ...empty, undo: came });
+    wrap(
+      <div role="dialog" aria-modal="true" aria-label="Edit class">
+        <button type="button">Save</button>
+      </div>,
+    );
+    await waitFor(() => expect(api.fetchUndoState).toHaveBeenCalled());
+    await act(async () => undefined);
+    ctrlZ(screen.getByRole("button", { name: "Save" }));
+    ctrlZ();
+    expect(api.undoLast).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["forbidden", "You no longer have the right to this action, so it is not undone."],
+    ["not_found", "What you changed no longer exists."],
+    ["invalid", "This action can no longer be undone."],
+  ])("says why an entry that can never run was refused (%s) and refreshes the state", async (reason, words) => {
+    api.fetchUndoState.mockResolvedValue({ ...empty, undo: came });
+    api.undoLast.mockRejectedValue(
+      new ApiError(409, "Refused", { code: "undo_refused", details: { entry: came, state: empty, reason } }),
+    );
+    wrap(<UndoBarIcons />);
+    const undo = await screen.findByTestId("undo-bar-undo");
+    await waitFor(() => expect(undo).toBeEnabled());
+    const reads = api.fetchUndoState.mock.calls.length;
+
+    fireEvent.click(undo);
+    await waitFor(() => expect(screen.getByTestId("undo-snackbar")).toHaveTextContent(words));
+    await waitFor(() => expect(api.fetchUndoState.mock.calls.length).toBeGreaterThan(reads));
+  });
+
+  it("says the history moved in another tab when the entry is no longer on top", async () => {
+    const other = { ...came, id: "u9", label: "Nikos K." };
+    api.fetchUndoState.mockResolvedValue({ ...empty, undo: came });
+    api.redoLast.mockRejectedValue(new ApiError(409, "Not on top", { code: "not_on_top", details: { state: { ...empty, undo: other } } }));
+    api.undoLast.mockResolvedValue({ state: { ...empty, redo: came }, done: came });
+    wrap();
+    offer(came);
+    api.fetchUndoState.mockResolvedValue({ ...empty, redo: came });
+    fireEvent.click(screen.getByTestId("undo-snackbar-undo"));
+    const redo = await screen.findByTestId("undo-snackbar-redo");
+
+    fireEvent.click(redo);
+    await waitFor(() => expect(api.redoLast).toHaveBeenCalledWith("token", { expect_id: "u1" }));
+    await waitFor(() =>
+      expect(screen.getByTestId("undo-snackbar")).toHaveTextContent("The action changed in another tab. See the menu for the latest one."),
+    );
   });
 
   it("names the newest action and its age under the menu buttons", async () => {

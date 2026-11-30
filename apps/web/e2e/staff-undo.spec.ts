@@ -163,8 +163,9 @@ test.describe("Staff undo and redo", () => {
     // Hovering keeps it; the 5″ would otherwise be gone by the time we look.
     await snackbar.hover();
     await tap(snackbar.getByRole("button", { name: "Undo: Recorded attendance · Maria D." }));
-    await expect.poll(() => undo.posts.map((post) => post.path)).toEqual(["/staff/undo"]);
+    await expect.poll(() => undo.posts).toEqual([{ path: "/staff/undo", body: { expect_id: "u-1" } }]);
     await expect(snackbar).toContainText("Undone: Recorded attendance · Maria D.");
+    await expect(page.getByTestId("undo-live")).toHaveText("Undone: Recorded attendance · Maria D.");
 
     await tap(snackbar.getByRole("button", { name: "Redo: Recorded attendance · Maria D." }));
     await expect.poll(() => undo.posts.map((post) => post.path)).toEqual(["/staff/undo", "/staff/redo"]);
@@ -201,7 +202,7 @@ test.describe("Staff undo and redo", () => {
     expect(undo.posts).toEqual([]);
 
     await tap(dialog.getByTestId("finance-undo-previous"));
-    await expect.poll(() => undo.posts).toEqual([{ path: "/staff/undo", body: { skip_finance: true } }]);
+    await expect.poll(() => undo.posts).toEqual([{ path: "/staff/undo", body: { expect_id: "u-1", skip_finance: true } }]);
     await expect(page.getByTestId("undo-snackbar")).toContainText("Undone: Recorded attendance · Maria D.");
   });
 

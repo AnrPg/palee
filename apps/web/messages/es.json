@@ -21854,6 +21854,9 @@
     "financeClose": "Cerrar",
     "noticeBody": "Los miembros ya han sido avisados. Al deshacer, recibirán una breve corrección.",
     "noticeConfirm": "Deshacer y corregir",
-    "noticeCancel": "Cancelar"
+    "noticeCancel": "Cancelar",
+    "notOnTop": "La acción cambió en otra pestaña. Mira el menú para ver la última.",
+    "refusedUndo": "{reason, select, forbidden {Ya no tienes permiso para esta acción, así que no se deshace.} not_found {Lo que cambiaste ya no existe.} other {Esta acción ya no se puede deshacer.}}",
+    "refusedRedo": "{reason, select, forbidden {Ya no tienes permiso para esta acción, así que no se rehace.} not_found {Lo que cambiaste ya no existe.} other {Esta acción ya no se puede rehacer.}}"
   }
 }

@@ -21854,6 +21854,9 @@
     "financeClose": "Close",
     "noticeBody": "Members have already been notified. Undoing will send them a short correction.",
     "noticeConfirm": "Undo and correct",
-    "noticeCancel": "Cancel"
+    "noticeCancel": "Cancel",
+    "notOnTop": "The action changed in another tab. See the menu for the latest one.",
+    "refusedUndo": "{reason, select, forbidden {You no longer have the right to this action, so it is not undone.} not_found {What you changed no longer exists.} other {This action can no longer be undone.}}",
+    "refusedRedo": "{reason, select, forbidden {You no longer have the right to this action, so it is not redone.} not_found {What you changed no longer exists.} other {This action can no longer be redone.}}"
   }
 }

@@ -36,7 +36,7 @@ export function UndoMenuButtons({ onDone }: { onDone: () => void }) {
           aria-label={undoItem ? t(locked ? "lockedAria" : "undoAria", { item: describe(undoItem) }) : t("nothingToUndo")}
           onClick={() => {
             onDone();
-            requestUndo();
+            requestUndo(state.undo?.id);
           }}
           data-testid="undo-menu-undo"
         >
@@ -51,7 +51,7 @@ export function UndoMenuButtons({ onDone }: { onDone: () => void }) {
           aria-label={state.redo ? t("redoAria", { item: describe(state.redo) }) : t("nothingToRedo")}
           onClick={() => {
             onDone();
-            requestRedo();
+            requestRedo(state.redo?.id);
           }}
           data-testid="undo-menu-redo"
         >

@@ -21854,6 +21854,9 @@
     "financeClose": "Sluiten",
     "noticeBody": "De leden zijn al op de hoogte gebracht. Ongedaan maken stuurt hun een korte correctie.",
     "noticeConfirm": "Ongedaan maken en corrigeren",
-    "noticeCancel": "Annuleren"
+    "noticeCancel": "Annuleren",
+    "notOnTop": "De actie is in een ander tabblad veranderd. Kijk in het menu voor de laatste.",
+    "refusedUndo": "{reason, select, forbidden {Je hebt geen recht meer op deze actie, dus die wordt niet ongedaan gemaakt.} not_found {Wat je hebt gewijzigd, bestaat niet meer.} other {Deze actie kan niet meer ongedaan worden gemaakt.}}",
+    "refusedRedo": "{reason, select, forbidden {Je hebt geen recht meer op deze actie, dus die wordt niet opnieuw gedaan.} not_found {Wat je hebt gewijzigd, bestaat niet meer.} other {Deze actie kan niet meer opnieuw worden gedaan.}}"
   }
 }

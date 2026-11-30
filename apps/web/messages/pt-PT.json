@@ -21854,6 +21854,9 @@
     "financeClose": "Fechar",
     "noticeBody": "Os membros já foram avisados. Ao anular, vão receber uma breve correção.",
     "noticeConfirm": "Anular e corrigir",
-    "noticeCancel": "Cancelar"
+    "noticeCancel": "Cancelar",
+    "notOnTop": "A ação mudou noutro separador. Veja o menu para a última.",
+    "refusedUndo": "{reason, select, forbidden {Já não tem permissão para esta ação, por isso não é anulada.} not_found {O que alterou já não existe.} other {Esta ação já não pode ser anulada.}}",
+    "refusedRedo": "{reason, select, forbidden {Já não tem permissão para esta ação, por isso não é refeita.} not_found {O que alterou já não existe.} other {Esta ação já não pode ser refeita.}}"
   }
 }
