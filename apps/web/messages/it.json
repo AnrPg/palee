@@ -11794,7 +11794,8 @@
         "damage": "Danno",
         "loss": "Perdita",
         "return": "Reso",
-        "other": "Altro"
+        "other": "Altro",
+        "correction": "Correzione"
       },
       "adjustEyebrow": "Movimento di magazzino",
       "reason": "Cosa è successo",

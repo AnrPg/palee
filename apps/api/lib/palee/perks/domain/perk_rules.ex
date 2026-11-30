@@ -62,8 +62,9 @@ defmodule Palee.Perks.Domain.PerkRules do
   def live?(perk, today), do: perk.status == "published" and in_window?(perk, today)
 
   @doc """
-  The changes of one lifecycle step (`:publish`, `:pause`, `:expire`) at
-  `now` / `today`, or `:perk_transition_invalid` / `:perk_ended`.
+  The changes of one lifecycle step (`:publish`, `:pause`, `:expire`; and,
+  for an undo only, `:unpublish` and `{:reopen, status}`) at `now` /
+  `today`, or `:perk_transition_invalid` / `:perk_ended`.
   """
   def transition(perk, step, %DateTime{} = now, %Date{} = today) do
     case {step, effective_status(perk, today)} do
@@ -78,6 +79,18 @@ defmodule Palee.Perks.Domain.PerkRules do
 
       {:expire, status} when status in ["published", "paused"] ->
         {:ok, %{status: "expired", expired_at: now}}
+
+      # ADR-860: undo of a first publish, while nobody claimed it.
+      {:unpublish, "published"} ->
+        if perk.claims_count > 0,
+          do: {:error, :perk_has_claims},
+          else: {:ok, %{status: "draft", published_at: nil}}
+
+      # ADR-860: undo of «Λήξη»: back to what it was, inside its window.
+      {{:reopen, back}, "expired"} when back in ["published", "paused"] ->
+        if perk.status != "expired" or ended?(perk, today),
+          do: {:error, :perk_ended},
+          else: {:ok, %{status: back, expired_at: nil}}
 
       _other ->
         {:error, :perk_transition_invalid}

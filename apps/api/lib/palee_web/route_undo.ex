@@ -50,6 +50,7 @@ defmodule PaleeWeb.RouteUndo do
   #     certificate, and adding a host again draws a new verification token;
   #   * website.translations_machine reaches no one: it is a paid AI call, and an
   #     undo would throw away what was paid for.
+  # shop.product_promote: a club post members (or the public feed) already saw.
   @never ~w(
     undo.undo undo.redo
     box_review.reply box_review.report box_screen.pairing_code business.activation_request
@@ -61,7 +62,7 @@ defmodule PaleeWeb.RouteUndo do
     integration.email_list_sync integration.key_create integration.key_revoke
     integration.key_rotate integration.unsubscribe_url_rotate integration.webhook_secret_rotate
     lead.import member.leave_undo message.cancel message.retry message.send metric.reset_undo
-    organization.archive organization.transfer website.domain_instructions
+    organization.archive organization.transfer shop.product_promote website.domain_instructions
     integration.email_list_save public_profile.photo_add website.domain_add
     website.domain_remove website.translations_machine
   )
@@ -93,21 +94,17 @@ defmodule PaleeWeb.RouteUndo do
     member.class_placement member.coach_scope_change member.guest_create member.home_branch_change
     member.leave_record member.programming member.remove member.risk_contacted member.risk_snooze
     member.role_change member.status_reset member.status_set member.update metric.reset
-    nutrition_plan.save perk.claim_revoke perk.claim_use perk.codes_add perk.create perk.delete
-    perk.expire perk.pause perk.publish perk.update programme.archive programme.cover_remove
-    programme.cover_set programme.create programme.publish programme.restore
-    programme.review_moderate programme.update rank.award rank.revoke rank.skill_check
-    rank.skills_batch rank_ladder.create rank_ladder.delete rank_ladder.update review.status
-    review_asks.update role_access.change scale_levels.update scaling_suggestion.approve
-    scaling_suggestion.dismiss settings.recipe_apply shop.pricing_target shop.product_create
-    shop.product_promote shop.product_status shop.product_update shop.promotion_code_update
-    shop.stock_movement shop.variant_archive shop.variant_create shop.variant_update
-    training_goal.set trial.accept trial.attendance trial.decline video.archive video.create
-    video.publish video.update website.publish website.translations_keep website.translations_save
-    workout.copy workout.create workout.delete workout.duplicate workout.exercise_matches
-    workout.goals_update workout.publish workout.reopen workout.update workout_folder.create
-    workout_folder.delete workout_folder.update workout_type.create workout_type.merge
-    workout_type.update
+    nutrition_plan.save perk.delete programme.archive programme.cover_remove programme.cover_set
+    programme.create programme.publish programme.restore programme.review_moderate
+    programme.update rank.award rank.revoke rank.skill_check rank.skills_batch rank_ladder.create
+    rank_ladder.delete rank_ladder.update review.status review_asks.update role_access.change
+    scale_levels.update scaling_suggestion.approve scaling_suggestion.dismiss
+    settings.recipe_apply training_goal.set trial.accept trial.attendance trial.decline
+    video.archive video.create video.publish video.update website.publish
+    website.translations_keep website.translations_save workout.copy workout.create workout.delete
+    workout.duplicate workout.exercise_matches workout.goals_update workout.publish workout.reopen
+    workout.update workout_folder.create workout_folder.delete workout_folder.update
+    workout_type.create workout_type.merge workout_type.update
   )
 
   @type class :: :reversible | :finance | :never | :pending | :unclassified

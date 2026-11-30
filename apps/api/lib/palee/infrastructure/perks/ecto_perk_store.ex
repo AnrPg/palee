@@ -233,17 +233,44 @@ defmodule Palee.Infrastructure.Perks.EctoPerkStore do
         }
       end)
       |> Enum.chunk_every(1_000)
-      |> Enum.reduce(0, fn chunk, total ->
-        {count, _} =
+      |> Enum.flat_map(fn chunk ->
+        {_count, rows} =
           Repo.insert_all(PerkCode, chunk,
             on_conflict: :nothing,
-            conflict_target: [:perk_id, :code]
+            conflict_target: [:perk_id, :code],
+            returning: [:id]
           )
 
-        total + count
+        Enum.map(rows, & &1.id)
       end)
 
-    {:ok, %{added: added}}
+    {:ok, %{added: length(added), ids: added}}
+  end
+
+  @impl true
+  def remove_codes(%{organization_id: organization_id}, perk_id, ids) do
+    # Counted under the perk's lock before deleting, so a refusal writes
+    # nothing and needs no rollback (an undo's transaction goes on).
+    free =
+      from c in PerkCode,
+        where:
+          c.organization_id == ^organization_id and c.perk_id == ^perk_id and
+            c.id in ^ids and is_nil(c.claim_id)
+
+    transaction(fn ->
+      cond do
+        is_nil(lock_perk(organization_id, perk_id)) ->
+          {:error, :not_found}
+
+        Repo.aggregate(free, :count) != length(Enum.uniq(ids)) ->
+          {:error, :perk_codes_taken}
+
+        true ->
+          {count, _} = Repo.delete_all(free)
+          {:ok, count}
+      end
+    end)
+    |> unwrap()
   end
 
   @impl true
@@ -443,6 +470,82 @@ defmodule Palee.Infrastructure.Perks.EctoPerkStore do
       %{perk: counted, claim: revoked}
     end)
   end
+
+  @impl true
+  def reopen_claim(%{organization_id: organization_id}, claim_id, from, at, claims_count) do
+    # Decided before anything is written, and answered without a rollback:
+    # inside an undo's transaction (ADR-860) a rollback here would end it.
+    transaction(fn ->
+      with %{} = claim <- get_claim_row(organization_id, claim_id) || {:error, :not_found},
+           %{} = perk <- lock_perk(organization_id, claim.perk_id) || {:error, :not_found},
+           claim = lock_claim(organization_id, claim.id),
+           true <- reopenable?(claim, perk, from, at, claims_count) || {:error, :conflict} do
+        reopen(organization_id, claim, perk, from)
+      end
+    end)
+    |> unwrap()
+  end
+
+  defp reopen(organization_id, claim, perk, from) do
+    now = DateTime.utc_now()
+
+    {set, counter} =
+      case from do
+        :used -> {[used_at: nil, used_via: nil, used_by_id: nil], [uses_count: -1]}
+        :revoked -> {[revoked_at: nil, revoked_by_id: nil], [claims_count: 1]}
+      end
+
+    {1, [reopened]} =
+      Repo.update_all(
+        from(c in PerkClaim,
+          where: c.id == ^claim.id and c.organization_id == ^organization_id,
+          select: c
+        ),
+        set: [status: "claimed", updated_at: now] ++ set
+      )
+
+    {1, [counted]} =
+      Repo.update_all(
+        from(p in Perk,
+          where: p.id == ^perk.id and p.organization_id == ^organization_id,
+          select: p
+        ),
+        inc: counter
+      )
+
+    {:ok, %{perk: counted, claim: reopened}}
+  end
+
+  defp unwrap({:ok, {:ok, value}}), do: {:ok, value}
+  defp unwrap({:ok, {:error, reason}}), do: {:error, reason}
+  defp unwrap(other), do: other
+
+  defp reopenable?(%{status: "used", used_at: %DateTime{} = used_at}, _perk, :used, at, _count),
+    do: DateTime.compare(used_at, at) == :eq
+
+  defp reopenable?(
+         %{status: "revoked", revoked_at: %DateTime{} = revoked_at},
+         perk,
+         :revoked,
+         at,
+         count
+       ),
+       do:
+         DateTime.compare(revoked_at, at) == :eq and perk.claims_count == count and
+           not claimed_since?(perk, at)
+
+  defp reopenable?(_claim, _perk, _from, _at, _count), do: false
+
+  # A claim made after the revocation took the place, even if it was
+  # revoked in turn and the count reads the same again.
+  defp claimed_since?(perk, at),
+    do:
+      Repo.exists?(
+        from c in PerkClaim,
+          where:
+            c.organization_id == ^perk.organization_id and c.perk_id == ^perk.id and
+              c.inserted_at >= ^at
+      )
 
   @impl true
   def rotate_token(%{organization_id: organization_id}, claim_id, user_id, token_hash) do

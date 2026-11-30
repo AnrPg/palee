@@ -11794,7 +11794,8 @@
         "damage": "Beschädigung",
         "loss": "Verlust",
         "return": "Rückgabe",
-        "other": "Sonstiges"
+        "other": "Sonstiges",
+        "correction": "Korrektur"
       },
       "adjustEyebrow": "Bestandsbewegung",
       "reason": "Was ist passiert",

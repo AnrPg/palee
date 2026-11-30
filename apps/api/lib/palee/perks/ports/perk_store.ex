@@ -46,8 +46,13 @@ defmodule Palee.Perks.Ports.PerkStore do
               {id(), pos_integer()} => PerkVersion.t()
             }
 
-  @doc "Adds codes to a perk's pool, skipping ones it already holds."
-  @callback add_codes(context(), id(), [String.t()]) :: {:ok, %{added: non_neg_integer()}}
+  @doc "Adds codes to a perk's pool, skipping ones it already holds; `ids`: the rows added."
+  @callback add_codes(context(), id(), [String.t()]) ::
+              {:ok, %{added: non_neg_integer(), ids: [id()]}}
+
+  @doc "ADR-860: takes free codes (by id) out of a perk's pool again, all or none."
+  @callback remove_codes(context(), id(), [id()]) ::
+              {:ok, non_neg_integer()} | {:error, :perk_codes_taken | :not_found}
   @doc "Pool sizes per perk: `%{perk_id => %{total, free}}`."
   @callback code_stats(context(), [id()]) :: %{
               id() => %{total: non_neg_integer(), free: non_neg_integer()}
@@ -93,6 +98,22 @@ defmodule Palee.Perks.Ports.PerkStore do
   @doc "Revokes an unused claim and gives its place back to the overall cap."
   @callback revoke_claim(context(), id(), id(), DateTime.t()) ::
               {:ok, %{perk: Perk.t(), claim: PerkClaim.t()}} | {:error, term()}
+
+  @doc """
+  ADR-860: takes back a use, or a revocation, of a claim: the claim is open
+  again only while it is still as that action left it (`used_at` or
+  `revoked_at` equal to `at`; for a revocation, the perk's `claims_count`
+  still `claims_count` and no claim of the perk was made after `at`, so
+  nobody took the place meanwhile), else
+  `{:error, :conflict}`. The counters move back in the same transaction.
+  """
+  @callback reopen_claim(
+              context(),
+              id(),
+              :used | :revoked,
+              DateTime.t(),
+              non_neg_integer() | nil
+            ) :: {:ok, %{perk: Perk.t(), claim: PerkClaim.t()}} | {:error, term()}
 
   @doc """
   Replaces the secret behind a personal QR claim's link (the previous link

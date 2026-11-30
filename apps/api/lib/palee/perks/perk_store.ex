@@ -40,6 +40,13 @@ defmodule Palee.Perks.PerkStore do
   def add_codes(context, perk_id, codes), do: call(context, :add_codes, [perk_id, codes])
 
   @impl true
+  def remove_codes(context, perk_id, ids), do: call(context, :remove_codes, [perk_id, ids])
+
+  @impl true
+  def reopen_claim(context, claim_id, from, at, claims_count),
+    do: call(context, :reopen_claim, [claim_id, from, at, claims_count])
+
+  @impl true
   def code_stats(context, perk_ids), do: call(context, :code_stats, [perk_ids])
 
   @impl true

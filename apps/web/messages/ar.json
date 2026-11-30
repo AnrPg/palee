@@ -11794,7 +11794,8 @@
         "damage": "تلف",
         "loss": "فقدان",
         "return": "إرجاع",
-        "other": "أخرى"
+        "other": "أخرى",
+        "correction": "تصحيح"
       },
       "adjustEyebrow": "حركة مخزون",
       "reason": "ماذا حدث",

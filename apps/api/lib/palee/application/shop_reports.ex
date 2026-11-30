@@ -16,6 +16,7 @@ defmodule Palee.Application.ShopReports do
   (`SalesReport`, `PricingIndicators`).
   """
 
+  alias Palee.Application.Undo.Shop.Products, as: UndoProducts
   alias Palee.Organizations
   alias Palee.Shop.Domain.{PricingIndicators, SalesReport}
   alias Palee.Shop.ShopReportStore
@@ -145,14 +146,20 @@ defmodule Palee.Application.ShopReports do
     with :ok <- authorize(context, @write_capabilities),
          {:ok, category} <- category(params["category"]),
          {:ok, target_bp} <- target_bp(params) do
+      before = Map.get(ShopReportStore.pricing_targets(context), category)
+
       case ShopReportStore.put_pricing_target(
              context,
              category,
              target_bp,
              Map.get(context, :user_id)
            ) do
-        :ok -> pricing_targets(context)
-        {:error, _reason} -> {:error, :invalid_pricing_target}
+        :ok ->
+          UndoProducts.offer_pricing_target(category, before, target_bp)
+          pricing_targets(context)
+
+        {:error, _reason} ->
+          {:error, :invalid_pricing_target}
       end
     end
   end
