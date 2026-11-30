@@ -5,11 +5,16 @@ defmodule Palee.Application.Undo.Workouts.Wods do
   or copied.
 
   A new WOD is taken back by taking it out of the library (it becomes a
-  personal WOD, as a programme's frozen copies are), never by deleting it:
-  whatever came to use it since (a class, a day's WOD, an assignment, a
-  programme, a box screen, a log entry) keeps working and nobody is told.
-  Doing it again puts the same WOD back in the library. Both refuse when the
-  WOD was edited since (its content, goals or exercise matches).
+  personal WOD, as a programme's frozen copies are, and leaves its folder),
+  never by deleting it: whatever came to use it since (a class, a day's WOD,
+  an assignment, a programme, a box screen, a log entry) keeps working and
+  nobody is told. Doing it again puts the same WOD back in the library, in
+  the folder it left (a conflict when that folder is gone). Both refuse when
+  the WOD was edited since (its content, goals or the exercise links the
+  coach confirmed or rejected in it).
+
+  Every change sends the staff's library screens the same refresh a WOD's
+  icon change sends (`admin_workouts`).
   """
 
   @behaviour Palee.Application.Undo.Area
@@ -17,8 +22,9 @@ defmodule Palee.Application.Undo.Workouts.Wods do
   import Palee.Application.Undo.Area, only: [expect: 1]
   import Palee.Application.Undo.Workouts, only: [allowed: 2, offer: 4]
 
-  alias Palee.Application.{ExerciseMatches, SetWorkoutBenchmark, SetWorkoutIcon}
-  alias Palee.Workouts
+  alias Palee.Application.{BroadcastUserSync, SetWorkoutBenchmark, SetWorkoutIcon}
+  alias Palee.{Organizations, Workouts}
+  alias Palee.Workouts.Domain.FreeTextDocument
 
   @impl true
   def reversible_keys do
@@ -118,8 +124,10 @@ defmodule Palee.Application.Undo.Workouts.Wods do
            Workouts.update_library_metadata(context, id, %{
              folder_id: folder_id,
              awaiting_filing: args["awaiting_filing"] == true
-           }),
-         do: {:ok, %{}}
+           }) do
+      refresh(context, id)
+      {:ok, %{}}
+    end
   end
 
   def run("workout.icon", %{"id" => id, "expect" => expected} = args, context) do
@@ -142,14 +150,21 @@ defmodule Palee.Application.Undo.Workouts.Wods do
 
   # ── Helpers ───────────────────────────────────────────────────────────────
 
-  # In or out of the library, if it is still the WOD the action made.
-  defp visibility(context, %{"id" => id, "fingerprint" => fingerprint}, from, to) do
+  # In or out of the library, if it is still the WOD the action made. Out,
+  # it also leaves its folder (an emptied folder can then be taken back too)
+  # and the folder goes into the arguments of the way back in.
+  defp visibility(context, %{"id" => id, "fingerprint" => fingerprint} = args, from, to) do
     with {:ok, workout} <- workout(context, id),
-         %{library_visibility: ^from} <- place_of(context, id) || {:error, :conflict},
+         %{library_visibility: ^from} = place <- place_of(context, id) || {:error, :conflict},
          :ok <- expect(fingerprint(context, workout) == fingerprint),
+         {:ok, folder_id} <- folder_after(context, to, place, args),
          {:ok, _metadata} <-
-           Workouts.update_library_metadata(context, id, %{library_visibility: to}) do
-      {:ok, %{}}
+           Workouts.update_library_metadata(context, id, %{
+             library_visibility: to,
+             folder_id: folder_id
+           }) do
+      refresh(context, id)
+      {:ok, if(to == "personal", do: %{"folder_id" => place.folder_id}, else: %{})}
     else
       %{library_visibility: _other} -> {:error, :conflict}
       error -> error
@@ -157,6 +172,25 @@ defmodule Palee.Application.Undo.Workouts.Wods do
   end
 
   defp visibility(_context, _args, _from, _to), do: {:error, :invalid_undo_arguments}
+
+  defp folder_after(_context, "personal", _place, _args), do: {:ok, nil}
+
+  defp folder_after(context, "shared", _place, %{"folder_id" => folder_id})
+       when is_binary(folder_id) do
+    with :ok <- expect(folder?(context, folder_id)), do: {:ok, folder_id}
+  end
+
+  defp folder_after(_context, "shared", place, _args), do: {:ok, place.folder_id}
+
+  # Other open library screens of the staff refresh, as after an icon change.
+  defp refresh(%{organization_id: organization_id}, workout_id) do
+    organization_id
+    |> Organizations.list_staff_user_ids()
+    |> BroadcastUserSync.for_users(["admin_workouts"],
+      reason: "workout_library_changed",
+      payload: %{workout_id: workout_id}
+    )
+  end
 
   defp workout(context, id) do
     with :ok <- allowed(context, [:manage_workouts]) do
@@ -171,8 +205,11 @@ defmodule Palee.Application.Undo.Workouts.Wods do
 
   defp folder?(context, id), do: Enum.any?(Workouts.list_folders(context), &(&1.id == id))
 
-  # What a WOD reads as, with its goals and exercise matches: edited since,
-  # it is no longer the one the action made.
+  # What a WOD reads as, with its goals and the exercise links stored in it
+  # (confirmed, or rejected: a link without an exercise): edited since, it
+  # is no longer the one the action made. Only what is stored on the WOD
+  # counts, never what the matcher would find now (the catalogue and the
+  # box's match memory change without the WOD changing).
   defp fingerprint(context, workout) do
     content =
       Enum.map(
@@ -180,17 +217,17 @@ defmodule Palee.Application.Undo.Workouts.Wods do
         &Map.get(workout, &1)
       )
 
-    [content, Workouts.get_workout_goals(context, workout.id), matches(context, workout.id)]
+    [content, Workouts.get_workout_goals(context, workout.id), links(workout)]
     |> :erlang.term_to_binary([:deterministic])
     |> then(&:crypto.hash(:sha256, &1))
     |> Base.encode16(case: :lower)
   end
 
-  defp matches(context, id) do
-    case ExerciseMatches.list(context, id) do
-      {:ok, result} -> result
-      _none -> nil
-    end
+  # The published document's links; a draft's are inside `draft_data`.
+  defp links(workout) do
+    for line <- FreeTextDocument.lines(Map.get(workout, :free_text_document)),
+        link <- line.links,
+        do: Map.take(link, [:from, :to, :text, :ref, :checked])
   end
 
   defp place(workout),

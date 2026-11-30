@@ -5,7 +5,8 @@ defmodule Palee.Application.Undo.Workouts.Library do
   and WODs moved back in), the box's workout types renamed, re-familied or
   hidden, and on-demand videos (a new video is taken back by archiving it).
   Something gone since is refused (`:not_found`); something changed since,
-  or a folder to go back into that is gone, is a conflict.
+  or a folder to go back into that is gone, is a conflict. Deleting a folder
+  again (redo) refuses when what it holds changed since it came back.
   """
 
   @behaviour Palee.Application.Undo.Area
@@ -147,6 +148,7 @@ defmodule Palee.Application.Undo.Workouts.Library do
          %{} = folder <- folder(context, id) || {:error, :not_found},
          :ok <- expect(folder.name == args["name"]),
          :ok <- expect(args["empty"] != true or empty?(context, id)),
+         :ok <- expect(holds?(context, id, args["contents"])),
          :ok <- Workouts.delete_folder(context, id),
          do: {:ok, %{}}
   end
@@ -160,9 +162,9 @@ defmodule Palee.Application.Undo.Workouts.Library do
            Workouts.create_folder(context, context.user_id, %{
              "name" => name,
              "parent_id" => parent
-           }) do
-      move_back(context, args, parent, folder.id)
-      {:ok, %{"id" => folder.id}}
+           }),
+         {:ok, contents} <- move_back(context, args, parent, folder.id) do
+      {:ok, %{"id" => folder.id, "contents" => contents}}
     end
   end
 
@@ -224,20 +226,49 @@ defmodule Palee.Application.Undo.Workouts.Library do
   defp empty?(context, id),
     do: folder_contents(context, id) == %{folders: [], workouts: []}
 
+  # No contents recorded (an offer from before contents were kept): nothing
+  # to compare.
+  defp holds?(_context, _id, nil), do: true
+
+  defp holds?(context, id, %{"folders" => folders, "workouts" => workouts}) do
+    now = folder_contents(context, id)
+
+    Enum.sort(now.folders) == Enum.sort(folders) and
+      Enum.sort(now.workouts) == Enum.sort(workouts)
+  end
+
+  defp holds?(_context, _id, _contents), do: false
+
   # What the deleted folder held moved to its parent: what is still there
   # goes back in (personal WODs too); what someone moved elsewhere stays.
+  # Any move that fails fails the undo (the engine rolls all of it back).
+  # Answers what went back in, for the redo to check.
   defp move_back(context, args, parent, folder_id) do
     folders = context |> Workouts.list_folders() |> Map.new(&{&1.id, &1.parent_id})
+    folder_ids = for id <- args["folders"] || [], Map.get(folders, id, :gone) == parent, do: id
 
-    for id <- args["folders"] || [], Map.get(folders, id, :gone) == parent do
-      Workouts.update_folder(context, id, %{"parent_id" => folder_id})
-    end
+    workout_ids =
+      for {id, %{folder_id: ^parent}} <-
+            Workouts.library_places(context, args["workouts"] || []),
+          do: id
 
-    for {id, %{folder_id: ^parent}} <- Workouts.library_places(context, args["workouts"] || []) do
-      Workouts.update_library_metadata(context, id, %{folder_id: folder_id})
-    end
+    with :ok <-
+           each_ok(folder_ids, &Workouts.update_folder(context, &1, %{"parent_id" => folder_id})),
+         :ok <-
+           each_ok(
+             workout_ids,
+             &Workouts.update_library_metadata(context, &1, %{folder_id: folder_id})
+           ),
+         do: {:ok, %{"folders" => folder_ids, "workouts" => workout_ids}}
+  end
 
-    :ok
+  defp each_ok(ids, fun) do
+    Enum.reduce_while(ids, :ok, fn id, :ok ->
+      case fun.(id) do
+        {:ok, _changed} -> {:cont, :ok}
+        {:error, _reason} = error -> {:halt, error}
+      end
+    end)
   end
 
   defp kind_values(kind),

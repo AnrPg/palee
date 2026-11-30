@@ -5,7 +5,8 @@ defmodule Palee.Application.Undo.Workouts do
 
     * `Library`: library folders, the box's workout types, on-demand videos;
     * `Wods`: a WOD's library place, icon and benchmark; a new, duplicated
-      or copied WOD taken back while nobody uses it;
+      or copied WOD taken back by taking it out of the library (never
+      deleted: whatever uses it keeps working);
     * `Programmes`: programmes archived, restored, edited; reviews hidden;
     * `Goals`: rank ladders made and archived, seasonal challenges edited;
     * `Care`: injuries healed and reopened, box metrics reset, coaching

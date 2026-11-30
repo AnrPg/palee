@@ -204,4 +204,16 @@ defmodule Palee.Notifications.Domain.PushMessageBuilderTest do
                PushMessageBuilder.class_moment_follow_up(:late, %{})
     end
   end
+
+  # ADR-860: a coach's self-assignment undone corrects the news.
+  test "a coach assignment undone reads as taken back" do
+    payload = %{"coach_nickname" => "Νίκη", "client_nickname" => "Άρης"}
+
+    assert PushMessageBuilder.build("coach_client_assigned", payload).body ==
+             "Νίκη is now coaching Άρης."
+
+    undone = PushMessageBuilder.build("coach_client_assigned", Map.put(payload, "undone", true))
+    assert undone.title == "A coach assignment was undone"
+    assert undone.body == "Νίκη is no longer coaching Άρης: the assignment was undone."
+  end
 end

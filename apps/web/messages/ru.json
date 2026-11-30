@@ -4151,6 +4151,8 @@
     "rhYou": "Ты",
     "ntfCoachClientAssignedTitle": "Тренер взял нового спортсмена",
     "ntfCoachClientAssignedBody": "{coach} теперь тренер у {client}.",
+    "ntfCoachClientUndoneTitle": "Назначение тренера отменено",
+    "ntfCoachClientUndoneBody": "{coach} больше не тренер у {client}: назначение отменено.",
     "ntfCoachNoteViewedTitle": "Администратор прочитал твою заметку",
     "ntfCoachNoteViewedBody": "{reader} прочитал(а) твою заметку о {client} в {time}.",
     "ntfRepairNeededTitle": "Тренажёр требует внимания",

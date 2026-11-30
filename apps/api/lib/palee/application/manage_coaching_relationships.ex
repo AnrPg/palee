@@ -19,7 +19,7 @@ defmodule Palee.Application.ManageCoachingRelationships do
     end
   end
 
-  @doc "`notify: false` (an undo's redo, ADR-860): the managers were told already."
+  @doc "`notify: false` (an undo's redo, ADR-860): the managers are not told again."
   def self_assign(context, client_user_id, opts \\ []) do
     with :ok <- Organizations.authorize_capability(context, :self_assign_athletes),
          {:ok, relationship} <- start(context, :self_assigned, context.user_id, client_user_id) do
@@ -121,20 +121,48 @@ defmodule Palee.Application.ManageCoachingRelationships do
     end
   end
 
-  defp notify_managers(context, client_user_id) do
-    people = Identity.list_by_ids([context.user_id, client_user_id]) |> Map.new(&{&1.id, &1})
-
-    context.organization_id
+  @doc "The owners and admins a coach's self-assignment tells (never the coach)."
+  def managers_told(%{organization_id: organization_id}, coach_user_id) do
+    organization_id
     |> Organizations.list_manager_user_ids()
-    |> Enum.reject(&(&1 == context.user_id))
-    |> Enum.each(fn manager_id ->
-      Notifications.process_event("coach_client_assigned", %{
-        user_id: manager_id,
-        organization_id: context.organization_id,
-        coach_nickname: people[context.user_id] && people[context.user_id].nickname,
-        client_nickname: people[client_user_id] && people[client_user_id].nickname,
-        client_user_id: client_user_id
-      })
+    |> Enum.reject(&(&1 == coach_user_id))
+  end
+
+  @doc """
+  ADR-860: a self-assignment undone. The managers it told get one
+  correction each, through the same notification marked `undone`.
+  """
+  def notify_undone(context, coach_user_id, client_user_id, manager_ids) do
+    send_to_managers(context, coach_user_id, client_user_id, manager_ids, %{undone: true})
+  end
+
+  defp notify_managers(context, client_user_id) do
+    send_to_managers(
+      context,
+      context.user_id,
+      client_user_id,
+      managers_told(context, context.user_id),
+      %{}
+    )
+  end
+
+  defp send_to_managers(context, coach_user_id, client_user_id, manager_ids, extra) do
+    people = Identity.list_by_ids([coach_user_id, client_user_id]) |> Map.new(&{&1.id, &1})
+
+    Enum.each(manager_ids, fn manager_id ->
+      Notifications.process_event(
+        "coach_client_assigned",
+        Map.merge(
+          %{
+            user_id: manager_id,
+            organization_id: context.organization_id,
+            coach_nickname: people[coach_user_id] && people[coach_user_id].nickname,
+            client_nickname: people[client_user_id] && people[client_user_id].nickname,
+            client_user_id: client_user_id
+          },
+          extra
+        )
+      )
     end)
   end
 

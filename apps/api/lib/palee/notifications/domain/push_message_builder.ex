@@ -1716,6 +1716,18 @@ defmodule Palee.Notifications.Domain.PushMessageBuilder do
     }
   end
 
+  def build("coach_client_assigned", %{"undone" => true} = payload, localize) do
+    %{
+      title: localize.("A coach assignment was undone", %{}),
+      body:
+        localize.("%{coach} is no longer coaching %{client}: the assignment was undone.", %{
+          coach: payload["coach_nickname"] || "",
+          client: payload["client_nickname"] || ""
+        }),
+      url: payload["url"] || "/admin/users"
+    }
+  end
+
   def build("coach_client_assigned", payload, localize) do
     %{
       title: localize.("A coach took a new athlete", %{}),

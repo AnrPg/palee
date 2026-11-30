@@ -4151,6 +4151,8 @@
     "rhYou": "Tú",
     "ntfCoachClientAssignedTitle": "Un coach tomó un nuevo atleta",
     "ntfCoachClientAssignedBody": "{coach} ahora entrena a {client}.",
+    "ntfCoachClientUndoneTitle": "Se deshizo una asignación de coach",
+    "ntfCoachClientUndoneBody": "{coach} ya no entrena a {client}: la asignación se deshizo.",
     "ntfCoachNoteViewedTitle": "Un administrador leyó tu nota",
     "ntfCoachNoteViewedBody": "{reader} leyó tu nota sobre {client} el {time}.",
     "ntfRepairNeededTitle": "Una máquina requiere atención",

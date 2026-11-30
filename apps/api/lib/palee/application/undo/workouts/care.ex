@@ -5,7 +5,11 @@ defmodule Palee.Application.Undo.Workouts.Care do
   them by hand), a box metric reset (its own ADR-462 undo, so the reset row
   stays in the history; done again with its first moment) and a coaching
   relationship started (ended again while nothing it brought changed; doing
-  it again starts a new one and tells nobody again).
+  it again starts a new one).
+
+  A coach's self-assignment told the box's owners and admins: undone, each
+  of them gets one correction (the same notification, marked `undone`);
+  done again after that, they are told again, as the first time.
   """
 
   @behaviour Palee.Application.Undo.Area
@@ -75,17 +79,20 @@ defmodule Palee.Application.Undo.Workouts.Care do
   end
 
   def offer_relationship_started(context, relationship) do
+    self? = relationship.coach_user_id == context.user_id
+
     offer(
       {"coaching_relationship.end",
        %{
          id: relationship.id,
-         snapshot: snapshot(context, relationship.coach_user_id, relationship.client_user_id)
+         snapshot: snapshot(context, relationship.coach_user_id, relationship.client_user_id),
+         told: told(context, self?, relationship.coach_user_id)
        }},
       {"coaching_relationship.create",
        %{
          coach_user_id: relationship.coach_user_id,
          client_user_id: relationship.client_user_id,
-         self: relationship.coach_user_id == context.user_id
+         self: self?
        }},
       UndoOperations.person_label(relationship.client_user_id),
       %{id: relationship.id, person_user_id: relationship.client_user_id}
@@ -138,23 +145,43 @@ defmodule Palee.Application.Undo.Workouts.Care do
              args["snapshot"] ==
                snapshot(context, relationship.coach_user_id, relationship.client_user_id)
            ),
-         {:ok, _ended} <- ManageCoachingRelationships.finish(context, id),
-         do: {:ok, %{}}
+         {:ok, _ended} <- ManageCoachingRelationships.finish(context, id) do
+      told = Enum.filter(List.wrap(args["told"]), &is_binary/1)
+
+      if told != [] do
+        ManageCoachingRelationships.notify_undone(
+          context,
+          relationship.coach_user_id,
+          relationship.client_user_id,
+          told
+        )
+      end
+
+      {:ok, %{"notify" => told != []}}
+    end
   end
 
   def run("coaching_relationship.create", args, context) do
     coach_id = args["coach_user_id"]
     client_id = args["client_user_id"]
 
-    # Done again, managers are not told a second time.
+    # Done again, managers are told again only when the undo corrected them.
+    self? = args["self"] == true and coach_id == context.user_id
+    notify? = args["notify"] == true
+
     result =
-      if args["self"] == true and coach_id == context.user_id,
-        do: ManageCoachingRelationships.self_assign(context, client_id, notify: false),
+      if self?,
+        do: ManageCoachingRelationships.self_assign(context, client_id, notify: notify?),
         else: ManageCoachingRelationships.assign(context, coach_id, client_id)
 
     case result do
       {:ok, relationship} ->
-        {:ok, %{"id" => relationship.id, "snapshot" => snapshot(context, coach_id, client_id)}}
+        {:ok,
+         %{
+           "id" => relationship.id,
+           "snapshot" => snapshot(context, coach_id, client_id),
+           "told" => if(self? and notify?, do: told(context, true, coach_id), else: [])
+         }}
 
       # Roles changed since: they can no longer coach and be coached.
       {:error, reason} when reason in @roles_changed ->
@@ -175,6 +202,11 @@ defmodule Palee.Application.Undo.Workouts.Care do
       StaffInjuryAccess.changeable(context, id)
     end)
   end
+
+  defp told(context, true, coach_id),
+    do: ManageCoachingRelationships.managers_told(context, coach_id)
+
+  defp told(_context, false, _coach_id), do: []
 
   defp active(context, id) do
     context

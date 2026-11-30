@@ -196,6 +196,12 @@ msgstr "Тренер взял нового атлета"
 msgid "%{coach} is now coaching %{client}."
 msgstr "%{coach} теперь тренирует %{client}."
 
+msgid "A coach assignment was undone"
+msgstr "Назначение тренера отменено"
+
+msgid "%{coach} is no longer coaching %{client}: the assignment was undone."
+msgstr "%{coach} больше не тренер у %{client}: назначение отменено."
+
 msgid "An admin read your note"
 msgstr "Администратор прочитал вашу заметку"
 

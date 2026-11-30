@@ -196,6 +196,12 @@ msgstr "Een coach heeft een nieuwe atleet aangenomen"
 msgid "%{coach} is now coaching %{client}."
 msgstr "%{coach} coacht nu %{client}."
 
+msgid "A coach assignment was undone"
+msgstr "Een coachtoewijzing is ongedaan gemaakt"
+
+msgid "%{coach} is no longer coaching %{client}: the assignment was undone."
+msgstr "%{coach} coacht %{client} niet meer: de toewijzing is ongedaan gemaakt."
+
 msgid "An admin read your note"
 msgstr "Een beheerder heeft je notitie gelezen"
 

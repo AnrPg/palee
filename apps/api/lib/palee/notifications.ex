@@ -1347,6 +1347,8 @@ defmodule Palee.Notifications do
         coach_nickname: field(payload, :coach_nickname),
         client_nickname: field(payload, :client_nickname),
         client_user_id: field(payload, :client_user_id),
+        # ADR-860: the same news taken back by an undo.
+        undone: field(payload, :undone) == true,
         url: "/admin/users/#{field(payload, :client_user_id)}"
       })
 
