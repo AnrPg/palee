@@ -100,6 +100,11 @@ describe("localizeError", () => {
     expect(isPackageChoiceRefused(new ApiError(422, "x", { code: "validation_failed" }))).toBe(false);
   });
 
+  it("gives an API code without a hand-written key its own message, not the status-wide one", () => {
+    const error = new ApiError(409, "Not enough stock", { code: "insufficient_stock" });
+    expect(localizeError(error, translate)).toBe("apiErrorCode_insufficient_stock");
+  });
+
   it("falls back to a localized status category instead of backend prose", () => {
     const error = new ApiError(404, "Not found", {});
     expect(localizeError(error, translate)).toBe("apiErrorNotFound");
