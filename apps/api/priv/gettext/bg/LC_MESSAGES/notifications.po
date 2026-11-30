@@ -703,6 +703,12 @@ msgstr "Часът %{class} (%{time}) е отменен: %{reason}. Мястот
 msgid "%{class} (%{time}) was cancelled. Your place was released."
 msgstr "Часът %{class} (%{time}) е отменен. Мястото ти е освободено."
 
+msgid "Class back on"
+msgstr "Часът отново е в графика"
+
+msgid "%{class} (%{time}) is on again. Your place is back."
+msgstr "%{class} (%{time}) отново ще се проведе. Мястото ти е върнато."
+
 msgid "The email key expires soon"
 msgstr "Ключът за имейл изтича скоро"
 

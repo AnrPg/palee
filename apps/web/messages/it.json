@@ -4531,6 +4531,8 @@
     "ntfClassCancelledTitle": "Lezione annullata",
     "ntfClassCancelledBody": "{class} ({time}) è stata annullata. Il tuo posto è stato liberato.",
     "ntfClassCancelledReasonBody": "{class} ({time}) è stata annullata: {reason}. Il tuo posto è stato liberato.",
+    "ntfClassRestoredTitle": "Il corso torna in programma",
+    "ntfClassRestoredBody": "{class} ({time}) torna in programma. Il tuo posto è di nuovo tuo.",
     "apiErrorInvalidSeriesEvery": "Scegli una lezione ogni 1-52.",
     "apiErrorInvalidClassAction": "Azione sulla lezione sconosciuta.",
     "apiErrorClassCancelled": "Questa lezione è annullata.",

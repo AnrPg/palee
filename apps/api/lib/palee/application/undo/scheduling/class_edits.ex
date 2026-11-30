@@ -40,22 +40,28 @@ defmodule Palee.Application.Undo.Scheduling.ClassEdits do
 
   # ── Offering ────────────────────────────────────────────────────────────
 
-  @doc "From `CreateScheduledSlot.call_at_branches/2`: the classes just created."
-  def offer_create([first | _] = slots, params) do
+  @doc """
+  From `CreateScheduledSlot.call_at_branches/2`: the classes just created,
+  each with what it read then, so an edit made since is a conflict.
+  """
+  def offer_create(context, [first | _] = slots, params) do
+    created = Scheduling.list_slots_by_ids(context, Enum.map(slots, & &1.id))
+
     Undo.offer(%{
-      undo: {"class.remove", %{ids: Enum.map(slots, & &1.id)}},
+      undo: {"class.remove", %{slots: Enum.map(created, &fingerprint/1)}},
       redo: {"class.create", %{params: params}},
-      label: first.name
+      label: first.name,
+      subject: %{id: first.id}
     })
   end
 
-  def offer_create(_slots, _params), do: :ok
+  def offer_create(_context, _slots, _params), do: :ok
 
   @doc "From `DeleteScheduledSlot`: the class as it was, if it can come back."
   def offer_delete(%{bookings: [], class_series_id: nil} = slot) do
     Undo.offer(%{
       undo: {"class.recreate", %{attrs: content(slot)}},
-      redo: {"class.remove", %{ids: [slot.id]}},
+      redo: {"class.remove", %{slots: [fingerprint(slot)]}},
       label: slot.name
     })
   end
@@ -80,9 +86,6 @@ defmodule Palee.Application.Undo.Scheduling.ClassEdits do
           {"class.fields", %{slots: Enum.map(pairs, fn {old, new} -> restore_item(new, old) end)}},
         label: first.name
       })
-    else
-      # Nothing to offer for the edit: not even a part of it (its WODs).
-      _not_offered -> Undo.clear_offer()
     end
 
     :ok
@@ -118,28 +121,33 @@ defmodule Palee.Application.Undo.Scheduling.ClassEdits do
 
   # ── Running ─────────────────────────────────────────────────────────────
 
-  def run("class.remove", %{"ids" => ids}, context) when is_list(ids) do
-    slots = Scheduling.list_slots_by_ids(context, ids)
+  # Every class must still read as it was created (nobody booked or edited
+  # it since); then all go, or none.
+  def run("class.remove", %{"slots" => held}, context) when is_list(held) do
+    ids = Enum.map(held, & &1["id"])
+    current = Map.new(Scheduling.list_slots_by_ids(context, ids), &{&1.id, &1})
 
-    with :ok <- expect(length(slots) == length(ids) and Enum.all?(slots, &(&1.bookings == []))),
-         :ok <-
-           Enum.reduce_while(ids, :ok, fn id, :ok ->
-             case DeleteScheduledSlot.call(context, id) do
-               :ok -> {:cont, :ok}
-               error -> {:halt, error}
-             end
+    with :ok <- expect(Enum.all?(held, &untouched?(current[&1["id"]], &1["expect"]))),
+         {:ok, _deleted} <-
+           Scheduling.transaction(context, fn ->
+             Enum.reduce_while(ids, {:ok, []}, fn id, {:ok, acc} ->
+               case DeleteScheduledSlot.call(context, id) do
+                 :ok -> {:cont, {:ok, [id | acc]}}
+                 error -> {:halt, error}
+               end
+             end)
            end),
          do: {:ok, %{}}
   end
 
   def run("class.create", %{"params" => params}, context) do
     with {:ok, slots} <- CreateScheduledSlot.call_at_branches(context, atomize(params)),
-         do: {:ok, %{"ids" => Enum.map(slots, & &1.id)}}
+         do: {:ok, %{"slots" => created(context, slots)}}
   end
 
   def run("class.recreate", %{"attrs" => attrs}, context) do
     with {:ok, slot} <- CreateScheduledSlot.call(context, atomize(attrs)),
-         do: {:ok, %{"ids" => [slot.id]}}
+         do: {:ok, %{"slots" => created(context, [slot])}}
   end
 
   # Every class must still read as the action left it, or none changes.
@@ -201,6 +209,17 @@ defmodule Palee.Application.Undo.Scheduling.ClassEdits do
       {if(is_binary(key), do: String.to_existing_atom(key), else: key), value}
     end)
   end
+
+  defp created(context, slots),
+    do:
+      context
+      |> Scheduling.list_slots_by_ids(Enum.map(slots, & &1.id))
+      |> Enum.map(&fingerprint/1)
+
+  defp fingerprint(slot), do: %{"id" => slot.id, "expect" => snapshot(slot)}
+
+  defp untouched?(%{bookings: []} = slot, expected), do: snapshot(slot) == expected
+  defp untouched?(_slot_booked_or_gone, _expected), do: false
 
   @doc "A class's editable values as the undo stores them (JSON)."
   def snapshot(nil), do: nil

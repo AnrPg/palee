@@ -121,7 +121,8 @@ function fallbackUrl(notification: LinkableNotification) {
   if (
     notification.type === "booking_waitlist_promoted" ||
     notification.type === "booking_waitlisted_by_staff" ||
-    notification.type === "class_cancelled"
+    notification.type === "class_cancelled" ||
+    notification.type === "class_restored"
   )
     return "/box/schedule";
   if (notification.type === "package_expiring") return "/me/payments";

@@ -703,6 +703,12 @@ msgstr "Το τμήμα %{class} (%{time}) ακυρώθηκε: %{reason}. Η θ�
 msgid "%{class} (%{time}) was cancelled. Your place was released."
 msgstr "Το τμήμα %{class} (%{time}) ακυρώθηκε. Η θέση σου αποδεσμεύτηκε."
 
+msgid "Class back on"
+msgstr "Το τμήμα γίνεται κανονικά"
+
+msgid "%{class} (%{time}) is on again. Your place is back."
+msgstr "Το τμήμα %{class} (%{time}) γίνεται κανονικά. Η θέση σου επέστρεψε."
+
 msgid "The email key expires soon"
 msgstr "Το κλειδί email λήγει σύντομα"
 

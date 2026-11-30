@@ -1158,6 +1158,20 @@ defmodule Palee.Notifications do
         url: "/box/schedule"
       })
 
+  # ADR-860: the class's cancel was undone after the member heard of it;
+  # their place is back (once per class and cancel).
+  def process_event("class_restored", payload),
+    do:
+      enqueue_simple(:class_restored, payload, %{
+        organization_id: field(payload, :organization_id),
+        scheduled_class_id: field(payload, :scheduled_class_id),
+        class_name: field(payload, :class_name),
+        class_starts_at: field(payload, :class_starts_at),
+        dedupe_key:
+          "class_restored:#{field(payload, :scheduled_class_id)}:#{field(payload, :cancelled_at)}",
+        url: "/box/schedule"
+      })
+
   # ADR-252: staff asked the member to sign a document.
   def process_event("document_signature_requested", payload),
     do:

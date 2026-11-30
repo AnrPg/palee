@@ -2,7 +2,9 @@ defmodule Palee.Workers.ClassCancelNoticeJob do
   @moduledoc """
   ADR-860: announces a class cancel once the undo hold has passed
   (`Palee.Application.ClassCancelNotices`). A class brought back in the
-  meantime is announced to nobody.
+  meantime is announced to nobody. A retry is safe: each member's notice is
+  keyed by the class and the cancel's moment (one per member), and the
+  booking emails keep their own sent keys.
   """
 
   use Oban.Worker, queue: :notifications, max_attempts: 5

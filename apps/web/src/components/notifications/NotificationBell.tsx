@@ -612,6 +612,12 @@ export function useNotificationText() {
         };
         return values.reason ? i18n("ntfClassCancelledReasonBody", values) : i18n("ntfClassCancelledBody", values);
       }
+      // ADR-860: the cancel was undone after the member heard of it.
+      case "class_restored":
+        return i18n("ntfClassRestoredBody", {
+          class: text("class_name") || "—",
+          time: text("class_when") || when("class_starts_at") || "—",
+        });
       // ADR-100, ADR-101, ADR-104.
       case "coach_client_assigned":
         return i18n("ntfCoachClientAssignedBody", { coach: text("coach_nickname") || "—", client: client() });
@@ -762,6 +768,8 @@ export function useNotificationText() {
         return i18n("stfNotifAppointmentCancelledTitle");
       case "class_cancelled":
         return i18n("ntfClassCancelledTitle");
+      case "class_restored":
+        return i18n("ntfClassRestoredTitle");
       case "coach_client_assigned":
         return i18n("ntfCoachClientAssignedTitle");
       case "coach_note_viewed":
@@ -1188,6 +1196,8 @@ const FILTER_TYPES: Record<FilterTab, string[] | null> = {
     "appointment_cancelled",
     // ADR-200
     "class_cancelled",
+    // ADR-860
+    "class_restored",
   ],
 };
 

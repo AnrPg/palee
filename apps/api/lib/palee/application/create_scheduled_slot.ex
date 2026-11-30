@@ -48,7 +48,7 @@ defmodule Palee.Application.CreateScheduledSlot do
          {:ok, slots} <-
            if(listed?, do: create_many(context, params, items), else: one(context, hd(items))) do
       # ADR-860: the classes just created can go again.
-      Palee.Application.Undo.Scheduling.ClassEdits.offer_create(slots, params)
+      Palee.Application.Undo.Scheduling.ClassEdits.offer_create(context, slots, params)
       {:ok, slots}
     end
   end

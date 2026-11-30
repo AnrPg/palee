@@ -167,6 +167,57 @@ defmodule PaleeWeb.Undo.SchedulingUndoTest do
       assert [_one] = cancelled_notices(member)
     end
 
+    test "after the hold the undo tells each member the class is on again, once", ctx do
+      {_conn, class} = create_class(ctx)
+      member = member_booking(ctx, class["id"])
+      change(ctx, ctx.owner, class["id"], %{action: "cancel"}) |> json_response(200)
+      Oban.drain_queue(queue: :notifications, with_scheduled: true)
+      assert [_cancelled] = cancelled_notices(member)
+
+      age_last_entry(ctx)
+      assert %{"code" => "notice_confirm_required"} = undo(ctx, 409)
+
+      ctx.owner
+      |> send_json(:post, "#{ctx.staff}/undo", %{confirm_notice: true})
+      |> json_response(200)
+
+      assert [%{status: :approved}] = slot(ctx, class["id"]).bookings
+
+      assert [%{type: "class_restored"}] =
+               member.id
+               |> Notifications.list_for_user()
+               |> Enum.filter(&(&1.type == "class_restored"))
+    end
+
+    test "a place that cannot come back keeps the class cancelled", ctx do
+      {_conn, class} = create_class(ctx, %{capacity: 2})
+      _first = member_booking(ctx, class["id"])
+      _second = member_booking(ctx, class["id"])
+      change(ctx, ctx.owner, class["id"], %{action: "cancel"}) |> json_response(200)
+
+      # Only one place is left by the time of the undo.
+      Repo.update_all(
+        from(slot in Palee.Scheduling.ScheduledClass, where: slot.id == ^class["id"]),
+        set: [capacity: 1]
+      )
+
+      assert %{"code" => "undo_conflict"} = undo(ctx, 409)
+      assert %{cancelled_at: %DateTime{}, bookings: []} = slot(ctx, class["id"])
+    end
+
+    test "the held notice goes out once, however often the job runs", ctx do
+      {_conn, class} = create_class(ctx)
+      member = member_booking(ctx, class["id"])
+      change(ctx, ctx.owner, class["id"], %{action: "cancel"}) |> json_response(200)
+
+      [job] = all_enqueued(worker: Palee.Workers.ClassCancelNoticeJob)
+      classes = job.args["classes"]
+      Palee.Application.ClassCancelNotices.deliver(ctx.context, classes)
+      Palee.Application.ClassCancelNotices.deliver(ctx.context, classes)
+
+      assert [_one] = cancelled_notices(member)
+    end
+
     test "a cancel that released a waitlist place is not offered", ctx do
       {_conn, class} = create_class(ctx, %{capacity: 1})
       _member = member_booking(ctx, class["id"])
@@ -233,6 +284,71 @@ defmodule PaleeWeb.Undo.SchedulingUndoTest do
 
       assert %{"code" => "undo_conflict"} = undo(ctx, 409)
       assert slot(ctx, class["id"])
+    end
+
+    test "an edit that also changes the WODs gives one undo that restores it all", ctx do
+      fran = workout_fixture(ctx.owner_user, %{title: "Fran"})
+      grace = workout_fixture(ctx.owner_user, %{title: "Grace"})
+      {_conn, class} = create_class(ctx, %{master_workout_id: fran.id})
+      before = Palee.Scheduling.Domain.ClassWorkouts.ids(slot(ctx, class["id"]))
+      path = "#{ctx.admin}/schedule/slots/#{class["id"]}"
+
+      conn =
+        send_json(
+          ctx.owner,
+          :patch,
+          path,
+          edit(ctx, %{
+            name: "Two WODs",
+            capacity: 10,
+            master_workout_id: hd(before),
+            additional_workout_ids: [grace.id]
+          })
+        )
+
+      assert json_response(conn, 200)
+      assert %{"action" => "class.update"} = offered(conn)
+      assert [_first, _second] = Palee.Scheduling.Domain.ClassWorkouts.ids(slot(ctx, class["id"]))
+
+      undo(ctx)
+      restored = slot(ctx, class["id"])
+      assert restored.name == "Morning WOD"
+      assert Palee.Scheduling.Domain.ClassWorkouts.ids(restored) == before
+      # The create before it is still there to undo: nothing was lost.
+      assert %{"done" => %{"action" => "class.create"}} = undo(ctx)
+      assert is_nil(slot(ctx, class["id"]))
+    end
+
+    test "a create with extra WODs gives one undo", ctx do
+      grace = workout_fixture(ctx.owner_user, %{title: "Grace"})
+      {conn, class} = create_class(ctx, %{additional_workout_ids: [grace.id]})
+      assert %{"action" => "class.create"} = offered(conn)
+
+      undo(ctx)
+      assert is_nil(slot(ctx, class["id"]))
+    end
+
+    test "the undo of a create refuses a class someone edited since, and names them", ctx do
+      {_conn, class} = create_class(ctx)
+      path = "#{ctx.admin}/schedule/slots/#{class["id"]}"
+
+      send_json(ctx.other, :patch, path, edit(ctx, %{name: "Renamed", capacity: 10}))
+      |> json_response(200)
+
+      assert %{"code" => "undo_conflict", "details" => %{"by_user_id" => by}} = undo(ctx, 409)
+      assert by == ctx.other_user.id
+      assert %{name: "Renamed"} = slot(ctx, class["id"])
+    end
+
+    test "the undo of a create over several branches removes all or none", ctx do
+      {:ok, north} = Palee.Facility.create_location(ctx.context, %{name: "North"})
+      {:ok, south} = Palee.Facility.create_location(ctx.context, %{name: "South"})
+      {conn, _class} = create_class(ctx, %{location_ids: [north.id, south.id]})
+      ids = conn |> json_response(201) |> Map.fetch!("slots") |> Enum.map(& &1["id"])
+      _member = member_booking(ctx, List.last(ids))
+
+      assert %{"code" => "undo_conflict"} = undo(ctx, 409)
+      assert Enum.all?(ids, &slot(ctx, &1))
     end
 
     test "a deleted class comes back with the same content", ctx do
@@ -370,6 +486,21 @@ defmodule PaleeWeb.Undo.SchedulingUndoTest do
                &(is_nil(&1.cancelled_at) and &1.id != id)
              )
     end
+  end
+
+  # The newest action happened before the hold: members heard of it.
+  defp age_last_entry(ctx) do
+    {:ok, %{undo: entry}} = Palee.Undo.state(ctx.context)
+    held = DateTime.add(DateTime.utc_now(), -(Palee.Undo.hold_seconds() + 1), :second)
+
+    Repo.update_all(
+      from(e in Palee.Undo.Entry, where: e.id != ^entry.id),
+      set: [inserted_at: DateTime.add(held, -1, :second)]
+    )
+
+    Repo.update_all(from(e in Palee.Undo.Entry, where: e.id == ^entry.id),
+      set: [inserted_at: held]
+    )
   end
 
   defp list_named(ctx, name) do

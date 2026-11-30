@@ -4531,6 +4531,8 @@
     "ntfClassCancelledTitle": "Aula cancelada",
     "ntfClassCancelledBody": "{class} ({time}) foi cancelada. O teu lugar foi libertado.",
     "ntfClassCancelledReasonBody": "{class} ({time}) foi cancelada: {reason}. O teu lugar foi libertado.",
+    "ntfClassRestoredTitle": "A aula volta a realizar-se",
+    "ntfClassRestoredBody": "{class} ({time}) volta a realizar-se. O teu lugar voltou.",
     "apiErrorInvalidSeriesEvery": "Escolhe uma aula em cada 1 a 52.",
     "apiErrorInvalidClassAction": "Ação de aula desconhecida.",
     "apiErrorClassCancelled": "Esta aula está cancelada.",

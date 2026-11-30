@@ -20,7 +20,7 @@ defmodule Palee.Application.Undo.Scheduling.ClassState do
   import Palee.Application.Undo.Area, only: [expect: 1]
 
   alias Palee.Application.{ChangeClassState, ClassCancelNotices, SeriesScope, SubmitBooking}
-  alias Palee.{Identity, Scheduling, Trials, Undo}
+  alias Palee.{Identity, Notifications, Scheduling, Trials, Undo}
   alias Palee.Scheduling.Domain.ClassState, as: Rules
 
   require Logger
@@ -124,17 +124,23 @@ defmodule Palee.Application.Undo.Scheduling.ClassState do
     end
   end
 
-  # Brings the classes back, then the places their cancel released.
+  # Brings the classes back and the places their cancel released, in one
+  # transaction: a place that cannot come back (the class is full, started,
+  # the person is booked elsewhere in it or has no visit left) is a conflict
+  # and the classes stay cancelled.
   def run("class.uncancel", %{"slots" => held} = args, context) do
     ids = Enum.map(held, & &1["id"])
+    seats = args["bookings"] || []
 
     with {:ok, slots} <- slots(context, ids),
          :ok <- expect(still_cancelled?(slots, held)),
-         :ok <- each(context, ids, %{"action" => "restore"}) do
-      reasons = Enum.map(slots, &reason/1)
-      sent? = Enum.any?(slots, &notice_sent?/1)
-      seats = rebook(context, args["bookings"] || [], sent?)
-      {:ok, %{"slots" => reasons, "bookings" => seats}}
+         {:ok, rebooked} <-
+           Scheduling.transaction(context, fn ->
+             with :ok <- each(context, ids, %{"action" => "restore"}),
+                  do: rebook(context, seats)
+           end) do
+      announce(context, rebooked, slots, args["notice_sent"] == true)
+      {:ok, %{"slots" => Enum.map(slots, &reason/1), "bookings" => seats}}
     end
   end
 
@@ -167,16 +173,12 @@ defmodule Palee.Application.Undo.Scheduling.ClassState do
     end)
   end
 
-  # Members heard of the cancel once the hold passed.
-  defp notice_sent?(%{cancelled_at: %DateTime{} = at}),
-    do: DateTime.diff(DateTime.utc_now(), at, :millisecond) >= Undo.hold_seconds() * 1_000
-
-  defp notice_sent?(_slot), do: false
-
   # Each place comes back as staff place a member (no booking window, no
-  # documents gate); one that cannot (the package ran out since) is logged.
-  defp rebook(context, seats, sent?) do
-    Enum.flat_map(seats, fn %{"user_id" => user_id, "slot_id" => slot_id} ->
+  # documents gate); capacity, timing and the person's package still apply.
+  defp rebook(context, seats) do
+    seats
+    |> Enum.reduce_while({:ok, []}, fn %{"user_id" => user_id, "slot_id" => slot_id},
+                                       {:ok, acc} ->
       now = DateTime.utc_now()
 
       with %{} = user <- Identity.find_by_id(user_id),
@@ -188,14 +190,51 @@ defmodule Palee.Application.Undo.Scheduling.ClassState do
                package_rule: false,
                now: now
              ) do
-        if sent?, do: SubmitBooking.announce(context, slot, booking, now)
-        [seat(user_id, slot_id)]
+        {:cont, {:ok, [{slot, booking} | acc]}}
       else
         other ->
-          Logger.warning("undo_class_cancel_rebook_failed user_id=#{user_id} #{inspect(other)}")
-          []
+          Logger.info("undo_class_cancel_rebook_refused user_id=#{user_id} #{inspect(other)}")
+          {:halt, {:error, :conflict}}
       end
     end)
+    |> case do
+      {:ok, rebooked} -> {:ok, Enum.reverse(rebooked)}
+      error -> error
+    end
+  end
+
+  # The schedules refresh either way. Inside the hold nobody heard of the
+  # cancel, so nobody hears of this; after it each person is told the class
+  # is on again (once per class and cancel) and gets the booking email.
+  defp announce(context, rebooked, cancelled, notice_sent?) do
+    moments = Map.new(cancelled, &{&1.id, &1.cancelled_at})
+
+    Enum.each(rebooked, fn {slot, booking} ->
+      SubmitBooking.broadcast_booking_event(slot, booking)
+      SubmitBooking.broadcast_entitlement_change(booking.user_id)
+      if notice_sent?, do: correct(context, slot, booking, moments[slot.id])
+    end)
+  end
+
+  defp correct(context, slot, booking, cancelled_at) do
+    now = DateTime.utc_now()
+
+    Palee.DomainEvents.publish(:booking_made, %{
+      organization_id: context.organization_id,
+      scheduled_class_id: slot.id,
+      booking_id: booking.id,
+      user_id: booking.user_id,
+      at: now
+    })
+
+    Notifications.process_event("class_restored", %{
+      user_id: booking.user_id,
+      organization_id: context.organization_id,
+      scheduled_class_id: slot.id,
+      class_name: slot.name,
+      class_starts_at: slot.scheduled_at,
+      cancelled_at: cancelled_at
+    })
   end
 
   defp current_seats(slots) do

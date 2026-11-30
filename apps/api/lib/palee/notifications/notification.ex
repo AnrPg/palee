@@ -36,6 +36,8 @@ defmodule Palee.Notifications.Notification do
     :appointment_booked,
     :appointment_cancelled,
     :class_cancelled,
+    # ADR-860: a cancel undone after the members heard of it.
+    :class_restored,
     :coach_client_assigned,
     :inventory_repair_needed,
     :cleaning_point_not_cleaned,

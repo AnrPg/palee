@@ -4531,6 +4531,8 @@
     "ntfClassCancelledTitle": "Les geannuleerd",
     "ntfClassCancelledBody": "{class} ({time}) is geannuleerd. Je plek is vrijgegeven.",
     "ntfClassCancelledReasonBody": "{class} ({time}) is geannuleerd: {reason}. Je plek is vrijgegeven.",
+    "ntfClassRestoredTitle": "Les gaat toch door",
+    "ntfClassRestoredBody": "{class} ({time}) gaat toch door. Je plek is terug.",
     "apiErrorInvalidSeriesEvery": "Kies elke 1 tot 52 lessen.",
     "apiErrorInvalidClassAction": "Onbekende lesactie.",
     "apiErrorClassCancelled": "Deze les is geannuleerd.",
