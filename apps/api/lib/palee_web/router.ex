@@ -297,6 +297,8 @@ defmodule PaleeWeb.Router do
     plug(PaleeWeb.Plugs.RequireRouteCapability)
     # ADR-760: every change staff make goes to the «Αρχείο ενεργειών».
     plug(PaleeWeb.Plugs.RecordActivity)
+    # ADR-860: what the person may undo.
+    plug(PaleeWeb.Plugs.OfferUndo)
   end
 
   pipeline :tenant_staff do
@@ -319,6 +321,7 @@ defmodule PaleeWeb.Router do
     plug(PaleeWeb.Plugs.ResolveTenantContext)
     plug(PaleeWeb.Plugs.RequireRouteCapability)
     plug(PaleeWeb.Plugs.RecordActivity)
+    plug(PaleeWeb.Plugs.OfferUndo)
   end
 
   pipeline :tenant_member do
@@ -1184,6 +1187,10 @@ defmodule PaleeWeb.Router do
     ])
 
     get("/members", StaffController, :index)
+    # ADR-860: undo and redo of the person's own actions.
+    get("/undo", StaffUndoController, :show)
+    post("/undo", StaffUndoController, :undo)
+    post("/redo", StaffUndoController, :redo)
     get("/clients/:user_id/coach-notes", CoachNotesController, :index)
     # ADR-229: a client's weekly goal, set by their coach or full-scope staff.
     get("/clients/:user_id/training-goal", TrainingGoalController, :client_show)

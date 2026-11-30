@@ -21815,6 +21815,11 @@
       "question": "Undo {name}'s check-in? They checked in themselves.",
       "keep": "Keep",
       "confirm": "Undo check-in"
+    },
+    "actions": {
+      "checkIn": "Check-in",
+      "late": "Running late",
+      "write": "Write how it went"
     }
   },
   "StaffUndo": {

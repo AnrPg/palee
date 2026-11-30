@@ -8,6 +8,8 @@ defmodule Palee.ActivityLog.Ports.ActivityLogStore do
           optional(:reader_id) => Ecto.UUID.t(),
           optional(:person_user_id) => Ecto.UUID.t(),
           optional(:actor_user_id) => Ecto.UUID.t(),
+          optional(:not_actor_user_id) => Ecto.UUID.t(),
+          optional(:subject) => %{optional(String.t()) => String.t()},
           optional(:actions) => [String.t()],
           optional(:from) => DateTime.t(),
           optional(:to) => DateTime.t(),

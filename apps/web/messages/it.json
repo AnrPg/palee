@@ -21815,6 +21815,11 @@
       "question": "Annullare il check-in di {name}? L'ha fatto da sé.",
       "keep": "Tieni",
       "confirm": "Annulla check-in"
+    },
+    "actions": {
+      "checkIn": "Check-in",
+      "late": "Arrivo un po' tardi",
+      "write": "Scrivi com'è andata"
     }
   },
   "StaffUndo": {

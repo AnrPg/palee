@@ -2,7 +2,7 @@ defmodule Palee.Infrastructure.Tenancy.Audit do
   alias Palee.Repo
 
   @ready_tenant_tables ~w(
-    activity_log_entries activity_log_backfills
+    activity_log_entries activity_log_backfills undo_entries
     class_types scheduling_settings class_series scheduled_classes bookings day_workouts
     day_workout_workouts
     scheduled_class_workouts

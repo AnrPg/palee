@@ -59,6 +59,7 @@ defmodule Palee.Application.TenantDataContexts do
     Shop,
     Spaces,
     Trials,
+    Undo,
     Wallet,
     Wellbeing,
     Wellness,
@@ -69,6 +70,7 @@ defmodule Palee.Application.TenantDataContexts do
 
   @purgeable [
     ActivityLog,
+    Undo,
     BoxData,
     Integrations,
     Access,

@@ -22,6 +22,7 @@
 		A1730000000000000000000D /* PaleeGeofencePlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1730000000000000000000C /* PaleeGeofencePlugin.swift */; };
 		A1730000000000000000000F /* PaleeNfcPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1730000000000000000000E /* PaleeNfcPlugin.swift */; };
 		A17300000000000000000011 /* PaleeVivaTerminalPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = A17300000000000000000010 /* PaleeVivaTerminalPlugin.swift */; };
+		A85000000000000000000011 /* PaleeMomentNotifications.swift in Sources */ = {isa = PBXBuildFile; fileRef = A85000000000000000000010 /* PaleeMomentNotifications.swift */; };
 		A2560000000000000000000B /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = A2560000000000000000000A /* InfoPlist.strings */; };
 		A2560000000000000000000F /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = A2560000000000000000000E /* PrivacyInfo.xcprivacy */; };
 /* End PBXBuildFile section */
@@ -43,6 +44,7 @@
 		A1730000000000000000000C /* PaleeGeofencePlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaleeGeofencePlugin.swift; sourceTree = "<group>"; };
 		A1730000000000000000000E /* PaleeNfcPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaleeNfcPlugin.swift; sourceTree = "<group>"; };
 		A17300000000000000000010 /* PaleeVivaTerminalPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaleeVivaTerminalPlugin.swift; sourceTree = "<group>"; };
+		A85000000000000000000010 /* PaleeMomentNotifications.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaleeMomentNotifications.swift; sourceTree = "<group>"; };
 		958DCC722DB07C7200EA8C5F /* debug.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = debug.xcconfig; path = ../debug.xcconfig; sourceTree = SOURCE_ROOT; };
 		A2560000000000000000000C /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		A2560000000000000000000D /* el */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = el; path = el.lproj/InfoPlist.strings; sourceTree = "<group>"; };
@@ -90,6 +92,7 @@
 				A1730000000000000000000C /* PaleeGeofencePlugin.swift */,
 				A1730000000000000000000E /* PaleeNfcPlugin.swift */,
 				A17300000000000000000010 /* PaleeVivaTerminalPlugin.swift */,
+				A85000000000000000000010 /* PaleeMomentNotifications.swift */,
 				504EC30B1FED79650016851F /* Main.storyboard */,
 				504EC30E1FED79650016851F /* Assets.xcassets */,
 				504EC3101FED79650016851F /* LaunchScreen.storyboard */,
@@ -194,6 +197,7 @@
 				A1730000000000000000000D /* PaleeGeofencePlugin.swift in Sources */,
 				A1730000000000000000000F /* PaleeNfcPlugin.swift in Sources */,
 				A17300000000000000000011 /* PaleeVivaTerminalPlugin.swift in Sources */,
+				A85000000000000000000011 /* PaleeMomentNotifications.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -344,14 +348,14 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = App/App.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				INFOPLIST_FILE = App/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 3.0.0;
+				MARKETING_VERSION = 3.1.0;
 				OTHER_SWIFT_FLAGS = "$(inherited) \"-D\" \"COCOAPODS\" \"-DDEBUG\"";
 				PRODUCT_BUNDLE_IDENTIFIER = app.palee.member;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -367,14 +371,14 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = App/App.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				INFOPLIST_FILE = App/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 3.0.0;
+				MARKETING_VERSION = 3.1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = app.palee.member;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "";

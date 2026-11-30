@@ -72,6 +72,8 @@ defmodule Palee.Infrastructure.ActivityLog.EctoActivityLogStore do
     |> visible(filters)
     |> by_person(filters[:person_user_id])
     |> by_actor(filters[:actor_user_id])
+    |> not_by_actor(filters[:not_actor_user_id])
+    |> by_subject(filters[:subject])
     |> by_actions(filters[:actions])
     |> by_window(filters[:from], filters[:to])
     |> by_query(filters[:query], filters[:matching_user_ids] || [])
@@ -160,6 +162,17 @@ defmodule Palee.Infrastructure.ActivityLog.EctoActivityLogStore do
 
   defp by_actor(query, nil), do: query
   defp by_actor(query, user_id), do: where(query, [e], e.actor_user_id == ^user_id)
+
+  defp not_by_actor(query, nil), do: query
+
+  defp not_by_actor(query, user_id),
+    do: where(query, [e], is_nil(e.actor_user_id) or e.actor_user_id != ^user_id)
+
+  # ADR-860: rows that named the same ids (JSONB containment).
+  defp by_subject(query, subject) when is_map(subject) and map_size(subject) > 0,
+    do: where(query, [e], fragment("? @> ?", e.subject, ^subject))
+
+  defp by_subject(query, _subject), do: query
 
   defp by_actions(query, actions) when is_list(actions) and actions != [],
     do: where(query, [e], e.action in ^actions)

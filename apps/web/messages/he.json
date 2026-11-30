@@ -21815,6 +21815,11 @@
       "question": "לבטל את הצ'ק-אין של {name}? עשו זאת בעצמם.",
       "keep": "השאר",
       "confirm": "בטל צ'ק-אין"
+    },
+    "actions": {
+      "checkIn": "Check-in",
+      "late": "מאחר/ת קצת",
+      "write": "כתוב/י איך היה"
     }
   },
   "StaffUndo": {

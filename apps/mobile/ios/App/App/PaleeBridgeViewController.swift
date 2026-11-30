@@ -13,5 +13,10 @@ class PaleeBridgeViewController: CAPBridgeViewController {
         bridge?.registerPluginInstance(PaleeNfcPlugin())
         // ADR-249: Tap to Pay through the Viva.com Terminal app.
         bridge?.registerPluginInstance(PaleeVivaTerminalPlugin())
+        // ADR-850: the class pushes' buttons, answered without opening Palee.
+        bridge?.registerPluginInstance(PaleeNotificationsPlugin())
+        if let router = bridge?.notificationRouter {
+            PaleeMomentNotifications.shared.attach(router: router)
+        }
     }
 }

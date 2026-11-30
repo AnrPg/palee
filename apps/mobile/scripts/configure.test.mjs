@@ -66,9 +66,9 @@ test("the entitlements setting is added to both build configurations once", () =
   assert.equal(withEntitlementsSetting(once), once);
 });
 
-test("the store version is 3.0.0 and the build number may come from the environment", () => {
-  assert.deepEqual(resolveRelease({}), { version: "3.0.0", build: 1 });
-  assert.deepEqual(resolveRelease({ PALEE_BUILD_NUMBER: " 42 " }), { version: "3.0.0", build: 42 });
+test("the store version is 3.1.0 (ADR-850: push buttons) and the build number may come from the environment", () => {
+  assert.deepEqual(resolveRelease({}), { version: "3.1.0", build: 2 });
+  assert.deepEqual(resolveRelease({ PALEE_BUILD_NUMBER: " 42 " }), { version: "3.1.0", build: 42 });
   assert.throws(() => resolveRelease({ PALEE_BUILD_NUMBER: "0" }), /build number/);
   assert.throws(() => resolveRelease({ PALEE_BUILD_NUMBER: "1.5" }), /build number/);
   assert.throws(() => resolveRelease({ PALEE_BUILD_NUMBER: "2100000001" }), /build number/);

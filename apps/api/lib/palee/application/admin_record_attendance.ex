@@ -34,6 +34,7 @@ defmodule Palee.Application.AdminRecordAttendance do
         })
 
         announce_attendance(attendance)
+        offer_undo(attendance)
 
         {:ok, attendance}
       end
@@ -89,6 +90,26 @@ defmodule Palee.Application.AdminRecordAttendance do
       }
     )
   end
+
+  # ADR-860: a «Ήρθε» by staff can be taken back; a no-show or a cancelled
+  # attendance is not taken back by the class page, so none is offered.
+  defp offer_undo(%{status: "attended"} = attendance) do
+    Palee.Undo.offer(%{
+      undo:
+        {"attendance.remove",
+         %{
+           slot_id: attendance.scheduled_class_id,
+           user_id: attendance.user_id,
+           attendance_id: attendance.id
+         }},
+      redo:
+        {"attendance.record",
+         %{slot_id: attendance.scheduled_class_id, user_id: attendance.user_id}},
+      label: Palee.Application.UndoOperations.person_label(attendance.user_id)
+    })
+  end
+
+  defp offer_undo(_attendance), do: :ok
 
   defp no_show_waived?(context, %{scheduled_class: %{scheduled_at: _} = slot, user_id: user_id}),
     do: BookingTerms.for_slot(context, user_id, slot).no_show_penalty_waived

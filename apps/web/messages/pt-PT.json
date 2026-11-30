@@ -21815,6 +21815,11 @@
       "question": "Anular o check-in de {name}? Fez o check-in sozinho/a.",
       "keep": "Manter",
       "confirm": "Anular check-in"
+    },
+    "actions": {
+      "checkIn": "Check-in",
+      "late": "Vou chegar um pouco atrasado",
+      "write": "Escreve como correu"
     }
   },
   "StaffUndo": {
