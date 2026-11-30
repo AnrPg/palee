@@ -264,7 +264,7 @@ test.describe("Schedule › day WOD", () => {
     await expect(page.getByTestId("class-day-wod-note")).toContainText("From the day WOD");
   });
 
-  test("ANR 2026-11-30: «+ WOD» adds a WOD to a set day WOD; «Change» and «Remove» belong to each WOD", async ({ page }) => {
+  test("ANR 2026-11-30: adding a WOD to a set day WOD sits above the WODs; each WOD's actions are in its ⋯", async ({ page }) => {
     await asOwner(page);
     await page.route("**/api/org/box1/admin/workouts/choices/suggested?**", (route) =>
       route.fulfill(json({ same_day: [fran, grace], recent: [], newest: [] })),
@@ -298,9 +298,9 @@ test.describe("Schedule › day WOD", () => {
     const add = list.getByTestId("day-wod-add-more");
     await expect(add).toBeVisible();
     await add.click();
-    const grace = page.getByRole("option", { name: /Grace/ });
-    await expect(grace).toBeVisible();
-    await grace.click();
+    const graceOption = page.getByRole("option", { name: /Grace/ });
+    await expect(graceOption).toBeVisible();
+    await graceOption.click();
 
     await expect.poll(() => saves.at(-1)).toMatchObject({
       date: tomorrow,

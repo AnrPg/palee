@@ -346,6 +346,10 @@ test.describe("member", () => {
     await page.goto("/workouts/exec-1/execute");
     await expect(page).toHaveURL(/\/workouts\/free-text\/execute/);
     await page.getByRole("button", { name: "Done", exact: true }).click();
+    // ADR-850: a class run first asks «How did the class go?» → Skip.
+    const classFeel = page.getByTestId("class-feel-step");
+    await expect(classFeel.getByRole("heading", { name: "How did the class go?" })).toBeVisible();
+    await classFeel.getByRole("button", { name: "Skip", exact: true }).click();
     // No scored sections → Next; then the comments step → Skip.
     await page.getByRole("button", { name: "Next →" }).click();
     await page.getByRole("button", { name: "Skip →" }).click();
