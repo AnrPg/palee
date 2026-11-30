@@ -68,6 +68,13 @@ defmodule Palee.Scheduling.Ports.SchedulingStore do
   @callback list_slots_window(TenantContext.t(), DateTime.t(), DateTime.t(), keyword()) :: [map()]
   @callback list_slots_by_ids(TenantContext.t(), [Ecto.UUID.t()]) :: [map()]
   @callback list_slots_missing_workout(TenantContext.t(), DateTime.t(), DateTime.t()) :: [map()]
+  @doc """
+  ADR-850: every approved member seat (no guest seats) of the classes not
+  cancelled whose start (`:start`) or end (`:end`) falls in `(from, to]`.
+  """
+  @callback list_class_seats(TenantContext.t(), :start | :end, DateTime.t(), DateTime.t()) :: [
+              map()
+            ]
   @callback class_workout_usage(TenantContext.t(), DateTime.t(), DateTime.t(), keyword()) :: [
               %{workout_id: Ecto.UUID.t(), last_scheduled_at: DateTime.t()}
             ]
@@ -104,6 +111,8 @@ defmodule Palee.Scheduling.Ports.SchedulingStore do
   @callback list_user_attendance(TenantContext.t(), Ecto.UUID.t(), [Ecto.UUID.t()]) :: map()
   @callback last_attended_at(TenantContext.t(), Ecto.UUID.t()) :: DateTime.t() | nil
   @callback list_class_attendance(TenantContext.t(), [Ecto.UUID.t()]) :: map()
+  @doc "ADR-850: like `list_class_attendance/2`, with who marked it (`source`) and when."
+  @callback list_class_attendance_marks(TenantContext.t(), [Ecto.UUID.t()]) :: map()
   @callback get_attendance_for_user_class(TenantContext.t(), Ecto.UUID.t(), Ecto.UUID.t()) ::
               map() | nil
   @callback get_approved_booking_for_class(TenantContext.t(), Ecto.UUID.t(), Ecto.UUID.t()) ::

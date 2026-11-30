@@ -152,6 +152,10 @@ defmodule Palee.Scheduling.SchedulingStore do
     do: tenant_call(context, :list_slots_missing_workout, [from, to])
 
   @impl true
+  def list_class_seats(context, edge, from, to),
+    do: tenant_call(context, :list_class_seats, [edge, from, to])
+
+  @impl true
   def class_workout_usage(context, from, to, opts),
     do: tenant_call(context, :class_workout_usage, [from, to, opts])
 
@@ -215,6 +219,10 @@ defmodule Palee.Scheduling.SchedulingStore do
   @impl true
   def list_class_attendance(context, slot_ids),
     do: tenant_call(context, :list_class_attendance, [slot_ids])
+
+  @impl true
+  def list_class_attendance_marks(context, slot_ids),
+    do: tenant_call(context, :list_class_attendance_marks, [slot_ids])
 
   @impl true
   def get_attendance_for_user_class(context, user_id, scheduled_class_id),

@@ -12389,12 +12389,21 @@
       "account": {
         "title": "Konto & Zahlungen",
         "hint": "Sicherheit, Rechnungen, Verlängerungen und Bestellungen"
+      },
+      "class_before": {
+        "title": "5′ vorher: Check-in",
+        "hint": "Ein Anstoß 5′ vor deiner gebuchten Stunde, mit Check-in in der Benachrichtigung"
+      },
+      "class_after": {
+        "title": "Danach: «Wie war's?»",
+        "hint": "15′ nach der Stunde: ein Tipp, wie es war, gespeichert in deinem Journal"
       }
     },
     "bookingEmail": {
       "title": "Buchungs-E-Mail mit Kalendereinladung",
       "hint": "Eine E-Mail, wenn du einen Kurs buchst und wenn er sich ändert oder abgesagt wird, mit der Einladung für deinen Kalender"
-    }
+    },
+    "classMoments": "Vor & nach der Stunde"
   },
   "NotificationActions": {
     "delete": "Diese Benachrichtigung löschen",
@@ -21776,5 +21785,32 @@
     "saved": "Gespeichert",
     "corporateKept": "Rechnungen an {name} · {taxId}",
     "corporateMissing": "Keine Rechnungsdaten: Die Periodenrechnungen werden nicht als Steuerbelege ausgestellt."
+  },
+  "ClassMoments": {
+    "question": "Wie war die Stunde?",
+    "feel": {
+      "tough": "Hart",
+      "good": "Gut",
+      "great": "Super"
+    },
+    "skip": "Überspringen",
+    "loading": "Einen Moment…",
+    "saveError": "Nicht gespeichert. Versuch es noch einmal.",
+    "starters": {
+      "wentWell": "Was lief gut?",
+      "doDifferently": "Was mache ich anders?",
+      "howFelt": "Wie habe ich mich gefühlt?",
+      "hardest": "Was war schwer?"
+    },
+    "markedBy": {
+      "self": "Check-in über die App",
+      "scan": "Check-in per Scan",
+      "staff": "Vom Staff markiert"
+    },
+    "undo": {
+      "question": "Check-in von {name} zurücknehmen? Die Person hat selbst eingecheckt.",
+      "keep": "Behalten",
+      "confirm": "Check-in zurücknehmen"
+    }
   }
 }

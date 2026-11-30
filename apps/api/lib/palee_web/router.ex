@@ -232,6 +232,12 @@ defmodule PaleeWeb.Router do
     plug(PaleeWeb.Plugs.RateLimit, max: 30, interval: 60_000, bucket: "payment-connect")
   end
 
+  # ADR-850: the buttons of a class's notifications, answered by phones at
+  # the box (many behind one address) without a session.
+  pipeline :class_moment_public do
+    plug(PaleeWeb.Plugs.RateLimit, max: 300, interval: 60_000, bucket: "class-moments")
+  end
+
   pipeline :email_unsubscribe do
     plug(PaleeWeb.Plugs.RateLimit, max: 30, interval: 60_000, bucket: "email-unsubscribe")
   end
@@ -455,6 +461,13 @@ defmodule PaleeWeb.Router do
     pipe_through([:api, :public_box_rate_limited])
 
     get("/", PlatformPlanController, :index_public)
+  end
+
+  # ADR-850: «Check-in», «Αργώ λίγο» and «Πώς πήγε;» on the notification.
+  scope "/api/public/class-moments", PaleeWeb do
+    pipe_through([:api, :class_moment_public])
+
+    post("/actions", ClassMomentController, :press)
   end
 
   # ADR-390: the short unsubscribe link of a marketing SMS (no sign-in).
@@ -956,6 +969,20 @@ defmodule PaleeWeb.Router do
     delete("/squads/:id/members/:user_id", PtSquadController, :remove_member)
     post("/squads/:id/archive", PtSquadController, :archive)
     post("/squads/:id/reopen", PtSquadController, :reopen)
+  end
+
+  # ADR-850: the person's «Πώς πήγε;» of a class.
+  scope "/api/org/:organization_slug/me/classes", PaleeWeb do
+    pipe_through([
+      :api,
+      :authenticated,
+      :authenticated_rate_limited,
+      :tenant_member,
+      :tenant_write_rate_limited
+    ])
+
+    get("/:id/feel", ClassMomentController, :show_feel)
+    put("/:id/feel", ClassMomentController, :put_feel)
   end
 
   # ADR-118: standalone training log (class / offline workouts).
@@ -3205,6 +3232,9 @@ defmodule PaleeWeb.Router do
     patch("/:id/complete", ExecutionController, :complete)
     # ADR-374: race your past self; ADR-375: the watch's plan and heart rate.
     get("/:id/pacer", ExecutionPacerController, :show)
+    # ADR-850: «Πώς πήγε;» as the finish wizard's first step on a class run.
+    get("/:id/class-feel", ClassMomentController, :show_execution_feel)
+    put("/:id/class-feel", ClassMomentController, :put_execution_feel)
     post("/:id/splits", ExecutionPacerController, :splits)
     get("/:id/watch-plan", WatchController, :plan)
     # ADR-375 amendment (ANR's D8 rules): ask, start or leave the watch.

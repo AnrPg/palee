@@ -43,6 +43,16 @@ vi.mock("@/components/wellbeing/InjuryWarnings", () => ({
 
 // The goals strip reads through React Query; its own tests cover it.
 vi.mock("@/components/wod-goals/WodGoalsStrip", () => ({ WodGoalsStrip: () => null }));
+// ADR-850: a run that is not of a class passes «Πώς πήγε;» straight on.
+vi.mock("@/components/class-moments/ClassFeel", async () => {
+  const { useEffect } = await import("react");
+  return {
+    ClassFeelStep: ({ onDone }: { onDone: () => void }) => {
+      useEffect(() => onDone(), [onDone]);
+      return null;
+    },
+  };
+});
 vi.mock("@/components/body-devices/PastSelfLane", () => ({ PastSelfLane: () => null }));
 vi.mock("@/components/body-devices/PastSelfResult", () => ({ PastSelfResultCard: () => null }));
 vi.mock("@/components/body-devices/WatchOfferPrompt", () => ({ WatchOfferPrompt: () => null }));

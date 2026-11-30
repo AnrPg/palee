@@ -12389,12 +12389,21 @@
       "account": {
         "title": "Account & payments",
         "hint": "Security, invoices, renewals and orders"
+      },
+      "class_before": {
+        "title": "5′ before: check-in",
+        "hint": "A nudge 5′ before a booked class, with check-in on the notification"
+      },
+      "class_after": {
+        "title": "After: «How did it go?»",
+        "hint": "15′ after a class: one tap on how it went, kept in your Journal"
       }
     },
     "bookingEmail": {
       "title": "Booking email with calendar invite",
       "hint": "One email when you book a class, and when it moves or is cancelled, with the invite for your calendar"
-    }
+    },
+    "classMoments": "Before & after class"
   },
   "NotificationActions": {
     "delete": "Delete this notification",
@@ -21776,5 +21785,32 @@
     "saved": "Saved",
     "corporateKept": "Invoices to {name} · {taxId}",
     "corporateMissing": "No billing details: the period invoices are not issued as tax invoices."
+  },
+  "ClassMoments": {
+    "question": "How did the class go?",
+    "feel": {
+      "tough": "Tough",
+      "good": "Good",
+      "great": "Great"
+    },
+    "skip": "Skip",
+    "loading": "One moment…",
+    "saveError": "Couldn't save. Try again.",
+    "starters": {
+      "wentWell": "What went well?",
+      "doDifferently": "What would I do differently?",
+      "howFelt": "How did I feel?",
+      "hardest": "What was hard?"
+    },
+    "markedBy": {
+      "self": "Checked in from the app",
+      "scan": "Checked in with a scan",
+      "staff": "Marked by staff"
+    },
+    "undo": {
+      "question": "Undo {name}'s check-in? They checked in themselves.",
+      "keep": "Keep",
+      "confirm": "Undo check-in"
+    }
   }
 }

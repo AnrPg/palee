@@ -174,5 +174,19 @@ defmodule Palee.Notifications.Commands.DispatchNotification do
     |> Map.put_new("body", message.body)
     |> Map.put_new("url", message.url)
     |> Map.put_new("locale", locale)
+    |> put_push_actions(Map.get(message, :actions))
   end
+
+  # ADR-850: buttons on the push (a phone shows them even locked), in the
+  # reader's language. The service worker sends the chosen one back with
+  # the payload's `action_token`.
+  defp put_push_actions(payload, [_ | _] = actions),
+    do:
+      Map.put(
+        payload,
+        "push_actions",
+        Enum.map(actions, &%{"action" => &1.action, "title" => &1.title})
+      )
+
+  defp put_push_actions(payload, _none), do: payload
 end

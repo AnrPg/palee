@@ -1024,3 +1024,78 @@ msgstr "Die Box hat dich auf die Warteliste für %{class} (%{time}) gesetzt. Du 
 
 msgid "The box put you on the waitlist for %{class} (%{time}). If a place opens, you are booked automatically."
 msgstr "Die Box hat dich auf die Warteliste für %{class} (%{time}) gesetzt. Wird ein Platz frei, wirst du automatisch gebucht."
+
+msgid "Hey pal, 5′ to go 💪"
+msgstr "Hey pal, in 5′ geht's los 💪"
+
+msgid "Today counts 🔥"
+msgstr "Heute zählt 🔥"
+
+msgid "Let's go for a PR!"
+msgstr "Auf zum PR!"
+
+msgid "%{class} in 5′.\nAt the box? Check in with one tap."
+msgstr "%{class} in 5′.\nSchon in der Box? Check-in mit einem Tipp."
+
+msgid "Check-in"
+msgstr "Check-in"
+
+msgid "Running late"
+msgstr "Ich komme später"
+
+msgid "How did %{class} go?"
+msgstr "Wie war %{class}?"
+
+msgid "Well done for coming 💪 One tap and it goes in your Journal."
+msgstr "Stark, dass du da warst 💪 Ein Tipp und es steht in deinem Journal."
+
+msgid "One tap and it goes in your Journal."
+msgstr "Ein Tipp und es steht in deinem Journal."
+
+msgid "Running a little late"
+msgstr "Kommt etwas später"
+
+msgid "%{name} is running a little late for %{class} (%{when})."
+msgstr "%{name} kommt etwas später zu %{class} (%{when})."
+
+msgid "Tough"
+msgstr "Hart"
+
+msgid "Good"
+msgstr "Gut"
+
+msgid "Great"
+msgstr "Super"
+
+msgid "✓ Checked in to %{class}"
+msgstr "✓ Eingecheckt bei %{class}"
+
+msgid "Have a good workout! Your coach can see it already."
+msgstr "Gutes Training! Dein Coach sieht es schon."
+
+msgid "Check-in didn't go through"
+msgstr "Check-in hat nicht geklappt"
+
+msgid "Open Palee to check in."
+msgstr "Öffne Palee, um einzuchecken."
+
+msgid "Your coach knows you're running late"
+msgstr "Dein Coach weiß, dass du später kommst"
+
+msgid "Check in as soon as you arrive."
+msgstr "Check ein, sobald du da bist."
+
+msgid "✓ %{feeling}: saved to your Journal"
+msgstr "✓ %{feeling}: im Journal gespeichert"
+
+msgid "Want to write how it went? A few words are enough."
+msgstr "Magst du aufschreiben, wie es war? Ein paar Worte reichen."
+
+msgid "Write how it went"
+msgstr "Aufschreiben, wie es war"
+
+msgid "This has expired"
+msgstr "Abgelaufen"
+
+msgid "Open Palee to see your class."
+msgstr "Öffne Palee, um deine Stunde zu sehen."

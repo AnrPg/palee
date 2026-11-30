@@ -12389,12 +12389,21 @@
       "account": {
         "title": "Cuenta y pagos",
         "hint": "Seguridad, facturas, renovaciones y pedidos"
+      },
+      "class_before": {
+        "title": "5′ antes: check-in",
+        "hint": "Un empujón 5′ antes de tu clase reservada, con check-in en la notificación"
+      },
+      "class_after": {
+        "title": "Después: «¿Qué tal fue?»",
+        "hint": "15′ después de la clase: un toque sobre cómo fue, guardado en tu Journal"
       }
     },
     "bookingEmail": {
       "title": "Correo de reserva con invitación de calendario",
       "hint": "Un correo cuando reservas una clase, y cuando cambia o se cancela, con la invitación para tu calendario"
-    }
+    },
+    "classMoments": "Antes y después de la clase"
   },
   "NotificationActions": {
     "delete": "Eliminar esta notificación",
@@ -21776,5 +21785,32 @@
     "saved": "Guardado",
     "corporateKept": "Facturas a {name} · {taxId}",
     "corporateMissing": "Sin datos de facturación: las facturas del periodo no se emiten como facturas fiscales."
+  },
+  "ClassMoments": {
+    "question": "¿Qué tal la clase?",
+    "feel": {
+      "tough": "Duro",
+      "good": "Bien",
+      "great": "Genial"
+    },
+    "skip": "Omitir",
+    "loading": "Un momento…",
+    "saveError": "No se guardó. Inténtalo de nuevo.",
+    "starters": {
+      "wentWell": "¿Qué salió bien?",
+      "doDifferently": "¿Qué haría distinto?",
+      "howFelt": "¿Cómo me sentí?",
+      "hardest": "¿Qué me costó?"
+    },
+    "markedBy": {
+      "self": "Check-in desde la app",
+      "scan": "Check-in con escaneo",
+      "staff": "Marcado por el staff"
+    },
+    "undo": {
+      "question": "¿Deshacer el check-in de {name}? Lo hizo por su cuenta.",
+      "keep": "Mantener",
+      "confirm": "Deshacer check-in"
+    }
   }
 }

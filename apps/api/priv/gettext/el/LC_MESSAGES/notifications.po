@@ -1024,3 +1024,78 @@ msgstr "Το box σε έβαλε στη λίστα αναμονής για το 
 
 msgid "The box put you on the waitlist for %{class} (%{time}). If a place opens, you are booked automatically."
 msgstr "Το box σε έβαλε στη λίστα αναμονής για το %{class} (%{time}). Αν ανοίξει θέση, η κράτησή σου γίνεται αυτόματα."
+
+msgid "Hey pal, 5′ to go 💪"
+msgstr "Hey pal, σε 5′ ξεκινάμε 💪"
+
+msgid "Today counts 🔥"
+msgstr "Σήμερα μετράει 🔥"
+
+msgid "Let's go for a PR!"
+msgstr "Πάμε για PR!"
+
+msgid "%{class} in 5′.\nAt the box? Check in with one tap."
+msgstr "%{class} σε 5′.\nΕίσαι στο box; Κάνε check-in με ένα πάτημα."
+
+msgid "Check-in"
+msgstr "Check-in"
+
+msgid "Running late"
+msgstr "Αργώ λίγο"
+
+msgid "How did %{class} go?"
+msgstr "Πώς πήγε το %{class};"
+
+msgid "Well done for coming 💪 One tap and it goes in your Journal."
+msgstr "Μπράβο που ήρθες 💪 Ένα πάτημα και μπαίνει στο Journal σου."
+
+msgid "One tap and it goes in your Journal."
+msgstr "Ένα πάτημα και μπαίνει στο Journal σου."
+
+msgid "Running a little late"
+msgstr "Αργεί λίγο"
+
+msgid "%{name} is running a little late for %{class} (%{when})."
+msgstr "%{name} αργεί λίγο για το %{class} (%{when})."
+
+msgid "Tough"
+msgstr "Δύσκολα"
+
+msgid "Good"
+msgstr "Καλά"
+
+msgid "Great"
+msgstr "Τέλεια"
+
+msgid "✓ Checked in to %{class}"
+msgstr "✓ Check-in στο %{class}"
+
+msgid "Have a good workout! Your coach can see it already."
+msgstr "Καλή προπόνηση! Ο coach το βλέπει ήδη."
+
+msgid "Check-in didn't go through"
+msgstr "Το check-in δεν έγινε"
+
+msgid "Open Palee to check in."
+msgstr "Άνοιξε το Palee για να κάνεις check-in."
+
+msgid "Your coach knows you're running late"
+msgstr "Ο coach ξέρει ότι αργείς λίγο"
+
+msgid "Check in as soon as you arrive."
+msgstr "Κάνε check-in μόλις φτάσεις."
+
+msgid "✓ %{feeling}: saved to your Journal"
+msgstr "✓ %{feeling}: γράφτηκε στο Journal"
+
+msgid "Want to write how it went? A few words are enough."
+msgstr "Θες να γράψεις πώς πήγε; Λίγα λόγια φτάνουν."
+
+msgid "Write how it went"
+msgstr "Γράψε πώς πήγε"
+
+msgid "This has expired"
+msgstr "Έληξε"
+
+msgid "Open Palee to see your class."
+msgstr "Άνοιξε το Palee για να δεις το τμήμα σου."

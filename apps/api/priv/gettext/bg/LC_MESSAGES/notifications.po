@@ -1024,3 +1024,78 @@ msgstr "Залата те добави в списъка на чакащите �
 
 msgid "The box put you on the waitlist for %{class} (%{time}). If a place opens, you are booked automatically."
 msgstr "Залата те добави в списъка на чакащите за %{class} (%{time}). Ако се освободи място, записът става автоматично."
+
+msgid "Hey pal, 5′ to go 💪"
+msgstr "Hey pal, след 5′ започваме 💪"
+
+msgid "Today counts 🔥"
+msgstr "Днес се брои 🔥"
+
+msgid "Let's go for a PR!"
+msgstr "Давай за PR!"
+
+msgid "%{class} in 5′.\nAt the box? Check in with one tap."
+msgstr "%{class} след 5′.\nВ бокса ли си? Check-in с едно докосване."
+
+msgid "Check-in"
+msgstr "Check-in"
+
+msgid "Running late"
+msgstr "Ще закъснея малко"
+
+msgid "How did %{class} go?"
+msgstr "Как мина %{class}?"
+
+msgid "Well done for coming 💪 One tap and it goes in your Journal."
+msgstr "Браво, че дойде 💪 Едно докосване и е в твоя Journal."
+
+msgid "One tap and it goes in your Journal."
+msgstr "Едно докосване и е в твоя Journal."
+
+msgid "Running a little late"
+msgstr "Закъснява малко"
+
+msgid "%{name} is running a little late for %{class} (%{when})."
+msgstr "%{name}: закъснява малко за %{class} (%{when})."
+
+msgid "Tough"
+msgstr "Трудно"
+
+msgid "Good"
+msgstr "Добре"
+
+msgid "Great"
+msgstr "Супер"
+
+msgid "✓ Checked in to %{class}"
+msgstr "✓ Check-in в %{class}"
+
+msgid "Have a good workout! Your coach can see it already."
+msgstr "Приятна тренировка! Треньорът вече го вижда."
+
+msgid "Check-in didn't go through"
+msgstr "Check-in не мина"
+
+msgid "Open Palee to check in."
+msgstr "Отвори Palee, за да направиш check-in."
+
+msgid "Your coach knows you're running late"
+msgstr "Треньорът знае, че ще закъснееш малко"
+
+msgid "Check in as soon as you arrive."
+msgstr "Направи check-in щом пристигнеш."
+
+msgid "✓ %{feeling}: saved to your Journal"
+msgstr "✓ %{feeling}: записано в Journal"
+
+msgid "Want to write how it went? A few words are enough."
+msgstr "Искаш ли да напишеш как мина? Няколко думи стигат."
+
+msgid "Write how it went"
+msgstr "Напиши как мина"
+
+msgid "This has expired"
+msgstr "Изтече"
+
+msgid "Open Palee to see your class."
+msgstr "Отвори Palee, за да видиш тренировката си."

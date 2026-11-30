@@ -233,6 +233,39 @@ test.describe("Staff class page", () => {
     await expect(page.getByTestId("class-phase")).toHaveText("Now");
   });
 
+  test("ADR-850: staff see that the member checked in from the app, and undoing it asks first", async ({ page }) => {
+    let removed = 0;
+    await asOwner(
+      page,
+      classAt(inMinutes(-10), {
+        bookings: [
+          booking("b-1", "u-maria", "Maria D.", "approved", {
+            attendance_status: "attended",
+            attendance_source: "self",
+            attendance_marked_at: new Date(Date.now() - 12 * 60_000).toISOString(),
+          }),
+        ],
+      }),
+    );
+    await page.route("**/api/org/box1/admin/schedule/slots/slot-1/attendance/u-maria", (route) => {
+      if (route.request().method() === "DELETE") removed += 1;
+      return route.fulfill({ status: 204, body: "" });
+    });
+    await openClass(page);
+
+    const roster = page.getByTestId("class-roster");
+    await expect(roster.getByTestId("class-arrived-how")).toContainText("Checked in from the app");
+    const here = roster.getByRole("button", { name: "Take back «Here» for Maria D." });
+    await expect(here).toBeVisible();
+    await expect(here).toBeEnabled();
+    await here.click();
+    const confirm = roster.getByTestId("class-arrived-undo");
+    await expect(confirm).toContainText("Undo Maria D.'s check-in?");
+    expect(removed).toBe(0);
+    await confirm.getByRole("button", { name: "Undo check-in" }).click();
+    await expect.poll(() => removed).toBe(1);
+  });
+
   test("without a WOD: another class's WOD that day one tap away, never recent ones, and «Choose a WOD» in the bar", async ({ page }) => {
     let linked: unknown = null;
     await asOwner(page, classAt(inMinutes(180), { master_workout_id: null, workout: null, workout_status: "awaiting" }));

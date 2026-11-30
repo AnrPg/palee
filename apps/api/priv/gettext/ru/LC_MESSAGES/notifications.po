@@ -1025,3 +1025,78 @@ msgstr "Зал записал тебя в лист ожидания на %{class
 
 msgid "The box put you on the waitlist for %{class} (%{time}). If a place opens, you are booked automatically."
 msgstr "Зал записал тебя в лист ожидания на %{class} (%{time}). Если освободится место, запись произойдёт автоматически."
+
+msgid "Hey pal, 5′ to go 💪"
+msgstr "Hey pal, через 5′ начинаем 💪"
+
+msgid "Today counts 🔥"
+msgstr "Сегодня считается 🔥"
+
+msgid "Let's go for a PR!"
+msgstr "Вперёд за PR!"
+
+msgid "%{class} in 5′.\nAt the box? Check in with one tap."
+msgstr "%{class} через 5′.\nУже в боксе? Check-in одним касанием."
+
+msgid "Check-in"
+msgstr "Check-in"
+
+msgid "Running late"
+msgstr "Немного опоздаю"
+
+msgid "How did %{class} go?"
+msgstr "Как прошла %{class}?"
+
+msgid "Well done for coming 💪 One tap and it goes in your Journal."
+msgstr "Молодец, что пришли 💪 Одно касание, и это в вашем Journal."
+
+msgid "One tap and it goes in your Journal."
+msgstr "Одно касание, и это в вашем Journal."
+
+msgid "Running a little late"
+msgstr "Немного опаздывает"
+
+msgid "%{name} is running a little late for %{class} (%{when})."
+msgstr "%{name}: немного опаздывает на %{class} (%{when})."
+
+msgid "Tough"
+msgstr "Тяжело"
+
+msgid "Good"
+msgstr "Хорошо"
+
+msgid "Great"
+msgstr "Отлично"
+
+msgid "✓ Checked in to %{class}"
+msgstr "✓ Check-in: %{class}"
+
+msgid "Have a good workout! Your coach can see it already."
+msgstr "Хорошей тренировки! Тренер уже видит."
+
+msgid "Check-in didn't go through"
+msgstr "Check-in не прошёл"
+
+msgid "Open Palee to check in."
+msgstr "Откройте Palee, чтобы сделать check-in."
+
+msgid "Your coach knows you're running late"
+msgstr "Тренер знает, что вы немного опоздаете"
+
+msgid "Check in as soon as you arrive."
+msgstr "Сделайте check-in, как только придёте."
+
+msgid "✓ %{feeling}: saved to your Journal"
+msgstr "✓ %{feeling}: сохранено в Journal"
+
+msgid "Want to write how it went? A few words are enough."
+msgstr "Хотите записать, как прошло? Достаточно пары слов."
+
+msgid "Write how it went"
+msgstr "Записать, как прошло"
+
+msgid "This has expired"
+msgstr "Срок истёк"
+
+msgid "Open Palee to see your class."
+msgstr "Откройте Palee, чтобы увидеть занятие."

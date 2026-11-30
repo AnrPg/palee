@@ -48,6 +48,7 @@ import { Dialog } from "@/components/ui/Dialog";
 import { WodShare } from "@/components/share-card/WodShare";
 import { useShareExport } from "@/components/share-export/useShareExport";
 import { TrainingLogDialog, TrainingLogEntryCard, type TrainingLogDialogState } from "@/components/training-log/TrainingLog";
+import { useLogClassLink } from "@/components/class-moments/use-log-class-link";
 import { useUiLocale } from "@/i18n/use-ui-locale";
 import { useUiTranslations } from "@/i18n/ui";
 import { buildExecutionDocument, renderText } from "@/lib/document-export";
@@ -101,6 +102,7 @@ export function JournalFlow() {
   const [performance, setPerformance] = useState<HistoryEntry | null>(null);
   const [sharingId, setSharingId] = useState<string | null>(null);
   const [logDialog, setLogDialog] = useState<TrainingLogDialogState>({ mode: "closed" });
+  useLogClassLink(token, setLogDialog);
   const [editingNote, setEditingNote] = useState<Extract<TypedJournalItem, { kind: "note" }> | null>(null);
   const [deviceDetail, setDeviceDetail] = useState<{ metrics: DeviceMetrics; title: string } | null>(null);
   const days = useMemo(() => journalFlow(feed.data?.pages ?? []), [feed.data]);

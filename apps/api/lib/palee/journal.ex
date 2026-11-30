@@ -53,6 +53,30 @@ defmodule Palee.Journal do
     do: JournalStore.delete_note(id, user_id, now)
 
   defdelegate get_note_for_user(id, user_id), to: JournalStore
+
+  @doc "ADR-850: the person's «Πώς πήγε;» of one class, if answered."
+  defdelegate get_class_feel(user_id, scheduled_class_id), to: JournalStore
+
+  @doc """
+  ADR-850: writes the class's mood note (or changes its feel). A new one
+  starts on the member's `note` default rung, written in the gym.
+  """
+  def put_class_feel(user_id, organization_id, scheduled_class_id, attrs, %DateTime{} = now) do
+    defaults = JournalStore.list_defaults(user_id)
+
+    attrs
+    |> Map.take([:feel, :body, :written_tz])
+    |> Map.merge(%{
+      user_id: user_id,
+      organization_id: organization_id,
+      scheduled_class_id: scheduled_class_id,
+      written_at: now,
+      journal_visibility: Visibility.initial("note", defaults, true)
+    })
+    |> JournalStore.put_class_feel()
+  end
+
+  defdelegate class_feels(), to: Palee.Journal.Note, as: :feels
   defdelegate set_note_visibility(id, user_id, rung), to: JournalStore
   defdelegate move_notes(user_id, from, to), to: JournalStore
   defdelegate list_coach_visible_notes(user_id, organization_id), to: JournalStore

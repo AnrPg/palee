@@ -810,6 +810,7 @@ export function ExecutionMode() {
         pendingCommentIds={unsyncedCommentIds}
         clockAdjustments={clockAdjustmentSummaries()}
         feltExecutionId={executionId}
+        classFeelExecutionId={executionId}
         videoExecutionId={executionId}
         isSaving={isSaving}
         feedback={feedback}

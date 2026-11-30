@@ -73,6 +73,8 @@ config :palee, Oban,
        {"50 4 * * *", Palee.Workers.AbandonedDemosJob},
        {"*/10 * * * *", Palee.Workers.EventRemindersJob},
        {"*/5 * * * *", Palee.Workers.ClassWorkoutAlertsJob},
+       # ADR-850: 5′ before and 15′ after each class.
+       {"* * * * *", Palee.Workers.ClassMomentsJob},
        {"0 7 * * *", Palee.Workers.AroundAlertsJob},
        {"30 9 * * *", Palee.Workers.BodyRemindersJob},
        {"0,30 * * * *", Palee.Workers.BuddyWeeklySummaryJob},

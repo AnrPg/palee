@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 
 import { adminRecordAttendance, adminRemoveAttendance } from "@/api/admin";
 import { deleteAssignedWorkout } from "@/api/assigned-workouts";
@@ -18,11 +18,13 @@ import { splitRoster } from "@/components/schedule/admin-roster";
 import { NewTodayCard, VisitBadgeChips } from "@/components/schedule/VisitBadges";
 import { SemanticLabel } from "@/components/semantic-label";
 import { ErrorNotice } from "@/components/ui/ErrorNotice";
+import { InlineConfirm } from "@/components/ui/InlineConfirm";
 import { MoreMenu } from "@/components/ui/MoreMenu";
 import { PersonAvatar } from "@/components/social/PersonAvatar";
 import { localizeError } from "@/i18n/presentation";
 import type { VariationPerson } from "@/lib/group-variations";
 import { useUiTranslations } from "@/i18n/ui";
+import { zonedText } from "@/lib/zoned-time";
 import { SPARK_ACTIVE_STYLE, SPARK_CREATE_STYLE } from "@/lib/spark";
 import { newcomers, visitFor } from "@/lib/training-floor";
 
@@ -71,6 +73,7 @@ export function StaffClassRoster({
   workouts = [],
   canAdd = false,
   onVariation,
+  timeZone = null,
 }: {
   slot: ScheduleSlot;
   accessToken: string;
@@ -84,6 +87,8 @@ export function StaffClassRoster({
   canAdd?: boolean;
   /** ADR-785: staff who manage coaching open a person's variation form (absent = no variations). */
   onVariation?: (person: VariationPerson) => void;
+  /** The box's clock, for the time of a check-in (ADR-179). */
+  timeZone?: string | null;
 }) {
   const tWods = useTranslations("ClassWods");
   const i18n = useUiTranslations();
@@ -100,6 +105,9 @@ export function StaffClassRoster({
   // refresh, or a check-in after it), the server's status wins again.
   const [marked, setMarked] = useState<Record<string, { status: string | null; over: string | null }>>({});
   const [busy, setBusy] = useState<string | null>(null);
+  // ADR-850 (ANR pick 11A): taking back the member's own check-in asks first.
+  const [undoing, setUndoing] = useState<string | null>(null);
+  const tMoments = useTranslations("ClassMoments");
   const [error, setError] = useState<string | null>(null);
   const attendanceOf = (booking: ScheduleBooking) => {
     const server = booking.attendance_status ?? null;
@@ -323,6 +331,23 @@ export function StaffClassRoster({
                       </p>
                     ) : null}
                     {staleNotice(booking.user_id, label, version)}
+                    {attendance === "attended" ? <MarkedBy booking={booking} marked={marked[booking.id]} timeZone={timeZone} /> : null}
+                    {undoing === booking.id ? (
+                      <InlineConfirm
+                        className="mt-2"
+                        framed
+                        testId="class-arrived-undo"
+                        question={tMoments("undo.question", { name: label })}
+                        cancelLabel={tMoments("undo.keep")}
+                        confirmLabel={tMoments("undo.confirm")}
+                        busy={busy === booking.id}
+                        onCancel={() => setUndoing(null)}
+                        onConfirm={() => {
+                          setUndoing(null);
+                          void setArrived(booking, false);
+                        }}
+                      />
+                    ) : null}
                   </div>
                   {several && !booking.guest_name ? (
                     <MoreMenu
@@ -367,7 +392,9 @@ export function StaffClassRoster({
                         className="min-h-10 shrink-0 rounded-full px-3.5 text-xs font-bold disabled:opacity-60"
                         style={SPARK_ACTIVE_STYLE}
                         data-testid="class-arrived"
-                        onClick={() => void setArrived(booking, false)}
+                        onClick={() =>
+                          ownCheckIn(booking, marked[booking.id]) ? setUndoing(booking.id) : void setArrived(booking, false)
+                        }
                       >
                         ✓ {t("arrived")}
                       </button>
@@ -502,5 +529,31 @@ export function StaffClassRoster({
         </div>
       ) : null}
     </section>
+  );
+}
+
+type LocalMark = { status: string | null; over: string | null } | undefined;
+
+// The server's mark stands unless this screen changed it since.
+function serverMarkStands(booking: ScheduleBooking, local: LocalMark) {
+  return !local || local.over !== (booking.attendance_status ?? null);
+}
+
+/** ADR-850: the member checked themselves in (the app or a code), not the staff. */
+function ownCheckIn(booking: ScheduleBooking, local: LocalMark) {
+  return serverMarkStands(booking, local) && (booking.attendance_source === "self" || booking.attendance_source === "scan");
+}
+
+/** ADR-850 (ANR pick 11A): under the name, how and when the person was marked. */
+function MarkedBy({ booking, marked, timeZone }: { booking: ScheduleBooking; marked: LocalMark; timeZone: string | null }) {
+  const t = useTranslations("ClassMoments");
+  const locale = useLocale();
+  if (!serverMarkStands(booking, marked) || !booking.attendance_source) return null;
+  const time = booking.attendance_marked_at ? zonedText(booking.attendance_marked_at, timeZone, locale, "time") : null;
+  const how = t(`markedBy.${booking.attendance_source}`);
+  return (
+    <p className="mt-0.5 text-xs" style={{ color: "var(--muted)" }} data-testid="class-arrived-how">
+      {time ? `${how} · ${time}` : how}
+    </p>
   );
 }

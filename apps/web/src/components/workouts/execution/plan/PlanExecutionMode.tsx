@@ -265,6 +265,7 @@ export function PlanExecutionMode({ executionId }: { executionId: string }) {
         segments={segments}
         comments={comments}
         feltExecutionId={executionId}
+        classFeelExecutionId={executionId}
         videoExecutionId={executionId}
         isSaving={saving}
         feedback={feedback}

@@ -1215,6 +1215,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/executions/{id}/class-feel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** «Πώς πήγε;» of the class a run of the timer was of (404 for other runs) */
+        get: operations["PaleeWeb.ClassMomentController.show_execution_feel"];
+        /** Set «Πώς πήγε;» of the class a run of the timer was of */
+        put: operations["PaleeWeb.ClassMomentController.put_execution_feel"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/executions/{id}/complete": {
         parameters: {
             query?: never;
@@ -15847,6 +15865,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/org/{organization_slug}/me/classes/{id}/feel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The current user's «Πώς πήγε;» of a class */
+        get: operations["PaleeWeb.ClassMomentController.show_feel"];
+        /** Set the current user's «Πώς πήγε;» of a class (1 Tough, 2 Good, 3 Great) */
+        put: operations["PaleeWeb.ClassMomentController.put_feel"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/org/{organization_slug}/me/corporate-enrollment": {
         parameters: {
             query?: never;
@@ -21442,6 +21478,23 @@ export interface paths {
         put?: never;
         /** Stop offers by SMS from this box (withdraws the marketing SMS consent) */
         post: operations["PaleeWeb.PublicSmsUnsubscribeController.create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/public/class-moments/actions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Answer a button of a class's 5′-before or «Πώς πήγε;» notification */
+        post: operations["PaleeWeb.ClassMomentController.press"];
         delete?: never;
         options?: never;
         head?: never;
@@ -31092,6 +31145,22 @@ export interface components {
                 user_id: string;
             }[];
         };
+        /** ClassFeel */
+        ClassFeel: {
+            feel: number | null;
+            /** Format: uuid */
+            note_id: string | null;
+        };
+        /** ClassMomentFollowUp */
+        ClassMomentFollowUp: {
+            actions: {
+                action: string;
+                title: string;
+            }[];
+            body: string;
+            title: string;
+            url: string;
+        };
         /**
          * ClassProgrammeLoad
          * @description Muscle groups the same class (class type, branch) worked in the gym days [from, to] before it, from the WODs' goals.
@@ -37133,6 +37202,14 @@ export interface components {
          * @enum {string}
          */
         EquipmentKey: "none" | "barbell" | "dumbbell" | "kettlebell" | "bench" | "box" | "pull_up_bar" | "rings" | "dip_bars" | "climbing_rope" | "ghd" | "jump_rope" | "wall_ball" | "sled" | "rower" | "bike" | "air_bike" | "ski_erg" | "pool" | "band" | "foam_roller";
+        /** ExecutionClassFeel */
+        ExecutionClassFeel: {
+            feel: number | null;
+            /** Format: uuid */
+            note_id: string | null;
+            /** Format: uuid */
+            scheduled_class_id: string;
+        };
         /** ExecutionInteractionBatch */
         ExecutionInteractionBatch: {
             events: {
@@ -42149,7 +42226,7 @@ export interface components {
                  * @description Only notifications of this category (ADR-199).
                  * @enum {string}
                  */
-                category?: "bookings" | "messages" | "community" | "coach" | "partners" | "journal" | "staff" | "account";
+                category?: "class_before" | "class_after" | "bookings" | "messages" | "community" | "coach" | "partners" | "journal" | "staff" | "account";
                 /** @description ADR-600: only the notifications of this stack (its `stack.key`). */
                 group_key?: string;
                 /** @description Only notifications received more than this many days ago. */
@@ -42185,7 +42262,7 @@ export interface components {
              * @description Only notifications of this category (ADR-199).
              * @enum {string}
              */
-            category?: "bookings" | "messages" | "community" | "coach" | "partners" | "journal" | "staff" | "account";
+            category?: "class_before" | "class_after" | "bookings" | "messages" | "community" | "coach" | "partners" | "journal" | "staff" | "account";
             /** @description ADR-600: only the notifications of this stack (its `stack.key`). */
             group_key?: string;
             /** @description Only notifications received more than this many days ago. */
@@ -42213,7 +42290,7 @@ export interface components {
              * @description A notification category, in the order the switches are shown.
              * @enum {string}
              */
-            category: "bookings" | "messages" | "community" | "coach" | "partners" | "journal" | "staff" | "account";
+            category: "class_before" | "class_after" | "bookings" | "messages" | "community" | "coach" | "partners" | "journal" | "staff" | "account";
             /** @description Whether the category reaches the person on each channel it has: `in_app` (the bell), `push` (browser and app push; off while `in_app` is off), `email` (only `bookings`: the booking email with its calendar invite, ADR-392; independent of `in_app`). */
             channels: {
                 email?: boolean;
@@ -42235,7 +42312,7 @@ export interface components {
                  * @description A notification category, in the order the switches are shown.
                  * @enum {string}
                  */
-                category: "bookings" | "messages" | "community" | "coach" | "partners" | "journal" | "staff" | "account";
+                category: "class_before" | "class_after" | "bookings" | "messages" | "community" | "coach" | "partners" | "journal" | "staff" | "account";
                 /** @description Whether the category reaches the person on each channel it has: `in_app` (the bell), `push` (browser and app push; off while `in_app` is off), `email` (only `bookings`: the booking email with its calendar invite, ADR-392; independent of `in_app`). */
                 channels: {
                     email?: boolean;
@@ -42266,7 +42343,7 @@ export interface components {
                  * @description Only notifications of this category (ADR-199).
                  * @enum {string}
                  */
-                category?: "bookings" | "messages" | "community" | "coach" | "partners" | "journal" | "staff" | "account";
+                category?: "class_before" | "class_after" | "bookings" | "messages" | "community" | "coach" | "partners" | "journal" | "staff" | "account";
                 /** @description ADR-600: only the notifications of this stack (its `stack.key`). */
                 group_key?: string;
                 /** @description Only notifications received more than this many days ago. */
@@ -42291,7 +42368,7 @@ export interface components {
                  * @description Only notifications of this category (ADR-199).
                  * @enum {string}
                  */
-                category?: "bookings" | "messages" | "community" | "coach" | "partners" | "journal" | "staff" | "account";
+                category?: "class_before" | "class_after" | "bookings" | "messages" | "community" | "coach" | "partners" | "journal" | "staff" | "account";
                 /** @description ADR-600: only the notifications of this stack (its `stack.key`). */
                 group_key?: string;
                 /** @description Only notifications received more than this many days ago. */
@@ -66921,6 +66998,107 @@ export interface operations {
             };
         };
     };
+    "PaleeWeb.ClassMomentController.show_execution_feel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Workout execution ID */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Feel */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        feel: number | null;
+                        /** Format: uuid */
+                        note_id: string | null;
+                        /** Format: uuid */
+                        scheduled_class_id: string;
+                    };
+                };
+            };
+            /** @description Error */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+        };
+    };
+    "PaleeWeb.ClassMomentController.put_execution_feel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Workout execution ID */
+                id: string;
+            };
+            cookie?: never;
+        };
+        /** @description Feel */
+        requestBody?: {
+            content: {
+                "application/json": {
+                    feel: number;
+                };
+            };
+        };
+        responses: {
+            /** @description Feel */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        feel: number | null;
+                        /** Format: uuid */
+                        note_id: string | null;
+                        /** Format: uuid */
+                        scheduled_class_id: string;
+                    };
+                };
+            };
+            /** @description Error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+            /** @description Error */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+            /** @description Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+        };
+    };
     "PaleeWeb.ExecutionController.complete": {
         parameters: {
             query?: never;
@@ -87282,7 +87460,7 @@ export interface operations {
                 stacks?: boolean;
                 state?: "all" | "read";
                 older_than_days?: number;
-                category?: "bookings" | "messages" | "community" | "coach" | "partners" | "journal" | "staff" | "account";
+                category?: "class_before" | "class_after" | "bookings" | "messages" | "community" | "coach" | "partners" | "journal" | "staff" | "account";
                 /** @description Also answer `matching_count`: how many notifications match the filter. */
                 include_count?: boolean;
             };
@@ -87358,7 +87536,7 @@ export interface operations {
                          * @description Only notifications of this category (ADR-199).
                          * @enum {string}
                          */
-                        category?: "bookings" | "messages" | "community" | "coach" | "partners" | "journal" | "staff" | "account";
+                        category?: "class_before" | "class_after" | "bookings" | "messages" | "community" | "coach" | "partners" | "journal" | "staff" | "account";
                         /** @description ADR-600: only the notifications of this stack (its `stack.key`). */
                         group_key?: string;
                         /** @description Only notifications received more than this many days ago. */
@@ -87530,7 +87708,7 @@ export interface operations {
                              * @description A notification category, in the order the switches are shown.
                              * @enum {string}
                              */
-                            category: "bookings" | "messages" | "community" | "coach" | "partners" | "journal" | "staff" | "account";
+                            category: "class_before" | "class_after" | "bookings" | "messages" | "community" | "coach" | "partners" | "journal" | "staff" | "account";
                             /** @description Whether the category reaches the person on each channel it has: `in_app` (the bell), `push` (browser and app push; off while `in_app` is off), `email` (only `bookings`: the booking email with its calendar invite, ADR-392; independent of `in_app`). */
                             channels: {
                                 email?: boolean;
@@ -87550,7 +87728,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                category: "bookings" | "messages" | "community" | "coach" | "partners" | "journal" | "staff" | "account";
+                category: "class_before" | "class_after" | "bookings" | "messages" | "community" | "coach" | "partners" | "journal" | "staff" | "account";
             };
             cookie?: never;
         };
@@ -87581,7 +87759,7 @@ export interface operations {
                              * @description A notification category, in the order the switches are shown.
                              * @enum {string}
                              */
-                            category: "bookings" | "messages" | "community" | "coach" | "partners" | "journal" | "staff" | "account";
+                            category: "class_before" | "class_after" | "bookings" | "messages" | "community" | "coach" | "partners" | "journal" | "staff" | "account";
                             /** @description Whether the category reaches the person on each channel it has: `in_app` (the bell), `push` (browser and app push; off while `in_app` is off), `email` (only `bookings`: the booking email with its calendar invite, ADR-392; independent of `in_app`). */
                             channels: {
                                 email?: boolean;
@@ -87787,7 +87965,7 @@ export interface operations {
                          * @description Only notifications of this category (ADR-199).
                          * @enum {string}
                          */
-                        category?: "bookings" | "messages" | "community" | "coach" | "partners" | "journal" | "staff" | "account";
+                        category?: "class_before" | "class_after" | "bookings" | "messages" | "community" | "coach" | "partners" | "journal" | "staff" | "account";
                         /** @description ADR-600: only the notifications of this stack (its `stack.key`). */
                         group_key?: string;
                         /** @description Only notifications received more than this many days ago. */
@@ -87870,7 +88048,7 @@ export interface operations {
                          * @description Only notifications of this category (ADR-199).
                          * @enum {string}
                          */
-                        category?: "bookings" | "messages" | "community" | "coach" | "partners" | "journal" | "staff" | "account";
+                        category?: "class_before" | "class_after" | "bookings" | "messages" | "community" | "coach" | "partners" | "journal" | "staff" | "account";
                         /** @description ADR-600: only the notifications of this stack (its `stack.key`). */
                         group_key?: string;
                         /** @description Only notifications received more than this many days ago. */
@@ -144561,6 +144739,114 @@ export interface operations {
             };
         };
     };
+    "PaleeWeb.ClassMomentController.show_feel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organization_slug: string;
+                /** @description Scheduled class ID */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Feel */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        feel: number | null;
+                        /** Format: uuid */
+                        note_id: string | null;
+                    };
+                };
+            };
+            /** @description Error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+            /** @description Error */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+        };
+    };
+    "PaleeWeb.ClassMomentController.put_feel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organization_slug: string;
+                /** @description Scheduled class ID */
+                id: string;
+            };
+            cookie?: never;
+        };
+        /** @description Feel */
+        requestBody?: {
+            content: {
+                "application/json": {
+                    feel: number;
+                };
+            };
+        };
+        responses: {
+            /** @description Feel */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        feel: number | null;
+                        /** Format: uuid */
+                        note_id: string | null;
+                    };
+                };
+            };
+            /** @description Error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+            /** @description Error */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+            /** @description Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+        };
+    };
     "PaleeWeb.PaymentModelsController.enrollment_offer": {
         parameters: {
             query?: never;
@@ -173872,6 +174158,62 @@ export interface operations {
             };
             /** @description Unknown link */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+        };
+    };
+    "PaleeWeb.ClassMomentController.press": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Button */
+        requestBody?: {
+            content: {
+                "application/json": {
+                    action: string;
+                    /** Format: uuid */
+                    notification_id?: string | null;
+                    token: string;
+                };
+            };
+        };
+        responses: {
+            /** @description What the phone shows next */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        actions: {
+                            action: string;
+                            title: string;
+                        }[];
+                        body: string;
+                        title: string;
+                        url: string;
+                    };
+                };
+            };
+            /** @description Error */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+            /** @description Error */
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };

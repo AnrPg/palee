@@ -28,6 +28,9 @@ defmodule Palee.Journal.Note do
     field(:journal_visibility, :string, default: "private")
     field(:deleted_at, :utc_datetime_usec)
     field(:lock_version, :integer, default: 1)
+    # ADR-850: the one-tap «Πώς πήγε;» after a class (1..3), with its class.
+    field(:feel, :integer)
+    field(:scheduled_class_id, :binary_id)
 
     timestamps(type: :utc_datetime_usec)
   end
@@ -43,6 +46,44 @@ defmodule Palee.Journal.Note do
     |> validate_required([:user_id, :topic, :body, :written_at, :journal_visibility])
     |> validate_common()
     |> foreign_key_constraint(:organization_id)
+  end
+
+  @feels 1..3
+
+  def feels, do: Enum.to_list(@feels)
+
+  @doc """
+  ADR-850: a class's mood note, written by the one-tap «Πώς πήγε;» (or the
+  mood row of the class's log). `feel` is 1 «Δύσκολα», 2 «Καλά», 3 «Τέλεια».
+  """
+  def class_feel_changeset(%__MODULE__{} = note, attrs) do
+    note
+    |> cast(attrs, [
+      :user_id,
+      :organization_id,
+      :journal_visibility,
+      :feel,
+      :scheduled_class_id,
+      :body,
+      :written_at,
+      :written_tz
+    ])
+    |> put_change(:topic, "mood")
+    |> validate_required([
+      :user_id,
+      :organization_id,
+      :feel,
+      :scheduled_class_id,
+      :body,
+      :written_at,
+      :journal_visibility
+    ])
+    |> validate_inclusion(:feel, @feels)
+    |> validate_common()
+    |> check_constraint(:feel, name: :journal_notes_feel_check)
+    |> unique_constraint([:user_id, :scheduled_class_id],
+      name: :journal_notes_one_class_feel_index
+    )
   end
 
   def update_changeset(%__MODULE__{} = note, attrs) do

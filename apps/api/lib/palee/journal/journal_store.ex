@@ -28,6 +28,13 @@ defmodule Palee.Journal.JournalStore do
   def delete_note(id, user_id, now), do: adapter().delete_note(id, user_id, now)
 
   @impl true
+  def get_class_feel(user_id, scheduled_class_id),
+    do: adapter().get_class_feel(user_id, scheduled_class_id)
+
+  @impl true
+  def put_class_feel(attrs), do: adapter().put_class_feel(attrs)
+
+  @impl true
   def get_note_for_user(id, user_id), do: adapter().get_note_for_user(id, user_id)
 
   @impl true
