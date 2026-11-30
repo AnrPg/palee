@@ -21458,6 +21458,10 @@
         "create": "Type d'entraînement ajouté",
         "merge": "Types d'entraînement fusionnés",
         "update": "Type d'entraînement modifié"
+      },
+      "undo": {
+        "undo": "A annulé",
+        "redo": "A rétabli"
       }
     },
     "sensitiveOnly": "Actions sensibles uniquement",
@@ -21812,5 +21816,39 @@
       "keep": "Garder",
       "confirm": "Annuler le check-in"
     }
+  },
+  "StaffUndo": {
+    "done": "✓ {item}",
+    "undone": "Annulé : {item}",
+    "undo": "Annuler",
+    "redo": "Rétablir",
+    "undoAria": "Annuler : {item}",
+    "redoAria": "Rétablir : {item}",
+    "lockedAria": "Opération d'argent, ne s'annule pas d'ici : {item}",
+    "undoTitle": "Annuler : {item} ({shortcut})",
+    "redoTitle": "Rétablir : {item} ({shortcut})",
+    "nothingToUndo": "Rien à annuler",
+    "nothingToRedo": "Rien à rétablir",
+    "last": "Dernière : {item} · {minutes, plural, =0 {à l'instant} other {il y a # min}}",
+    "lastFinance": "Dernière : {item} · finances",
+    "noneYet": "Aucune action à annuler",
+    "group": "Annuler et rétablir",
+    "conflictUndo": "Non annulé : {name} a modifié « {thing} » entre-temps.",
+    "conflictUndoAnonymous": "Non annulé : « {thing} » a été modifié entre-temps par quelqu'un d'autre.",
+    "conflictRedo": "Non rétabli : {name} a modifié « {thing} » entre-temps.",
+    "conflictRedoAnonymous": "Non rétabli : « {thing} » a été modifié entre-temps par quelqu'un d'autre.",
+    "goneUndo": "Il n'y a plus rien à annuler.",
+    "goneRedo": "Il n'y a plus rien à rétablir.",
+    "failed": "Cela n'a pas fonctionné. Réessayez.",
+    "unknownAction": "Action",
+    "financeTitle": "Les paiements ne s'annulent pas d'ici",
+    "financeBody": "« {item} » a été enregistré en caisse et un reçu a peut-être été émis. Pour que la caisse, les reçus et les déclarations fiscales restent justes, tout ce qui touche à l'argent se corrige uniquement dans Finances, par une écriture inverse et un motif visible dans l'historique.",
+    "financeOpen": "Ouvrir dans Finances",
+    "financeOpenHint": "Là-bas : annuler le paiement ou rembourser",
+    "financePrevious": "↶ Annuler la précédente",
+    "financeClose": "Fermer",
+    "noticeBody": "Les membres ont déjà été prévenus. L'annulation leur enverra une courte correction.",
+    "noticeConfirm": "Annuler et corriger",
+    "noticeCancel": "Annuler"
   }
 }

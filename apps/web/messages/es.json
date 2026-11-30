@@ -21458,6 +21458,10 @@
         "create": "Añadió un tipo de entrenamiento",
         "merge": "Fusionó tipos de entrenamiento",
         "update": "Editó un tipo de entrenamiento"
+      },
+      "undo": {
+        "undo": "Deshizo",
+        "redo": "Rehízo"
       }
     },
     "sensitiveOnly": "Solo acciones sensibles",
@@ -21812,5 +21816,39 @@
       "keep": "Mantener",
       "confirm": "Deshacer check-in"
     }
+  },
+  "StaffUndo": {
+    "done": "✓ {item}",
+    "undone": "Deshecho: {item}",
+    "undo": "Deshacer",
+    "redo": "Rehacer",
+    "undoAria": "Deshacer: {item}",
+    "redoAria": "Rehacer: {item}",
+    "lockedAria": "Operación de dinero, no se deshace desde aquí: {item}",
+    "undoTitle": "Deshacer: {item} ({shortcut})",
+    "redoTitle": "Rehacer: {item} ({shortcut})",
+    "nothingToUndo": "Nada que deshacer",
+    "nothingToRedo": "Nada que rehacer",
+    "last": "Última: {item} · {minutes, plural, =0 {ahora mismo} other {hace # min}}",
+    "lastFinance": "Última: {item} · finanzas",
+    "noneYet": "Ninguna acción para deshacer",
+    "group": "Deshacer y rehacer",
+    "conflictUndo": "No se deshizo: {name} cambió «{thing}» mientras tanto.",
+    "conflictUndoAnonymous": "No se deshizo: otra persona cambió «{thing}» mientras tanto.",
+    "conflictRedo": "No se rehízo: {name} cambió «{thing}» mientras tanto.",
+    "conflictRedoAnonymous": "No se rehízo: otra persona cambió «{thing}» mientras tanto.",
+    "goneUndo": "Ya no queda nada que deshacer.",
+    "goneRedo": "Ya no queda nada que rehacer.",
+    "failed": "No ha funcionado. Inténtalo de nuevo.",
+    "unknownAction": "Acción",
+    "financeTitle": "Los pagos no se deshacen desde aquí",
+    "financeBody": "«{item}» quedó registrado en la caja y puede que ya se haya emitido un recibo. Para que la caja, los recibos y las declaraciones fiscales cuadren, todo lo que tiene que ver con dinero se corrige solo en Finanzas, con un movimiento inverso y un motivo que queda en el historial.",
+    "financeOpen": "Abrir en Finanzas",
+    "financeOpenHint": "Allí: anular el pago o devolver el dinero",
+    "financePrevious": "↶ Deshacer la anterior",
+    "financeClose": "Cerrar",
+    "noticeBody": "Los miembros ya han sido avisados. Al deshacer, recibirán una breve corrección.",
+    "noticeConfirm": "Deshacer y corregir",
+    "noticeCancel": "Cancelar"
   }
 }

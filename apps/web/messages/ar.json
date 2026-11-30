@@ -21458,6 +21458,10 @@
         "create": "أضاف نوع تمرين",
         "merge": "دمج أنواع تمارين",
         "update": "عدّل نوع تمرين"
+      },
+      "undo": {
+        "undo": "تراجع عن",
+        "redo": "أعاد"
       }
     },
     "sensitiveOnly": "الإجراءات الحساسة فقط",
@@ -21812,5 +21816,39 @@
       "keep": "إبقاء",
       "confirm": "إلغاء Check-in"
     }
+  },
+  "StaffUndo": {
+    "done": "✓ {item}",
+    "undone": "تم التراجع: {item}",
+    "undo": "تراجع",
+    "redo": "إعادة",
+    "undoAria": "تراجع: {item}",
+    "redoAria": "إعادة: {item}",
+    "lockedAria": "عملية مالية، لا يُتراجع عنها من هنا: {item}",
+    "undoTitle": "تراجع: {item} ({shortcut})",
+    "redoTitle": "إعادة: {item} ({shortcut})",
+    "nothingToUndo": "لا شيء للتراجع عنه",
+    "nothingToRedo": "لا شيء لإعادته",
+    "last": "الأخير: {item} · {minutes, plural, =0 {الآن} other {قبل # د}}",
+    "lastFinance": "الأخير: {item} · مالية",
+    "noneYet": "لا يوجد إجراء للتراجع عنه",
+    "group": "التراجع والإعادة",
+    "conflictUndo": "لم يتم التراجع: غيّر {name} «{thing}» في هذه الأثناء.",
+    "conflictUndoAnonymous": "لم يتم التراجع: غيّر شخص آخر «{thing}» في هذه الأثناء.",
+    "conflictRedo": "لم تتم الإعادة: غيّر {name} «{thing}» في هذه الأثناء.",
+    "conflictRedoAnonymous": "لم تتم الإعادة: غيّر شخص آخر «{thing}» في هذه الأثناء.",
+    "goneUndo": "لم يعد هناك ما يمكن التراجع عنه.",
+    "goneRedo": "لم يعد هناك ما يمكن إعادته.",
+    "failed": "لم ينجح ذلك. حاول مرة أخرى.",
+    "unknownAction": "إجراء",
+    "financeTitle": "لا يُتراجع عن المدفوعات من هنا",
+    "financeBody": "سُجّل «{item}» في الصندوق وربما صدر له إيصال. لكي يبقى الصندوق والإيصالات والإقرارات الضريبية صحيحة، يُصحَّح كل ما يتعلق بالمال في قسم المالية فقط، بقيد عكسي وسبب يظهر في السجل.",
+    "financeOpen": "فتح في المالية",
+    "financeOpenHint": "هناك: عكس الدفعة أو استرداد المبلغ",
+    "financePrevious": "↶ التراجع عن السابق",
+    "financeClose": "إغلاق",
+    "noticeBody": "تم إشعار الأعضاء بالفعل. سيرسل لهم التراجع تصحيحًا قصيرًا.",
+    "noticeConfirm": "تراجع وتصحيح",
+    "noticeCancel": "إلغاء"
   }
 }
