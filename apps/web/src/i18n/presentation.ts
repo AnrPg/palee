@@ -1,4 +1,5 @@
 import { ApiError } from "@/api/client";
+import { API_ERROR_CODE_PREFIX, API_ERROR_CODES } from "@/i18n/api-error-codes";
 
 export type UiTranslator = (
   key: string,
@@ -548,6 +549,31 @@ const ADMIN_ASSIGNMENT_ERROR_KEYS: Record<string, string> = {
   finance_class_type_not_included: "apiErrorFinanceClassTypeNotIncluded",
 };
 
+/**
+ * The message key for an API error code: a hand-written key when the code has
+ * one (API_ERROR_KEYS), otherwise `apiErrorCode_<code>` for every code of
+ * API_ERROR_CODES, so the person reads what went wrong and what to do instead
+ * of a status-wide sentence («Έλεγξε τις τιμές…»). The guard
+ * api-error-coverage.test.ts fails for an API code with neither.
+ */
+export function apiErrorKey(code: string): string | undefined {
+  return API_ERROR_KEYS[code] ?? (API_ERROR_CODES.has(code) ? `${API_ERROR_CODE_PREFIX}${code}` : undefined);
+}
+
+/** Codes localizeError explains on its own branches, before any key lookup. */
+export const API_ERROR_BRANCH_CODES: ReadonlySet<string> = new Set([
+  "validation_failed",
+  "package_rule_violated",
+  "workout_not_assignable",
+  "add_on_base_required",
+  "add_on_base_incompatible",
+]);
+
+/** Codes with a hand-written key (API_ERROR_KEYS). */
+export function hasHandWrittenApiErrorKey(code: string): boolean {
+  return Object.hasOwn(API_ERROR_KEYS, code);
+}
+
 const WORKOUT_PROBLEMS = new Set(["no_content", "incomplete_sections", "invalid_details"]);
 
 /**
@@ -697,7 +723,7 @@ export function localizeError(error: unknown, translate: UiTranslator): string {
     return translate(`apiErrorWorkoutNotAssignable_${problem}`, { title: typeof title === "string" && title ? title : "WOD" });
   }
 
-  const key = error.payload.code ? API_ERROR_KEYS[error.payload.code] : undefined;
+  const key = error.payload.code ? apiErrorKey(error.payload.code) : undefined;
   if (key) {
     return translate(key, normalizeParams(error.payload.params, translate));
   }
