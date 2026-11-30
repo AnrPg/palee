@@ -12,7 +12,8 @@ export type UndoSnack = {
   /** "done": an action (or a redo) with ↶; "undone": with ↷; "notice": words only. */
   kind: "done" | "undone" | "notice";
   item: UndoItem | null;
-  text?: string;
+  /** What it says; the provider also hands these words to its live region. */
+  text: string;
   duration: number;
 };
 
@@ -55,17 +56,14 @@ export function UndoSnackbar({ snack, onExpire }: { snack: UndoSnack; onExpire: 
 
   const item = snack.item;
   const words = item ? describe(item) : "";
-  const text =
-    snack.kind === "notice" ? snack.text ?? "" : snack.kind === "undone" ? t("undone", { item: words }) : t("done", { item: words });
   const lockedUndo = snack.kind === "done" && (item?.kind === "finance" || locked);
   const showUndo = snack.kind === "done" && (lockedUndo || Boolean(state.undo));
   const showRedo = snack.kind === "undone" && Boolean(state.redo);
 
   return (
     <Layer hidesBottomNav={false}>
+      {/* Not a live region itself: the provider's always-mounted one speaks. */}
       <div
-        role="status"
-        aria-live="polite"
         data-testid="undo-snackbar"
         className="fixed inset-x-3 z-(--z-toast) mx-auto flex max-w-[27.5rem] items-center gap-1.5 overflow-hidden rounded-2xl py-1.5 ps-3.5 pe-1.5 text-[13px] leading-snug shadow-[var(--shadow-lg)]"
         style={{ ...SURFACE, bottom: "calc(var(--bottom-float-inset, 0px) + 0.875rem)" }}
@@ -78,11 +76,11 @@ export function UndoSnackbar({ snack, onExpire }: { snack: UndoSnack; onExpire: 
           if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setFocused(false);
         }}
       >
-        <span className="min-w-0 flex-1 py-1.5 font-semibold">{text}</span>
+        <span className="min-w-0 flex-1 py-1.5 font-semibold">{snack.text}</span>
         {showUndo ? (
           <button
             type="button"
-            onClick={requestUndo}
+            onClick={() => requestUndo(item?.id)}
             disabled={busy}
             aria-label={lockedUndo ? t("lockedAria", { item: words }) : t("undoAria", { item: words })}
             className="flex h-8 shrink-0 items-center gap-1 rounded-xl px-2.5 font-bold outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] disabled:opacity-60"
@@ -96,7 +94,7 @@ export function UndoSnackbar({ snack, onExpire }: { snack: UndoSnack; onExpire: 
         {showRedo ? (
           <button
             type="button"
-            onClick={requestRedo}
+            onClick={() => requestRedo(item?.id)}
             disabled={busy}
             aria-label={t("redoAria", { item: words })}
             className="flex h-8 shrink-0 items-center gap-1 rounded-xl px-2.5 font-bold outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] disabled:opacity-60"

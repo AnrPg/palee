@@ -21855,6 +21855,9 @@
     "financeClose": "Fermer",
     "noticeBody": "Les membres ont déjà été prévenus. L'annulation leur enverra une courte correction.",
     "noticeConfirm": "Annuler et corriger",
-    "noticeCancel": "Annuler"
+    "noticeCancel": "Annuler",
+    "notOnTop": "L’action a changé dans un autre onglet. Voyez le menu pour la dernière.",
+    "refusedUndo": "{reason, select, forbidden {Vous n’avez plus le droit pour cette action, elle n’est donc pas annulée.} not_found {Ce que vous avez modifié n’existe plus.} other {Cette action ne peut plus être annulée.}}",
+    "refusedRedo": "{reason, select, forbidden {Vous n’avez plus le droit pour cette action, elle n’est donc pas rétablie.} not_found {Ce que vous avez modifié n’existe plus.} other {Cette action ne peut plus être rétablie.}}"
   }
 }

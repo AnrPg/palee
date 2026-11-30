@@ -19,7 +19,12 @@ export type UndoItem = {
   notice?: boolean;
 };
 
-export type UndoOptions = {
+export type RedoOptions = {
+  /** The entry the person means; another one on top answers 409 `not_on_top`. */
+  expect_id?: string;
+};
+
+export type UndoOptions = RedoOptions & {
   /** Undo the newest non-money action under a money one. */
   skip_finance?: boolean;
   /** The person confirmed that members get a short correction. */
@@ -62,6 +67,7 @@ export async function undoLast(token: string, options: UndoOptions = {}): Promis
     method: "POST",
     token,
     body: {
+      ...(options.expect_id ? { expect_id: options.expect_id } : {}),
       ...(options.skip_finance ? { skip_finance: true } : {}),
       ...(options.confirm_notice ? { confirm_notice: true } : {}),
     },
@@ -69,9 +75,40 @@ export async function undoLast(token: string, options: UndoOptions = {}): Promis
   return { state: normalizeState(response?.state), done: response.done };
 }
 
-export async function redoLast(token: string): Promise<UndoResult> {
-  const response = await apiRequest<UndoResult>("/staff/redo", { method: "POST", token, body: {} });
+export async function redoLast(token: string, options: RedoOptions = {}): Promise<UndoResult> {
+  const response = await apiRequest<UndoResult>("/staff/redo", {
+    method: "POST",
+    token,
+    body: options.expect_id ? { expect_id: options.expect_id } : {},
+  });
   return { state: normalizeState(response?.state), done: response.done };
+}
+
+/**
+ * The 409 `not_on_top` answer: the person meant another entry than the one
+ * on top now (another tab moved the history). The fresh state, or null
+ * when the answer has none; undefined for any other error.
+ */
+export function notOnTopState(error: unknown): UndoState | null | undefined {
+  if (!(error instanceof ApiError) || error.payload.code !== "not_on_top") return undefined;
+  const state = (error.payload.details as { state?: Partial<UndoState> } | undefined)?.state;
+  return state ? normalizeState(state) : null;
+}
+
+export type UndoRefusalReason = "forbidden" | "not_found" | "invalid";
+export type UndoRefusal = { entry: UndoItem | null; state: UndoState | null; reason: UndoRefusalReason };
+
+/**
+ * The 409 `undo_refused` answer: the entry can never run (no right to it
+ * any more, the thing is gone, or it no longer applies) and the server
+ * removed it from the stack. null for any other error.
+ */
+export function undoRefusalOf(error: unknown): UndoRefusal | null {
+  if (!(error instanceof ApiError) || error.payload.code !== "undo_refused") return null;
+  const details = (error.payload.details ?? {}) as { entry?: UndoItem; state?: Partial<UndoState>; reason?: string };
+  const reason: UndoRefusalReason =
+    details.reason === "forbidden" || details.reason === "not_found" ? details.reason : "invalid";
+  return { entry: details.entry ?? null, state: details.state ? normalizeState(details.state) : null, reason };
 }
 
 /** The 409 `undo_conflict` details, or null for any other error. */

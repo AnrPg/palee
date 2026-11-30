@@ -21855,6 +21855,9 @@
     "financeClose": "Schließen",
     "noticeBody": "Die Mitglieder wurden bereits benachrichtigt. Das Rückgängigmachen schickt ihnen eine kurze Korrektur.",
     "noticeConfirm": "Rückgängig und korrigieren",
-    "noticeCancel": "Abbrechen"
+    "noticeCancel": "Abbrechen",
+    "notOnTop": "Die Aktion hat sich in einem anderen Tab geändert. Die letzte steht im Menü.",
+    "refusedUndo": "{reason, select, forbidden {Du hast für diese Aktion keine Berechtigung mehr, daher wird sie nicht rückgängig gemacht.} not_found {Was du geändert hast, gibt es nicht mehr.} other {Diese Aktion lässt sich nicht mehr rückgängig machen.}}",
+    "refusedRedo": "{reason, select, forbidden {Du hast für diese Aktion keine Berechtigung mehr, daher wird sie nicht wiederholt.} not_found {Was du geändert hast, gibt es nicht mehr.} other {Diese Aktion lässt sich nicht mehr wiederholen.}}"
   }
 }
