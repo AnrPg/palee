@@ -233,10 +233,10 @@ defmodule Palee.Application.Perks do
          {:ok, result} <- Perks.add_codes(context, perk.id, input) do
       stats = Map.get(Perks.code_stats(context, [perk.id]), perk.id, %{total: 0, free: 0})
       track("perk_codes_added", context, perk)
-      UndoPerks.offer_codes(perk, result.codes)
+      UndoPerks.offer_codes(perk, result.ids)
 
       {:ok,
-       Map.merge(Map.delete(result, :codes), %{
+       Map.merge(Map.delete(result, :ids), %{
          total: stats.total,
          free: stats.free,
          low: Perks.pool_low?(Map.from_struct(perk.version.redemption), stats.free)
@@ -244,12 +244,12 @@ defmodule Palee.Application.Perks do
     end
   end
 
-  @doc "ADR-860, undo only: takes codes an upload added out of the pool, while none is claimed."
-  def remove_codes(context, id, codes) when is_list(codes) do
+  @doc "ADR-860, undo only: takes the codes an upload added (by id) out of the pool, while none is claimed."
+  def remove_codes(context, id, code_ids) when is_list(code_ids) do
     with {:ok, perk} <- fetch(context, id),
          :ok <- CoveringBranches.authorize(context, CoveringBranches.of_row(perk)),
          :ok <- pool_perk(perk),
-         {:ok, removed} <- Perks.remove_codes(context, perk.id, codes),
+         {:ok, removed} <- Perks.remove_codes(context, perk.id, code_ids),
          do: {:ok, %{removed: removed}}
   end
 

@@ -233,6 +233,26 @@ defmodule PaleeWeb.Undo.ShopUndoTest do
     assert %{"code" => "undo_conflict"} = undo(ctx, 409)
   end
 
+  test "a recount after a delivery refuses the delivery's undo; the undo reads as a correction",
+       ctx do
+    {product, _conn} = create_tee(ctx, 0)
+    [small] = product["variants"]
+    path = "#{ctx.shop}/variants/#{small["id"]}/movements"
+
+    send_json(ctx.owner, :post, path, %{kind: "receive", quantity: 5}) |> json_response(201)
+    undo(ctx)
+
+    assert [%{kind: :adjustment, reason: :correction, quantity: -5} | _] =
+             Shop.list_movements(ctx.context, %{variant_ids: [small["id"]]})
+
+    redo(ctx)
+
+    # Someone recounts 5 as 6: taking the 5 back now would leave the count wrong.
+    send_json(ctx.other, :post, path, %{kind: "recount", counted: 6}) |> json_response(201)
+    assert %{"code" => "undo_conflict"} = undo(ctx, 409)
+    assert variant(ctx, product["id"], small["sku"])["stock"]["on_hand"] == 6
+  end
+
   test "a delivery that told members it is back in stock offers no undo", ctx do
     {product, _conn} = create_tee(ctx, 0)
     [small] = product["variants"]

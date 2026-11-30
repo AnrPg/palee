@@ -22,7 +22,8 @@ defmodule Palee.Shop.Domain.StockLedger do
   """
 
   @kinds [:receive, :sale, :refund_restock, :adjustment, :transfer, :reserve, :release]
-  @adjustment_reasons [:recount, :damage, :loss, :return, :other]
+  # `correction`: an undo taking back a movement (ADR-860), never a loss.
+  @adjustment_reasons [:recount, :damage, :loss, :return, :other, :correction]
 
   @type kind ::
           :receive | :sale | :refund_restock | :adjustment | :transfer | :reserve | :release

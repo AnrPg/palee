@@ -8,12 +8,13 @@ defmodule Palee.Application.Undo.Shop.Variants do
       brought back by the redo; an archived one comes back while it still
       fits the product's options; an edit restores its previous values.
     * A stock movement is never erased: the ledger is append-only. It is
-      taken back by the opposite movement (a delivery or an adjustment by
-      an adjustment of the other sign with the same reason, a delivery's
-      with `other`; a transfer by the transfer back), recorded now. The
-      ledger refuses one that would leave less than nothing on hand or
-      under what is reserved (sold or reserved since): a conflict. A
-      recount that changed nothing offers nothing.
+      taken back by the opposite movement, recorded now: a delivery, an
+      adjustment or a recount by an adjustment of the other sign whose
+      reason is `correction` (never read as a loss), a transfer by the
+      transfer back. Anything recorded on the variant at those branches
+      after the action (a sale, a recount, another delivery) is a
+      conflict, and so is what the ledger refuses. A recount that changed
+      nothing offers nothing.
 
   A change that told members a variant is back in stock offers nothing:
   their push cannot be taken back.
@@ -23,6 +24,7 @@ defmodule Palee.Application.Undo.Shop.Variants do
 
   alias Palee.Application.Shop.{ManageCatalog, ManageStock}
   alias Palee.Application.Undo.Shop, as: UndoShop
+  alias Palee.Shop
   alias Palee.Shop.Variant
 
   @movement_keys ~w(kind quantity counted reason note unit_cost_cents location_id to_location_id)a
@@ -81,10 +83,15 @@ defmodule Palee.Application.Undo.Shop.Variants do
     with %{} = opposite <- opposite(params, rows),
          true <- UndoShop.waiting(context, [variant.id]) >= waiting do
       Palee.Undo.offer(%{
-        undo: {"shop.stock_move", %{variant_id: variant.id, movement: opposite}},
+        undo:
+          {"shop.stock_move", %{variant_id: variant.id, movement: opposite, mark: mark(rows)}},
         redo:
           {"shop.stock_move",
-           %{variant_id: variant.id, movement: params |> Map.take(@movement_keys) |> compact()}},
+           %{
+             variant_id: variant.id,
+             movement: params |> Map.take(@movement_keys) |> compact(),
+             mark: nil
+           }},
         label: label(product, variant)
       })
     end
@@ -101,12 +108,9 @@ defmodule Palee.Application.Undo.Shop.Variants do
     }
   end
 
-  defp opposite(%{kind: :receive}, [%{quantity: quantity} = row]),
-    do: adjustment(row, -quantity, :other)
-
   defp opposite(%{kind: kind}, [%{quantity: quantity} = row])
-       when kind in [:adjustment, :recount] and quantity != 0,
-       do: adjustment(row, -quantity, row.reason)
+       when kind in [:receive, :adjustment, :recount] and quantity != 0,
+       do: adjustment(row, -quantity, :correction)
 
   defp opposite(_params, _rows), do: nil
 
@@ -118,6 +122,38 @@ defmodule Palee.Application.Undo.Shop.Variants do
         reason: reason,
         location_id: row.location_id
       })
+
+  @mark_scan 500
+
+  defp mark(rows) do
+    %{
+      "ids" => Enum.map(rows, & &1.id),
+      "locations" => rows |> Enum.map(& &1.location_id) |> Enum.uniq(),
+      "since" => rows |> Enum.map(& &1.inserted_at) |> Enum.max(DateTime)
+    }
+  end
+
+  # Nothing was recorded on the variant at the mark's branches after it
+  # (by when it was recorded, so a back-dated movement counts too).
+  defp untouched?(_context, _variant_id, nil), do: true
+
+  defp untouched?(context, variant_id, %{"ids" => ids, "locations" => locations, "since" => at}) do
+    case DateTime.from_iso8601(at) do
+      {:ok, since, _offset} ->
+        context
+        |> Shop.list_movements(%{variant_ids: [variant_id], limit: @mark_scan})
+        |> Enum.any?(fn row ->
+          row.location_id in locations and row.id not in ids and
+            DateTime.compare(row.inserted_at, since) != :lt
+        end)
+        |> Kernel.not()
+
+      _invalid ->
+        false
+    end
+  end
+
+  defp untouched?(_context, _variant_id, _mark), do: false
 
   defp compact(map), do: Map.reject(map, fn {_key, value} -> is_nil(value) end)
 
@@ -153,11 +189,16 @@ defmodule Palee.Application.Undo.Shop.Variants do
          do: {:ok, %{}}
   end
 
-  def run("shop.stock_move", %{"variant_id" => id, "movement" => movement}, ctx) do
-    case ManageStock.record(ctx, id, movement) do
-      {:ok, _moved} -> {:ok, %{}}
-      {:error, :insufficient_stock} -> {:error, :conflict}
-      error -> error
+  # `mark`: the rows the last step wrote; anything recorded after them at
+  # the same branches (a sale, a recount, another delivery) is a conflict.
+  # What this step writes is the mark of the opposite one.
+  def run("shop.stock_move", %{"variant_id" => id, "movement" => movement} = args, ctx) do
+    with :ok <- expect(untouched?(ctx, id, args["mark"])) do
+      case ManageStock.record(ctx, id, movement) do
+        {:ok, %{movements: rows}} -> {:ok, %{"mark" => mark(rows)}}
+        {:error, :insufficient_stock} -> {:error, :conflict}
+        error -> error
+      end
     end
   end
 

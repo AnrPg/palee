@@ -238,17 +238,17 @@ defmodule Palee.Infrastructure.Perks.EctoPerkStore do
           Repo.insert_all(PerkCode, chunk,
             on_conflict: :nothing,
             conflict_target: [:perk_id, :code],
-            returning: [:code]
+            returning: [:id]
           )
 
-        Enum.map(rows, & &1.code)
+        Enum.map(rows, & &1.id)
       end)
 
-    {:ok, %{added: length(added), codes: added}}
+    {:ok, %{added: length(added), ids: added}}
   end
 
   @impl true
-  def remove_codes(%{organization_id: organization_id}, perk_id, codes) do
+  def remove_codes(%{organization_id: organization_id}, perk_id, ids) do
     transaction(fn ->
       lock_perk(organization_id, perk_id) || Repo.rollback(:not_found)
 
@@ -257,10 +257,10 @@ defmodule Palee.Infrastructure.Perks.EctoPerkStore do
           from c in PerkCode,
             where:
               c.organization_id == ^organization_id and c.perk_id == ^perk_id and
-                c.code in ^codes and is_nil(c.claim_id)
+                c.id in ^ids and is_nil(c.claim_id)
         )
 
-      if count == length(Enum.uniq(codes)), do: count, else: Repo.rollback(:perk_codes_taken)
+      if count == length(Enum.uniq(ids)), do: count, else: Repo.rollback(:perk_codes_taken)
     end)
   end
 
@@ -511,9 +511,22 @@ defmodule Palee.Infrastructure.Perks.EctoPerkStore do
          at,
          count
        ),
-       do: DateTime.compare(revoked_at, at) == :eq and perk.claims_count == count
+       do:
+         DateTime.compare(revoked_at, at) == :eq and perk.claims_count == count and
+           not claimed_since?(perk, at)
 
   defp reopenable?(_claim, _perk, _from, _at, _count), do: false
+
+  # A claim made after the revocation took the place, even if it was
+  # revoked in turn and the count reads the same again.
+  defp claimed_since?(perk, at),
+    do:
+      Repo.exists?(
+        from c in PerkClaim,
+          where:
+            c.organization_id == ^perk.organization_id and c.perk_id == ^perk.id and
+              c.inserted_at >= ^at
+      )
 
   @impl true
   def rotate_token(%{organization_id: organization_id}, claim_id, user_id, token_hash) do

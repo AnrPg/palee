@@ -13,10 +13,11 @@ defmodule Palee.Application.Undo.Shop.Perks do
       edit replaced the logo (the old one is released).
     * Published / paused / ended: the opposite step. A first publish goes
       back to draft only while nobody claimed it.
-    * Codes added: taken out of the pool again, all or none, while none of
-      them is claimed.
+    * Codes added: taken out of the pool again (by their ids), all or none,
+      while none of them is claimed. No redo: the partner's codes are
+      secrets and never kept in the undo journal.
     * A claim marked used or revoked: open again while it is as the action
-      left it (for a revocation, while nobody took its place).
+      left it (for a revocation, while nobody claimed the perk since).
 
   Perks tell members nothing when these change (no push, bell or email),
   so none of these offers holds a notice. A deleted perk is not offered
@@ -39,7 +40,7 @@ defmodule Palee.Application.Undo.Shop.Perks do
       "perk.publish" => ~w(perk.unpublish perk.pause perk.publish),
       "perk.pause" => ~w(perk.publish perk.pause),
       "perk.expire" => ~w(perk.reopen perk.expire),
-      "perk.codes_add" => ~w(perk.codes_remove perk.codes_add),
+      "perk.codes_add" => ~w(perk.codes_remove),
       "perk.claim_use" => ~w(perk.claim_unuse perk.claim_use),
       "perk.claim_revoke" => ~w(perk.claim_unrevoke perk.claim_revoke)
     }
@@ -99,10 +100,12 @@ defmodule Palee.Application.Undo.Shop.Perks do
 
   def offer_codes(_perk, []), do: :ok
 
-  def offer_codes(perk, codes) when is_list(codes) do
+  # Only the ids of the codes are kept: the partner's codes are secrets
+  # and never go into the undo journal, so there is no redo (staff paste
+  # them again).
+  def offer_codes(perk, ids) when is_list(ids) do
     Undo.offer(%{
-      undo: {"perk.codes_remove", %{id: perk.id, codes: codes}},
-      redo: {"perk.codes_add", %{id: perk.id, codes: codes}},
+      undo: {"perk.codes_remove", %{id: perk.id, code_ids: ids}},
       label: perk.partner_name
     })
   end
@@ -164,12 +167,8 @@ defmodule Palee.Application.Undo.Shop.Perks do
     end
   end
 
-  def run("perk.codes_remove", %{"id" => id, "codes" => codes}, context) do
-    context |> StaffPerks.remove_codes(id, codes) |> settle()
-  end
-
-  def run("perk.codes_add", %{"id" => id, "codes" => codes}, context) do
-    context |> StaffPerks.add_codes(id, %{codes: codes}) |> settle()
+  def run("perk.codes_remove", %{"id" => id, "code_ids" => ids}, context) do
+    context |> StaffPerks.remove_codes(id, ids) |> settle()
   end
 
   def run("perk.claim_unuse", %{"claim_id" => id, "used_at" => at}, context) do

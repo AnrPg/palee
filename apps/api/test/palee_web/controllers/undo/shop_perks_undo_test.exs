@@ -10,7 +10,9 @@ defmodule PaleeWeb.Undo.ShopPerksUndoTest do
 
   import Palee.TestFixtures
 
-  alias Palee.Organizations
+  import Ecto.Query
+
+  alias Palee.{Organizations, Repo}
 
   setup %{conn: conn} do
     {:ok, organization} =
@@ -37,6 +39,8 @@ defmodule PaleeWeb.Undo.ShopPerksUndoTest do
       owner: put_bearer_token(conn, person.(:owner)),
       other: put_bearer_token(conn, person.(:admin)),
       member: put_bearer_token(conn, person.(:member)),
+      second: put_bearer_token(conn, person.(:member)),
+      organization_id: organization.id,
       admin: "/api/org/#{organization.slug}/admin",
       staff: "/api/org/#{organization.slug}/staff"
     }
@@ -210,9 +214,22 @@ defmodule PaleeWeb.Undo.ShopPerksUndoTest do
     refute Map.has_key?(body, "codes")
     assert %{"action" => "perk.codes_add"} = offered(conn)
 
+    # Only the codes' ids are kept, never the partner's codes themselves.
+    Repo.query!("SELECT set_config($1, $2, false)", ["app.organization_id", ctx.organization_id])
+
+    [entry] =
+      Repo.all(
+        from e in "undo_entries",
+          where: e.action == "perk.codes_add",
+          select: %{undo: e.undo_args, redo: e.redo_op}
+      )
+
+    refute inspect(entry) =~ "ABC-1"
+    assert entry.redo == nil
+
     undo(ctx)
     assert perk!(ctx, perk["id"])["codes"]["total"] == 0
-    redo(ctx)
+    send_json(ctx.owner, :post, codes, %{codes: ["abc-1", "abc-2"]}) |> json_response(200)
     assert perk!(ctx, perk["id"])["codes"]["total"] == 2
 
     step!(ctx, perk["id"], "publish") |> json_response(200)
@@ -248,5 +265,30 @@ defmodule PaleeWeb.Undo.ShopPerksUndoTest do
     redo(ctx)
     assert claim_status(ctx, perk["id"]) == "revoked"
     assert perk!(ctx, perk["id"])["claims_count"] == 0
+  end
+
+  test "a revocation is not undone once someone else claimed since, even revoked again", ctx do
+    {perk, _conn} = create!(ctx, %{rules: %{limits: %{max_claims: 1}}})
+    step!(ctx, perk["id"], "publish") |> json_response(200)
+    claim = claim!(ctx, perk)
+
+    ctx.owner
+    |> send_json(:post, "#{ctx.admin}/perk-claims/#{claim["id"]}/revoke")
+    |> json_response(200)
+
+    # Another member takes the place, and another admin revokes that claim:
+    # the count reads the same as after the first revocation.
+    second =
+      ctx.second
+      |> send_json(:post, "/api/me/perks/#{perk["id"]}/claim")
+      |> json_response(200)
+      |> Map.fetch!("claim")
+
+    ctx.other
+    |> send_json(:post, "#{ctx.admin}/perk-claims/#{second["id"]}/revoke")
+    |> json_response(200)
+
+    assert perk!(ctx, perk["id"])["claims_count"] == 0
+    assert %{"code" => "undo_conflict"} = undo(ctx, 409)
   end
 end
