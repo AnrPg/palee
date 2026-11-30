@@ -290,6 +290,11 @@ defmodule PaleeWeb.Undo.WorkoutsUndoTest do
     })
     |> json_response(200)
 
+    # The day's WOD is undoable too (classes area); this test reaches the copy.
+    Repo.update_all(from(e in Palee.Undo.Entry, where: e.action == "day_workout.set"),
+      set: [status: "discarded"]
+    )
+
     athlete = user_fixture(%{role: :athlete, nickname: "undo_athlete"})
     AnalyticsHelpers.add_membership(ctx.organization, athlete, :athlete)
 
