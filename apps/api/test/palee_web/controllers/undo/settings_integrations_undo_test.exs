@@ -84,9 +84,11 @@ defmodule PaleeWeb.Undo.SettingsIntegrationsUndoTest do
       get_json(ctx.owner, "#{ctx.admin}/automations")["recipes"] |> Enum.find(&(&1["key"] == key))
 
   test "a webhook's change comes back, and refuses after someone else's change", ctx do
+    path = "#{ctx.admin}/integrations/webhooks"
+
     conn =
-      send_json(ctx.owner, :post, "#{ctx.admin}/integrations/webhooks", %{
-        url: "https://hooks.example.com/palee",
+      send_json(ctx.owner, :post, path, %{
+        url: "https://hooks.example.com/catch/123/tok3nSecret",
         events: ["booking.created"]
       })
 
@@ -94,17 +96,18 @@ defmodule PaleeWeb.Undo.SettingsIntegrationsUndoTest do
     # Creating one makes a signing secret: not undone.
     assert offered(conn) == nil
 
-    conn =
-      send_json(ctx.owner, :patch, "#{ctx.admin}/integrations/webhooks/#{id}", %{
-        description: "CRM",
-        status: "disabled"
-      })
+    # Without a description the label is the host only: never the path (a token).
+    conn = send_json(ctx.owner, :patch, "#{path}/#{id}", %{status: "disabled"})
+    assert %{"action" => "integration.webhook_update", "label" => label} = offered(conn)
+    assert label == "hooks.example.com"
+    refute label =~ "tok3n"
+    undo(ctx)
+    assert %{"status" => "active"} = endpoint(ctx, id)
 
-    assert %{
-             "action" => "integration.webhook_update",
-             "label" => "https://hooks.example.com/palee"
-           } =
-             offered(conn)
+    conn =
+      send_json(ctx.owner, :patch, "#{path}/#{id}", %{description: "CRM", status: "disabled"})
+
+    assert %{"label" => "CRM"} = offered(conn)
 
     undo(ctx)
     assert %{"description" => nil, "status" => "active"} = endpoint(ctx, id)
@@ -116,6 +119,24 @@ defmodule PaleeWeb.Undo.SettingsIntegrationsUndoTest do
     |> json_response(200)
 
     assert %{"code" => "undo_conflict"} = conflict(ctx)
+  end
+
+  test "a webhook's new address is like a rotated secret: nothing is offered", ctx do
+    path = "#{ctx.admin}/integrations/webhooks"
+
+    %{"endpoint" => %{"id" => id}} =
+      ctx.owner
+      |> send_json(:post, path, %{url: "https://hooks.example.com/a", events: ["booking.created"]})
+      |> json_response(201)
+
+    conn =
+      send_json(ctx.owner, :patch, "#{path}/#{id}", %{
+        url: "https://hooks.example.com/b/tok3n",
+        description: "New"
+      })
+
+    assert json_response(conn, 200)
+    assert offered(conn) == nil
   end
 
   test "the connection's quiet hours come back; a save with the secret offers nothing", ctx do
