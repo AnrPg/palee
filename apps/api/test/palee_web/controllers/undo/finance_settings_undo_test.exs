@@ -11,12 +11,14 @@ defmodule PaleeWeb.Undo.FinanceSettingsUndoTest do
   import Palee.TestFixtures
 
   alias Palee.{Finance, Organizations}
+  alias Palee.Application.Undo.FinanceSettings
   alias PaleeWeb.RouteUndo
 
   setup do
     owner = admin_fixture(%{nickname: "undo_fin_owner"})
     other = admin_fixture(%{nickname: "undo_fin_other"})
     member = user_fixture(%{role: :member, nickname: "undo_fin_member"})
+    desk = user_fixture(%{nickname: "undo_fin_desk"})
 
     {:ok, organization} =
       Organizations.create_organization(%{
@@ -26,6 +28,7 @@ defmodule PaleeWeb.Undo.FinanceSettingsUndoTest do
     add_tenant_member(organization, owner, :owner)
     add_tenant_member(organization, other, :admin)
     add_tenant_member(organization, member, :member)
+    add_tenant_member(organization, desk, :front_desk)
     {:ok, context} = Organizations.resolve_tenant_context(owner, organization.slug)
 
     {:ok, package} =
@@ -36,7 +39,15 @@ defmodule PaleeWeb.Undo.FinanceSettingsUndoTest do
         base_price_cents: 7_900
       })
 
-    %{owner: owner, other: other, member: member, package: package, slug: organization.slug}
+    %{
+      owner: owner,
+      other: other,
+      member: member,
+      desk: desk,
+      context: context,
+      package: package,
+      slug: organization.slug
+    }
   end
 
   defp request(ctx, user, method, path, body \\ %{}) do
@@ -106,6 +117,40 @@ defmodule PaleeWeb.Undo.FinanceSettingsUndoTest do
 
     ctx |> redo() |> json_response(200)
     assert settings(ctx)["featured_package_id"] == ctx.package.id
+  end
+
+  test "the featured package: someone else's change in between refuses the undo", ctx do
+    admin(ctx, :put, "/package-audience/featured", %{package_id: ctx.package.id})
+    |> json_response(200)
+
+    request(ctx, ctx.other, :put, "/admin/package-audience/featured", %{package_id: nil})
+    |> json_response(200)
+
+    assert ctx |> undo() |> json_response(409)
+    assert %{"featured_package_id" => nil} = settings(ctx)
+  end
+
+  test "a front desk whose manage_packages was withdrawn cannot undo", ctx do
+    {:ok, _grants} = Organizations.set_role_grants(ctx.context, :front_desk, ["manage_packages"])
+
+    request(ctx, ctx.desk, :put, "/admin/package-audience", %{audience: "none"})
+    |> json_response(200)
+
+    {:ok, _grants} = Organizations.set_role_grants(ctx.context, :front_desk, [])
+
+    assert %{"details" => %{"reason" => "forbidden"}} =
+             ctx |> request(ctx.desk, :post, "/staff/undo") |> json_response(409)
+
+    assert %{"audience" => "none"} = settings(ctx)
+
+    # The area refuses on its own too, whatever the engine checked.
+    {:ok, desk_context} = Organizations.resolve_tenant_context(ctx.desk, ctx.slug)
+    args = %{"value" => "all", "expect" => "none"}
+
+    assert {:error, :forbidden} =
+             FinanceSettings.run("package_audience.set_box", args, desk_context)
+
+    assert {:ok, %{}} = FinanceSettings.run("package_audience.set_box", args, ctx.context)
   end
 
   test "a package's own audience: undo, redo and a conflict", ctx do

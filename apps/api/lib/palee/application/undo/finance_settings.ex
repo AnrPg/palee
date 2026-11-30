@@ -6,6 +6,9 @@ defmodule Palee.Application.Undo.FinanceSettings do
   member's renewal; no charge, payment, receipt, holding or balance changes,
   and nobody is told.
 
+  Every operation first needs `:manage_packages` now (the right the screens
+  need), so a right taken away also takes away undoing what it allowed.
+
   Every operation sets one value back (`value`) while it still reads as the
   action left it (`expect`), so the same operation undoes and redoes.
   """
@@ -15,7 +18,7 @@ defmodule Palee.Application.Undo.FinanceSettings do
   import Palee.Application.Undo.Area, only: [expect: 1]
 
   alias Palee.Application.Payments.PackageAudience
-  alias Palee.Finance
+  alias Palee.{Finance, Organizations}
 
   @impl true
   def reversible_keys do
@@ -29,34 +32,43 @@ defmodule Palee.Application.Undo.FinanceSettings do
   end
 
   @impl true
-  def run("package_audience.set_box", %{"value" => value, "expect" => expected}, context) do
+  def run(name, args, context) do
+    with :ok <- Organizations.authorize_capability(context, :manage_packages),
+         do: apply_op(name, args, context)
+  end
+
+  defp apply_op("package_audience.set_box", %{"value" => value, "expect" => expected}, context) do
     with :ok <- expect(Finance.package_audience(context).policy.box == expected),
          {:ok, _settings} <- PackageAudience.set_box(context, value),
          do: {:ok, %{}}
   end
 
-  def run("package_audience.set_featured", %{"value" => value, "expect" => expected}, context) do
+  defp apply_op(
+         "package_audience.set_featured",
+         %{"value" => value, "expect" => expected},
+         context
+       ) do
     with :ok <- expect(Finance.package_audience(context).featured == expected),
          {:ok, _settings} <- PackageAudience.set_featured(context, value),
          do: {:ok, %{}}
   end
 
-  def run(
-        "package_audience.set_package",
-        %{"id" => id, "value" => value, "expect" => expected},
-        context
-      ) do
+  defp apply_op(
+         "package_audience.set_package",
+         %{"id" => id, "value" => value, "expect" => expected},
+         context
+       ) do
     with :ok <-
            expect(Map.get(Finance.package_audience(context).policy.packages, id) == expected),
          {:ok, _package} <- PackageAudience.set_package(context, id, value),
          do: {:ok, %{}}
   end
 
-  def run(
-        "package_audience.set_exception",
-        %{"user_id" => user_id, "value" => value, "expect" => expected} = args,
-        context
-      ) do
+  defp apply_op(
+         "package_audience.set_exception",
+         %{"user_id" => user_id, "value" => value, "expect" => expected} = args,
+         context
+       ) do
     package_id = args["package_id"]
 
     with :ok <-
@@ -65,7 +77,7 @@ defmodule Palee.Application.Undo.FinanceSettings do
          do: {:ok, %{}}
   end
 
-  def run(_name, _args, _context), do: {:error, :invalid_undo_arguments}
+  defp apply_op(_name, _args, _context), do: {:error, :invalid_undo_arguments}
 
   defp set_exception(context, user_id, package_id, nil) do
     context
