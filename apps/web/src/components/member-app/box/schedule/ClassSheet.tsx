@@ -43,6 +43,7 @@ import { Dialog } from "@/components/ui/Dialog";
 import { SPARK_ACTIVE_STYLE } from "@/lib/spark";
 import { ErrorNotice } from "@/components/ui/ErrorNotice";
 import { ClassStateNotice } from "@/components/schedule/ClassState";
+import { ClassWodChips } from "@/components/schedule/ClassWodChips";
 
 /**
  * The WOD as the sheet shows it (board 2, Q7): each part with all its
@@ -572,23 +573,14 @@ export function ClassSheet({
               </div>
             ) : null}
             {several ? (
-              <div role="group" aria-label={tWods("classWodsLabel")} className="mt-2 flex flex-wrap gap-1.5" data-testid="class-sheet-wods">
-                {workouts.map((item) => (
-                  <button
-                    key={item.id}
-                    type="button"
-                    aria-pressed={item.id === viewed?.id}
-                    className="min-h-9 max-w-[14rem] truncate rounded-full px-3 text-sm font-semibold"
-                    style={
-                      item.id === viewed?.id
-                        ? { background: "var(--text)", color: "var(--bg)" }
-                        : { border: "1px solid var(--border)", color: "var(--text-soft)" }
-                    }
-                    onClick={() => setViewedId(item.id)}
-                  >
-                    {item.title}
-                  </button>
-                ))}
+              <div className="mt-2">
+                <ClassWodChips
+                  workouts={workouts}
+                  viewedId={viewed?.id ?? null}
+                  liveId={slot.live_workout_id ?? null}
+                  onView={setViewedId}
+                  testId="class-sheet-wods"
+                />
               </div>
             ) : null}
             {viewed ? <WodOutline workout={viewed} /> : (
