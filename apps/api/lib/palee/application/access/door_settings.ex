@@ -12,6 +12,9 @@ defmodule Palee.Application.Access.DoorSettings do
 
   alias Palee.{Access, Identity}
   alias Palee.Application.{CheckInActions, PublicURL}
+  alias Palee.Application.Undo.Values
+
+  @door_fields [:name, :settings, :rules, :status]
 
   def catalog,
     do: %{
@@ -36,16 +39,38 @@ defmodule Palee.Application.Access.DoorSettings do
     with :ok <- authorize_location(context, param(params, :location_id)),
          {:ok, %{door: door, event_token: token}} <-
            Access.create_door(context, attrs(params), context.user_id) do
+      # ADR-860: a new door can be taken back; it cannot be made again (its
+      # secrets and its one-time event URL are not kept).
+      Palee.Undo.offer(%{
+        undo: {"door.remove", %{"id" => door.id, "expect" => door_values(door)}},
+        label: door.name
+      })
+
       {:ok, %{door: door, event_url: event_url(door.id, token)}}
     end
   end
 
   def update(context, id, params) do
+    keys = present(params)
+
     with {:ok, door} <- Access.get_door(context, id),
-         :ok <- authorize_location(context, door.location_id) do
-      Access.update_door(context, id, Map.take(attrs(params), present(params)), context.user_id)
+         :ok <- authorize_location(context, door.location_id),
+         {:ok, updated} <-
+           Access.update_door(context, id, Map.take(attrs(params), keys), context.user_id) do
+      # ADR-860: new secrets are never read back, so only a change without
+      # them can be undone.
+      unless :credentials in keys,
+        do: Values.offer_edit("door.update", %{"id" => id}, door, updated, keys, updated.name)
+
+      {:ok, updated}
     end
   end
+
+  @doc "What a door's undo checks: it still reads as the action left it."
+  def door_values(door), do: Values.pick(door, @door_fields)
+
+  @doc "The fields a door's undo may write back."
+  def door_fields, do: @door_fields
 
   def delete(context, id) do
     with {:ok, door} <- Access.get_door(context, id),

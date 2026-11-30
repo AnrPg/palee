@@ -13,7 +13,10 @@ defmodule Palee.Application.CleaningLog do
 
   alias Palee.{Housekeeping, Media, Notifications, Organizations, Spaces}
   alias Palee.Application.{MediaUrls, SpaceDirectory, SpacePhotos}
+  alias Palee.Application.Undo.Values
   alias Palee.TimeZones.ZonedTime
+
+  @area_fields [:name, :location_id, :tasks]
 
   @doc "The spaces as cleaning areas, with when each was last cleaned."
   def areas(context, filters \\ %{}) do
@@ -30,16 +33,27 @@ defmodule Palee.Application.CleaningLog do
   def create_area(context, params) do
     with :ok <- Organizations.authorize_location(context, Map.get(params, :location_id)),
          {:ok, space} <-
-           Spaces.create_space(context, Map.take(params, [:name, :location_id, :tasks])) do
+           Spaces.create_space(context, Map.take(params, @area_fields)) do
+      offer_archive(space, "cleaning.area_archive", "cleaning.area_restore")
       {:ok, area(space, nil)}
     end
   end
 
   def update_area(context, id, params) do
-    with {:ok, space} <- SpaceDirectory.fetch(context, id),
+    changes = Map.take(params, @area_fields)
+
+    with {:ok, before} <- SpaceDirectory.fetch(context, id),
          :ok <- moved_in_scope(context, params),
-         {:ok, space} <-
-           Spaces.update_space(context, space.id, Map.take(params, [:name, :location_id, :tasks])) do
+         {:ok, space} <- Spaces.update_space(context, before.id, changes) do
+      Values.offer_edit(
+        "cleaning.area_update",
+        %{"id" => space.id},
+        before,
+        space,
+        Map.keys(changes),
+        space.name
+      )
+
       {:ok, area(space, last_cleaned(context, space.id))}
     end
   end
@@ -47,8 +61,29 @@ defmodule Palee.Application.CleaningLog do
   def archive_area(context, id) do
     with {:ok, space} <- SpaceDirectory.fetch(context, id),
          {:ok, space} <- Spaces.archive_space(context, space.id) do
+      offer_archive(space, "cleaning.area_restore", "cleaning.area_archive")
       {:ok, area(space, last_cleaned(context, space.id))}
     end
+  end
+
+  @doc "Brings an archived area back (ADR-860: the undo of archiving it)."
+  def restore_area(context, id) do
+    with {:ok, space} <- SpaceDirectory.fetch(context, id),
+         {:ok, space} <- Spaces.restore_space(context, space.id) do
+      {:ok, area(space, last_cleaned(context, space.id))}
+    end
+  end
+
+  def area_fields, do: @area_fields
+
+  # ADR-860: archiving and bringing back are each other's undo; a new area
+  # goes to the archive.
+  defp offer_archive(space, undo_op, redo_op) do
+    Palee.Undo.offer(%{
+      undo: {undo_op, %{"id" => space.id}},
+      redo: {redo_op, %{"id" => space.id}},
+      label: space.name
+    })
   end
 
   @doc "Starts cleaning a space."
@@ -191,12 +226,43 @@ defmodule Palee.Application.CleaningLog do
 
   def put_schedule(context, space_id, params) do
     with {:ok, space} <- in_scope(context, space_id),
-         do: Housekeeping.put_schedule(context, space.id, params)
+         before = schedule(context, space.id),
+         {:ok, schedule} <- Housekeeping.put_schedule(context, space.id, params) do
+      offer_schedule(space, before, schedule)
+      {:ok, schedule}
+    end
   end
 
   def delete_schedule(context, space_id) do
     with {:ok, space} <- in_scope(context, space_id),
-         do: Housekeeping.delete_schedule(context, space.id)
+         before = schedule(context, space.id),
+         :ok <- Housekeeping.delete_schedule(context, space.id) do
+      offer_schedule(space, before, nil)
+      :ok
+    end
+  end
+
+  @doc "A space's cleaning schedule as its undo keeps it (`weekdays`, `times`, `comment`), or nil."
+  def schedule(context, space_id) do
+    context
+    |> Housekeeping.list_schedules()
+    |> Enum.find(&(&1.space_id == space_id))
+    |> case do
+      nil -> nil
+      schedule -> Values.pick(schedule, [:weekdays, :times, :comment])
+    end
+  end
+
+  # ADR-860: the schedule the space had before (or none) comes back.
+  defp offer_schedule(space, before, schedule) do
+    now = schedule && Values.pick(schedule, [:weekdays, :times, :comment])
+    args = %{"space_id" => space.id}
+
+    Palee.Undo.offer(%{
+      undo: {"cleaning.schedule", Map.merge(args, %{"schedule" => before, "expect" => now})},
+      redo: {"cleaning.schedule", Map.merge(args, %{"schedule" => now, "expect" => before})},
+      label: space.name
+    })
   end
 
   @doc """

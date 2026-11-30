@@ -16,10 +16,15 @@ defmodule Palee.Application.SpaceDirectory do
   """
 
   alias Palee.Application.{ClassLocation, MediaUrls, SpacePhotos}
+  alias Palee.Application.Undo.Values
   alias Palee.{Inventory, Media, Organizations, Scheduling, Spaces}
 
   @classes_ahead_days 60
   @detail_fields [:name, :description, :directions]
+  @plan_fields [:name, :media_id, :sort_order, :shown_in_classes]
+
+  @doc "The fields of a floor plan its screen changes."
+  def plan_fields, do: @plan_fields
 
   @doc "Spaces and floor plans the caller may see; `location_id` narrows to one branch."
   def list(context, filters \\ %{}) do
@@ -47,8 +52,15 @@ defmodule Palee.Application.SpaceDirectory do
   @doc "ADR-290: the gym's choices about its spaces (`floor_plans_in_classes`)."
   def settings(context), do: Spaces.get_settings(context)
 
-  def put_settings(context, params),
-    do: Spaces.put_settings(context, Map.take(params, [:floor_plans_in_classes]))
+  def put_settings(context, params) do
+    before = Spaces.get_settings(context)
+    changes = Map.take(params, [:floor_plans_in_classes])
+
+    with {:ok, settings} <- Spaces.put_settings(context, changes) do
+      Values.offer_edit("space.settings", %{}, before, settings, Map.keys(changes), nil)
+      {:ok, settings}
+    end
+  end
 
   @doc "One space with its windows, upcoming classes, machines, photos and cleaning points."
   def show(context, id, now \\ DateTime.utc_now()) do
@@ -65,8 +77,11 @@ defmodule Palee.Application.SpaceDirectory do
   @doc "Adds a space (manage_spaces)."
   def create(context, params) do
     with :ok <- ClassLocation.check(context, params),
-         :ok <- check_plan(context, params, Map.get(params, :location_id)) do
-      Spaces.create_space(context, params)
+         :ok <- check_plan(context, params, Map.get(params, :location_id)),
+         {:ok, space} <- Spaces.create_space(context, params) do
+      # ADR-860: a new space goes to the archive, and comes back.
+      offer_undo(space, "space.archive", "space.restore")
+      {:ok, space}
     end
   end
 
@@ -78,8 +93,18 @@ defmodule Palee.Application.SpaceDirectory do
          {:ok, space} <- fetch(context, id),
          :ok <- moved_in_scope(context, params),
          location = Map.get(params, :location_id, space.location_id),
-         :ok <- check_plan(context, params, location) do
-      Spaces.update_space(context, space.id, params)
+         :ok <- check_plan(context, params, location),
+         {:ok, updated} <- Spaces.update_space(context, space.id, params) do
+      Values.offer_edit(
+        "space.update",
+        %{"id" => space.id},
+        space,
+        updated,
+        Map.keys(params),
+        updated.name
+      )
+
+      {:ok, updated}
     end
   end
 
@@ -119,13 +144,31 @@ defmodule Palee.Application.SpaceDirectory do
   def make_unavailable(context, id, params) do
     with {:ok, space} <- fetch(context, id),
          {:ok, window} <- Spaces.make_unavailable(context, space.id, params) do
+      offer_window(space, window, "space.unavailable_end", "space.unavailable")
+
       {:ok, %{unavailability: window, affected_classes: classes_in(context, space.id, window)}}
     end
   end
 
   def delete_unavailability(context, id, window_id) do
     with {:ok, space} <- fetch(context, id),
-         do: Spaces.delete_unavailability(context, space.id, window_id)
+         {:ok, window} <- Spaces.delete_unavailability(context, space.id, window_id) do
+      offer_window(space, window, "space.unavailable", "space.unavailable_end")
+      {:ok, window}
+    end
+  end
+
+  # ADR-860: a window made and a window removed are each other's undo.
+  defp offer_window(space, window, undo_op, redo_op) do
+    args = %{
+      "space_id" => space.id,
+      "id" => window.id,
+      "starts_at" => window.starts_at,
+      "ends_at" => window.ends_at,
+      "reason" => Map.get(window, :reason)
+    }
+
+    Palee.Undo.offer(%{undo: {undo_op, args}, redo: {redo_op, args}, label: space.name})
   end
 
   # ── Floor plans ─────────────────────────────────────────────────────────
@@ -138,6 +181,7 @@ defmodule Palee.Application.SpaceDirectory do
          {:ok, [_media]} <- Media.fetch_ready(context, "floor_plan", [media_id]),
          {:ok, plan} <- Spaces.create_floor_plan(context, params) do
       _ = Media.set_attached(context, :tenant, [media_id], DateTime.utc_now())
+      offer_plan(plan, [], "floor_plan.delete", "floor_plan.create")
       {:ok, hd(present_plans([plan], context))}
     end
   end
@@ -145,13 +189,47 @@ defmodule Palee.Application.SpaceDirectory do
   def update_floor_plan(context, id, params) do
     with {:ok, plan} <- fetch_plan(context, id),
          :ok <- replaced_media(context, Map.get(params, :media_id)),
-         {:ok, plan} <- Spaces.update_floor_plan(context, plan.id, params) do
-      {:ok, hd(present_plans([plan], context))}
+         {:ok, updated} <- Spaces.update_floor_plan(context, plan.id, params) do
+      Values.offer_edit(
+        "floor_plan.update",
+        %{"id" => plan.id},
+        plan,
+        updated,
+        params |> Map.take(@plan_fields) |> Map.keys(),
+        updated.name
+      )
+
+      {:ok, hd(present_plans([updated], context))}
     end
   end
 
+  @doc "Removes a floor plan; the spaces drawn on it lose their area."
   def delete_floor_plan(context, id) do
-    with {:ok, plan} <- fetch_plan(context, id), do: Spaces.delete_floor_plan(context, plan.id)
+    with {:ok, plan} <- fetch_plan(context, id),
+         drawn = drawn_on(context, plan),
+         {:ok, deleted} <- Spaces.delete_floor_plan(context, plan.id) do
+      # ADR-860: the plan comes back with the same image (it is kept), and
+      # the spaces drawn on it get their areas back.
+      offer_plan(plan, drawn, "floor_plan.create", "floor_plan.delete")
+      {:ok, deleted}
+    end
+  end
+
+  @doc "The spaces drawn on a floor plan, with their areas."
+  def drawn_on(context, plan) do
+    context
+    |> Spaces.list_spaces(%{include_archived: true})
+    |> Enum.filter(&(&1.floor_plan_id == plan.id))
+    |> Enum.map(&%{"id" => &1.id, "area" => &1.area})
+  end
+
+  defp offer_plan(plan, drawn, undo_op, redo_op) do
+    args =
+      plan
+      |> Values.pick([:location_id | @plan_fields])
+      |> Map.merge(%{"id" => plan.id, "spaces" => drawn})
+
+    Palee.Undo.offer(%{undo: {undo_op, args}, redo: {redo_op, args}, label: plan.name})
   end
 
   # ── Helpers ─────────────────────────────────────────────────────────────

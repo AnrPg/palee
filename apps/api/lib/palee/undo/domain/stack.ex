@@ -91,7 +91,13 @@ defmodule Palee.Undo.Domain.Stack do
     |> Enum.filter(&(&1.kind == "reversible" and &1.status == "undone"))
     |> Enum.sort_by(&{&1.changed_at, &1.id}, &newer_or_same?/2)
     |> List.first()
+    |> redoable()
   end
+
+  # An undo without a redo (a photo taken back with its image) ends what
+  # can be redone.
+  defp redoable(%{redo_op: nil}), do: nil
+  defp redoable(entry), do: entry
 
   defp newer_or_same?({a_at, a_id}, {b_at, b_id}) do
     case DateTime.compare(a_at, b_at) do

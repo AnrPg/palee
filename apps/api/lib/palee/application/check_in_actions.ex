@@ -84,14 +84,16 @@ defmodule Palee.Application.CheckInActions do
   record goes and the open-gym visit returns to the package (a class keeps
   its booking, which holds the class visit). A trial booking's trial goes
   back from attended to `trial_was`, the status it had before the check-in
-  (`booked` when unknown).
+  (`booked` when unknown). `within` (seconds, default the minute) is how
+  long after the check-in it may be undone: the desk's own check-ins follow
+  staff undo (ADR-860, 1 hour).
   """
   def undo(context, kind, id, user_id, now, opts \\ [])
 
   def undo(context, "class", id, user_id, now, opts) do
     with %{user_id: ^user_id, status: "attended"} = attendance <-
            Scheduling.get_attendance(context, id) || {:error, :not_found},
-         :ok <- within_undo(attendance.marked_at, now),
+         :ok <- within_undo(attendance.marked_at, now, opts),
          {:ok, _deleted} <- Scheduling.delete_attendance(context, id) do
       undo_trial_attend(context, attendance.booking_id, Keyword.get(opts, :trial_was))
       broadcast(context, "check_in_undone", %{kind: "class", user_id: user_id, at: now})
@@ -102,10 +104,10 @@ defmodule Palee.Application.CheckInActions do
     end
   end
 
-  def undo(context, "open_gym", id, user_id, now, _opts) do
+  def undo(context, "open_gym", id, user_id, now, opts) do
     with %{user_id: ^user_id} = check_in <-
            Facility.get_check_in_by_id(context, id) || {:error, :not_found},
-         :ok <- within_undo(check_in.checked_in_at, now),
+         :ok <- within_undo(check_in.checked_in_at, now, opts),
          {:ok, _deleted} <- Facility.delete_check_in(context, id) do
       if check_in.reservation_id, do: CheckInOpenGym.release_visit(context, check_in)
       broadcast(context, "check_in_undone", %{kind: "open_gym", user_id: user_id, at: now})
@@ -147,13 +149,13 @@ defmodule Palee.Application.CheckInActions do
     :ok
   end
 
-  defp within_undo(%DateTime{} = at, now) do
-    if DateTime.diff(now, at, :second) <= @undo_seconds,
+  defp within_undo(%DateTime{} = at, now, opts) do
+    if DateTime.diff(now, at, :second) <= Keyword.get(opts, :within, @undo_seconds),
       do: :ok,
       else: {:error, :undo_expired}
   end
 
-  defp within_undo(_at, _now), do: {:error, :undo_expired}
+  defp within_undo(_at, _now, _opts), do: {:error, :undo_expired}
 
   @doc "Tells the desk and the door display: first name only."
   def announce(context, location_id, user_id, kind, method, now) do
