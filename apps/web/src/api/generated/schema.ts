@@ -157983,7 +157983,13 @@ export interface operations {
         /** @description Redo */
         requestBody?: {
             content: {
-                "application/json": Record<string, never>;
+                "application/json": {
+                    /**
+                     * Format: uuid
+                     * @description The row the person means (the snackbar's, the menu's): another on top answers not_on_top
+                     */
+                    expect_id?: string;
+                };
             };
         };
         responses: {
@@ -158067,7 +158073,24 @@ export interface operations {
                     };
                 };
             };
-            /** @description Changed since (undo_conflict) */
+            /** @description Not on the staff of the box */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        code: "undo_conflict" | "finance_locked" | "notice_confirm_required" | "not_on_top" | "undo_refused" | "undo_busy" | "nothing_to_undo" | "nothing_to_redo" | "forbidden";
+                        /** @description undo_conflict: entry, state and, when known, by_name, by_user_id, by_action, at; finance_locked and notice_confirm_required: entry; not_on_top: state; undo_refused: entry, state, reason (forbidden, not_found, invalid; the row left the stack); undo_busy: nothing (nothing changed, the row stays) */
+                        details?: {
+                            [key: string]: unknown;
+                        };
+                        error: string;
+                    };
+                };
+            };
+            /** @description Changed since (undo_conflict), another action on top (not_on_top) or it can never run (undo_refused), or busy: try again (undo_busy) */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -158075,8 +158098,8 @@ export interface operations {
                 content: {
                     "application/json": {
                         /** @enum {string} */
-                        code: "undo_conflict" | "finance_locked" | "notice_confirm_required" | "nothing_to_undo" | "nothing_to_redo";
-                        /** @description undo_conflict: entry, state and, when known, by_name, by_user_id, by_action, at; finance_locked and notice_confirm_required: entry */
+                        code: "undo_conflict" | "finance_locked" | "notice_confirm_required" | "not_on_top" | "undo_refused" | "undo_busy" | "nothing_to_undo" | "nothing_to_redo" | "forbidden";
+                        /** @description undo_conflict: entry, state and, when known, by_name, by_user_id, by_action, at; finance_locked and notice_confirm_required: entry; not_on_top: state; undo_refused: entry, state, reason (forbidden, not_found, invalid; the row left the stack); undo_busy: nothing (nothing changed, the row stays) */
                         details?: {
                             [key: string]: unknown;
                         };
@@ -158092,8 +158115,8 @@ export interface operations {
                 content: {
                     "application/json": {
                         /** @enum {string} */
-                        code: "undo_conflict" | "finance_locked" | "notice_confirm_required" | "nothing_to_undo" | "nothing_to_redo";
-                        /** @description undo_conflict: entry, state and, when known, by_name, by_user_id, by_action, at; finance_locked and notice_confirm_required: entry */
+                        code: "undo_conflict" | "finance_locked" | "notice_confirm_required" | "not_on_top" | "undo_refused" | "undo_busy" | "nothing_to_undo" | "nothing_to_redo" | "forbidden";
+                        /** @description undo_conflict: entry, state and, when known, by_name, by_user_id, by_action, at; finance_locked and notice_confirm_required: entry; not_on_top: state; undo_refused: entry, state, reason (forbidden, not_found, invalid; the row left the stack); undo_busy: nothing (nothing changed, the row stays) */
                         details?: {
                             [key: string]: unknown;
                         };
@@ -162580,6 +162603,11 @@ export interface operations {
                 "application/json": {
                     /** @description Members heard of the action: undo it and send them a correction */
                     confirm_notice?: boolean;
+                    /**
+                     * Format: uuid
+                     * @description The row the person means (the snackbar's, the menu's): another on top answers not_on_top
+                     */
+                    expect_id?: string;
                     /** @description Pass over the money action on top and undo the one before it */
                     skip_finance?: boolean;
                 };
@@ -162666,7 +162694,24 @@ export interface operations {
                     };
                 };
             };
-            /** @description Changed since (undo_conflict), a money action on top (finance_locked) or members heard of it (notice_confirm_required) */
+            /** @description Not on the staff of the box */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        code: "undo_conflict" | "finance_locked" | "notice_confirm_required" | "not_on_top" | "undo_refused" | "undo_busy" | "nothing_to_undo" | "nothing_to_redo" | "forbidden";
+                        /** @description undo_conflict: entry, state and, when known, by_name, by_user_id, by_action, at; finance_locked and notice_confirm_required: entry; not_on_top: state; undo_refused: entry, state, reason (forbidden, not_found, invalid; the row left the stack); undo_busy: nothing (nothing changed, the row stays) */
+                        details?: {
+                            [key: string]: unknown;
+                        };
+                        error: string;
+                    };
+                };
+            };
+            /** @description Changed since (undo_conflict), a money action on top (finance_locked), members heard of it (notice_confirm_required), another action on top (not_on_top) or it can never run (undo_refused), or busy: try again (undo_busy) */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -162674,8 +162719,8 @@ export interface operations {
                 content: {
                     "application/json": {
                         /** @enum {string} */
-                        code: "undo_conflict" | "finance_locked" | "notice_confirm_required" | "nothing_to_undo" | "nothing_to_redo";
-                        /** @description undo_conflict: entry, state and, when known, by_name, by_user_id, by_action, at; finance_locked and notice_confirm_required: entry */
+                        code: "undo_conflict" | "finance_locked" | "notice_confirm_required" | "not_on_top" | "undo_refused" | "undo_busy" | "nothing_to_undo" | "nothing_to_redo" | "forbidden";
+                        /** @description undo_conflict: entry, state and, when known, by_name, by_user_id, by_action, at; finance_locked and notice_confirm_required: entry; not_on_top: state; undo_refused: entry, state, reason (forbidden, not_found, invalid; the row left the stack); undo_busy: nothing (nothing changed, the row stays) */
                         details?: {
                             [key: string]: unknown;
                         };
@@ -162691,8 +162736,8 @@ export interface operations {
                 content: {
                     "application/json": {
                         /** @enum {string} */
-                        code: "undo_conflict" | "finance_locked" | "notice_confirm_required" | "nothing_to_undo" | "nothing_to_redo";
-                        /** @description undo_conflict: entry, state and, when known, by_name, by_user_id, by_action, at; finance_locked and notice_confirm_required: entry */
+                        code: "undo_conflict" | "finance_locked" | "notice_confirm_required" | "not_on_top" | "undo_refused" | "undo_busy" | "nothing_to_undo" | "nothing_to_redo" | "forbidden";
+                        /** @description undo_conflict: entry, state and, when known, by_name, by_user_id, by_action, at; finance_locked and notice_confirm_required: entry; not_on_top: state; undo_refused: entry, state, reason (forbidden, not_found, invalid; the row left the stack); undo_busy: nothing (nothing changed, the row stays) */
                         details?: {
                             [key: string]: unknown;
                         };

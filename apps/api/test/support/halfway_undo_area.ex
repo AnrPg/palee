@@ -28,7 +28,26 @@ defmodule Palee.TestSupport.HalfwayUndoArea do
       {_name, "raise"} -> raise "halfway"
       {_name, "transient"} -> {:error, :busy}
       {_name, "conflict"} -> {:error, :conflict}
+      {_name, "deadlock"} -> raise %Postgrex.Error{postgres: %{code: :deadlock_detected}}
+      {_name, "db_failed"} -> failed_statement(context)
+      {_name, "inner_rollback"} -> inner_rollback(context)
       {_name, _end} -> {:error, :space_not_found}
     end
+  end
+
+  # A statement the database refuses inside a store call: the transaction is
+  # aborted, the store answers an error like any refusal.
+  defp failed_statement(context) do
+    Palee.Infrastructure.Tenancy.RepoContext.run(context, fn ->
+      _failed = Ecto.Adapters.SQL.query(Palee.Repo, "SELECT 1/0", [])
+      {:error, :space_not_found}
+    end)
+  end
+
+  # A store that rolls back its own (nested) transaction, then more writes.
+  defp inner_rollback(context) do
+    _refused = Palee.Repo.transaction(fn -> Palee.Repo.rollback(:refused) end)
+    {:ok, _space} = SpaceDirectory.create(context, %{name: "Half C"})
+    {:ok, %{}}
   end
 end

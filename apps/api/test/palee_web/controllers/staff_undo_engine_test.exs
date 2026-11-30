@@ -344,6 +344,7 @@ defmodule PaleeWeb.StaffUndoEngineTest do
 
   describe "atomic: an undo of many steps that stops halfway takes back all it wrote" do
     setup do
+      # `:undo_test_areas` (config/test.exs) compiles this hook in.
       Application.put_env(:palee, :undo_extra_areas, [Palee.TestSupport.HalfwayUndoArea])
       on_exit(fn -> Application.delete_env(:palee, :undo_extra_areas) end)
       Phoenix.PubSub.subscribe(Palee.PubSub, Palee.TestSupport.HalfwayUndoArea.topic())
@@ -408,7 +409,35 @@ defmodule PaleeWeb.StaffUndoEngineTest do
 
     test "a transient failure: nothing stays and the row can be tried again", ctx do
       entry = halfway(ctx, "transient")
-      assert undo(ctx).status >= 400
+      assert %{"code" => "undo_busy"} = undo(ctx) |> json_response(409)
+      assert spaces(ctx) == []
+      refute_received {:created, _name}
+      assert row_status(entry.id) == "done"
+    end
+
+    test "a statement the database refused: a clean refusal, nothing stays", ctx do
+      entry = halfway(ctx, "db_failed")
+
+      assert %{"code" => "undo_refused", "details" => %{"reason" => "not_found"}} =
+               undo(ctx) |> json_response(409)
+
+      assert spaces(ctx) == []
+      refute_received {:created, _name}
+      assert row_status(entry.id) == "discarded"
+    end
+
+    # The connection a statement after an inner rollback breaks is the test
+    # sandbox's own, so only the answer is checked here.
+    test "an inner transaction rolled back: a clean refusal, not a 500", ctx do
+      _entry = halfway(ctx, "inner_rollback")
+
+      assert %{"code" => "undo_refused", "details" => %{"reason" => "invalid"}} =
+               undo(ctx) |> json_response(409)
+    end
+
+    test "a deadlock: nothing stays and the row can be tried again", ctx do
+      entry = halfway(ctx, "deadlock")
+      assert %{"code" => "undo_busy"} = undo(ctx) |> json_response(409)
       assert spaces(ctx) == []
       refute_received {:created, _name}
       assert row_status(entry.id) == "done"

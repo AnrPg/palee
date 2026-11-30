@@ -85,7 +85,13 @@ The staff UI is Next.js calling the Phoenix JSON API through one function
   invalid; areas' own `*_not_found` / `*_forbidden` reasons are read as
   such) discards it too and answers `undo_refused`, and a run that raises
   discards it, so a broken entry never blocks the ones before it; a
-  transient error leaves it as it was. `expect_id` names the entry
+  transient error (a lock held by another tab for over 2″, a deadlock, a
+  timeout) leaves it as it was and answers `undo_busy`. A statement the
+  database refuses (a name taken since) is a refusal, not a 500. An
+  operation must not swallow an inner transaction's rollback: the whole
+  undo is then refused, even if the operation went on and answered ok, so
+  stores decide before writing and answer an error without rolling back.
+  Best-effort analytics wait for the commit. `expect_id` names the entry
   the person sees (snackbar, menu); another on top answers `not_on_top`.
   Redo is gone once anything newer was done, even while the undo still ran.
   Passing over a money row happens only once the undo behind it went

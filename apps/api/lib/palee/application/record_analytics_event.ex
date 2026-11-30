@@ -41,7 +41,15 @@ defmodule Palee.Application.RecordAnalyticsEvent do
     end
   end
 
+  # ADR-860: inside an undo's transaction a failed insert would abort the
+  # whole undo, so the best-effort event is recorded after the commit.
   def call_unsafe(event_name, attrs \\ %{}) do
+    if Palee.AfterCommit.collecting?(),
+      do: Palee.AfterCommit.defer(fn -> record_unsafe(event_name, attrs) end),
+      else: record_unsafe(event_name, attrs)
+  end
+
+  defp record_unsafe(event_name, attrs) do
     case call(event_name, attrs) do
       :ok ->
         :ok

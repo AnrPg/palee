@@ -93,7 +93,7 @@ defmodule Palee.Infrastructure.Tenancy.RepoContext do
 
         changed
         |> Enum.map(fn {name, _value} -> {name, previous |> List.keyfind(name, 0) |> elem(1)} end)
-        |> set_sessions()
+        |> restore_sessions()
       end
     end)
   end
@@ -126,6 +126,18 @@ defmodule Palee.Infrastructure.Tenancy.RepoContext do
 
   defp blank_to_nil(value) when value in [nil, ""], do: nil
   defp blank_to_nil(value), do: value
+
+  # ADR-860: inside a transaction a failed statement aborts it, and the
+  # restore would raise over the caller's own error (25P02). The rollback
+  # takes the settings back anyway, so the restore is skipped then.
+  defp restore_sessions(settings) do
+    set_sessions(settings)
+  rescue
+    error in Postgrex.Error ->
+      if Repo.in_transaction?() and error.postgres[:code] == :in_failed_sql_transaction,
+        do: :ok,
+        else: reraise(error, __STACKTRACE__)
+  end
 
   defp set_sessions([]), do: :ok
 

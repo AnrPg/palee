@@ -32,9 +32,14 @@ defmodule Palee.Infrastructure.Undo.EctoUndoStore do
     end)
   end
 
+  @lock_timeout_ms 2_000
+
   @impl true
   def atomically(fun) when is_function(fun, 0) do
     Repo.transaction(fn ->
+      # Another tab's run holds the row: wait a little, then answer busy.
+      Repo.query!("SET LOCAL lock_timeout = '#{@lock_timeout_ms}ms'")
+
       case fun.() do
         {:ok, value} -> value
         {:error, reason} -> Repo.rollback(reason)

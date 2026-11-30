@@ -398881,6 +398881,13 @@
           "content": {
             "application/json": {
               "schema": {
+                "properties": {
+                  "expect_id": {
+                    "description": "The row the person means (the snackbar's, the menu's): another on top answers not_on_top",
+                    "format": "uuid",
+                    "type": "string"
+                  }
+                },
                 "type": "object"
               }
             }
@@ -400747,7 +400754,7 @@
             },
             "description": "Done again, and the new state"
           },
-          "409": {
+          "403": {
             "content": {
               "application/json": {
                 "schema": {
@@ -400757,14 +400764,18 @@
                         "undo_conflict",
                         "finance_locked",
                         "notice_confirm_required",
+                        "not_on_top",
+                        "undo_refused",
+                        "undo_busy",
                         "nothing_to_undo",
-                        "nothing_to_redo"
+                        "nothing_to_redo",
+                        "forbidden"
                       ],
                       "type": "string"
                     },
                     "details": {
                       "additionalProperties": true,
-                      "description": "undo_conflict: entry, state and, when known, by_name, by_user_id, by_action, at; finance_locked and notice_confirm_required: entry",
+                      "description": "undo_conflict: entry, state and, when known, by_name, by_user_id, by_action, at; finance_locked and notice_confirm_required: entry; not_on_top: state; undo_refused: entry, state, reason (forbidden, not_found, invalid; the row left the stack); undo_busy: nothing (nothing changed, the row stays)",
                       "type": "object"
                     },
                     "error": {
@@ -400779,7 +400790,45 @@
                 }
               }
             },
-            "description": "Changed since (undo_conflict)"
+            "description": "Not on the staff of the box"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "code": {
+                      "enum": [
+                        "undo_conflict",
+                        "finance_locked",
+                        "notice_confirm_required",
+                        "not_on_top",
+                        "undo_refused",
+                        "undo_busy",
+                        "nothing_to_undo",
+                        "nothing_to_redo",
+                        "forbidden"
+                      ],
+                      "type": "string"
+                    },
+                    "details": {
+                      "additionalProperties": true,
+                      "description": "undo_conflict: entry, state and, when known, by_name, by_user_id, by_action, at; finance_locked and notice_confirm_required: entry; not_on_top: state; undo_refused: entry, state, reason (forbidden, not_found, invalid; the row left the stack); undo_busy: nothing (nothing changed, the row stays)",
+                      "type": "object"
+                    },
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "code"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Changed since (undo_conflict), another action on top (not_on_top) or it can never run (undo_refused), or busy: try again (undo_busy)"
           },
           "422": {
             "content": {
@@ -400791,14 +400840,18 @@
                         "undo_conflict",
                         "finance_locked",
                         "notice_confirm_required",
+                        "not_on_top",
+                        "undo_refused",
+                        "undo_busy",
                         "nothing_to_undo",
-                        "nothing_to_redo"
+                        "nothing_to_redo",
+                        "forbidden"
                       ],
                       "type": "string"
                     },
                     "details": {
                       "additionalProperties": true,
-                      "description": "undo_conflict: entry, state and, when known, by_name, by_user_id, by_action, at; finance_locked and notice_confirm_required: entry",
+                      "description": "undo_conflict: entry, state and, when known, by_name, by_user_id, by_action, at; finance_locked and notice_confirm_required: entry; not_on_top: state; undo_refused: entry, state, reason (forbidden, not_found, invalid; the row left the stack); undo_busy: nothing (nothing changed, the row stays)",
                       "type": "object"
                     },
                     "error": {
@@ -415241,6 +415294,11 @@
                     "description": "Members heard of the action: undo it and send them a correction",
                     "type": "boolean"
                   },
+                  "expect_id": {
+                    "description": "The row the person means (the snackbar's, the menu's): another on top answers not_on_top",
+                    "format": "uuid",
+                    "type": "string"
+                  },
                   "skip_finance": {
                     "description": "Pass over the money action on top and undo the one before it",
                     "type": "boolean"
@@ -417112,7 +417170,7 @@
             },
             "description": "Undone, and the new state"
           },
-          "409": {
+          "403": {
             "content": {
               "application/json": {
                 "schema": {
@@ -417122,14 +417180,18 @@
                         "undo_conflict",
                         "finance_locked",
                         "notice_confirm_required",
+                        "not_on_top",
+                        "undo_refused",
+                        "undo_busy",
                         "nothing_to_undo",
-                        "nothing_to_redo"
+                        "nothing_to_redo",
+                        "forbidden"
                       ],
                       "type": "string"
                     },
                     "details": {
                       "additionalProperties": true,
-                      "description": "undo_conflict: entry, state and, when known, by_name, by_user_id, by_action, at; finance_locked and notice_confirm_required: entry",
+                      "description": "undo_conflict: entry, state and, when known, by_name, by_user_id, by_action, at; finance_locked and notice_confirm_required: entry; not_on_top: state; undo_refused: entry, state, reason (forbidden, not_found, invalid; the row left the stack); undo_busy: nothing (nothing changed, the row stays)",
                       "type": "object"
                     },
                     "error": {
@@ -417144,7 +417206,45 @@
                 }
               }
             },
-            "description": "Changed since (undo_conflict), a money action on top (finance_locked) or members heard of it (notice_confirm_required)"
+            "description": "Not on the staff of the box"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "code": {
+                      "enum": [
+                        "undo_conflict",
+                        "finance_locked",
+                        "notice_confirm_required",
+                        "not_on_top",
+                        "undo_refused",
+                        "undo_busy",
+                        "nothing_to_undo",
+                        "nothing_to_redo",
+                        "forbidden"
+                      ],
+                      "type": "string"
+                    },
+                    "details": {
+                      "additionalProperties": true,
+                      "description": "undo_conflict: entry, state and, when known, by_name, by_user_id, by_action, at; finance_locked and notice_confirm_required: entry; not_on_top: state; undo_refused: entry, state, reason (forbidden, not_found, invalid; the row left the stack); undo_busy: nothing (nothing changed, the row stays)",
+                      "type": "object"
+                    },
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "code"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Changed since (undo_conflict), a money action on top (finance_locked), members heard of it (notice_confirm_required), another action on top (not_on_top) or it can never run (undo_refused), or busy: try again (undo_busy)"
           },
           "422": {
             "content": {
@@ -417156,14 +417256,18 @@
                         "undo_conflict",
                         "finance_locked",
                         "notice_confirm_required",
+                        "not_on_top",
+                        "undo_refused",
+                        "undo_busy",
                         "nothing_to_undo",
-                        "nothing_to_redo"
+                        "nothing_to_redo",
+                        "forbidden"
                       ],
                       "type": "string"
                     },
                     "details": {
                       "additionalProperties": true,
-                      "description": "undo_conflict: entry, state and, when known, by_name, by_user_id, by_action, at; finance_locked and notice_confirm_required: entry",
+                      "description": "undo_conflict: entry, state and, when known, by_name, by_user_id, by_action, at; finance_locked and notice_confirm_required: entry; not_on_top: state; undo_refused: entry, state, reason (forbidden, not_found, invalid; the row left the stack); undo_busy: nothing (nothing changed, the row stays)",
                       "type": "object"
                     },
                     "error": {

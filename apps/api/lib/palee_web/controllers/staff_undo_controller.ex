@@ -33,7 +33,7 @@ defmodule PaleeWeb.StaffUndoController do
     responses: [
       ok: {"Undone, and the new state", "application/json", S.done_response()},
       conflict:
-        {"Changed since (undo_conflict), a money action on top (finance_locked), members heard of it (notice_confirm_required), another action on top (not_on_top) or it can never run (undo_refused)",
+        {"Changed since (undo_conflict), a money action on top (finance_locked), members heard of it (notice_confirm_required), another action on top (not_on_top) or it can never run (undo_refused), or busy: try again (undo_busy)",
          "application/json", S.error()},
       unprocessable_entity: {"Nothing to undo", "application/json", S.error()},
       forbidden: {"Not on the staff of the box", "application/json", S.error()}
@@ -52,7 +52,7 @@ defmodule PaleeWeb.StaffUndoController do
     responses: [
       ok: {"Done again, and the new state", "application/json", S.done_response()},
       conflict:
-        {"Changed since (undo_conflict), another action on top (not_on_top) or it can never run (undo_refused)",
+        {"Changed since (undo_conflict), another action on top (not_on_top) or it can never run (undo_refused), or busy: try again (undo_busy)",
          "application/json", S.error()},
       unprocessable_entity: {"Nothing to redo", "application/json", S.error()},
       forbidden: {"Not on the staff of the box", "application/json", S.error()}
@@ -103,6 +103,10 @@ defmodule PaleeWeb.StaffUndoController do
 
   defp respond({:error, {:undo_refused, info}}, conn),
     do: refuse(conn, :conflict, "undo_refused", "It can no longer run", info)
+
+  # A lock, a deadlock or a timeout: nothing changed, the row stays; try again.
+  defp respond({:error, reason}, conn) when reason in [:busy, :timeout, :unavailable, :locked],
+    do: refuse(conn, :conflict, "undo_busy", "Busy, try again", %{})
 
   defp respond({:error, reason}, conn) when reason in [:nothing_to_undo, :nothing_to_redo],
     do: refuse(conn, :unprocessable_entity, Atom.to_string(reason), "Nothing to do", %{})

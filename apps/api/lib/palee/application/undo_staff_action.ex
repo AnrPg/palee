@@ -103,10 +103,48 @@ defmodule Palee.Application.UndoStaffAction do
     |> settle(context, entry, direction)
   rescue
     error ->
-      _dropped = Undo.drop(context, entry, direction)
-      ActivityLog.note(%{skip: true})
-      Logger.error("undo_run_failed #{Exception.format(:error, error, __STACKTRACE__)}")
-      reraise error, __STACKTRACE__
+      case database_failure(error) do
+        :transient ->
+          ActivityLog.note(%{skip: true})
+          {:error, :busy}
+
+        :refused ->
+          refuse(context, entry, direction, :invalid)
+
+        :other ->
+          raised(context, entry, direction, error, __STACKTRACE__)
+      end
+  end
+
+  # A database error during the run: everything was rolled back. A lock or
+  # deadlock is worth trying again (the row stays); a constraint the undo
+  # ran into (a name taken since) or an aborted statement is a refusal.
+  @transient_codes [
+    :lock_not_available,
+    :deadlock_detected,
+    :serialization_failure,
+    :query_canceled
+  ]
+
+  defp database_failure(%Postgrex.Error{postgres: %{code: code}}) when code in @transient_codes,
+    do: :transient
+
+  defp database_failure(%Postgrex.Error{postgres: %{code: _code}}), do: :refused
+  # An inner transaction of the operation rolled back (a store refusing):
+  # the statements after it fail with "transaction rolling back".
+  defp database_failure(%DBConnection.ConnectionError{message: message}) do
+    if String.contains?(message, "rolling back"), do: :refused, else: :transient
+  end
+
+  defp database_failure(%DBConnection.TransactionError{}), do: :refused
+  defp database_failure(%Ecto.ConstraintError{}), do: :refused
+  defp database_failure(_error), do: :other
+
+  defp raised(context, entry, direction, error, stacktrace) do
+    _dropped = Undo.drop(context, entry, direction)
+    ActivityLog.note(%{skip: true})
+    Logger.error("undo_run_failed #{Exception.format(:error, error, stacktrace)}")
+    reraise error, stacktrace
   end
 
   defp transaction(context, entry, direction, notice_sent?, passed_over) do

@@ -25,8 +25,13 @@ defmodule Palee.Application.UndoOperations do
     Undo.Training
   ]
 
-  # Tests add an area of their own (an operation that fails halfway).
-  def areas, do: @areas ++ Application.get_env(:palee, :undo_extra_areas, [])
+  # Tests add an area of their own (an operation that fails halfway); the
+  # hook is compiled only where `config/test.exs` turns it on.
+  if Application.compile_env(:palee, :undo_test_areas, false) do
+    def areas, do: @areas ++ Application.get_env(:palee, :undo_extra_areas, [])
+  else
+    def areas, do: @areas
+  end
 
   @doc "activity key => operation names, over every area."
   def reversible_keys do

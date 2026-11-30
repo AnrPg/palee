@@ -98,6 +98,7 @@ defmodule PaleeWeb.Schemas.Undo do
             "notice_confirm_required",
             "not_on_top",
             "undo_refused",
+            "undo_busy",
             "nothing_to_undo",
             "nothing_to_redo",
             "forbidden"
@@ -107,7 +108,7 @@ defmodule PaleeWeb.Schemas.Undo do
           type: :object,
           additionalProperties: true,
           description:
-            "undo_conflict: entry, state and, when known, by_name, by_user_id, by_action, at; finance_locked and notice_confirm_required: entry; not_on_top: state; undo_refused: entry, state, reason (forbidden, not_found, invalid; the row left the stack)"
+            "undo_conflict: entry, state and, when known, by_name, by_user_id, by_action, at; finance_locked and notice_confirm_required: entry; not_on_top: state; undo_refused: entry, state, reason (forbidden, not_found, invalid; the row left the stack); undo_busy: nothing (nothing changed, the row stays)"
         }
       },
       required: [:error, :code]
