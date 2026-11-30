@@ -18,8 +18,17 @@ defmodule Palee.Application.DeskCheckIn do
   Every check-in records its method: `member_qr`, `wallet` or `desk_search`.
   """
 
-  alias Palee.Application.{CheckInActions, CheckInFacts, MemberCodes, ScanCheckIn, VisitBadges}
-  alias Palee.{Facility, Identity, Organizations}
+  alias Palee.Application.{
+    CheckInActions,
+    CheckInFacts,
+    CheckInOpenGym,
+    MemberCodes,
+    ScanCheckIn,
+    VisitBadges
+  }
+
+  alias Palee.Application.Finance.PackageStarts
+  alias Palee.{Facility, Identity, Organizations, Scheduling}
   alias Palee.Facility.Domain.{CheckInPolicy, DeskAssessment, ResolveScan}
 
   @methods ~w(member_qr wallet desk_search)
@@ -66,32 +75,117 @@ defmodule Palee.Application.DeskCheckIn do
          :ok <- member_of_box(context, user_id),
          {:ok, location_id} <- location(context, param(params, :location_id)) do
       view = assess(context, user_id, location_id, now, param(params, :booking_id))
-      assessment = view.assessment
+      trial_was = trial_was(context, view.assessment.decision)
 
-      cond do
-        match?({:error, _}, assessment.decision) ->
-          assessment.decision
+      context
+      |> decide(staff, user_id, location_id, method, view, override?, now)
+      |> tap(fn
+        {:ok, %{checked_in: %{} = check_in}} ->
+          offer_undo(context, user_id, check_in, trial_was, {
+            "check_in.member",
+            %{
+              "user_id" => user_id,
+              "method" => method,
+              "booking_id" => param(params, :booking_id),
+              "location_id" => location_id,
+              "override" => override?
+            }
+          })
 
-        match?({:already_checked_in, _}, assessment.decision) ->
-          {:ok, present(context, view, method, nil)}
-
-        assessment.problems == [] and checkable?(assessment.decision) ->
-          finish(context, staff, user_id, location_id, method, view, false, now)
-
-        override? and assessment.override_allowed ->
-          finish(context, staff, user_id, location_id, method, view, true, now)
-
-        override? ->
-          {:error, :override_not_allowed}
-
-        assessment.problems != [] ->
-          {:error, :check_in_problems, %{problems: Enum.map(assessment.problems, &to_string/1)}}
-
-        true ->
-          {:error, :choose_booking}
-      end
+        _other ->
+          :ok
+      end)
     end
   end
+
+  defp decide(context, staff, user_id, location_id, method, view, override?, now) do
+    assessment = view.assessment
+
+    cond do
+      match?({:error, _}, assessment.decision) ->
+        assessment.decision
+
+      match?({:already_checked_in, _}, assessment.decision) ->
+        {:ok, present(context, view, method, nil)}
+
+      assessment.problems == [] and checkable?(assessment.decision) ->
+        finish(context, staff, user_id, location_id, method, view, false, now)
+
+      override? and assessment.override_allowed ->
+        finish(context, staff, user_id, location_id, method, view, true, now)
+
+      override? ->
+        {:error, :override_not_allowed}
+
+      assessment.problems != [] ->
+        {:error, :check_in_problems, %{problems: Enum.map(assessment.problems, &to_string/1)}}
+
+      true ->
+        {:error, :choose_booking}
+    end
+  end
+
+  @doc """
+  «Check-in» from the list of the day (`check_in.record`): open gym at one
+  of the desk's own branches (ADR-186). Answers the check-in, marked
+  `already_checked_in` when the person was in already.
+  """
+  def record_open_gym(context, staff, user_id, location_id) do
+    with {:ok, location_id} <- Organizations.desk_location(context, location_id),
+         {:ok, check_in} <-
+           CheckInOpenGym.call(context, staff, user_id, %{"location_id" => location_id}) do
+      unless check_in.already_checked_in do
+        offer_undo(context, user_id, %{kind: "open_gym", id: check_in.id}, nil, {
+          "check_in.record",
+          %{"user_id" => user_id, "location_id" => location_id}
+        })
+      end
+
+      {:ok, check_in}
+    end
+  end
+
+  # ADR-860: the desk's check-in is taken back within the hour of staff
+  # undo, like a scan's within its minute. An open-gym check-in that used a
+  # package visit at once is not offered: the visit goes back in finance;
+  # nor a class check-in that started (or put up for review) a package.
+  defp offer_undo(context, user_id, %{kind: kind, id: id}, trial_was, redo) do
+    if undoable?(context, user_id, kind, id) do
+      Palee.Undo.offer(%{
+        undo:
+          {"check_in.undo",
+           %{"kind" => kind, "id" => id, "user_id" => user_id, "trial_was" => trial_was}},
+        redo: redo,
+        label: user_id |> Identity.find_by_id() |> CheckInActions.display_name()
+      })
+    end
+  end
+
+  @doc """
+  ADR-860: whether a desk check-in may be taken back by staff undo: an
+  open-gym one that used no package visit, or a class one that started no
+  package.
+  """
+  def undoable?(context, user_id, "class", id) do
+    case Scheduling.get_attendance(context, id) do
+      %{user_id: ^user_id, scheduled_class_id: class_id} ->
+        not PackageStarts.started_by_class?(context, user_id, class_id)
+
+      _gone ->
+        false
+    end
+  end
+
+  def undoable?(context, user_id, "open_gym", id),
+    do:
+      match?(%{user_id: ^user_id, reservation_id: nil}, Facility.get_check_in_by_id(context, id))
+
+  def undoable?(_context, _user_id, _kind, _id), do: false
+
+  defp trial_was(context, {:check_in_class, booking}),
+    do: CheckInActions.trial_status(context, booking.id)
+
+  defp trial_was(_context, _decision), do: nil
 
   def visitors(context, params, now \\ DateTime.utc_now()) do
     zone = Organizations.organization_timezone(context.organization_id)

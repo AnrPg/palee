@@ -8,6 +8,12 @@ export const SESSION_EXPIRED_EVENT = "palee:session-expired";
  */
 export const BUSINESS_NOT_ACTIVATED_EVENT = "palee:business-not-activated";
 export const BUSINESS_NOT_ACTIVATED_CODE = "business_not_activated";
+/**
+ * ADR-860: a mutating staff answer that the server offers to undo carries
+ * `x-palee-undo` (URI-encoded JSON of an `UndoItem`, see api/undo.ts); the
+ * staff undo provider listens for this event to show its snackbar.
+ */
+export const UNDO_OFFERED_EVENT = "palee:undo-offered";
 
 type SessionTokens = {
   access_token: string;
@@ -483,11 +489,27 @@ export async function apiRequest<T>(
     throw new ApiError(response.status, message, errorPayload);
   }
 
+  announceUndoOffer(response);
+
   if (response.status === 204) {
     return undefined as T;
   }
 
   return payload as T;
+}
+
+/** ADR-860: passes the server's undo offer on to the page; never throws. */
+function announceUndoOffer(response: Response) {
+  if (typeof window === "undefined") return;
+  try {
+    const value = response.headers?.get?.("x-palee-undo");
+    if (!value) return;
+    const item = JSON.parse(decodeURIComponent(value)) as unknown;
+    if (!item || typeof item !== "object") return;
+    window.dispatchEvent(new CustomEvent(UNDO_OFFERED_EVENT, { detail: item }));
+  } catch {
+    // A malformed offer only means no snackbar.
+  }
 }
 
 function formatFieldErrors(errors: Record<string, unknown>) {

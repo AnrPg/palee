@@ -4,7 +4,14 @@ defmodule PaleeWeb.InventoryController do
   use PaleeWeb, :controller
   use PaleeWeb.ControllerSpecs
 
-  alias Palee.Application.{CompleteMediaUpload, ManageInventory, PlaceMachine, RequestMediaUpload}
+  alias Palee.Application.{
+    CompleteMediaUpload,
+    InventoryItems,
+    ManageInventory,
+    PlaceMachine,
+    RequestMediaUpload
+  }
+
   alias Palee.{Identity, Inventory, Organizations}
   alias PaleeWeb.Schemas.Inventory, as: S
   alias OpenApiSpex.{Parameter, Schema}
@@ -55,11 +62,8 @@ defmodule PaleeWeb.InventoryController do
   )
 
   def create_machine(conn, _params) do
-    context = conn.assigns.tenant_context
-
-    with :ok <-
-           Organizations.authorize_location(context, Map.get(conn.body_params, :location_id)),
-         {:ok, machine} <- Inventory.save_machine(context, nil, conn.body_params) do
+    with {:ok, machine} <-
+           InventoryItems.create_machine(conn.assigns.tenant_context, conn.body_params) do
       conn |> put_status(:created) |> json(%{machine: machine})
     end
   end
@@ -72,11 +76,8 @@ defmodule PaleeWeb.InventoryController do
   )
 
   def update_machine(conn, %{id: id}) do
-    context = conn.assigns.tenant_context
-
-    with :ok <- machine_in_scope(context, id),
-         :ok <- moved_in_scope(context, conn.body_params),
-         {:ok, machine} <- Inventory.save_machine(context, id, conn.body_params) do
+    with {:ok, machine} <-
+           InventoryItems.update_machine(conn.assigns.tenant_context, id, conn.body_params) do
       json(conn, %{machine: machine})
     end
   end
@@ -88,8 +89,7 @@ defmodule PaleeWeb.InventoryController do
   )
 
   def archive_machine(conn, %{id: id}) do
-    with :ok <- machine_in_scope(conn.assigns.tenant_context, id),
-         {:ok, machine} <- Inventory.archive_machine(conn.assigns.tenant_context, id) do
+    with {:ok, machine} <- InventoryItems.archive_machine(conn.assigns.tenant_context, id) do
       json(conn, %{machine: machine})
     end
   end
@@ -287,7 +287,7 @@ defmodule PaleeWeb.InventoryController do
 
   def create_supply(conn, _params) do
     with {:ok, supply} <-
-           Inventory.save_supply(conn.assigns.tenant_context, nil, conn.body_params) do
+           InventoryItems.create_supply(conn.assigns.tenant_context, conn.body_params) do
       conn |> put_status(:created) |> json(%{supply: supply})
     end
   end
@@ -300,7 +300,8 @@ defmodule PaleeWeb.InventoryController do
   )
 
   def update_supply(conn, %{id: id}) do
-    with {:ok, supply} <- Inventory.save_supply(conn.assigns.tenant_context, id, conn.body_params) do
+    with {:ok, supply} <-
+           InventoryItems.update_supply(conn.assigns.tenant_context, id, conn.body_params) do
       json(conn, %{supply: supply})
     end
   end
@@ -316,7 +317,7 @@ defmodule PaleeWeb.InventoryController do
   )
 
   def archive_supply(conn, %{id: id}) do
-    with {:ok, supply} <- Inventory.archive_supply(conn.assigns.tenant_context, id) do
+    with {:ok, supply} <- InventoryItems.archive_supply(conn.assigns.tenant_context, id) do
       json(conn, %{supply: supply})
     end
   end
@@ -387,12 +388,6 @@ defmodule PaleeWeb.InventoryController do
         _missing -> {:error, :not_found}
       end
     end
-  end
-
-  defp moved_in_scope(context, params) do
-    if Map.has_key?(params, :location_id),
-      do: Organizations.authorize_location(context, params.location_id),
-      else: :ok
   end
 
   defp redact(records, context) when is_list(records),

@@ -76,6 +76,9 @@ defmodule Palee.Facility do
     do: FacilityStore.update_location(context, id, params)
 
   def archive_location(context, id), do: FacilityStore.archive_location(context, id)
+
+  @doc "Brings an archived location back (ADR-860: the undo of archiving it)."
+  def restore_location(context, id), do: FacilityStore.restore_location(context, id)
   def get_check_in(context, user_id, date), do: FacilityStore.get_check_in(context, user_id, date)
   def create_check_in(context, attrs), do: FacilityStore.create_check_in(context, attrs)
   def list_check_ins(context, filters \\ %{}), do: FacilityStore.list_check_ins(context, filters)

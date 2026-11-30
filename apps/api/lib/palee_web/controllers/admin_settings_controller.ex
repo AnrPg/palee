@@ -3,6 +3,7 @@ defmodule PaleeWeb.AdminSettingsController do
   use PaleeWeb.ControllerSpecs
 
   alias Palee.Application.{GetAdminSettings, UpdateAdminSettings}
+  alias Palee.Application.Undo.Settings.Box, as: SettingsUndo
   alias Palee.Finance
   alias Palee.Workouts
   alias OpenApiSpex.{MediaType, RequestBody, Schema}
@@ -361,7 +362,12 @@ defmodule PaleeWeb.AdminSettingsController do
   defp apply_time_zone(_context, nil, "inferred"), do: :ok
 
   defp apply_time_zone(context, zone, source) do
-    with {:ok, _settings} <- Palee.Organizations.set_timezone(context, zone, source), do: :ok
+    before = Palee.Organizations.timezone_status(context.organization_id)
+
+    with {:ok, _settings} <- Palee.Organizations.set_timezone(context, zone, source) do
+      # ADR-860: a confirmed zone that replaced another one can be undone.
+      SettingsUndo.offer_time_zone(before, zone, source)
+    end
   end
 
   # Zones some edges derive from the client IP (Cloudflare visitor location,

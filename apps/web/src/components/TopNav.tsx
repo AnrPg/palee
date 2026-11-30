@@ -42,6 +42,9 @@ import { useClientEntitlement } from "@/components/client/use-client-entitlement
 import { OrganizationSelector } from "@/components/organization-selector";
 import { Popover } from "@/components/ui/Popover";
 import { ProfileSwitcherMenu } from "@/components/account/ProfileSwitcherMenu";
+import { useStaffUndo } from "@/components/undo/staff-undo-context";
+import { UndoBarIcons } from "@/components/undo/UndoBarIcons";
+import { UndoMenuButtons } from "@/components/undo/UndoMenuButtons";
 
 export { adminHref } from "@/lib/organization-slug";
 
@@ -112,6 +115,8 @@ export function TopNav() {
   const [msgOpen, setMsgOpen] = useState(false);
   const [unreadNotifications, setUnreadNotifications] = useState(0);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
+  // ADR-860: undo and redo for staff (top bar from sm, account menu on phones).
+  const staffUndo = useStaffUndo();
   const authenticated = status === "authenticated" && Boolean(tokens?.access_token) && Boolean(currentUser);
 
   const isVendor = Boolean(currentUser?.vendor);
@@ -289,6 +294,7 @@ export function TopNav() {
               <span className="hidden min-[400px]:inline">{t("socialApp")}</span>
             </button>
           ) : null}
+          <UndoBarIcons />
           {/* Phones open notifications from the avatar menu (ADR-103). */}
           {/* Mounted for every signed-in account: ♡ in the Feed opens it too (ADR-142). */}
           <NotificationBell onUnreadChange={setUnreadNotifications} triggerClassName={`hidden ${showTenantShell ? "sm:flex" : ""}`} />
@@ -369,7 +375,7 @@ export function TopNav() {
               open={menuOpen}
               onClose={() => setMenuOpen(false)}
               align="end"
-              width={(currentUser.profile_count ?? 1) > 1 ? 224 : 176}
+              width={(currentUser.profile_count ?? 1) > 1 || staffUndo.enabled ? 224 : 176}
               className="rounded-2xl py-1 shadow-[var(--shadow-lg)]"
               style={{ background: "var(--panel)", border: "1px solid var(--border)" }}
             >
@@ -510,6 +516,7 @@ export function TopNav() {
                     ) : null}
                   </>
                 )}
+                <UndoMenuButtons onDone={() => setMenuOpen(false)} />
                 <button
                   className="w-full px-4 py-2.5 text-start text-sm font-semibold transition-colors hover:bg-[var(--border)]"
                   style={{ color: "var(--primary)" }}

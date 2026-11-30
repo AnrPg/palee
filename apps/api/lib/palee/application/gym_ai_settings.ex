@@ -7,12 +7,13 @@ defmodule Palee.Application.GymAiSettings do
   """
 
   alias Palee.Application.{ScalingSuggestions, VoiceLogDrafts}
+  alias Palee.Application.Undo.Settings.Box, as: SettingsUndo
   alias Palee.{AiUsage, Scaling}
 
   def get(context, now \\ DateTime.utc_now()) do
     context
     |> AiUsage.get_settings()
-    |> AiUsage.public_settings(Scaling.default_model())
+    |> public()
     |> Map.put(:usage, month_usage(context, now))
   end
 
@@ -21,9 +22,14 @@ defmodule Palee.Application.GymAiSettings do
 
     with {:ok, changes} <- AiUsage.settings_update_changes(current, params, context.user_id),
          {:ok, _settings} <- AiUsage.put_settings(context, changes) do
-      {:ok, get(context, now)}
+      settings = get(context, now)
+      # ADR-860: the switches and the model can be undone (never the key).
+      :ok = SettingsUndo.offer_ai(params, public(current), settings)
+      {:ok, settings}
     end
   end
+
+  defp public(settings), do: AiUsage.public_settings(settings, Scaling.default_model())
 
   # The current calendar month (UTC): what the gym's own key paid for, i.e.
   # scaling suggestions and voice drafts (the Claude step only: the speech to

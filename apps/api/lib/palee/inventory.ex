@@ -191,6 +191,16 @@ defmodule Palee.Inventory do
   def archive_machine(context, id),
     do: InventoryStore.save_machine(context, id, %{archived_at: DateTime.utc_now()})
 
+  def get_supply(context, id), do: InventoryStore.get_supply(context, id)
+
+  @doc "Brings an archived consumable back (ADR-860: the undo of archiving it)."
+  def restore_supply(context, id),
+    do: InventoryStore.save_supply(context, id, %{archived_at: nil})
+
+  @doc "Brings an archived machine back (ADR-860: the undo of archiving it)."
+  def restore_machine(context, id),
+    do: InventoryStore.save_machine(context, id, %{archived_at: nil})
+
   @doc """
   Records a restock, a use or a recount; returns the supply with its stock
   assessment and the status it had before, so callers can alert on a drop.

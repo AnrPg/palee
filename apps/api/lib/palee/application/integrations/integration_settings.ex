@@ -9,6 +9,7 @@ defmodule Palee.Application.Integrations.IntegrationSettings do
   """
 
   alias Palee.Application.Integrations.{AudienceSync, ConnectionNotices, WebhookDelivery}
+  alias Palee.Application.Undo.Settings.Integrations, as: IntegrationsUndo
   alias Palee.Application.PublicURL
   alias Palee.Integrations
 
@@ -80,7 +81,13 @@ defmodule Palee.Application.Integrations.IntegrationSettings do
       end)
       |> Map.new()
 
-    Integrations.update_endpoint(context, id, changes)
+    before = Integrations.get_endpoint(context, id)
+
+    with {:ok, endpoint} <- Integrations.update_endpoint(context, id, changes) do
+      # ADR-860: the endpoint's previous fields can be put back.
+      :ok = IntegrationsUndo.offer_webhook(before, endpoint)
+      {:ok, endpoint}
+    end
   end
 
   def delete_webhook(context, id), do: Integrations.delete_endpoint(context, id)

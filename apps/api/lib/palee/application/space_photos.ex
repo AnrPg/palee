@@ -13,6 +13,7 @@ defmodule Palee.Application.SpacePhotos do
   """
 
   alias Palee.Application.{MediaUrls, ReleaseMedia, SpaceDirectory}
+  alias Palee.Application.Undo.Values
   alias Palee.{Media, Spaces}
 
   @purposes %{photos: "space_photo", points: "cleaning_photo"}
@@ -39,6 +40,16 @@ defmodule Palee.Application.SpacePhotos do
          attrs = params |> Map.take(@fields[kind]) |> Map.put(:media_id, media_id),
          {:ok, row} <- Spaces.add_photo(context, kind, space.id, attrs) do
       _ = Media.set_attached(context, :tenant, [media_id], DateTime.utc_now())
+
+      # ADR-860: taking it back removes it with its image, so it cannot be
+      # done again (the upload is gone).
+      Palee.Undo.offer(%{
+        undo:
+          {"space.photo_remove",
+           %{"kind" => Atom.to_string(kind), "id" => row.id, "media_id" => media_id}},
+        label: space.name
+      })
+
       {:ok, hd(present(context, kind, [row]))}
     end
   end
@@ -53,8 +64,11 @@ defmodule Palee.Application.SpacePhotos do
     with {:ok, row} <- fetch(context, kind, id),
          :ok <- new_media(context, kind, row, Map.get(attrs, :media_id)),
          {:ok, updated} <- Spaces.update_photo(context, kind, row.id, attrs) do
+      # ADR-860: a replaced photo is deleted, so only a change of text
+      # can be undone.
       if updated.media_id != row.media_id,
-        do: ReleaseMedia.call(context, :tenant, [row.media_id])
+        do: ReleaseMedia.call(context, :tenant, [row.media_id]),
+        else: offer_edit(kind, row, updated, Map.keys(attrs) -- [:media_id])
 
       {:ok, hd(present(context, kind, [updated]))}
     end
@@ -71,8 +85,37 @@ defmodule Palee.Application.SpacePhotos do
   @doc "Reorders a space's photos or points by `ids`."
   def order(context, kind, space_id, ids) do
     with {:ok, space} <- SpaceDirectory.fetch(context, space_id) do
-      {:ok, present(context, kind, Spaces.order_photos(context, kind, space.id, List.wrap(ids)))}
+      before = context |> Spaces.list_photos(kind, %{space_ids: [space.id]}) |> Enum.map(& &1.id)
+      rows = Spaces.order_photos(context, kind, space.id, List.wrap(ids))
+      after_ids = Enum.map(rows, & &1.id)
+      args = %{"kind" => Atom.to_string(kind), "space_id" => space.id}
+
+      Palee.Undo.offer(%{
+        undo: {"space.photos_order", Map.merge(args, %{"ids" => before, "expect" => after_ids})},
+        redo: {"space.photos_order", Map.merge(args, %{"ids" => after_ids, "expect" => before})},
+        label: space.name
+      })
+
+      {:ok, present(context, kind, rows)}
     end
+  end
+
+  @doc "The kind a stored undo names (`photos` or `points`)."
+  def kind("photos"), do: {:ok, :photos}
+  def kind("points"), do: {:ok, :points}
+  def kind(_other), do: {:error, :invalid_undo_arguments}
+
+  defp offer_edit(_kind, _row, _updated, []), do: :ok
+
+  defp offer_edit(kind, row, updated, keys) do
+    Values.offer_edit(
+      "space.photo_update",
+      %{"kind" => Atom.to_string(kind), "id" => row.id},
+      row,
+      updated,
+      keys,
+      Map.get(updated, :caption) || Map.get(updated, :instruction)
+    )
   end
 
   @doc "Rows with `url`, `width` and `height` from their ready media (missing media dropped)."

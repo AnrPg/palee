@@ -6,6 +6,8 @@ defmodule Palee.Application.UpdateAdminSettings do
     TenantStaffRecipients
   }
 
+  alias Palee.Application.Undo.Settings.Box, as: SettingsUndo
+
   alias Palee.{Finance, Gamification, Organizations, Scheduling}
 
   def call(context, params) do
@@ -19,6 +21,8 @@ defmodule Palee.Application.UpdateAdminSettings do
     finance_params = finance_params(params)
     scheduling_params = scheduling_params(params)
     workout_params = section_params(params, "workouts")
+    # ADR-860: the screen before the save, for its undo.
+    {:ok, before} = GetAdminSettings.call(context)
 
     with :ok <- maybe_update_provider(context, provider_params(params)),
          {:ok, gamification_settings} <- maybe_update_gamification(context, gamification_params),
@@ -29,15 +33,19 @@ defmodule Palee.Application.UpdateAdminSettings do
       admin_ids = TenantStaffRecipients.user_ids(context)
       BroadcastUserSync.for_users(admin_ids, ["admin_settings"], reason: "admin_settings_updated")
 
-      {:ok,
-       %{
-         gamification: gamification_settings,
-         finance: finance_settings,
-         scheduling: scheduling_settings,
-         workouts: workout_settings,
-         provider: GetAdminSettings.provider(context),
-         advanced_settings: Palee.Setup.advanced_settings()
-       }}
+      payload = %{
+        gamification: gamification_settings,
+        finance: finance_settings,
+        scheduling: scheduling_settings,
+        workouts: workout_settings,
+        provider: GetAdminSettings.provider(context),
+        advanced_settings: Palee.Setup.advanced_settings()
+      }
+
+      :ok =
+        SettingsUndo.offer_update(SettingsUndo.snapshot(before), SettingsUndo.snapshot(payload))
+
+      {:ok, payload}
     end
   end
 

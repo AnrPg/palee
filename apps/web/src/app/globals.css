@@ -596,6 +596,23 @@ input[type="number"] {
   .checkin-flash { animation: none; opacity: 0.25; }
 }
 
+/* ADR-860: the undo snackbar's thin line of time left; it pauses with the
+   snackbar (animation-play-state), and stays full without motion. */
+@keyframes undo-countdown {
+  from { transform: scaleX(1); }
+  to { transform: scaleX(0); }
+}
+.undo-countdown {
+  transform-origin: var(--undo-countdown-origin, left);
+  animation-name: undo-countdown;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+[dir="rtl"] .undo-countdown { --undo-countdown-origin: right; }
+@media (prefers-reduced-motion: reduce) {
+  .undo-countdown { animation: none; }
+}
+
 /* ADR-155: the printed poster prints only itself, on one page. */
 @media print {
   body > *:not(.checkin-print-root):not(:has(.checkin-print-root)) { display: none !important; }

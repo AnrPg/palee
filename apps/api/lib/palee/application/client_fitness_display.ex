@@ -33,6 +33,8 @@ defmodule Palee.Application.ClientFitnessDisplay do
     with :ok <- authorize(context, client_id),
          :ok <- valid(display) do
       Pantheon.with_tenant_context(context, fn ->
+        before = override_display(organization_id, client_id)
+
         result =
           case display do
             nil ->
@@ -47,12 +49,42 @@ defmodule Palee.Application.ClientFitnessDisplay do
               })
           end
 
-        with :ok <- ok(result), do: {:ok, view(organization_id, client_id)}
+        with :ok <- ok(result) do
+          offer_undo(client_id, before, display)
+          {:ok, view(organization_id, client_id)}
+        end
       end)
     end
   end
 
   def put(_context, _client_id, _display), do: {:error, :forbidden}
+
+  @doc "The box's choice for a client's card (`progress_only`, `none`), or nil (theirs)."
+  def current(%{organization_id: organization_id} = context, client_id) do
+    with :ok <- authorize(context, client_id) do
+      Pantheon.with_tenant_context(context, fn ->
+        {:ok, override_display(organization_id, client_id)}
+      end)
+    end
+  end
+
+  defp override_display(organization_id, client_id) do
+    case FitnessSettingsStore.get_override(organization_id, client_id) do
+      %{display: display} -> display
+      _none -> nil
+    end
+  end
+
+  # ADR-860: the card shows what the box chose before (or the client's own).
+  defp offer_undo(client_id, before, display) do
+    args = %{"client_id" => client_id}
+
+    Palee.Undo.offer(%{
+      undo: {"fitness_display.set", Map.merge(args, %{"display" => before, "expect" => display})},
+      redo: {"fitness_display.set", Map.merge(args, %{"display" => display, "expect" => before})},
+      label: Palee.Application.UndoOperations.person_label(client_id)
+    })
+  end
 
   defp view(organization_id, client_id) do
     override = FitnessSettingsStore.get_override(organization_id, client_id)
