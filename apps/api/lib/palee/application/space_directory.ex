@@ -87,11 +87,28 @@ defmodule Palee.Application.SpaceDirectory do
   def detail_fields, do: @detail_fields
 
   def archive(context, id) do
-    with {:ok, space} <- fetch(context, id), do: Spaces.archive_space(context, space.id)
+    with {:ok, space} <- fetch(context, id),
+         {:ok, archived} <- Spaces.archive_space(context, space.id) do
+      offer_undo(archived, "space.restore", "space.archive")
+      {:ok, archived}
+    end
   end
 
   def restore(context, id) do
-    with {:ok, space} <- fetch(context, id), do: Spaces.restore_space(context, space.id)
+    with {:ok, space} <- fetch(context, id),
+         {:ok, restored} <- Spaces.restore_space(context, space.id) do
+      offer_undo(restored, "space.archive", "space.restore")
+      {:ok, restored}
+    end
+  end
+
+  # ADR-860: archiving and bringing back are each other's undo.
+  defp offer_undo(space, undo_op, redo_op) do
+    Palee.Undo.offer(%{
+      undo: {undo_op, %{id: space.id}},
+      redo: {redo_op, %{id: space.id}},
+      label: Map.get(space, :name)
+    })
   end
 
   @doc """

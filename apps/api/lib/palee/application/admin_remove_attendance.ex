@@ -36,11 +36,30 @@ defmodule Palee.Application.AdminRemoveAttendance do
       })
 
       announce_removal(attendance)
+      offer_undo(attendance)
       {:ok, attendance}
     end
   end
 
   def call(_context, _slot_id, _user_id, _admin_id), do: {:error, :organization_context_required}
+
+  # ADR-860: a «Ήρθε» taken back is recorded again by the undo; only an
+  # attended record can be taken back, so that is what comes back.
+  defp offer_undo(attendance) do
+    Palee.Undo.offer(%{
+      undo:
+        {"attendance.record",
+         %{slot_id: attendance.scheduled_class_id, user_id: attendance.user_id}},
+      redo:
+        {"attendance.remove",
+         %{
+           slot_id: attendance.scheduled_class_id,
+           user_id: attendance.user_id,
+           attendance_id: nil
+         }},
+      label: Palee.Application.UndoOperations.person_label(attendance.user_id)
+    })
+  end
 
   defp attendance(context, slot_id, user_id) do
     case Scheduling.get_attendance_for_user_class(context, user_id, slot_id) do

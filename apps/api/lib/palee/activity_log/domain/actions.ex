@@ -32,6 +32,9 @@ defmodule Palee.ActivityLog.Domain.Actions do
     "member.risk_snooze" => :members,
     "member.guest_create" => :members,
     "role_access.change" => {:settings, :sensitive},
+    # ADR-860: a person on the staff took back (or did again) their own action.
+    "undo.undo" => :settings,
+    "undo.redo" => :settings,
     "lead.create" => :members,
     "lead.import" => :members,
     "lead.update" => :members,

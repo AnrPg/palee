@@ -15,6 +15,9 @@ defmodule PaleeWeb.RouteActivity do
   alias PaleeWeb, as: W
 
   @routes %{
+    # ADR-860: the undo and redo themselves (what they reached is noted).
+    {W.StaffUndoController, :undo} => "undo.undo",
+    {W.StaffUndoController, :redo} => "undo.redo",
     {W.StaffRanksController, :award} => "rank.award",
     {W.StaffRanksController, :check_skill} => "rank.skill_check",
     {W.StaffRanksController, :batch_skills} => "rank.skills_batch",

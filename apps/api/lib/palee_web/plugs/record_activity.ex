@@ -106,6 +106,9 @@ defmodule PaleeWeb.Plugs.RecordActivity do
     path_person(conn) || uuid(body["user_id"])
   end
 
+  @doc "ADR-860: the person a staff request is about, as the activity row names them."
+  def person_user_id(conn), do: person(conn, body(conn))
+
   defp path_person(conn) do
     case uuid(conn.path_params["user_id"] || conn.path_params[:user_id]) do
       nil ->

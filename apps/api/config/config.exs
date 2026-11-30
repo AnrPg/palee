@@ -739,6 +739,7 @@ config :palee, :package_audience_store, Palee.Infrastructure.Finance.EctoPackage
 config :palee, :package_terms_store, Palee.Infrastructure.Finance.EctoPackageTermsStore
 config :palee, :member_benefit_store, Palee.Infrastructure.Finance.EctoMemberBenefitStore
 config :palee, :activity_log_store, Palee.Infrastructure.ActivityLog.EctoActivityLogStore
+config :palee, :undo_store, Palee.Infrastructure.Undo.EctoUndoStore
 # ADR-341: coach pay and commissions.
 config :palee, :coach_pay_store, Palee.Infrastructure.CoachPay.EctoCoachPayStore
 config :palee, :coach_pay_work_source, Palee.Application.CoachPay.WorkSource

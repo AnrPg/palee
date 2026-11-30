@@ -366,6 +366,27 @@ defmodule Palee.ActivityLog do
 
   defp cursor(_value), do: nil
 
+  @doc """
+  ADR-860: the newest row after `since` that named the same `subject` ids
+  (e.g. `%{"id" => space_id}`) and was not done by `context.user_id`: who
+  changed the thing an undo found changed. `%{action, actor_user_id,
+  occurred_at}` or nil.
+  """
+  def last_change_by_other(%{organization_id: _, user_id: user_id} = context, subject, since)
+      when is_map(subject) and map_size(subject) > 0 do
+    RepoContext.run(context, fn ->
+      %{subject: subject, not_actor_user_id: user_id, from: since, limit: 1}
+      |> store().list()
+      |> List.first()
+      |> case do
+        nil -> nil
+        row -> Map.take(row, [:action, :actor_user_id, :occurred_at])
+      end
+    end)
+  end
+
+  def last_change_by_other(_context, _subject, _since), do: nil
+
   # ── People and tenant data ──────────────────────────────────────────────
 
   @doc "9A: a deleted account keeps what was done, without reasons or details."

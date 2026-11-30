@@ -7,7 +7,7 @@ defmodule Palee.Application.CoachNotes do
   """
 
   alias Palee.{Coaching, Identity, Notifications, Organizations}
-  alias Palee.Application.AuthorizeClientAccess
+  alias Palee.Application.{AuthorizeClientAccess, UndoOperations}
   alias Palee.Coaching.Domain.CoachNotePolicy
 
   def list(context, client_id, now \\ DateTime.utc_now()) do
@@ -58,26 +58,59 @@ defmodule Palee.Application.CoachNotes do
     do: {:error, :invalid_note_audience}
 
   defp insert(context, client_id, body, subject, audience) do
-    Coaching.create_note(context, %{
-      coach_user_id: context.user_id,
-      client_user_id: client_id,
-      body: body,
-      subject_kind: subject && subject.kind,
-      subject_id: subject && subject.id,
-      audience: audience
-    })
+    with {:ok, note} <-
+           Coaching.create_note(context, %{
+             coach_user_id: context.user_id,
+             client_user_id: client_id,
+             body: body,
+             subject_kind: subject && subject.kind,
+             subject_id: subject && subject.id,
+             audience: audience
+           }) do
+      offer_undo(
+        note,
+        {"coach_note.delete", %{id: note.id, body: note.body}},
+        {"coach_note.create", Palee.Application.Undo.Training.note_args(note)}
+      )
+
+      {:ok, note}
+    end
   end
 
   def update(context, id, body) do
-    with {:ok, note} <- own_note(context, id) do
-      Coaching.update_note(context, note.id, %{body: body})
+    with {:ok, note} <- own_note(context, id),
+         {:ok, updated} <- Coaching.update_note(context, note.id, %{body: body}) do
+      # ADR-860: the text before comes back, if nobody changed it since.
+      offer_undo(
+        note,
+        {"coach_note.update", %{id: note.id, body: note.body, expect: updated.body}},
+        {"coach_note.update", %{id: note.id, body: updated.body, expect: note.body}}
+      )
+
+      {:ok, updated}
     end
   end
 
   def delete(context, id) do
-    with {:ok, note} <- own_note(context, id) do
-      Coaching.delete_note(context, note.id)
+    with {:ok, note} <- own_note(context, id),
+         :ok <- Coaching.delete_note(context, note.id) do
+      # ADR-860: brought back as a new note with the same text.
+      offer_undo(
+        note,
+        {"coach_note.create", Palee.Application.Undo.Training.note_args(note)},
+        {"coach_note.delete", %{id: nil, body: note.body}}
+      )
+
+      :ok
     end
+  end
+
+  defp offer_undo(note, undo, redo) do
+    Palee.Undo.offer(%{
+      undo: undo,
+      redo: redo,
+      label: UndoOperations.person_label(note.client_user_id)
+    })
   end
 
   @doc "Who read the coach's notes and when."

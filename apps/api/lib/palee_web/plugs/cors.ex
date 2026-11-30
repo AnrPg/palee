@@ -73,7 +73,10 @@ defmodule PaleeWeb.Plugs.Cors do
       |> put_resp_header("access-control-allow-methods", @allowed_methods)
       |> put_resp_header("access-control-allow-headers", @default_allowed_headers)
       # ADR-122: lets cross-origin dev clients read the retired-slug signal.
-      |> put_resp_header("access-control-expose-headers", "x-organization-canonical-slug")
+      |> put_resp_header(
+        "access-control-expose-headers",
+        "x-organization-canonical-slug, x-palee-undo"
+      )
       |> put_resp_header("vary", "Origin")
     end)
   end

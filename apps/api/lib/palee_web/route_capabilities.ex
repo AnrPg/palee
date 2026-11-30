@@ -635,6 +635,11 @@ defmodule PaleeWeb.RouteCapabilities do
     {W.AdminMemberBenefitController, :create} => [:take_payments],
     # ADR-760: each area has its own capability; the use case narrows the
     # rows to the areas the reader holds.
+    # ADR-860: anyone on the staff undoes their own actions; each operation
+    # checks the capability of the action it takes back.
+    {W.StaffUndoController, :show} => Palee.Organizations.Domain.AccessPolicy.all_capabilities(),
+    {W.StaffUndoController, :undo} => Palee.Organizations.Domain.AccessPolicy.all_capabilities(),
+    {W.StaffUndoController, :redo} => Palee.Organizations.Domain.AccessPolicy.all_capabilities(),
     {W.AdminActivityLogController, :index} => Palee.ActivityLog.Domain.Visibility.capabilities(),
     {W.AdminActivityLogController, :export} => [:export_activity_log],
     {W.AdminMemberBenefitController, :revoke} => [:take_payments],
