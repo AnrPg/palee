@@ -97,4 +97,56 @@ defmodule Palee.Notifications.Domain.NativePushPayloadTest do
     assert {:error, {:http_error, 429, _}} =
              NativePushPayload.apns_result(429, %{"reason" => "TooManyRequests"})
   end
+
+  describe "ADR-850: buttons" do
+    @buttons Map.merge(@message, %{
+               actions: [
+                 %{"action" => "check_in", "title" => "Check-in"},
+                 %{"action" => "late", "title" => "Αργώ λίγο"}
+               ],
+               action_token: "tok-1"
+             })
+
+    test "Android gets data only, for the app to show with its buttons" do
+      %{"message" => message} = NativePushPayload.fcm("tok", @buttons)
+      refute Map.has_key?(message, "notification")
+      refute Map.has_key?(message["android"], "notification")
+
+      assert %{
+               "palee_title" => "Η κράτηση εγκρίθηκε",
+               "palee_body" => "CrossFit, Τρίτη 18:00",
+               "palee_action_token" => "tok-1",
+               "url" => "/org/box/box/schedule",
+               "notification_id" => "n-1"
+             } = message["data"]
+
+      assert [%{"action" => "check_in"}, %{"action" => "late", "title" => "Αργώ λίγο"}] =
+               Jason.decode!(message["data"]["palee_actions"])
+
+      assert Enum.all?(message["data"], fn {_key, value} -> is_binary(value) end)
+    end
+
+    test "iOS names the buttons' category and carries the token" do
+      payload = NativePushPayload.apns(@buttons)
+      assert payload["aps"]["category"] == "palee.check_in+late"
+      assert payload["palee_action_token"] == "tok-1"
+      assert payload["aps"]["alert"]["title"] == "Η κράτηση εγκρίθηκε"
+    end
+
+    test "without a token there are no buttons" do
+      message = Map.delete(@buttons, :action_token)
+      assert NativePushPayload.fcm("tok", message)["message"]["notification"]
+      refute NativePushPayload.apns(message)["aps"]["category"]
+    end
+  end
+
+  test "buttons go only to app builds that show them (3.1.0 on)" do
+    assert NativePushPayload.buttons_supported?("3.1.0")
+    assert NativePushPayload.buttons_supported?("3.10")
+    assert NativePushPayload.buttons_supported?("4.0.0")
+    refute NativePushPayload.buttons_supported?("3.0.0")
+    refute NativePushPayload.buttons_supported?("2.9.9")
+    refute NativePushPayload.buttons_supported?(nil)
+    refute NativePushPayload.buttons_supported?("dev")
+  end
 end

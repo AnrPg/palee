@@ -21811,6 +21811,11 @@
       "question": "¿Deshacer el check-in de {name}? Lo hizo por su cuenta.",
       "keep": "Mantener",
       "confirm": "Deshacer check-in"
+    },
+    "actions": {
+      "checkIn": "Check-in",
+      "late": "Llego un poco tarde",
+      "write": "Escribe cómo fue"
     }
   }
 }

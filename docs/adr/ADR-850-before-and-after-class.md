@@ -19,4 +19,4 @@ A self check-in must show to staff as done, and both pushes must be easy to turn
 ## Consequences
 - Migration `20271130140000_class_moments` (reversible): two columns, a check constraint and a partial unique index on `journal_notes`; three notification types.
 - Push texts are in all 12 gettext catalogues; web texts in all 12 message catalogues.
-- Native apps (FCM/APNs) get the pushes without buttons; a tap opens the url (TD-850).
+- **Buttons everywhere** (ANR 2026-11-30): Chrome shows 2 buttons, so the «Πώς πήγε;» push shows 😕 Δύσκολα and 🔥 Τέλεια there, and a tap on the push opens all three. In the apps (3.1.0 on), Android gets these pushes as FCM data and `PaleeMessagingService` shows them with their buttons (`PaleeMomentActionReceiver` answers in the background); iOS gets `aps.category` = `palee.` + the actions, registered at launch with the words the web app gives (`PaleeNotifications.setActionTitles`), and `PaleeMomentNotifications` answers in the background and forwards everything else to Capacitor. The server sends buttons only to app builds 3.1.0 and later (`NativePushPayload.buttons_supported?/1`). Not yet built or tried on phones (TD-850).

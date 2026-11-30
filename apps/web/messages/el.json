@@ -21811,6 +21811,11 @@
       "question": "Αναίρεση check-in: {name}; Το έκανε μόνο του/της.",
       "keep": "Όχι",
       "confirm": "Αναίρεση check-in"
+    },
+    "actions": {
+      "checkIn": "Check-in",
+      "late": "Αργώ λίγο",
+      "write": "Γράψε πώς πήγε"
     }
   }
 }
