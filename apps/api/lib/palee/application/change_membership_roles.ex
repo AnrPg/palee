@@ -23,15 +23,48 @@ defmodule Palee.Application.ChangeMembershipRoles do
     end
   end
 
-  @doc "Sets every role the target holds."
+  @doc """
+  Sets every role the target holds. `offer: false` offers no undo;
+  `broadcast: false` leaves telling people to the caller.
+  """
   def set_roles(context, user_id, roles, opts \\ []) do
     with :ok <- GoLive.check_role_grant(context, user_id, roles),
          :ok <- OrganizationPlan.check_role_change(context, user_id, roles) do
       before = roles_of(context, user_id)
 
       context
-      |> Organizations.set_membership_roles(user_id, roles)
+      |> Organizations.set_membership_roles(user_id, roles, Keyword.take(opts, [:broadcast]))
       |> offered(user_id, before, Keyword.get(opts, :offer, true))
+    end
+  end
+
+  @doc """
+  ADR-860: sets the roles of several people (`[{user_id, roles}]`) all or
+  nothing, in one transaction, each through `set_roles/4` with its rules
+  (who may grant what, branches, the last owner, the plan's seats counted
+  with the changes before it). The first refusal rolls everything back and
+  answers `{:error, {:person_refused, user_id, reason}}`; the person and the
+  admins hear of the changes only after the commit.
+  """
+  def set_roles_together(context, changes) when is_list(changes) do
+    fn -> Enum.reduce_while(changes, {:ok, []}, &set_one(context, &1, &2)) end
+    |> Organizations.transaction()
+    |> case do
+      {:ok, memberships} ->
+        memberships = Enum.reverse(memberships)
+        Enum.each(memberships, &Organizations.broadcast_membership_roles(context, &1))
+        {:ok, memberships}
+
+      error ->
+        error
+    end
+  end
+
+  defp set_one(context, {user_id, roles}, {:ok, done}) do
+    case set_roles(context, user_id, roles, offer: false, broadcast: false) do
+      {:ok, membership} -> {:cont, {:ok, [membership | done]}}
+      {:error, reason} -> {:halt, {:error, {:person_refused, user_id, reason}}}
+      other -> {:halt, {:error, {:person_refused, user_id, other}}}
     end
   end
 

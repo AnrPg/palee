@@ -61,6 +61,32 @@ defmodule PaleeWeb.Undo.PeopleUndoTest do
 
   defp summary(ctx, user), do: Organizations.membership_summary(ctx.organization.id, user.id)
 
+  # A plan with exactly one more staff seat than the box uses now.
+  defp plan_with_seats(ctx, seats) do
+    vendor = user_fixture()
+    {:ok, _vendor} = Organizations.grant_vendor(vendor.id)
+    vendor = put_bearer_token(build_conn(), vendor)
+    code = "tight#{System.unique_integer([:positive])}"
+
+    vendor
+    |> send_json(:post, "/api/platform/plans", %{
+      code: code,
+      audience: "coach",
+      name: "Tight",
+      limits: %{staff_seats: seats},
+      monthly_price_cents: 0
+    })
+    |> json_response(201)
+
+    vendor
+    |> send_json(:put, "/api/platform/organizations/#{ctx.organization.id}/plan", %{
+      plan_code: code,
+      status: "comped",
+      price_override_cents: 0
+    })
+    |> json_response(200)
+  end
+
   describe "roles" do
     test "a role change comes back, and goes again", ctx do
       coach = ctx.person.(:coach)
@@ -142,6 +168,73 @@ defmodule PaleeWeb.Undo.PeopleUndoTest do
 
       ctx |> redo() |> json_response(200)
       assert roles(ctx, two) == ["member", "guest"]
+    end
+  end
+
+  describe "a change of several people is taken back all or nothing" do
+    test "one person who cannot take the role again: nobody changes, and the answer names them",
+         ctx do
+      one = ctx.person.(:member)
+      two = ctx.person.(:member)
+
+      conn =
+        send_json(ctx.owner, :post, "#{ctx.admin}/users/roles/changes", %{
+          user_ids: [one.id, two.id],
+          add: ["coach"]
+        })
+
+      assert %{"results" => [%{"status" => "changed"}, %{"status" => "changed"}]} =
+               json_response(conn, 200)
+
+      ctx |> undo() |> json_response(200)
+      assert roles(ctx, one) == ["member"] and roles(ctx, two) == ["member"]
+
+      # Room for one more staff member only: the redo would seat the first
+      # and be refused for the second.
+      {:ok, %{"staff_seats" => used}} = Organizations.seat_usage(ctx.context)
+      plan_with_seats(ctx, used + 1)
+
+      assert %{"code" => "undo_conflict", "details" => details} =
+               ctx |> redo() |> json_response(409)
+
+      assert details["person_user_id"] == two.id
+      assert details["person_name"]
+      assert details["reason"] == "plan_limit_reached"
+      assert roles(ctx, one) == ["member"]
+      assert roles(ctx, two) == ["member"]
+    end
+
+    test "someone changed since: nobody is reverted, and the answer names them", ctx do
+      one = ctx.person.(:member)
+      two = ctx.person.(:member)
+
+      send_json(ctx.owner, :post, "#{ctx.admin}/users/roles/changes", %{
+        user_ids: [one.id, two.id],
+        add: ["coach"]
+      })
+      |> json_response(200)
+
+      ctx.other
+      |> send_json(:put, "#{ctx.admin}/users/#{two.id}/roles", %{roles: ["member", "janitor"]})
+      |> json_response(200)
+
+      assert %{"code" => "undo_conflict", "details" => %{"person_user_id" => person}} =
+               ctx |> undo() |> json_response(409)
+
+      assert person == two.id
+      assert roles(ctx, one) == ["coach", "member"]
+    end
+
+    test "a change of the role the person buys as offers nothing", ctx do
+      coach = ctx.person.(:coach)
+
+      conn =
+        send_json(ctx.owner, :put, "#{ctx.admin}/users/#{coach.id}/roles", %{
+          roles: ["coach", "guest"]
+        })
+
+      assert json_response(conn, 200)
+      assert get_resp_header(conn, "x-palee-undo") == []
     end
   end
 
@@ -261,6 +354,22 @@ defmodule PaleeWeb.Undo.PeopleUndoTest do
     ctx |> undo() |> json_response(200)
     assert %{phone_e164: "+306941112233"} = contact.()
 
+    # A consent given after the number changed was given for that number: the
+    # old number never comes back with it.
+    %{"contact" => %{"id" => contact_id}} =
+      send_json(ctx.owner, :put, path, %{user_id: member.id, phone: "6945554433"})
+      |> json_response(200)
+
+    send_json(ctx.owner, :put, "#{path}/#{contact_id}/consents", %{
+      channel: "sms",
+      purpose: "service",
+      granted: true
+    })
+    |> json_response(200)
+
+    assert %{"code" => "undo_conflict"} = ctx |> undo() |> json_response(409)
+    assert %{phone_e164: "+306945554433"} = contact.()
+
     send_json(ctx.owner, :put, path, %{user_id: member.id, locale: "en"}) |> json_response(200)
     ctx.other |> send_json(:put, path, %{user_id: member.id, locale: "de"}) |> json_response(200)
     assert %{"code" => "undo_conflict"} = ctx |> undo() |> json_response(409)
@@ -348,6 +457,28 @@ defmodule PaleeWeb.Undo.PeopleUndoTest do
 
     ctx.other |> send_json(:patch, path, %{name: "Mary"}) |> json_response(200)
     assert %{"code" => "undo_conflict"} = ctx |> undo() |> json_response(409)
+  end
+
+  test "erasing a lead forgets every undo that kept its details", ctx do
+    %{"lead" => %{"id" => id}} =
+      ctx.owner
+      |> send_json(:post, "#{ctx.admin}/leads", %{name: "Nikos", phone: "6941110000"})
+      |> json_response(201)
+
+    path = "#{ctx.admin}/leads/#{id}"
+    ctx.owner |> send_json(:patch, path, %{email: "nikos@example.com"}) |> json_response(200)
+    ctx.other |> send_json(:patch, path, %{name: "Nikos K."}) |> json_response(200)
+
+    assert response(send_json(ctx.owner, :delete, path), 204)
+
+    assert %{"code" => "nothing_to_undo"} = ctx |> undo() |> json_response(422)
+    assert %{"code" => "nothing_to_undo"} = ctx |> undo(ctx.other) |> json_response(422)
+
+    assert %{rows: [[0]]} =
+             Repo.query!(
+               "SELECT count(*) FROM undo_entries WHERE subject @> $1",
+               [%{"lead_id" => id}]
+             )
   end
 
   test "an open club's details come back and go again", ctx do

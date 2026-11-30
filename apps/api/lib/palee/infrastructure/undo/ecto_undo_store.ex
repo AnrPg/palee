@@ -20,6 +20,33 @@ defmodule Palee.Infrastructure.Undo.EctoUndoStore do
   end
 
   @impl true
+  def record(actor_user_id, params, %DateTime{} = now) do
+    Repo.transaction(fn ->
+      _expired = prune(now)
+      _discarded = discard_redos(actor_user_id)
+
+      case insert(params) do
+        {:ok, entry} -> entry
+        {:error, reason} -> Repo.rollback(reason)
+      end
+    end)
+  end
+
+  @impl true
+  def discard_stale(actor_user_id, %DateTime{} = before) do
+    {count, _rows} =
+      Entry
+      |> where(
+        [e],
+        e.actor_user_id == ^actor_user_id and e.status in ["undoing", "redoing"] and
+          e.changed_at < ^before
+      )
+      |> Repo.update_all(set: [status: "discarded", changed_at: DateTime.utc_now()])
+
+    count
+  end
+
+  @impl true
   def recent(actor_user_id, %DateTime{} = since, limit) do
     Entry
     |> where([e], e.actor_user_id == ^actor_user_id and e.inserted_at > ^since)
@@ -75,6 +102,16 @@ defmodule Palee.Infrastructure.Undo.EctoUndoStore do
     {count, _rows} =
       Entry
       |> where([e], e.expires_at <= ^now)
+      |> Repo.delete_all()
+
+    count
+  end
+
+  @impl true
+  def forget(match) when is_map(match) and map_size(match) > 0 do
+    {count, _rows} =
+      Entry
+      |> where([e], fragment("? @> ?", e.subject, ^match))
       |> Repo.delete_all()
 
     count

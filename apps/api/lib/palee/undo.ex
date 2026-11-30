@@ -29,7 +29,8 @@ defmodule Palee.Undo do
           optional(:redo) => op() | nil,
           optional(:label) => String.t() | nil,
           optional(:notice) => boolean(),
-          optional(:action) => String.t()
+          optional(:action) => String.t(),
+          optional(:subject) => map()
         }
 
   @hold_seconds 5
@@ -53,28 +54,47 @@ defmodule Palee.Undo do
   touched (a person, a space). `notice: true` when the action tells members
   (they must hear it only after `hold_seconds/0`, so an undo before that
   reaches nobody; an undo after it asks first and sends a correction).
-  Ignored while an undo or redo runs.
+  `action` names the activity key the offer belongs to (the route's key
+  when left out) and `subject` adds ids that name what it touched, so a later
+  change by someone else is found (`ActivityLog.last_change_by_other/3`).
+  Ignored while an undo or redo runs. A second offer in the same request
+  makes the request not undoable: it did two things, and one inverse would
+  take back only one of them (`take_offer/0` answers `:ambiguous`).
+
+  When undone after members heard of it, the undo operation's arguments
+  carry `"notice_sent" => true`, so it sends them the correction.
   """
   @spec offer(offer()) :: :ok
   def offer(%{undo: {undo_op, undo_args}} = spec) when is_binary(undo_op) and is_map(undo_args) do
-    if replaying?() do
-      :ok
-    else
-      Process.put(@offer_key, %{
-        undo_op: undo_op,
-        undo_args: stringify(undo_args),
-        redo_op: redo_op(spec),
-        redo_args: redo_args(spec),
-        label: Map.get(spec, :label),
-        action: Map.get(spec, :action),
-        notice: Map.get(spec, :notice, false) == true
-      })
+    cond do
+      replaying?() ->
+        :ok
 
-      :ok
+      Process.get(@offer_key) != nil ->
+        Process.put(@offer_key, :ambiguous)
+        :ok
+
+      true ->
+        put_offer(spec, undo_op, undo_args)
     end
   end
 
-  @doc "Takes (and clears) the current request's offer."
+  defp put_offer(spec, undo_op, undo_args) do
+    Process.put(@offer_key, %{
+      undo_op: undo_op,
+      undo_args: stringify(undo_args),
+      redo_op: redo_op(spec),
+      redo_args: redo_args(spec),
+      label: Map.get(spec, :label),
+      action: Map.get(spec, :action),
+      notice: Map.get(spec, :notice, false) == true,
+      subject: stringify(Map.get(spec, :subject, %{}))
+    })
+
+    :ok
+  end
+
+  @doc "Takes (and clears) the current request's offer: a map, `:ambiguous` or nil."
   def take_offer, do: Process.delete(@offer_key)
 
   @doc "Clears an offer left by an earlier request of this process."
@@ -105,10 +125,7 @@ defmodule Palee.Undo do
       when is_binary(actor) and is_map(attrs) do
     now = DateTime.utc_now()
 
-    RepoContext.run(context, fn ->
-      _expired = store().prune(now)
-      _discarded = store().discard_redos(actor)
-
+    row =
       attrs
       |> Map.take([
         :action,
@@ -116,14 +133,15 @@ defmodule Palee.Undo do
         :label,
         :notice,
         :subject,
+        :capabilities,
         :undo_op,
         :undo_args,
         :redo_op,
         :redo_args
       ])
       |> Map.merge(%{actor_user_id: actor, changed_at: now, expires_at: Stack.expires_at(now)})
-      |> store().insert()
-    end)
+
+    RepoContext.run(context, fn -> store().record(actor, row, now) end)
   end
 
   def record(_context, _attrs), do: {:error, :actor_required}
@@ -135,6 +153,16 @@ defmodule Palee.Undo do
   end
 
   def discard_redos(_context), do: :ok
+
+  @doc """
+  Deletes every row of the box (whoever's) whose subject holds `match`
+  (string keys), e.g. `%{"lead_id" => id}` when a lead is erased: what the
+  rows kept of it (a name, an email, a phone) goes with it.
+  """
+  def forget(%{organization_id: _} = context, match) when is_map(match) and map_size(match) > 0 do
+    match = stringify(match)
+    RepoContext.run(context, fn -> store().forget(match) end)
+  end
 
   # ── Reading ─────────────────────────────────────────────────────────────
 
@@ -148,8 +176,11 @@ defmodule Palee.Undo do
   @doc "The same, for the use case that acts on it."
   def state_rows(%{user_id: actor} = context, now) do
     since = DateTime.add(now, -Stack.window_seconds(), :second)
+    stale = DateTime.add(now, -Stack.stale_seconds(), :second)
 
     RepoContext.run(context, fn ->
+      _stale = store().discard_stale(actor, stale)
+
       actor
       |> store().recent(since, Stack.max_entries())
       |> Stack.state(now)

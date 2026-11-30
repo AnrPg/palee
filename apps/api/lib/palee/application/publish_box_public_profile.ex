@@ -6,6 +6,7 @@ defmodule Palee.Application.PublishBoxPublicProfile do
   """
 
   alias Palee.Application.{BoxPublicProfile, GoLive, UpdateBoxPublicProfile}
+  alias Palee.Application.Undo.Settings.PublicProfile, as: ProfileUndo
   alias Palee.Organizations
 
   def publish(context, params \\ %{}) do
@@ -24,6 +25,8 @@ defmodule Palee.Application.PublishBoxPublicProfile do
 
       with {:ok, profile} <- Organizations.upsert_public_profile(context, attrs) do
         :ok = UpdateBoxPublicProfile.settle_media(context, current, profile)
+        # ADR-860: a page published from hidden can be hidden again.
+        :ok = ProfileUndo.offer_publish(current, profile)
         {:ok, BoxPublicProfile.present(context, profile)}
       end
     else
@@ -42,6 +45,8 @@ defmodule Palee.Application.PublishBoxPublicProfile do
              "published_at" => nil
            }) do
       :ok = UpdateBoxPublicProfile.settle_media(context, current, profile)
+      # ADR-860: the same page can be published again.
+      :ok = ProfileUndo.offer_unpublish(current)
       {:ok, BoxPublicProfile.present(context, profile)}
     end
   end

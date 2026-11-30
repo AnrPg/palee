@@ -17,10 +17,14 @@ defmodule Palee.Application.Payments.PackageAudience do
 
   ADR-596: the box may feature one package («Προτεινόμενο»); the lists mark
   it with `featured`, only when the viewer sees it.
+
+  ADR-860: each staff setting offers its undo (`Palee.Application.Undo.FinanceSettings`):
+  they only decide who sees which package, so they move no money.
   """
 
   alias Palee.Application.Payments.OnlineSales
-  alias Palee.{Finance, Identity}
+  alias Palee.Application.UndoOperations
+  alias Palee.{Finance, Identity, Undo}
   alias Palee.Finance.Domain.PackageAudience
 
   @doc """
@@ -90,21 +94,39 @@ defmodule Palee.Application.Payments.PackageAudience do
   end
 
   def set_box(context, audience) do
-    with {:ok, _audience} <- Finance.set_box_package_audience(context, audience),
-         do: settings(context)
+    before = Finance.package_audience(context).policy.box
+
+    with {:ok, now} <- Finance.set_box_package_audience(context, audience) do
+      offer_set("package_audience.set_box", %{}, before, now, nil)
+      settings(context)
+    end
   end
 
   @doc "ADR-596: features `package_id` on the public page and website (nil: none)."
   def set_featured(context, package_id) do
     with {:ok, id} <- cast_optional_id(package_id),
-         {:ok, _featured} <- Finance.set_featured_package(context, id),
-         do: settings(context)
+         before = Finance.package_audience(context).featured,
+         {:ok, now} <- Finance.set_featured_package(context, id) do
+      offer_set(
+        "package_audience.set_featured",
+        %{},
+        before,
+        now,
+        package_name(context, now || before)
+      )
+
+      settings(context)
+    end
   end
 
   @doc "A package's own audience; nil follows the box. Answers `%{id, audience}`."
   def set_package(context, package_id, audience) do
     with {:ok, id} <- cast_id(package_id),
-         do: Finance.set_package_audience(context, id, audience)
+         before = Map.get(Finance.package_audience(context).policy.packages, id),
+         {:ok, %{audience: now} = package} <- Finance.set_package_audience(context, id, audience) do
+      offer_set("package_audience.set_package", %{id: id}, before, now, package_name(context, id))
+      {:ok, package}
+    end
   end
 
   @doc "`params`: `user_id`, `effect` (show, hide), `package_id` (nil: every package)."
@@ -112,21 +134,64 @@ defmodule Palee.Application.Payments.PackageAudience do
     with {:ok, user_id} <- cast_id(params["user_id"] || params[:user_id]),
          {:ok, package_id} <- cast_optional_id(params["package_id"] || params[:package_id]),
          true <- Identity.list_by_ids([user_id]) != [] || {:error, :not_found},
-         {:ok, _exception} <-
+         before = exception_effect(context, user_id, package_id),
+         {:ok, exception} <-
            Finance.put_package_audience_exception(context, %{
              user_id: user_id,
              package_id: package_id,
              effect: params["effect"] || params[:effect],
              created_by_id: Map.get(context, :user_id)
            }) do
+      offer_exception(exception, before, exception.effect)
       settings(context)
     end
   end
 
   def delete_exception(context, id) do
     with {:ok, id} <- cast_id(id),
-         :ok <- Finance.delete_package_audience_exception(context, id),
-         do: settings(context)
+         exception = Enum.find(Finance.package_audience(context).exceptions, &(&1.id == id)),
+         :ok <- Finance.delete_package_audience_exception(context, id) do
+      if exception, do: offer_exception(exception, exception.effect, nil)
+      settings(context)
+    end
+  end
+
+  @doc "ADR-860: the effect of the person exception of `user_id` and `package_id` (nil: none)."
+  def exception_effect(context, user_id, package_id) do
+    context
+    |> Finance.package_audience()
+    |> Map.fetch!(:exceptions)
+    |> Enum.find_value(&(&1.user_id == user_id and &1.package_id == package_id and &1.effect))
+  end
+
+  # ADR-860: undo puts back `before` while the value is still `now`; redo the opposite.
+  defp offer_set(op, args, before, now, label) do
+    Undo.offer(%{
+      undo: {op, Map.merge(args, %{value: before, expect: now})},
+      redo: {op, Map.merge(args, %{value: now, expect: before})},
+      label: label
+    })
+  end
+
+  defp offer_exception(exception, before, now) do
+    args = %{user_id: exception.user_id, package_id: exception.package_id}
+
+    offer_set(
+      "package_audience.set_exception",
+      args,
+      before,
+      now,
+      UndoOperations.person_label(exception.user_id)
+    )
+  end
+
+  defp package_name(_context, nil), do: nil
+
+  defp package_name(context, id) do
+    case Finance.get_package(context, id) do
+      %{name: name} -> name
+      _none -> nil
+    end
   end
 
   defp cast_id(value) do

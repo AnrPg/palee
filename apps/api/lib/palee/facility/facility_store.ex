@@ -27,6 +27,9 @@ defmodule Palee.Facility.FacilityStore do
   def archive_location(context, id), do: tenant_call(context, :archive_location, [id])
 
   @impl true
+  def restore_location(context, id), do: tenant_call(context, :restore_location, [id])
+
+  @impl true
   def get_check_in(context, user_id, date),
     do: tenant_call(context, :get_check_in, [user_id, date])
 

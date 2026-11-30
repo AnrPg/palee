@@ -8,6 +8,7 @@ defmodule Palee.Application.UpdateBoxPublicProfile do
   """
 
   alias Palee.Application.{BoxPublicProfile, ReleaseMedia}
+  alias Palee.Application.Undo.Settings.PublicProfile, as: ProfileUndo
   alias Palee.{Media, Organizations}
 
   @fields ~w(about disciplines languages audiences amenities services)
@@ -34,6 +35,8 @@ defmodule Palee.Application.UpdateBoxPublicProfile do
            }),
          {:ok, profile} <- Organizations.upsert_public_profile(context, attrs) do
       :ok = settle_media(context, current, profile)
+      # ADR-860: the draft's previous fields can be put back.
+      :ok = ProfileUndo.offer_update(current, profile)
       {:ok, BoxPublicProfile.present(context, profile)}
     end
   end

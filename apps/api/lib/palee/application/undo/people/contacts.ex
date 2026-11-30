@@ -1,9 +1,11 @@
 defmodule Palee.Application.Undo.People.Contacts do
   @moduledoc """
   ADR-860: undo of a person's number and language saved by staff
-  («Επαφές καναλιών»). A contact the save created goes again, as long as the
-  person gave no consent on it since; a deleted contact (with its consent
-  history) never comes back, so `contact.delete` is not reversible.
+  («Επαφές καναλιών»). A contact the save created goes again; an old number
+  comes back. Either only while the contact's consents are as the save left
+  them (a consent given since was given for the number of then). A deleted
+  contact (with its consent history) never comes back, so `contact.delete`
+  is not reversible.
   """
 
   @behaviour Palee.Application.Undo.Area
@@ -29,7 +31,8 @@ defmodule Palee.Application.Undo.People.Contacts do
         redo:
           {"contact.restore",
            Map.merge(person, %{"values" => values(after_save), "expect" => values(before)})},
-        label: label(context, kind, id)
+        label: label(context, kind, id),
+        subject: %{"#{kind}_id" => id}
       })
     end
 
@@ -49,9 +52,12 @@ defmodule Palee.Application.Undo.People.Contacts do
 
   def run(_name, _args, _context), do: {:error, :invalid_undo_arguments}
 
-  # The save created it: it goes, unless the person consented on it since.
+  # The save created it: it goes. It holds no consent (the expected values
+  # say so: a consent given since is a conflict), and the database removes a
+  # contact's consents and messages with it (ON DELETE CASCADE), so nothing
+  # is left behind.
   defp restore(context, _person, current, nil) do
-    with :ok <- expect(Map.get(current, :consents, []) == []),
+    with :ok <- expect(consents(current) == []),
          :ok <- Channels.delete_contact(context, current.id),
          do: {:ok, %{}}
   end
@@ -62,8 +68,27 @@ defmodule Palee.Application.Undo.People.Contacts do
     with {:ok, _saved} <- ChannelContacts.save(context, params), do: {:ok, %{}}
   end
 
-  defp values(%{phone_e164: phone, locale: locale}), do: %{"phone" => phone, "locale" => locale}
+  # The number, the language and the consents as they stand: a consent given
+  # or withdrawn since the save (it was given for the number of then) is a
+  # change since, so it never carries over to the number the undo restores.
+  defp values(%{phone_e164: phone, locale: locale} = contact),
+    do: %{"phone" => phone, "locale" => locale, "consents" => consents(contact)}
+
   defp values(_none), do: nil
+
+  defp consents(contact) do
+    contact
+    |> Map.get(:consents, [])
+    |> Enum.map(fn consent ->
+      [
+        consent.channel,
+        consent.purpose,
+        consent.granted_at && DateTime.to_iso8601(consent.granted_at),
+        consent.withdrawn_at && DateTime.to_iso8601(consent.withdrawn_at)
+      ]
+    end)
+    |> Enum.sort()
+  end
 
   defp label(_context, :user, id), do: UndoOperations.person_label(id)
 

@@ -8,7 +8,8 @@ defmodule Palee.Repo.Migrations.UndoEntries do
       `Palee.Application.UndoOperations`). `kind = 'finance'` marks a money
       action, never undone here (ADR-860 pick 12). `notice` marks an action
       that told members (held 5″): undone later, it asks first and sends a
-      correction (pick 6). `status` moves
+      correction (pick 6). `capabilities` are those of the original route:
+      the person must still hold one to undo or redo it. `status` moves
       done → undoing → undone → redoing → done; `discarded` (a newer action,
       or a conflict) and `dismissed` (a finance row passed over) end a row.
     * Rows are short-lived working state, not a record: the
@@ -33,6 +34,7 @@ defmodule Palee.Repo.Migrations.UndoEntries do
       add :label, :text
       add :notice, :boolean, null: false, default: false
       add :subject, :map, null: false, default: %{}
+      add :capabilities, {:array, :string}, null: false, default: []
       add :undo_op, :string
       add :undo_args, :map, null: false, default: %{}
       add :redo_op, :string

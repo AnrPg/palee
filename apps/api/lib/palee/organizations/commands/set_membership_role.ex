@@ -36,19 +36,35 @@ defmodule Palee.Organizations.Commands.SetMembershipRole do
   to admin or owner nor touch an owner or a fellow admin. On oneself anyone
   adds or drops roles below their own top role, which never changes. A gym
   always keeps an owner.
+
+  `broadcast: false` leaves telling the person and the admins to the caller
+  (`broadcast/2`), e.g. after the commit of a transaction that changes
+  several people at once (ADR-860).
   """
-  def set_roles(context, user_id, roles) when is_binary(user_id) do
+  def set_roles(context, user_id, roles, opts \\ [])
+
+  def set_roles(context, user_id, roles, opts) when is_binary(user_id) do
     case authorize_actor(context, user_id) do
       # organization_memberships is a root tenant table: lookups, the update and
       # the staff broadcast run in the acting member's tenant scope (TD-046).
-      :ok -> RepoContext.run(context, fn -> change_roles(context, user_id, roles) end)
-      error -> error
+      :ok ->
+        RepoContext.run(context, fn ->
+          change_roles(context, user_id, roles, Keyword.get(opts, :broadcast, true))
+        end)
+
+      error ->
+        error
     end
   end
 
-  def set_roles(_context, _user_id, _roles), do: {:error, :not_found}
+  def set_roles(_context, _user_id, _roles, _opts), do: {:error, :not_found}
 
-  defp change_roles(context, user_id, roles) do
+  @doc "Tells the person and the box's admins that a membership's roles changed."
+  def broadcast(context, membership) do
+    RepoContext.run(context, fn -> broadcast_change({:ok, membership}, context) end)
+  end
+
+  defp change_roles(context, user_id, roles, broadcast?) do
     with {:ok, roles} <- MembershipPolicy.normalize_roles(roles),
          {:ok, membership} <- fetch_membership(context, user_id),
          who = if(self?(context, user_id), do: :self, else: :other),
@@ -73,7 +89,7 @@ defmodule Palee.Organizations.Commands.SetMembershipRole do
           {:ok, updated}
         end
       end)
-      |> broadcast_change(context)
+      |> then(&if(broadcast?, do: broadcast_change(&1, context), else: &1))
     end
   end
 

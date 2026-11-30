@@ -443,7 +443,13 @@ defmodule Palee.Application.Leads.StaffLeads do
   end
 
   @doc "Deletes a lead with its tasks and history (an erasure request, ADR-345)."
-  def erase(context, id), do: Leads.delete(context, id)
+  def erase(context, id) do
+    with :ok <- Leads.delete(context, id) do
+      # ADR-860: undo rows of the box that kept the lead's details go too.
+      _forgotten = Palee.Undo.forget(context, %{"lead_id" => id})
+      :ok
+    end
+  end
 
   # ── Helpers ─────────────────────────────────────────────────────────────
 

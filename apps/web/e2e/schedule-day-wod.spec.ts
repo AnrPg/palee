@@ -202,7 +202,7 @@ test.describe("Schedule › day WOD", () => {
     await expect(useFran).toBeVisible();
     await useFran.click();
 
-    const add = dialog.getByTestId("wod-list-add");
+    const add = dialog.getByTestId("wod-list-add-more");
     await expect(add).toBeVisible();
     await add.click();
     const second = dialog.getByTestId("wod-list-item").nth(1);
@@ -264,6 +264,52 @@ test.describe("Schedule › day WOD", () => {
     await expect(page.getByTestId("class-day-wod-note")).toContainText("From the day WOD");
   });
 
+  test("ANR 2026-11-30: «+ WOD» adds a WOD to a set day WOD; «Change» and «Remove» belong to each WOD", async ({ page }) => {
+    await asOwner(page);
+    await page.route("**/api/org/box1/admin/workouts/choices/suggested?**", (route) =>
+      route.fulfill(json({ same_day: [fran, grace], recent: [], newest: [] })),
+    );
+    await stubSchedule(page, { slots: [slot("s1", "07")], dayWorkouts: [rule] });
+
+    const saves: Record<string, unknown>[] = [];
+    await page.route("**/api/org/box1/admin/schedule/day-workouts", (route) => {
+      if (route.request().method() !== "PUT") return route.fallback();
+      saves.push(route.request().postDataJSON());
+      return route.fulfill(json({ day_workouts: [], changed_count: 1 }));
+    });
+
+    await openTomorrow(page);
+    await page.getByTestId(`day-wod-${tomorrow}`).click();
+    const list = page.getByTestId("day-wod-list");
+
+    // Each WOD's own actions sit in its ⋯; adding sits above the WODs, for the list.
+    const item = list.getByTestId("day-wod-item");
+    await expect(item).toHaveCount(1);
+    const actions = item.getByTestId("day-wod-item-actions");
+    await expect(actions).toBeVisible();
+    await actions.click();
+    for (const name of ["Edit WOD", "Replace with another WOD", "Remove"]) {
+      await expect(page.getByRole("menuitem", { name })).toBeVisible();
+    }
+    await page.keyboard.press("Escape");
+    await expect(item.getByTestId("day-wod-add-more")).toHaveCount(0);
+    await expect(list.getByTestId("day-wod-create-new")).toHaveText("+ Write a new WOD");
+
+    const add = list.getByTestId("day-wod-add-more");
+    await expect(add).toBeVisible();
+    await add.click();
+    const grace = page.getByRole("option", { name: /Grace/ });
+    await expect(grace).toBeVisible();
+    await grace.click();
+
+    await expect.poll(() => saves.at(-1)).toMatchObject({
+      date: tomorrow,
+      master_workout_id: "w-fran-day",
+      additional_workout_ids: ["w-grace"],
+      class_type_ids: [],
+    });
+  });
+
   test("removing a day WOD says how many classes followed it", async ({ page }) => {
     await asOwner(page);
     const inherited = slot("s1", "07", {
@@ -295,7 +341,12 @@ test.describe("Schedule › day WOD", () => {
     await expect(wod).toContainText("A. Metcon");
     await expect(wod).toContainText("Thrusters 43 kg");
     await expect(wod).toContainText("Pull-ups");
-    await list.getByRole("button", { name: "Remove" }).click();
+    const actions = list.getByTestId("day-wod-item-actions");
+    await expect(actions).toBeVisible();
+    await actions.click();
+    const remove = page.getByRole("menuitem", { name: "Remove" });
+    await expect(remove).toBeVisible();
+    await remove.click();
     await expect(list).toContainText("Remove it? The 1 class that took it falls back to a broader day WOD, or has none.");
     await list.getByRole("button", { name: "Yes, remove" }).click();
 

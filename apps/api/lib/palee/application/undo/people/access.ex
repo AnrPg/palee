@@ -7,8 +7,10 @@ defmodule Palee.Application.Undo.People.Access do
   out, branch managers stay inside their branches).
 
   A role change is offered only when neither direction leaves a client role
-  (Μέλος box, Αθλητής): leaving one cancels bookings and archives programmes,
-  which setting the role back would not bring back.
+  (Μέλος box, Αθλητής) or changes the role the person buys as: leaving one
+  cancels bookings and archives programmes, and the buyer role rewrites the
+  finance profile, which setting the roles back would not bring back. A
+  change of several people is taken back all or nothing.
   """
 
   @behaviour Palee.Application.Undo.Area
@@ -18,6 +20,7 @@ defmodule Palee.Application.Undo.People.Access do
   alias Palee.Application.{ChangeMembershipRoles, SetHomeLocation, SetStaffLocationScope}
   alias Palee.Application.UndoOperations
   alias Palee.Organizations
+  alias Palee.Organizations.Domain.MembershipPolicy
 
   @state_roles ~w(member athlete)
 
@@ -65,9 +68,16 @@ defmodule Palee.Application.Undo.People.Access do
     :ok
   end
 
+  # Neither direction may touch what a role change does beyond the roles:
+  # leaving a client role cancels bookings and archives programmes, and a
+  # change of the role the person buys as rewrites their finance profile,
+  # which setting the roles back would not undo. Staff seats are checked
+  # again by the inverse (a full plan refuses it).
   defp keeps_client_roles?({_user_id, before, after_change}) do
     changed = (before -- after_change) ++ (after_change -- before)
-    not Enum.any?(changed, &(&1 in @state_roles))
+
+    not Enum.any?(changed, &(&1 in @state_roles)) and
+      MembershipPolicy.buyer_role(before) == MembershipPolicy.buyer_role(after_change)
   end
 
   defp people_label([{user_id, _before, _after}]), do: UndoOperations.person_label(user_id)
@@ -138,18 +148,21 @@ defmodule Palee.Application.Undo.People.Access do
   # ── Operations ────────────────────────────────────────────────────────
 
   @impl true
+  # All or nothing: every person must still hold what the action left, and
+  # every change runs in one transaction that rolls back at the first refusal
+  # (seats, last owner, who may grant what), naming that person.
   def run("member.roles_set", %{"people" => [_ | _] = people}, context) do
-    current = Map.new(people, &{&1["user_id"], current_roles(context, &1["user_id"])})
+    changed = Enum.find(people, &(current_roles(context, &1["user_id"]) != &1["expect"]))
 
-    # The route's own right (RouteCapabilities); the use case adds the rest.
     with :ok <- Organizations.authorize_capability(context, :grant_staff_roles),
-         :ok <- expect(Enum.all?(people, &(current[&1["user_id"]] == &1["expect"]))) do
-      Enum.reduce_while(people, {:ok, %{}}, fn person, ok ->
-        case ChangeMembershipRoles.set_roles(context, person["user_id"], person["roles"]) do
-          {:ok, _membership} -> {:cont, ok}
-          error -> {:halt, error}
-        end
-      end)
+         :ok <- stands(changed),
+         {:ok, _memberships} <-
+           context
+           |> ChangeMembershipRoles.set_roles_together(
+             Enum.map(people, &{&1["user_id"], &1["roles"]})
+           )
+           |> refused_person() do
+      {:ok, %{}}
     end
   end
 
@@ -187,6 +200,27 @@ defmodule Palee.Application.Undo.People.Access do
   def run(_name, _args, _context), do: {:error, :invalid_undo_arguments}
 
   # ── Helpers ───────────────────────────────────────────────────────────
+
+  defp stands(nil), do: :ok
+  defp stands(person), do: {:error, {:conflict, person_details(person["user_id"], nil)}}
+
+  defp refused_person({:error, {:person_refused, user_id, reason}}),
+    do: {:error, {:conflict, person_details(user_id, reason)}}
+
+  defp refused_person(result), do: result
+
+  defp person_details(user_id, reason) do
+    %{
+      person_user_id: user_id,
+      person_name: UndoOperations.person_label(user_id),
+      reason: refusal(reason)
+    }
+  end
+
+  defp refusal(nil), do: "changed_since"
+  defp refusal(reason) when is_atom(reason), do: to_string(reason)
+  defp refusal({reason, _details}) when is_atom(reason), do: to_string(reason)
+  defp refusal(_reason), do: "refused"
 
   defp current_roles(context, user_id) do
     case summary(context, user_id) do

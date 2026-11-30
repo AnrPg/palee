@@ -834,8 +834,12 @@ defmodule Palee.Organizations do
   def set_membership_role(context, user_id, role),
     do: SetMembershipRole.call(context, user_id, role)
 
-  def set_membership_roles(context, user_id, roles),
-    do: SetMembershipRole.set_roles(context, user_id, roles)
+  def set_membership_roles(context, user_id, roles, opts \\ []),
+    do: SetMembershipRole.set_roles(context, user_id, roles, opts)
+
+  @doc "ADR-860: tells the person and the admins of a role change made with `broadcast: false`."
+  def broadcast_membership_roles(context, membership),
+    do: SetMembershipRole.broadcast(context, membership)
 
   def set_coach_scope(context, user_id, scope), do: SetCoachScope.call(context, user_id, scope)
 

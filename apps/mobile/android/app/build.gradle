@@ -73,6 +73,8 @@ dependencies {
     implementation "com.google.android.gms:play-services-location:$playServicesLocationVersion"
     // ADR-173: NotificationCompat and ContextCompat for the reminder.
     implementation "androidx.core:core:$androidxCoreVersion"
+    // ADR-850: PaleeMessagingService extends the plugin's MessagingService, whose Firebase classes the plugin keeps private.
+    implementation "com.google.firebase:firebase-messaging:$firebaseMessagingVersion"
     testImplementation "junit:junit:$junitVersion"
     androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
     androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"

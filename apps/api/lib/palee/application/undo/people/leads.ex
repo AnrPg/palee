@@ -28,7 +28,8 @@ defmodule Palee.Application.Undo.People.Leads do
       Palee.Undo.offer(%{
         undo: {"lead.restore", %{"id" => before.id, "values" => old, "expect" => new}},
         redo: {"lead.restore", %{"id" => before.id, "values" => new, "expect" => old}},
-        label: after_update.name
+        label: after_update.name,
+        subject: %{"lead_id" => before.id}
       })
     end
 
