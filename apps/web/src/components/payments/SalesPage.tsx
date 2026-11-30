@@ -5,7 +5,9 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState, type ReactNode } from "react";
 
+import type { BoxRelation } from "@/api/box-relations";
 import type { PublicPackage } from "@/api/my-payments";
+import { RelationCards } from "@/components/box-relation/RelationCards";
 import type { PublicBoxPage } from "@/api/social";
 import { useSession } from "@/components/session-provider";
 import { boxChatHref } from "@/components/trials/box-chat-links";
@@ -18,7 +20,7 @@ import { useBoxSales } from "./BoxSales";
 import { DeskRequestDialog, WantButton, type DeskPlace } from "./DeskPayment";
 import { JoinToBuy } from "./JoinToBuy";
 import { perLabel } from "./BuyPackageSheet";
-import { providerLabel, salesPageSections } from "./checkout-flow";
+import { offersBothRelations, packagesForRelation, providerLabel, salesPageSections } from "./checkout-flow";
 import { BeforePaying, money, usePackageCheckout } from "./PackageCheckout";
 import { isFreePackage, PackagePrice } from "./PackagePrice";
 
@@ -45,7 +47,10 @@ export function SalesPage({ page, line }: { page: PublicBoxPage; line: string })
   // ADR-681: what is bought online and what is asked for («Το θέλω»: at the
   // desk, or free and activated by the box) side by side, each with its button.
   const shown = sales.listed;
-  const { trial, top, more } = salesPageSections(shown);
+  // ADR-871 (Q1 A): «Πώς θα προπονείσαι;» narrows the packages to the chosen relation.
+  const [relation, setRelation] = useState<BoxRelation | null>(null);
+  const choosing = offersBothRelations(shown);
+  const { trial, top, more } = salesPageSections(choosing ? packagesForRelation(shown, relation) : shown);
   const [all, setAll] = useState(false);
   const requested = searchParams.get("buy");
   const buying = shown.find((pkg) => pkg.id === requested) ?? null;
@@ -96,6 +101,8 @@ export function SalesPage({ page, line }: { page: PublicBoxPage; line: string })
       </header>
 
       {sales.isLoading ? <p className="text-sm" style={{ color: "var(--dim)" }}>{t("loading")}</p> : null}
+
+      {choosing ? <RelationChoice value={relation} onChange={setRelation} kind={sales.providerKind} /> : null}
 
       {trial ? (
         <section className="flex flex-col gap-2 rounded-3xl p-5" style={{ background: "var(--deep)", color: "var(--deep-contrast)" }} data-testid="sales-trial">
@@ -223,6 +230,32 @@ export function SalesPage({ page, line }: { page: PublicBoxPage; line: string })
         <BuyDialog slug={slug} boxName={page.box.name} pkg={buying} onClose={() => open(null)} />
       ) : null}
     </main>
+  );
+}
+
+/** ADR-871: «Πώς θα προπονείσαι;» with the three relations and «Όλα τα πακέτα». */
+function RelationChoice({
+  value,
+  onChange,
+  kind,
+}: {
+  value: BoxRelation | null;
+  onChange: (relation: BoxRelation | null) => void;
+  kind: string | null;
+}) {
+  const t = useTranslations("TrainingRelation");
+  return (
+    <section className="flex flex-col gap-2" data-testid="sales-relation">
+      <div className="flex items-center justify-between gap-2">
+        <h2 className="text-base font-extrabold" style={{ color: "var(--text)" }}>{t("chooseTitle")}</h2>
+        {value ? (
+          <button type="button" onClick={() => onChange(null)} className="text-xs font-semibold underline" style={{ color: "var(--dim)" }}>
+            {t("allPackages")}
+          </button>
+        ) : null}
+      </div>
+      <RelationCards value={value} onChange={onChange} kind={kind} offersOnline legend={t("chooseTitle")} />
+    </section>
   );
 }
 

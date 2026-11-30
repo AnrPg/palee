@@ -31,6 +31,7 @@ import { SemanticLabel } from "@/components/semantic-label";
 import { ProductPostCard } from "@/components/shop/ProductPostCard";
 import { useSession } from "@/components/session-provider";
 import { PersonAvatar } from "@/components/social/PersonAvatar";
+import { CoachBadges } from "@/components/social/CoachBadges";
 import { useUiTranslations } from "@/i18n/ui";
 import { useUiLocale } from "@/i18n/use-ui-locale";
 import type { PRRecord } from "@/api/gamification";
@@ -295,6 +296,7 @@ function PersonHeader({ post, author, locale, t }: HeaderProps) {
           <Link href={`/people/${post.author.id}`} className="block truncate font-bold" style={{ color: "var(--text)" }}>
             {author}
           </Link>
+          <CoachBadges badge={post.author.coach_badge} />
           <p className="text-xs" style={{ color: "var(--dim)" }}>
             <time dateTime={post.inserted_at}>{formatDateTime(post.inserted_at, locale)}</time>
           </p>
@@ -416,7 +418,8 @@ function Comments({ post }: { post: CommunityPost }) {
         {(comments.data ?? []).map((comment) => (
           <li key={comment.id} className="flex items-start gap-1 text-sm" style={{ color: "var(--text)", opacity: comment.hidden ? 0.6 : 1 }}>
             <p className="min-w-0 grow">
-              <b>{comment.author.nickname ?? "?"}</b> <span className="whitespace-pre-wrap">{comment.body}</span>
+              <b>{comment.author.nickname ?? "?"}</b> <CoachBadges badge={comment.author.coach_badge} className="align-middle" />{" "}
+              <span className="whitespace-pre-wrap">{comment.body}</span>
               {comment.hidden ? (
                 <span className="ml-2 text-xs font-semibold" style={{ color: "var(--warning)" }}>{t("commentHidden")}</span>
               ) : null}

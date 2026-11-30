@@ -109,7 +109,8 @@
     "switchProfile": "Cambiar de perfil",
     "spaces": "Espacios",
     "leads": "Interesados",
-    "trainingProgrammes": "Programas de entrenamiento"
+    "trainingProgrammes": "Programas de entrenamiento",
+    "coachTab": "Coach"
   },
   "Profile": {
     "eyebrow": "Perfil",
@@ -6804,7 +6805,10 @@
     "cardCollect": "Cobrar",
     "cardFollowers": "{count, plural, one {# seguidor} other {# seguidores}}",
     "cardSharedBox": "Box en común: {name}",
-    "cardBox": "Box: {name}"
+    "cardBox": "Box: {name}",
+    "joinCoach": "Hazlo tu coach",
+    "coachBadgeIndependent": "Coach independiente",
+    "coachBadgeAt": "Coach en {box}"
   },
   "BoxPage": {
     "allWeek": "Toda la semana",
@@ -21868,5 +21872,51 @@
     "notOnTop": "La acción cambió en otra pestaña. Mira el menú para ver la última.",
     "refusedUndo": "{reason, select, forbidden {Ya no tienes permiso para esta acción, así que no se deshace.} not_found {Lo que cambiaste ya no existe.} other {Esta acción ya no se puede deshacer.}}",
     "refusedRedo": "{reason, select, forbidden {Ya no tienes permiso para esta acción, así que no se rehace.} not_found {Lo que cambiaste ya no existe.} other {Esta acción ya no se puede rehacer.}}"
+  },
+  "TrainingRelation": {
+    "member": "Miembro del box",
+    "athlete": "Atleta online",
+    "both": "Miembro del box y atleta online",
+    "coachMember": "En persona",
+    "coachBoth": "En persona y online",
+    "memberDescription": "Vienes al box y reservas clases.",
+    "athleteDescription": "Tu coach te envía un programa y entrenas donde quieras.",
+    "bothDescription": "Reservas clases en el box y recibes un programa personal.",
+    "coachMemberDescription": "Reservas sesiones con tu coach.",
+    "coachAthleteDescription": "Tu coach te envía un programa y entrenas donde quieras.",
+    "coachBothDescription": "Reservas sesiones y recibes un programa personal.",
+    "notOffered": "Aún no se ofrece",
+    "current": "Ahora",
+    "change": "Cambiar",
+    "changeNamed": "Cambiar cómo entrenas con {box}",
+    "waitingShort": "solicitud enviada",
+    "sheetTitle": "Cómo entrenas con {box}",
+    "chooseLegend": "Elige cómo entrenas con {box}",
+    "dropsClassesWarning": "Se cancelarán tus clases reservadas.",
+    "dropsSessionsWarning": "Se cancelarán tus sesiones reservadas.",
+    "startAfterBookings": "Empezar después de tus reservas",
+    "startNow": "Empezar ahora",
+    "startsAfterBookings": "Empieza el {date}, después de tus reservas, que se mantienen.",
+    "howItChanges": "Si tus paquetes ya lo cubren, cambia al instante. Si no, se envía una solicitud.",
+    "save": "Guardar",
+    "done": "Listo",
+    "outcomeChanged": "Hecho. Ahora eres «{relation}».",
+    "outcomeScheduled": "Desde el {date} serás «{relation}».",
+    "outcomeRequested": "Solicitud enviada. Recibirás una notificación cuando la respondan.",
+    "requestWaiting": "Tu solicitud para «{relation}» espera respuesta.",
+    "requestScheduled": "Desde el {date} serás «{relation}».",
+    "cancelRequest": "Cancelar solicitud",
+    "staffTitle": "{count, plural, one {# persona quiere otra relación} other {# personas quieren otra relación}}",
+    "staffSomeone": "Alguien",
+    "staffChange": "{from} → {to}",
+    "staffWants": "Quiere «{to}»",
+    "staffAsked": "pidió el {date}",
+    "staffStarts": "desde el {date}",
+    "staffAccept": "Aceptar",
+    "staffDecline": "Rechazar",
+    "staffAcceptNamed": "Aceptar la solicitud de {name}",
+    "staffDeclineNamed": "Rechazar la solicitud de {name}",
+    "chooseTitle": "¿Cómo vas a entrenar?",
+    "allPackages": "Todos los paquetes"
   }
 }

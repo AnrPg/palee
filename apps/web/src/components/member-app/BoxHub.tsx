@@ -28,6 +28,7 @@ import { TodayAcrossCard } from "@/components/providers/TodayAcrossCard";
 import { SeasonsEntry } from "@/components/seasons/MySeasons";
 import { useHasBillingProviders } from "@/lib/billing-providers";
 import { useSelectedMembershipRole } from "@/lib/membership-role";
+import { onlineOnly } from "@/lib/role-navigation";
 import { boxLayoutFor, boxTitle, type BoxLayout } from "@/lib/solo-coach";
 import { boxChatHref } from "@/components/trials/box-chat-links";
 import { useUiLocale } from "@/i18n/use-ui-locale";
@@ -66,6 +67,8 @@ export function BoxHub() {
   // ADR-595 (2A): someone who left keeps the box here only for the package
   // they kept: schedule, bookings and the WOD, no member channels or groups.
   const left = membership?.left ?? null;
+  // ADR-871 (Q3 A): an «Online αθλητής» sees no classes, bookings or check-in.
+  const inPerson = !onlineOnly(membership);
 
   return (
     <HubPage title={<ProviderTitle title={title} />}>
@@ -75,13 +78,13 @@ export function BoxHub() {
       <DocumentsBoxCard />
       {layout === "coach" ? (
         <>
-          <BoxToday nextSession={<NextCoachSession />} />
+          <BoxToday nextSession={<NextCoachSession />} inPerson={inPerson} />
           <CoachActions entitlement={entitlement} />
         </>
       ) : (
         <>
-          <BoxToday />
-          <GymActions entitlement={entitlement} />
+          <BoxToday inPerson={inPerson} />
+          <GymActions entitlement={entitlement} inPerson={inPerson} />
         </>
       )}
 
@@ -171,13 +174,19 @@ function FindABox() {
   );
 }
 
-function GymActions({ entitlement }: { entitlement: ReturnType<typeof useClientEntitlement>["entitlement"] }) {
+function GymActions({
+  entitlement,
+  inPerson,
+}: {
+  entitlement: ReturnType<typeof useClientEntitlement>["entitlement"];
+  inPerson: boolean;
+}) {
   const t = useTranslations("MemberApp");
   const tNav = useTranslations("Navigation");
   const features = entitledFeatures(entitlement);
   const closed = workoutsClosed(entitlement);
   const actions = [
-    { href: "/box/schedule", label: t("actionSchedule"), icon: HubIcons.calendar, shown: true, locked: false },
+    { href: "/box/schedule", label: t("actionSchedule"), icon: HubIcons.calendar, shown: inPerson, locked: false },
     // ADR-551 (mockups 2 A, 3 B): the programme one tap from Box; locked while access is closed.
     { href: "/box/workouts", label: tNav("myWorkouts"), icon: HubIcons.dumbbell, shown: true, locked: closed },
     { href: "/box/appointments", label: t("actionAppointments"), icon: HubIcons.clock, shown: features.includes("appointments"), locked: false },

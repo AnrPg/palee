@@ -202,10 +202,11 @@ defmodule Palee.Organizations.Domain.MembershipPolicy do
 
   def normalize_roles(_roles), do: {:error, :roles_required}
 
-  defp parse_role(role) when role in @roles, do: role
+  @doc "A role from an atom or its name, or nil when it is not a role."
+  def parse_role(role) when role in @roles, do: role
 
-  defp parse_role(role) when is_binary(role),
+  def parse_role(role) when is_binary(role),
     do: Enum.find(@roles, &(Atom.to_string(&1) == role))
 
-  defp parse_role(_role), do: nil
+  def parse_role(_role), do: nil
 end

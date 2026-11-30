@@ -1111,3 +1111,57 @@ msgstr "פג תוקף"
 
 msgid "Open Palee to see your class."
 msgstr "פתח/י את Palee כדי לראות את השיעור."
+
+msgid "Now that %{packages} is active, you are «%{relation}» at %{box}: %{what}."
+msgstr "עכשיו כש-%{packages} פעיל, את/ה «%{relation}» ב-%{box}: %{what}."
+
+msgid "%{box} accepted your request: you are «%{relation}» now, %{what}."
+msgstr "%{box} אישרו את הבקשה שלך: עכשיו את/ה «%{relation}», %{what}."
+
+msgid "From today you are «%{relation}» at %{box}: %{what}."
+msgstr "מהיום את/ה «%{relation}» ב-%{box}: %{what}."
+
+msgid "Your relation with %{box}"
+msgstr "הקשר שלך עם %{box}"
+
+msgid "A relation change to answer"
+msgstr "שינוי קשר שממתין לתשובה"
+
+msgid "%{nickname} asks to become «%{relation}»."
+msgstr "%{nickname} מבקש/ת להיות «%{relation}»."
+
+msgid "Your request for another relation"
+msgstr "הבקשה שלך לקשר אחר"
+
+msgid "%{box} did not accept «%{relation}». You can write to the box."
+msgstr "%{box} לא אישרו «%{relation}». אפשר לכתוב לבוקס."
+
+msgid "In person"
+msgstr "פנים אל פנים"
+
+msgid "In person and online"
+msgstr "פנים אל פנים ואונליין"
+
+msgid "Box member"
+msgstr "חבר/ת בוקס"
+
+msgid "Online athlete"
+msgstr "ספורטאי/ת אונליין"
+
+msgid "Box member and online athlete"
+msgstr "חבר/ת בוקס וספורטאי/ת אונליין"
+
+msgid "you book sessions with your coach"
+msgstr "את/ה קובע/ת מפגשים עם המאמן שלך"
+
+msgid "you come to the box and book classes"
+msgstr "את/ה מגיע/ה לבוקס וקובע/ת שיעורים"
+
+msgid "your coach sends you a programme and you train wherever you like"
+msgstr "המאמן שולח לך תוכנית ואת/ה מתאמן/ת איפה שנוח לך"
+
+msgid "you book sessions and get a personal programme"
+msgstr "את/ה קובע/ת מפגשים ומקבל/ת תוכנית אישית"
+
+msgid "you book classes at the box and get a personal programme"
+msgstr "את/ה קובע/ת שיעורים בבוקס ומקבל/ת תוכנית אישית"

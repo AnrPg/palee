@@ -344,6 +344,10 @@ defmodule Palee.Finance.FinanceStore do
   @impl true
   def refresh_entitlement_snapshots, do: adapter().refresh_entitlement_snapshots()
   @impl true
+  def active_relation_grants(user_id), do: adapter().active_relation_grants(user_id)
+  @impl true
+  def offers_online_programming?, do: adapter().offers_online_programming?()
+  @impl true
   def forgive_invoice(membership_id, invoice_id, params),
     do: adapter().forgive_invoice(membership_id, invoice_id, params)
 

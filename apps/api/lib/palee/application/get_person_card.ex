@@ -29,7 +29,9 @@ defmodule Palee.Application.GetPersonCard do
            id: user.id,
            nickname: user.nickname,
            handle: Map.get(user, :handle),
-           avatar_url: Map.get(user, :avatar_url)
+           avatar_url: Map.get(user, :avatar_url),
+           # ADR-871: «Ανεξάρτητος coach», «Coach στο <box>».
+           coach_badge: Map.get(Palee.Application.CoachBadges.lookup(context, [user.id]), user.id)
          },
          directory:
            if(may?(context, :view_directory, user.id), do: directory(context, user, summary)),

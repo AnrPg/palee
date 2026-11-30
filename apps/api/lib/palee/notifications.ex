@@ -1020,6 +1020,58 @@ defmodule Palee.Notifications do
     end)
   end
 
+  # ADR-871: a person asks their box for another relation; staff who manage
+  # memberships answer it in Χρήστες.
+  def process_event("box_relation_requested", payload) do
+    organization_id = field(payload, :organization_id)
+    request_id = field(payload, :box_relation_request_id)
+
+    organization_id
+    |> Organizations.list_user_ids_with_capability(:manage_memberships)
+    |> Enum.reduce_while(:ok, fn staff_id, :ok ->
+      case enqueue_simple(:box_relation_requested, %{user_id: staff_id}, %{
+             organization_id: organization_id,
+             box_relation_request_id: request_id,
+             person_id: field(payload, :person_id),
+             person_nickname: field(payload, :person_nickname),
+             to_relation: field(payload, :to_relation),
+             box_name: field(payload, :box_name),
+             dedupe_key: "box_relation_requested:#{request_id}:#{staff_id}",
+             url: "/admin/users?relation_requests=1"
+           }) do
+        :ok -> {:cont, :ok}
+        error -> {:halt, error}
+      end
+    end)
+  end
+
+  # ADR-871: the person's relation changed (packages, an accepted request,
+  # or its day came), or the box declined their request.
+  def process_event("box_relation_changed", payload),
+    do:
+      enqueue_simple(:box_relation_changed, payload, %{
+        organization_id: field(payload, :organization_id),
+        relation: field(payload, :relation),
+        reason: field(payload, :reason),
+        package_names: field(payload, :package_names) || [],
+        box_name: field(payload, :box_name),
+        provider_kind: field(payload, :provider_kind),
+        dedupe_key:
+          "box_relation_changed:#{field(payload, :organization_id)}:#{field(payload, :user_id)}:#{field(payload, :relation)}:#{field(payload, :reason)}:#{Date.utc_today()}",
+        url: "/box"
+      })
+
+  def process_event("box_relation_request_declined", payload),
+    do:
+      enqueue_simple(:box_relation_request_declined, payload, %{
+        organization_id: field(payload, :organization_id),
+        box_relation_request_id: field(payload, :box_relation_request_id),
+        to_relation: field(payload, :to_relation),
+        box_name: field(payload, :box_name),
+        dedupe_key: "box_relation_request_declined:#{field(payload, :box_relation_request_id)}",
+        url: "/me/clubs"
+      })
+
   # ADR-580: a box invites a follower to become a box member; the box page
   # holds the invitation («Γίνε μέλος», «Όχι, ευχαριστώ»).
   def process_event("follower_invited", payload),

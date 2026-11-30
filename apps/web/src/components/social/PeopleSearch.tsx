@@ -8,6 +8,7 @@ import { peopleSearchKey, searchPeople, type PeopleSearchPerson } from "@/api/so
 import { useSession } from "@/components/session-provider";
 import { FollowButton } from "@/components/social/FollowButton";
 import { PersonAvatar } from "@/components/social/PersonAvatar";
+import { CoachBadges } from "@/components/social/CoachBadges";
 
 import { BuddyBadge } from "./SocialBits";
 import { isPeopleSearch, relationKey } from "./social-model";
@@ -86,6 +87,7 @@ export function PersonResultRow({ person }: { person: PeopleSearchPerson }) {
         <PersonAvatar name={name} url={person.avatar_url} personId={person.id} />
         <span className="min-w-0">
           <span className="block truncate font-bold" style={{ color: "var(--text)" }}>{name}</span>
+          <CoachBadges badge={person.coach_badge} />
           <span className="flex min-w-0 items-center gap-1.5 text-xs" style={{ color: "var(--dim)" }}>
             {person.handle ? <span className="truncate">@{person.handle}</span> : null}
             {relation === "buddyBadge" ? (

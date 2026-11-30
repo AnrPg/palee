@@ -1111,3 +1111,57 @@ msgstr "Изтече"
 
 msgid "Open Palee to see your class."
 msgstr "Отвори Palee, за да видиш тренировката си."
+
+msgid "Now that %{packages} is active, you are «%{relation}» at %{box}: %{what}."
+msgstr "Сега, когато %{packages} е активен, ти си «%{relation}» в %{box}: %{what}."
+
+msgid "%{box} accepted your request: you are «%{relation}» now, %{what}."
+msgstr "%{box} прие заявката ти: вече си «%{relation}», %{what}."
+
+msgid "From today you are «%{relation}» at %{box}: %{what}."
+msgstr "От днес си «%{relation}» в %{box}: %{what}."
+
+msgid "Your relation with %{box}"
+msgstr "Връзката ти с %{box}"
+
+msgid "A relation change to answer"
+msgstr "Промяна на връзка за отговор"
+
+msgid "%{nickname} asks to become «%{relation}»."
+msgstr "%{nickname} иска да стане «%{relation}»."
+
+msgid "Your request for another relation"
+msgstr "Заявката ти за друга връзка"
+
+msgid "%{box} did not accept «%{relation}». You can write to the box."
+msgstr "%{box} не прие «%{relation}». Можеш да пишеш на бокса."
+
+msgid "In person"
+msgstr "Присъствено"
+
+msgid "In person and online"
+msgstr "Присъствено и онлайн"
+
+msgid "Box member"
+msgstr "Член на бокса"
+
+msgid "Online athlete"
+msgstr "Онлайн атлет"
+
+msgid "Box member and online athlete"
+msgstr "Член на бокса и онлайн атлет"
+
+msgid "you book sessions with your coach"
+msgstr "запазваш сесии с треньора си"
+
+msgid "you come to the box and book classes"
+msgstr "идваш в бокса и запазваш тренировки"
+
+msgid "your coach sends you a programme and you train wherever you like"
+msgstr "треньорът ти изпраща програма и тренираш където искаш"
+
+msgid "you book sessions and get a personal programme"
+msgstr "запазваш сесии и получаваш лична програма"
+
+msgid "you book classes at the box and get a personal programme"
+msgstr "запазваш тренировки в бокса и получаваш лична програма"

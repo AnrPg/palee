@@ -109,7 +109,8 @@
     "switchProfile": "Смяна на профил",
     "spaces": "Помещения",
     "leads": "Интересуващи се",
-    "trainingProgrammes": "Тренировъчни програми"
+    "trainingProgrammes": "Тренировъчни програми",
+    "coachTab": "Coach"
   },
   "Profile": {
     "eyebrow": "Профил",
@@ -6804,7 +6805,10 @@
     "cardCollect": "Събиране",
     "cardFollowers": "{count, plural, one {# последовател} other {# последователи}}",
     "cardSharedBox": "Общ бокс: {name}",
-    "cardBox": "Бокс: {name}"
+    "cardBox": "Бокс: {name}",
+    "joinCoach": "Направи го свой coach",
+    "coachBadgeIndependent": "Независим coach",
+    "coachBadgeAt": "Coach в {box}"
   },
   "BoxPage": {
     "allWeek": "Цялата седмица",
@@ -21868,5 +21872,51 @@
     "notOnTop": "Действието се промени в друг раздел. Вижте менюто за последното.",
     "refusedUndo": "{reason, select, forbidden {Вече нямате право за това действие, затова не се отменя.} not_found {Това, което променихте, вече не съществува.} other {Това действие вече не може да се отмени.}}",
     "refusedRedo": "{reason, select, forbidden {Вече нямате право за това действие, затова не се повтаря.} not_found {Това, което променихте, вече не съществува.} other {Това действие вече не може да се повтори.}}"
+  },
+  "TrainingRelation": {
+    "member": "Член на box",
+    "athlete": "Онлайн атлет",
+    "both": "Член на box и онлайн атлет",
+    "coachMember": "На живо",
+    "coachBoth": "На живо и онлайн",
+    "memberDescription": "Идваш в box-а и запазваш място в часовете.",
+    "athleteDescription": "Coach-ът ти изпраща програма и тренираш където искаш.",
+    "bothDescription": "Запазваш място в часовете на box-а и получаваш лична програма.",
+    "coachMemberDescription": "Запазваш часове с coach-а си.",
+    "coachAthleteDescription": "Coach-ът ти изпраща програма и тренираш където искаш.",
+    "coachBothDescription": "Запазваш часове и получаваш лична програма.",
+    "notOffered": "Все още не се предлага",
+    "current": "Сега",
+    "change": "Промяна",
+    "changeNamed": "Промени как тренираш с {box}",
+    "waitingShort": "заявката е изпратена",
+    "sheetTitle": "Как тренираш с {box}",
+    "chooseLegend": "Избери как тренираш с {box}",
+    "dropsClassesWarning": "Запазените ти часове ще бъдат отменени.",
+    "dropsSessionsWarning": "Запазените ти часове ще бъдат отменени.",
+    "startAfterBookings": "Започни след запазените часове",
+    "startNow": "Започни сега",
+    "startsAfterBookings": "Започва на {date}, след запазените ти часове, които остават.",
+    "howItChanges": "Ако пакетите ти го покриват, се променя веднага. Иначе се изпраща заявка.",
+    "save": "Запази",
+    "done": "Готово",
+    "outcomeChanged": "Готово. Вече си «{relation}».",
+    "outcomeScheduled": "От {date} ще бъдеш «{relation}».",
+    "outcomeRequested": "Заявката е изпратена. Ще получиш известие, когато бъде отговорена.",
+    "requestWaiting": "Заявката ти за «{relation}» чака отговор.",
+    "requestScheduled": "От {date} ще бъдеш «{relation}».",
+    "cancelRequest": "Отмени заявката",
+    "staffTitle": "{count, plural, one {# човек иска друга връзка} other {# души искат друга връзка}}",
+    "staffSomeone": "Някой",
+    "staffChange": "{from} → {to}",
+    "staffWants": "Иска «{to}»",
+    "staffAsked": "поиска на {date}",
+    "staffStarts": "от {date}",
+    "staffAccept": "Приеми",
+    "staffDecline": "Откажи",
+    "staffAcceptNamed": "Приеми заявката на {name}",
+    "staffDeclineNamed": "Откажи заявката на {name}",
+    "chooseTitle": "Как ще тренираш?",
+    "allPackages": "Всички пакети"
   }
 }

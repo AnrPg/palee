@@ -1106,3 +1106,57 @@ msgstr ""
 
 msgid "Open Palee to see your class."
 msgstr ""
+
+msgid "Now that %{packages} is active, you are «%{relation}» at %{box}: %{what}."
+msgstr ""
+
+msgid "%{box} accepted your request: you are «%{relation}» now, %{what}."
+msgstr ""
+
+msgid "From today you are «%{relation}» at %{box}: %{what}."
+msgstr ""
+
+msgid "Your relation with %{box}"
+msgstr ""
+
+msgid "A relation change to answer"
+msgstr ""
+
+msgid "%{nickname} asks to become «%{relation}»."
+msgstr ""
+
+msgid "Your request for another relation"
+msgstr ""
+
+msgid "%{box} did not accept «%{relation}». You can write to the box."
+msgstr ""
+
+msgid "In person"
+msgstr ""
+
+msgid "In person and online"
+msgstr ""
+
+msgid "Box member"
+msgstr ""
+
+msgid "Online athlete"
+msgstr ""
+
+msgid "Box member and online athlete"
+msgstr ""
+
+msgid "you book sessions with your coach"
+msgstr ""
+
+msgid "you come to the box and book classes"
+msgstr ""
+
+msgid "your coach sends you a programme and you train wherever you like"
+msgstr ""
+
+msgid "you book sessions and get a personal programme"
+msgstr ""
+
+msgid "you book classes at the box and get a personal programme"
+msgstr ""

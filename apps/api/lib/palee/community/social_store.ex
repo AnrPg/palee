@@ -151,6 +151,11 @@ defmodule Palee.Community.SocialStore do
   def profile_box(context, owner_id), do: call(context, :profile_box, [owner_id])
 
   @impl true
+  # A definer answers (public facts only), so any caller may ask, also
+  # without a tenant or a viewer (a box's public posts).
+  def coach_badges(context, user_ids), do: adapter().coach_badges(context, user_ids)
+
+  @impl true
   def profile_workouts(context, owner_id, limit),
     do: call(context, :profile_workouts, [owner_id, limit])
 

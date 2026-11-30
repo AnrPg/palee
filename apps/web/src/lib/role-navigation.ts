@@ -46,6 +46,28 @@ export function clientRole(membership: MembershipLike | null | undefined): "memb
   return null;
 }
 
+/**
+ * ADR-871: «Online αθλητής» only (athlete without member, no staff role):
+ * they train on their own programme and see no classes, bookings or
+ * check-in at this box.
+ */
+export function onlineOnly(membership: MembershipLike | null | undefined) {
+  const roles = membershipRoles(membership);
+  return roles.includes("athlete") && !roles.includes("member") && !hasStaffRole(membership);
+}
+
+/**
+ * ADR-871 (ANR 2026-11-30): the Box tab follows the provider you look at:
+ * «Coach» for an independent coach's client and for a box's «Online
+ * αθλητής», «Box» otherwise.
+ */
+export function providerTabLabelKey(
+  membership: (MembershipLike & { organization?: { provider_kind?: string | null } | null }) | null | undefined,
+): "box" | "coachTab" {
+  if (membership?.organization?.provider_kind === "coach" || onlineOnly(membership)) return "coachTab";
+  return "box";
+}
+
 /** "admin" (any staff surface) or the client surface, honouring "My training". */
 export function surfaceRole(
   membership: MembershipLike | null | undefined,

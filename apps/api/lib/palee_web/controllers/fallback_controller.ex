@@ -575,6 +575,19 @@ defmodule PaleeWeb.FallbackController do
     join_request_closed: {:conflict, "This request was already answered"},
     join_request_conflict: {:conflict, "This request is being saved; try again"},
     invalid_join_request_decision: {:unprocessable_entity, "Unknown decision"},
+    # ADR-871: the relation with a box.
+    online_athlete_books_no_classes:
+      {:unprocessable_entity, "An online athlete books no classes at this box"},
+    invalid_box_relation: {:unprocessable_entity, "Unknown relation"},
+    box_relation_unchanged: {:unprocessable_entity, "This is already your relation with the box"},
+    box_relation_not_offered:
+      {:unprocessable_entity, "This box does not offer online programming"},
+    box_relation_request_open: {:conflict, "You already asked for a change; cancel it first"},
+    box_relation_request_closed: {:conflict, "This request was already answered"},
+    invalid_box_relation_decision: {:unprocessable_entity, "Unknown decision"},
+    invalid_box_relation_start: {:unprocessable_entity, "Choose today or a later day"},
+    not_a_box_client:
+      {:unprocessable_entity, "Only members and athletes of the box have a relation"},
     # ADR-291: packages waiting to be paid at the front desk.
     package_request_closed: {:conflict, "This request is no longer waiting for payment"},
     package_request_exists: {:conflict, "You have already asked for this package"},

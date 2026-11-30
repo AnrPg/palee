@@ -56,7 +56,7 @@ defmodule PaleeWeb.ChangeClientRolesTest do
 
     assert result["status"] == "preview"
     assert result["roles"] == ["athlete"]
-    # Still an athlete, so still a client: nothing is cancelled.
+    # No booked class, so nothing to cancel.
     assert result["impact"] == %{"future_bookings" => 0, "kept_package" => nil}
     assert roles_of(organization, member) == [:member]
   end

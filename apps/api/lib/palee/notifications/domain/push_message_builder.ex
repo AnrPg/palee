@@ -1039,6 +1039,72 @@ defmodule Palee.Notifications.Domain.PushMessageBuilder do
     }
   end
 
+  # ADR-871: the relation with the box, in the provider's words (a box or an
+  # independent coach).
+  def build("box_relation_changed", payload, localize) do
+    box = payload["box_name"]
+    relation = relation_label(payload["relation"], payload["provider_kind"], localize)
+    what = relation_meaning(payload["relation"], payload["provider_kind"], localize)
+
+    body =
+      case {payload["reason"], payload["package_names"]} do
+        {"packages", [_ | _] = names} ->
+          localize.(
+            "Now that %{packages} is active, you are «%{relation}» at %{box}: %{what}.",
+            %{
+              packages: Enum.join(names, " + "),
+              relation: relation,
+              box: box,
+              what: what
+            }
+          )
+
+        {"accepted", _names} ->
+          localize.("%{box} accepted your request: you are «%{relation}» now, %{what}.", %{
+            box: box,
+            relation: relation,
+            what: what
+          })
+
+        _other ->
+          localize.("From today you are «%{relation}» at %{box}: %{what}.", %{
+            relation: relation,
+            box: box,
+            what: what
+          })
+      end
+
+    %{
+      title: localize.("Your relation with %{box}", %{box: box}),
+      body: body,
+      url: payload["url"] || "/box"
+    }
+  end
+
+  def build("box_relation_requested", payload, localize) do
+    %{
+      title: localize.("A relation change to answer", %{}),
+      body:
+        localize.("%{nickname} asks to become «%{relation}».", %{
+          nickname: payload["person_nickname"],
+          relation: relation_label(payload["to_relation"], "gym", localize)
+        }),
+      url: payload["url"] || "/admin/users"
+    }
+  end
+
+  def build("box_relation_request_declined", payload, localize) do
+    %{
+      title: localize.("Your request for another relation", %{}),
+      body:
+        localize.("%{box} did not accept «%{relation}». You can write to the box.", %{
+          box: payload["box_name"],
+          relation: relation_label(payload["to_relation"], "gym", localize)
+        }),
+      url: payload["url"] || "/me/clubs"
+    }
+  end
+
   # ADR-580: the box's own words when it wrote some.
   def build("follower_invited", payload, localize) do
     %{
@@ -2182,4 +2248,32 @@ defmodule Palee.Notifications.Domain.PushMessageBuilder do
   end
 
   defp day_month_year(_value), do: nil
+  # ADR-871: «Μέλος box» / «Online αθλητής» at a box, «Από κοντά» at an
+  # independent coach (`provider_kind: coach`).
+  defp relation_label("member", "coach", localize), do: localize.("In person", %{})
+  defp relation_label("both", "coach", localize), do: localize.("In person and online", %{})
+  defp relation_label("member", _kind, localize), do: localize.("Box member", %{})
+  defp relation_label("athlete", _kind, localize), do: localize.("Online athlete", %{})
+
+  defp relation_label("both", _kind, localize),
+    do: localize.("Box member and online athlete", %{})
+
+  defp relation_label(_relation, _kind, _localize), do: ""
+
+  defp relation_meaning("member", "coach", localize),
+    do: localize.("you book sessions with your coach", %{})
+
+  defp relation_meaning("member", _kind, localize),
+    do: localize.("you come to the box and book classes", %{})
+
+  defp relation_meaning("athlete", _kind, localize),
+    do: localize.("your coach sends you a programme and you train wherever you like", %{})
+
+  defp relation_meaning("both", "coach", localize),
+    do: localize.("you book sessions and get a personal programme", %{})
+
+  defp relation_meaning("both", _kind, localize),
+    do: localize.("you book classes at the box and get a personal programme", %{})
+
+  defp relation_meaning(_relation, _kind, _localize), do: ""
 end

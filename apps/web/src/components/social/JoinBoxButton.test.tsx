@@ -39,6 +39,16 @@ describe("JoinBoxButton (ADR-638)", () => {
     expect(link.getAttribute("style")).not.toContain("var(--spark)");
   });
 
+  it("says «Κάνε τον coach σου» at an independent coach (ADR-871)", () => {
+    wrap(<JoinBoxButton slug="kypseli" status="none" kind="coach" />);
+    expect(screen.getByTestId("join-box")).toHaveTextContent("Κάνε τον coach σου");
+  });
+
+  it("keeps «Αίτημα εστάλη» at an independent coach while the request waits", () => {
+    wrap(<JoinBoxButton slug="kypseli" status="requested" kind="coach" />);
+    expect(screen.getByTestId("join-box")).toHaveTextContent("Αίτημα εστάλη");
+  });
+
   it.each(["member", "staff"] as const)("shows nothing to the box's %s", (status) => {
     wrap(<JoinBoxButton slug="kypseli" status={status} />);
     expect(screen.queryByTestId("join-box")).toBeNull();

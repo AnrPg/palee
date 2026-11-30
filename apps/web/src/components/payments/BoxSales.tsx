@@ -51,6 +51,8 @@ export function useBoxSales(slug: string | null | undefined) {
     desk: deskMode(data),
     deskPackages: deskPackages(data),
     provider: data?.provider ?? null,
+    /** ADR-871: a box (gym) or an independent coach. */
+    providerKind: data?.provider_kind ?? null,
     /** How many packages the box shows this person (none: ask the box). */
     shownCount: Array.isArray(query.data?.packages) ? query.data.packages.length : null,
     /** The box shows this person only their own packages (ADR-553). */

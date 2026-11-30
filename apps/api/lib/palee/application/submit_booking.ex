@@ -77,6 +77,8 @@ defmodule Palee.Application.SubmitBooking do
          # ADR-184: a business in demo mode takes no bookings from real people.
          :ok <- GoLive.check_booking(context, user_id),
          :ok <- BookingPolicy.can_book?(slot, user_id: user_id, now: now),
+         # ADR-871: an online athlete only books no classes, whoever places them.
+         :ok <- check_relation(context, user_id),
          :ok <- documents_gate(Keyword.get(opts, :documents_gate, true), context, user_id, now),
          :ok <- check_booking_window(context, user_id, slot, now, opts),
          :ok <- check_booking_limits(context, user_id, slot, now, opts),
@@ -108,6 +110,14 @@ defmodule Palee.Application.SubmitBooking do
           end
       end
     end
+  end
+
+  defp check_relation(context, user_id) do
+    if Palee.Organizations.Domain.BoxRelation.may_book?(
+         Palee.Organizations.member_roles(context.organization_id, user_id)
+       ),
+       do: :ok,
+       else: {:error, :online_athlete_books_no_classes}
   end
 
   @doc "Tells staff, the schedule and analytics about a booking `write/4` made."

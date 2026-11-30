@@ -109,7 +109,8 @@
     "switchProfile": "تبديل الملف الشخصي",
     "spaces": "المساحات",
     "leads": "المهتمون",
-    "trainingProgrammes": "برامج التدريب"
+    "trainingProgrammes": "برامج التدريب",
+    "coachTab": "Coach"
   },
   "Profile": {
     "eyebrow": "الملف الشخصي",
@@ -6804,7 +6805,10 @@
     "cardCollect": "تحصيل",
     "cardFollowers": "{count, plural, zero {# متابع} one {متابع واحد} two {متابعان} few {# متابعين} many {# متابعًا} other {# متابع}}",
     "cardSharedBox": "صالة مشتركة: {name}",
-    "cardBox": "الصالة: {name}"
+    "cardBox": "الصالة: {name}",
+    "joinCoach": "اجعله مدربك",
+    "coachBadgeIndependent": "مدرب مستقل",
+    "coachBadgeAt": "مدرب في {box}"
   },
   "BoxPage": {
     "allWeek": "الأسبوع كاملًا",
@@ -21868,5 +21872,51 @@
     "notOnTop": "تغيّر الإجراء في علامة تبويب أخرى. راجع القائمة لمعرفة الأخير.",
     "refusedUndo": "{reason, select, forbidden {لم يعد لديك صلاحية لهذا الإجراء، لذلك لا يتم التراجع عنه.} not_found {ما غيّرته لم يعد موجودًا.} other {لم يعد بالإمكان التراجع عن هذا الإجراء.}}",
     "refusedRedo": "{reason, select, forbidden {لم يعد لديك صلاحية لهذا الإجراء، لذلك لا تتم إعادته.} not_found {ما غيّرته لم يعد موجودًا.} other {لم يعد بالإمكان إعادة هذا الإجراء.}}"
+  },
+  "TrainingRelation": {
+    "member": "عضو في الـ box",
+    "athlete": "رياضي أونلاين",
+    "both": "عضو في الـ box ورياضي أونلاين",
+    "coachMember": "حضوريًا",
+    "coachBoth": "حضوريًا وأونلاين",
+    "memberDescription": "تأتي إلى الـ box وتحجز الحصص.",
+    "athleteDescription": "يرسل لك المدرب برنامجًا وتتدرب أينما تشاء.",
+    "bothDescription": "تحجز حصص الـ box وتحصل على برنامج شخصي.",
+    "coachMemberDescription": "تحجز جلسات مع مدربك.",
+    "coachAthleteDescription": "يرسل لك المدرب برنامجًا وتتدرب أينما تشاء.",
+    "coachBothDescription": "تحجز جلسات وتحصل على برنامج شخصي.",
+    "notOffered": "غير متاح بعد",
+    "current": "الآن",
+    "change": "تغيير",
+    "changeNamed": "غيّر طريقة تدربك مع {box}",
+    "waitingShort": "تم إرسال الطلب",
+    "sheetTitle": "كيف تتدرب مع {box}",
+    "chooseLegend": "اختر طريقة تدربك مع {box}",
+    "dropsClassesWarning": "سيتم إلغاء حجوزات حصصك.",
+    "dropsSessionsWarning": "سيتم إلغاء جلساتك المحجوزة.",
+    "startAfterBookings": "ابدأ بعد حجوزاتك",
+    "startNow": "ابدأ الآن",
+    "startsAfterBookings": "يبدأ في {date} بعد حجوزاتك، فتبقى كما هي.",
+    "howItChanges": "إذا كانت باقاتك تغطيه، يتغير فورًا. وإلا يُرسل طلب.",
+    "save": "حفظ",
+    "done": "تم",
+    "outcomeChanged": "تم. أنت الآن «{relation}».",
+    "outcomeScheduled": "من {date} ستصبح «{relation}».",
+    "outcomeRequested": "تم إرسال الطلب. ستصلك إشعار عند الرد.",
+    "requestWaiting": "طلبك لـ «{relation}» بانتظار الرد.",
+    "requestScheduled": "من {date} ستصبح «{relation}».",
+    "cancelRequest": "إلغاء الطلب",
+    "staffTitle": "{count, plural, zero {لا أحد يطلب علاقة أخرى} one {شخص واحد يطلب علاقة أخرى} two {شخصان يطلبان علاقة أخرى} few {# أشخاص يطلبون علاقة أخرى} many {# شخصًا يطلبون علاقة أخرى} other {# شخص يطلبون علاقة أخرى}}",
+    "staffSomeone": "شخص ما",
+    "staffChange": "{from} ← {to}",
+    "staffWants": "يريد «{to}»",
+    "staffAsked": "طلب في {date}",
+    "staffStarts": "من {date}",
+    "staffAccept": "قبول",
+    "staffDecline": "رفض",
+    "staffAcceptNamed": "قبول طلب {name}",
+    "staffDeclineNamed": "رفض طلب {name}",
+    "chooseTitle": "كيف ستتدرب؟",
+    "allPackages": "كل الباقات"
   }
 }

@@ -12,7 +12,7 @@ import { useSession } from "@/components/session-provider";
 import { Popover } from "@/components/ui/Popover";
 import { bottomNavEntries, routeShowsBottomNav, usesMemberShell } from "@/lib/bottom-nav";
 import { useSelectedMembershipRole } from "@/lib/membership-role";
-import { activeItemId, clientNavItems } from "@/lib/role-navigation";
+import { activeItemId, clientNavItems, providerTabLabelKey } from "@/lib/role-navigation";
 
 import { useBottomNavHiddenByScreen } from "./bottom-nav-visibility";
 import { NavIcon, type NavIconName } from "./NavIcons";
@@ -98,6 +98,7 @@ export function BottomNav() {
   const t = useTranslations("Navigation");
   const pathname = usePathname();
   const { currentUser } = useSession();
+  const { membership } = useSelectedMembershipRole();
   const visible = useBottomTabBarVisible();
   const hiddenByScreen = useBottomNavHiddenByScreen();
   const [scrollHidden, reveal] = useScrollHidden(visible, pathname);
@@ -292,7 +293,7 @@ export function BottomNav() {
                 className={`${ITEM_CLASS} w-full`}
                 style={{ color }}
               >
-                <ItemBody current={current} icon={<NavIcon name={TAB_ICONS[item.id] ?? "feed"} strokeWidth={current ? 2.2 : 1.8} />} label={t(item.labelKey)} />
+                <ItemBody current={current} icon={<NavIcon name={TAB_ICONS[item.id] ?? "feed"} strokeWidth={current ? 2.2 : 1.8} />} label={t(item.id === "box" ? providerTabLabelKey(membership) : item.labelKey)} />
                 {current ? <CurrentMark /> : null}
               </Link>
             </li>

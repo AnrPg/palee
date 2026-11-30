@@ -106,10 +106,24 @@ defmodule Palee.TestFixtures do
         signup_source: "admin_created"
       })
 
+    roles = Organizations.member_roles(context.organization_id, user.id)
+
     {:ok, _subscription} =
       Palee.Finance.assign_package(context, membership.id, package.id, %{
         starts_on: Date.add(Date.utc_today(), -1)
       })
+
+    # ADR-871: the box relation follows the packages; this fixture only
+    # gives the grant, so the person keeps the roles the test gave them.
+    if roles != [] and Organizations.member_roles(context.organization_id, user.id) != roles do
+      {:ok, _membership} =
+        Palee.Organizations.Commands.SetMembershipRole.set_roles_for_relation(
+          context,
+          user.id,
+          roles,
+          broadcast: false
+        )
+    end
 
     user
   end

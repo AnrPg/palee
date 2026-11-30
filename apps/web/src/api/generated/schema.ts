@@ -1988,6 +1988,60 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/me/box-relations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Your relation with each box you are a client of */
+        get: operations["PaleeWeb.BoxRelationController.index"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/me/box-relations/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Change your relation with a box
+         * @description Applies at once when your active packages already cover it; otherwise the box's staff answer a request.
+         */
+        post: operations["PaleeWeb.BoxRelationController.change"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/me/box-relations/{slug}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Withdraw your open request for another relation */
+        post: operations["PaleeWeb.BoxRelationController.cancel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/me/buddies": {
         parameters: {
             query?: never;
@@ -12469,6 +12523,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/org/{organization_slug}/admin/relation-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Requests for another relation waiting for an answer, oldest first */
+        get: operations["PaleeWeb.AdminBoxRelationRequestController.index"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/org/{organization_slug}/admin/relation-requests/{id}/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Accept a request: the relation changes now, or on its start day */
+        post: operations["PaleeWeb.AdminBoxRelationRequestController.accept"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/org/{organization_slug}/admin/relation-requests/{id}/decline": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Decline a request */
+        post: operations["PaleeWeb.AdminBoxRelationRequestController.decline"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/org/{organization_slug}/admin/review-asks/places": {
         parameters: {
             query?: never;
@@ -22448,7 +22553,7 @@ export interface components {
          */
         ActivityLogEntry: {
             /** @enum {string} */
-            action: "accounting_export.request" | "appointment.attendance" | "appointment.book" | "appointment.cancel" | "appointment.slot_cancel" | "appointment.slot_create" | "assigned_workout.create" | "assigned_workout.delete" | "assigned_workout.update" | "attendance.record" | "attendance.remove" | "automation.update" | "benefit.give" | "benefit.revoke" | "booking.approve" | "booking.reject" | "box_review.reply" | "box_review.report" | "box_screen.create" | "box_screen.delete" | "box_screen.override_end" | "box_screen.override_set" | "box_screen.pairing_code" | "box_screen.update" | "branch.archive" | "branch.create" | "branch.update" | "business.activation_request" | "card_surcharge.update" | "challenge.create" | "challenge.delete" | "challenge.update" | "channel.settings_save" | "channel.template_delete" | "channel.template_save" | "check_in.door_rotate" | "check_in.member" | "check_in.member_code_revoke" | "check_in.nfc_rotate" | "check_in.nfc_update" | "check_in.poster_rotate" | "check_in.poster_update" | "check_in.record" | "check_in.settings_update" | "class.booking_workout" | "class.create" | "class.day_workout_follow" | "class.delete" | "class.live_workout" | "class.series_create" | "class.state_change" | "class.update" | "class.workout_link" | "class.workouts_set" | "class_notice.send" | "class_type.create" | "class_type.delete" | "class_type.update" | "cleaning.area_archive" | "cleaning.area_create" | "cleaning.area_update" | "cleaning.finish" | "cleaning.schedule_delete" | "cleaning.schedule_set" | "cleaning.start" | "club.archive" | "club.create" | "club.member_remove" | "club.request_answer" | "club.update" | "coach_note.create" | "coach_note.delete" | "coach_note.update" | "coaching_relationship.create" | "coaching_relationship.end" | "community.group_decide" | "community.group_reopen" | "community.report_act" | "community.settings_update" | "contact.consent" | "contact.delete" | "contact.save" | "corporate.client_create" | "corporate.client_update" | "corporate.invoice_create" | "corporate.invoice_send" | "corporate.invoice_status" | "corporate.payment_record" | "corporate.payment_reverse" | "corporate.seat_add" | "corporate.seat_end" | "credit.apply" | "credit.create" | "credit.reverse" | "data_export.create" | "day_workout.delete" | "day_workout.set" | "demo_data.remove" | "demo_data.seed" | "document.request" | "document.request_cancel" | "document.requirement_set" | "document.settings_update" | "document.template_archive" | "document.template_create" | "document.template_publish" | "door.create" | "door.delete" | "door.token_rotate" | "door.unlock" | "door.update" | "email_sender.delete" | "email_sender.save" | "event.attendee_remove" | "event.cancel" | "event.check_in" | "event.cohost_answer" | "event.cohost_invite" | "event.cohost_remove" | "event.cohost_trial_offer" | "event.create" | "event.mark_paid" | "event.message" | "event.refund" | "event.trial_offer" | "event.update" | "finance_record.purge" | "fiscal.buyer_delete" | "fiscal.buyer_save" | "fiscal.connection_save" | "fiscal.convert_to_invoice" | "fiscal.credit_note" | "fiscal.document_email" | "fiscal.einvoice_retry" | "fiscal.export_settings_save" | "fiscal.identity_save" | "fiscal.null_receipt" | "fiscal.tax_rates_save" | "fiscal.till_retry" | "fiscal.transmission_retry" | "fitness_display.update" | "floor_plan.create" | "floor_plan.delete" | "floor_plan.update" | "follower_invite.send" | "form_review.complete" | "health_certificate.add" | "health_certificate.delete" | "import.apply" | "import.create" | "import.delete" | "import.invite" | "import.undo" | "injury.create" | "injury.heal" | "injury.reopen" | "injury.update" | "injury_warning.acknowledge" | "integration.delivery_replay" | "integration.email_list_delete" | "integration.email_list_save" | "integration.email_list_sync" | "integration.key_create" | "integration.key_revoke" | "integration.key_rotate" | "integration.unsubscribe_url_rotate" | "integration.webhook_create" | "integration.webhook_delete" | "integration.webhook_secret_rotate" | "integration.webhook_update" | "inventory.machine_archive" | "inventory.machine_create" | "inventory.machine_event" | "inventory.machine_place" | "inventory.machine_update" | "inventory.supply_archive" | "inventory.supply_create" | "inventory.supply_low" | "inventory.supply_movement" | "inventory.supply_update" | "invoice.create" | "invoice.file_attach" | "invoice.issue" | "invoice.renewal_create" | "invoice.update" | "invoice.void" | "join_request.accept" | "join_request.decline" | "lead.contacted" | "lead.convert" | "lead.create" | "lead.delete" | "lead.import" | "lead.move" | "lead.note" | "lead.opt_out" | "lead.task_add" | "lead.task_done" | "lead.update" | "logo.remove" | "logo.set" | "member.branches_change" | "member.class_placement" | "member.coach_scope_change" | "member.guest_create" | "member.home_branch_change" | "member.leave_record" | "member.leave_undo" | "member.programming" | "member.remove" | "member.risk_contacted" | "member.risk_snooze" | "member.role_change" | "member.status_reset" | "member.status_set" | "member.update" | "message.cancel" | "message.retry" | "message.send" | "metric.reset" | "metric.reset_undo" | "nutrition_plan.save" | "organization.archive" | "organization.transfer" | "package.assign" | "package.auto_renew" | "package.beneficiary_add" | "package.beneficiary_remove" | "package.create" | "package.end_reset" | "package.end_set" | "package.entitlements_refresh" | "package.freeze" | "package.freeze_cancel" | "package.removal_undo" | "package.remove" | "package.retire" | "package.update" | "package_audience.exception_add" | "package_audience.exception_remove" | "package_audience.featured_update" | "package_audience.package_update" | "package_audience.update" | "package_request.activate_unpaid" | "package_request.collect" | "package_request.decline" | "pay_item.archive" | "pay_item.create" | "pay_item.update" | "pay_period.adjustment_add" | "pay_period.adjustment_delete" | "pay_period.approve" | "pay_period.calculate" | "pay_period.create" | "pay_period.item_line_add" | "pay_period.item_restore" | "pay_period.line_basis" | "pay_period.reopen" | "pay_rule.archive" | "pay_rule.create" | "pay_rule.update" | "payment.card_link" | "payment.charge_dismiss" | "payment.charge_retry" | "payment.receipt_email" | "payment.receive" | "payment.record" | "payment.refund" | "payment.retry" | "payment.reverse" | "payment.terminal_cancel" | "payment.terminal_result" | "payment.terminal_start" | "payment_account.connect" | "payment_account.disconnect" | "payment_account.options" | "payment_account.save" | "perk.claim_revoke" | "perk.claim_use" | "perk.codes_add" | "perk.create" | "perk.delete" | "perk.expire" | "perk.pause" | "perk.publish" | "perk.update" | "programme.archive" | "programme.cover_remove" | "programme.cover_set" | "programme.create" | "programme.publish" | "programme.refund" | "programme.restore" | "programme.review_moderate" | "programme.update" | "promotion.code_create" | "promotion.create" | "promotion.redeem" | "public_profile.photo_add" | "public_profile.publish" | "public_profile.unpublish" | "public_profile.update" | "rank.award" | "rank.revoke" | "rank.skill_check" | "rank.skills_batch" | "rank_ladder.create" | "rank_ladder.delete" | "rank_ladder.update" | "receipt.create" | "reconciliation.match" | "reconciliation.record" | "reconciliation.unmatch" | "referral.approve" | "referral.create" | "referral.friend_gift" | "referral.reassign" | "referral.reject" | "referral.reward_create" | "referral.reward_given" | "referral.reward_status" | "referral.status" | "referral_program.create" | "referral_program.update" | "review.status" | "review_asks.update" | "role_access.change" | "scale_levels.update" | "scaling_suggestion.approve" | "scaling_suggestion.dismiss" | "season.create" | "season.enrollment_confirm" | "season.enrollment_decline" | "season.enrollment_remove" | "season.update" | "settings.ai" | "settings.onboarding" | "settings.recipe_apply" | "settings.time_zone" | "settings.update" | "shop.desk_sale" | "shop.order_cancel" | "shop.order_fiscal_receipt" | "shop.order_payment" | "shop.order_pickup" | "shop.order_ready" | "shop.order_refund" | "shop.pricing_target" | "shop.product_create" | "shop.product_promote" | "shop.product_status" | "shop.product_update" | "shop.promotion_code_update" | "shop.stock_movement" | "shop.variant_archive" | "shop.variant_create" | "shop.variant_update" | "space.archive" | "space.cleaning_point_add" | "space.cleaning_point_delete" | "space.cleaning_point_update" | "space.cleaning_points_order" | "space.create" | "space.photo_add" | "space.photo_delete" | "space.photo_update" | "space.photos_order" | "space.restore" | "space.settings_update" | "space.unavailable" | "space.unavailable_end" | "space.update" | "training_goal.set" | "trial.accept" | "trial.attendance" | "trial.decline" | "trial_policy.update" | "undo.redo" | "undo.undo" | "video.archive" | "video.create" | "video.publish" | "video.update" | "website.domain_add" | "website.domain_instructions" | "website.domain_primary" | "website.domain_remove" | "website.draft_discard" | "website.publish" | "website.translations_keep" | "website.translations_machine" | "website.translations_save" | "website.update" | "workout.copy" | "workout.create" | "workout.delete" | "workout.duplicate" | "workout.exercise_matches" | "workout.goals_update" | "workout.publish" | "workout.reopen" | "workout.update" | "workout_folder.create" | "workout_folder.delete" | "workout_folder.update" | "workout_type.create" | "workout_type.merge" | "workout_type.update";
+            action: "accounting_export.request" | "appointment.attendance" | "appointment.book" | "appointment.cancel" | "appointment.slot_cancel" | "appointment.slot_create" | "assigned_workout.create" | "assigned_workout.delete" | "assigned_workout.update" | "attendance.record" | "attendance.remove" | "automation.update" | "benefit.give" | "benefit.revoke" | "booking.approve" | "booking.reject" | "box_review.reply" | "box_review.report" | "box_screen.create" | "box_screen.delete" | "box_screen.override_end" | "box_screen.override_set" | "box_screen.pairing_code" | "box_screen.update" | "branch.archive" | "branch.create" | "branch.update" | "business.activation_request" | "card_surcharge.update" | "challenge.create" | "challenge.delete" | "challenge.update" | "channel.settings_save" | "channel.template_delete" | "channel.template_save" | "check_in.door_rotate" | "check_in.member" | "check_in.member_code_revoke" | "check_in.nfc_rotate" | "check_in.nfc_update" | "check_in.poster_rotate" | "check_in.poster_update" | "check_in.record" | "check_in.settings_update" | "class.booking_workout" | "class.create" | "class.day_workout_follow" | "class.delete" | "class.live_workout" | "class.series_create" | "class.state_change" | "class.update" | "class.workout_link" | "class.workouts_set" | "class_notice.send" | "class_type.create" | "class_type.delete" | "class_type.update" | "cleaning.area_archive" | "cleaning.area_create" | "cleaning.area_update" | "cleaning.finish" | "cleaning.schedule_delete" | "cleaning.schedule_set" | "cleaning.start" | "club.archive" | "club.create" | "club.member_remove" | "club.request_answer" | "club.update" | "coach_note.create" | "coach_note.delete" | "coach_note.update" | "coaching_relationship.create" | "coaching_relationship.end" | "community.group_decide" | "community.group_reopen" | "community.report_act" | "community.settings_update" | "contact.consent" | "contact.delete" | "contact.save" | "corporate.client_create" | "corporate.client_update" | "corporate.invoice_create" | "corporate.invoice_send" | "corporate.invoice_status" | "corporate.payment_record" | "corporate.payment_reverse" | "corporate.seat_add" | "corporate.seat_end" | "credit.apply" | "credit.create" | "credit.reverse" | "data_export.create" | "day_workout.delete" | "day_workout.set" | "demo_data.remove" | "demo_data.seed" | "document.request" | "document.request_cancel" | "document.requirement_set" | "document.settings_update" | "document.template_archive" | "document.template_create" | "document.template_publish" | "door.create" | "door.delete" | "door.token_rotate" | "door.unlock" | "door.update" | "email_sender.delete" | "email_sender.save" | "event.attendee_remove" | "event.cancel" | "event.check_in" | "event.cohost_answer" | "event.cohost_invite" | "event.cohost_remove" | "event.cohost_trial_offer" | "event.create" | "event.mark_paid" | "event.message" | "event.refund" | "event.trial_offer" | "event.update" | "finance_record.purge" | "fiscal.buyer_delete" | "fiscal.buyer_save" | "fiscal.connection_save" | "fiscal.convert_to_invoice" | "fiscal.credit_note" | "fiscal.document_email" | "fiscal.einvoice_retry" | "fiscal.export_settings_save" | "fiscal.identity_save" | "fiscal.null_receipt" | "fiscal.tax_rates_save" | "fiscal.till_retry" | "fiscal.transmission_retry" | "fitness_display.update" | "floor_plan.create" | "floor_plan.delete" | "floor_plan.update" | "follower_invite.send" | "form_review.complete" | "health_certificate.add" | "health_certificate.delete" | "import.apply" | "import.create" | "import.delete" | "import.invite" | "import.undo" | "injury.create" | "injury.heal" | "injury.reopen" | "injury.update" | "injury_warning.acknowledge" | "integration.delivery_replay" | "integration.email_list_delete" | "integration.email_list_save" | "integration.email_list_sync" | "integration.key_create" | "integration.key_revoke" | "integration.key_rotate" | "integration.unsubscribe_url_rotate" | "integration.webhook_create" | "integration.webhook_delete" | "integration.webhook_secret_rotate" | "integration.webhook_update" | "inventory.machine_archive" | "inventory.machine_create" | "inventory.machine_event" | "inventory.machine_place" | "inventory.machine_update" | "inventory.supply_archive" | "inventory.supply_create" | "inventory.supply_low" | "inventory.supply_movement" | "inventory.supply_update" | "invoice.create" | "invoice.file_attach" | "invoice.issue" | "invoice.renewal_create" | "invoice.update" | "invoice.void" | "join_request.accept" | "join_request.decline" | "lead.contacted" | "lead.convert" | "lead.create" | "lead.delete" | "lead.import" | "lead.move" | "lead.note" | "lead.opt_out" | "lead.task_add" | "lead.task_done" | "lead.update" | "logo.remove" | "logo.set" | "member.branches_change" | "member.class_placement" | "member.coach_scope_change" | "member.guest_create" | "member.home_branch_change" | "member.leave_record" | "member.leave_undo" | "member.programming" | "member.remove" | "member.risk_contacted" | "member.risk_snooze" | "member.role_change" | "member.status_reset" | "member.status_set" | "member.update" | "message.cancel" | "message.retry" | "message.send" | "metric.reset" | "metric.reset_undo" | "nutrition_plan.save" | "organization.archive" | "organization.transfer" | "package.assign" | "package.auto_renew" | "package.beneficiary_add" | "package.beneficiary_remove" | "package.create" | "package.end_reset" | "package.end_set" | "package.entitlements_refresh" | "package.freeze" | "package.freeze_cancel" | "package.removal_undo" | "package.remove" | "package.retire" | "package.update" | "package_audience.exception_add" | "package_audience.exception_remove" | "package_audience.featured_update" | "package_audience.package_update" | "package_audience.update" | "package_request.activate_unpaid" | "package_request.collect" | "package_request.decline" | "pay_item.archive" | "pay_item.create" | "pay_item.update" | "pay_period.adjustment_add" | "pay_period.adjustment_delete" | "pay_period.approve" | "pay_period.calculate" | "pay_period.create" | "pay_period.item_line_add" | "pay_period.item_restore" | "pay_period.line_basis" | "pay_period.reopen" | "pay_rule.archive" | "pay_rule.create" | "pay_rule.update" | "payment.card_link" | "payment.charge_dismiss" | "payment.charge_retry" | "payment.receipt_email" | "payment.receive" | "payment.record" | "payment.refund" | "payment.retry" | "payment.reverse" | "payment.terminal_cancel" | "payment.terminal_result" | "payment.terminal_start" | "payment_account.connect" | "payment_account.disconnect" | "payment_account.options" | "payment_account.save" | "perk.claim_revoke" | "perk.claim_use" | "perk.codes_add" | "perk.create" | "perk.delete" | "perk.expire" | "perk.pause" | "perk.publish" | "perk.update" | "programme.archive" | "programme.cover_remove" | "programme.cover_set" | "programme.create" | "programme.publish" | "programme.refund" | "programme.restore" | "programme.review_moderate" | "programme.update" | "promotion.code_create" | "promotion.create" | "promotion.redeem" | "public_profile.photo_add" | "public_profile.publish" | "public_profile.unpublish" | "public_profile.update" | "rank.award" | "rank.revoke" | "rank.skill_check" | "rank.skills_batch" | "rank_ladder.create" | "rank_ladder.delete" | "rank_ladder.update" | "receipt.create" | "reconciliation.match" | "reconciliation.record" | "reconciliation.unmatch" | "referral.approve" | "referral.create" | "referral.friend_gift" | "referral.reassign" | "referral.reject" | "referral.reward_create" | "referral.reward_given" | "referral.reward_status" | "referral.status" | "referral_program.create" | "referral_program.update" | "relation_request.accept" | "relation_request.decline" | "review.status" | "review_asks.update" | "role_access.change" | "scale_levels.update" | "scaling_suggestion.approve" | "scaling_suggestion.dismiss" | "season.create" | "season.enrollment_confirm" | "season.enrollment_decline" | "season.enrollment_remove" | "season.update" | "settings.ai" | "settings.onboarding" | "settings.recipe_apply" | "settings.time_zone" | "settings.update" | "shop.desk_sale" | "shop.order_cancel" | "shop.order_fiscal_receipt" | "shop.order_payment" | "shop.order_pickup" | "shop.order_ready" | "shop.order_refund" | "shop.pricing_target" | "shop.product_create" | "shop.product_promote" | "shop.product_status" | "shop.product_update" | "shop.promotion_code_update" | "shop.stock_movement" | "shop.variant_archive" | "shop.variant_create" | "shop.variant_update" | "space.archive" | "space.cleaning_point_add" | "space.cleaning_point_delete" | "space.cleaning_point_update" | "space.cleaning_points_order" | "space.create" | "space.photo_add" | "space.photo_delete" | "space.photo_update" | "space.photos_order" | "space.restore" | "space.settings_update" | "space.unavailable" | "space.unavailable_end" | "space.update" | "training_goal.set" | "trial.accept" | "trial.attendance" | "trial.decline" | "trial_policy.update" | "undo.redo" | "undo.undo" | "video.archive" | "video.create" | "video.publish" | "video.update" | "website.domain_add" | "website.domain_instructions" | "website.domain_primary" | "website.domain_remove" | "website.draft_discard" | "website.publish" | "website.translations_keep" | "website.translations_machine" | "website.translations_save" | "website.update" | "workout.copy" | "workout.create" | "workout.delete" | "workout.duplicate" | "workout.exercise_matches" | "workout.goals_update" | "workout.publish" | "workout.reopen" | "workout.update" | "workout_folder.create" | "workout_folder.delete" | "workout_folder.update" | "workout_type.create" | "workout_type.merge" | "workout_type.update";
             /** @description Who on the staff did it, with their roles then; null for the system */
             actor: {
                 /** Format: uuid */
@@ -22499,7 +22604,7 @@ export interface components {
             can_export: boolean;
             entries: {
                 /** @enum {string} */
-                action: "accounting_export.request" | "appointment.attendance" | "appointment.book" | "appointment.cancel" | "appointment.slot_cancel" | "appointment.slot_create" | "assigned_workout.create" | "assigned_workout.delete" | "assigned_workout.update" | "attendance.record" | "attendance.remove" | "automation.update" | "benefit.give" | "benefit.revoke" | "booking.approve" | "booking.reject" | "box_review.reply" | "box_review.report" | "box_screen.create" | "box_screen.delete" | "box_screen.override_end" | "box_screen.override_set" | "box_screen.pairing_code" | "box_screen.update" | "branch.archive" | "branch.create" | "branch.update" | "business.activation_request" | "card_surcharge.update" | "challenge.create" | "challenge.delete" | "challenge.update" | "channel.settings_save" | "channel.template_delete" | "channel.template_save" | "check_in.door_rotate" | "check_in.member" | "check_in.member_code_revoke" | "check_in.nfc_rotate" | "check_in.nfc_update" | "check_in.poster_rotate" | "check_in.poster_update" | "check_in.record" | "check_in.settings_update" | "class.booking_workout" | "class.create" | "class.day_workout_follow" | "class.delete" | "class.live_workout" | "class.series_create" | "class.state_change" | "class.update" | "class.workout_link" | "class.workouts_set" | "class_notice.send" | "class_type.create" | "class_type.delete" | "class_type.update" | "cleaning.area_archive" | "cleaning.area_create" | "cleaning.area_update" | "cleaning.finish" | "cleaning.schedule_delete" | "cleaning.schedule_set" | "cleaning.start" | "club.archive" | "club.create" | "club.member_remove" | "club.request_answer" | "club.update" | "coach_note.create" | "coach_note.delete" | "coach_note.update" | "coaching_relationship.create" | "coaching_relationship.end" | "community.group_decide" | "community.group_reopen" | "community.report_act" | "community.settings_update" | "contact.consent" | "contact.delete" | "contact.save" | "corporate.client_create" | "corporate.client_update" | "corporate.invoice_create" | "corporate.invoice_send" | "corporate.invoice_status" | "corporate.payment_record" | "corporate.payment_reverse" | "corporate.seat_add" | "corporate.seat_end" | "credit.apply" | "credit.create" | "credit.reverse" | "data_export.create" | "day_workout.delete" | "day_workout.set" | "demo_data.remove" | "demo_data.seed" | "document.request" | "document.request_cancel" | "document.requirement_set" | "document.settings_update" | "document.template_archive" | "document.template_create" | "document.template_publish" | "door.create" | "door.delete" | "door.token_rotate" | "door.unlock" | "door.update" | "email_sender.delete" | "email_sender.save" | "event.attendee_remove" | "event.cancel" | "event.check_in" | "event.cohost_answer" | "event.cohost_invite" | "event.cohost_remove" | "event.cohost_trial_offer" | "event.create" | "event.mark_paid" | "event.message" | "event.refund" | "event.trial_offer" | "event.update" | "finance_record.purge" | "fiscal.buyer_delete" | "fiscal.buyer_save" | "fiscal.connection_save" | "fiscal.convert_to_invoice" | "fiscal.credit_note" | "fiscal.document_email" | "fiscal.einvoice_retry" | "fiscal.export_settings_save" | "fiscal.identity_save" | "fiscal.null_receipt" | "fiscal.tax_rates_save" | "fiscal.till_retry" | "fiscal.transmission_retry" | "fitness_display.update" | "floor_plan.create" | "floor_plan.delete" | "floor_plan.update" | "follower_invite.send" | "form_review.complete" | "health_certificate.add" | "health_certificate.delete" | "import.apply" | "import.create" | "import.delete" | "import.invite" | "import.undo" | "injury.create" | "injury.heal" | "injury.reopen" | "injury.update" | "injury_warning.acknowledge" | "integration.delivery_replay" | "integration.email_list_delete" | "integration.email_list_save" | "integration.email_list_sync" | "integration.key_create" | "integration.key_revoke" | "integration.key_rotate" | "integration.unsubscribe_url_rotate" | "integration.webhook_create" | "integration.webhook_delete" | "integration.webhook_secret_rotate" | "integration.webhook_update" | "inventory.machine_archive" | "inventory.machine_create" | "inventory.machine_event" | "inventory.machine_place" | "inventory.machine_update" | "inventory.supply_archive" | "inventory.supply_create" | "inventory.supply_low" | "inventory.supply_movement" | "inventory.supply_update" | "invoice.create" | "invoice.file_attach" | "invoice.issue" | "invoice.renewal_create" | "invoice.update" | "invoice.void" | "join_request.accept" | "join_request.decline" | "lead.contacted" | "lead.convert" | "lead.create" | "lead.delete" | "lead.import" | "lead.move" | "lead.note" | "lead.opt_out" | "lead.task_add" | "lead.task_done" | "lead.update" | "logo.remove" | "logo.set" | "member.branches_change" | "member.class_placement" | "member.coach_scope_change" | "member.guest_create" | "member.home_branch_change" | "member.leave_record" | "member.leave_undo" | "member.programming" | "member.remove" | "member.risk_contacted" | "member.risk_snooze" | "member.role_change" | "member.status_reset" | "member.status_set" | "member.update" | "message.cancel" | "message.retry" | "message.send" | "metric.reset" | "metric.reset_undo" | "nutrition_plan.save" | "organization.archive" | "organization.transfer" | "package.assign" | "package.auto_renew" | "package.beneficiary_add" | "package.beneficiary_remove" | "package.create" | "package.end_reset" | "package.end_set" | "package.entitlements_refresh" | "package.freeze" | "package.freeze_cancel" | "package.removal_undo" | "package.remove" | "package.retire" | "package.update" | "package_audience.exception_add" | "package_audience.exception_remove" | "package_audience.featured_update" | "package_audience.package_update" | "package_audience.update" | "package_request.activate_unpaid" | "package_request.collect" | "package_request.decline" | "pay_item.archive" | "pay_item.create" | "pay_item.update" | "pay_period.adjustment_add" | "pay_period.adjustment_delete" | "pay_period.approve" | "pay_period.calculate" | "pay_period.create" | "pay_period.item_line_add" | "pay_period.item_restore" | "pay_period.line_basis" | "pay_period.reopen" | "pay_rule.archive" | "pay_rule.create" | "pay_rule.update" | "payment.card_link" | "payment.charge_dismiss" | "payment.charge_retry" | "payment.receipt_email" | "payment.receive" | "payment.record" | "payment.refund" | "payment.retry" | "payment.reverse" | "payment.terminal_cancel" | "payment.terminal_result" | "payment.terminal_start" | "payment_account.connect" | "payment_account.disconnect" | "payment_account.options" | "payment_account.save" | "perk.claim_revoke" | "perk.claim_use" | "perk.codes_add" | "perk.create" | "perk.delete" | "perk.expire" | "perk.pause" | "perk.publish" | "perk.update" | "programme.archive" | "programme.cover_remove" | "programme.cover_set" | "programme.create" | "programme.publish" | "programme.refund" | "programme.restore" | "programme.review_moderate" | "programme.update" | "promotion.code_create" | "promotion.create" | "promotion.redeem" | "public_profile.photo_add" | "public_profile.publish" | "public_profile.unpublish" | "public_profile.update" | "rank.award" | "rank.revoke" | "rank.skill_check" | "rank.skills_batch" | "rank_ladder.create" | "rank_ladder.delete" | "rank_ladder.update" | "receipt.create" | "reconciliation.match" | "reconciliation.record" | "reconciliation.unmatch" | "referral.approve" | "referral.create" | "referral.friend_gift" | "referral.reassign" | "referral.reject" | "referral.reward_create" | "referral.reward_given" | "referral.reward_status" | "referral.status" | "referral_program.create" | "referral_program.update" | "review.status" | "review_asks.update" | "role_access.change" | "scale_levels.update" | "scaling_suggestion.approve" | "scaling_suggestion.dismiss" | "season.create" | "season.enrollment_confirm" | "season.enrollment_decline" | "season.enrollment_remove" | "season.update" | "settings.ai" | "settings.onboarding" | "settings.recipe_apply" | "settings.time_zone" | "settings.update" | "shop.desk_sale" | "shop.order_cancel" | "shop.order_fiscal_receipt" | "shop.order_payment" | "shop.order_pickup" | "shop.order_ready" | "shop.order_refund" | "shop.pricing_target" | "shop.product_create" | "shop.product_promote" | "shop.product_status" | "shop.product_update" | "shop.promotion_code_update" | "shop.stock_movement" | "shop.variant_archive" | "shop.variant_create" | "shop.variant_update" | "space.archive" | "space.cleaning_point_add" | "space.cleaning_point_delete" | "space.cleaning_point_update" | "space.cleaning_points_order" | "space.create" | "space.photo_add" | "space.photo_delete" | "space.photo_update" | "space.photos_order" | "space.restore" | "space.settings_update" | "space.unavailable" | "space.unavailable_end" | "space.update" | "training_goal.set" | "trial.accept" | "trial.attendance" | "trial.decline" | "trial_policy.update" | "undo.redo" | "undo.undo" | "video.archive" | "video.create" | "video.publish" | "video.update" | "website.domain_add" | "website.domain_instructions" | "website.domain_primary" | "website.domain_remove" | "website.draft_discard" | "website.publish" | "website.translations_keep" | "website.translations_machine" | "website.translations_save" | "website.update" | "workout.copy" | "workout.create" | "workout.delete" | "workout.duplicate" | "workout.exercise_matches" | "workout.goals_update" | "workout.publish" | "workout.reopen" | "workout.update" | "workout_folder.create" | "workout_folder.delete" | "workout_folder.update" | "workout_type.create" | "workout_type.merge" | "workout_type.update";
+                action: "accounting_export.request" | "appointment.attendance" | "appointment.book" | "appointment.cancel" | "appointment.slot_cancel" | "appointment.slot_create" | "assigned_workout.create" | "assigned_workout.delete" | "assigned_workout.update" | "attendance.record" | "attendance.remove" | "automation.update" | "benefit.give" | "benefit.revoke" | "booking.approve" | "booking.reject" | "box_review.reply" | "box_review.report" | "box_screen.create" | "box_screen.delete" | "box_screen.override_end" | "box_screen.override_set" | "box_screen.pairing_code" | "box_screen.update" | "branch.archive" | "branch.create" | "branch.update" | "business.activation_request" | "card_surcharge.update" | "challenge.create" | "challenge.delete" | "challenge.update" | "channel.settings_save" | "channel.template_delete" | "channel.template_save" | "check_in.door_rotate" | "check_in.member" | "check_in.member_code_revoke" | "check_in.nfc_rotate" | "check_in.nfc_update" | "check_in.poster_rotate" | "check_in.poster_update" | "check_in.record" | "check_in.settings_update" | "class.booking_workout" | "class.create" | "class.day_workout_follow" | "class.delete" | "class.live_workout" | "class.series_create" | "class.state_change" | "class.update" | "class.workout_link" | "class.workouts_set" | "class_notice.send" | "class_type.create" | "class_type.delete" | "class_type.update" | "cleaning.area_archive" | "cleaning.area_create" | "cleaning.area_update" | "cleaning.finish" | "cleaning.schedule_delete" | "cleaning.schedule_set" | "cleaning.start" | "club.archive" | "club.create" | "club.member_remove" | "club.request_answer" | "club.update" | "coach_note.create" | "coach_note.delete" | "coach_note.update" | "coaching_relationship.create" | "coaching_relationship.end" | "community.group_decide" | "community.group_reopen" | "community.report_act" | "community.settings_update" | "contact.consent" | "contact.delete" | "contact.save" | "corporate.client_create" | "corporate.client_update" | "corporate.invoice_create" | "corporate.invoice_send" | "corporate.invoice_status" | "corporate.payment_record" | "corporate.payment_reverse" | "corporate.seat_add" | "corporate.seat_end" | "credit.apply" | "credit.create" | "credit.reverse" | "data_export.create" | "day_workout.delete" | "day_workout.set" | "demo_data.remove" | "demo_data.seed" | "document.request" | "document.request_cancel" | "document.requirement_set" | "document.settings_update" | "document.template_archive" | "document.template_create" | "document.template_publish" | "door.create" | "door.delete" | "door.token_rotate" | "door.unlock" | "door.update" | "email_sender.delete" | "email_sender.save" | "event.attendee_remove" | "event.cancel" | "event.check_in" | "event.cohost_answer" | "event.cohost_invite" | "event.cohost_remove" | "event.cohost_trial_offer" | "event.create" | "event.mark_paid" | "event.message" | "event.refund" | "event.trial_offer" | "event.update" | "finance_record.purge" | "fiscal.buyer_delete" | "fiscal.buyer_save" | "fiscal.connection_save" | "fiscal.convert_to_invoice" | "fiscal.credit_note" | "fiscal.document_email" | "fiscal.einvoice_retry" | "fiscal.export_settings_save" | "fiscal.identity_save" | "fiscal.null_receipt" | "fiscal.tax_rates_save" | "fiscal.till_retry" | "fiscal.transmission_retry" | "fitness_display.update" | "floor_plan.create" | "floor_plan.delete" | "floor_plan.update" | "follower_invite.send" | "form_review.complete" | "health_certificate.add" | "health_certificate.delete" | "import.apply" | "import.create" | "import.delete" | "import.invite" | "import.undo" | "injury.create" | "injury.heal" | "injury.reopen" | "injury.update" | "injury_warning.acknowledge" | "integration.delivery_replay" | "integration.email_list_delete" | "integration.email_list_save" | "integration.email_list_sync" | "integration.key_create" | "integration.key_revoke" | "integration.key_rotate" | "integration.unsubscribe_url_rotate" | "integration.webhook_create" | "integration.webhook_delete" | "integration.webhook_secret_rotate" | "integration.webhook_update" | "inventory.machine_archive" | "inventory.machine_create" | "inventory.machine_event" | "inventory.machine_place" | "inventory.machine_update" | "inventory.supply_archive" | "inventory.supply_create" | "inventory.supply_low" | "inventory.supply_movement" | "inventory.supply_update" | "invoice.create" | "invoice.file_attach" | "invoice.issue" | "invoice.renewal_create" | "invoice.update" | "invoice.void" | "join_request.accept" | "join_request.decline" | "lead.contacted" | "lead.convert" | "lead.create" | "lead.delete" | "lead.import" | "lead.move" | "lead.note" | "lead.opt_out" | "lead.task_add" | "lead.task_done" | "lead.update" | "logo.remove" | "logo.set" | "member.branches_change" | "member.class_placement" | "member.coach_scope_change" | "member.guest_create" | "member.home_branch_change" | "member.leave_record" | "member.leave_undo" | "member.programming" | "member.remove" | "member.risk_contacted" | "member.risk_snooze" | "member.role_change" | "member.status_reset" | "member.status_set" | "member.update" | "message.cancel" | "message.retry" | "message.send" | "metric.reset" | "metric.reset_undo" | "nutrition_plan.save" | "organization.archive" | "organization.transfer" | "package.assign" | "package.auto_renew" | "package.beneficiary_add" | "package.beneficiary_remove" | "package.create" | "package.end_reset" | "package.end_set" | "package.entitlements_refresh" | "package.freeze" | "package.freeze_cancel" | "package.removal_undo" | "package.remove" | "package.retire" | "package.update" | "package_audience.exception_add" | "package_audience.exception_remove" | "package_audience.featured_update" | "package_audience.package_update" | "package_audience.update" | "package_request.activate_unpaid" | "package_request.collect" | "package_request.decline" | "pay_item.archive" | "pay_item.create" | "pay_item.update" | "pay_period.adjustment_add" | "pay_period.adjustment_delete" | "pay_period.approve" | "pay_period.calculate" | "pay_period.create" | "pay_period.item_line_add" | "pay_period.item_restore" | "pay_period.line_basis" | "pay_period.reopen" | "pay_rule.archive" | "pay_rule.create" | "pay_rule.update" | "payment.card_link" | "payment.charge_dismiss" | "payment.charge_retry" | "payment.receipt_email" | "payment.receive" | "payment.record" | "payment.refund" | "payment.retry" | "payment.reverse" | "payment.terminal_cancel" | "payment.terminal_result" | "payment.terminal_start" | "payment_account.connect" | "payment_account.disconnect" | "payment_account.options" | "payment_account.save" | "perk.claim_revoke" | "perk.claim_use" | "perk.codes_add" | "perk.create" | "perk.delete" | "perk.expire" | "perk.pause" | "perk.publish" | "perk.update" | "programme.archive" | "programme.cover_remove" | "programme.cover_set" | "programme.create" | "programme.publish" | "programme.refund" | "programme.restore" | "programme.review_moderate" | "programme.update" | "promotion.code_create" | "promotion.create" | "promotion.redeem" | "public_profile.photo_add" | "public_profile.publish" | "public_profile.unpublish" | "public_profile.update" | "rank.award" | "rank.revoke" | "rank.skill_check" | "rank.skills_batch" | "rank_ladder.create" | "rank_ladder.delete" | "rank_ladder.update" | "receipt.create" | "reconciliation.match" | "reconciliation.record" | "reconciliation.unmatch" | "referral.approve" | "referral.create" | "referral.friend_gift" | "referral.reassign" | "referral.reject" | "referral.reward_create" | "referral.reward_given" | "referral.reward_status" | "referral.status" | "referral_program.create" | "referral_program.update" | "relation_request.accept" | "relation_request.decline" | "review.status" | "review_asks.update" | "role_access.change" | "scale_levels.update" | "scaling_suggestion.approve" | "scaling_suggestion.dismiss" | "season.create" | "season.enrollment_confirm" | "season.enrollment_decline" | "season.enrollment_remove" | "season.update" | "settings.ai" | "settings.onboarding" | "settings.recipe_apply" | "settings.time_zone" | "settings.update" | "shop.desk_sale" | "shop.order_cancel" | "shop.order_fiscal_receipt" | "shop.order_payment" | "shop.order_pickup" | "shop.order_ready" | "shop.order_refund" | "shop.pricing_target" | "shop.product_create" | "shop.product_promote" | "shop.product_status" | "shop.product_update" | "shop.promotion_code_update" | "shop.stock_movement" | "shop.variant_archive" | "shop.variant_create" | "shop.variant_update" | "space.archive" | "space.cleaning_point_add" | "space.cleaning_point_delete" | "space.cleaning_point_update" | "space.cleaning_points_order" | "space.create" | "space.photo_add" | "space.photo_delete" | "space.photo_update" | "space.photos_order" | "space.restore" | "space.settings_update" | "space.unavailable" | "space.unavailable_end" | "space.update" | "training_goal.set" | "trial.accept" | "trial.attendance" | "trial.decline" | "trial_policy.update" | "undo.redo" | "undo.undo" | "video.archive" | "video.create" | "video.publish" | "video.update" | "website.domain_add" | "website.domain_instructions" | "website.domain_primary" | "website.domain_remove" | "website.draft_discard" | "website.publish" | "website.translations_keep" | "website.translations_machine" | "website.translations_save" | "website.update" | "workout.copy" | "workout.create" | "workout.delete" | "workout.duplicate" | "workout.exercise_matches" | "workout.goals_update" | "workout.publish" | "workout.reopen" | "workout.update" | "workout_folder.create" | "workout_folder.delete" | "workout_folder.update" | "workout_type.create" | "workout_type.merge" | "workout_type.update";
                 /** @description Who on the staff did it, with their roles then; null for the system */
                 actor: {
                     /** Format: uuid */
@@ -23203,6 +23308,13 @@ export interface components {
                     /** CommunityAuthor */
                     person: {
                         avatar_url?: string | null;
+                        /** CoachBadge */
+                        coach_badge?: {
+                            /** @description Names of the published boxes they coach at */
+                            coach_at: string[];
+                            /** @description Owns an independent coach's practice */
+                            independent: boolean;
+                        } | null;
                         /** Format: uuid */
                         id: string;
                         nickname?: string | null;
@@ -23220,6 +23332,13 @@ export interface components {
                     /** CommunityAuthor */
                     person: {
                         avatar_url?: string | null;
+                        /** CoachBadge */
+                        coach_badge?: {
+                            /** @description Names of the published boxes they coach at */
+                            coach_at: string[];
+                            /** @description Owns an independent coach's practice */
+                            independent: boolean;
+                        } | null;
                         /** Format: uuid */
                         id: string;
                         nickname?: string | null;
@@ -23262,6 +23381,13 @@ export interface components {
                         /** CommunityAuthor */
                         person: {
                             avatar_url?: string | null;
+                            /** CoachBadge */
+                            coach_badge?: {
+                                /** @description Names of the published boxes they coach at */
+                                coach_at: string[];
+                                /** @description Owns an independent coach's practice */
+                                independent: boolean;
+                            } | null;
                             /** Format: uuid */
                             id: string;
                             nickname?: string | null;
@@ -23279,6 +23405,13 @@ export interface components {
                         /** CommunityAuthor */
                         person: {
                             avatar_url?: string | null;
+                            /** CoachBadge */
+                            coach_badge?: {
+                                /** @description Names of the published boxes they coach at */
+                                coach_at: string[];
+                                /** @description Owns an independent coach's practice */
+                                independent: boolean;
+                            } | null;
                             /** Format: uuid */
                             id: string;
                             nickname?: string | null;
@@ -23353,6 +23486,13 @@ export interface components {
                 /** @description Who's going, for people who can see the club (a preview in lists, everyone on the event page); null for everyone else, who see going_count */
                 goers?: {
                     avatar_url?: string | null;
+                    /** CoachBadge */
+                    coach_badge?: {
+                        /** @description Names of the published boxes they coach at */
+                        coach_at: string[];
+                        /** @description Owns an independent coach's practice */
+                        independent: boolean;
+                    } | null;
                     /** Format: uuid */
                     id: string;
                     nickname?: string | null;
@@ -23387,6 +23527,13 @@ export interface components {
                      */
                     person?: {
                         avatar_url?: string | null;
+                        /** CoachBadge */
+                        coach_badge?: {
+                            /** @description Names of the published boxes they coach at */
+                            coach_at: string[];
+                            /** @description Owns an independent coach's practice */
+                            independent: boolean;
+                        } | null;
                         /** Format: uuid */
                         id: string;
                         nickname?: string | null;
@@ -23403,6 +23550,13 @@ export interface components {
                     /** CommunityAuthor */
                     inviter: {
                         avatar_url?: string | null;
+                        /** CoachBadge */
+                        coach_badge?: {
+                            /** @description Names of the published boxes they coach at */
+                            coach_at: string[];
+                            /** @description Owns an independent coach's practice */
+                            independent: boolean;
+                        } | null;
                         /** Format: uuid */
                         id: string;
                         nickname?: string | null;
@@ -23529,6 +23683,13 @@ export interface components {
                     /** @description Who's going, for people who can see the club (a preview in lists, everyone on the event page); null for everyone else, who see going_count */
                     goers?: {
                         avatar_url?: string | null;
+                        /** CoachBadge */
+                        coach_badge?: {
+                            /** @description Names of the published boxes they coach at */
+                            coach_at: string[];
+                            /** @description Owns an independent coach's practice */
+                            independent: boolean;
+                        } | null;
                         /** Format: uuid */
                         id: string;
                         nickname?: string | null;
@@ -23563,6 +23724,13 @@ export interface components {
                          */
                         person?: {
                             avatar_url?: string | null;
+                            /** CoachBadge */
+                            coach_badge?: {
+                                /** @description Names of the published boxes they coach at */
+                                coach_at: string[];
+                                /** @description Owns an independent coach's practice */
+                                independent: boolean;
+                            } | null;
                             /** Format: uuid */
                             id: string;
                             nickname?: string | null;
@@ -23579,6 +23747,13 @@ export interface components {
                         /** CommunityAuthor */
                         inviter: {
                             avatar_url?: string | null;
+                            /** CoachBadge */
+                            coach_badge?: {
+                                /** @description Names of the published boxes they coach at */
+                                coach_at: string[];
+                                /** @description Owns an independent coach's practice */
+                                independent: boolean;
+                            } | null;
                             /** Format: uuid */
                             id: string;
                             nickname?: string | null;
@@ -23794,6 +23969,13 @@ export interface components {
                     /** @description Who's going, for people who can see the club (a preview in lists, everyone on the event page); null for everyone else, who see going_count */
                     goers?: {
                         avatar_url?: string | null;
+                        /** CoachBadge */
+                        coach_badge?: {
+                            /** @description Names of the published boxes they coach at */
+                            coach_at: string[];
+                            /** @description Owns an independent coach's practice */
+                            independent: boolean;
+                        } | null;
                         /** Format: uuid */
                         id: string;
                         nickname?: string | null;
@@ -23828,6 +24010,13 @@ export interface components {
                          */
                         person?: {
                             avatar_url?: string | null;
+                            /** CoachBadge */
+                            coach_badge?: {
+                                /** @description Names of the published boxes they coach at */
+                                coach_at: string[];
+                                /** @description Owns an independent coach's practice */
+                                independent: boolean;
+                            } | null;
                             /** Format: uuid */
                             id: string;
                             nickname?: string | null;
@@ -23844,6 +24033,13 @@ export interface components {
                         /** CommunityAuthor */
                         inviter: {
                             avatar_url?: string | null;
+                            /** CoachBadge */
+                            coach_badge?: {
+                                /** @description Names of the published boxes they coach at */
+                                coach_at: string[];
+                                /** @description Owns an independent coach's practice */
+                                independent: boolean;
+                            } | null;
                             /** Format: uuid */
                             id: string;
                             nickname?: string | null;
@@ -23959,6 +24155,13 @@ export interface components {
                         /** CommunityAuthor */
                         person: {
                             avatar_url?: string | null;
+                            /** CoachBadge */
+                            coach_badge?: {
+                                /** @description Names of the published boxes they coach at */
+                                coach_at: string[];
+                                /** @description Owns an independent coach's practice */
+                                independent: boolean;
+                            } | null;
                             /** Format: uuid */
                             id: string;
                             nickname?: string | null;
@@ -23976,6 +24179,13 @@ export interface components {
                         /** CommunityAuthor */
                         person: {
                             avatar_url?: string | null;
+                            /** CoachBadge */
+                            coach_badge?: {
+                                /** @description Names of the published boxes they coach at */
+                                coach_at: string[];
+                                /** @description Owns an independent coach's practice */
+                                independent: boolean;
+                            } | null;
                             /** Format: uuid */
                             id: string;
                             nickname?: string | null;
@@ -24009,6 +24219,13 @@ export interface components {
                     /** CommunityAuthor */
                     author: {
                         avatar_url?: string | null;
+                        /** CoachBadge */
+                        coach_badge?: {
+                            /** @description Names of the published boxes they coach at */
+                            coach_at: string[];
+                            /** @description Owns an independent coach's practice */
+                            independent: boolean;
+                        } | null;
                         /** Format: uuid */
                         id: string;
                         nickname?: string | null;
@@ -24091,6 +24308,13 @@ export interface components {
                         /** @description Who's going, for people who can see the club (a preview in lists, everyone on the event page); null for everyone else, who see going_count */
                         goers?: {
                             avatar_url?: string | null;
+                            /** CoachBadge */
+                            coach_badge?: {
+                                /** @description Names of the published boxes they coach at */
+                                coach_at: string[];
+                                /** @description Owns an independent coach's practice */
+                                independent: boolean;
+                            } | null;
                             /** Format: uuid */
                             id: string;
                             nickname?: string | null;
@@ -24125,6 +24349,13 @@ export interface components {
                              */
                             person?: {
                                 avatar_url?: string | null;
+                                /** CoachBadge */
+                                coach_badge?: {
+                                    /** @description Names of the published boxes they coach at */
+                                    coach_at: string[];
+                                    /** @description Owns an independent coach's practice */
+                                    independent: boolean;
+                                } | null;
                                 /** Format: uuid */
                                 id: string;
                                 nickname?: string | null;
@@ -24141,6 +24372,13 @@ export interface components {
                             /** CommunityAuthor */
                             inviter: {
                                 avatar_url?: string | null;
+                                /** CoachBadge */
+                                coach_badge?: {
+                                    /** @description Names of the published boxes they coach at */
+                                    coach_at: string[];
+                                    /** @description Owns an independent coach's practice */
+                                    independent: boolean;
+                                } | null;
                                 /** Format: uuid */
                                 id: string;
                                 nickname?: string | null;
@@ -24463,6 +24701,13 @@ export interface components {
                 /** CommunityAuthor */
                 author: {
                     avatar_url?: string | null;
+                    /** CoachBadge */
+                    coach_badge?: {
+                        /** @description Names of the published boxes they coach at */
+                        coach_at: string[];
+                        /** @description Owns an independent coach's practice */
+                        independent: boolean;
+                    } | null;
                     /** Format: uuid */
                     id: string;
                     nickname?: string | null;
@@ -24545,6 +24790,13 @@ export interface components {
                     /** @description Who's going, for people who can see the club (a preview in lists, everyone on the event page); null for everyone else, who see going_count */
                     goers?: {
                         avatar_url?: string | null;
+                        /** CoachBadge */
+                        coach_badge?: {
+                            /** @description Names of the published boxes they coach at */
+                            coach_at: string[];
+                            /** @description Owns an independent coach's practice */
+                            independent: boolean;
+                        } | null;
                         /** Format: uuid */
                         id: string;
                         nickname?: string | null;
@@ -24579,6 +24831,13 @@ export interface components {
                          */
                         person?: {
                             avatar_url?: string | null;
+                            /** CoachBadge */
+                            coach_badge?: {
+                                /** @description Names of the published boxes they coach at */
+                                coach_at: string[];
+                                /** @description Owns an independent coach's practice */
+                                independent: boolean;
+                            } | null;
                             /** Format: uuid */
                             id: string;
                             nickname?: string | null;
@@ -24595,6 +24854,13 @@ export interface components {
                         /** CommunityAuthor */
                         inviter: {
                             avatar_url?: string | null;
+                            /** CoachBadge */
+                            coach_badge?: {
+                                /** @description Names of the published boxes they coach at */
+                                coach_at: string[];
+                                /** @description Owns an independent coach's practice */
+                                independent: boolean;
+                            } | null;
                             /** Format: uuid */
                             id: string;
                             nickname?: string | null;
@@ -24757,6 +25023,13 @@ export interface components {
                     /** CommunityAuthor */
                     author: {
                         avatar_url?: string | null;
+                        /** CoachBadge */
+                        coach_badge?: {
+                            /** @description Names of the published boxes they coach at */
+                            coach_at: string[];
+                            /** @description Owns an independent coach's practice */
+                            independent: boolean;
+                        } | null;
                         /** Format: uuid */
                         id: string;
                         nickname?: string | null;
@@ -24839,6 +25112,13 @@ export interface components {
                         /** @description Who's going, for people who can see the club (a preview in lists, everyone on the event page); null for everyone else, who see going_count */
                         goers?: {
                             avatar_url?: string | null;
+                            /** CoachBadge */
+                            coach_badge?: {
+                                /** @description Names of the published boxes they coach at */
+                                coach_at: string[];
+                                /** @description Owns an independent coach's practice */
+                                independent: boolean;
+                            } | null;
                             /** Format: uuid */
                             id: string;
                             nickname?: string | null;
@@ -24873,6 +25153,13 @@ export interface components {
                              */
                             person?: {
                                 avatar_url?: string | null;
+                                /** CoachBadge */
+                                coach_badge?: {
+                                    /** @description Names of the published boxes they coach at */
+                                    coach_at: string[];
+                                    /** @description Owns an independent coach's practice */
+                                    independent: boolean;
+                                } | null;
                                 /** Format: uuid */
                                 id: string;
                                 nickname?: string | null;
@@ -24889,6 +25176,13 @@ export interface components {
                             /** CommunityAuthor */
                             inviter: {
                                 avatar_url?: string | null;
+                                /** CoachBadge */
+                                coach_badge?: {
+                                    /** @description Names of the published boxes they coach at */
+                                    coach_at: string[];
+                                    /** @description Owns an independent coach's practice */
+                                    independent: boolean;
+                                } | null;
                                 /** Format: uuid */
                                 id: string;
                                 nickname?: string | null;
@@ -25207,6 +25501,13 @@ export interface components {
                                 /** CommunityAuthor */
                                 person: {
                                     avatar_url?: string | null;
+                                    /** CoachBadge */
+                                    coach_badge?: {
+                                        /** @description Names of the published boxes they coach at */
+                                        coach_at: string[];
+                                        /** @description Owns an independent coach's practice */
+                                        independent: boolean;
+                                    } | null;
                                     /** Format: uuid */
                                     id: string;
                                     nickname?: string | null;
@@ -25224,6 +25525,13 @@ export interface components {
                                 /** CommunityAuthor */
                                 person: {
                                     avatar_url?: string | null;
+                                    /** CoachBadge */
+                                    coach_badge?: {
+                                        /** @description Names of the published boxes they coach at */
+                                        coach_at: string[];
+                                        /** @description Owns an independent coach's practice */
+                                        independent: boolean;
+                                    } | null;
                                     /** Format: uuid */
                                     id: string;
                                     nickname?: string | null;
@@ -25299,6 +25607,13 @@ export interface components {
                             /** @description Who's going, for people who can see the club (a preview in lists, everyone on the event page); null for everyone else, who see going_count */
                             goers?: {
                                 avatar_url?: string | null;
+                                /** CoachBadge */
+                                coach_badge?: {
+                                    /** @description Names of the published boxes they coach at */
+                                    coach_at: string[];
+                                    /** @description Owns an independent coach's practice */
+                                    independent: boolean;
+                                } | null;
                                 /** Format: uuid */
                                 id: string;
                                 nickname?: string | null;
@@ -25333,6 +25648,13 @@ export interface components {
                                  */
                                 person?: {
                                     avatar_url?: string | null;
+                                    /** CoachBadge */
+                                    coach_badge?: {
+                                        /** @description Names of the published boxes they coach at */
+                                        coach_at: string[];
+                                        /** @description Owns an independent coach's practice */
+                                        independent: boolean;
+                                    } | null;
                                     /** Format: uuid */
                                     id: string;
                                     nickname?: string | null;
@@ -25349,6 +25671,13 @@ export interface components {
                                 /** CommunityAuthor */
                                 inviter: {
                                     avatar_url?: string | null;
+                                    /** CoachBadge */
+                                    coach_badge?: {
+                                        /** @description Names of the published boxes they coach at */
+                                        coach_at: string[];
+                                        /** @description Owns an independent coach's practice */
+                                        independent: boolean;
+                                    } | null;
                                     /** Format: uuid */
                                     id: string;
                                     nickname?: string | null;
@@ -25442,6 +25771,13 @@ export interface components {
                             /** CommunityAuthor */
                             author: {
                                 avatar_url?: string | null;
+                                /** CoachBadge */
+                                coach_badge?: {
+                                    /** @description Names of the published boxes they coach at */
+                                    coach_at: string[];
+                                    /** @description Owns an independent coach's practice */
+                                    independent: boolean;
+                                } | null;
                                 /** Format: uuid */
                                 id: string;
                                 nickname?: string | null;
@@ -25524,6 +25860,13 @@ export interface components {
                                 /** @description Who's going, for people who can see the club (a preview in lists, everyone on the event page); null for everyone else, who see going_count */
                                 goers?: {
                                     avatar_url?: string | null;
+                                    /** CoachBadge */
+                                    coach_badge?: {
+                                        /** @description Names of the published boxes they coach at */
+                                        coach_at: string[];
+                                        /** @description Owns an independent coach's practice */
+                                        independent: boolean;
+                                    } | null;
                                     /** Format: uuid */
                                     id: string;
                                     nickname?: string | null;
@@ -25558,6 +25901,13 @@ export interface components {
                                      */
                                     person?: {
                                         avatar_url?: string | null;
+                                        /** CoachBadge */
+                                        coach_badge?: {
+                                            /** @description Names of the published boxes they coach at */
+                                            coach_at: string[];
+                                            /** @description Owns an independent coach's practice */
+                                            independent: boolean;
+                                        } | null;
                                         /** Format: uuid */
                                         id: string;
                                         nickname?: string | null;
@@ -25574,6 +25924,13 @@ export interface components {
                                     /** CommunityAuthor */
                                     inviter: {
                                         avatar_url?: string | null;
+                                        /** CoachBadge */
+                                        coach_badge?: {
+                                            /** @description Names of the published boxes they coach at */
+                                            coach_at: string[];
+                                            /** @description Owns an independent coach's practice */
+                                            independent: boolean;
+                                        } | null;
                                         /** Format: uuid */
                                         id: string;
                                         nickname?: string | null;
@@ -25793,6 +26150,13 @@ export interface components {
                             /** CommunityAuthor */
                             person: {
                                 avatar_url?: string | null;
+                                /** CoachBadge */
+                                coach_badge?: {
+                                    /** @description Names of the published boxes they coach at */
+                                    coach_at: string[];
+                                    /** @description Owns an independent coach's practice */
+                                    independent: boolean;
+                                } | null;
                                 /** Format: uuid */
                                 id: string;
                                 nickname?: string | null;
@@ -25810,6 +26174,13 @@ export interface components {
                             /** CommunityAuthor */
                             person: {
                                 avatar_url?: string | null;
+                                /** CoachBadge */
+                                coach_badge?: {
+                                    /** @description Names of the published boxes they coach at */
+                                    coach_at: string[];
+                                    /** @description Owns an independent coach's practice */
+                                    independent: boolean;
+                                } | null;
                                 /** Format: uuid */
                                 id: string;
                                 nickname?: string | null;
@@ -25885,6 +26256,13 @@ export interface components {
                         /** @description Who's going, for people who can see the club (a preview in lists, everyone on the event page); null for everyone else, who see going_count */
                         goers?: {
                             avatar_url?: string | null;
+                            /** CoachBadge */
+                            coach_badge?: {
+                                /** @description Names of the published boxes they coach at */
+                                coach_at: string[];
+                                /** @description Owns an independent coach's practice */
+                                independent: boolean;
+                            } | null;
                             /** Format: uuid */
                             id: string;
                             nickname?: string | null;
@@ -25919,6 +26297,13 @@ export interface components {
                              */
                             person?: {
                                 avatar_url?: string | null;
+                                /** CoachBadge */
+                                coach_badge?: {
+                                    /** @description Names of the published boxes they coach at */
+                                    coach_at: string[];
+                                    /** @description Owns an independent coach's practice */
+                                    independent: boolean;
+                                } | null;
                                 /** Format: uuid */
                                 id: string;
                                 nickname?: string | null;
@@ -25935,6 +26320,13 @@ export interface components {
                             /** CommunityAuthor */
                             inviter: {
                                 avatar_url?: string | null;
+                                /** CoachBadge */
+                                coach_badge?: {
+                                    /** @description Names of the published boxes they coach at */
+                                    coach_at: string[];
+                                    /** @description Owns an independent coach's practice */
+                                    independent: boolean;
+                                } | null;
                                 /** Format: uuid */
                                 id: string;
                                 nickname?: string | null;
@@ -26028,6 +26420,13 @@ export interface components {
                         /** CommunityAuthor */
                         author: {
                             avatar_url?: string | null;
+                            /** CoachBadge */
+                            coach_badge?: {
+                                /** @description Names of the published boxes they coach at */
+                                coach_at: string[];
+                                /** @description Owns an independent coach's practice */
+                                independent: boolean;
+                            } | null;
                             /** Format: uuid */
                             id: string;
                             nickname?: string | null;
@@ -26110,6 +26509,13 @@ export interface components {
                             /** @description Who's going, for people who can see the club (a preview in lists, everyone on the event page); null for everyone else, who see going_count */
                             goers?: {
                                 avatar_url?: string | null;
+                                /** CoachBadge */
+                                coach_badge?: {
+                                    /** @description Names of the published boxes they coach at */
+                                    coach_at: string[];
+                                    /** @description Owns an independent coach's practice */
+                                    independent: boolean;
+                                } | null;
                                 /** Format: uuid */
                                 id: string;
                                 nickname?: string | null;
@@ -26144,6 +26550,13 @@ export interface components {
                                  */
                                 person?: {
                                     avatar_url?: string | null;
+                                    /** CoachBadge */
+                                    coach_badge?: {
+                                        /** @description Names of the published boxes they coach at */
+                                        coach_at: string[];
+                                        /** @description Owns an independent coach's practice */
+                                        independent: boolean;
+                                    } | null;
                                     /** Format: uuid */
                                     id: string;
                                     nickname?: string | null;
@@ -26160,6 +26573,13 @@ export interface components {
                                 /** CommunityAuthor */
                                 inviter: {
                                     avatar_url?: string | null;
+                                    /** CoachBadge */
+                                    coach_badge?: {
+                                        /** @description Names of the published boxes they coach at */
+                                        coach_at: string[];
+                                        /** @description Owns an independent coach's practice */
+                                        independent: boolean;
+                                    } | null;
                                     /** Format: uuid */
                                     id: string;
                                     nickname?: string | null;
@@ -28509,6 +28929,102 @@ export interface components {
             /** @description Ready box_photo media of the gallery, in display order. */
             photo_ids?: string[];
             services?: ("personal_training" | "small_group_training" | "open_gym" | "nutrition_coaching" | "online_coaching" | "corporate")[];
+        };
+        /** BoxRelationCancelResponse */
+        BoxRelationCancelResponse: {
+            box: {
+                /**
+                 * Format: date
+                 * @description The day after the person's last booked class, when they have one
+                 */
+                after_bookings_on: string | null;
+                offers_online: boolean;
+                organization: {
+                    /** Format: uuid */
+                    id: string;
+                    name: string;
+                    /** @enum {string} */
+                    provider_kind: "gym" | "coach" | "organiser";
+                    slug: string;
+                };
+                /** @enum {string} */
+                relation: "member" | "athlete" | "both";
+                request: {
+                    /** @enum {string|null} */
+                    from_relation: "member" | "athlete" | "both" | null;
+                    /** Format: uuid */
+                    id: string;
+                    /** Format: date-time */
+                    requested_at: string;
+                    /** Format: date */
+                    starts_on: string | null;
+                    /** @enum {string} */
+                    status: "requested" | "scheduled" | "applied" | "declined" | "cancelled";
+                    /** @enum {string} */
+                    to_relation: "member" | "athlete" | "both";
+                } | null;
+                staff: boolean;
+            } | null;
+        };
+        /** BoxRelationChange */
+        BoxRelationChange: {
+            /** @description Start after the last booked class, so those bookings stay */
+            after_bookings?: boolean;
+            /** @enum {string} */
+            relation: "member" | "athlete" | "both";
+        };
+        /** BoxRelationChangeResponse */
+        BoxRelationChangeResponse: {
+            box: {
+                /**
+                 * Format: date
+                 * @description The day after the person's last booked class, when they have one
+                 */
+                after_bookings_on: string | null;
+                offers_online: boolean;
+                organization: {
+                    /** Format: uuid */
+                    id: string;
+                    name: string;
+                    /** @enum {string} */
+                    provider_kind: "gym" | "coach" | "organiser";
+                    slug: string;
+                };
+                /** @enum {string} */
+                relation: "member" | "athlete" | "both";
+                request: {
+                    /** @enum {string|null} */
+                    from_relation: "member" | "athlete" | "both" | null;
+                    /** Format: uuid */
+                    id: string;
+                    /** Format: date-time */
+                    requested_at: string;
+                    /** Format: date */
+                    starts_on: string | null;
+                    /** @enum {string} */
+                    status: "requested" | "scheduled" | "applied" | "declined" | "cancelled";
+                    /** @enum {string} */
+                    to_relation: "member" | "athlete" | "both";
+                } | null;
+                staff: boolean;
+            } | null;
+            /** @enum {string} */
+            outcome: "changed" | "scheduled" | "requested";
+        };
+        /** BoxRelationRequest */
+        BoxRelationRequest: {
+            /** @enum {string|null} */
+            from_relation: "member" | "athlete" | "both" | null;
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            requested_at: string;
+            /** Format: date */
+            starts_on: string | null;
+            /** @enum {string} */
+            status: "requested" | "scheduled" | "applied" | "declined" | "cancelled";
+            /** @enum {string} */
+            to_relation: "member" | "athlete" | "both";
         };
         /** BoxReview */
         BoxReview: {
@@ -31802,6 +32318,13 @@ export interface components {
             }[];
             organization_ids?: string[];
         };
+        /** CoachBadge */
+        CoachBadge: {
+            /** @description Names of the published boxes they coach at */
+            coach_at: string[];
+            /** @description Owns an independent coach's practice */
+            independent: boolean;
+        } | null;
         /** CoachNote */
         CoachNote: {
             /**
@@ -31891,6 +32414,13 @@ export interface components {
         /** CommunityAuthor */
         CommunityAuthor: {
             avatar_url?: string | null;
+            /** CoachBadge */
+            coach_badge?: {
+                /** @description Names of the published boxes they coach at */
+                coach_at: string[];
+                /** @description Owns an independent coach's practice */
+                independent: boolean;
+            } | null;
             /** Format: uuid */
             id: string;
             nickname?: string | null;
@@ -32006,6 +32536,13 @@ export interface components {
             /** CommunityAuthor */
             person: {
                 avatar_url?: string | null;
+                /** CoachBadge */
+                coach_badge?: {
+                    /** @description Names of the published boxes they coach at */
+                    coach_at: string[];
+                    /** @description Owns an independent coach's practice */
+                    independent: boolean;
+                } | null;
                 /** Format: uuid */
                 id: string;
                 nickname?: string | null;
@@ -32081,6 +32618,13 @@ export interface components {
             /** CommunityAuthor */
             author: {
                 avatar_url?: string | null;
+                /** CoachBadge */
+                coach_badge?: {
+                    /** @description Names of the published boxes they coach at */
+                    coach_at: string[];
+                    /** @description Owns an independent coach's practice */
+                    independent: boolean;
+                } | null;
                 /** Format: uuid */
                 id: string;
                 nickname?: string | null;
@@ -32108,6 +32652,13 @@ export interface components {
                 /** CommunityAuthor */
                 author: {
                     avatar_url?: string | null;
+                    /** CoachBadge */
+                    coach_badge?: {
+                        /** @description Names of the published boxes they coach at */
+                        coach_at: string[];
+                        /** @description Owns an independent coach's practice */
+                        independent: boolean;
+                    } | null;
                     /** Format: uuid */
                     id: string;
                     nickname?: string | null;
@@ -32131,6 +32682,13 @@ export interface components {
                 /** CommunityAuthor */
                 author: {
                     avatar_url?: string | null;
+                    /** CoachBadge */
+                    coach_badge?: {
+                        /** @description Names of the published boxes they coach at */
+                        coach_at: string[];
+                        /** @description Owns an independent coach's practice */
+                        independent: boolean;
+                    } | null;
                     /** Format: uuid */
                     id: string;
                     nickname?: string | null;
@@ -32175,6 +32733,13 @@ export interface components {
                     /** CommunityAuthor */
                     person: {
                         avatar_url?: string | null;
+                        /** CoachBadge */
+                        coach_badge?: {
+                            /** @description Names of the published boxes they coach at */
+                            coach_at: string[];
+                            /** @description Owns an independent coach's practice */
+                            independent: boolean;
+                        } | null;
                         /** Format: uuid */
                         id: string;
                         nickname?: string | null;
@@ -32192,6 +32757,13 @@ export interface components {
                     /** CommunityAuthor */
                     person: {
                         avatar_url?: string | null;
+                        /** CoachBadge */
+                        coach_badge?: {
+                            /** @description Names of the published boxes they coach at */
+                            coach_at: string[];
+                            /** @description Owns an independent coach's practice */
+                            independent: boolean;
+                        } | null;
                         /** Format: uuid */
                         id: string;
                         nickname?: string | null;
@@ -32232,6 +32804,13 @@ export interface components {
                     /** CommunityAuthor */
                     person: {
                         avatar_url?: string | null;
+                        /** CoachBadge */
+                        coach_badge?: {
+                            /** @description Names of the published boxes they coach at */
+                            coach_at: string[];
+                            /** @description Owns an independent coach's practice */
+                            independent: boolean;
+                        } | null;
                         /** Format: uuid */
                         id: string;
                         nickname?: string | null;
@@ -32306,6 +32885,13 @@ export interface components {
             /** @description Who's going, for people who can see the club (a preview in lists, everyone on the event page); null for everyone else, who see going_count */
             goers?: {
                 avatar_url?: string | null;
+                /** CoachBadge */
+                coach_badge?: {
+                    /** @description Names of the published boxes they coach at */
+                    coach_at: string[];
+                    /** @description Owns an independent coach's practice */
+                    independent: boolean;
+                } | null;
                 /** Format: uuid */
                 id: string;
                 nickname?: string | null;
@@ -32340,6 +32926,13 @@ export interface components {
                  */
                 person?: {
                     avatar_url?: string | null;
+                    /** CoachBadge */
+                    coach_badge?: {
+                        /** @description Names of the published boxes they coach at */
+                        coach_at: string[];
+                        /** @description Owns an independent coach's practice */
+                        independent: boolean;
+                    } | null;
                     /** Format: uuid */
                     id: string;
                     nickname?: string | null;
@@ -32356,6 +32949,13 @@ export interface components {
                 /** CommunityAuthor */
                 inviter: {
                     avatar_url?: string | null;
+                    /** CoachBadge */
+                    coach_badge?: {
+                        /** @description Names of the published boxes they coach at */
+                        coach_at: string[];
+                        /** @description Owns an independent coach's practice */
+                        independent: boolean;
+                    } | null;
                     /** Format: uuid */
                     id: string;
                     nickname?: string | null;
@@ -32512,6 +33112,13 @@ export interface components {
             /** CommunityAuthor */
             invited_by?: {
                 avatar_url?: string | null;
+                /** CoachBadge */
+                coach_badge?: {
+                    /** @description Names of the published boxes they coach at */
+                    coach_at: string[];
+                    /** @description Owns an independent coach's practice */
+                    independent: boolean;
+                } | null;
                 /** Format: uuid */
                 id: string;
                 nickname?: string | null;
@@ -32528,6 +33135,13 @@ export interface components {
             /** CommunityAuthor */
             person: {
                 avatar_url?: string | null;
+                /** CoachBadge */
+                coach_badge?: {
+                    /** @description Names of the published boxes they coach at */
+                    coach_at: string[];
+                    /** @description Owns an independent coach's practice */
+                    independent: boolean;
+                } | null;
                 /** Format: uuid */
                 id: string;
                 nickname?: string | null;
@@ -32547,6 +33161,13 @@ export interface components {
             /** CommunityAuthor */
             removed_by?: {
                 avatar_url?: string | null;
+                /** CoachBadge */
+                coach_badge?: {
+                    /** @description Names of the published boxes they coach at */
+                    coach_at: string[];
+                    /** @description Owns an independent coach's practice */
+                    independent: boolean;
+                } | null;
                 /** Format: uuid */
                 id: string;
                 nickname?: string | null;
@@ -32571,6 +33192,13 @@ export interface components {
                 /** CommunityAuthor */
                 invited_by?: {
                     avatar_url?: string | null;
+                    /** CoachBadge */
+                    coach_badge?: {
+                        /** @description Names of the published boxes they coach at */
+                        coach_at: string[];
+                        /** @description Owns an independent coach's practice */
+                        independent: boolean;
+                    } | null;
                     /** Format: uuid */
                     id: string;
                     nickname?: string | null;
@@ -32587,6 +33215,13 @@ export interface components {
                 /** CommunityAuthor */
                 person: {
                     avatar_url?: string | null;
+                    /** CoachBadge */
+                    coach_badge?: {
+                        /** @description Names of the published boxes they coach at */
+                        coach_at: string[];
+                        /** @description Owns an independent coach's practice */
+                        independent: boolean;
+                    } | null;
                     /** Format: uuid */
                     id: string;
                     nickname?: string | null;
@@ -32606,6 +33241,13 @@ export interface components {
                 /** CommunityAuthor */
                 removed_by?: {
                     avatar_url?: string | null;
+                    /** CoachBadge */
+                    coach_badge?: {
+                        /** @description Names of the published boxes they coach at */
+                        coach_at: string[];
+                        /** @description Owns an independent coach's practice */
+                        independent: boolean;
+                    } | null;
                     /** Format: uuid */
                     id: string;
                     nickname?: string | null;
@@ -32628,6 +33270,13 @@ export interface components {
                 /** CommunityAuthor */
                 invited_by?: {
                     avatar_url?: string | null;
+                    /** CoachBadge */
+                    coach_badge?: {
+                        /** @description Names of the published boxes they coach at */
+                        coach_at: string[];
+                        /** @description Owns an independent coach's practice */
+                        independent: boolean;
+                    } | null;
                     /** Format: uuid */
                     id: string;
                     nickname?: string | null;
@@ -32644,6 +33293,13 @@ export interface components {
                 /** CommunityAuthor */
                 person: {
                     avatar_url?: string | null;
+                    /** CoachBadge */
+                    coach_badge?: {
+                        /** @description Names of the published boxes they coach at */
+                        coach_at: string[];
+                        /** @description Owns an independent coach's practice */
+                        independent: boolean;
+                    } | null;
                     /** Format: uuid */
                     id: string;
                     nickname?: string | null;
@@ -32663,6 +33319,13 @@ export interface components {
                 /** CommunityAuthor */
                 removed_by?: {
                     avatar_url?: string | null;
+                    /** CoachBadge */
+                    coach_badge?: {
+                        /** @description Names of the published boxes they coach at */
+                        coach_at: string[];
+                        /** @description Owns an independent coach's practice */
+                        independent: boolean;
+                    } | null;
                     /** Format: uuid */
                     id: string;
                     nickname?: string | null;
@@ -32685,6 +33348,13 @@ export interface components {
                 /** CommunityAuthor */
                 invited_by?: {
                     avatar_url?: string | null;
+                    /** CoachBadge */
+                    coach_badge?: {
+                        /** @description Names of the published boxes they coach at */
+                        coach_at: string[];
+                        /** @description Owns an independent coach's practice */
+                        independent: boolean;
+                    } | null;
                     /** Format: uuid */
                     id: string;
                     nickname?: string | null;
@@ -32701,6 +33371,13 @@ export interface components {
                 /** CommunityAuthor */
                 person: {
                     avatar_url?: string | null;
+                    /** CoachBadge */
+                    coach_badge?: {
+                        /** @description Names of the published boxes they coach at */
+                        coach_at: string[];
+                        /** @description Owns an independent coach's practice */
+                        independent: boolean;
+                    } | null;
                     /** Format: uuid */
                     id: string;
                     nickname?: string | null;
@@ -32720,6 +33397,13 @@ export interface components {
                 /** CommunityAuthor */
                 removed_by?: {
                     avatar_url?: string | null;
+                    /** CoachBadge */
+                    coach_badge?: {
+                        /** @description Names of the published boxes they coach at */
+                        coach_at: string[];
+                        /** @description Owns an independent coach's practice */
+                        independent: boolean;
+                    } | null;
                     /** Format: uuid */
                     id: string;
                     nickname?: string | null;
@@ -32999,6 +33683,13 @@ export interface components {
                 /** @description Who's going, for people who can see the club (a preview in lists, everyone on the event page); null for everyone else, who see going_count */
                 goers?: {
                     avatar_url?: string | null;
+                    /** CoachBadge */
+                    coach_badge?: {
+                        /** @description Names of the published boxes they coach at */
+                        coach_at: string[];
+                        /** @description Owns an independent coach's practice */
+                        independent: boolean;
+                    } | null;
                     /** Format: uuid */
                     id: string;
                     nickname?: string | null;
@@ -33033,6 +33724,13 @@ export interface components {
                      */
                     person?: {
                         avatar_url?: string | null;
+                        /** CoachBadge */
+                        coach_badge?: {
+                            /** @description Names of the published boxes they coach at */
+                            coach_at: string[];
+                            /** @description Owns an independent coach's practice */
+                            independent: boolean;
+                        } | null;
                         /** Format: uuid */
                         id: string;
                         nickname?: string | null;
@@ -33049,6 +33747,13 @@ export interface components {
                     /** CommunityAuthor */
                     inviter: {
                         avatar_url?: string | null;
+                        /** CoachBadge */
+                        coach_badge?: {
+                            /** @description Names of the published boxes they coach at */
+                            coach_at: string[];
+                            /** @description Owns an independent coach's practice */
+                            independent: boolean;
+                        } | null;
                         /** Format: uuid */
                         id: string;
                         nickname?: string | null;
@@ -33211,6 +33916,13 @@ export interface components {
              */
             person?: {
                 avatar_url?: string | null;
+                /** CoachBadge */
+                coach_badge?: {
+                    /** @description Names of the published boxes they coach at */
+                    coach_at: string[];
+                    /** @description Owns an independent coach's practice */
+                    independent: boolean;
+                } | null;
                 /** Format: uuid */
                 id: string;
                 nickname?: string | null;
@@ -33490,6 +34202,13 @@ export interface components {
                 /** @description Who's going, for people who can see the club (a preview in lists, everyone on the event page); null for everyone else, who see going_count */
                 goers?: {
                     avatar_url?: string | null;
+                    /** CoachBadge */
+                    coach_badge?: {
+                        /** @description Names of the published boxes they coach at */
+                        coach_at: string[];
+                        /** @description Owns an independent coach's practice */
+                        independent: boolean;
+                    } | null;
                     /** Format: uuid */
                     id: string;
                     nickname?: string | null;
@@ -33524,6 +34243,13 @@ export interface components {
                      */
                     person?: {
                         avatar_url?: string | null;
+                        /** CoachBadge */
+                        coach_badge?: {
+                            /** @description Names of the published boxes they coach at */
+                            coach_at: string[];
+                            /** @description Owns an independent coach's practice */
+                            independent: boolean;
+                        } | null;
                         /** Format: uuid */
                         id: string;
                         nickname?: string | null;
@@ -33540,6 +34266,13 @@ export interface components {
                     /** CommunityAuthor */
                     inviter: {
                         avatar_url?: string | null;
+                        /** CoachBadge */
+                        coach_badge?: {
+                            /** @description Names of the published boxes they coach at */
+                            coach_at: string[];
+                            /** @description Owns an independent coach's practice */
+                            independent: boolean;
+                        } | null;
                         /** Format: uuid */
                         id: string;
                         nickname?: string | null;
@@ -33768,6 +34501,13 @@ export interface components {
                 /** @description Who's going, for people who can see the club (a preview in lists, everyone on the event page); null for everyone else, who see going_count */
                 goers?: {
                     avatar_url?: string | null;
+                    /** CoachBadge */
+                    coach_badge?: {
+                        /** @description Names of the published boxes they coach at */
+                        coach_at: string[];
+                        /** @description Owns an independent coach's practice */
+                        independent: boolean;
+                    } | null;
                     /** Format: uuid */
                     id: string;
                     nickname?: string | null;
@@ -33802,6 +34542,13 @@ export interface components {
                      */
                     person?: {
                         avatar_url?: string | null;
+                        /** CoachBadge */
+                        coach_badge?: {
+                            /** @description Names of the published boxes they coach at */
+                            coach_at: string[];
+                            /** @description Owns an independent coach's practice */
+                            independent: boolean;
+                        } | null;
                         /** Format: uuid */
                         id: string;
                         nickname?: string | null;
@@ -33818,6 +34565,13 @@ export interface components {
                     /** CommunityAuthor */
                     inviter: {
                         avatar_url?: string | null;
+                        /** CoachBadge */
+                        coach_badge?: {
+                            /** @description Names of the published boxes they coach at */
+                            coach_at: string[];
+                            /** @description Owns an independent coach's practice */
+                            independent: boolean;
+                        } | null;
                         /** Format: uuid */
                         id: string;
                         nickname?: string | null;
@@ -33902,6 +34656,13 @@ export interface components {
                 /** CommunityAuthor */
                 author: {
                     avatar_url?: string | null;
+                    /** CoachBadge */
+                    coach_badge?: {
+                        /** @description Names of the published boxes they coach at */
+                        coach_at: string[];
+                        /** @description Owns an independent coach's practice */
+                        independent: boolean;
+                    } | null;
                     /** Format: uuid */
                     id: string;
                     nickname?: string | null;
@@ -33984,6 +34745,13 @@ export interface components {
                     /** @description Who's going, for people who can see the club (a preview in lists, everyone on the event page); null for everyone else, who see going_count */
                     goers?: {
                         avatar_url?: string | null;
+                        /** CoachBadge */
+                        coach_badge?: {
+                            /** @description Names of the published boxes they coach at */
+                            coach_at: string[];
+                            /** @description Owns an independent coach's practice */
+                            independent: boolean;
+                        } | null;
                         /** Format: uuid */
                         id: string;
                         nickname?: string | null;
@@ -34018,6 +34786,13 @@ export interface components {
                          */
                         person?: {
                             avatar_url?: string | null;
+                            /** CoachBadge */
+                            coach_badge?: {
+                                /** @description Names of the published boxes they coach at */
+                                coach_at: string[];
+                                /** @description Owns an independent coach's practice */
+                                independent: boolean;
+                            } | null;
                             /** Format: uuid */
                             id: string;
                             nickname?: string | null;
@@ -34034,6 +34809,13 @@ export interface components {
                         /** CommunityAuthor */
                         inviter: {
                             avatar_url?: string | null;
+                            /** CoachBadge */
+                            coach_badge?: {
+                                /** @description Names of the published boxes they coach at */
+                                coach_at: string[];
+                                /** @description Owns an independent coach's practice */
+                                independent: boolean;
+                            } | null;
                             /** Format: uuid */
                             id: string;
                             nickname?: string | null;
@@ -34186,6 +34968,13 @@ export interface components {
                 /** CommunityAuthor */
                 author: {
                     avatar_url?: string | null;
+                    /** CoachBadge */
+                    coach_badge?: {
+                        /** @description Names of the published boxes they coach at */
+                        coach_at: string[];
+                        /** @description Owns an independent coach's practice */
+                        independent: boolean;
+                    } | null;
                     /** Format: uuid */
                     id: string;
                     nickname?: string | null;
@@ -34268,6 +35057,13 @@ export interface components {
                     /** @description Who's going, for people who can see the club (a preview in lists, everyone on the event page); null for everyone else, who see going_count */
                     goers?: {
                         avatar_url?: string | null;
+                        /** CoachBadge */
+                        coach_badge?: {
+                            /** @description Names of the published boxes they coach at */
+                            coach_at: string[];
+                            /** @description Owns an independent coach's practice */
+                            independent: boolean;
+                        } | null;
                         /** Format: uuid */
                         id: string;
                         nickname?: string | null;
@@ -34302,6 +35098,13 @@ export interface components {
                          */
                         person?: {
                             avatar_url?: string | null;
+                            /** CoachBadge */
+                            coach_badge?: {
+                                /** @description Names of the published boxes they coach at */
+                                coach_at: string[];
+                                /** @description Owns an independent coach's practice */
+                                independent: boolean;
+                            } | null;
                             /** Format: uuid */
                             id: string;
                             nickname?: string | null;
@@ -34318,6 +35121,13 @@ export interface components {
                         /** CommunityAuthor */
                         inviter: {
                             avatar_url?: string | null;
+                            /** CoachBadge */
+                            coach_badge?: {
+                                /** @description Names of the published boxes they coach at */
+                                coach_at: string[];
+                                /** @description Owns an independent coach's practice */
+                                independent: boolean;
+                            } | null;
                             /** Format: uuid */
                             id: string;
                             nickname?: string | null;
@@ -34488,6 +35298,13 @@ export interface components {
                 /** CommunityAuthor */
                 person: {
                     avatar_url?: string | null;
+                    /** CoachBadge */
+                    coach_badge?: {
+                        /** @description Names of the published boxes they coach at */
+                        coach_at: string[];
+                        /** @description Owns an independent coach's practice */
+                        independent: boolean;
+                    } | null;
                     /** Format: uuid */
                     id: string;
                     nickname?: string | null;
@@ -34522,6 +35339,13 @@ export interface components {
             /** CommunityAuthor */
             person: {
                 avatar_url?: string | null;
+                /** CoachBadge */
+                coach_badge?: {
+                    /** @description Names of the published boxes they coach at */
+                    coach_at: string[];
+                    /** @description Owns an independent coach's practice */
+                    independent: boolean;
+                } | null;
                 /** Format: uuid */
                 id: string;
                 nickname?: string | null;
@@ -34580,6 +35404,13 @@ export interface components {
                     /** CommunityAuthor */
                     person: {
                         avatar_url?: string | null;
+                        /** CoachBadge */
+                        coach_badge?: {
+                            /** @description Names of the published boxes they coach at */
+                            coach_at: string[];
+                            /** @description Owns an independent coach's practice */
+                            independent: boolean;
+                        } | null;
                         /** Format: uuid */
                         id: string;
                         nickname?: string | null;
@@ -34652,6 +35483,13 @@ export interface components {
                     /** CommunityAuthor */
                     person: {
                         avatar_url?: string | null;
+                        /** CoachBadge */
+                        coach_badge?: {
+                            /** @description Names of the published boxes they coach at */
+                            coach_at: string[];
+                            /** @description Owns an independent coach's practice */
+                            independent: boolean;
+                        } | null;
                         /** Format: uuid */
                         id: string;
                         nickname?: string | null;
@@ -34701,6 +35539,13 @@ export interface components {
                     /** CommunityAuthor */
                     person: {
                         avatar_url?: string | null;
+                        /** CoachBadge */
+                        coach_badge?: {
+                            /** @description Names of the published boxes they coach at */
+                            coach_at: string[];
+                            /** @description Owns an independent coach's practice */
+                            independent: boolean;
+                        } | null;
                         /** Format: uuid */
                         id: string;
                         nickname?: string | null;
@@ -34794,6 +35639,13 @@ export interface components {
                 /** CommunityAuthor */
                 person: {
                     avatar_url?: string | null;
+                    /** CoachBadge */
+                    coach_badge?: {
+                        /** @description Names of the published boxes they coach at */
+                        coach_at: string[];
+                        /** @description Owns an independent coach's practice */
+                        independent: boolean;
+                    } | null;
                     /** Format: uuid */
                     id: string;
                     nickname?: string | null;
@@ -34811,6 +35663,13 @@ export interface components {
                 /** CommunityAuthor */
                 person: {
                     avatar_url?: string | null;
+                    /** CoachBadge */
+                    coach_badge?: {
+                        /** @description Names of the published boxes they coach at */
+                        coach_at: string[];
+                        /** @description Owns an independent coach's practice */
+                        independent: boolean;
+                    } | null;
                     /** Format: uuid */
                     id: string;
                     nickname?: string | null;
@@ -34858,6 +35717,13 @@ export interface components {
                     /** CommunityAuthor */
                     person: {
                         avatar_url?: string | null;
+                        /** CoachBadge */
+                        coach_badge?: {
+                            /** @description Names of the published boxes they coach at */
+                            coach_at: string[];
+                            /** @description Owns an independent coach's practice */
+                            independent: boolean;
+                        } | null;
                         /** Format: uuid */
                         id: string;
                         nickname?: string | null;
@@ -34875,6 +35741,13 @@ export interface components {
                     /** CommunityAuthor */
                     person: {
                         avatar_url?: string | null;
+                        /** CoachBadge */
+                        coach_badge?: {
+                            /** @description Names of the published boxes they coach at */
+                            coach_at: string[];
+                            /** @description Owns an independent coach's practice */
+                            independent: boolean;
+                        } | null;
                         /** Format: uuid */
                         id: string;
                         nickname?: string | null;
@@ -34922,6 +35795,13 @@ export interface components {
                     /** CommunityAuthor */
                     person: {
                         avatar_url?: string | null;
+                        /** CoachBadge */
+                        coach_badge?: {
+                            /** @description Names of the published boxes they coach at */
+                            coach_at: string[];
+                            /** @description Owns an independent coach's practice */
+                            independent: boolean;
+                        } | null;
                         /** Format: uuid */
                         id: string;
                         nickname?: string | null;
@@ -34939,6 +35819,13 @@ export interface components {
                     /** CommunityAuthor */
                     person: {
                         avatar_url?: string | null;
+                        /** CoachBadge */
+                        coach_badge?: {
+                            /** @description Names of the published boxes they coach at */
+                            coach_at: string[];
+                            /** @description Owns an independent coach's practice */
+                            independent: boolean;
+                        } | null;
                         /** Format: uuid */
                         id: string;
                         nickname?: string | null;
@@ -34968,6 +35855,13 @@ export interface components {
             /** CommunityAuthor */
             author: {
                 avatar_url?: string | null;
+                /** CoachBadge */
+                coach_badge?: {
+                    /** @description Names of the published boxes they coach at */
+                    coach_at: string[];
+                    /** @description Owns an independent coach's practice */
+                    independent: boolean;
+                } | null;
                 /** Format: uuid */
                 id: string;
                 nickname?: string | null;
@@ -35050,6 +35944,13 @@ export interface components {
                 /** @description Who's going, for people who can see the club (a preview in lists, everyone on the event page); null for everyone else, who see going_count */
                 goers?: {
                     avatar_url?: string | null;
+                    /** CoachBadge */
+                    coach_badge?: {
+                        /** @description Names of the published boxes they coach at */
+                        coach_at: string[];
+                        /** @description Owns an independent coach's practice */
+                        independent: boolean;
+                    } | null;
                     /** Format: uuid */
                     id: string;
                     nickname?: string | null;
@@ -35084,6 +35985,13 @@ export interface components {
                      */
                     person?: {
                         avatar_url?: string | null;
+                        /** CoachBadge */
+                        coach_badge?: {
+                            /** @description Names of the published boxes they coach at */
+                            coach_at: string[];
+                            /** @description Owns an independent coach's practice */
+                            independent: boolean;
+                        } | null;
                         /** Format: uuid */
                         id: string;
                         nickname?: string | null;
@@ -35100,6 +36008,13 @@ export interface components {
                     /** CommunityAuthor */
                     inviter: {
                         avatar_url?: string | null;
+                        /** CoachBadge */
+                        coach_badge?: {
+                            /** @description Names of the published boxes they coach at */
+                            coach_at: string[];
+                            /** @description Owns an independent coach's practice */
+                            independent: boolean;
+                        } | null;
                         /** Format: uuid */
                         id: string;
                         nickname?: string | null;
@@ -35313,6 +36228,13 @@ export interface components {
             /** @description Who's going, for people who can see the club (a preview in lists, everyone on the event page); null for everyone else, who see going_count */
             goers?: {
                 avatar_url?: string | null;
+                /** CoachBadge */
+                coach_badge?: {
+                    /** @description Names of the published boxes they coach at */
+                    coach_at: string[];
+                    /** @description Owns an independent coach's practice */
+                    independent: boolean;
+                } | null;
                 /** Format: uuid */
                 id: string;
                 nickname?: string | null;
@@ -35347,6 +36269,13 @@ export interface components {
                  */
                 person?: {
                     avatar_url?: string | null;
+                    /** CoachBadge */
+                    coach_badge?: {
+                        /** @description Names of the published boxes they coach at */
+                        coach_at: string[];
+                        /** @description Owns an independent coach's practice */
+                        independent: boolean;
+                    } | null;
                     /** Format: uuid */
                     id: string;
                     nickname?: string | null;
@@ -35363,6 +36292,13 @@ export interface components {
                 /** CommunityAuthor */
                 inviter: {
                     avatar_url?: string | null;
+                    /** CoachBadge */
+                    coach_badge?: {
+                        /** @description Names of the published boxes they coach at */
+                        coach_at: string[];
+                        /** @description Owns an independent coach's practice */
+                        independent: boolean;
+                    } | null;
                     /** Format: uuid */
                     id: string;
                     nickname?: string | null;
@@ -35461,6 +36397,13 @@ export interface components {
                 /** CommunityAuthor */
                 author: {
                     avatar_url?: string | null;
+                    /** CoachBadge */
+                    coach_badge?: {
+                        /** @description Names of the published boxes they coach at */
+                        coach_at: string[];
+                        /** @description Owns an independent coach's practice */
+                        independent: boolean;
+                    } | null;
                     /** Format: uuid */
                     id: string;
                     nickname?: string | null;
@@ -35543,6 +36486,13 @@ export interface components {
                     /** @description Who's going, for people who can see the club (a preview in lists, everyone on the event page); null for everyone else, who see going_count */
                     goers?: {
                         avatar_url?: string | null;
+                        /** CoachBadge */
+                        coach_badge?: {
+                            /** @description Names of the published boxes they coach at */
+                            coach_at: string[];
+                            /** @description Owns an independent coach's practice */
+                            independent: boolean;
+                        } | null;
                         /** Format: uuid */
                         id: string;
                         nickname?: string | null;
@@ -35577,6 +36527,13 @@ export interface components {
                          */
                         person?: {
                             avatar_url?: string | null;
+                            /** CoachBadge */
+                            coach_badge?: {
+                                /** @description Names of the published boxes they coach at */
+                                coach_at: string[];
+                                /** @description Owns an independent coach's practice */
+                                independent: boolean;
+                            } | null;
                             /** Format: uuid */
                             id: string;
                             nickname?: string | null;
@@ -35593,6 +36550,13 @@ export interface components {
                         /** CommunityAuthor */
                         inviter: {
                             avatar_url?: string | null;
+                            /** CoachBadge */
+                            coach_badge?: {
+                                /** @description Names of the published boxes they coach at */
+                                coach_at: string[];
+                                /** @description Owns an independent coach's practice */
+                                independent: boolean;
+                            } | null;
                             /** Format: uuid */
                             id: string;
                             nickname?: string | null;
@@ -35770,6 +36734,13 @@ export interface components {
         CommunityReportRow: {
             author?: {
                 avatar_url?: string | null;
+                /** CoachBadge */
+                coach_badge?: {
+                    /** @description Names of the published boxes they coach at */
+                    coach_at: string[];
+                    /** @description Owns an independent coach's practice */
+                    independent: boolean;
+                } | null;
                 /** Format: uuid */
                 id: string;
                 nickname?: string | null;
@@ -35823,6 +36794,13 @@ export interface components {
             reports: {
                 author?: {
                     avatar_url?: string | null;
+                    /** CoachBadge */
+                    coach_badge?: {
+                        /** @description Names of the published boxes they coach at */
+                        coach_at: string[];
+                        /** @description Owns an independent coach's practice */
+                        independent: boolean;
+                    } | null;
                     /** Format: uuid */
                     id: string;
                     nickname?: string | null;
@@ -35895,6 +36873,13 @@ export interface components {
             archived_at?: string | null;
             created_by?: {
                 avatar_url?: string | null;
+                /** CoachBadge */
+                coach_badge?: {
+                    /** @description Names of the published boxes they coach at */
+                    coach_at: string[];
+                    /** @description Owns an independent coach's practice */
+                    independent: boolean;
+                } | null;
                 /** Format: uuid */
                 id: string;
                 nickname?: string | null;
@@ -35923,6 +36908,13 @@ export interface components {
                 archived_at?: string | null;
                 created_by?: {
                     avatar_url?: string | null;
+                    /** CoachBadge */
+                    coach_badge?: {
+                        /** @description Names of the published boxes they coach at */
+                        coach_at: string[];
+                        /** @description Owns an independent coach's practice */
+                        independent: boolean;
+                    } | null;
                     /** Format: uuid */
                     id: string;
                     nickname?: string | null;
@@ -35951,6 +36943,13 @@ export interface components {
                 archived_at?: string | null;
                 created_by?: {
                     avatar_url?: string | null;
+                    /** CoachBadge */
+                    coach_badge?: {
+                        /** @description Names of the published boxes they coach at */
+                        coach_at: string[];
+                        /** @description Owns an independent coach's practice */
+                        independent: boolean;
+                    } | null;
                     /** Format: uuid */
                     id: string;
                     nickname?: string | null;
@@ -35976,6 +36975,13 @@ export interface components {
                 archived_at?: string | null;
                 created_by?: {
                     avatar_url?: string | null;
+                    /** CoachBadge */
+                    coach_badge?: {
+                        /** @description Names of the published boxes they coach at */
+                        coach_at: string[];
+                        /** @description Owns an independent coach's practice */
+                        independent: boolean;
+                    } | null;
                     /** Format: uuid */
                     id: string;
                     nickname?: string | null;
@@ -36001,6 +37007,13 @@ export interface components {
                 archived_at?: string | null;
                 created_by?: {
                     avatar_url?: string | null;
+                    /** CoachBadge */
+                    coach_badge?: {
+                        /** @description Names of the published boxes they coach at */
+                        coach_at: string[];
+                        /** @description Owns an independent coach's practice */
+                        independent: boolean;
+                    } | null;
                     /** Format: uuid */
                     id: string;
                     nickname?: string | null;
@@ -38472,6 +39485,13 @@ export interface components {
                 avatar_url?: string | null;
                 /** @description ADR-193: you follow each other */
                 buddy: boolean;
+                /** CoachBadge */
+                coach_badge?: {
+                    /** @description Names of the published boxes they coach at */
+                    coach_at: string[];
+                    /** @description Owns an independent coach's practice */
+                    independent: boolean;
+                } | null;
                 handle?: string | null;
                 /** Format: uuid */
                 id: string;
@@ -38519,6 +39539,13 @@ export interface components {
                     avatar_url?: string | null;
                     /** @description ADR-193: you follow each other */
                     buddy: boolean;
+                    /** CoachBadge */
+                    coach_badge?: {
+                        /** @description Names of the published boxes they coach at */
+                        coach_at: string[];
+                        /** @description Owns an independent coach's practice */
+                        independent: boolean;
+                    } | null;
                     handle?: string | null;
                     /** Format: uuid */
                     id: string;
@@ -38538,6 +39565,13 @@ export interface components {
             avatar_url?: string | null;
             /** @description ADR-193: you follow each other */
             buddy: boolean;
+            /** CoachBadge */
+            coach_badge?: {
+                /** @description Names of the published boxes they coach at */
+                coach_at: string[];
+                /** @description Owns an independent coach's practice */
+                independent: boolean;
+            } | null;
             handle?: string | null;
             /** Format: uuid */
             id: string;
@@ -40481,7 +41515,7 @@ export interface components {
          */
         MemberActivityEntry: {
             /** @enum {string} */
-            action: "accounting_export.request" | "appointment.attendance" | "appointment.book" | "appointment.cancel" | "appointment.slot_cancel" | "appointment.slot_create" | "assigned_workout.create" | "assigned_workout.delete" | "assigned_workout.update" | "attendance.record" | "attendance.remove" | "automation.update" | "benefit.give" | "benefit.revoke" | "booking.approve" | "booking.reject" | "box_review.reply" | "box_review.report" | "box_screen.create" | "box_screen.delete" | "box_screen.override_end" | "box_screen.override_set" | "box_screen.pairing_code" | "box_screen.update" | "branch.archive" | "branch.create" | "branch.update" | "business.activation_request" | "card_surcharge.update" | "challenge.create" | "challenge.delete" | "challenge.update" | "channel.settings_save" | "channel.template_delete" | "channel.template_save" | "check_in.door_rotate" | "check_in.member" | "check_in.member_code_revoke" | "check_in.nfc_rotate" | "check_in.nfc_update" | "check_in.poster_rotate" | "check_in.poster_update" | "check_in.record" | "check_in.settings_update" | "class.booking_workout" | "class.create" | "class.day_workout_follow" | "class.delete" | "class.live_workout" | "class.series_create" | "class.state_change" | "class.update" | "class.workout_link" | "class.workouts_set" | "class_notice.send" | "class_type.create" | "class_type.delete" | "class_type.update" | "cleaning.area_archive" | "cleaning.area_create" | "cleaning.area_update" | "cleaning.finish" | "cleaning.schedule_delete" | "cleaning.schedule_set" | "cleaning.start" | "club.archive" | "club.create" | "club.member_remove" | "club.request_answer" | "club.update" | "coach_note.create" | "coach_note.delete" | "coach_note.update" | "coaching_relationship.create" | "coaching_relationship.end" | "community.group_decide" | "community.group_reopen" | "community.report_act" | "community.settings_update" | "contact.consent" | "contact.delete" | "contact.save" | "corporate.client_create" | "corporate.client_update" | "corporate.invoice_create" | "corporate.invoice_send" | "corporate.invoice_status" | "corporate.payment_record" | "corporate.payment_reverse" | "corporate.seat_add" | "corporate.seat_end" | "credit.apply" | "credit.create" | "credit.reverse" | "data_export.create" | "day_workout.delete" | "day_workout.set" | "demo_data.remove" | "demo_data.seed" | "document.request" | "document.request_cancel" | "document.requirement_set" | "document.settings_update" | "document.template_archive" | "document.template_create" | "document.template_publish" | "door.create" | "door.delete" | "door.token_rotate" | "door.unlock" | "door.update" | "email_sender.delete" | "email_sender.save" | "event.attendee_remove" | "event.cancel" | "event.check_in" | "event.cohost_answer" | "event.cohost_invite" | "event.cohost_remove" | "event.cohost_trial_offer" | "event.create" | "event.mark_paid" | "event.message" | "event.refund" | "event.trial_offer" | "event.update" | "finance_record.purge" | "fiscal.buyer_delete" | "fiscal.buyer_save" | "fiscal.connection_save" | "fiscal.convert_to_invoice" | "fiscal.credit_note" | "fiscal.document_email" | "fiscal.einvoice_retry" | "fiscal.export_settings_save" | "fiscal.identity_save" | "fiscal.null_receipt" | "fiscal.tax_rates_save" | "fiscal.till_retry" | "fiscal.transmission_retry" | "fitness_display.update" | "floor_plan.create" | "floor_plan.delete" | "floor_plan.update" | "follower_invite.send" | "form_review.complete" | "health_certificate.add" | "health_certificate.delete" | "import.apply" | "import.create" | "import.delete" | "import.invite" | "import.undo" | "injury.create" | "injury.heal" | "injury.reopen" | "injury.update" | "injury_warning.acknowledge" | "integration.delivery_replay" | "integration.email_list_delete" | "integration.email_list_save" | "integration.email_list_sync" | "integration.key_create" | "integration.key_revoke" | "integration.key_rotate" | "integration.unsubscribe_url_rotate" | "integration.webhook_create" | "integration.webhook_delete" | "integration.webhook_secret_rotate" | "integration.webhook_update" | "inventory.machine_archive" | "inventory.machine_create" | "inventory.machine_event" | "inventory.machine_place" | "inventory.machine_update" | "inventory.supply_archive" | "inventory.supply_create" | "inventory.supply_low" | "inventory.supply_movement" | "inventory.supply_update" | "invoice.create" | "invoice.file_attach" | "invoice.issue" | "invoice.renewal_create" | "invoice.update" | "invoice.void" | "join_request.accept" | "join_request.decline" | "lead.contacted" | "lead.convert" | "lead.create" | "lead.delete" | "lead.import" | "lead.move" | "lead.note" | "lead.opt_out" | "lead.task_add" | "lead.task_done" | "lead.update" | "logo.remove" | "logo.set" | "member.branches_change" | "member.class_placement" | "member.coach_scope_change" | "member.guest_create" | "member.home_branch_change" | "member.leave_record" | "member.leave_undo" | "member.programming" | "member.remove" | "member.risk_contacted" | "member.risk_snooze" | "member.role_change" | "member.status_reset" | "member.status_set" | "member.update" | "message.cancel" | "message.retry" | "message.send" | "metric.reset" | "metric.reset_undo" | "nutrition_plan.save" | "organization.archive" | "organization.transfer" | "package.assign" | "package.auto_renew" | "package.beneficiary_add" | "package.beneficiary_remove" | "package.create" | "package.end_reset" | "package.end_set" | "package.entitlements_refresh" | "package.freeze" | "package.freeze_cancel" | "package.removal_undo" | "package.remove" | "package.retire" | "package.update" | "package_audience.exception_add" | "package_audience.exception_remove" | "package_audience.featured_update" | "package_audience.package_update" | "package_audience.update" | "package_request.activate_unpaid" | "package_request.collect" | "package_request.decline" | "pay_item.archive" | "pay_item.create" | "pay_item.update" | "pay_period.adjustment_add" | "pay_period.adjustment_delete" | "pay_period.approve" | "pay_period.calculate" | "pay_period.create" | "pay_period.item_line_add" | "pay_period.item_restore" | "pay_period.line_basis" | "pay_period.reopen" | "pay_rule.archive" | "pay_rule.create" | "pay_rule.update" | "payment.card_link" | "payment.charge_dismiss" | "payment.charge_retry" | "payment.receipt_email" | "payment.receive" | "payment.record" | "payment.refund" | "payment.retry" | "payment.reverse" | "payment.terminal_cancel" | "payment.terminal_result" | "payment.terminal_start" | "payment_account.connect" | "payment_account.disconnect" | "payment_account.options" | "payment_account.save" | "perk.claim_revoke" | "perk.claim_use" | "perk.codes_add" | "perk.create" | "perk.delete" | "perk.expire" | "perk.pause" | "perk.publish" | "perk.update" | "programme.archive" | "programme.cover_remove" | "programme.cover_set" | "programme.create" | "programme.publish" | "programme.refund" | "programme.restore" | "programme.review_moderate" | "programme.update" | "promotion.code_create" | "promotion.create" | "promotion.redeem" | "public_profile.photo_add" | "public_profile.publish" | "public_profile.unpublish" | "public_profile.update" | "rank.award" | "rank.revoke" | "rank.skill_check" | "rank.skills_batch" | "rank_ladder.create" | "rank_ladder.delete" | "rank_ladder.update" | "receipt.create" | "reconciliation.match" | "reconciliation.record" | "reconciliation.unmatch" | "referral.approve" | "referral.create" | "referral.friend_gift" | "referral.reassign" | "referral.reject" | "referral.reward_create" | "referral.reward_given" | "referral.reward_status" | "referral.status" | "referral_program.create" | "referral_program.update" | "review.status" | "review_asks.update" | "role_access.change" | "scale_levels.update" | "scaling_suggestion.approve" | "scaling_suggestion.dismiss" | "season.create" | "season.enrollment_confirm" | "season.enrollment_decline" | "season.enrollment_remove" | "season.update" | "settings.ai" | "settings.onboarding" | "settings.recipe_apply" | "settings.time_zone" | "settings.update" | "shop.desk_sale" | "shop.order_cancel" | "shop.order_fiscal_receipt" | "shop.order_payment" | "shop.order_pickup" | "shop.order_ready" | "shop.order_refund" | "shop.pricing_target" | "shop.product_create" | "shop.product_promote" | "shop.product_status" | "shop.product_update" | "shop.promotion_code_update" | "shop.stock_movement" | "shop.variant_archive" | "shop.variant_create" | "shop.variant_update" | "space.archive" | "space.cleaning_point_add" | "space.cleaning_point_delete" | "space.cleaning_point_update" | "space.cleaning_points_order" | "space.create" | "space.photo_add" | "space.photo_delete" | "space.photo_update" | "space.photos_order" | "space.restore" | "space.settings_update" | "space.unavailable" | "space.unavailable_end" | "space.update" | "training_goal.set" | "trial.accept" | "trial.attendance" | "trial.decline" | "trial_policy.update" | "undo.redo" | "undo.undo" | "video.archive" | "video.create" | "video.publish" | "video.update" | "website.domain_add" | "website.domain_instructions" | "website.domain_primary" | "website.domain_remove" | "website.draft_discard" | "website.publish" | "website.translations_keep" | "website.translations_machine" | "website.translations_save" | "website.update" | "workout.copy" | "workout.create" | "workout.delete" | "workout.duplicate" | "workout.exercise_matches" | "workout.goals_update" | "workout.publish" | "workout.reopen" | "workout.update" | "workout_folder.create" | "workout_folder.delete" | "workout_folder.update" | "workout_type.create" | "workout_type.merge" | "workout_type.update";
+            action: "accounting_export.request" | "appointment.attendance" | "appointment.book" | "appointment.cancel" | "appointment.slot_cancel" | "appointment.slot_create" | "assigned_workout.create" | "assigned_workout.delete" | "assigned_workout.update" | "attendance.record" | "attendance.remove" | "automation.update" | "benefit.give" | "benefit.revoke" | "booking.approve" | "booking.reject" | "box_review.reply" | "box_review.report" | "box_screen.create" | "box_screen.delete" | "box_screen.override_end" | "box_screen.override_set" | "box_screen.pairing_code" | "box_screen.update" | "branch.archive" | "branch.create" | "branch.update" | "business.activation_request" | "card_surcharge.update" | "challenge.create" | "challenge.delete" | "challenge.update" | "channel.settings_save" | "channel.template_delete" | "channel.template_save" | "check_in.door_rotate" | "check_in.member" | "check_in.member_code_revoke" | "check_in.nfc_rotate" | "check_in.nfc_update" | "check_in.poster_rotate" | "check_in.poster_update" | "check_in.record" | "check_in.settings_update" | "class.booking_workout" | "class.create" | "class.day_workout_follow" | "class.delete" | "class.live_workout" | "class.series_create" | "class.state_change" | "class.update" | "class.workout_link" | "class.workouts_set" | "class_notice.send" | "class_type.create" | "class_type.delete" | "class_type.update" | "cleaning.area_archive" | "cleaning.area_create" | "cleaning.area_update" | "cleaning.finish" | "cleaning.schedule_delete" | "cleaning.schedule_set" | "cleaning.start" | "club.archive" | "club.create" | "club.member_remove" | "club.request_answer" | "club.update" | "coach_note.create" | "coach_note.delete" | "coach_note.update" | "coaching_relationship.create" | "coaching_relationship.end" | "community.group_decide" | "community.group_reopen" | "community.report_act" | "community.settings_update" | "contact.consent" | "contact.delete" | "contact.save" | "corporate.client_create" | "corporate.client_update" | "corporate.invoice_create" | "corporate.invoice_send" | "corporate.invoice_status" | "corporate.payment_record" | "corporate.payment_reverse" | "corporate.seat_add" | "corporate.seat_end" | "credit.apply" | "credit.create" | "credit.reverse" | "data_export.create" | "day_workout.delete" | "day_workout.set" | "demo_data.remove" | "demo_data.seed" | "document.request" | "document.request_cancel" | "document.requirement_set" | "document.settings_update" | "document.template_archive" | "document.template_create" | "document.template_publish" | "door.create" | "door.delete" | "door.token_rotate" | "door.unlock" | "door.update" | "email_sender.delete" | "email_sender.save" | "event.attendee_remove" | "event.cancel" | "event.check_in" | "event.cohost_answer" | "event.cohost_invite" | "event.cohost_remove" | "event.cohost_trial_offer" | "event.create" | "event.mark_paid" | "event.message" | "event.refund" | "event.trial_offer" | "event.update" | "finance_record.purge" | "fiscal.buyer_delete" | "fiscal.buyer_save" | "fiscal.connection_save" | "fiscal.convert_to_invoice" | "fiscal.credit_note" | "fiscal.document_email" | "fiscal.einvoice_retry" | "fiscal.export_settings_save" | "fiscal.identity_save" | "fiscal.null_receipt" | "fiscal.tax_rates_save" | "fiscal.till_retry" | "fiscal.transmission_retry" | "fitness_display.update" | "floor_plan.create" | "floor_plan.delete" | "floor_plan.update" | "follower_invite.send" | "form_review.complete" | "health_certificate.add" | "health_certificate.delete" | "import.apply" | "import.create" | "import.delete" | "import.invite" | "import.undo" | "injury.create" | "injury.heal" | "injury.reopen" | "injury.update" | "injury_warning.acknowledge" | "integration.delivery_replay" | "integration.email_list_delete" | "integration.email_list_save" | "integration.email_list_sync" | "integration.key_create" | "integration.key_revoke" | "integration.key_rotate" | "integration.unsubscribe_url_rotate" | "integration.webhook_create" | "integration.webhook_delete" | "integration.webhook_secret_rotate" | "integration.webhook_update" | "inventory.machine_archive" | "inventory.machine_create" | "inventory.machine_event" | "inventory.machine_place" | "inventory.machine_update" | "inventory.supply_archive" | "inventory.supply_create" | "inventory.supply_low" | "inventory.supply_movement" | "inventory.supply_update" | "invoice.create" | "invoice.file_attach" | "invoice.issue" | "invoice.renewal_create" | "invoice.update" | "invoice.void" | "join_request.accept" | "join_request.decline" | "lead.contacted" | "lead.convert" | "lead.create" | "lead.delete" | "lead.import" | "lead.move" | "lead.note" | "lead.opt_out" | "lead.task_add" | "lead.task_done" | "lead.update" | "logo.remove" | "logo.set" | "member.branches_change" | "member.class_placement" | "member.coach_scope_change" | "member.guest_create" | "member.home_branch_change" | "member.leave_record" | "member.leave_undo" | "member.programming" | "member.remove" | "member.risk_contacted" | "member.risk_snooze" | "member.role_change" | "member.status_reset" | "member.status_set" | "member.update" | "message.cancel" | "message.retry" | "message.send" | "metric.reset" | "metric.reset_undo" | "nutrition_plan.save" | "organization.archive" | "organization.transfer" | "package.assign" | "package.auto_renew" | "package.beneficiary_add" | "package.beneficiary_remove" | "package.create" | "package.end_reset" | "package.end_set" | "package.entitlements_refresh" | "package.freeze" | "package.freeze_cancel" | "package.removal_undo" | "package.remove" | "package.retire" | "package.update" | "package_audience.exception_add" | "package_audience.exception_remove" | "package_audience.featured_update" | "package_audience.package_update" | "package_audience.update" | "package_request.activate_unpaid" | "package_request.collect" | "package_request.decline" | "pay_item.archive" | "pay_item.create" | "pay_item.update" | "pay_period.adjustment_add" | "pay_period.adjustment_delete" | "pay_period.approve" | "pay_period.calculate" | "pay_period.create" | "pay_period.item_line_add" | "pay_period.item_restore" | "pay_period.line_basis" | "pay_period.reopen" | "pay_rule.archive" | "pay_rule.create" | "pay_rule.update" | "payment.card_link" | "payment.charge_dismiss" | "payment.charge_retry" | "payment.receipt_email" | "payment.receive" | "payment.record" | "payment.refund" | "payment.retry" | "payment.reverse" | "payment.terminal_cancel" | "payment.terminal_result" | "payment.terminal_start" | "payment_account.connect" | "payment_account.disconnect" | "payment_account.options" | "payment_account.save" | "perk.claim_revoke" | "perk.claim_use" | "perk.codes_add" | "perk.create" | "perk.delete" | "perk.expire" | "perk.pause" | "perk.publish" | "perk.update" | "programme.archive" | "programme.cover_remove" | "programme.cover_set" | "programme.create" | "programme.publish" | "programme.refund" | "programme.restore" | "programme.review_moderate" | "programme.update" | "promotion.code_create" | "promotion.create" | "promotion.redeem" | "public_profile.photo_add" | "public_profile.publish" | "public_profile.unpublish" | "public_profile.update" | "rank.award" | "rank.revoke" | "rank.skill_check" | "rank.skills_batch" | "rank_ladder.create" | "rank_ladder.delete" | "rank_ladder.update" | "receipt.create" | "reconciliation.match" | "reconciliation.record" | "reconciliation.unmatch" | "referral.approve" | "referral.create" | "referral.friend_gift" | "referral.reassign" | "referral.reject" | "referral.reward_create" | "referral.reward_given" | "referral.reward_status" | "referral.status" | "referral_program.create" | "referral_program.update" | "relation_request.accept" | "relation_request.decline" | "review.status" | "review_asks.update" | "role_access.change" | "scale_levels.update" | "scaling_suggestion.approve" | "scaling_suggestion.dismiss" | "season.create" | "season.enrollment_confirm" | "season.enrollment_decline" | "season.enrollment_remove" | "season.update" | "settings.ai" | "settings.onboarding" | "settings.recipe_apply" | "settings.time_zone" | "settings.update" | "shop.desk_sale" | "shop.order_cancel" | "shop.order_fiscal_receipt" | "shop.order_payment" | "shop.order_pickup" | "shop.order_ready" | "shop.order_refund" | "shop.pricing_target" | "shop.product_create" | "shop.product_promote" | "shop.product_status" | "shop.product_update" | "shop.promotion_code_update" | "shop.stock_movement" | "shop.variant_archive" | "shop.variant_create" | "shop.variant_update" | "space.archive" | "space.cleaning_point_add" | "space.cleaning_point_delete" | "space.cleaning_point_update" | "space.cleaning_points_order" | "space.create" | "space.photo_add" | "space.photo_delete" | "space.photo_update" | "space.photos_order" | "space.restore" | "space.settings_update" | "space.unavailable" | "space.unavailable_end" | "space.update" | "training_goal.set" | "trial.accept" | "trial.attendance" | "trial.decline" | "trial_policy.update" | "undo.redo" | "undo.undo" | "video.archive" | "video.create" | "video.publish" | "video.update" | "website.domain_add" | "website.domain_instructions" | "website.domain_primary" | "website.domain_remove" | "website.draft_discard" | "website.publish" | "website.translations_keep" | "website.translations_machine" | "website.translations_save" | "website.update" | "workout.copy" | "workout.create" | "workout.delete" | "workout.duplicate" | "workout.exercise_matches" | "workout.goals_update" | "workout.publish" | "workout.reopen" | "workout.update" | "workout_folder.create" | "workout_folder.delete" | "workout_folder.update" | "workout_type.create" | "workout_type.merge" | "workout_type.update";
             /** @enum {string} */
             area: "members" | "money" | "packages" | "classes" | "training" | "spaces" | "shop" | "community" | "communication" | "staff_pay" | "settings";
             /** @description What the use case added: `changes` (field, before, after as text), and keys of its own (e.g. `kind`, `starts_on`, `ends_on`, `amount_cents`) */
@@ -40514,7 +41548,7 @@ export interface components {
         MemberActivityPage: {
             entries: {
                 /** @enum {string} */
-                action: "accounting_export.request" | "appointment.attendance" | "appointment.book" | "appointment.cancel" | "appointment.slot_cancel" | "appointment.slot_create" | "assigned_workout.create" | "assigned_workout.delete" | "assigned_workout.update" | "attendance.record" | "attendance.remove" | "automation.update" | "benefit.give" | "benefit.revoke" | "booking.approve" | "booking.reject" | "box_review.reply" | "box_review.report" | "box_screen.create" | "box_screen.delete" | "box_screen.override_end" | "box_screen.override_set" | "box_screen.pairing_code" | "box_screen.update" | "branch.archive" | "branch.create" | "branch.update" | "business.activation_request" | "card_surcharge.update" | "challenge.create" | "challenge.delete" | "challenge.update" | "channel.settings_save" | "channel.template_delete" | "channel.template_save" | "check_in.door_rotate" | "check_in.member" | "check_in.member_code_revoke" | "check_in.nfc_rotate" | "check_in.nfc_update" | "check_in.poster_rotate" | "check_in.poster_update" | "check_in.record" | "check_in.settings_update" | "class.booking_workout" | "class.create" | "class.day_workout_follow" | "class.delete" | "class.live_workout" | "class.series_create" | "class.state_change" | "class.update" | "class.workout_link" | "class.workouts_set" | "class_notice.send" | "class_type.create" | "class_type.delete" | "class_type.update" | "cleaning.area_archive" | "cleaning.area_create" | "cleaning.area_update" | "cleaning.finish" | "cleaning.schedule_delete" | "cleaning.schedule_set" | "cleaning.start" | "club.archive" | "club.create" | "club.member_remove" | "club.request_answer" | "club.update" | "coach_note.create" | "coach_note.delete" | "coach_note.update" | "coaching_relationship.create" | "coaching_relationship.end" | "community.group_decide" | "community.group_reopen" | "community.report_act" | "community.settings_update" | "contact.consent" | "contact.delete" | "contact.save" | "corporate.client_create" | "corporate.client_update" | "corporate.invoice_create" | "corporate.invoice_send" | "corporate.invoice_status" | "corporate.payment_record" | "corporate.payment_reverse" | "corporate.seat_add" | "corporate.seat_end" | "credit.apply" | "credit.create" | "credit.reverse" | "data_export.create" | "day_workout.delete" | "day_workout.set" | "demo_data.remove" | "demo_data.seed" | "document.request" | "document.request_cancel" | "document.requirement_set" | "document.settings_update" | "document.template_archive" | "document.template_create" | "document.template_publish" | "door.create" | "door.delete" | "door.token_rotate" | "door.unlock" | "door.update" | "email_sender.delete" | "email_sender.save" | "event.attendee_remove" | "event.cancel" | "event.check_in" | "event.cohost_answer" | "event.cohost_invite" | "event.cohost_remove" | "event.cohost_trial_offer" | "event.create" | "event.mark_paid" | "event.message" | "event.refund" | "event.trial_offer" | "event.update" | "finance_record.purge" | "fiscal.buyer_delete" | "fiscal.buyer_save" | "fiscal.connection_save" | "fiscal.convert_to_invoice" | "fiscal.credit_note" | "fiscal.document_email" | "fiscal.einvoice_retry" | "fiscal.export_settings_save" | "fiscal.identity_save" | "fiscal.null_receipt" | "fiscal.tax_rates_save" | "fiscal.till_retry" | "fiscal.transmission_retry" | "fitness_display.update" | "floor_plan.create" | "floor_plan.delete" | "floor_plan.update" | "follower_invite.send" | "form_review.complete" | "health_certificate.add" | "health_certificate.delete" | "import.apply" | "import.create" | "import.delete" | "import.invite" | "import.undo" | "injury.create" | "injury.heal" | "injury.reopen" | "injury.update" | "injury_warning.acknowledge" | "integration.delivery_replay" | "integration.email_list_delete" | "integration.email_list_save" | "integration.email_list_sync" | "integration.key_create" | "integration.key_revoke" | "integration.key_rotate" | "integration.unsubscribe_url_rotate" | "integration.webhook_create" | "integration.webhook_delete" | "integration.webhook_secret_rotate" | "integration.webhook_update" | "inventory.machine_archive" | "inventory.machine_create" | "inventory.machine_event" | "inventory.machine_place" | "inventory.machine_update" | "inventory.supply_archive" | "inventory.supply_create" | "inventory.supply_low" | "inventory.supply_movement" | "inventory.supply_update" | "invoice.create" | "invoice.file_attach" | "invoice.issue" | "invoice.renewal_create" | "invoice.update" | "invoice.void" | "join_request.accept" | "join_request.decline" | "lead.contacted" | "lead.convert" | "lead.create" | "lead.delete" | "lead.import" | "lead.move" | "lead.note" | "lead.opt_out" | "lead.task_add" | "lead.task_done" | "lead.update" | "logo.remove" | "logo.set" | "member.branches_change" | "member.class_placement" | "member.coach_scope_change" | "member.guest_create" | "member.home_branch_change" | "member.leave_record" | "member.leave_undo" | "member.programming" | "member.remove" | "member.risk_contacted" | "member.risk_snooze" | "member.role_change" | "member.status_reset" | "member.status_set" | "member.update" | "message.cancel" | "message.retry" | "message.send" | "metric.reset" | "metric.reset_undo" | "nutrition_plan.save" | "organization.archive" | "organization.transfer" | "package.assign" | "package.auto_renew" | "package.beneficiary_add" | "package.beneficiary_remove" | "package.create" | "package.end_reset" | "package.end_set" | "package.entitlements_refresh" | "package.freeze" | "package.freeze_cancel" | "package.removal_undo" | "package.remove" | "package.retire" | "package.update" | "package_audience.exception_add" | "package_audience.exception_remove" | "package_audience.featured_update" | "package_audience.package_update" | "package_audience.update" | "package_request.activate_unpaid" | "package_request.collect" | "package_request.decline" | "pay_item.archive" | "pay_item.create" | "pay_item.update" | "pay_period.adjustment_add" | "pay_period.adjustment_delete" | "pay_period.approve" | "pay_period.calculate" | "pay_period.create" | "pay_period.item_line_add" | "pay_period.item_restore" | "pay_period.line_basis" | "pay_period.reopen" | "pay_rule.archive" | "pay_rule.create" | "pay_rule.update" | "payment.card_link" | "payment.charge_dismiss" | "payment.charge_retry" | "payment.receipt_email" | "payment.receive" | "payment.record" | "payment.refund" | "payment.retry" | "payment.reverse" | "payment.terminal_cancel" | "payment.terminal_result" | "payment.terminal_start" | "payment_account.connect" | "payment_account.disconnect" | "payment_account.options" | "payment_account.save" | "perk.claim_revoke" | "perk.claim_use" | "perk.codes_add" | "perk.create" | "perk.delete" | "perk.expire" | "perk.pause" | "perk.publish" | "perk.update" | "programme.archive" | "programme.cover_remove" | "programme.cover_set" | "programme.create" | "programme.publish" | "programme.refund" | "programme.restore" | "programme.review_moderate" | "programme.update" | "promotion.code_create" | "promotion.create" | "promotion.redeem" | "public_profile.photo_add" | "public_profile.publish" | "public_profile.unpublish" | "public_profile.update" | "rank.award" | "rank.revoke" | "rank.skill_check" | "rank.skills_batch" | "rank_ladder.create" | "rank_ladder.delete" | "rank_ladder.update" | "receipt.create" | "reconciliation.match" | "reconciliation.record" | "reconciliation.unmatch" | "referral.approve" | "referral.create" | "referral.friend_gift" | "referral.reassign" | "referral.reject" | "referral.reward_create" | "referral.reward_given" | "referral.reward_status" | "referral.status" | "referral_program.create" | "referral_program.update" | "review.status" | "review_asks.update" | "role_access.change" | "scale_levels.update" | "scaling_suggestion.approve" | "scaling_suggestion.dismiss" | "season.create" | "season.enrollment_confirm" | "season.enrollment_decline" | "season.enrollment_remove" | "season.update" | "settings.ai" | "settings.onboarding" | "settings.recipe_apply" | "settings.time_zone" | "settings.update" | "shop.desk_sale" | "shop.order_cancel" | "shop.order_fiscal_receipt" | "shop.order_payment" | "shop.order_pickup" | "shop.order_ready" | "shop.order_refund" | "shop.pricing_target" | "shop.product_create" | "shop.product_promote" | "shop.product_status" | "shop.product_update" | "shop.promotion_code_update" | "shop.stock_movement" | "shop.variant_archive" | "shop.variant_create" | "shop.variant_update" | "space.archive" | "space.cleaning_point_add" | "space.cleaning_point_delete" | "space.cleaning_point_update" | "space.cleaning_points_order" | "space.create" | "space.photo_add" | "space.photo_delete" | "space.photo_update" | "space.photos_order" | "space.restore" | "space.settings_update" | "space.unavailable" | "space.unavailable_end" | "space.update" | "training_goal.set" | "trial.accept" | "trial.attendance" | "trial.decline" | "trial_policy.update" | "undo.redo" | "undo.undo" | "video.archive" | "video.create" | "video.publish" | "video.update" | "website.domain_add" | "website.domain_instructions" | "website.domain_primary" | "website.domain_remove" | "website.draft_discard" | "website.publish" | "website.translations_keep" | "website.translations_machine" | "website.translations_save" | "website.update" | "workout.copy" | "workout.create" | "workout.delete" | "workout.duplicate" | "workout.exercise_matches" | "workout.goals_update" | "workout.publish" | "workout.reopen" | "workout.update" | "workout_folder.create" | "workout_folder.delete" | "workout_folder.update" | "workout_type.create" | "workout_type.merge" | "workout_type.update";
+                action: "accounting_export.request" | "appointment.attendance" | "appointment.book" | "appointment.cancel" | "appointment.slot_cancel" | "appointment.slot_create" | "assigned_workout.create" | "assigned_workout.delete" | "assigned_workout.update" | "attendance.record" | "attendance.remove" | "automation.update" | "benefit.give" | "benefit.revoke" | "booking.approve" | "booking.reject" | "box_review.reply" | "box_review.report" | "box_screen.create" | "box_screen.delete" | "box_screen.override_end" | "box_screen.override_set" | "box_screen.pairing_code" | "box_screen.update" | "branch.archive" | "branch.create" | "branch.update" | "business.activation_request" | "card_surcharge.update" | "challenge.create" | "challenge.delete" | "challenge.update" | "channel.settings_save" | "channel.template_delete" | "channel.template_save" | "check_in.door_rotate" | "check_in.member" | "check_in.member_code_revoke" | "check_in.nfc_rotate" | "check_in.nfc_update" | "check_in.poster_rotate" | "check_in.poster_update" | "check_in.record" | "check_in.settings_update" | "class.booking_workout" | "class.create" | "class.day_workout_follow" | "class.delete" | "class.live_workout" | "class.series_create" | "class.state_change" | "class.update" | "class.workout_link" | "class.workouts_set" | "class_notice.send" | "class_type.create" | "class_type.delete" | "class_type.update" | "cleaning.area_archive" | "cleaning.area_create" | "cleaning.area_update" | "cleaning.finish" | "cleaning.schedule_delete" | "cleaning.schedule_set" | "cleaning.start" | "club.archive" | "club.create" | "club.member_remove" | "club.request_answer" | "club.update" | "coach_note.create" | "coach_note.delete" | "coach_note.update" | "coaching_relationship.create" | "coaching_relationship.end" | "community.group_decide" | "community.group_reopen" | "community.report_act" | "community.settings_update" | "contact.consent" | "contact.delete" | "contact.save" | "corporate.client_create" | "corporate.client_update" | "corporate.invoice_create" | "corporate.invoice_send" | "corporate.invoice_status" | "corporate.payment_record" | "corporate.payment_reverse" | "corporate.seat_add" | "corporate.seat_end" | "credit.apply" | "credit.create" | "credit.reverse" | "data_export.create" | "day_workout.delete" | "day_workout.set" | "demo_data.remove" | "demo_data.seed" | "document.request" | "document.request_cancel" | "document.requirement_set" | "document.settings_update" | "document.template_archive" | "document.template_create" | "document.template_publish" | "door.create" | "door.delete" | "door.token_rotate" | "door.unlock" | "door.update" | "email_sender.delete" | "email_sender.save" | "event.attendee_remove" | "event.cancel" | "event.check_in" | "event.cohost_answer" | "event.cohost_invite" | "event.cohost_remove" | "event.cohost_trial_offer" | "event.create" | "event.mark_paid" | "event.message" | "event.refund" | "event.trial_offer" | "event.update" | "finance_record.purge" | "fiscal.buyer_delete" | "fiscal.buyer_save" | "fiscal.connection_save" | "fiscal.convert_to_invoice" | "fiscal.credit_note" | "fiscal.document_email" | "fiscal.einvoice_retry" | "fiscal.export_settings_save" | "fiscal.identity_save" | "fiscal.null_receipt" | "fiscal.tax_rates_save" | "fiscal.till_retry" | "fiscal.transmission_retry" | "fitness_display.update" | "floor_plan.create" | "floor_plan.delete" | "floor_plan.update" | "follower_invite.send" | "form_review.complete" | "health_certificate.add" | "health_certificate.delete" | "import.apply" | "import.create" | "import.delete" | "import.invite" | "import.undo" | "injury.create" | "injury.heal" | "injury.reopen" | "injury.update" | "injury_warning.acknowledge" | "integration.delivery_replay" | "integration.email_list_delete" | "integration.email_list_save" | "integration.email_list_sync" | "integration.key_create" | "integration.key_revoke" | "integration.key_rotate" | "integration.unsubscribe_url_rotate" | "integration.webhook_create" | "integration.webhook_delete" | "integration.webhook_secret_rotate" | "integration.webhook_update" | "inventory.machine_archive" | "inventory.machine_create" | "inventory.machine_event" | "inventory.machine_place" | "inventory.machine_update" | "inventory.supply_archive" | "inventory.supply_create" | "inventory.supply_low" | "inventory.supply_movement" | "inventory.supply_update" | "invoice.create" | "invoice.file_attach" | "invoice.issue" | "invoice.renewal_create" | "invoice.update" | "invoice.void" | "join_request.accept" | "join_request.decline" | "lead.contacted" | "lead.convert" | "lead.create" | "lead.delete" | "lead.import" | "lead.move" | "lead.note" | "lead.opt_out" | "lead.task_add" | "lead.task_done" | "lead.update" | "logo.remove" | "logo.set" | "member.branches_change" | "member.class_placement" | "member.coach_scope_change" | "member.guest_create" | "member.home_branch_change" | "member.leave_record" | "member.leave_undo" | "member.programming" | "member.remove" | "member.risk_contacted" | "member.risk_snooze" | "member.role_change" | "member.status_reset" | "member.status_set" | "member.update" | "message.cancel" | "message.retry" | "message.send" | "metric.reset" | "metric.reset_undo" | "nutrition_plan.save" | "organization.archive" | "organization.transfer" | "package.assign" | "package.auto_renew" | "package.beneficiary_add" | "package.beneficiary_remove" | "package.create" | "package.end_reset" | "package.end_set" | "package.entitlements_refresh" | "package.freeze" | "package.freeze_cancel" | "package.removal_undo" | "package.remove" | "package.retire" | "package.update" | "package_audience.exception_add" | "package_audience.exception_remove" | "package_audience.featured_update" | "package_audience.package_update" | "package_audience.update" | "package_request.activate_unpaid" | "package_request.collect" | "package_request.decline" | "pay_item.archive" | "pay_item.create" | "pay_item.update" | "pay_period.adjustment_add" | "pay_period.adjustment_delete" | "pay_period.approve" | "pay_period.calculate" | "pay_period.create" | "pay_period.item_line_add" | "pay_period.item_restore" | "pay_period.line_basis" | "pay_period.reopen" | "pay_rule.archive" | "pay_rule.create" | "pay_rule.update" | "payment.card_link" | "payment.charge_dismiss" | "payment.charge_retry" | "payment.receipt_email" | "payment.receive" | "payment.record" | "payment.refund" | "payment.retry" | "payment.reverse" | "payment.terminal_cancel" | "payment.terminal_result" | "payment.terminal_start" | "payment_account.connect" | "payment_account.disconnect" | "payment_account.options" | "payment_account.save" | "perk.claim_revoke" | "perk.claim_use" | "perk.codes_add" | "perk.create" | "perk.delete" | "perk.expire" | "perk.pause" | "perk.publish" | "perk.update" | "programme.archive" | "programme.cover_remove" | "programme.cover_set" | "programme.create" | "programme.publish" | "programme.refund" | "programme.restore" | "programme.review_moderate" | "programme.update" | "promotion.code_create" | "promotion.create" | "promotion.redeem" | "public_profile.photo_add" | "public_profile.publish" | "public_profile.unpublish" | "public_profile.update" | "rank.award" | "rank.revoke" | "rank.skill_check" | "rank.skills_batch" | "rank_ladder.create" | "rank_ladder.delete" | "rank_ladder.update" | "receipt.create" | "reconciliation.match" | "reconciliation.record" | "reconciliation.unmatch" | "referral.approve" | "referral.create" | "referral.friend_gift" | "referral.reassign" | "referral.reject" | "referral.reward_create" | "referral.reward_given" | "referral.reward_status" | "referral.status" | "referral_program.create" | "referral_program.update" | "relation_request.accept" | "relation_request.decline" | "review.status" | "review_asks.update" | "role_access.change" | "scale_levels.update" | "scaling_suggestion.approve" | "scaling_suggestion.dismiss" | "season.create" | "season.enrollment_confirm" | "season.enrollment_decline" | "season.enrollment_remove" | "season.update" | "settings.ai" | "settings.onboarding" | "settings.recipe_apply" | "settings.time_zone" | "settings.update" | "shop.desk_sale" | "shop.order_cancel" | "shop.order_fiscal_receipt" | "shop.order_payment" | "shop.order_pickup" | "shop.order_ready" | "shop.order_refund" | "shop.pricing_target" | "shop.product_create" | "shop.product_promote" | "shop.product_status" | "shop.product_update" | "shop.promotion_code_update" | "shop.stock_movement" | "shop.variant_archive" | "shop.variant_create" | "shop.variant_update" | "space.archive" | "space.cleaning_point_add" | "space.cleaning_point_delete" | "space.cleaning_point_update" | "space.cleaning_points_order" | "space.create" | "space.photo_add" | "space.photo_delete" | "space.photo_update" | "space.photos_order" | "space.restore" | "space.settings_update" | "space.unavailable" | "space.unavailable_end" | "space.update" | "training_goal.set" | "trial.accept" | "trial.attendance" | "trial.decline" | "trial_policy.update" | "undo.redo" | "undo.undo" | "video.archive" | "video.create" | "video.publish" | "video.update" | "website.domain_add" | "website.domain_instructions" | "website.domain_primary" | "website.domain_remove" | "website.draft_discard" | "website.publish" | "website.translations_keep" | "website.translations_machine" | "website.translations_save" | "website.update" | "workout.copy" | "workout.create" | "workout.delete" | "workout.duplicate" | "workout.exercise_matches" | "workout.goals_update" | "workout.publish" | "workout.reopen" | "workout.update" | "workout_folder.create" | "workout_folder.delete" | "workout_folder.update" | "workout_type.create" | "workout_type.merge" | "workout_type.update";
                 /** @enum {string} */
                 area: "members" | "money" | "packages" | "classes" | "training" | "spaces" | "shop" | "community" | "communication" | "staff_pay" | "settings";
                 /** @description What the use case added: `changes` (field, before, after as text), and keys of its own (e.g. `kind`, `starts_on`, `ends_on`, `amount_cents`) */
@@ -41372,6 +42406,76 @@ export interface components {
                 source_url?: string | null;
                 status?: string | null;
                 title?: string | null;
+            }[];
+        };
+        /** MyBoxRelation */
+        MyBoxRelation: {
+            /**
+             * Format: date
+             * @description The day after the person's last booked class, when they have one
+             */
+            after_bookings_on: string | null;
+            offers_online: boolean;
+            organization: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+                /** @enum {string} */
+                provider_kind: "gym" | "coach" | "organiser";
+                slug: string;
+            };
+            /** @enum {string} */
+            relation: "member" | "athlete" | "both";
+            request: {
+                /** @enum {string|null} */
+                from_relation: "member" | "athlete" | "both" | null;
+                /** Format: uuid */
+                id: string;
+                /** Format: date-time */
+                requested_at: string;
+                /** Format: date */
+                starts_on: string | null;
+                /** @enum {string} */
+                status: "requested" | "scheduled" | "applied" | "declined" | "cancelled";
+                /** @enum {string} */
+                to_relation: "member" | "athlete" | "both";
+            } | null;
+            staff: boolean;
+        };
+        /** MyBoxRelationList */
+        MyBoxRelationList: {
+            boxes: {
+                /**
+                 * Format: date
+                 * @description The day after the person's last booked class, when they have one
+                 */
+                after_bookings_on: string | null;
+                offers_online: boolean;
+                organization: {
+                    /** Format: uuid */
+                    id: string;
+                    name: string;
+                    /** @enum {string} */
+                    provider_kind: "gym" | "coach" | "organiser";
+                    slug: string;
+                };
+                /** @enum {string} */
+                relation: "member" | "athlete" | "both";
+                request: {
+                    /** @enum {string|null} */
+                    from_relation: "member" | "athlete" | "both" | null;
+                    /** Format: uuid */
+                    id: string;
+                    /** Format: date-time */
+                    requested_at: string;
+                    /** Format: date */
+                    starts_on: string | null;
+                    /** @enum {string} */
+                    status: "requested" | "scheduled" | "applied" | "declined" | "cancelled";
+                    /** @enum {string} */
+                    to_relation: "member" | "athlete" | "both";
+                } | null;
+                staff: boolean;
             }[];
         };
         /** MyBoxReview */
@@ -43977,6 +45081,13 @@ export interface components {
         PeopleSearchPerson: {
             avatar_url?: string | null;
             buddy: boolean;
+            /** CoachBadge */
+            coach_badge?: {
+                /** @description Names of the published boxes they coach at */
+                coach_at: string[];
+                /** @description Owns an independent coach's practice */
+                independent: boolean;
+            } | null;
             handle?: string | null;
             /** Format: uuid */
             id: string;
@@ -43991,6 +45102,13 @@ export interface components {
             people: {
                 avatar_url?: string | null;
                 buddy: boolean;
+                /** CoachBadge */
+                coach_badge?: {
+                    /** @description Names of the published boxes they coach at */
+                    coach_at: string[];
+                    /** @description Owns an independent coach's practice */
+                    independent: boolean;
+                } | null;
                 handle?: string | null;
                 /** Format: uuid */
                 id: string;
@@ -44548,6 +45666,13 @@ export interface components {
             } | null;
             person: {
                 avatar_url?: string | null;
+                /** CoachBadge */
+                coach_badge?: {
+                    /** @description Names of the published boxes they coach at */
+                    coach_at: string[];
+                    /** @description Owns an independent coach's practice */
+                    independent: boolean;
+                } | null;
                 handle?: string | null;
                 /** Format: uuid */
                 id: string;
@@ -44746,6 +45871,13 @@ export interface components {
                 /** CommunityAuthor */
                 author: {
                     avatar_url?: string | null;
+                    /** CoachBadge */
+                    coach_badge?: {
+                        /** @description Names of the published boxes they coach at */
+                        coach_at: string[];
+                        /** @description Owns an independent coach's practice */
+                        independent: boolean;
+                    } | null;
                     /** Format: uuid */
                     id: string;
                     nickname?: string | null;
@@ -44828,6 +45960,13 @@ export interface components {
                     /** @description Who's going, for people who can see the club (a preview in lists, everyone on the event page); null for everyone else, who see going_count */
                     goers?: {
                         avatar_url?: string | null;
+                        /** CoachBadge */
+                        coach_badge?: {
+                            /** @description Names of the published boxes they coach at */
+                            coach_at: string[];
+                            /** @description Owns an independent coach's practice */
+                            independent: boolean;
+                        } | null;
                         /** Format: uuid */
                         id: string;
                         nickname?: string | null;
@@ -44862,6 +46001,13 @@ export interface components {
                          */
                         person?: {
                             avatar_url?: string | null;
+                            /** CoachBadge */
+                            coach_badge?: {
+                                /** @description Names of the published boxes they coach at */
+                                coach_at: string[];
+                                /** @description Owns an independent coach's practice */
+                                independent: boolean;
+                            } | null;
                             /** Format: uuid */
                             id: string;
                             nickname?: string | null;
@@ -44878,6 +46024,13 @@ export interface components {
                         /** CommunityAuthor */
                         inviter: {
                             avatar_url?: string | null;
+                            /** CoachBadge */
+                            coach_badge?: {
+                                /** @description Names of the published boxes they coach at */
+                                coach_at: string[];
+                                /** @description Owns an independent coach's practice */
+                                independent: boolean;
+                            } | null;
                             /** Format: uuid */
                             id: string;
                             nickname?: string | null;
@@ -45045,6 +46198,13 @@ export interface components {
             box_id?: string | null;
             /** @description ADR-193: you follow each other */
             buddy: boolean;
+            /** CoachBadge */
+            coach_badge?: {
+                /** @description Names of the published boxes they coach at */
+                coach_at: string[];
+                /** @description Owns an independent coach's practice */
+                independent: boolean;
+            } | null;
             /**
              * FollowGroups
              * @description ADR-193: the person's follows of people in three groups that never overlap: Buddies (both ways), people who follow them only, people they follow only
@@ -48176,6 +49336,13 @@ export interface components {
             /** CommunityAuthor */
             coach: {
                 avatar_url?: string | null;
+                /** CoachBadge */
+                coach_badge?: {
+                    /** @description Names of the published boxes they coach at */
+                    coach_at: string[];
+                    /** @description Owns an independent coach's practice */
+                    independent: boolean;
+                } | null;
                 /** Format: uuid */
                 id: string;
                 nickname?: string | null;
@@ -48191,6 +49358,13 @@ export interface components {
                 /** CommunityAuthor */
                 person: {
                     avatar_url?: string | null;
+                    /** CoachBadge */
+                    coach_badge?: {
+                        /** @description Names of the published boxes they coach at */
+                        coach_at: string[];
+                        /** @description Owns an independent coach's practice */
+                        independent: boolean;
+                    } | null;
                     /** Format: uuid */
                     id: string;
                     nickname?: string | null;
@@ -48228,6 +49402,13 @@ export interface components {
             /** CommunityAuthor */
             person: {
                 avatar_url?: string | null;
+                /** CoachBadge */
+                coach_badge?: {
+                    /** @description Names of the published boxes they coach at */
+                    coach_at: string[];
+                    /** @description Owns an independent coach's practice */
+                    independent: boolean;
+                } | null;
                 /** Format: uuid */
                 id: string;
                 nickname?: string | null;
@@ -48256,6 +49437,13 @@ export interface components {
                 /** CommunityAuthor */
                 coach: {
                     avatar_url?: string | null;
+                    /** CoachBadge */
+                    coach_badge?: {
+                        /** @description Names of the published boxes they coach at */
+                        coach_at: string[];
+                        /** @description Owns an independent coach's practice */
+                        independent: boolean;
+                    } | null;
                     /** Format: uuid */
                     id: string;
                     nickname?: string | null;
@@ -48271,6 +49459,13 @@ export interface components {
                     /** CommunityAuthor */
                     person: {
                         avatar_url?: string | null;
+                        /** CoachBadge */
+                        coach_badge?: {
+                            /** @description Names of the published boxes they coach at */
+                            coach_at: string[];
+                            /** @description Owns an independent coach's practice */
+                            independent: boolean;
+                        } | null;
                         /** Format: uuid */
                         id: string;
                         nickname?: string | null;
@@ -48301,6 +49496,13 @@ export interface components {
                 /** CommunityAuthor */
                 coach: {
                     avatar_url?: string | null;
+                    /** CoachBadge */
+                    coach_badge?: {
+                        /** @description Names of the published boxes they coach at */
+                        coach_at: string[];
+                        /** @description Owns an independent coach's practice */
+                        independent: boolean;
+                    } | null;
                     /** Format: uuid */
                     id: string;
                     nickname?: string | null;
@@ -48316,6 +49518,13 @@ export interface components {
                     /** CommunityAuthor */
                     person: {
                         avatar_url?: string | null;
+                        /** CoachBadge */
+                        coach_badge?: {
+                            /** @description Names of the published boxes they coach at */
+                            coach_at: string[];
+                            /** @description Owns an independent coach's practice */
+                            independent: boolean;
+                        } | null;
                         /** Format: uuid */
                         id: string;
                         nickname?: string | null;
@@ -48333,6 +49542,13 @@ export interface components {
             can_create: boolean;
             clients: {
                 avatar_url?: string | null;
+                /** CoachBadge */
+                coach_badge?: {
+                    /** @description Names of the published boxes they coach at */
+                    coach_at: string[];
+                    /** @description Owns an independent coach's practice */
+                    independent: boolean;
+                } | null;
                 /** Format: uuid */
                 id: string;
                 nickname?: string | null;
@@ -48346,6 +49562,13 @@ export interface components {
                 /** CommunityAuthor */
                 coach: {
                     avatar_url?: string | null;
+                    /** CoachBadge */
+                    coach_badge?: {
+                        /** @description Names of the published boxes they coach at */
+                        coach_at: string[];
+                        /** @description Owns an independent coach's practice */
+                        independent: boolean;
+                    } | null;
                     /** Format: uuid */
                     id: string;
                     nickname?: string | null;
@@ -48361,6 +49584,13 @@ export interface components {
                     /** CommunityAuthor */
                     person: {
                         avatar_url?: string | null;
+                        /** CoachBadge */
+                        coach_badge?: {
+                            /** @description Names of the published boxes they coach at */
+                            coach_at: string[];
+                            /** @description Owns an independent coach's practice */
+                            independent: boolean;
+                        } | null;
                         /** Format: uuid */
                         id: string;
                         nickname?: string | null;
@@ -48383,6 +49613,13 @@ export interface components {
                 /** CommunityAuthor */
                 coach: {
                     avatar_url?: string | null;
+                    /** CoachBadge */
+                    coach_badge?: {
+                        /** @description Names of the published boxes they coach at */
+                        coach_at: string[];
+                        /** @description Owns an independent coach's practice */
+                        independent: boolean;
+                    } | null;
                     /** Format: uuid */
                     id: string;
                     nickname?: string | null;
@@ -48398,6 +49635,13 @@ export interface components {
                     /** CommunityAuthor */
                     person: {
                         avatar_url?: string | null;
+                        /** CoachBadge */
+                        coach_badge?: {
+                            /** @description Names of the published boxes they coach at */
+                            coach_at: string[];
+                            /** @description Owns an independent coach's practice */
+                            independent: boolean;
+                        } | null;
                         /** Format: uuid */
                         id: string;
                         nickname?: string | null;
@@ -48420,6 +49664,13 @@ export interface components {
                 /** CommunityAuthor */
                 coach: {
                     avatar_url?: string | null;
+                    /** CoachBadge */
+                    coach_badge?: {
+                        /** @description Names of the published boxes they coach at */
+                        coach_at: string[];
+                        /** @description Owns an independent coach's practice */
+                        independent: boolean;
+                    } | null;
                     /** Format: uuid */
                     id: string;
                     nickname?: string | null;
@@ -48435,6 +49686,13 @@ export interface components {
                     /** CommunityAuthor */
                     person: {
                         avatar_url?: string | null;
+                        /** CoachBadge */
+                        coach_badge?: {
+                            /** @description Names of the published boxes they coach at */
+                            coach_at: string[];
+                            /** @description Owns an independent coach's practice */
+                            independent: boolean;
+                        } | null;
                         /** Format: uuid */
                         id: string;
                         nickname?: string | null;
@@ -48560,6 +49818,13 @@ export interface components {
                 /** CommunityAuthor */
                 author: {
                     avatar_url?: string | null;
+                    /** CoachBadge */
+                    coach_badge?: {
+                        /** @description Names of the published boxes they coach at */
+                        coach_at: string[];
+                        /** @description Owns an independent coach's practice */
+                        independent: boolean;
+                    } | null;
                     /** Format: uuid */
                     id: string;
                     nickname?: string | null;
@@ -48642,6 +49907,13 @@ export interface components {
                     /** @description Who's going, for people who can see the club (a preview in lists, everyone on the event page); null for everyone else, who see going_count */
                     goers?: {
                         avatar_url?: string | null;
+                        /** CoachBadge */
+                        coach_badge?: {
+                            /** @description Names of the published boxes they coach at */
+                            coach_at: string[];
+                            /** @description Owns an independent coach's practice */
+                            independent: boolean;
+                        } | null;
                         /** Format: uuid */
                         id: string;
                         nickname?: string | null;
@@ -48676,6 +49948,13 @@ export interface components {
                          */
                         person?: {
                             avatar_url?: string | null;
+                            /** CoachBadge */
+                            coach_badge?: {
+                                /** @description Names of the published boxes they coach at */
+                                coach_at: string[];
+                                /** @description Owns an independent coach's practice */
+                                independent: boolean;
+                            } | null;
                             /** Format: uuid */
                             id: string;
                             nickname?: string | null;
@@ -48692,6 +49971,13 @@ export interface components {
                         /** CommunityAuthor */
                         inviter: {
                             avatar_url?: string | null;
+                            /** CoachBadge */
+                            coach_badge?: {
+                                /** @description Names of the published boxes they coach at */
+                                coach_at: string[];
+                                /** @description Owns an independent coach's practice */
+                                independent: boolean;
+                            } | null;
                             /** Format: uuid */
                             id: string;
                             nickname?: string | null;
@@ -48928,6 +50214,13 @@ export interface components {
                     /** CommunityAuthor */
                     person: {
                         avatar_url?: string | null;
+                        /** CoachBadge */
+                        coach_badge?: {
+                            /** @description Names of the published boxes they coach at */
+                            coach_at: string[];
+                            /** @description Owns an independent coach's practice */
+                            independent: boolean;
+                        } | null;
                         /** Format: uuid */
                         id: string;
                         nickname?: string | null;
@@ -48945,6 +50238,13 @@ export interface components {
                     /** CommunityAuthor */
                     person: {
                         avatar_url?: string | null;
+                        /** CoachBadge */
+                        coach_badge?: {
+                            /** @description Names of the published boxes they coach at */
+                            coach_at: string[];
+                            /** @description Owns an independent coach's practice */
+                            independent: boolean;
+                        } | null;
                         /** Format: uuid */
                         id: string;
                         nickname?: string | null;
@@ -54511,6 +55811,83 @@ export interface components {
             /** @description Marks the execution has now */
             total: number;
         };
+        /** StaffBoxRelationRequest */
+        StaffBoxRelationRequest: {
+            /** Format: date-time */
+            decided_at: string | null;
+            /** @enum {string|null} */
+            from_relation: "member" | "athlete" | "both" | null;
+            /** Format: uuid */
+            id: string;
+            person: {
+                avatar_url: string | null;
+                handle: string | null;
+                /** Format: uuid */
+                id: string;
+                nickname: string;
+            } | null;
+            /** Format: date-time */
+            requested_at: string;
+            /** Format: date */
+            starts_on: string | null;
+            /** @enum {string} */
+            status: "requested" | "scheduled" | "applied" | "declined" | "cancelled";
+            /** @enum {string} */
+            to_relation: "member" | "athlete" | "both";
+        };
+        /** StaffBoxRelationRequestList */
+        StaffBoxRelationRequestList: {
+            requests: {
+                /** Format: date-time */
+                decided_at: string | null;
+                /** @enum {string|null} */
+                from_relation: "member" | "athlete" | "both" | null;
+                /** Format: uuid */
+                id: string;
+                person: {
+                    avatar_url: string | null;
+                    handle: string | null;
+                    /** Format: uuid */
+                    id: string;
+                    nickname: string;
+                } | null;
+                /** Format: date-time */
+                requested_at: string;
+                /** Format: date */
+                starts_on: string | null;
+                /** @enum {string} */
+                status: "requested" | "scheduled" | "applied" | "declined" | "cancelled";
+                /** @enum {string} */
+                to_relation: "member" | "athlete" | "both";
+            }[];
+        };
+        /** StaffBoxRelationRequestResponse */
+        StaffBoxRelationRequestResponse: {
+            /** StaffBoxRelationRequest */
+            request: {
+                /** Format: date-time */
+                decided_at: string | null;
+                /** @enum {string|null} */
+                from_relation: "member" | "athlete" | "both" | null;
+                /** Format: uuid */
+                id: string;
+                person: {
+                    avatar_url: string | null;
+                    handle: string | null;
+                    /** Format: uuid */
+                    id: string;
+                    nickname: string;
+                } | null;
+                /** Format: date-time */
+                requested_at: string;
+                /** Format: date */
+                starts_on: string | null;
+                /** @enum {string} */
+                status: "requested" | "scheduled" | "applied" | "declined" | "cancelled";
+                /** @enum {string} */
+                to_relation: "member" | "athlete" | "both";
+            };
+        };
         /** StaffCommunityEvent */
         StaffCommunityEvent: {
             /** CommunityEventAttendees */
@@ -54526,6 +55903,13 @@ export interface components {
                     /** CommunityAuthor */
                     invited_by?: {
                         avatar_url?: string | null;
+                        /** CoachBadge */
+                        coach_badge?: {
+                            /** @description Names of the published boxes they coach at */
+                            coach_at: string[];
+                            /** @description Owns an independent coach's practice */
+                            independent: boolean;
+                        } | null;
                         /** Format: uuid */
                         id: string;
                         nickname?: string | null;
@@ -54542,6 +55926,13 @@ export interface components {
                     /** CommunityAuthor */
                     person: {
                         avatar_url?: string | null;
+                        /** CoachBadge */
+                        coach_badge?: {
+                            /** @description Names of the published boxes they coach at */
+                            coach_at: string[];
+                            /** @description Owns an independent coach's practice */
+                            independent: boolean;
+                        } | null;
                         /** Format: uuid */
                         id: string;
                         nickname?: string | null;
@@ -54561,6 +55952,13 @@ export interface components {
                     /** CommunityAuthor */
                     removed_by?: {
                         avatar_url?: string | null;
+                        /** CoachBadge */
+                        coach_badge?: {
+                            /** @description Names of the published boxes they coach at */
+                            coach_at: string[];
+                            /** @description Owns an independent coach's practice */
+                            independent: boolean;
+                        } | null;
                         /** Format: uuid */
                         id: string;
                         nickname?: string | null;
@@ -54583,6 +55981,13 @@ export interface components {
                     /** CommunityAuthor */
                     invited_by?: {
                         avatar_url?: string | null;
+                        /** CoachBadge */
+                        coach_badge?: {
+                            /** @description Names of the published boxes they coach at */
+                            coach_at: string[];
+                            /** @description Owns an independent coach's practice */
+                            independent: boolean;
+                        } | null;
                         /** Format: uuid */
                         id: string;
                         nickname?: string | null;
@@ -54599,6 +56004,13 @@ export interface components {
                     /** CommunityAuthor */
                     person: {
                         avatar_url?: string | null;
+                        /** CoachBadge */
+                        coach_badge?: {
+                            /** @description Names of the published boxes they coach at */
+                            coach_at: string[];
+                            /** @description Owns an independent coach's practice */
+                            independent: boolean;
+                        } | null;
                         /** Format: uuid */
                         id: string;
                         nickname?: string | null;
@@ -54618,6 +56030,13 @@ export interface components {
                     /** CommunityAuthor */
                     removed_by?: {
                         avatar_url?: string | null;
+                        /** CoachBadge */
+                        coach_badge?: {
+                            /** @description Names of the published boxes they coach at */
+                            coach_at: string[];
+                            /** @description Owns an independent coach's practice */
+                            independent: boolean;
+                        } | null;
                         /** Format: uuid */
                         id: string;
                         nickname?: string | null;
@@ -54640,6 +56059,13 @@ export interface components {
                     /** CommunityAuthor */
                     invited_by?: {
                         avatar_url?: string | null;
+                        /** CoachBadge */
+                        coach_badge?: {
+                            /** @description Names of the published boxes they coach at */
+                            coach_at: string[];
+                            /** @description Owns an independent coach's practice */
+                            independent: boolean;
+                        } | null;
                         /** Format: uuid */
                         id: string;
                         nickname?: string | null;
@@ -54656,6 +56082,13 @@ export interface components {
                     /** CommunityAuthor */
                     person: {
                         avatar_url?: string | null;
+                        /** CoachBadge */
+                        coach_badge?: {
+                            /** @description Names of the published boxes they coach at */
+                            coach_at: string[];
+                            /** @description Owns an independent coach's practice */
+                            independent: boolean;
+                        } | null;
                         /** Format: uuid */
                         id: string;
                         nickname?: string | null;
@@ -54675,6 +56108,13 @@ export interface components {
                     /** CommunityAuthor */
                     removed_by?: {
                         avatar_url?: string | null;
+                        /** CoachBadge */
+                        coach_badge?: {
+                            /** @description Names of the published boxes they coach at */
+                            coach_at: string[];
+                            /** @description Owns an independent coach's practice */
+                            independent: boolean;
+                        } | null;
                         /** Format: uuid */
                         id: string;
                         nickname?: string | null;
@@ -54739,6 +56179,13 @@ export interface components {
             /** @description Who's going, for people who can see the club (a preview in lists, everyone on the event page); null for everyone else, who see going_count */
             goers?: {
                 avatar_url?: string | null;
+                /** CoachBadge */
+                coach_badge?: {
+                    /** @description Names of the published boxes they coach at */
+                    coach_at: string[];
+                    /** @description Owns an independent coach's practice */
+                    independent: boolean;
+                } | null;
                 /** Format: uuid */
                 id: string;
                 nickname?: string | null;
@@ -54773,6 +56220,13 @@ export interface components {
                  */
                 person?: {
                     avatar_url?: string | null;
+                    /** CoachBadge */
+                    coach_badge?: {
+                        /** @description Names of the published boxes they coach at */
+                        coach_at: string[];
+                        /** @description Owns an independent coach's practice */
+                        independent: boolean;
+                    } | null;
                     /** Format: uuid */
                     id: string;
                     nickname?: string | null;
@@ -54789,6 +56243,13 @@ export interface components {
                 /** CommunityAuthor */
                 inviter: {
                     avatar_url?: string | null;
+                    /** CoachBadge */
+                    coach_badge?: {
+                        /** @description Names of the published boxes they coach at */
+                        coach_at: string[];
+                        /** @description Owns an independent coach's practice */
+                        independent: boolean;
+                    } | null;
                     /** Format: uuid */
                     id: string;
                     nickname?: string | null;
@@ -54902,6 +56363,13 @@ export interface components {
                         /** CommunityAuthor */
                         invited_by?: {
                             avatar_url?: string | null;
+                            /** CoachBadge */
+                            coach_badge?: {
+                                /** @description Names of the published boxes they coach at */
+                                coach_at: string[];
+                                /** @description Owns an independent coach's practice */
+                                independent: boolean;
+                            } | null;
                             /** Format: uuid */
                             id: string;
                             nickname?: string | null;
@@ -54918,6 +56386,13 @@ export interface components {
                         /** CommunityAuthor */
                         person: {
                             avatar_url?: string | null;
+                            /** CoachBadge */
+                            coach_badge?: {
+                                /** @description Names of the published boxes they coach at */
+                                coach_at: string[];
+                                /** @description Owns an independent coach's practice */
+                                independent: boolean;
+                            } | null;
                             /** Format: uuid */
                             id: string;
                             nickname?: string | null;
@@ -54937,6 +56412,13 @@ export interface components {
                         /** CommunityAuthor */
                         removed_by?: {
                             avatar_url?: string | null;
+                            /** CoachBadge */
+                            coach_badge?: {
+                                /** @description Names of the published boxes they coach at */
+                                coach_at: string[];
+                                /** @description Owns an independent coach's practice */
+                                independent: boolean;
+                            } | null;
                             /** Format: uuid */
                             id: string;
                             nickname?: string | null;
@@ -54959,6 +56441,13 @@ export interface components {
                         /** CommunityAuthor */
                         invited_by?: {
                             avatar_url?: string | null;
+                            /** CoachBadge */
+                            coach_badge?: {
+                                /** @description Names of the published boxes they coach at */
+                                coach_at: string[];
+                                /** @description Owns an independent coach's practice */
+                                independent: boolean;
+                            } | null;
                             /** Format: uuid */
                             id: string;
                             nickname?: string | null;
@@ -54975,6 +56464,13 @@ export interface components {
                         /** CommunityAuthor */
                         person: {
                             avatar_url?: string | null;
+                            /** CoachBadge */
+                            coach_badge?: {
+                                /** @description Names of the published boxes they coach at */
+                                coach_at: string[];
+                                /** @description Owns an independent coach's practice */
+                                independent: boolean;
+                            } | null;
                             /** Format: uuid */
                             id: string;
                             nickname?: string | null;
@@ -54994,6 +56490,13 @@ export interface components {
                         /** CommunityAuthor */
                         removed_by?: {
                             avatar_url?: string | null;
+                            /** CoachBadge */
+                            coach_badge?: {
+                                /** @description Names of the published boxes they coach at */
+                                coach_at: string[];
+                                /** @description Owns an independent coach's practice */
+                                independent: boolean;
+                            } | null;
                             /** Format: uuid */
                             id: string;
                             nickname?: string | null;
@@ -55016,6 +56519,13 @@ export interface components {
                         /** CommunityAuthor */
                         invited_by?: {
                             avatar_url?: string | null;
+                            /** CoachBadge */
+                            coach_badge?: {
+                                /** @description Names of the published boxes they coach at */
+                                coach_at: string[];
+                                /** @description Owns an independent coach's practice */
+                                independent: boolean;
+                            } | null;
                             /** Format: uuid */
                             id: string;
                             nickname?: string | null;
@@ -55032,6 +56542,13 @@ export interface components {
                         /** CommunityAuthor */
                         person: {
                             avatar_url?: string | null;
+                            /** CoachBadge */
+                            coach_badge?: {
+                                /** @description Names of the published boxes they coach at */
+                                coach_at: string[];
+                                /** @description Owns an independent coach's practice */
+                                independent: boolean;
+                            } | null;
                             /** Format: uuid */
                             id: string;
                             nickname?: string | null;
@@ -55051,6 +56568,13 @@ export interface components {
                         /** CommunityAuthor */
                         removed_by?: {
                             avatar_url?: string | null;
+                            /** CoachBadge */
+                            coach_badge?: {
+                                /** @description Names of the published boxes they coach at */
+                                coach_at: string[];
+                                /** @description Owns an independent coach's practice */
+                                independent: boolean;
+                            } | null;
                             /** Format: uuid */
                             id: string;
                             nickname?: string | null;
@@ -55115,6 +56639,13 @@ export interface components {
                 /** @description Who's going, for people who can see the club (a preview in lists, everyone on the event page); null for everyone else, who see going_count */
                 goers?: {
                     avatar_url?: string | null;
+                    /** CoachBadge */
+                    coach_badge?: {
+                        /** @description Names of the published boxes they coach at */
+                        coach_at: string[];
+                        /** @description Owns an independent coach's practice */
+                        independent: boolean;
+                    } | null;
                     /** Format: uuid */
                     id: string;
                     nickname?: string | null;
@@ -55149,6 +56680,13 @@ export interface components {
                      */
                     person?: {
                         avatar_url?: string | null;
+                        /** CoachBadge */
+                        coach_badge?: {
+                            /** @description Names of the published boxes they coach at */
+                            coach_at: string[];
+                            /** @description Owns an independent coach's practice */
+                            independent: boolean;
+                        } | null;
                         /** Format: uuid */
                         id: string;
                         nickname?: string | null;
@@ -55165,6 +56703,13 @@ export interface components {
                     /** CommunityAuthor */
                     inviter: {
                         avatar_url?: string | null;
+                        /** CoachBadge */
+                        coach_badge?: {
+                            /** @description Names of the published boxes they coach at */
+                            coach_at: string[];
+                            /** @description Owns an independent coach's practice */
+                            independent: boolean;
+                        } | null;
                         /** Format: uuid */
                         id: string;
                         nickname?: string | null;
@@ -55328,6 +56873,13 @@ export interface components {
                         /** CommunityAuthor */
                         invited_by?: {
                             avatar_url?: string | null;
+                            /** CoachBadge */
+                            coach_badge?: {
+                                /** @description Names of the published boxes they coach at */
+                                coach_at: string[];
+                                /** @description Owns an independent coach's practice */
+                                independent: boolean;
+                            } | null;
                             /** Format: uuid */
                             id: string;
                             nickname?: string | null;
@@ -55344,6 +56896,13 @@ export interface components {
                         /** CommunityAuthor */
                         person: {
                             avatar_url?: string | null;
+                            /** CoachBadge */
+                            coach_badge?: {
+                                /** @description Names of the published boxes they coach at */
+                                coach_at: string[];
+                                /** @description Owns an independent coach's practice */
+                                independent: boolean;
+                            } | null;
                             /** Format: uuid */
                             id: string;
                             nickname?: string | null;
@@ -55363,6 +56922,13 @@ export interface components {
                         /** CommunityAuthor */
                         removed_by?: {
                             avatar_url?: string | null;
+                            /** CoachBadge */
+                            coach_badge?: {
+                                /** @description Names of the published boxes they coach at */
+                                coach_at: string[];
+                                /** @description Owns an independent coach's practice */
+                                independent: boolean;
+                            } | null;
                             /** Format: uuid */
                             id: string;
                             nickname?: string | null;
@@ -55385,6 +56951,13 @@ export interface components {
                         /** CommunityAuthor */
                         invited_by?: {
                             avatar_url?: string | null;
+                            /** CoachBadge */
+                            coach_badge?: {
+                                /** @description Names of the published boxes they coach at */
+                                coach_at: string[];
+                                /** @description Owns an independent coach's practice */
+                                independent: boolean;
+                            } | null;
                             /** Format: uuid */
                             id: string;
                             nickname?: string | null;
@@ -55401,6 +56974,13 @@ export interface components {
                         /** CommunityAuthor */
                         person: {
                             avatar_url?: string | null;
+                            /** CoachBadge */
+                            coach_badge?: {
+                                /** @description Names of the published boxes they coach at */
+                                coach_at: string[];
+                                /** @description Owns an independent coach's practice */
+                                independent: boolean;
+                            } | null;
                             /** Format: uuid */
                             id: string;
                             nickname?: string | null;
@@ -55420,6 +57000,13 @@ export interface components {
                         /** CommunityAuthor */
                         removed_by?: {
                             avatar_url?: string | null;
+                            /** CoachBadge */
+                            coach_badge?: {
+                                /** @description Names of the published boxes they coach at */
+                                coach_at: string[];
+                                /** @description Owns an independent coach's practice */
+                                independent: boolean;
+                            } | null;
                             /** Format: uuid */
                             id: string;
                             nickname?: string | null;
@@ -55442,6 +57029,13 @@ export interface components {
                         /** CommunityAuthor */
                         invited_by?: {
                             avatar_url?: string | null;
+                            /** CoachBadge */
+                            coach_badge?: {
+                                /** @description Names of the published boxes they coach at */
+                                coach_at: string[];
+                                /** @description Owns an independent coach's practice */
+                                independent: boolean;
+                            } | null;
                             /** Format: uuid */
                             id: string;
                             nickname?: string | null;
@@ -55458,6 +57052,13 @@ export interface components {
                         /** CommunityAuthor */
                         person: {
                             avatar_url?: string | null;
+                            /** CoachBadge */
+                            coach_badge?: {
+                                /** @description Names of the published boxes they coach at */
+                                coach_at: string[];
+                                /** @description Owns an independent coach's practice */
+                                independent: boolean;
+                            } | null;
                             /** Format: uuid */
                             id: string;
                             nickname?: string | null;
@@ -55477,6 +57078,13 @@ export interface components {
                         /** CommunityAuthor */
                         removed_by?: {
                             avatar_url?: string | null;
+                            /** CoachBadge */
+                            coach_badge?: {
+                                /** @description Names of the published boxes they coach at */
+                                coach_at: string[];
+                                /** @description Owns an independent coach's practice */
+                                independent: boolean;
+                            } | null;
                             /** Format: uuid */
                             id: string;
                             nickname?: string | null;
@@ -55541,6 +57149,13 @@ export interface components {
                 /** @description Who's going, for people who can see the club (a preview in lists, everyone on the event page); null for everyone else, who see going_count */
                 goers?: {
                     avatar_url?: string | null;
+                    /** CoachBadge */
+                    coach_badge?: {
+                        /** @description Names of the published boxes they coach at */
+                        coach_at: string[];
+                        /** @description Owns an independent coach's practice */
+                        independent: boolean;
+                    } | null;
                     /** Format: uuid */
                     id: string;
                     nickname?: string | null;
@@ -55575,6 +57190,13 @@ export interface components {
                      */
                     person?: {
                         avatar_url?: string | null;
+                        /** CoachBadge */
+                        coach_badge?: {
+                            /** @description Names of the published boxes they coach at */
+                            coach_at: string[];
+                            /** @description Owns an independent coach's practice */
+                            independent: boolean;
+                        } | null;
                         /** Format: uuid */
                         id: string;
                         nickname?: string | null;
@@ -55591,6 +57213,13 @@ export interface components {
                     /** CommunityAuthor */
                     inviter: {
                         avatar_url?: string | null;
+                        /** CoachBadge */
+                        coach_badge?: {
+                            /** @description Names of the published boxes they coach at */
+                            coach_at: string[];
+                            /** @description Owns an independent coach's practice */
+                            independent: boolean;
+                        } | null;
                         /** Format: uuid */
                         id: string;
                         nickname?: string | null;
@@ -55736,6 +57365,13 @@ export interface components {
             /** @description Who's going, for people who can see the club (a preview in lists, everyone on the event page); null for everyone else, who see going_count */
             goers?: {
                 avatar_url?: string | null;
+                /** CoachBadge */
+                coach_badge?: {
+                    /** @description Names of the published boxes they coach at */
+                    coach_at: string[];
+                    /** @description Owns an independent coach's practice */
+                    independent: boolean;
+                } | null;
                 /** Format: uuid */
                 id: string;
                 nickname?: string | null;
@@ -55770,6 +57406,13 @@ export interface components {
                  */
                 person?: {
                     avatar_url?: string | null;
+                    /** CoachBadge */
+                    coach_badge?: {
+                        /** @description Names of the published boxes they coach at */
+                        coach_at: string[];
+                        /** @description Owns an independent coach's practice */
+                        independent: boolean;
+                    } | null;
                     /** Format: uuid */
                     id: string;
                     nickname?: string | null;
@@ -55786,6 +57429,13 @@ export interface components {
                 /** CommunityAuthor */
                 inviter: {
                     avatar_url?: string | null;
+                    /** CoachBadge */
+                    coach_badge?: {
+                        /** @description Names of the published boxes they coach at */
+                        coach_at: string[];
+                        /** @description Owns an independent coach's practice */
+                        independent: boolean;
+                    } | null;
                     /** Format: uuid */
                     id: string;
                     nickname?: string | null;
@@ -55923,6 +57573,13 @@ export interface components {
                 /** @description Who's going, for people who can see the club (a preview in lists, everyone on the event page); null for everyone else, who see going_count */
                 goers?: {
                     avatar_url?: string | null;
+                    /** CoachBadge */
+                    coach_badge?: {
+                        /** @description Names of the published boxes they coach at */
+                        coach_at: string[];
+                        /** @description Owns an independent coach's practice */
+                        independent: boolean;
+                    } | null;
                     /** Format: uuid */
                     id: string;
                     nickname?: string | null;
@@ -55957,6 +57614,13 @@ export interface components {
                      */
                     person?: {
                         avatar_url?: string | null;
+                        /** CoachBadge */
+                        coach_badge?: {
+                            /** @description Names of the published boxes they coach at */
+                            coach_at: string[];
+                            /** @description Owns an independent coach's practice */
+                            independent: boolean;
+                        } | null;
                         /** Format: uuid */
                         id: string;
                         nickname?: string | null;
@@ -55973,6 +57637,13 @@ export interface components {
                     /** CommunityAuthor */
                     inviter: {
                         avatar_url?: string | null;
+                        /** CoachBadge */
+                        coach_badge?: {
+                            /** @description Names of the published boxes they coach at */
+                            coach_at: string[];
+                            /** @description Owns an independent coach's practice */
+                            independent: boolean;
+                        } | null;
                         /** Format: uuid */
                         id: string;
                         nickname?: string | null;
@@ -61047,6 +62718,13 @@ export interface operations {
                                             /** CommunityAuthor */
                                             person: {
                                                 avatar_url?: string | null;
+                                                /** CoachBadge */
+                                                coach_badge?: {
+                                                    /** @description Names of the published boxes they coach at */
+                                                    coach_at: string[];
+                                                    /** @description Owns an independent coach's practice */
+                                                    independent: boolean;
+                                                } | null;
                                                 /** Format: uuid */
                                                 id: string;
                                                 nickname?: string | null;
@@ -61064,6 +62742,13 @@ export interface operations {
                                             /** CommunityAuthor */
                                             person: {
                                                 avatar_url?: string | null;
+                                                /** CoachBadge */
+                                                coach_badge?: {
+                                                    /** @description Names of the published boxes they coach at */
+                                                    coach_at: string[];
+                                                    /** @description Owns an independent coach's practice */
+                                                    independent: boolean;
+                                                } | null;
                                                 /** Format: uuid */
                                                 id: string;
                                                 nickname?: string | null;
@@ -61139,6 +62824,13 @@ export interface operations {
                                         /** @description Who's going, for people who can see the club (a preview in lists, everyone on the event page); null for everyone else, who see going_count */
                                         goers?: {
                                             avatar_url?: string | null;
+                                            /** CoachBadge */
+                                            coach_badge?: {
+                                                /** @description Names of the published boxes they coach at */
+                                                coach_at: string[];
+                                                /** @description Owns an independent coach's practice */
+                                                independent: boolean;
+                                            } | null;
                                             /** Format: uuid */
                                             id: string;
                                             nickname?: string | null;
@@ -61173,6 +62865,13 @@ export interface operations {
                                              */
                                             person?: {
                                                 avatar_url?: string | null;
+                                                /** CoachBadge */
+                                                coach_badge?: {
+                                                    /** @description Names of the published boxes they coach at */
+                                                    coach_at: string[];
+                                                    /** @description Owns an independent coach's practice */
+                                                    independent: boolean;
+                                                } | null;
                                                 /** Format: uuid */
                                                 id: string;
                                                 nickname?: string | null;
@@ -61189,6 +62888,13 @@ export interface operations {
                                             /** CommunityAuthor */
                                             inviter: {
                                                 avatar_url?: string | null;
+                                                /** CoachBadge */
+                                                coach_badge?: {
+                                                    /** @description Names of the published boxes they coach at */
+                                                    coach_at: string[];
+                                                    /** @description Owns an independent coach's practice */
+                                                    independent: boolean;
+                                                } | null;
                                                 /** Format: uuid */
                                                 id: string;
                                                 nickname?: string | null;
@@ -61282,6 +62988,13 @@ export interface operations {
                                         /** CommunityAuthor */
                                         author: {
                                             avatar_url?: string | null;
+                                            /** CoachBadge */
+                                            coach_badge?: {
+                                                /** @description Names of the published boxes they coach at */
+                                                coach_at: string[];
+                                                /** @description Owns an independent coach's practice */
+                                                independent: boolean;
+                                            } | null;
                                             /** Format: uuid */
                                             id: string;
                                             nickname?: string | null;
@@ -61364,6 +63077,13 @@ export interface operations {
                                             /** @description Who's going, for people who can see the club (a preview in lists, everyone on the event page); null for everyone else, who see going_count */
                                             goers?: {
                                                 avatar_url?: string | null;
+                                                /** CoachBadge */
+                                                coach_badge?: {
+                                                    /** @description Names of the published boxes they coach at */
+                                                    coach_at: string[];
+                                                    /** @description Owns an independent coach's practice */
+                                                    independent: boolean;
+                                                } | null;
                                                 /** Format: uuid */
                                                 id: string;
                                                 nickname?: string | null;
@@ -61398,6 +63118,13 @@ export interface operations {
                                                  */
                                                 person?: {
                                                     avatar_url?: string | null;
+                                                    /** CoachBadge */
+                                                    coach_badge?: {
+                                                        /** @description Names of the published boxes they coach at */
+                                                        coach_at: string[];
+                                                        /** @description Owns an independent coach's practice */
+                                                        independent: boolean;
+                                                    } | null;
                                                     /** Format: uuid */
                                                     id: string;
                                                     nickname?: string | null;
@@ -61414,6 +63141,13 @@ export interface operations {
                                                 /** CommunityAuthor */
                                                 inviter: {
                                                     avatar_url?: string | null;
+                                                    /** CoachBadge */
+                                                    coach_badge?: {
+                                                        /** @description Names of the published boxes they coach at */
+                                                        coach_at: string[];
+                                                        /** @description Owns an independent coach's practice */
+                                                        independent: boolean;
+                                                    } | null;
                                                     /** Format: uuid */
                                                     id: string;
                                                     nickname?: string | null;
@@ -61703,6 +63437,13 @@ export interface operations {
                                 /** @description Who's going, for people who can see the club (a preview in lists, everyone on the event page); null for everyone else, who see going_count */
                                 goers?: {
                                     avatar_url?: string | null;
+                                    /** CoachBadge */
+                                    coach_badge?: {
+                                        /** @description Names of the published boxes they coach at */
+                                        coach_at: string[];
+                                        /** @description Owns an independent coach's practice */
+                                        independent: boolean;
+                                    } | null;
                                     /** Format: uuid */
                                     id: string;
                                     nickname?: string | null;
@@ -61737,6 +63478,13 @@ export interface operations {
                                      */
                                     person?: {
                                         avatar_url?: string | null;
+                                        /** CoachBadge */
+                                        coach_badge?: {
+                                            /** @description Names of the published boxes they coach at */
+                                            coach_at: string[];
+                                            /** @description Owns an independent coach's practice */
+                                            independent: boolean;
+                                        } | null;
                                         /** Format: uuid */
                                         id: string;
                                         nickname?: string | null;
@@ -61753,6 +63501,13 @@ export interface operations {
                                     /** CommunityAuthor */
                                     inviter: {
                                         avatar_url?: string | null;
+                                        /** CoachBadge */
+                                        coach_badge?: {
+                                            /** @description Names of the published boxes they coach at */
+                                            coach_at: string[];
+                                            /** @description Owns an independent coach's practice */
+                                            independent: boolean;
+                                        } | null;
                                         /** Format: uuid */
                                         id: string;
                                         nickname?: string | null;
@@ -61868,6 +63623,13 @@ export interface operations {
                                     /** CommunityAuthor */
                                     person: {
                                         avatar_url?: string | null;
+                                        /** CoachBadge */
+                                        coach_badge?: {
+                                            /** @description Names of the published boxes they coach at */
+                                            coach_at: string[];
+                                            /** @description Owns an independent coach's practice */
+                                            independent: boolean;
+                                        } | null;
                                         /** Format: uuid */
                                         id: string;
                                         nickname?: string | null;
@@ -61885,6 +63647,13 @@ export interface operations {
                                     /** CommunityAuthor */
                                     person: {
                                         avatar_url?: string | null;
+                                        /** CoachBadge */
+                                        coach_badge?: {
+                                            /** @description Names of the published boxes they coach at */
+                                            coach_at: string[];
+                                            /** @description Owns an independent coach's practice */
+                                            independent: boolean;
+                                        } | null;
                                         /** Format: uuid */
                                         id: string;
                                         nickname?: string | null;
@@ -61918,6 +63687,13 @@ export interface operations {
                                 /** CommunityAuthor */
                                 author: {
                                     avatar_url?: string | null;
+                                    /** CoachBadge */
+                                    coach_badge?: {
+                                        /** @description Names of the published boxes they coach at */
+                                        coach_at: string[];
+                                        /** @description Owns an independent coach's practice */
+                                        independent: boolean;
+                                    } | null;
                                     /** Format: uuid */
                                     id: string;
                                     nickname?: string | null;
@@ -62000,6 +63776,13 @@ export interface operations {
                                     /** @description Who's going, for people who can see the club (a preview in lists, everyone on the event page); null for everyone else, who see going_count */
                                     goers?: {
                                         avatar_url?: string | null;
+                                        /** CoachBadge */
+                                        coach_badge?: {
+                                            /** @description Names of the published boxes they coach at */
+                                            coach_at: string[];
+                                            /** @description Owns an independent coach's practice */
+                                            independent: boolean;
+                                        } | null;
                                         /** Format: uuid */
                                         id: string;
                                         nickname?: string | null;
@@ -62034,6 +63817,13 @@ export interface operations {
                                          */
                                         person?: {
                                             avatar_url?: string | null;
+                                            /** CoachBadge */
+                                            coach_badge?: {
+                                                /** @description Names of the published boxes they coach at */
+                                                coach_at: string[];
+                                                /** @description Owns an independent coach's practice */
+                                                independent: boolean;
+                                            } | null;
                                             /** Format: uuid */
                                             id: string;
                                             nickname?: string | null;
@@ -62050,6 +63840,13 @@ export interface operations {
                                         /** CommunityAuthor */
                                         inviter: {
                                             avatar_url?: string | null;
+                                            /** CoachBadge */
+                                            coach_badge?: {
+                                                /** @description Names of the published boxes they coach at */
+                                                coach_at: string[];
+                                                /** @description Owns an independent coach's practice */
+                                                independent: boolean;
+                                            } | null;
                                             /** Format: uuid */
                                             id: string;
                                             nickname?: string | null;
@@ -65213,6 +67010,13 @@ export interface operations {
                             /** @description Who's going, for people who can see the club (a preview in lists, everyone on the event page); null for everyone else, who see going_count */
                             goers?: {
                                 avatar_url?: string | null;
+                                /** CoachBadge */
+                                coach_badge?: {
+                                    /** @description Names of the published boxes they coach at */
+                                    coach_at: string[];
+                                    /** @description Owns an independent coach's practice */
+                                    independent: boolean;
+                                } | null;
                                 /** Format: uuid */
                                 id: string;
                                 nickname?: string | null;
@@ -65247,6 +67051,13 @@ export interface operations {
                                  */
                                 person?: {
                                     avatar_url?: string | null;
+                                    /** CoachBadge */
+                                    coach_badge?: {
+                                        /** @description Names of the published boxes they coach at */
+                                        coach_at: string[];
+                                        /** @description Owns an independent coach's practice */
+                                        independent: boolean;
+                                    } | null;
                                     /** Format: uuid */
                                     id: string;
                                     nickname?: string | null;
@@ -65263,6 +67074,13 @@ export interface operations {
                                 /** CommunityAuthor */
                                 inviter: {
                                     avatar_url?: string | null;
+                                    /** CoachBadge */
+                                    coach_badge?: {
+                                        /** @description Names of the published boxes they coach at */
+                                        coach_at: string[];
+                                        /** @description Owns an independent coach's practice */
+                                        independent: boolean;
+                                    } | null;
                                     /** Format: uuid */
                                     id: string;
                                     nickname?: string | null;
@@ -65654,6 +67472,8 @@ export interface operations {
                             id: string;
                             name: string;
                             package_type: string;
+                            /** @description ADR-871: the relation with the box the package gives (classes: member; online programming: athlete) */
+                            relation_grants?: ("member" | "athlete")[];
                             /** @description The package's in-person services (ADR-256): the store apps sell only packages with one */
                             services: {
                                 [key: string]: unknown;
@@ -65661,6 +67481,8 @@ export interface operations {
                         }[];
                         /** @description The provider members pay through, or null when online payment is off */
                         provider: string | null;
+                        /** @description ADR-871: a box (gym) or an independent coach, for the relation's words */
+                        provider_kind?: string;
                         withdrawal_days: number | null;
                     };
                 };
@@ -65722,6 +67544,13 @@ export interface operations {
                             /** CommunityAuthor */
                             author: {
                                 avatar_url?: string | null;
+                                /** CoachBadge */
+                                coach_badge?: {
+                                    /** @description Names of the published boxes they coach at */
+                                    coach_at: string[];
+                                    /** @description Owns an independent coach's practice */
+                                    independent: boolean;
+                                } | null;
                                 /** Format: uuid */
                                 id: string;
                                 nickname?: string | null;
@@ -65804,6 +67633,13 @@ export interface operations {
                                 /** @description Who's going, for people who can see the club (a preview in lists, everyone on the event page); null for everyone else, who see going_count */
                                 goers?: {
                                     avatar_url?: string | null;
+                                    /** CoachBadge */
+                                    coach_badge?: {
+                                        /** @description Names of the published boxes they coach at */
+                                        coach_at: string[];
+                                        /** @description Owns an independent coach's practice */
+                                        independent: boolean;
+                                    } | null;
                                     /** Format: uuid */
                                     id: string;
                                     nickname?: string | null;
@@ -65838,6 +67674,13 @@ export interface operations {
                                      */
                                     person?: {
                                         avatar_url?: string | null;
+                                        /** CoachBadge */
+                                        coach_badge?: {
+                                            /** @description Names of the published boxes they coach at */
+                                            coach_at: string[];
+                                            /** @description Owns an independent coach's practice */
+                                            independent: boolean;
+                                        } | null;
                                         /** Format: uuid */
                                         id: string;
                                         nickname?: string | null;
@@ -65854,6 +67697,13 @@ export interface operations {
                                     /** CommunityAuthor */
                                     inviter: {
                                         avatar_url?: string | null;
+                                        /** CoachBadge */
+                                        coach_badge?: {
+                                            /** @description Names of the published boxes they coach at */
+                                            coach_at: string[];
+                                            /** @description Owns an independent coach's practice */
+                                            independent: boolean;
+                                        } | null;
                                         /** Format: uuid */
                                         id: string;
                                         nickname?: string | null;
@@ -69883,6 +71733,13 @@ export interface operations {
                             /** CommunityAuthor */
                             author: {
                                 avatar_url?: string | null;
+                                /** CoachBadge */
+                                coach_badge?: {
+                                    /** @description Names of the published boxes they coach at */
+                                    coach_at: string[];
+                                    /** @description Owns an independent coach's practice */
+                                    independent: boolean;
+                                } | null;
                                 /** Format: uuid */
                                 id: string;
                                 nickname?: string | null;
@@ -69965,6 +71822,13 @@ export interface operations {
                                 /** @description Who's going, for people who can see the club (a preview in lists, everyone on the event page); null for everyone else, who see going_count */
                                 goers?: {
                                     avatar_url?: string | null;
+                                    /** CoachBadge */
+                                    coach_badge?: {
+                                        /** @description Names of the published boxes they coach at */
+                                        coach_at: string[];
+                                        /** @description Owns an independent coach's practice */
+                                        independent: boolean;
+                                    } | null;
                                     /** Format: uuid */
                                     id: string;
                                     nickname?: string | null;
@@ -69999,6 +71863,13 @@ export interface operations {
                                      */
                                     person?: {
                                         avatar_url?: string | null;
+                                        /** CoachBadge */
+                                        coach_badge?: {
+                                            /** @description Names of the published boxes they coach at */
+                                            coach_at: string[];
+                                            /** @description Owns an independent coach's practice */
+                                            independent: boolean;
+                                        } | null;
                                         /** Format: uuid */
                                         id: string;
                                         nickname?: string | null;
@@ -70015,6 +71886,13 @@ export interface operations {
                                     /** CommunityAuthor */
                                     inviter: {
                                         avatar_url?: string | null;
+                                        /** CoachBadge */
+                                        coach_badge?: {
+                                            /** @description Names of the published boxes they coach at */
+                                            coach_at: string[];
+                                            /** @description Owns an independent coach's practice */
+                                            independent: boolean;
+                                        } | null;
                                         /** Format: uuid */
                                         id: string;
                                         nickname?: string | null;
@@ -70736,6 +72614,240 @@ export interface operations {
             };
         };
     };
+    "PaleeWeb.BoxRelationController.index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Boxes */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        boxes: {
+                            /**
+                             * Format: date
+                             * @description The day after the person's last booked class, when they have one
+                             */
+                            after_bookings_on: string | null;
+                            offers_online: boolean;
+                            organization: {
+                                /** Format: uuid */
+                                id: string;
+                                name: string;
+                                /** @enum {string} */
+                                provider_kind: "gym" | "coach" | "organiser";
+                                slug: string;
+                            };
+                            /** @enum {string} */
+                            relation: "member" | "athlete" | "both";
+                            request: {
+                                /** @enum {string|null} */
+                                from_relation: "member" | "athlete" | "both" | null;
+                                /** Format: uuid */
+                                id: string;
+                                /** Format: date-time */
+                                requested_at: string;
+                                /** Format: date */
+                                starts_on: string | null;
+                                /** @enum {string} */
+                                status: "requested" | "scheduled" | "applied" | "declined" | "cancelled";
+                                /** @enum {string} */
+                                to_relation: "member" | "athlete" | "both";
+                            } | null;
+                            staff: boolean;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    "PaleeWeb.BoxRelationController.change": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The slug of one of your boxes */
+                slug: string;
+            };
+            cookie?: never;
+        };
+        /** @description Change */
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @description Start after the last booked class, so those bookings stay */
+                    after_bookings?: boolean;
+                    /** @enum {string} */
+                    relation: "member" | "athlete" | "both";
+                };
+            };
+        };
+        responses: {
+            /** @description Result */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        box: {
+                            /**
+                             * Format: date
+                             * @description The day after the person's last booked class, when they have one
+                             */
+                            after_bookings_on: string | null;
+                            offers_online: boolean;
+                            organization: {
+                                /** Format: uuid */
+                                id: string;
+                                name: string;
+                                /** @enum {string} */
+                                provider_kind: "gym" | "coach" | "organiser";
+                                slug: string;
+                            };
+                            /** @enum {string} */
+                            relation: "member" | "athlete" | "both";
+                            request: {
+                                /** @enum {string|null} */
+                                from_relation: "member" | "athlete" | "both" | null;
+                                /** Format: uuid */
+                                id: string;
+                                /** Format: date-time */
+                                requested_at: string;
+                                /** Format: date */
+                                starts_on: string | null;
+                                /** @enum {string} */
+                                status: "requested" | "scheduled" | "applied" | "declined" | "cancelled";
+                                /** @enum {string} */
+                                to_relation: "member" | "athlete" | "both";
+                            } | null;
+                            staff: boolean;
+                        } | null;
+                        /** @enum {string} */
+                        outcome: "changed" | "scheduled" | "requested";
+                    };
+                };
+            };
+            /** @description Not one of your boxes, or no open request */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+            /** @description A request is already open, or was answered */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+            /** @description Refused */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+        };
+    };
+    "PaleeWeb.BoxRelationController.cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The slug of one of your boxes */
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Box */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        box: {
+                            /**
+                             * Format: date
+                             * @description The day after the person's last booked class, when they have one
+                             */
+                            after_bookings_on: string | null;
+                            offers_online: boolean;
+                            organization: {
+                                /** Format: uuid */
+                                id: string;
+                                name: string;
+                                /** @enum {string} */
+                                provider_kind: "gym" | "coach" | "organiser";
+                                slug: string;
+                            };
+                            /** @enum {string} */
+                            relation: "member" | "athlete" | "both";
+                            request: {
+                                /** @enum {string|null} */
+                                from_relation: "member" | "athlete" | "both" | null;
+                                /** Format: uuid */
+                                id: string;
+                                /** Format: date-time */
+                                requested_at: string;
+                                /** Format: date */
+                                starts_on: string | null;
+                                /** @enum {string} */
+                                status: "requested" | "scheduled" | "applied" | "declined" | "cancelled";
+                                /** @enum {string} */
+                                to_relation: "member" | "athlete" | "both";
+                            } | null;
+                            staff: boolean;
+                        } | null;
+                    };
+                };
+            };
+            /** @description Not one of your boxes, or no open request */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+            /** @description A request is already open, or was answered */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+            /** @description Refused */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+        };
+    };
     "PaleeWeb.MyBuddiesController.index": {
         parameters: {
             query?: never;
@@ -70958,6 +73070,13 @@ export interface operations {
                                 avatar_url?: string | null;
                                 /** @description ADR-193: you follow each other */
                                 buddy: boolean;
+                                /** CoachBadge */
+                                coach_badge?: {
+                                    /** @description Names of the published boxes they coach at */
+                                    coach_at: string[];
+                                    /** @description Owns an independent coach's practice */
+                                    independent: boolean;
+                                } | null;
                                 handle?: string | null;
                                 /** Format: uuid */
                                 id: string;
@@ -71934,6 +74053,13 @@ export interface operations {
                             /** @description Who's going, for people who can see the club (a preview in lists, everyone on the event page); null for everyone else, who see going_count */
                             goers?: {
                                 avatar_url?: string | null;
+                                /** CoachBadge */
+                                coach_badge?: {
+                                    /** @description Names of the published boxes they coach at */
+                                    coach_at: string[];
+                                    /** @description Owns an independent coach's practice */
+                                    independent: boolean;
+                                } | null;
                                 /** Format: uuid */
                                 id: string;
                                 nickname?: string | null;
@@ -71968,6 +74094,13 @@ export interface operations {
                                  */
                                 person?: {
                                     avatar_url?: string | null;
+                                    /** CoachBadge */
+                                    coach_badge?: {
+                                        /** @description Names of the published boxes they coach at */
+                                        coach_at: string[];
+                                        /** @description Owns an independent coach's practice */
+                                        independent: boolean;
+                                    } | null;
                                     /** Format: uuid */
                                     id: string;
                                     nickname?: string | null;
@@ -71984,6 +74117,13 @@ export interface operations {
                                 /** CommunityAuthor */
                                 inviter: {
                                     avatar_url?: string | null;
+                                    /** CoachBadge */
+                                    coach_badge?: {
+                                        /** @description Names of the published boxes they coach at */
+                                        coach_at: string[];
+                                        /** @description Owns an independent coach's practice */
+                                        independent: boolean;
+                                    } | null;
                                     /** Format: uuid */
                                     id: string;
                                     nickname?: string | null;
@@ -72187,6 +74327,13 @@ export interface operations {
                             /** @description Who's going, for people who can see the club (a preview in lists, everyone on the event page); null for everyone else, who see going_count */
                             goers?: {
                                 avatar_url?: string | null;
+                                /** CoachBadge */
+                                coach_badge?: {
+                                    /** @description Names of the published boxes they coach at */
+                                    coach_at: string[];
+                                    /** @description Owns an independent coach's practice */
+                                    independent: boolean;
+                                } | null;
                                 /** Format: uuid */
                                 id: string;
                                 nickname?: string | null;
@@ -72221,6 +74368,13 @@ export interface operations {
                                  */
                                 person?: {
                                     avatar_url?: string | null;
+                                    /** CoachBadge */
+                                    coach_badge?: {
+                                        /** @description Names of the published boxes they coach at */
+                                        coach_at: string[];
+                                        /** @description Owns an independent coach's practice */
+                                        independent: boolean;
+                                    } | null;
                                     /** Format: uuid */
                                     id: string;
                                     nickname?: string | null;
@@ -72237,6 +74391,13 @@ export interface operations {
                                 /** CommunityAuthor */
                                 inviter: {
                                     avatar_url?: string | null;
+                                    /** CoachBadge */
+                                    coach_badge?: {
+                                        /** @description Names of the published boxes they coach at */
+                                        coach_at: string[];
+                                        /** @description Owns an independent coach's practice */
+                                        independent: boolean;
+                                    } | null;
                                     /** Format: uuid */
                                     id: string;
                                     nickname?: string | null;
@@ -72403,6 +74564,13 @@ export interface operations {
                                 /** CommunityAuthor */
                                 person: {
                                     avatar_url?: string | null;
+                                    /** CoachBadge */
+                                    coach_badge?: {
+                                        /** @description Names of the published boxes they coach at */
+                                        coach_at: string[];
+                                        /** @description Owns an independent coach's practice */
+                                        independent: boolean;
+                                    } | null;
                                     /** Format: uuid */
                                     id: string;
                                     nickname?: string | null;
@@ -72420,6 +74588,13 @@ export interface operations {
                                 /** CommunityAuthor */
                                 person: {
                                     avatar_url?: string | null;
+                                    /** CoachBadge */
+                                    coach_badge?: {
+                                        /** @description Names of the published boxes they coach at */
+                                        coach_at: string[];
+                                        /** @description Owns an independent coach's practice */
+                                        independent: boolean;
+                                    } | null;
                                     /** Format: uuid */
                                     id: string;
                                     nickname?: string | null;
@@ -72460,6 +74635,13 @@ export interface operations {
                                 /** CommunityAuthor */
                                 person: {
                                     avatar_url?: string | null;
+                                    /** CoachBadge */
+                                    coach_badge?: {
+                                        /** @description Names of the published boxes they coach at */
+                                        coach_at: string[];
+                                        /** @description Owns an independent coach's practice */
+                                        independent: boolean;
+                                    } | null;
                                     /** Format: uuid */
                                     id: string;
                                     nickname?: string | null;
@@ -72553,6 +74735,13 @@ export interface operations {
                             /** @description Who's going, for people who can see the club (a preview in lists, everyone on the event page); null for everyone else, who see going_count */
                             goers?: {
                                 avatar_url?: string | null;
+                                /** CoachBadge */
+                                coach_badge?: {
+                                    /** @description Names of the published boxes they coach at */
+                                    coach_at: string[];
+                                    /** @description Owns an independent coach's practice */
+                                    independent: boolean;
+                                } | null;
                                 /** Format: uuid */
                                 id: string;
                                 nickname?: string | null;
@@ -72587,6 +74776,13 @@ export interface operations {
                                  */
                                 person?: {
                                     avatar_url?: string | null;
+                                    /** CoachBadge */
+                                    coach_badge?: {
+                                        /** @description Names of the published boxes they coach at */
+                                        coach_at: string[];
+                                        /** @description Owns an independent coach's practice */
+                                        independent: boolean;
+                                    } | null;
                                     /** Format: uuid */
                                     id: string;
                                     nickname?: string | null;
@@ -72603,6 +74799,13 @@ export interface operations {
                                 /** CommunityAuthor */
                                 inviter: {
                                     avatar_url?: string | null;
+                                    /** CoachBadge */
+                                    coach_badge?: {
+                                        /** @description Names of the published boxes they coach at */
+                                        coach_at: string[];
+                                        /** @description Owns an independent coach's practice */
+                                        independent: boolean;
+                                    } | null;
                                     /** Format: uuid */
                                     id: string;
                                     nickname?: string | null;
@@ -72728,6 +74931,13 @@ export interface operations {
                             /** CommunityAuthor */
                             author: {
                                 avatar_url?: string | null;
+                                /** CoachBadge */
+                                coach_badge?: {
+                                    /** @description Names of the published boxes they coach at */
+                                    coach_at: string[];
+                                    /** @description Owns an independent coach's practice */
+                                    independent: boolean;
+                                } | null;
                                 /** Format: uuid */
                                 id: string;
                                 nickname?: string | null;
@@ -72810,6 +75020,13 @@ export interface operations {
                                 /** @description Who's going, for people who can see the club (a preview in lists, everyone on the event page); null for everyone else, who see going_count */
                                 goers?: {
                                     avatar_url?: string | null;
+                                    /** CoachBadge */
+                                    coach_badge?: {
+                                        /** @description Names of the published boxes they coach at */
+                                        coach_at: string[];
+                                        /** @description Owns an independent coach's practice */
+                                        independent: boolean;
+                                    } | null;
                                     /** Format: uuid */
                                     id: string;
                                     nickname?: string | null;
@@ -72844,6 +75061,13 @@ export interface operations {
                                      */
                                     person?: {
                                         avatar_url?: string | null;
+                                        /** CoachBadge */
+                                        coach_badge?: {
+                                            /** @description Names of the published boxes they coach at */
+                                            coach_at: string[];
+                                            /** @description Owns an independent coach's practice */
+                                            independent: boolean;
+                                        } | null;
                                         /** Format: uuid */
                                         id: string;
                                         nickname?: string | null;
@@ -72860,6 +75084,13 @@ export interface operations {
                                     /** CommunityAuthor */
                                     inviter: {
                                         avatar_url?: string | null;
+                                        /** CoachBadge */
+                                        coach_badge?: {
+                                            /** @description Names of the published boxes they coach at */
+                                            coach_at: string[];
+                                            /** @description Owns an independent coach's practice */
+                                            independent: boolean;
+                                        } | null;
                                         /** Format: uuid */
                                         id: string;
                                         nickname?: string | null;
@@ -73047,6 +75278,13 @@ export interface operations {
                             /** CommunityAuthor */
                             author: {
                                 avatar_url?: string | null;
+                                /** CoachBadge */
+                                coach_badge?: {
+                                    /** @description Names of the published boxes they coach at */
+                                    coach_at: string[];
+                                    /** @description Owns an independent coach's practice */
+                                    independent: boolean;
+                                } | null;
                                 /** Format: uuid */
                                 id: string;
                                 nickname?: string | null;
@@ -73097,6 +75335,13 @@ export interface operations {
                             /** CommunityAuthor */
                             author: {
                                 avatar_url?: string | null;
+                                /** CoachBadge */
+                                coach_badge?: {
+                                    /** @description Names of the published boxes they coach at */
+                                    coach_at: string[];
+                                    /** @description Owns an independent coach's practice */
+                                    independent: boolean;
+                                } | null;
                                 /** Format: uuid */
                                 id: string;
                                 nickname?: string | null;
@@ -73160,6 +75405,13 @@ export interface operations {
                             /** CommunityAuthor */
                             author: {
                                 avatar_url?: string | null;
+                                /** CoachBadge */
+                                coach_badge?: {
+                                    /** @description Names of the published boxes they coach at */
+                                    coach_at: string[];
+                                    /** @description Owns an independent coach's practice */
+                                    independent: boolean;
+                                } | null;
                                 /** Format: uuid */
                                 id: string;
                                 nickname?: string | null;
@@ -73242,6 +75494,13 @@ export interface operations {
                                 /** @description Who's going, for people who can see the club (a preview in lists, everyone on the event page); null for everyone else, who see going_count */
                                 goers?: {
                                     avatar_url?: string | null;
+                                    /** CoachBadge */
+                                    coach_badge?: {
+                                        /** @description Names of the published boxes they coach at */
+                                        coach_at: string[];
+                                        /** @description Owns an independent coach's practice */
+                                        independent: boolean;
+                                    } | null;
                                     /** Format: uuid */
                                     id: string;
                                     nickname?: string | null;
@@ -73276,6 +75535,13 @@ export interface operations {
                                      */
                                     person?: {
                                         avatar_url?: string | null;
+                                        /** CoachBadge */
+                                        coach_badge?: {
+                                            /** @description Names of the published boxes they coach at */
+                                            coach_at: string[];
+                                            /** @description Owns an independent coach's practice */
+                                            independent: boolean;
+                                        } | null;
                                         /** Format: uuid */
                                         id: string;
                                         nickname?: string | null;
@@ -73292,6 +75558,13 @@ export interface operations {
                                     /** CommunityAuthor */
                                     inviter: {
                                         avatar_url?: string | null;
+                                        /** CoachBadge */
+                                        coach_badge?: {
+                                            /** @description Names of the published boxes they coach at */
+                                            coach_at: string[];
+                                            /** @description Owns an independent coach's practice */
+                                            independent: boolean;
+                                        } | null;
                                         /** Format: uuid */
                                         id: string;
                                         nickname?: string | null;
@@ -73477,6 +75750,13 @@ export interface operations {
                             /** CommunityAuthor */
                             author: {
                                 avatar_url?: string | null;
+                                /** CoachBadge */
+                                coach_badge?: {
+                                    /** @description Names of the published boxes they coach at */
+                                    coach_at: string[];
+                                    /** @description Owns an independent coach's practice */
+                                    independent: boolean;
+                                } | null;
                                 /** Format: uuid */
                                 id: string;
                                 nickname?: string | null;
@@ -73559,6 +75839,13 @@ export interface operations {
                                 /** @description Who's going, for people who can see the club (a preview in lists, everyone on the event page); null for everyone else, who see going_count */
                                 goers?: {
                                     avatar_url?: string | null;
+                                    /** CoachBadge */
+                                    coach_badge?: {
+                                        /** @description Names of the published boxes they coach at */
+                                        coach_at: string[];
+                                        /** @description Owns an independent coach's practice */
+                                        independent: boolean;
+                                    } | null;
                                     /** Format: uuid */
                                     id: string;
                                     nickname?: string | null;
@@ -73593,6 +75880,13 @@ export interface operations {
                                      */
                                     person?: {
                                         avatar_url?: string | null;
+                                        /** CoachBadge */
+                                        coach_badge?: {
+                                            /** @description Names of the published boxes they coach at */
+                                            coach_at: string[];
+                                            /** @description Owns an independent coach's practice */
+                                            independent: boolean;
+                                        } | null;
                                         /** Format: uuid */
                                         id: string;
                                         nickname?: string | null;
@@ -73609,6 +75903,13 @@ export interface operations {
                                     /** CommunityAuthor */
                                     inviter: {
                                         avatar_url?: string | null;
+                                        /** CoachBadge */
+                                        coach_badge?: {
+                                            /** @description Names of the published boxes they coach at */
+                                            coach_at: string[];
+                                            /** @description Owns an independent coach's practice */
+                                            independent: boolean;
+                                        } | null;
                                         /** Format: uuid */
                                         id: string;
                                         nickname?: string | null;
@@ -73794,6 +76095,13 @@ export interface operations {
                             /** CommunityAuthor */
                             author: {
                                 avatar_url?: string | null;
+                                /** CoachBadge */
+                                coach_badge?: {
+                                    /** @description Names of the published boxes they coach at */
+                                    coach_at: string[];
+                                    /** @description Owns an independent coach's practice */
+                                    independent: boolean;
+                                } | null;
                                 /** Format: uuid */
                                 id: string;
                                 nickname?: string | null;
@@ -73876,6 +76184,13 @@ export interface operations {
                                 /** @description Who's going, for people who can see the club (a preview in lists, everyone on the event page); null for everyone else, who see going_count */
                                 goers?: {
                                     avatar_url?: string | null;
+                                    /** CoachBadge */
+                                    coach_badge?: {
+                                        /** @description Names of the published boxes they coach at */
+                                        coach_at: string[];
+                                        /** @description Owns an independent coach's practice */
+                                        independent: boolean;
+                                    } | null;
                                     /** Format: uuid */
                                     id: string;
                                     nickname?: string | null;
@@ -73910,6 +76225,13 @@ export interface operations {
                                      */
                                     person?: {
                                         avatar_url?: string | null;
+                                        /** CoachBadge */
+                                        coach_badge?: {
+                                            /** @description Names of the published boxes they coach at */
+                                            coach_at: string[];
+                                            /** @description Owns an independent coach's practice */
+                                            independent: boolean;
+                                        } | null;
                                         /** Format: uuid */
                                         id: string;
                                         nickname?: string | null;
@@ -73926,6 +76248,13 @@ export interface operations {
                                     /** CommunityAuthor */
                                     inviter: {
                                         avatar_url?: string | null;
+                                        /** CoachBadge */
+                                        coach_badge?: {
+                                            /** @description Names of the published boxes they coach at */
+                                            coach_at: string[];
+                                            /** @description Owns an independent coach's practice */
+                                            independent: boolean;
+                                        } | null;
                                         /** Format: uuid */
                                         id: string;
                                         nickname?: string | null;
@@ -76678,6 +79007,13 @@ export interface operations {
                             /** @description Who's going, for people who can see the club (a preview in lists, everyone on the event page); null for everyone else, who see going_count */
                             goers?: {
                                 avatar_url?: string | null;
+                                /** CoachBadge */
+                                coach_badge?: {
+                                    /** @description Names of the published boxes they coach at */
+                                    coach_at: string[];
+                                    /** @description Owns an independent coach's practice */
+                                    independent: boolean;
+                                } | null;
                                 /** Format: uuid */
                                 id: string;
                                 nickname?: string | null;
@@ -76712,6 +79048,13 @@ export interface operations {
                                  */
                                 person?: {
                                     avatar_url?: string | null;
+                                    /** CoachBadge */
+                                    coach_badge?: {
+                                        /** @description Names of the published boxes they coach at */
+                                        coach_at: string[];
+                                        /** @description Owns an independent coach's practice */
+                                        independent: boolean;
+                                    } | null;
                                     /** Format: uuid */
                                     id: string;
                                     nickname?: string | null;
@@ -76728,6 +79071,13 @@ export interface operations {
                                 /** CommunityAuthor */
                                 inviter: {
                                     avatar_url?: string | null;
+                                    /** CoachBadge */
+                                    coach_badge?: {
+                                        /** @description Names of the published boxes they coach at */
+                                        coach_at: string[];
+                                        /** @description Owns an independent coach's practice */
+                                        independent: boolean;
+                                    } | null;
                                     /** Format: uuid */
                                     id: string;
                                     nickname?: string | null;
@@ -76936,6 +79286,13 @@ export interface operations {
                             /** @description Who's going, for people who can see the club (a preview in lists, everyone on the event page); null for everyone else, who see going_count */
                             goers?: {
                                 avatar_url?: string | null;
+                                /** CoachBadge */
+                                coach_badge?: {
+                                    /** @description Names of the published boxes they coach at */
+                                    coach_at: string[];
+                                    /** @description Owns an independent coach's practice */
+                                    independent: boolean;
+                                } | null;
                                 /** Format: uuid */
                                 id: string;
                                 nickname?: string | null;
@@ -76970,6 +79327,13 @@ export interface operations {
                                  */
                                 person?: {
                                     avatar_url?: string | null;
+                                    /** CoachBadge */
+                                    coach_badge?: {
+                                        /** @description Names of the published boxes they coach at */
+                                        coach_at: string[];
+                                        /** @description Owns an independent coach's practice */
+                                        independent: boolean;
+                                    } | null;
                                     /** Format: uuid */
                                     id: string;
                                     nickname?: string | null;
@@ -76986,6 +79350,13 @@ export interface operations {
                                 /** CommunityAuthor */
                                 inviter: {
                                     avatar_url?: string | null;
+                                    /** CoachBadge */
+                                    coach_badge?: {
+                                        /** @description Names of the published boxes they coach at */
+                                        coach_at: string[];
+                                        /** @description Owns an independent coach's practice */
+                                        independent: boolean;
+                                    } | null;
                                     /** Format: uuid */
                                     id: string;
                                     nickname?: string | null;
@@ -77134,6 +79505,13 @@ export interface operations {
                             /** @description Who's going, for people who can see the club (a preview in lists, everyone on the event page); null for everyone else, who see going_count */
                             goers?: {
                                 avatar_url?: string | null;
+                                /** CoachBadge */
+                                coach_badge?: {
+                                    /** @description Names of the published boxes they coach at */
+                                    coach_at: string[];
+                                    /** @description Owns an independent coach's practice */
+                                    independent: boolean;
+                                } | null;
                                 /** Format: uuid */
                                 id: string;
                                 nickname?: string | null;
@@ -77168,6 +79546,13 @@ export interface operations {
                                  */
                                 person?: {
                                     avatar_url?: string | null;
+                                    /** CoachBadge */
+                                    coach_badge?: {
+                                        /** @description Names of the published boxes they coach at */
+                                        coach_at: string[];
+                                        /** @description Owns an independent coach's practice */
+                                        independent: boolean;
+                                    } | null;
                                     /** Format: uuid */
                                     id: string;
                                     nickname?: string | null;
@@ -77184,6 +79569,13 @@ export interface operations {
                                 /** CommunityAuthor */
                                 inviter: {
                                     avatar_url?: string | null;
+                                    /** CoachBadge */
+                                    coach_badge?: {
+                                        /** @description Names of the published boxes they coach at */
+                                        coach_at: string[];
+                                        /** @description Owns an independent coach's practice */
+                                        independent: boolean;
+                                    } | null;
                                     /** Format: uuid */
                                     id: string;
                                     nickname?: string | null;
@@ -77374,6 +79766,13 @@ export interface operations {
                             /** @description Who's going, for people who can see the club (a preview in lists, everyone on the event page); null for everyone else, who see going_count */
                             goers?: {
                                 avatar_url?: string | null;
+                                /** CoachBadge */
+                                coach_badge?: {
+                                    /** @description Names of the published boxes they coach at */
+                                    coach_at: string[];
+                                    /** @description Owns an independent coach's practice */
+                                    independent: boolean;
+                                } | null;
                                 /** Format: uuid */
                                 id: string;
                                 nickname?: string | null;
@@ -77408,6 +79807,13 @@ export interface operations {
                                  */
                                 person?: {
                                     avatar_url?: string | null;
+                                    /** CoachBadge */
+                                    coach_badge?: {
+                                        /** @description Names of the published boxes they coach at */
+                                        coach_at: string[];
+                                        /** @description Owns an independent coach's practice */
+                                        independent: boolean;
+                                    } | null;
                                     /** Format: uuid */
                                     id: string;
                                     nickname?: string | null;
@@ -77424,6 +79830,13 @@ export interface operations {
                                 /** CommunityAuthor */
                                 inviter: {
                                     avatar_url?: string | null;
+                                    /** CoachBadge */
+                                    coach_badge?: {
+                                        /** @description Names of the published boxes they coach at */
+                                        coach_at: string[];
+                                        /** @description Owns an independent coach's practice */
+                                        independent: boolean;
+                                    } | null;
                                     /** Format: uuid */
                                     id: string;
                                     nickname?: string | null;
@@ -77578,6 +79991,13 @@ export interface operations {
                             /** @description Who's going, for people who can see the club (a preview in lists, everyone on the event page); null for everyone else, who see going_count */
                             goers?: {
                                 avatar_url?: string | null;
+                                /** CoachBadge */
+                                coach_badge?: {
+                                    /** @description Names of the published boxes they coach at */
+                                    coach_at: string[];
+                                    /** @description Owns an independent coach's practice */
+                                    independent: boolean;
+                                } | null;
                                 /** Format: uuid */
                                 id: string;
                                 nickname?: string | null;
@@ -77612,6 +80032,13 @@ export interface operations {
                                  */
                                 person?: {
                                     avatar_url?: string | null;
+                                    /** CoachBadge */
+                                    coach_badge?: {
+                                        /** @description Names of the published boxes they coach at */
+                                        coach_at: string[];
+                                        /** @description Owns an independent coach's practice */
+                                        independent: boolean;
+                                    } | null;
                                     /** Format: uuid */
                                     id: string;
                                     nickname?: string | null;
@@ -77628,6 +80055,13 @@ export interface operations {
                                 /** CommunityAuthor */
                                 inviter: {
                                     avatar_url?: string | null;
+                                    /** CoachBadge */
+                                    coach_badge?: {
+                                        /** @description Names of the published boxes they coach at */
+                                        coach_at: string[];
+                                        /** @description Owns an independent coach's practice */
+                                        independent: boolean;
+                                    } | null;
                                     /** Format: uuid */
                                     id: string;
                                     nickname?: string | null;
@@ -77818,6 +80252,13 @@ export interface operations {
                             /** @description Who's going, for people who can see the club (a preview in lists, everyone on the event page); null for everyone else, who see going_count */
                             goers?: {
                                 avatar_url?: string | null;
+                                /** CoachBadge */
+                                coach_badge?: {
+                                    /** @description Names of the published boxes they coach at */
+                                    coach_at: string[];
+                                    /** @description Owns an independent coach's practice */
+                                    independent: boolean;
+                                } | null;
                                 /** Format: uuid */
                                 id: string;
                                 nickname?: string | null;
@@ -77852,6 +80293,13 @@ export interface operations {
                                  */
                                 person?: {
                                     avatar_url?: string | null;
+                                    /** CoachBadge */
+                                    coach_badge?: {
+                                        /** @description Names of the published boxes they coach at */
+                                        coach_at: string[];
+                                        /** @description Owns an independent coach's practice */
+                                        independent: boolean;
+                                    } | null;
                                     /** Format: uuid */
                                     id: string;
                                     nickname?: string | null;
@@ -77868,6 +80316,13 @@ export interface operations {
                                 /** CommunityAuthor */
                                 inviter: {
                                     avatar_url?: string | null;
+                                    /** CoachBadge */
+                                    coach_badge?: {
+                                        /** @description Names of the published boxes they coach at */
+                                        coach_at: string[];
+                                        /** @description Owns an independent coach's practice */
+                                        independent: boolean;
+                                    } | null;
                                     /** Format: uuid */
                                     id: string;
                                     nickname?: string | null;
@@ -78082,6 +80537,13 @@ export interface operations {
                             /** CommunityAuthor */
                             author: {
                                 avatar_url?: string | null;
+                                /** CoachBadge */
+                                coach_badge?: {
+                                    /** @description Names of the published boxes they coach at */
+                                    coach_at: string[];
+                                    /** @description Owns an independent coach's practice */
+                                    independent: boolean;
+                                } | null;
                                 /** Format: uuid */
                                 id: string;
                                 nickname?: string | null;
@@ -78164,6 +80626,13 @@ export interface operations {
                                 /** @description Who's going, for people who can see the club (a preview in lists, everyone on the event page); null for everyone else, who see going_count */
                                 goers?: {
                                     avatar_url?: string | null;
+                                    /** CoachBadge */
+                                    coach_badge?: {
+                                        /** @description Names of the published boxes they coach at */
+                                        coach_at: string[];
+                                        /** @description Owns an independent coach's practice */
+                                        independent: boolean;
+                                    } | null;
                                     /** Format: uuid */
                                     id: string;
                                     nickname?: string | null;
@@ -78198,6 +80667,13 @@ export interface operations {
                                      */
                                     person?: {
                                         avatar_url?: string | null;
+                                        /** CoachBadge */
+                                        coach_badge?: {
+                                            /** @description Names of the published boxes they coach at */
+                                            coach_at: string[];
+                                            /** @description Owns an independent coach's practice */
+                                            independent: boolean;
+                                        } | null;
                                         /** Format: uuid */
                                         id: string;
                                         nickname?: string | null;
@@ -78214,6 +80690,13 @@ export interface operations {
                                     /** CommunityAuthor */
                                     inviter: {
                                         avatar_url?: string | null;
+                                        /** CoachBadge */
+                                        coach_badge?: {
+                                            /** @description Names of the published boxes they coach at */
+                                            coach_at: string[];
+                                            /** @description Owns an independent coach's practice */
+                                            independent: boolean;
+                                        } | null;
                                         /** Format: uuid */
                                         id: string;
                                         nickname?: string | null;
@@ -78366,6 +80849,13 @@ export interface operations {
                             /** CommunityAuthor */
                             author: {
                                 avatar_url?: string | null;
+                                /** CoachBadge */
+                                coach_badge?: {
+                                    /** @description Names of the published boxes they coach at */
+                                    coach_at: string[];
+                                    /** @description Owns an independent coach's practice */
+                                    independent: boolean;
+                                } | null;
                                 /** Format: uuid */
                                 id: string;
                                 nickname?: string | null;
@@ -78448,6 +80938,13 @@ export interface operations {
                                 /** @description Who's going, for people who can see the club (a preview in lists, everyone on the event page); null for everyone else, who see going_count */
                                 goers?: {
                                     avatar_url?: string | null;
+                                    /** CoachBadge */
+                                    coach_badge?: {
+                                        /** @description Names of the published boxes they coach at */
+                                        coach_at: string[];
+                                        /** @description Owns an independent coach's practice */
+                                        independent: boolean;
+                                    } | null;
                                     /** Format: uuid */
                                     id: string;
                                     nickname?: string | null;
@@ -78482,6 +80979,13 @@ export interface operations {
                                      */
                                     person?: {
                                         avatar_url?: string | null;
+                                        /** CoachBadge */
+                                        coach_badge?: {
+                                            /** @description Names of the published boxes they coach at */
+                                            coach_at: string[];
+                                            /** @description Owns an independent coach's practice */
+                                            independent: boolean;
+                                        } | null;
                                         /** Format: uuid */
                                         id: string;
                                         nickname?: string | null;
@@ -78498,6 +81002,13 @@ export interface operations {
                                     /** CommunityAuthor */
                                     inviter: {
                                         avatar_url?: string | null;
+                                        /** CoachBadge */
+                                        coach_badge?: {
+                                            /** @description Names of the published boxes they coach at */
+                                            coach_at: string[];
+                                            /** @description Owns an independent coach's practice */
+                                            independent: boolean;
+                                        } | null;
                                         /** Format: uuid */
                                         id: string;
                                         nickname?: string | null;
@@ -79130,6 +81641,13 @@ export interface operations {
                                 avatar_url?: string | null;
                                 /** @description ADR-193: you follow each other */
                                 buddy: boolean;
+                                /** CoachBadge */
+                                coach_badge?: {
+                                    /** @description Names of the published boxes they coach at */
+                                    coach_at: string[];
+                                    /** @description Owns an independent coach's practice */
+                                    independent: boolean;
+                                } | null;
                                 handle?: string | null;
                                 /** Format: uuid */
                                 id: string;
@@ -79382,6 +81900,13 @@ export interface operations {
                                 avatar_url?: string | null;
                                 /** @description ADR-193: you follow each other */
                                 buddy: boolean;
+                                /** CoachBadge */
+                                coach_badge?: {
+                                    /** @description Names of the published boxes they coach at */
+                                    coach_at: string[];
+                                    /** @description Owns an independent coach's practice */
+                                    independent: boolean;
+                                } | null;
                                 handle?: string | null;
                                 /** Format: uuid */
                                 id: string;
@@ -79467,6 +81992,13 @@ export interface operations {
                                 avatar_url?: string | null;
                                 /** @description ADR-193: you follow each other */
                                 buddy: boolean;
+                                /** CoachBadge */
+                                coach_badge?: {
+                                    /** @description Names of the published boxes they coach at */
+                                    coach_at: string[];
+                                    /** @description Owns an independent coach's practice */
+                                    independent: boolean;
+                                } | null;
                                 handle?: string | null;
                                 /** Format: uuid */
                                 id: string;
@@ -81474,6 +84006,13 @@ export interface operations {
                                 /** CommunityAuthor */
                                 person: {
                                     avatar_url?: string | null;
+                                    /** CoachBadge */
+                                    coach_badge?: {
+                                        /** @description Names of the published boxes they coach at */
+                                        coach_at: string[];
+                                        /** @description Owns an independent coach's practice */
+                                        independent: boolean;
+                                    } | null;
                                     /** Format: uuid */
                                     id: string;
                                     nickname?: string | null;
@@ -81491,6 +84030,13 @@ export interface operations {
                                 /** CommunityAuthor */
                                 person: {
                                     avatar_url?: string | null;
+                                    /** CoachBadge */
+                                    coach_badge?: {
+                                        /** @description Names of the published boxes they coach at */
+                                        coach_at: string[];
+                                        /** @description Owns an independent coach's practice */
+                                        independent: boolean;
+                                    } | null;
                                     /** Format: uuid */
                                     id: string;
                                     nickname?: string | null;
@@ -81550,6 +84096,13 @@ export interface operations {
                                 /** CommunityAuthor */
                                 person: {
                                     avatar_url?: string | null;
+                                    /** CoachBadge */
+                                    coach_badge?: {
+                                        /** @description Names of the published boxes they coach at */
+                                        coach_at: string[];
+                                        /** @description Owns an independent coach's practice */
+                                        independent: boolean;
+                                    } | null;
                                     /** Format: uuid */
                                     id: string;
                                     nickname?: string | null;
@@ -81567,6 +84120,13 @@ export interface operations {
                                 /** CommunityAuthor */
                                 person: {
                                     avatar_url?: string | null;
+                                    /** CoachBadge */
+                                    coach_badge?: {
+                                        /** @description Names of the published boxes they coach at */
+                                        coach_at: string[];
+                                        /** @description Owns an independent coach's practice */
+                                        independent: boolean;
+                                    } | null;
                                     /** Format: uuid */
                                     id: string;
                                     nickname?: string | null;
@@ -81626,6 +84186,13 @@ export interface operations {
                                 /** CommunityAuthor */
                                 person: {
                                     avatar_url?: string | null;
+                                    /** CoachBadge */
+                                    coach_badge?: {
+                                        /** @description Names of the published boxes they coach at */
+                                        coach_at: string[];
+                                        /** @description Owns an independent coach's practice */
+                                        independent: boolean;
+                                    } | null;
                                     /** Format: uuid */
                                     id: string;
                                     nickname?: string | null;
@@ -81643,6 +84210,13 @@ export interface operations {
                                 /** CommunityAuthor */
                                 person: {
                                     avatar_url?: string | null;
+                                    /** CoachBadge */
+                                    coach_badge?: {
+                                        /** @description Names of the published boxes they coach at */
+                                        coach_at: string[];
+                                        /** @description Owns an independent coach's practice */
+                                        independent: boolean;
+                                    } | null;
                                     /** Format: uuid */
                                     id: string;
                                     nickname?: string | null;
@@ -88388,7 +90962,7 @@ export interface operations {
                         can_export: boolean;
                         entries: {
                             /** @enum {string} */
-                            action: "accounting_export.request" | "appointment.attendance" | "appointment.book" | "appointment.cancel" | "appointment.slot_cancel" | "appointment.slot_create" | "assigned_workout.create" | "assigned_workout.delete" | "assigned_workout.update" | "attendance.record" | "attendance.remove" | "automation.update" | "benefit.give" | "benefit.revoke" | "booking.approve" | "booking.reject" | "box_review.reply" | "box_review.report" | "box_screen.create" | "box_screen.delete" | "box_screen.override_end" | "box_screen.override_set" | "box_screen.pairing_code" | "box_screen.update" | "branch.archive" | "branch.create" | "branch.update" | "business.activation_request" | "card_surcharge.update" | "challenge.create" | "challenge.delete" | "challenge.update" | "channel.settings_save" | "channel.template_delete" | "channel.template_save" | "check_in.door_rotate" | "check_in.member" | "check_in.member_code_revoke" | "check_in.nfc_rotate" | "check_in.nfc_update" | "check_in.poster_rotate" | "check_in.poster_update" | "check_in.record" | "check_in.settings_update" | "class.booking_workout" | "class.create" | "class.day_workout_follow" | "class.delete" | "class.live_workout" | "class.series_create" | "class.state_change" | "class.update" | "class.workout_link" | "class.workouts_set" | "class_notice.send" | "class_type.create" | "class_type.delete" | "class_type.update" | "cleaning.area_archive" | "cleaning.area_create" | "cleaning.area_update" | "cleaning.finish" | "cleaning.schedule_delete" | "cleaning.schedule_set" | "cleaning.start" | "club.archive" | "club.create" | "club.member_remove" | "club.request_answer" | "club.update" | "coach_note.create" | "coach_note.delete" | "coach_note.update" | "coaching_relationship.create" | "coaching_relationship.end" | "community.group_decide" | "community.group_reopen" | "community.report_act" | "community.settings_update" | "contact.consent" | "contact.delete" | "contact.save" | "corporate.client_create" | "corporate.client_update" | "corporate.invoice_create" | "corporate.invoice_send" | "corporate.invoice_status" | "corporate.payment_record" | "corporate.payment_reverse" | "corporate.seat_add" | "corporate.seat_end" | "credit.apply" | "credit.create" | "credit.reverse" | "data_export.create" | "day_workout.delete" | "day_workout.set" | "demo_data.remove" | "demo_data.seed" | "document.request" | "document.request_cancel" | "document.requirement_set" | "document.settings_update" | "document.template_archive" | "document.template_create" | "document.template_publish" | "door.create" | "door.delete" | "door.token_rotate" | "door.unlock" | "door.update" | "email_sender.delete" | "email_sender.save" | "event.attendee_remove" | "event.cancel" | "event.check_in" | "event.cohost_answer" | "event.cohost_invite" | "event.cohost_remove" | "event.cohost_trial_offer" | "event.create" | "event.mark_paid" | "event.message" | "event.refund" | "event.trial_offer" | "event.update" | "finance_record.purge" | "fiscal.buyer_delete" | "fiscal.buyer_save" | "fiscal.connection_save" | "fiscal.convert_to_invoice" | "fiscal.credit_note" | "fiscal.document_email" | "fiscal.einvoice_retry" | "fiscal.export_settings_save" | "fiscal.identity_save" | "fiscal.null_receipt" | "fiscal.tax_rates_save" | "fiscal.till_retry" | "fiscal.transmission_retry" | "fitness_display.update" | "floor_plan.create" | "floor_plan.delete" | "floor_plan.update" | "follower_invite.send" | "form_review.complete" | "health_certificate.add" | "health_certificate.delete" | "import.apply" | "import.create" | "import.delete" | "import.invite" | "import.undo" | "injury.create" | "injury.heal" | "injury.reopen" | "injury.update" | "injury_warning.acknowledge" | "integration.delivery_replay" | "integration.email_list_delete" | "integration.email_list_save" | "integration.email_list_sync" | "integration.key_create" | "integration.key_revoke" | "integration.key_rotate" | "integration.unsubscribe_url_rotate" | "integration.webhook_create" | "integration.webhook_delete" | "integration.webhook_secret_rotate" | "integration.webhook_update" | "inventory.machine_archive" | "inventory.machine_create" | "inventory.machine_event" | "inventory.machine_place" | "inventory.machine_update" | "inventory.supply_archive" | "inventory.supply_create" | "inventory.supply_low" | "inventory.supply_movement" | "inventory.supply_update" | "invoice.create" | "invoice.file_attach" | "invoice.issue" | "invoice.renewal_create" | "invoice.update" | "invoice.void" | "join_request.accept" | "join_request.decline" | "lead.contacted" | "lead.convert" | "lead.create" | "lead.delete" | "lead.import" | "lead.move" | "lead.note" | "lead.opt_out" | "lead.task_add" | "lead.task_done" | "lead.update" | "logo.remove" | "logo.set" | "member.branches_change" | "member.class_placement" | "member.coach_scope_change" | "member.guest_create" | "member.home_branch_change" | "member.leave_record" | "member.leave_undo" | "member.programming" | "member.remove" | "member.risk_contacted" | "member.risk_snooze" | "member.role_change" | "member.status_reset" | "member.status_set" | "member.update" | "message.cancel" | "message.retry" | "message.send" | "metric.reset" | "metric.reset_undo" | "nutrition_plan.save" | "organization.archive" | "organization.transfer" | "package.assign" | "package.auto_renew" | "package.beneficiary_add" | "package.beneficiary_remove" | "package.create" | "package.end_reset" | "package.end_set" | "package.entitlements_refresh" | "package.freeze" | "package.freeze_cancel" | "package.removal_undo" | "package.remove" | "package.retire" | "package.update" | "package_audience.exception_add" | "package_audience.exception_remove" | "package_audience.featured_update" | "package_audience.package_update" | "package_audience.update" | "package_request.activate_unpaid" | "package_request.collect" | "package_request.decline" | "pay_item.archive" | "pay_item.create" | "pay_item.update" | "pay_period.adjustment_add" | "pay_period.adjustment_delete" | "pay_period.approve" | "pay_period.calculate" | "pay_period.create" | "pay_period.item_line_add" | "pay_period.item_restore" | "pay_period.line_basis" | "pay_period.reopen" | "pay_rule.archive" | "pay_rule.create" | "pay_rule.update" | "payment.card_link" | "payment.charge_dismiss" | "payment.charge_retry" | "payment.receipt_email" | "payment.receive" | "payment.record" | "payment.refund" | "payment.retry" | "payment.reverse" | "payment.terminal_cancel" | "payment.terminal_result" | "payment.terminal_start" | "payment_account.connect" | "payment_account.disconnect" | "payment_account.options" | "payment_account.save" | "perk.claim_revoke" | "perk.claim_use" | "perk.codes_add" | "perk.create" | "perk.delete" | "perk.expire" | "perk.pause" | "perk.publish" | "perk.update" | "programme.archive" | "programme.cover_remove" | "programme.cover_set" | "programme.create" | "programme.publish" | "programme.refund" | "programme.restore" | "programme.review_moderate" | "programme.update" | "promotion.code_create" | "promotion.create" | "promotion.redeem" | "public_profile.photo_add" | "public_profile.publish" | "public_profile.unpublish" | "public_profile.update" | "rank.award" | "rank.revoke" | "rank.skill_check" | "rank.skills_batch" | "rank_ladder.create" | "rank_ladder.delete" | "rank_ladder.update" | "receipt.create" | "reconciliation.match" | "reconciliation.record" | "reconciliation.unmatch" | "referral.approve" | "referral.create" | "referral.friend_gift" | "referral.reassign" | "referral.reject" | "referral.reward_create" | "referral.reward_given" | "referral.reward_status" | "referral.status" | "referral_program.create" | "referral_program.update" | "review.status" | "review_asks.update" | "role_access.change" | "scale_levels.update" | "scaling_suggestion.approve" | "scaling_suggestion.dismiss" | "season.create" | "season.enrollment_confirm" | "season.enrollment_decline" | "season.enrollment_remove" | "season.update" | "settings.ai" | "settings.onboarding" | "settings.recipe_apply" | "settings.time_zone" | "settings.update" | "shop.desk_sale" | "shop.order_cancel" | "shop.order_fiscal_receipt" | "shop.order_payment" | "shop.order_pickup" | "shop.order_ready" | "shop.order_refund" | "shop.pricing_target" | "shop.product_create" | "shop.product_promote" | "shop.product_status" | "shop.product_update" | "shop.promotion_code_update" | "shop.stock_movement" | "shop.variant_archive" | "shop.variant_create" | "shop.variant_update" | "space.archive" | "space.cleaning_point_add" | "space.cleaning_point_delete" | "space.cleaning_point_update" | "space.cleaning_points_order" | "space.create" | "space.photo_add" | "space.photo_delete" | "space.photo_update" | "space.photos_order" | "space.restore" | "space.settings_update" | "space.unavailable" | "space.unavailable_end" | "space.update" | "training_goal.set" | "trial.accept" | "trial.attendance" | "trial.decline" | "trial_policy.update" | "undo.redo" | "undo.undo" | "video.archive" | "video.create" | "video.publish" | "video.update" | "website.domain_add" | "website.domain_instructions" | "website.domain_primary" | "website.domain_remove" | "website.draft_discard" | "website.publish" | "website.translations_keep" | "website.translations_machine" | "website.translations_save" | "website.update" | "workout.copy" | "workout.create" | "workout.delete" | "workout.duplicate" | "workout.exercise_matches" | "workout.goals_update" | "workout.publish" | "workout.reopen" | "workout.update" | "workout_folder.create" | "workout_folder.delete" | "workout_folder.update" | "workout_type.create" | "workout_type.merge" | "workout_type.update";
+                            action: "accounting_export.request" | "appointment.attendance" | "appointment.book" | "appointment.cancel" | "appointment.slot_cancel" | "appointment.slot_create" | "assigned_workout.create" | "assigned_workout.delete" | "assigned_workout.update" | "attendance.record" | "attendance.remove" | "automation.update" | "benefit.give" | "benefit.revoke" | "booking.approve" | "booking.reject" | "box_review.reply" | "box_review.report" | "box_screen.create" | "box_screen.delete" | "box_screen.override_end" | "box_screen.override_set" | "box_screen.pairing_code" | "box_screen.update" | "branch.archive" | "branch.create" | "branch.update" | "business.activation_request" | "card_surcharge.update" | "challenge.create" | "challenge.delete" | "challenge.update" | "channel.settings_save" | "channel.template_delete" | "channel.template_save" | "check_in.door_rotate" | "check_in.member" | "check_in.member_code_revoke" | "check_in.nfc_rotate" | "check_in.nfc_update" | "check_in.poster_rotate" | "check_in.poster_update" | "check_in.record" | "check_in.settings_update" | "class.booking_workout" | "class.create" | "class.day_workout_follow" | "class.delete" | "class.live_workout" | "class.series_create" | "class.state_change" | "class.update" | "class.workout_link" | "class.workouts_set" | "class_notice.send" | "class_type.create" | "class_type.delete" | "class_type.update" | "cleaning.area_archive" | "cleaning.area_create" | "cleaning.area_update" | "cleaning.finish" | "cleaning.schedule_delete" | "cleaning.schedule_set" | "cleaning.start" | "club.archive" | "club.create" | "club.member_remove" | "club.request_answer" | "club.update" | "coach_note.create" | "coach_note.delete" | "coach_note.update" | "coaching_relationship.create" | "coaching_relationship.end" | "community.group_decide" | "community.group_reopen" | "community.report_act" | "community.settings_update" | "contact.consent" | "contact.delete" | "contact.save" | "corporate.client_create" | "corporate.client_update" | "corporate.invoice_create" | "corporate.invoice_send" | "corporate.invoice_status" | "corporate.payment_record" | "corporate.payment_reverse" | "corporate.seat_add" | "corporate.seat_end" | "credit.apply" | "credit.create" | "credit.reverse" | "data_export.create" | "day_workout.delete" | "day_workout.set" | "demo_data.remove" | "demo_data.seed" | "document.request" | "document.request_cancel" | "document.requirement_set" | "document.settings_update" | "document.template_archive" | "document.template_create" | "document.template_publish" | "door.create" | "door.delete" | "door.token_rotate" | "door.unlock" | "door.update" | "email_sender.delete" | "email_sender.save" | "event.attendee_remove" | "event.cancel" | "event.check_in" | "event.cohost_answer" | "event.cohost_invite" | "event.cohost_remove" | "event.cohost_trial_offer" | "event.create" | "event.mark_paid" | "event.message" | "event.refund" | "event.trial_offer" | "event.update" | "finance_record.purge" | "fiscal.buyer_delete" | "fiscal.buyer_save" | "fiscal.connection_save" | "fiscal.convert_to_invoice" | "fiscal.credit_note" | "fiscal.document_email" | "fiscal.einvoice_retry" | "fiscal.export_settings_save" | "fiscal.identity_save" | "fiscal.null_receipt" | "fiscal.tax_rates_save" | "fiscal.till_retry" | "fiscal.transmission_retry" | "fitness_display.update" | "floor_plan.create" | "floor_plan.delete" | "floor_plan.update" | "follower_invite.send" | "form_review.complete" | "health_certificate.add" | "health_certificate.delete" | "import.apply" | "import.create" | "import.delete" | "import.invite" | "import.undo" | "injury.create" | "injury.heal" | "injury.reopen" | "injury.update" | "injury_warning.acknowledge" | "integration.delivery_replay" | "integration.email_list_delete" | "integration.email_list_save" | "integration.email_list_sync" | "integration.key_create" | "integration.key_revoke" | "integration.key_rotate" | "integration.unsubscribe_url_rotate" | "integration.webhook_create" | "integration.webhook_delete" | "integration.webhook_secret_rotate" | "integration.webhook_update" | "inventory.machine_archive" | "inventory.machine_create" | "inventory.machine_event" | "inventory.machine_place" | "inventory.machine_update" | "inventory.supply_archive" | "inventory.supply_create" | "inventory.supply_low" | "inventory.supply_movement" | "inventory.supply_update" | "invoice.create" | "invoice.file_attach" | "invoice.issue" | "invoice.renewal_create" | "invoice.update" | "invoice.void" | "join_request.accept" | "join_request.decline" | "lead.contacted" | "lead.convert" | "lead.create" | "lead.delete" | "lead.import" | "lead.move" | "lead.note" | "lead.opt_out" | "lead.task_add" | "lead.task_done" | "lead.update" | "logo.remove" | "logo.set" | "member.branches_change" | "member.class_placement" | "member.coach_scope_change" | "member.guest_create" | "member.home_branch_change" | "member.leave_record" | "member.leave_undo" | "member.programming" | "member.remove" | "member.risk_contacted" | "member.risk_snooze" | "member.role_change" | "member.status_reset" | "member.status_set" | "member.update" | "message.cancel" | "message.retry" | "message.send" | "metric.reset" | "metric.reset_undo" | "nutrition_plan.save" | "organization.archive" | "organization.transfer" | "package.assign" | "package.auto_renew" | "package.beneficiary_add" | "package.beneficiary_remove" | "package.create" | "package.end_reset" | "package.end_set" | "package.entitlements_refresh" | "package.freeze" | "package.freeze_cancel" | "package.removal_undo" | "package.remove" | "package.retire" | "package.update" | "package_audience.exception_add" | "package_audience.exception_remove" | "package_audience.featured_update" | "package_audience.package_update" | "package_audience.update" | "package_request.activate_unpaid" | "package_request.collect" | "package_request.decline" | "pay_item.archive" | "pay_item.create" | "pay_item.update" | "pay_period.adjustment_add" | "pay_period.adjustment_delete" | "pay_period.approve" | "pay_period.calculate" | "pay_period.create" | "pay_period.item_line_add" | "pay_period.item_restore" | "pay_period.line_basis" | "pay_period.reopen" | "pay_rule.archive" | "pay_rule.create" | "pay_rule.update" | "payment.card_link" | "payment.charge_dismiss" | "payment.charge_retry" | "payment.receipt_email" | "payment.receive" | "payment.record" | "payment.refund" | "payment.retry" | "payment.reverse" | "payment.terminal_cancel" | "payment.terminal_result" | "payment.terminal_start" | "payment_account.connect" | "payment_account.disconnect" | "payment_account.options" | "payment_account.save" | "perk.claim_revoke" | "perk.claim_use" | "perk.codes_add" | "perk.create" | "perk.delete" | "perk.expire" | "perk.pause" | "perk.publish" | "perk.update" | "programme.archive" | "programme.cover_remove" | "programme.cover_set" | "programme.create" | "programme.publish" | "programme.refund" | "programme.restore" | "programme.review_moderate" | "programme.update" | "promotion.code_create" | "promotion.create" | "promotion.redeem" | "public_profile.photo_add" | "public_profile.publish" | "public_profile.unpublish" | "public_profile.update" | "rank.award" | "rank.revoke" | "rank.skill_check" | "rank.skills_batch" | "rank_ladder.create" | "rank_ladder.delete" | "rank_ladder.update" | "receipt.create" | "reconciliation.match" | "reconciliation.record" | "reconciliation.unmatch" | "referral.approve" | "referral.create" | "referral.friend_gift" | "referral.reassign" | "referral.reject" | "referral.reward_create" | "referral.reward_given" | "referral.reward_status" | "referral.status" | "referral_program.create" | "referral_program.update" | "relation_request.accept" | "relation_request.decline" | "review.status" | "review_asks.update" | "role_access.change" | "scale_levels.update" | "scaling_suggestion.approve" | "scaling_suggestion.dismiss" | "season.create" | "season.enrollment_confirm" | "season.enrollment_decline" | "season.enrollment_remove" | "season.update" | "settings.ai" | "settings.onboarding" | "settings.recipe_apply" | "settings.time_zone" | "settings.update" | "shop.desk_sale" | "shop.order_cancel" | "shop.order_fiscal_receipt" | "shop.order_payment" | "shop.order_pickup" | "shop.order_ready" | "shop.order_refund" | "shop.pricing_target" | "shop.product_create" | "shop.product_promote" | "shop.product_status" | "shop.product_update" | "shop.promotion_code_update" | "shop.stock_movement" | "shop.variant_archive" | "shop.variant_create" | "shop.variant_update" | "space.archive" | "space.cleaning_point_add" | "space.cleaning_point_delete" | "space.cleaning_point_update" | "space.cleaning_points_order" | "space.create" | "space.photo_add" | "space.photo_delete" | "space.photo_update" | "space.photos_order" | "space.restore" | "space.settings_update" | "space.unavailable" | "space.unavailable_end" | "space.update" | "training_goal.set" | "trial.accept" | "trial.attendance" | "trial.decline" | "trial_policy.update" | "undo.redo" | "undo.undo" | "video.archive" | "video.create" | "video.publish" | "video.update" | "website.domain_add" | "website.domain_instructions" | "website.domain_primary" | "website.domain_remove" | "website.draft_discard" | "website.publish" | "website.translations_keep" | "website.translations_machine" | "website.translations_save" | "website.update" | "workout.copy" | "workout.create" | "workout.delete" | "workout.duplicate" | "workout.exercise_matches" | "workout.goals_update" | "workout.publish" | "workout.reopen" | "workout.update" | "workout_folder.create" | "workout_folder.delete" | "workout_folder.update" | "workout_type.create" | "workout_type.merge" | "workout_type.update";
                             /** @description Who on the staff did it, with their roles then; null for the system */
                             actor: {
                                 /** Format: uuid */
@@ -96059,6 +98633,13 @@ export interface operations {
                                 /** CommunityAuthor */
                                 person: {
                                     avatar_url?: string | null;
+                                    /** CoachBadge */
+                                    coach_badge?: {
+                                        /** @description Names of the published boxes they coach at */
+                                        coach_at: string[];
+                                        /** @description Owns an independent coach's practice */
+                                        independent: boolean;
+                                    } | null;
                                     /** Format: uuid */
                                     id: string;
                                     nickname?: string | null;
@@ -96076,6 +98657,13 @@ export interface operations {
                                 /** CommunityAuthor */
                                 person: {
                                     avatar_url?: string | null;
+                                    /** CoachBadge */
+                                    coach_badge?: {
+                                        /** @description Names of the published boxes they coach at */
+                                        coach_at: string[];
+                                        /** @description Owns an independent coach's practice */
+                                        independent: boolean;
+                                    } | null;
                                     /** Format: uuid */
                                     id: string;
                                     nickname?: string | null;
@@ -96144,6 +98732,13 @@ export interface operations {
                                 /** CommunityAuthor */
                                 person: {
                                     avatar_url?: string | null;
+                                    /** CoachBadge */
+                                    coach_badge?: {
+                                        /** @description Names of the published boxes they coach at */
+                                        coach_at: string[];
+                                        /** @description Owns an independent coach's practice */
+                                        independent: boolean;
+                                    } | null;
                                     /** Format: uuid */
                                     id: string;
                                     nickname?: string | null;
@@ -96161,6 +98756,13 @@ export interface operations {
                                 /** CommunityAuthor */
                                 person: {
                                     avatar_url?: string | null;
+                                    /** CoachBadge */
+                                    coach_badge?: {
+                                        /** @description Names of the published boxes they coach at */
+                                        coach_at: string[];
+                                        /** @description Owns an independent coach's practice */
+                                        independent: boolean;
+                                    } | null;
                                     /** Format: uuid */
                                     id: string;
                                     nickname?: string | null;
@@ -96220,6 +98822,13 @@ export interface operations {
                                 /** CommunityAuthor */
                                 person: {
                                     avatar_url?: string | null;
+                                    /** CoachBadge */
+                                    coach_badge?: {
+                                        /** @description Names of the published boxes they coach at */
+                                        coach_at: string[];
+                                        /** @description Owns an independent coach's practice */
+                                        independent: boolean;
+                                    } | null;
                                     /** Format: uuid */
                                     id: string;
                                     nickname?: string | null;
@@ -96237,6 +98846,13 @@ export interface operations {
                                 /** CommunityAuthor */
                                 person: {
                                     avatar_url?: string | null;
+                                    /** CoachBadge */
+                                    coach_badge?: {
+                                        /** @description Names of the published boxes they coach at */
+                                        coach_at: string[];
+                                        /** @description Owns an independent coach's practice */
+                                        independent: boolean;
+                                    } | null;
                                     /** Format: uuid */
                                     id: string;
                                     nickname?: string | null;
@@ -96307,6 +98923,13 @@ export interface operations {
                                 /** CommunityAuthor */
                                 person: {
                                     avatar_url?: string | null;
+                                    /** CoachBadge */
+                                    coach_badge?: {
+                                        /** @description Names of the published boxes they coach at */
+                                        coach_at: string[];
+                                        /** @description Owns an independent coach's practice */
+                                        independent: boolean;
+                                    } | null;
                                     /** Format: uuid */
                                     id: string;
                                     nickname?: string | null;
@@ -96324,6 +98947,13 @@ export interface operations {
                                 /** CommunityAuthor */
                                 person: {
                                     avatar_url?: string | null;
+                                    /** CoachBadge */
+                                    coach_badge?: {
+                                        /** @description Names of the published boxes they coach at */
+                                        coach_at: string[];
+                                        /** @description Owns an independent coach's practice */
+                                        independent: boolean;
+                                    } | null;
                                     /** Format: uuid */
                                     id: string;
                                     nickname?: string | null;
@@ -96410,6 +99040,13 @@ export interface operations {
                                 /** CommunityAuthor */
                                 person: {
                                     avatar_url?: string | null;
+                                    /** CoachBadge */
+                                    coach_badge?: {
+                                        /** @description Names of the published boxes they coach at */
+                                        coach_at: string[];
+                                        /** @description Owns an independent coach's practice */
+                                        independent: boolean;
+                                    } | null;
                                     /** Format: uuid */
                                     id: string;
                                     nickname?: string | null;
@@ -96427,6 +99064,13 @@ export interface operations {
                                 /** CommunityAuthor */
                                 person: {
                                     avatar_url?: string | null;
+                                    /** CoachBadge */
+                                    coach_badge?: {
+                                        /** @description Names of the published boxes they coach at */
+                                        coach_at: string[];
+                                        /** @description Owns an independent coach's practice */
+                                        independent: boolean;
+                                    } | null;
                                     /** Format: uuid */
                                     id: string;
                                     nickname?: string | null;
@@ -96493,6 +99137,13 @@ export interface operations {
                                 /** CommunityAuthor */
                                 person: {
                                     avatar_url?: string | null;
+                                    /** CoachBadge */
+                                    coach_badge?: {
+                                        /** @description Names of the published boxes they coach at */
+                                        coach_at: string[];
+                                        /** @description Owns an independent coach's practice */
+                                        independent: boolean;
+                                    } | null;
                                     /** Format: uuid */
                                     id: string;
                                     nickname?: string | null;
@@ -96510,6 +99161,13 @@ export interface operations {
                                 /** CommunityAuthor */
                                 person: {
                                     avatar_url?: string | null;
+                                    /** CoachBadge */
+                                    coach_badge?: {
+                                        /** @description Names of the published boxes they coach at */
+                                        coach_at: string[];
+                                        /** @description Owns an independent coach's practice */
+                                        independent: boolean;
+                                    } | null;
                                     /** Format: uuid */
                                     id: string;
                                     nickname?: string | null;
@@ -96867,6 +99525,13 @@ export interface operations {
                             /** @description Who's going, for people who can see the club (a preview in lists, everyone on the event page); null for everyone else, who see going_count */
                             goers?: {
                                 avatar_url?: string | null;
+                                /** CoachBadge */
+                                coach_badge?: {
+                                    /** @description Names of the published boxes they coach at */
+                                    coach_at: string[];
+                                    /** @description Owns an independent coach's practice */
+                                    independent: boolean;
+                                } | null;
                                 /** Format: uuid */
                                 id: string;
                                 nickname?: string | null;
@@ -96901,6 +99566,13 @@ export interface operations {
                                  */
                                 person?: {
                                     avatar_url?: string | null;
+                                    /** CoachBadge */
+                                    coach_badge?: {
+                                        /** @description Names of the published boxes they coach at */
+                                        coach_at: string[];
+                                        /** @description Owns an independent coach's practice */
+                                        independent: boolean;
+                                    } | null;
                                     /** Format: uuid */
                                     id: string;
                                     nickname?: string | null;
@@ -96917,6 +99589,13 @@ export interface operations {
                                 /** CommunityAuthor */
                                 inviter: {
                                     avatar_url?: string | null;
+                                    /** CoachBadge */
+                                    coach_badge?: {
+                                        /** @description Names of the published boxes they coach at */
+                                        coach_at: string[];
+                                        /** @description Owns an independent coach's practice */
+                                        independent: boolean;
+                                    } | null;
                                     /** Format: uuid */
                                     id: string;
                                     nickname?: string | null;
@@ -97097,6 +99776,13 @@ export interface operations {
                                     /** CommunityAuthor */
                                     invited_by?: {
                                         avatar_url?: string | null;
+                                        /** CoachBadge */
+                                        coach_badge?: {
+                                            /** @description Names of the published boxes they coach at */
+                                            coach_at: string[];
+                                            /** @description Owns an independent coach's practice */
+                                            independent: boolean;
+                                        } | null;
                                         /** Format: uuid */
                                         id: string;
                                         nickname?: string | null;
@@ -97113,6 +99799,13 @@ export interface operations {
                                     /** CommunityAuthor */
                                     person: {
                                         avatar_url?: string | null;
+                                        /** CoachBadge */
+                                        coach_badge?: {
+                                            /** @description Names of the published boxes they coach at */
+                                            coach_at: string[];
+                                            /** @description Owns an independent coach's practice */
+                                            independent: boolean;
+                                        } | null;
                                         /** Format: uuid */
                                         id: string;
                                         nickname?: string | null;
@@ -97132,6 +99825,13 @@ export interface operations {
                                     /** CommunityAuthor */
                                     removed_by?: {
                                         avatar_url?: string | null;
+                                        /** CoachBadge */
+                                        coach_badge?: {
+                                            /** @description Names of the published boxes they coach at */
+                                            coach_at: string[];
+                                            /** @description Owns an independent coach's practice */
+                                            independent: boolean;
+                                        } | null;
                                         /** Format: uuid */
                                         id: string;
                                         nickname?: string | null;
@@ -97154,6 +99854,13 @@ export interface operations {
                                     /** CommunityAuthor */
                                     invited_by?: {
                                         avatar_url?: string | null;
+                                        /** CoachBadge */
+                                        coach_badge?: {
+                                            /** @description Names of the published boxes they coach at */
+                                            coach_at: string[];
+                                            /** @description Owns an independent coach's practice */
+                                            independent: boolean;
+                                        } | null;
                                         /** Format: uuid */
                                         id: string;
                                         nickname?: string | null;
@@ -97170,6 +99877,13 @@ export interface operations {
                                     /** CommunityAuthor */
                                     person: {
                                         avatar_url?: string | null;
+                                        /** CoachBadge */
+                                        coach_badge?: {
+                                            /** @description Names of the published boxes they coach at */
+                                            coach_at: string[];
+                                            /** @description Owns an independent coach's practice */
+                                            independent: boolean;
+                                        } | null;
                                         /** Format: uuid */
                                         id: string;
                                         nickname?: string | null;
@@ -97189,6 +99903,13 @@ export interface operations {
                                     /** CommunityAuthor */
                                     removed_by?: {
                                         avatar_url?: string | null;
+                                        /** CoachBadge */
+                                        coach_badge?: {
+                                            /** @description Names of the published boxes they coach at */
+                                            coach_at: string[];
+                                            /** @description Owns an independent coach's practice */
+                                            independent: boolean;
+                                        } | null;
                                         /** Format: uuid */
                                         id: string;
                                         nickname?: string | null;
@@ -97211,6 +99932,13 @@ export interface operations {
                                     /** CommunityAuthor */
                                     invited_by?: {
                                         avatar_url?: string | null;
+                                        /** CoachBadge */
+                                        coach_badge?: {
+                                            /** @description Names of the published boxes they coach at */
+                                            coach_at: string[];
+                                            /** @description Owns an independent coach's practice */
+                                            independent: boolean;
+                                        } | null;
                                         /** Format: uuid */
                                         id: string;
                                         nickname?: string | null;
@@ -97227,6 +99955,13 @@ export interface operations {
                                     /** CommunityAuthor */
                                     person: {
                                         avatar_url?: string | null;
+                                        /** CoachBadge */
+                                        coach_badge?: {
+                                            /** @description Names of the published boxes they coach at */
+                                            coach_at: string[];
+                                            /** @description Owns an independent coach's practice */
+                                            independent: boolean;
+                                        } | null;
                                         /** Format: uuid */
                                         id: string;
                                         nickname?: string | null;
@@ -97246,6 +99981,13 @@ export interface operations {
                                     /** CommunityAuthor */
                                     removed_by?: {
                                         avatar_url?: string | null;
+                                        /** CoachBadge */
+                                        coach_badge?: {
+                                            /** @description Names of the published boxes they coach at */
+                                            coach_at: string[];
+                                            /** @description Owns an independent coach's practice */
+                                            independent: boolean;
+                                        } | null;
                                         /** Format: uuid */
                                         id: string;
                                         nickname?: string | null;
@@ -97310,6 +100052,13 @@ export interface operations {
                             /** @description Who's going, for people who can see the club (a preview in lists, everyone on the event page); null for everyone else, who see going_count */
                             goers?: {
                                 avatar_url?: string | null;
+                                /** CoachBadge */
+                                coach_badge?: {
+                                    /** @description Names of the published boxes they coach at */
+                                    coach_at: string[];
+                                    /** @description Owns an independent coach's practice */
+                                    independent: boolean;
+                                } | null;
                                 /** Format: uuid */
                                 id: string;
                                 nickname?: string | null;
@@ -97344,6 +100093,13 @@ export interface operations {
                                  */
                                 person?: {
                                     avatar_url?: string | null;
+                                    /** CoachBadge */
+                                    coach_badge?: {
+                                        /** @description Names of the published boxes they coach at */
+                                        coach_at: string[];
+                                        /** @description Owns an independent coach's practice */
+                                        independent: boolean;
+                                    } | null;
                                     /** Format: uuid */
                                     id: string;
                                     nickname?: string | null;
@@ -97360,6 +100116,13 @@ export interface operations {
                                 /** CommunityAuthor */
                                 inviter: {
                                     avatar_url?: string | null;
+                                    /** CoachBadge */
+                                    coach_badge?: {
+                                        /** @description Names of the published boxes they coach at */
+                                        coach_at: string[];
+                                        /** @description Owns an independent coach's practice */
+                                        independent: boolean;
+                                    } | null;
                                     /** Format: uuid */
                                     id: string;
                                     nickname?: string | null;
@@ -97489,6 +100252,13 @@ export interface operations {
                                     /** CommunityAuthor */
                                     invited_by?: {
                                         avatar_url?: string | null;
+                                        /** CoachBadge */
+                                        coach_badge?: {
+                                            /** @description Names of the published boxes they coach at */
+                                            coach_at: string[];
+                                            /** @description Owns an independent coach's practice */
+                                            independent: boolean;
+                                        } | null;
                                         /** Format: uuid */
                                         id: string;
                                         nickname?: string | null;
@@ -97505,6 +100275,13 @@ export interface operations {
                                     /** CommunityAuthor */
                                     person: {
                                         avatar_url?: string | null;
+                                        /** CoachBadge */
+                                        coach_badge?: {
+                                            /** @description Names of the published boxes they coach at */
+                                            coach_at: string[];
+                                            /** @description Owns an independent coach's practice */
+                                            independent: boolean;
+                                        } | null;
                                         /** Format: uuid */
                                         id: string;
                                         nickname?: string | null;
@@ -97524,6 +100301,13 @@ export interface operations {
                                     /** CommunityAuthor */
                                     removed_by?: {
                                         avatar_url?: string | null;
+                                        /** CoachBadge */
+                                        coach_badge?: {
+                                            /** @description Names of the published boxes they coach at */
+                                            coach_at: string[];
+                                            /** @description Owns an independent coach's practice */
+                                            independent: boolean;
+                                        } | null;
                                         /** Format: uuid */
                                         id: string;
                                         nickname?: string | null;
@@ -97546,6 +100330,13 @@ export interface operations {
                                     /** CommunityAuthor */
                                     invited_by?: {
                                         avatar_url?: string | null;
+                                        /** CoachBadge */
+                                        coach_badge?: {
+                                            /** @description Names of the published boxes they coach at */
+                                            coach_at: string[];
+                                            /** @description Owns an independent coach's practice */
+                                            independent: boolean;
+                                        } | null;
                                         /** Format: uuid */
                                         id: string;
                                         nickname?: string | null;
@@ -97562,6 +100353,13 @@ export interface operations {
                                     /** CommunityAuthor */
                                     person: {
                                         avatar_url?: string | null;
+                                        /** CoachBadge */
+                                        coach_badge?: {
+                                            /** @description Names of the published boxes they coach at */
+                                            coach_at: string[];
+                                            /** @description Owns an independent coach's practice */
+                                            independent: boolean;
+                                        } | null;
                                         /** Format: uuid */
                                         id: string;
                                         nickname?: string | null;
@@ -97581,6 +100379,13 @@ export interface operations {
                                     /** CommunityAuthor */
                                     removed_by?: {
                                         avatar_url?: string | null;
+                                        /** CoachBadge */
+                                        coach_badge?: {
+                                            /** @description Names of the published boxes they coach at */
+                                            coach_at: string[];
+                                            /** @description Owns an independent coach's practice */
+                                            independent: boolean;
+                                        } | null;
                                         /** Format: uuid */
                                         id: string;
                                         nickname?: string | null;
@@ -97603,6 +100408,13 @@ export interface operations {
                                     /** CommunityAuthor */
                                     invited_by?: {
                                         avatar_url?: string | null;
+                                        /** CoachBadge */
+                                        coach_badge?: {
+                                            /** @description Names of the published boxes they coach at */
+                                            coach_at: string[];
+                                            /** @description Owns an independent coach's practice */
+                                            independent: boolean;
+                                        } | null;
                                         /** Format: uuid */
                                         id: string;
                                         nickname?: string | null;
@@ -97619,6 +100431,13 @@ export interface operations {
                                     /** CommunityAuthor */
                                     person: {
                                         avatar_url?: string | null;
+                                        /** CoachBadge */
+                                        coach_badge?: {
+                                            /** @description Names of the published boxes they coach at */
+                                            coach_at: string[];
+                                            /** @description Owns an independent coach's practice */
+                                            independent: boolean;
+                                        } | null;
                                         /** Format: uuid */
                                         id: string;
                                         nickname?: string | null;
@@ -97638,6 +100457,13 @@ export interface operations {
                                     /** CommunityAuthor */
                                     removed_by?: {
                                         avatar_url?: string | null;
+                                        /** CoachBadge */
+                                        coach_badge?: {
+                                            /** @description Names of the published boxes they coach at */
+                                            coach_at: string[];
+                                            /** @description Owns an independent coach's practice */
+                                            independent: boolean;
+                                        } | null;
                                         /** Format: uuid */
                                         id: string;
                                         nickname?: string | null;
@@ -97702,6 +100528,13 @@ export interface operations {
                             /** @description Who's going, for people who can see the club (a preview in lists, everyone on the event page); null for everyone else, who see going_count */
                             goers?: {
                                 avatar_url?: string | null;
+                                /** CoachBadge */
+                                coach_badge?: {
+                                    /** @description Names of the published boxes they coach at */
+                                    coach_at: string[];
+                                    /** @description Owns an independent coach's practice */
+                                    independent: boolean;
+                                } | null;
                                 /** Format: uuid */
                                 id: string;
                                 nickname?: string | null;
@@ -97736,6 +100569,13 @@ export interface operations {
                                  */
                                 person?: {
                                     avatar_url?: string | null;
+                                    /** CoachBadge */
+                                    coach_badge?: {
+                                        /** @description Names of the published boxes they coach at */
+                                        coach_at: string[];
+                                        /** @description Owns an independent coach's practice */
+                                        independent: boolean;
+                                    } | null;
                                     /** Format: uuid */
                                     id: string;
                                     nickname?: string | null;
@@ -97752,6 +100592,13 @@ export interface operations {
                                 /** CommunityAuthor */
                                 inviter: {
                                     avatar_url?: string | null;
+                                    /** CoachBadge */
+                                    coach_badge?: {
+                                        /** @description Names of the published boxes they coach at */
+                                        coach_at: string[];
+                                        /** @description Owns an independent coach's practice */
+                                        independent: boolean;
+                                    } | null;
                                     /** Format: uuid */
                                     id: string;
                                     nickname?: string | null;
@@ -97927,6 +100774,13 @@ export interface operations {
                                     /** CommunityAuthor */
                                     invited_by?: {
                                         avatar_url?: string | null;
+                                        /** CoachBadge */
+                                        coach_badge?: {
+                                            /** @description Names of the published boxes they coach at */
+                                            coach_at: string[];
+                                            /** @description Owns an independent coach's practice */
+                                            independent: boolean;
+                                        } | null;
                                         /** Format: uuid */
                                         id: string;
                                         nickname?: string | null;
@@ -97943,6 +100797,13 @@ export interface operations {
                                     /** CommunityAuthor */
                                     person: {
                                         avatar_url?: string | null;
+                                        /** CoachBadge */
+                                        coach_badge?: {
+                                            /** @description Names of the published boxes they coach at */
+                                            coach_at: string[];
+                                            /** @description Owns an independent coach's practice */
+                                            independent: boolean;
+                                        } | null;
                                         /** Format: uuid */
                                         id: string;
                                         nickname?: string | null;
@@ -97962,6 +100823,13 @@ export interface operations {
                                     /** CommunityAuthor */
                                     removed_by?: {
                                         avatar_url?: string | null;
+                                        /** CoachBadge */
+                                        coach_badge?: {
+                                            /** @description Names of the published boxes they coach at */
+                                            coach_at: string[];
+                                            /** @description Owns an independent coach's practice */
+                                            independent: boolean;
+                                        } | null;
                                         /** Format: uuid */
                                         id: string;
                                         nickname?: string | null;
@@ -97984,6 +100852,13 @@ export interface operations {
                                     /** CommunityAuthor */
                                     invited_by?: {
                                         avatar_url?: string | null;
+                                        /** CoachBadge */
+                                        coach_badge?: {
+                                            /** @description Names of the published boxes they coach at */
+                                            coach_at: string[];
+                                            /** @description Owns an independent coach's practice */
+                                            independent: boolean;
+                                        } | null;
                                         /** Format: uuid */
                                         id: string;
                                         nickname?: string | null;
@@ -98000,6 +100875,13 @@ export interface operations {
                                     /** CommunityAuthor */
                                     person: {
                                         avatar_url?: string | null;
+                                        /** CoachBadge */
+                                        coach_badge?: {
+                                            /** @description Names of the published boxes they coach at */
+                                            coach_at: string[];
+                                            /** @description Owns an independent coach's practice */
+                                            independent: boolean;
+                                        } | null;
                                         /** Format: uuid */
                                         id: string;
                                         nickname?: string | null;
@@ -98019,6 +100901,13 @@ export interface operations {
                                     /** CommunityAuthor */
                                     removed_by?: {
                                         avatar_url?: string | null;
+                                        /** CoachBadge */
+                                        coach_badge?: {
+                                            /** @description Names of the published boxes they coach at */
+                                            coach_at: string[];
+                                            /** @description Owns an independent coach's practice */
+                                            independent: boolean;
+                                        } | null;
                                         /** Format: uuid */
                                         id: string;
                                         nickname?: string | null;
@@ -98041,6 +100930,13 @@ export interface operations {
                                     /** CommunityAuthor */
                                     invited_by?: {
                                         avatar_url?: string | null;
+                                        /** CoachBadge */
+                                        coach_badge?: {
+                                            /** @description Names of the published boxes they coach at */
+                                            coach_at: string[];
+                                            /** @description Owns an independent coach's practice */
+                                            independent: boolean;
+                                        } | null;
                                         /** Format: uuid */
                                         id: string;
                                         nickname?: string | null;
@@ -98057,6 +100953,13 @@ export interface operations {
                                     /** CommunityAuthor */
                                     person: {
                                         avatar_url?: string | null;
+                                        /** CoachBadge */
+                                        coach_badge?: {
+                                            /** @description Names of the published boxes they coach at */
+                                            coach_at: string[];
+                                            /** @description Owns an independent coach's practice */
+                                            independent: boolean;
+                                        } | null;
                                         /** Format: uuid */
                                         id: string;
                                         nickname?: string | null;
@@ -98076,6 +100979,13 @@ export interface operations {
                                     /** CommunityAuthor */
                                     removed_by?: {
                                         avatar_url?: string | null;
+                                        /** CoachBadge */
+                                        coach_badge?: {
+                                            /** @description Names of the published boxes they coach at */
+                                            coach_at: string[];
+                                            /** @description Owns an independent coach's practice */
+                                            independent: boolean;
+                                        } | null;
                                         /** Format: uuid */
                                         id: string;
                                         nickname?: string | null;
@@ -98140,6 +101050,13 @@ export interface operations {
                             /** @description Who's going, for people who can see the club (a preview in lists, everyone on the event page); null for everyone else, who see going_count */
                             goers?: {
                                 avatar_url?: string | null;
+                                /** CoachBadge */
+                                coach_badge?: {
+                                    /** @description Names of the published boxes they coach at */
+                                    coach_at: string[];
+                                    /** @description Owns an independent coach's practice */
+                                    independent: boolean;
+                                } | null;
                                 /** Format: uuid */
                                 id: string;
                                 nickname?: string | null;
@@ -98174,6 +101091,13 @@ export interface operations {
                                  */
                                 person?: {
                                     avatar_url?: string | null;
+                                    /** CoachBadge */
+                                    coach_badge?: {
+                                        /** @description Names of the published boxes they coach at */
+                                        coach_at: string[];
+                                        /** @description Owns an independent coach's practice */
+                                        independent: boolean;
+                                    } | null;
                                     /** Format: uuid */
                                     id: string;
                                     nickname?: string | null;
@@ -98190,6 +101114,13 @@ export interface operations {
                                 /** CommunityAuthor */
                                 inviter: {
                                     avatar_url?: string | null;
+                                    /** CoachBadge */
+                                    coach_badge?: {
+                                        /** @description Names of the published boxes they coach at */
+                                        coach_at: string[];
+                                        /** @description Owns an independent coach's practice */
+                                        independent: boolean;
+                                    } | null;
                                     /** Format: uuid */
                                     id: string;
                                     nickname?: string | null;
@@ -98319,6 +101250,13 @@ export interface operations {
                                     /** CommunityAuthor */
                                     invited_by?: {
                                         avatar_url?: string | null;
+                                        /** CoachBadge */
+                                        coach_badge?: {
+                                            /** @description Names of the published boxes they coach at */
+                                            coach_at: string[];
+                                            /** @description Owns an independent coach's practice */
+                                            independent: boolean;
+                                        } | null;
                                         /** Format: uuid */
                                         id: string;
                                         nickname?: string | null;
@@ -98335,6 +101273,13 @@ export interface operations {
                                     /** CommunityAuthor */
                                     person: {
                                         avatar_url?: string | null;
+                                        /** CoachBadge */
+                                        coach_badge?: {
+                                            /** @description Names of the published boxes they coach at */
+                                            coach_at: string[];
+                                            /** @description Owns an independent coach's practice */
+                                            independent: boolean;
+                                        } | null;
                                         /** Format: uuid */
                                         id: string;
                                         nickname?: string | null;
@@ -98354,6 +101299,13 @@ export interface operations {
                                     /** CommunityAuthor */
                                     removed_by?: {
                                         avatar_url?: string | null;
+                                        /** CoachBadge */
+                                        coach_badge?: {
+                                            /** @description Names of the published boxes they coach at */
+                                            coach_at: string[];
+                                            /** @description Owns an independent coach's practice */
+                                            independent: boolean;
+                                        } | null;
                                         /** Format: uuid */
                                         id: string;
                                         nickname?: string | null;
@@ -98376,6 +101328,13 @@ export interface operations {
                                     /** CommunityAuthor */
                                     invited_by?: {
                                         avatar_url?: string | null;
+                                        /** CoachBadge */
+                                        coach_badge?: {
+                                            /** @description Names of the published boxes they coach at */
+                                            coach_at: string[];
+                                            /** @description Owns an independent coach's practice */
+                                            independent: boolean;
+                                        } | null;
                                         /** Format: uuid */
                                         id: string;
                                         nickname?: string | null;
@@ -98392,6 +101351,13 @@ export interface operations {
                                     /** CommunityAuthor */
                                     person: {
                                         avatar_url?: string | null;
+                                        /** CoachBadge */
+                                        coach_badge?: {
+                                            /** @description Names of the published boxes they coach at */
+                                            coach_at: string[];
+                                            /** @description Owns an independent coach's practice */
+                                            independent: boolean;
+                                        } | null;
                                         /** Format: uuid */
                                         id: string;
                                         nickname?: string | null;
@@ -98411,6 +101377,13 @@ export interface operations {
                                     /** CommunityAuthor */
                                     removed_by?: {
                                         avatar_url?: string | null;
+                                        /** CoachBadge */
+                                        coach_badge?: {
+                                            /** @description Names of the published boxes they coach at */
+                                            coach_at: string[];
+                                            /** @description Owns an independent coach's practice */
+                                            independent: boolean;
+                                        } | null;
                                         /** Format: uuid */
                                         id: string;
                                         nickname?: string | null;
@@ -98433,6 +101406,13 @@ export interface operations {
                                     /** CommunityAuthor */
                                     invited_by?: {
                                         avatar_url?: string | null;
+                                        /** CoachBadge */
+                                        coach_badge?: {
+                                            /** @description Names of the published boxes they coach at */
+                                            coach_at: string[];
+                                            /** @description Owns an independent coach's practice */
+                                            independent: boolean;
+                                        } | null;
                                         /** Format: uuid */
                                         id: string;
                                         nickname?: string | null;
@@ -98449,6 +101429,13 @@ export interface operations {
                                     /** CommunityAuthor */
                                     person: {
                                         avatar_url?: string | null;
+                                        /** CoachBadge */
+                                        coach_badge?: {
+                                            /** @description Names of the published boxes they coach at */
+                                            coach_at: string[];
+                                            /** @description Owns an independent coach's practice */
+                                            independent: boolean;
+                                        } | null;
                                         /** Format: uuid */
                                         id: string;
                                         nickname?: string | null;
@@ -98468,6 +101455,13 @@ export interface operations {
                                     /** CommunityAuthor */
                                     removed_by?: {
                                         avatar_url?: string | null;
+                                        /** CoachBadge */
+                                        coach_badge?: {
+                                            /** @description Names of the published boxes they coach at */
+                                            coach_at: string[];
+                                            /** @description Owns an independent coach's practice */
+                                            independent: boolean;
+                                        } | null;
                                         /** Format: uuid */
                                         id: string;
                                         nickname?: string | null;
@@ -98532,6 +101526,13 @@ export interface operations {
                             /** @description Who's going, for people who can see the club (a preview in lists, everyone on the event page); null for everyone else, who see going_count */
                             goers?: {
                                 avatar_url?: string | null;
+                                /** CoachBadge */
+                                coach_badge?: {
+                                    /** @description Names of the published boxes they coach at */
+                                    coach_at: string[];
+                                    /** @description Owns an independent coach's practice */
+                                    independent: boolean;
+                                } | null;
                                 /** Format: uuid */
                                 id: string;
                                 nickname?: string | null;
@@ -98566,6 +101567,13 @@ export interface operations {
                                  */
                                 person?: {
                                     avatar_url?: string | null;
+                                    /** CoachBadge */
+                                    coach_badge?: {
+                                        /** @description Names of the published boxes they coach at */
+                                        coach_at: string[];
+                                        /** @description Owns an independent coach's practice */
+                                        independent: boolean;
+                                    } | null;
                                     /** Format: uuid */
                                     id: string;
                                     nickname?: string | null;
@@ -98582,6 +101590,13 @@ export interface operations {
                                 /** CommunityAuthor */
                                 inviter: {
                                     avatar_url?: string | null;
+                                    /** CoachBadge */
+                                    coach_badge?: {
+                                        /** @description Names of the published boxes they coach at */
+                                        coach_at: string[];
+                                        /** @description Owns an independent coach's practice */
+                                        independent: boolean;
+                                    } | null;
                                     /** Format: uuid */
                                     id: string;
                                     nickname?: string | null;
@@ -98717,6 +101732,13 @@ export interface operations {
                                     /** CommunityAuthor */
                                     invited_by?: {
                                         avatar_url?: string | null;
+                                        /** CoachBadge */
+                                        coach_badge?: {
+                                            /** @description Names of the published boxes they coach at */
+                                            coach_at: string[];
+                                            /** @description Owns an independent coach's practice */
+                                            independent: boolean;
+                                        } | null;
                                         /** Format: uuid */
                                         id: string;
                                         nickname?: string | null;
@@ -98733,6 +101755,13 @@ export interface operations {
                                     /** CommunityAuthor */
                                     person: {
                                         avatar_url?: string | null;
+                                        /** CoachBadge */
+                                        coach_badge?: {
+                                            /** @description Names of the published boxes they coach at */
+                                            coach_at: string[];
+                                            /** @description Owns an independent coach's practice */
+                                            independent: boolean;
+                                        } | null;
                                         /** Format: uuid */
                                         id: string;
                                         nickname?: string | null;
@@ -98752,6 +101781,13 @@ export interface operations {
                                     /** CommunityAuthor */
                                     removed_by?: {
                                         avatar_url?: string | null;
+                                        /** CoachBadge */
+                                        coach_badge?: {
+                                            /** @description Names of the published boxes they coach at */
+                                            coach_at: string[];
+                                            /** @description Owns an independent coach's practice */
+                                            independent: boolean;
+                                        } | null;
                                         /** Format: uuid */
                                         id: string;
                                         nickname?: string | null;
@@ -98774,6 +101810,13 @@ export interface operations {
                                     /** CommunityAuthor */
                                     invited_by?: {
                                         avatar_url?: string | null;
+                                        /** CoachBadge */
+                                        coach_badge?: {
+                                            /** @description Names of the published boxes they coach at */
+                                            coach_at: string[];
+                                            /** @description Owns an independent coach's practice */
+                                            independent: boolean;
+                                        } | null;
                                         /** Format: uuid */
                                         id: string;
                                         nickname?: string | null;
@@ -98790,6 +101833,13 @@ export interface operations {
                                     /** CommunityAuthor */
                                     person: {
                                         avatar_url?: string | null;
+                                        /** CoachBadge */
+                                        coach_badge?: {
+                                            /** @description Names of the published boxes they coach at */
+                                            coach_at: string[];
+                                            /** @description Owns an independent coach's practice */
+                                            independent: boolean;
+                                        } | null;
                                         /** Format: uuid */
                                         id: string;
                                         nickname?: string | null;
@@ -98809,6 +101859,13 @@ export interface operations {
                                     /** CommunityAuthor */
                                     removed_by?: {
                                         avatar_url?: string | null;
+                                        /** CoachBadge */
+                                        coach_badge?: {
+                                            /** @description Names of the published boxes they coach at */
+                                            coach_at: string[];
+                                            /** @description Owns an independent coach's practice */
+                                            independent: boolean;
+                                        } | null;
                                         /** Format: uuid */
                                         id: string;
                                         nickname?: string | null;
@@ -98831,6 +101888,13 @@ export interface operations {
                                     /** CommunityAuthor */
                                     invited_by?: {
                                         avatar_url?: string | null;
+                                        /** CoachBadge */
+                                        coach_badge?: {
+                                            /** @description Names of the published boxes they coach at */
+                                            coach_at: string[];
+                                            /** @description Owns an independent coach's practice */
+                                            independent: boolean;
+                                        } | null;
                                         /** Format: uuid */
                                         id: string;
                                         nickname?: string | null;
@@ -98847,6 +101911,13 @@ export interface operations {
                                     /** CommunityAuthor */
                                     person: {
                                         avatar_url?: string | null;
+                                        /** CoachBadge */
+                                        coach_badge?: {
+                                            /** @description Names of the published boxes they coach at */
+                                            coach_at: string[];
+                                            /** @description Owns an independent coach's practice */
+                                            independent: boolean;
+                                        } | null;
                                         /** Format: uuid */
                                         id: string;
                                         nickname?: string | null;
@@ -98866,6 +101937,13 @@ export interface operations {
                                     /** CommunityAuthor */
                                     removed_by?: {
                                         avatar_url?: string | null;
+                                        /** CoachBadge */
+                                        coach_badge?: {
+                                            /** @description Names of the published boxes they coach at */
+                                            coach_at: string[];
+                                            /** @description Owns an independent coach's practice */
+                                            independent: boolean;
+                                        } | null;
                                         /** Format: uuid */
                                         id: string;
                                         nickname?: string | null;
@@ -98930,6 +102008,13 @@ export interface operations {
                             /** @description Who's going, for people who can see the club (a preview in lists, everyone on the event page); null for everyone else, who see going_count */
                             goers?: {
                                 avatar_url?: string | null;
+                                /** CoachBadge */
+                                coach_badge?: {
+                                    /** @description Names of the published boxes they coach at */
+                                    coach_at: string[];
+                                    /** @description Owns an independent coach's practice */
+                                    independent: boolean;
+                                } | null;
                                 /** Format: uuid */
                                 id: string;
                                 nickname?: string | null;
@@ -98964,6 +102049,13 @@ export interface operations {
                                  */
                                 person?: {
                                     avatar_url?: string | null;
+                                    /** CoachBadge */
+                                    coach_badge?: {
+                                        /** @description Names of the published boxes they coach at */
+                                        coach_at: string[];
+                                        /** @description Owns an independent coach's practice */
+                                        independent: boolean;
+                                    } | null;
                                     /** Format: uuid */
                                     id: string;
                                     nickname?: string | null;
@@ -98980,6 +102072,13 @@ export interface operations {
                                 /** CommunityAuthor */
                                 inviter: {
                                     avatar_url?: string | null;
+                                    /** CoachBadge */
+                                    coach_badge?: {
+                                        /** @description Names of the published boxes they coach at */
+                                        coach_at: string[];
+                                        /** @description Owns an independent coach's practice */
+                                        independent: boolean;
+                                    } | null;
                                     /** Format: uuid */
                                     id: string;
                                     nickname?: string | null;
@@ -99116,6 +102215,13 @@ export interface operations {
                                     /** CommunityAuthor */
                                     invited_by?: {
                                         avatar_url?: string | null;
+                                        /** CoachBadge */
+                                        coach_badge?: {
+                                            /** @description Names of the published boxes they coach at */
+                                            coach_at: string[];
+                                            /** @description Owns an independent coach's practice */
+                                            independent: boolean;
+                                        } | null;
                                         /** Format: uuid */
                                         id: string;
                                         nickname?: string | null;
@@ -99132,6 +102238,13 @@ export interface operations {
                                     /** CommunityAuthor */
                                     person: {
                                         avatar_url?: string | null;
+                                        /** CoachBadge */
+                                        coach_badge?: {
+                                            /** @description Names of the published boxes they coach at */
+                                            coach_at: string[];
+                                            /** @description Owns an independent coach's practice */
+                                            independent: boolean;
+                                        } | null;
                                         /** Format: uuid */
                                         id: string;
                                         nickname?: string | null;
@@ -99151,6 +102264,13 @@ export interface operations {
                                     /** CommunityAuthor */
                                     removed_by?: {
                                         avatar_url?: string | null;
+                                        /** CoachBadge */
+                                        coach_badge?: {
+                                            /** @description Names of the published boxes they coach at */
+                                            coach_at: string[];
+                                            /** @description Owns an independent coach's practice */
+                                            independent: boolean;
+                                        } | null;
                                         /** Format: uuid */
                                         id: string;
                                         nickname?: string | null;
@@ -99173,6 +102293,13 @@ export interface operations {
                                     /** CommunityAuthor */
                                     invited_by?: {
                                         avatar_url?: string | null;
+                                        /** CoachBadge */
+                                        coach_badge?: {
+                                            /** @description Names of the published boxes they coach at */
+                                            coach_at: string[];
+                                            /** @description Owns an independent coach's practice */
+                                            independent: boolean;
+                                        } | null;
                                         /** Format: uuid */
                                         id: string;
                                         nickname?: string | null;
@@ -99189,6 +102316,13 @@ export interface operations {
                                     /** CommunityAuthor */
                                     person: {
                                         avatar_url?: string | null;
+                                        /** CoachBadge */
+                                        coach_badge?: {
+                                            /** @description Names of the published boxes they coach at */
+                                            coach_at: string[];
+                                            /** @description Owns an independent coach's practice */
+                                            independent: boolean;
+                                        } | null;
                                         /** Format: uuid */
                                         id: string;
                                         nickname?: string | null;
@@ -99208,6 +102342,13 @@ export interface operations {
                                     /** CommunityAuthor */
                                     removed_by?: {
                                         avatar_url?: string | null;
+                                        /** CoachBadge */
+                                        coach_badge?: {
+                                            /** @description Names of the published boxes they coach at */
+                                            coach_at: string[];
+                                            /** @description Owns an independent coach's practice */
+                                            independent: boolean;
+                                        } | null;
                                         /** Format: uuid */
                                         id: string;
                                         nickname?: string | null;
@@ -99230,6 +102371,13 @@ export interface operations {
                                     /** CommunityAuthor */
                                     invited_by?: {
                                         avatar_url?: string | null;
+                                        /** CoachBadge */
+                                        coach_badge?: {
+                                            /** @description Names of the published boxes they coach at */
+                                            coach_at: string[];
+                                            /** @description Owns an independent coach's practice */
+                                            independent: boolean;
+                                        } | null;
                                         /** Format: uuid */
                                         id: string;
                                         nickname?: string | null;
@@ -99246,6 +102394,13 @@ export interface operations {
                                     /** CommunityAuthor */
                                     person: {
                                         avatar_url?: string | null;
+                                        /** CoachBadge */
+                                        coach_badge?: {
+                                            /** @description Names of the published boxes they coach at */
+                                            coach_at: string[];
+                                            /** @description Owns an independent coach's practice */
+                                            independent: boolean;
+                                        } | null;
                                         /** Format: uuid */
                                         id: string;
                                         nickname?: string | null;
@@ -99265,6 +102420,13 @@ export interface operations {
                                     /** CommunityAuthor */
                                     removed_by?: {
                                         avatar_url?: string | null;
+                                        /** CoachBadge */
+                                        coach_badge?: {
+                                            /** @description Names of the published boxes they coach at */
+                                            coach_at: string[];
+                                            /** @description Owns an independent coach's practice */
+                                            independent: boolean;
+                                        } | null;
                                         /** Format: uuid */
                                         id: string;
                                         nickname?: string | null;
@@ -99329,6 +102491,13 @@ export interface operations {
                             /** @description Who's going, for people who can see the club (a preview in lists, everyone on the event page); null for everyone else, who see going_count */
                             goers?: {
                                 avatar_url?: string | null;
+                                /** CoachBadge */
+                                coach_badge?: {
+                                    /** @description Names of the published boxes they coach at */
+                                    coach_at: string[];
+                                    /** @description Owns an independent coach's practice */
+                                    independent: boolean;
+                                } | null;
                                 /** Format: uuid */
                                 id: string;
                                 nickname?: string | null;
@@ -99363,6 +102532,13 @@ export interface operations {
                                  */
                                 person?: {
                                     avatar_url?: string | null;
+                                    /** CoachBadge */
+                                    coach_badge?: {
+                                        /** @description Names of the published boxes they coach at */
+                                        coach_at: string[];
+                                        /** @description Owns an independent coach's practice */
+                                        independent: boolean;
+                                    } | null;
                                     /** Format: uuid */
                                     id: string;
                                     nickname?: string | null;
@@ -99379,6 +102555,13 @@ export interface operations {
                                 /** CommunityAuthor */
                                 inviter: {
                                     avatar_url?: string | null;
+                                    /** CoachBadge */
+                                    coach_badge?: {
+                                        /** @description Names of the published boxes they coach at */
+                                        coach_at: string[];
+                                        /** @description Owns an independent coach's practice */
+                                        independent: boolean;
+                                    } | null;
                                     /** Format: uuid */
                                     id: string;
                                     nickname?: string | null;
@@ -99515,6 +102698,13 @@ export interface operations {
                                     /** CommunityAuthor */
                                     invited_by?: {
                                         avatar_url?: string | null;
+                                        /** CoachBadge */
+                                        coach_badge?: {
+                                            /** @description Names of the published boxes they coach at */
+                                            coach_at: string[];
+                                            /** @description Owns an independent coach's practice */
+                                            independent: boolean;
+                                        } | null;
                                         /** Format: uuid */
                                         id: string;
                                         nickname?: string | null;
@@ -99531,6 +102721,13 @@ export interface operations {
                                     /** CommunityAuthor */
                                     person: {
                                         avatar_url?: string | null;
+                                        /** CoachBadge */
+                                        coach_badge?: {
+                                            /** @description Names of the published boxes they coach at */
+                                            coach_at: string[];
+                                            /** @description Owns an independent coach's practice */
+                                            independent: boolean;
+                                        } | null;
                                         /** Format: uuid */
                                         id: string;
                                         nickname?: string | null;
@@ -99550,6 +102747,13 @@ export interface operations {
                                     /** CommunityAuthor */
                                     removed_by?: {
                                         avatar_url?: string | null;
+                                        /** CoachBadge */
+                                        coach_badge?: {
+                                            /** @description Names of the published boxes they coach at */
+                                            coach_at: string[];
+                                            /** @description Owns an independent coach's practice */
+                                            independent: boolean;
+                                        } | null;
                                         /** Format: uuid */
                                         id: string;
                                         nickname?: string | null;
@@ -99572,6 +102776,13 @@ export interface operations {
                                     /** CommunityAuthor */
                                     invited_by?: {
                                         avatar_url?: string | null;
+                                        /** CoachBadge */
+                                        coach_badge?: {
+                                            /** @description Names of the published boxes they coach at */
+                                            coach_at: string[];
+                                            /** @description Owns an independent coach's practice */
+                                            independent: boolean;
+                                        } | null;
                                         /** Format: uuid */
                                         id: string;
                                         nickname?: string | null;
@@ -99588,6 +102799,13 @@ export interface operations {
                                     /** CommunityAuthor */
                                     person: {
                                         avatar_url?: string | null;
+                                        /** CoachBadge */
+                                        coach_badge?: {
+                                            /** @description Names of the published boxes they coach at */
+                                            coach_at: string[];
+                                            /** @description Owns an independent coach's practice */
+                                            independent: boolean;
+                                        } | null;
                                         /** Format: uuid */
                                         id: string;
                                         nickname?: string | null;
@@ -99607,6 +102825,13 @@ export interface operations {
                                     /** CommunityAuthor */
                                     removed_by?: {
                                         avatar_url?: string | null;
+                                        /** CoachBadge */
+                                        coach_badge?: {
+                                            /** @description Names of the published boxes they coach at */
+                                            coach_at: string[];
+                                            /** @description Owns an independent coach's practice */
+                                            independent: boolean;
+                                        } | null;
                                         /** Format: uuid */
                                         id: string;
                                         nickname?: string | null;
@@ -99629,6 +102854,13 @@ export interface operations {
                                     /** CommunityAuthor */
                                     invited_by?: {
                                         avatar_url?: string | null;
+                                        /** CoachBadge */
+                                        coach_badge?: {
+                                            /** @description Names of the published boxes they coach at */
+                                            coach_at: string[];
+                                            /** @description Owns an independent coach's practice */
+                                            independent: boolean;
+                                        } | null;
                                         /** Format: uuid */
                                         id: string;
                                         nickname?: string | null;
@@ -99645,6 +102877,13 @@ export interface operations {
                                     /** CommunityAuthor */
                                     person: {
                                         avatar_url?: string | null;
+                                        /** CoachBadge */
+                                        coach_badge?: {
+                                            /** @description Names of the published boxes they coach at */
+                                            coach_at: string[];
+                                            /** @description Owns an independent coach's practice */
+                                            independent: boolean;
+                                        } | null;
                                         /** Format: uuid */
                                         id: string;
                                         nickname?: string | null;
@@ -99664,6 +102903,13 @@ export interface operations {
                                     /** CommunityAuthor */
                                     removed_by?: {
                                         avatar_url?: string | null;
+                                        /** CoachBadge */
+                                        coach_badge?: {
+                                            /** @description Names of the published boxes they coach at */
+                                            coach_at: string[];
+                                            /** @description Owns an independent coach's practice */
+                                            independent: boolean;
+                                        } | null;
                                         /** Format: uuid */
                                         id: string;
                                         nickname?: string | null;
@@ -99728,6 +102974,13 @@ export interface operations {
                             /** @description Who's going, for people who can see the club (a preview in lists, everyone on the event page); null for everyone else, who see going_count */
                             goers?: {
                                 avatar_url?: string | null;
+                                /** CoachBadge */
+                                coach_badge?: {
+                                    /** @description Names of the published boxes they coach at */
+                                    coach_at: string[];
+                                    /** @description Owns an independent coach's practice */
+                                    independent: boolean;
+                                } | null;
                                 /** Format: uuid */
                                 id: string;
                                 nickname?: string | null;
@@ -99762,6 +103015,13 @@ export interface operations {
                                  */
                                 person?: {
                                     avatar_url?: string | null;
+                                    /** CoachBadge */
+                                    coach_badge?: {
+                                        /** @description Names of the published boxes they coach at */
+                                        coach_at: string[];
+                                        /** @description Owns an independent coach's practice */
+                                        independent: boolean;
+                                    } | null;
                                     /** Format: uuid */
                                     id: string;
                                     nickname?: string | null;
@@ -99778,6 +103038,13 @@ export interface operations {
                                 /** CommunityAuthor */
                                 inviter: {
                                     avatar_url?: string | null;
+                                    /** CoachBadge */
+                                    coach_badge?: {
+                                        /** @description Names of the published boxes they coach at */
+                                        coach_at: string[];
+                                        /** @description Owns an independent coach's practice */
+                                        independent: boolean;
+                                    } | null;
                                     /** Format: uuid */
                                     id: string;
                                     nickname?: string | null;
@@ -99917,6 +103184,13 @@ export interface operations {
                                     /** CommunityAuthor */
                                     invited_by?: {
                                         avatar_url?: string | null;
+                                        /** CoachBadge */
+                                        coach_badge?: {
+                                            /** @description Names of the published boxes they coach at */
+                                            coach_at: string[];
+                                            /** @description Owns an independent coach's practice */
+                                            independent: boolean;
+                                        } | null;
                                         /** Format: uuid */
                                         id: string;
                                         nickname?: string | null;
@@ -99933,6 +103207,13 @@ export interface operations {
                                     /** CommunityAuthor */
                                     person: {
                                         avatar_url?: string | null;
+                                        /** CoachBadge */
+                                        coach_badge?: {
+                                            /** @description Names of the published boxes they coach at */
+                                            coach_at: string[];
+                                            /** @description Owns an independent coach's practice */
+                                            independent: boolean;
+                                        } | null;
                                         /** Format: uuid */
                                         id: string;
                                         nickname?: string | null;
@@ -99952,6 +103233,13 @@ export interface operations {
                                     /** CommunityAuthor */
                                     removed_by?: {
                                         avatar_url?: string | null;
+                                        /** CoachBadge */
+                                        coach_badge?: {
+                                            /** @description Names of the published boxes they coach at */
+                                            coach_at: string[];
+                                            /** @description Owns an independent coach's practice */
+                                            independent: boolean;
+                                        } | null;
                                         /** Format: uuid */
                                         id: string;
                                         nickname?: string | null;
@@ -99974,6 +103262,13 @@ export interface operations {
                                     /** CommunityAuthor */
                                     invited_by?: {
                                         avatar_url?: string | null;
+                                        /** CoachBadge */
+                                        coach_badge?: {
+                                            /** @description Names of the published boxes they coach at */
+                                            coach_at: string[];
+                                            /** @description Owns an independent coach's practice */
+                                            independent: boolean;
+                                        } | null;
                                         /** Format: uuid */
                                         id: string;
                                         nickname?: string | null;
@@ -99990,6 +103285,13 @@ export interface operations {
                                     /** CommunityAuthor */
                                     person: {
                                         avatar_url?: string | null;
+                                        /** CoachBadge */
+                                        coach_badge?: {
+                                            /** @description Names of the published boxes they coach at */
+                                            coach_at: string[];
+                                            /** @description Owns an independent coach's practice */
+                                            independent: boolean;
+                                        } | null;
                                         /** Format: uuid */
                                         id: string;
                                         nickname?: string | null;
@@ -100009,6 +103311,13 @@ export interface operations {
                                     /** CommunityAuthor */
                                     removed_by?: {
                                         avatar_url?: string | null;
+                                        /** CoachBadge */
+                                        coach_badge?: {
+                                            /** @description Names of the published boxes they coach at */
+                                            coach_at: string[];
+                                            /** @description Owns an independent coach's practice */
+                                            independent: boolean;
+                                        } | null;
                                         /** Format: uuid */
                                         id: string;
                                         nickname?: string | null;
@@ -100031,6 +103340,13 @@ export interface operations {
                                     /** CommunityAuthor */
                                     invited_by?: {
                                         avatar_url?: string | null;
+                                        /** CoachBadge */
+                                        coach_badge?: {
+                                            /** @description Names of the published boxes they coach at */
+                                            coach_at: string[];
+                                            /** @description Owns an independent coach's practice */
+                                            independent: boolean;
+                                        } | null;
                                         /** Format: uuid */
                                         id: string;
                                         nickname?: string | null;
@@ -100047,6 +103363,13 @@ export interface operations {
                                     /** CommunityAuthor */
                                     person: {
                                         avatar_url?: string | null;
+                                        /** CoachBadge */
+                                        coach_badge?: {
+                                            /** @description Names of the published boxes they coach at */
+                                            coach_at: string[];
+                                            /** @description Owns an independent coach's practice */
+                                            independent: boolean;
+                                        } | null;
                                         /** Format: uuid */
                                         id: string;
                                         nickname?: string | null;
@@ -100066,6 +103389,13 @@ export interface operations {
                                     /** CommunityAuthor */
                                     removed_by?: {
                                         avatar_url?: string | null;
+                                        /** CoachBadge */
+                                        coach_badge?: {
+                                            /** @description Names of the published boxes they coach at */
+                                            coach_at: string[];
+                                            /** @description Owns an independent coach's practice */
+                                            independent: boolean;
+                                        } | null;
                                         /** Format: uuid */
                                         id: string;
                                         nickname?: string | null;
@@ -100130,6 +103460,13 @@ export interface operations {
                             /** @description Who's going, for people who can see the club (a preview in lists, everyone on the event page); null for everyone else, who see going_count */
                             goers?: {
                                 avatar_url?: string | null;
+                                /** CoachBadge */
+                                coach_badge?: {
+                                    /** @description Names of the published boxes they coach at */
+                                    coach_at: string[];
+                                    /** @description Owns an independent coach's practice */
+                                    independent: boolean;
+                                } | null;
                                 /** Format: uuid */
                                 id: string;
                                 nickname?: string | null;
@@ -100164,6 +103501,13 @@ export interface operations {
                                  */
                                 person?: {
                                     avatar_url?: string | null;
+                                    /** CoachBadge */
+                                    coach_badge?: {
+                                        /** @description Names of the published boxes they coach at */
+                                        coach_at: string[];
+                                        /** @description Owns an independent coach's practice */
+                                        independent: boolean;
+                                    } | null;
                                     /** Format: uuid */
                                     id: string;
                                     nickname?: string | null;
@@ -100180,6 +103524,13 @@ export interface operations {
                                 /** CommunityAuthor */
                                 inviter: {
                                     avatar_url?: string | null;
+                                    /** CoachBadge */
+                                    coach_badge?: {
+                                        /** @description Names of the published boxes they coach at */
+                                        coach_at: string[];
+                                        /** @description Owns an independent coach's practice */
+                                        independent: boolean;
+                                    } | null;
                                     /** Format: uuid */
                                     id: string;
                                     nickname?: string | null;
@@ -100485,6 +103836,13 @@ export interface operations {
                             archived_at?: string | null;
                             created_by?: {
                                 avatar_url?: string | null;
+                                /** CoachBadge */
+                                coach_badge?: {
+                                    /** @description Names of the published boxes they coach at */
+                                    coach_at: string[];
+                                    /** @description Owns an independent coach's practice */
+                                    independent: boolean;
+                                } | null;
                                 /** Format: uuid */
                                 id: string;
                                 nickname?: string | null;
@@ -100510,6 +103868,13 @@ export interface operations {
                             archived_at?: string | null;
                             created_by?: {
                                 avatar_url?: string | null;
+                                /** CoachBadge */
+                                coach_badge?: {
+                                    /** @description Names of the published boxes they coach at */
+                                    coach_at: string[];
+                                    /** @description Owns an independent coach's practice */
+                                    independent: boolean;
+                                } | null;
                                 /** Format: uuid */
                                 id: string;
                                 nickname?: string | null;
@@ -100535,6 +103900,13 @@ export interface operations {
                             archived_at?: string | null;
                             created_by?: {
                                 avatar_url?: string | null;
+                                /** CoachBadge */
+                                coach_badge?: {
+                                    /** @description Names of the published boxes they coach at */
+                                    coach_at: string[];
+                                    /** @description Owns an independent coach's practice */
+                                    independent: boolean;
+                                } | null;
                                 /** Format: uuid */
                                 id: string;
                                 nickname?: string | null;
@@ -100603,6 +103975,13 @@ export interface operations {
                             archived_at?: string | null;
                             created_by?: {
                                 avatar_url?: string | null;
+                                /** CoachBadge */
+                                coach_badge?: {
+                                    /** @description Names of the published boxes they coach at */
+                                    coach_at: string[];
+                                    /** @description Owns an independent coach's practice */
+                                    independent: boolean;
+                                } | null;
                                 /** Format: uuid */
                                 id: string;
                                 nickname?: string | null;
@@ -100652,6 +104031,13 @@ export interface operations {
                             archived_at?: string | null;
                             created_by?: {
                                 avatar_url?: string | null;
+                                /** CoachBadge */
+                                coach_badge?: {
+                                    /** @description Names of the published boxes they coach at */
+                                    coach_at: string[];
+                                    /** @description Owns an independent coach's practice */
+                                    independent: boolean;
+                                } | null;
                                 /** Format: uuid */
                                 id: string;
                                 nickname?: string | null;
@@ -100694,6 +104080,13 @@ export interface operations {
                         reports: {
                             author?: {
                                 avatar_url?: string | null;
+                                /** CoachBadge */
+                                coach_badge?: {
+                                    /** @description Names of the published boxes they coach at */
+                                    coach_at: string[];
+                                    /** @description Owns an independent coach's practice */
+                                    independent: boolean;
+                                } | null;
                                 /** Format: uuid */
                                 id: string;
                                 nickname?: string | null;
@@ -124170,6 +127563,180 @@ export interface operations {
             };
         };
     };
+    "PaleeWeb.AdminBoxRelationRequestController.index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Requests */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        requests: {
+                            /** Format: date-time */
+                            decided_at: string | null;
+                            /** @enum {string|null} */
+                            from_relation: "member" | "athlete" | "both" | null;
+                            /** Format: uuid */
+                            id: string;
+                            person: {
+                                avatar_url: string | null;
+                                handle: string | null;
+                                /** Format: uuid */
+                                id: string;
+                                nickname: string;
+                            } | null;
+                            /** Format: date-time */
+                            requested_at: string;
+                            /** Format: date */
+                            starts_on: string | null;
+                            /** @enum {string} */
+                            status: "requested" | "scheduled" | "applied" | "declined" | "cancelled";
+                            /** @enum {string} */
+                            to_relation: "member" | "athlete" | "both";
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    "PaleeWeb.AdminBoxRelationRequestController.accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Request */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** StaffBoxRelationRequest */
+                        request: {
+                            /** Format: date-time */
+                            decided_at: string | null;
+                            /** @enum {string|null} */
+                            from_relation: "member" | "athlete" | "both" | null;
+                            /** Format: uuid */
+                            id: string;
+                            person: {
+                                avatar_url: string | null;
+                                handle: string | null;
+                                /** Format: uuid */
+                                id: string;
+                                nickname: string;
+                            } | null;
+                            /** Format: date-time */
+                            requested_at: string;
+                            /** Format: date */
+                            starts_on: string | null;
+                            /** @enum {string} */
+                            status: "requested" | "scheduled" | "applied" | "declined" | "cancelled";
+                            /** @enum {string} */
+                            to_relation: "member" | "athlete" | "both";
+                        };
+                    };
+                };
+            };
+            /** @description No such request */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+            /** @description Already answered */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+        };
+    };
+    "PaleeWeb.AdminBoxRelationRequestController.decline": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Request */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** StaffBoxRelationRequest */
+                        request: {
+                            /** Format: date-time */
+                            decided_at: string | null;
+                            /** @enum {string|null} */
+                            from_relation: "member" | "athlete" | "both" | null;
+                            /** Format: uuid */
+                            id: string;
+                            person: {
+                                avatar_url: string | null;
+                                handle: string | null;
+                                /** Format: uuid */
+                                id: string;
+                                nickname: string;
+                            } | null;
+                            /** Format: date-time */
+                            requested_at: string;
+                            /** Format: date */
+                            starts_on: string | null;
+                            /** @enum {string} */
+                            status: "requested" | "scheduled" | "applied" | "declined" | "cancelled";
+                            /** @enum {string} */
+                            to_relation: "member" | "athlete" | "both";
+                        };
+                    };
+                };
+            };
+            /** @description No such request */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+            /** @description Already answered */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+        };
+    };
     "PaleeWeb.AdminReviewAsksController.places": {
         parameters: {
             query: {
@@ -130571,6 +134138,13 @@ export interface operations {
                         } | null;
                         person: {
                             avatar_url?: string | null;
+                            /** CoachBadge */
+                            coach_badge?: {
+                                /** @description Names of the published boxes they coach at */
+                                coach_at: string[];
+                                /** @description Owns an independent coach's practice */
+                                independent: boolean;
+                            } | null;
                             handle?: string | null;
                             /** Format: uuid */
                             id: string;
@@ -140414,6 +143988,13 @@ export interface operations {
                                 /** CommunityAuthor */
                                 person: {
                                     avatar_url?: string | null;
+                                    /** CoachBadge */
+                                    coach_badge?: {
+                                        /** @description Names of the published boxes they coach at */
+                                        coach_at: string[];
+                                        /** @description Owns an independent coach's practice */
+                                        independent: boolean;
+                                    } | null;
                                     /** Format: uuid */
                                     id: string;
                                     nickname?: string | null;
@@ -140463,6 +144044,13 @@ export interface operations {
                                 /** CommunityAuthor */
                                 person: {
                                     avatar_url?: string | null;
+                                    /** CoachBadge */
+                                    coach_badge?: {
+                                        /** @description Names of the published boxes they coach at */
+                                        coach_at: string[];
+                                        /** @description Owns an independent coach's practice */
+                                        independent: boolean;
+                                    } | null;
                                     /** Format: uuid */
                                     id: string;
                                     nickname?: string | null;
@@ -140555,6 +144143,13 @@ export interface operations {
                                 /** CommunityAuthor */
                                 person: {
                                     avatar_url?: string | null;
+                                    /** CoachBadge */
+                                    coach_badge?: {
+                                        /** @description Names of the published boxes they coach at */
+                                        coach_at: string[];
+                                        /** @description Owns an independent coach's practice */
+                                        independent: boolean;
+                                    } | null;
                                     /** Format: uuid */
                                     id: string;
                                     nickname?: string | null;
@@ -140628,6 +144223,13 @@ export interface operations {
                                 /** CommunityAuthor */
                                 person: {
                                     avatar_url?: string | null;
+                                    /** CoachBadge */
+                                    coach_badge?: {
+                                        /** @description Names of the published boxes they coach at */
+                                        coach_at: string[];
+                                        /** @description Owns an independent coach's practice */
+                                        independent: boolean;
+                                    } | null;
                                     /** Format: uuid */
                                     id: string;
                                     nickname?: string | null;
@@ -140710,6 +144312,13 @@ export interface operations {
                                 /** CommunityAuthor */
                                 person: {
                                     avatar_url?: string | null;
+                                    /** CoachBadge */
+                                    coach_badge?: {
+                                        /** @description Names of the published boxes they coach at */
+                                        coach_at: string[];
+                                        /** @description Owns an independent coach's practice */
+                                        independent: boolean;
+                                    } | null;
                                     /** Format: uuid */
                                     id: string;
                                     nickname?: string | null;
@@ -140790,6 +144399,13 @@ export interface operations {
                                 /** CommunityAuthor */
                                 person: {
                                     avatar_url?: string | null;
+                                    /** CoachBadge */
+                                    coach_badge?: {
+                                        /** @description Names of the published boxes they coach at */
+                                        coach_at: string[];
+                                        /** @description Owns an independent coach's practice */
+                                        independent: boolean;
+                                    } | null;
                                     /** Format: uuid */
                                     id: string;
                                     nickname?: string | null;
@@ -140891,6 +144507,13 @@ export interface operations {
                                 /** CommunityAuthor */
                                 person: {
                                     avatar_url?: string | null;
+                                    /** CoachBadge */
+                                    coach_badge?: {
+                                        /** @description Names of the published boxes they coach at */
+                                        coach_at: string[];
+                                        /** @description Owns an independent coach's practice */
+                                        independent: boolean;
+                                    } | null;
                                     /** Format: uuid */
                                     id: string;
                                     nickname?: string | null;
@@ -140964,6 +144587,13 @@ export interface operations {
                                 /** CommunityAuthor */
                                 person: {
                                     avatar_url?: string | null;
+                                    /** CoachBadge */
+                                    coach_badge?: {
+                                        /** @description Names of the published boxes they coach at */
+                                        coach_at: string[];
+                                        /** @description Owns an independent coach's practice */
+                                        independent: boolean;
+                                    } | null;
                                     /** Format: uuid */
                                     id: string;
                                     nickname?: string | null;
@@ -141064,6 +144694,13 @@ export interface operations {
                                 /** CommunityAuthor */
                                 person: {
                                     avatar_url?: string | null;
+                                    /** CoachBadge */
+                                    coach_badge?: {
+                                        /** @description Names of the published boxes they coach at */
+                                        coach_at: string[];
+                                        /** @description Owns an independent coach's practice */
+                                        independent: boolean;
+                                    } | null;
                                     /** Format: uuid */
                                     id: string;
                                     nickname?: string | null;
@@ -141144,6 +144781,13 @@ export interface operations {
                                 /** CommunityAuthor */
                                 person: {
                                     avatar_url?: string | null;
+                                    /** CoachBadge */
+                                    coach_badge?: {
+                                        /** @description Names of the published boxes they coach at */
+                                        coach_at: string[];
+                                        /** @description Owns an independent coach's practice */
+                                        independent: boolean;
+                                    } | null;
                                     /** Format: uuid */
                                     id: string;
                                     nickname?: string | null;
@@ -141222,6 +144866,13 @@ export interface operations {
                             /** CommunityAuthor */
                             author: {
                                 avatar_url?: string | null;
+                                /** CoachBadge */
+                                coach_badge?: {
+                                    /** @description Names of the published boxes they coach at */
+                                    coach_at: string[];
+                                    /** @description Owns an independent coach's practice */
+                                    independent: boolean;
+                                } | null;
                                 /** Format: uuid */
                                 id: string;
                                 nickname?: string | null;
@@ -141304,6 +144955,13 @@ export interface operations {
                                 /** @description Who's going, for people who can see the club (a preview in lists, everyone on the event page); null for everyone else, who see going_count */
                                 goers?: {
                                     avatar_url?: string | null;
+                                    /** CoachBadge */
+                                    coach_badge?: {
+                                        /** @description Names of the published boxes they coach at */
+                                        coach_at: string[];
+                                        /** @description Owns an independent coach's practice */
+                                        independent: boolean;
+                                    } | null;
                                     /** Format: uuid */
                                     id: string;
                                     nickname?: string | null;
@@ -141338,6 +144996,13 @@ export interface operations {
                                      */
                                     person?: {
                                         avatar_url?: string | null;
+                                        /** CoachBadge */
+                                        coach_badge?: {
+                                            /** @description Names of the published boxes they coach at */
+                                            coach_at: string[];
+                                            /** @description Owns an independent coach's practice */
+                                            independent: boolean;
+                                        } | null;
                                         /** Format: uuid */
                                         id: string;
                                         nickname?: string | null;
@@ -141354,6 +145019,13 @@ export interface operations {
                                     /** CommunityAuthor */
                                     inviter: {
                                         avatar_url?: string | null;
+                                        /** CoachBadge */
+                                        coach_badge?: {
+                                            /** @description Names of the published boxes they coach at */
+                                            coach_at: string[];
+                                            /** @description Owns an independent coach's practice */
+                                            independent: boolean;
+                                        } | null;
                                         /** Format: uuid */
                                         id: string;
                                         nickname?: string | null;
@@ -141541,6 +145213,13 @@ export interface operations {
                             /** CommunityAuthor */
                             author: {
                                 avatar_url?: string | null;
+                                /** CoachBadge */
+                                coach_badge?: {
+                                    /** @description Names of the published boxes they coach at */
+                                    coach_at: string[];
+                                    /** @description Owns an independent coach's practice */
+                                    independent: boolean;
+                                } | null;
                                 /** Format: uuid */
                                 id: string;
                                 nickname?: string | null;
@@ -141591,6 +145270,13 @@ export interface operations {
                             /** CommunityAuthor */
                             author: {
                                 avatar_url?: string | null;
+                                /** CoachBadge */
+                                coach_badge?: {
+                                    /** @description Names of the published boxes they coach at */
+                                    coach_at: string[];
+                                    /** @description Owns an independent coach's practice */
+                                    independent: boolean;
+                                } | null;
                                 /** Format: uuid */
                                 id: string;
                                 nickname?: string | null;
@@ -141654,6 +145340,13 @@ export interface operations {
                             /** CommunityAuthor */
                             author: {
                                 avatar_url?: string | null;
+                                /** CoachBadge */
+                                coach_badge?: {
+                                    /** @description Names of the published boxes they coach at */
+                                    coach_at: string[];
+                                    /** @description Owns an independent coach's practice */
+                                    independent: boolean;
+                                } | null;
                                 /** Format: uuid */
                                 id: string;
                                 nickname?: string | null;
@@ -141736,6 +145429,13 @@ export interface operations {
                                 /** @description Who's going, for people who can see the club (a preview in lists, everyone on the event page); null for everyone else, who see going_count */
                                 goers?: {
                                     avatar_url?: string | null;
+                                    /** CoachBadge */
+                                    coach_badge?: {
+                                        /** @description Names of the published boxes they coach at */
+                                        coach_at: string[];
+                                        /** @description Owns an independent coach's practice */
+                                        independent: boolean;
+                                    } | null;
                                     /** Format: uuid */
                                     id: string;
                                     nickname?: string | null;
@@ -141770,6 +145470,13 @@ export interface operations {
                                      */
                                     person?: {
                                         avatar_url?: string | null;
+                                        /** CoachBadge */
+                                        coach_badge?: {
+                                            /** @description Names of the published boxes they coach at */
+                                            coach_at: string[];
+                                            /** @description Owns an independent coach's practice */
+                                            independent: boolean;
+                                        } | null;
                                         /** Format: uuid */
                                         id: string;
                                         nickname?: string | null;
@@ -141786,6 +145493,13 @@ export interface operations {
                                     /** CommunityAuthor */
                                     inviter: {
                                         avatar_url?: string | null;
+                                        /** CoachBadge */
+                                        coach_badge?: {
+                                            /** @description Names of the published boxes they coach at */
+                                            coach_at: string[];
+                                            /** @description Owns an independent coach's practice */
+                                            independent: boolean;
+                                        } | null;
                                         /** Format: uuid */
                                         id: string;
                                         nickname?: string | null;
@@ -141971,6 +145685,13 @@ export interface operations {
                             /** CommunityAuthor */
                             author: {
                                 avatar_url?: string | null;
+                                /** CoachBadge */
+                                coach_badge?: {
+                                    /** @description Names of the published boxes they coach at */
+                                    coach_at: string[];
+                                    /** @description Owns an independent coach's practice */
+                                    independent: boolean;
+                                } | null;
                                 /** Format: uuid */
                                 id: string;
                                 nickname?: string | null;
@@ -142053,6 +145774,13 @@ export interface operations {
                                 /** @description Who's going, for people who can see the club (a preview in lists, everyone on the event page); null for everyone else, who see going_count */
                                 goers?: {
                                     avatar_url?: string | null;
+                                    /** CoachBadge */
+                                    coach_badge?: {
+                                        /** @description Names of the published boxes they coach at */
+                                        coach_at: string[];
+                                        /** @description Owns an independent coach's practice */
+                                        independent: boolean;
+                                    } | null;
                                     /** Format: uuid */
                                     id: string;
                                     nickname?: string | null;
@@ -142087,6 +145815,13 @@ export interface operations {
                                      */
                                     person?: {
                                         avatar_url?: string | null;
+                                        /** CoachBadge */
+                                        coach_badge?: {
+                                            /** @description Names of the published boxes they coach at */
+                                            coach_at: string[];
+                                            /** @description Owns an independent coach's practice */
+                                            independent: boolean;
+                                        } | null;
                                         /** Format: uuid */
                                         id: string;
                                         nickname?: string | null;
@@ -142103,6 +145838,13 @@ export interface operations {
                                     /** CommunityAuthor */
                                     inviter: {
                                         avatar_url?: string | null;
+                                        /** CoachBadge */
+                                        coach_badge?: {
+                                            /** @description Names of the published boxes they coach at */
+                                            coach_at: string[];
+                                            /** @description Owns an independent coach's practice */
+                                            independent: boolean;
+                                        } | null;
                                         /** Format: uuid */
                                         id: string;
                                         nickname?: string | null;
@@ -142288,6 +146030,13 @@ export interface operations {
                             /** CommunityAuthor */
                             author: {
                                 avatar_url?: string | null;
+                                /** CoachBadge */
+                                coach_badge?: {
+                                    /** @description Names of the published boxes they coach at */
+                                    coach_at: string[];
+                                    /** @description Owns an independent coach's practice */
+                                    independent: boolean;
+                                } | null;
                                 /** Format: uuid */
                                 id: string;
                                 nickname?: string | null;
@@ -142370,6 +146119,13 @@ export interface operations {
                                 /** @description Who's going, for people who can see the club (a preview in lists, everyone on the event page); null for everyone else, who see going_count */
                                 goers?: {
                                     avatar_url?: string | null;
+                                    /** CoachBadge */
+                                    coach_badge?: {
+                                        /** @description Names of the published boxes they coach at */
+                                        coach_at: string[];
+                                        /** @description Owns an independent coach's practice */
+                                        independent: boolean;
+                                    } | null;
                                     /** Format: uuid */
                                     id: string;
                                     nickname?: string | null;
@@ -142404,6 +146160,13 @@ export interface operations {
                                      */
                                     person?: {
                                         avatar_url?: string | null;
+                                        /** CoachBadge */
+                                        coach_badge?: {
+                                            /** @description Names of the published boxes they coach at */
+                                            coach_at: string[];
+                                            /** @description Owns an independent coach's practice */
+                                            independent: boolean;
+                                        } | null;
                                         /** Format: uuid */
                                         id: string;
                                         nickname?: string | null;
@@ -142420,6 +146183,13 @@ export interface operations {
                                     /** CommunityAuthor */
                                     inviter: {
                                         avatar_url?: string | null;
+                                        /** CoachBadge */
+                                        coach_badge?: {
+                                            /** @description Names of the published boxes they coach at */
+                                            coach_at: string[];
+                                            /** @description Owns an independent coach's practice */
+                                            independent: boolean;
+                                        } | null;
                                         /** Format: uuid */
                                         id: string;
                                         nickname?: string | null;
@@ -142588,6 +146358,13 @@ export interface operations {
                             /** CommunityAuthor */
                             coach: {
                                 avatar_url?: string | null;
+                                /** CoachBadge */
+                                coach_badge?: {
+                                    /** @description Names of the published boxes they coach at */
+                                    coach_at: string[];
+                                    /** @description Owns an independent coach's practice */
+                                    independent: boolean;
+                                } | null;
                                 /** Format: uuid */
                                 id: string;
                                 nickname?: string | null;
@@ -142603,6 +146380,13 @@ export interface operations {
                                 /** CommunityAuthor */
                                 person: {
                                     avatar_url?: string | null;
+                                    /** CoachBadge */
+                                    coach_badge?: {
+                                        /** @description Names of the published boxes they coach at */
+                                        coach_at: string[];
+                                        /** @description Owns an independent coach's practice */
+                                        independent: boolean;
+                                    } | null;
                                     /** Format: uuid */
                                     id: string;
                                     nickname?: string | null;
@@ -142620,6 +146404,13 @@ export interface operations {
                         can_create: boolean;
                         clients: {
                             avatar_url?: string | null;
+                            /** CoachBadge */
+                            coach_badge?: {
+                                /** @description Names of the published boxes they coach at */
+                                coach_at: string[];
+                                /** @description Owns an independent coach's practice */
+                                independent: boolean;
+                            } | null;
                             /** Format: uuid */
                             id: string;
                             nickname?: string | null;
@@ -142633,6 +146424,13 @@ export interface operations {
                             /** CommunityAuthor */
                             coach: {
                                 avatar_url?: string | null;
+                                /** CoachBadge */
+                                coach_badge?: {
+                                    /** @description Names of the published boxes they coach at */
+                                    coach_at: string[];
+                                    /** @description Owns an independent coach's practice */
+                                    independent: boolean;
+                                } | null;
                                 /** Format: uuid */
                                 id: string;
                                 nickname?: string | null;
@@ -142648,6 +146446,13 @@ export interface operations {
                                 /** CommunityAuthor */
                                 person: {
                                     avatar_url?: string | null;
+                                    /** CoachBadge */
+                                    coach_badge?: {
+                                        /** @description Names of the published boxes they coach at */
+                                        coach_at: string[];
+                                        /** @description Owns an independent coach's practice */
+                                        independent: boolean;
+                                    } | null;
                                     /** Format: uuid */
                                     id: string;
                                     nickname?: string | null;
@@ -142670,6 +146475,13 @@ export interface operations {
                             /** CommunityAuthor */
                             coach: {
                                 avatar_url?: string | null;
+                                /** CoachBadge */
+                                coach_badge?: {
+                                    /** @description Names of the published boxes they coach at */
+                                    coach_at: string[];
+                                    /** @description Owns an independent coach's practice */
+                                    independent: boolean;
+                                } | null;
                                 /** Format: uuid */
                                 id: string;
                                 nickname?: string | null;
@@ -142685,6 +146497,13 @@ export interface operations {
                                 /** CommunityAuthor */
                                 person: {
                                     avatar_url?: string | null;
+                                    /** CoachBadge */
+                                    coach_badge?: {
+                                        /** @description Names of the published boxes they coach at */
+                                        coach_at: string[];
+                                        /** @description Owns an independent coach's practice */
+                                        independent: boolean;
+                                    } | null;
                                     /** Format: uuid */
                                     id: string;
                                     nickname?: string | null;
@@ -142707,6 +146526,13 @@ export interface operations {
                             /** CommunityAuthor */
                             coach: {
                                 avatar_url?: string | null;
+                                /** CoachBadge */
+                                coach_badge?: {
+                                    /** @description Names of the published boxes they coach at */
+                                    coach_at: string[];
+                                    /** @description Owns an independent coach's practice */
+                                    independent: boolean;
+                                } | null;
                                 /** Format: uuid */
                                 id: string;
                                 nickname?: string | null;
@@ -142722,6 +146548,13 @@ export interface operations {
                                 /** CommunityAuthor */
                                 person: {
                                     avatar_url?: string | null;
+                                    /** CoachBadge */
+                                    coach_badge?: {
+                                        /** @description Names of the published boxes they coach at */
+                                        coach_at: string[];
+                                        /** @description Owns an independent coach's practice */
+                                        independent: boolean;
+                                    } | null;
                                     /** Format: uuid */
                                     id: string;
                                     nickname?: string | null;
@@ -142781,6 +146614,13 @@ export interface operations {
                             /** CommunityAuthor */
                             coach: {
                                 avatar_url?: string | null;
+                                /** CoachBadge */
+                                coach_badge?: {
+                                    /** @description Names of the published boxes they coach at */
+                                    coach_at: string[];
+                                    /** @description Owns an independent coach's practice */
+                                    independent: boolean;
+                                } | null;
                                 /** Format: uuid */
                                 id: string;
                                 nickname?: string | null;
@@ -142796,6 +146636,13 @@ export interface operations {
                                 /** CommunityAuthor */
                                 person: {
                                     avatar_url?: string | null;
+                                    /** CoachBadge */
+                                    coach_badge?: {
+                                        /** @description Names of the published boxes they coach at */
+                                        coach_at: string[];
+                                        /** @description Owns an independent coach's practice */
+                                        independent: boolean;
+                                    } | null;
                                     /** Format: uuid */
                                     id: string;
                                     nickname?: string | null;
@@ -142842,6 +146689,13 @@ export interface operations {
                             /** CommunityAuthor */
                             coach: {
                                 avatar_url?: string | null;
+                                /** CoachBadge */
+                                coach_badge?: {
+                                    /** @description Names of the published boxes they coach at */
+                                    coach_at: string[];
+                                    /** @description Owns an independent coach's practice */
+                                    independent: boolean;
+                                } | null;
                                 /** Format: uuid */
                                 id: string;
                                 nickname?: string | null;
@@ -142857,6 +146711,13 @@ export interface operations {
                                 /** CommunityAuthor */
                                 person: {
                                     avatar_url?: string | null;
+                                    /** CoachBadge */
+                                    coach_badge?: {
+                                        /** @description Names of the published boxes they coach at */
+                                        coach_at: string[];
+                                        /** @description Owns an independent coach's practice */
+                                        independent: boolean;
+                                    } | null;
                                     /** Format: uuid */
                                     id: string;
                                     nickname?: string | null;
@@ -142910,6 +146771,13 @@ export interface operations {
                             /** CommunityAuthor */
                             coach: {
                                 avatar_url?: string | null;
+                                /** CoachBadge */
+                                coach_badge?: {
+                                    /** @description Names of the published boxes they coach at */
+                                    coach_at: string[];
+                                    /** @description Owns an independent coach's practice */
+                                    independent: boolean;
+                                } | null;
                                 /** Format: uuid */
                                 id: string;
                                 nickname?: string | null;
@@ -142925,6 +146793,13 @@ export interface operations {
                                 /** CommunityAuthor */
                                 person: {
                                     avatar_url?: string | null;
+                                    /** CoachBadge */
+                                    coach_badge?: {
+                                        /** @description Names of the published boxes they coach at */
+                                        coach_at: string[];
+                                        /** @description Owns an independent coach's practice */
+                                        independent: boolean;
+                                    } | null;
                                     /** Format: uuid */
                                     id: string;
                                     nickname?: string | null;
@@ -143004,6 +146879,13 @@ export interface operations {
                             /** CommunityAuthor */
                             coach: {
                                 avatar_url?: string | null;
+                                /** CoachBadge */
+                                coach_badge?: {
+                                    /** @description Names of the published boxes they coach at */
+                                    coach_at: string[];
+                                    /** @description Owns an independent coach's practice */
+                                    independent: boolean;
+                                } | null;
                                 /** Format: uuid */
                                 id: string;
                                 nickname?: string | null;
@@ -143019,6 +146901,13 @@ export interface operations {
                                 /** CommunityAuthor */
                                 person: {
                                     avatar_url?: string | null;
+                                    /** CoachBadge */
+                                    coach_badge?: {
+                                        /** @description Names of the published boxes they coach at */
+                                        coach_at: string[];
+                                        /** @description Owns an independent coach's practice */
+                                        independent: boolean;
+                                    } | null;
                                     /** Format: uuid */
                                     id: string;
                                     nickname?: string | null;
@@ -143076,6 +146965,13 @@ export interface operations {
                             /** CommunityAuthor */
                             coach: {
                                 avatar_url?: string | null;
+                                /** CoachBadge */
+                                coach_badge?: {
+                                    /** @description Names of the published boxes they coach at */
+                                    coach_at: string[];
+                                    /** @description Owns an independent coach's practice */
+                                    independent: boolean;
+                                } | null;
                                 /** Format: uuid */
                                 id: string;
                                 nickname?: string | null;
@@ -143091,6 +146987,13 @@ export interface operations {
                                 /** CommunityAuthor */
                                 person: {
                                     avatar_url?: string | null;
+                                    /** CoachBadge */
+                                    coach_badge?: {
+                                        /** @description Names of the published boxes they coach at */
+                                        coach_at: string[];
+                                        /** @description Owns an independent coach's practice */
+                                        independent: boolean;
+                                    } | null;
                                     /** Format: uuid */
                                     id: string;
                                     nickname?: string | null;
@@ -143138,6 +147041,13 @@ export interface operations {
                             /** CommunityAuthor */
                             coach: {
                                 avatar_url?: string | null;
+                                /** CoachBadge */
+                                coach_badge?: {
+                                    /** @description Names of the published boxes they coach at */
+                                    coach_at: string[];
+                                    /** @description Owns an independent coach's practice */
+                                    independent: boolean;
+                                } | null;
                                 /** Format: uuid */
                                 id: string;
                                 nickname?: string | null;
@@ -143153,6 +147063,13 @@ export interface operations {
                                 /** CommunityAuthor */
                                 person: {
                                     avatar_url?: string | null;
+                                    /** CoachBadge */
+                                    coach_badge?: {
+                                        /** @description Names of the published boxes they coach at */
+                                        coach_at: string[];
+                                        /** @description Owns an independent coach's practice */
+                                        independent: boolean;
+                                    } | null;
                                     /** Format: uuid */
                                     id: string;
                                     nickname?: string | null;
@@ -143226,6 +147143,13 @@ export interface operations {
                             /** CommunityAuthor */
                             coach: {
                                 avatar_url?: string | null;
+                                /** CoachBadge */
+                                coach_badge?: {
+                                    /** @description Names of the published boxes they coach at */
+                                    coach_at: string[];
+                                    /** @description Owns an independent coach's practice */
+                                    independent: boolean;
+                                } | null;
                                 /** Format: uuid */
                                 id: string;
                                 nickname?: string | null;
@@ -143241,6 +147165,13 @@ export interface operations {
                                 /** CommunityAuthor */
                                 person: {
                                     avatar_url?: string | null;
+                                    /** CoachBadge */
+                                    coach_badge?: {
+                                        /** @description Names of the published boxes they coach at */
+                                        coach_at: string[];
+                                        /** @description Owns an independent coach's practice */
+                                        independent: boolean;
+                                    } | null;
                                     /** Format: uuid */
                                     id: string;
                                     nickname?: string | null;
@@ -146443,7 +150374,7 @@ export interface operations {
                     "application/json": {
                         entries: {
                             /** @enum {string} */
-                            action: "accounting_export.request" | "appointment.attendance" | "appointment.book" | "appointment.cancel" | "appointment.slot_cancel" | "appointment.slot_create" | "assigned_workout.create" | "assigned_workout.delete" | "assigned_workout.update" | "attendance.record" | "attendance.remove" | "automation.update" | "benefit.give" | "benefit.revoke" | "booking.approve" | "booking.reject" | "box_review.reply" | "box_review.report" | "box_screen.create" | "box_screen.delete" | "box_screen.override_end" | "box_screen.override_set" | "box_screen.pairing_code" | "box_screen.update" | "branch.archive" | "branch.create" | "branch.update" | "business.activation_request" | "card_surcharge.update" | "challenge.create" | "challenge.delete" | "challenge.update" | "channel.settings_save" | "channel.template_delete" | "channel.template_save" | "check_in.door_rotate" | "check_in.member" | "check_in.member_code_revoke" | "check_in.nfc_rotate" | "check_in.nfc_update" | "check_in.poster_rotate" | "check_in.poster_update" | "check_in.record" | "check_in.settings_update" | "class.booking_workout" | "class.create" | "class.day_workout_follow" | "class.delete" | "class.live_workout" | "class.series_create" | "class.state_change" | "class.update" | "class.workout_link" | "class.workouts_set" | "class_notice.send" | "class_type.create" | "class_type.delete" | "class_type.update" | "cleaning.area_archive" | "cleaning.area_create" | "cleaning.area_update" | "cleaning.finish" | "cleaning.schedule_delete" | "cleaning.schedule_set" | "cleaning.start" | "club.archive" | "club.create" | "club.member_remove" | "club.request_answer" | "club.update" | "coach_note.create" | "coach_note.delete" | "coach_note.update" | "coaching_relationship.create" | "coaching_relationship.end" | "community.group_decide" | "community.group_reopen" | "community.report_act" | "community.settings_update" | "contact.consent" | "contact.delete" | "contact.save" | "corporate.client_create" | "corporate.client_update" | "corporate.invoice_create" | "corporate.invoice_send" | "corporate.invoice_status" | "corporate.payment_record" | "corporate.payment_reverse" | "corporate.seat_add" | "corporate.seat_end" | "credit.apply" | "credit.create" | "credit.reverse" | "data_export.create" | "day_workout.delete" | "day_workout.set" | "demo_data.remove" | "demo_data.seed" | "document.request" | "document.request_cancel" | "document.requirement_set" | "document.settings_update" | "document.template_archive" | "document.template_create" | "document.template_publish" | "door.create" | "door.delete" | "door.token_rotate" | "door.unlock" | "door.update" | "email_sender.delete" | "email_sender.save" | "event.attendee_remove" | "event.cancel" | "event.check_in" | "event.cohost_answer" | "event.cohost_invite" | "event.cohost_remove" | "event.cohost_trial_offer" | "event.create" | "event.mark_paid" | "event.message" | "event.refund" | "event.trial_offer" | "event.update" | "finance_record.purge" | "fiscal.buyer_delete" | "fiscal.buyer_save" | "fiscal.connection_save" | "fiscal.convert_to_invoice" | "fiscal.credit_note" | "fiscal.document_email" | "fiscal.einvoice_retry" | "fiscal.export_settings_save" | "fiscal.identity_save" | "fiscal.null_receipt" | "fiscal.tax_rates_save" | "fiscal.till_retry" | "fiscal.transmission_retry" | "fitness_display.update" | "floor_plan.create" | "floor_plan.delete" | "floor_plan.update" | "follower_invite.send" | "form_review.complete" | "health_certificate.add" | "health_certificate.delete" | "import.apply" | "import.create" | "import.delete" | "import.invite" | "import.undo" | "injury.create" | "injury.heal" | "injury.reopen" | "injury.update" | "injury_warning.acknowledge" | "integration.delivery_replay" | "integration.email_list_delete" | "integration.email_list_save" | "integration.email_list_sync" | "integration.key_create" | "integration.key_revoke" | "integration.key_rotate" | "integration.unsubscribe_url_rotate" | "integration.webhook_create" | "integration.webhook_delete" | "integration.webhook_secret_rotate" | "integration.webhook_update" | "inventory.machine_archive" | "inventory.machine_create" | "inventory.machine_event" | "inventory.machine_place" | "inventory.machine_update" | "inventory.supply_archive" | "inventory.supply_create" | "inventory.supply_low" | "inventory.supply_movement" | "inventory.supply_update" | "invoice.create" | "invoice.file_attach" | "invoice.issue" | "invoice.renewal_create" | "invoice.update" | "invoice.void" | "join_request.accept" | "join_request.decline" | "lead.contacted" | "lead.convert" | "lead.create" | "lead.delete" | "lead.import" | "lead.move" | "lead.note" | "lead.opt_out" | "lead.task_add" | "lead.task_done" | "lead.update" | "logo.remove" | "logo.set" | "member.branches_change" | "member.class_placement" | "member.coach_scope_change" | "member.guest_create" | "member.home_branch_change" | "member.leave_record" | "member.leave_undo" | "member.programming" | "member.remove" | "member.risk_contacted" | "member.risk_snooze" | "member.role_change" | "member.status_reset" | "member.status_set" | "member.update" | "message.cancel" | "message.retry" | "message.send" | "metric.reset" | "metric.reset_undo" | "nutrition_plan.save" | "organization.archive" | "organization.transfer" | "package.assign" | "package.auto_renew" | "package.beneficiary_add" | "package.beneficiary_remove" | "package.create" | "package.end_reset" | "package.end_set" | "package.entitlements_refresh" | "package.freeze" | "package.freeze_cancel" | "package.removal_undo" | "package.remove" | "package.retire" | "package.update" | "package_audience.exception_add" | "package_audience.exception_remove" | "package_audience.featured_update" | "package_audience.package_update" | "package_audience.update" | "package_request.activate_unpaid" | "package_request.collect" | "package_request.decline" | "pay_item.archive" | "pay_item.create" | "pay_item.update" | "pay_period.adjustment_add" | "pay_period.adjustment_delete" | "pay_period.approve" | "pay_period.calculate" | "pay_period.create" | "pay_period.item_line_add" | "pay_period.item_restore" | "pay_period.line_basis" | "pay_period.reopen" | "pay_rule.archive" | "pay_rule.create" | "pay_rule.update" | "payment.card_link" | "payment.charge_dismiss" | "payment.charge_retry" | "payment.receipt_email" | "payment.receive" | "payment.record" | "payment.refund" | "payment.retry" | "payment.reverse" | "payment.terminal_cancel" | "payment.terminal_result" | "payment.terminal_start" | "payment_account.connect" | "payment_account.disconnect" | "payment_account.options" | "payment_account.save" | "perk.claim_revoke" | "perk.claim_use" | "perk.codes_add" | "perk.create" | "perk.delete" | "perk.expire" | "perk.pause" | "perk.publish" | "perk.update" | "programme.archive" | "programme.cover_remove" | "programme.cover_set" | "programme.create" | "programme.publish" | "programme.refund" | "programme.restore" | "programme.review_moderate" | "programme.update" | "promotion.code_create" | "promotion.create" | "promotion.redeem" | "public_profile.photo_add" | "public_profile.publish" | "public_profile.unpublish" | "public_profile.update" | "rank.award" | "rank.revoke" | "rank.skill_check" | "rank.skills_batch" | "rank_ladder.create" | "rank_ladder.delete" | "rank_ladder.update" | "receipt.create" | "reconciliation.match" | "reconciliation.record" | "reconciliation.unmatch" | "referral.approve" | "referral.create" | "referral.friend_gift" | "referral.reassign" | "referral.reject" | "referral.reward_create" | "referral.reward_given" | "referral.reward_status" | "referral.status" | "referral_program.create" | "referral_program.update" | "review.status" | "review_asks.update" | "role_access.change" | "scale_levels.update" | "scaling_suggestion.approve" | "scaling_suggestion.dismiss" | "season.create" | "season.enrollment_confirm" | "season.enrollment_decline" | "season.enrollment_remove" | "season.update" | "settings.ai" | "settings.onboarding" | "settings.recipe_apply" | "settings.time_zone" | "settings.update" | "shop.desk_sale" | "shop.order_cancel" | "shop.order_fiscal_receipt" | "shop.order_payment" | "shop.order_pickup" | "shop.order_ready" | "shop.order_refund" | "shop.pricing_target" | "shop.product_create" | "shop.product_promote" | "shop.product_status" | "shop.product_update" | "shop.promotion_code_update" | "shop.stock_movement" | "shop.variant_archive" | "shop.variant_create" | "shop.variant_update" | "space.archive" | "space.cleaning_point_add" | "space.cleaning_point_delete" | "space.cleaning_point_update" | "space.cleaning_points_order" | "space.create" | "space.photo_add" | "space.photo_delete" | "space.photo_update" | "space.photos_order" | "space.restore" | "space.settings_update" | "space.unavailable" | "space.unavailable_end" | "space.update" | "training_goal.set" | "trial.accept" | "trial.attendance" | "trial.decline" | "trial_policy.update" | "undo.redo" | "undo.undo" | "video.archive" | "video.create" | "video.publish" | "video.update" | "website.domain_add" | "website.domain_instructions" | "website.domain_primary" | "website.domain_remove" | "website.draft_discard" | "website.publish" | "website.translations_keep" | "website.translations_machine" | "website.translations_save" | "website.update" | "workout.copy" | "workout.create" | "workout.delete" | "workout.duplicate" | "workout.exercise_matches" | "workout.goals_update" | "workout.publish" | "workout.reopen" | "workout.update" | "workout_folder.create" | "workout_folder.delete" | "workout_folder.update" | "workout_type.create" | "workout_type.merge" | "workout_type.update";
+                            action: "accounting_export.request" | "appointment.attendance" | "appointment.book" | "appointment.cancel" | "appointment.slot_cancel" | "appointment.slot_create" | "assigned_workout.create" | "assigned_workout.delete" | "assigned_workout.update" | "attendance.record" | "attendance.remove" | "automation.update" | "benefit.give" | "benefit.revoke" | "booking.approve" | "booking.reject" | "box_review.reply" | "box_review.report" | "box_screen.create" | "box_screen.delete" | "box_screen.override_end" | "box_screen.override_set" | "box_screen.pairing_code" | "box_screen.update" | "branch.archive" | "branch.create" | "branch.update" | "business.activation_request" | "card_surcharge.update" | "challenge.create" | "challenge.delete" | "challenge.update" | "channel.settings_save" | "channel.template_delete" | "channel.template_save" | "check_in.door_rotate" | "check_in.member" | "check_in.member_code_revoke" | "check_in.nfc_rotate" | "check_in.nfc_update" | "check_in.poster_rotate" | "check_in.poster_update" | "check_in.record" | "check_in.settings_update" | "class.booking_workout" | "class.create" | "class.day_workout_follow" | "class.delete" | "class.live_workout" | "class.series_create" | "class.state_change" | "class.update" | "class.workout_link" | "class.workouts_set" | "class_notice.send" | "class_type.create" | "class_type.delete" | "class_type.update" | "cleaning.area_archive" | "cleaning.area_create" | "cleaning.area_update" | "cleaning.finish" | "cleaning.schedule_delete" | "cleaning.schedule_set" | "cleaning.start" | "club.archive" | "club.create" | "club.member_remove" | "club.request_answer" | "club.update" | "coach_note.create" | "coach_note.delete" | "coach_note.update" | "coaching_relationship.create" | "coaching_relationship.end" | "community.group_decide" | "community.group_reopen" | "community.report_act" | "community.settings_update" | "contact.consent" | "contact.delete" | "contact.save" | "corporate.client_create" | "corporate.client_update" | "corporate.invoice_create" | "corporate.invoice_send" | "corporate.invoice_status" | "corporate.payment_record" | "corporate.payment_reverse" | "corporate.seat_add" | "corporate.seat_end" | "credit.apply" | "credit.create" | "credit.reverse" | "data_export.create" | "day_workout.delete" | "day_workout.set" | "demo_data.remove" | "demo_data.seed" | "document.request" | "document.request_cancel" | "document.requirement_set" | "document.settings_update" | "document.template_archive" | "document.template_create" | "document.template_publish" | "door.create" | "door.delete" | "door.token_rotate" | "door.unlock" | "door.update" | "email_sender.delete" | "email_sender.save" | "event.attendee_remove" | "event.cancel" | "event.check_in" | "event.cohost_answer" | "event.cohost_invite" | "event.cohost_remove" | "event.cohost_trial_offer" | "event.create" | "event.mark_paid" | "event.message" | "event.refund" | "event.trial_offer" | "event.update" | "finance_record.purge" | "fiscal.buyer_delete" | "fiscal.buyer_save" | "fiscal.connection_save" | "fiscal.convert_to_invoice" | "fiscal.credit_note" | "fiscal.document_email" | "fiscal.einvoice_retry" | "fiscal.export_settings_save" | "fiscal.identity_save" | "fiscal.null_receipt" | "fiscal.tax_rates_save" | "fiscal.till_retry" | "fiscal.transmission_retry" | "fitness_display.update" | "floor_plan.create" | "floor_plan.delete" | "floor_plan.update" | "follower_invite.send" | "form_review.complete" | "health_certificate.add" | "health_certificate.delete" | "import.apply" | "import.create" | "import.delete" | "import.invite" | "import.undo" | "injury.create" | "injury.heal" | "injury.reopen" | "injury.update" | "injury_warning.acknowledge" | "integration.delivery_replay" | "integration.email_list_delete" | "integration.email_list_save" | "integration.email_list_sync" | "integration.key_create" | "integration.key_revoke" | "integration.key_rotate" | "integration.unsubscribe_url_rotate" | "integration.webhook_create" | "integration.webhook_delete" | "integration.webhook_secret_rotate" | "integration.webhook_update" | "inventory.machine_archive" | "inventory.machine_create" | "inventory.machine_event" | "inventory.machine_place" | "inventory.machine_update" | "inventory.supply_archive" | "inventory.supply_create" | "inventory.supply_low" | "inventory.supply_movement" | "inventory.supply_update" | "invoice.create" | "invoice.file_attach" | "invoice.issue" | "invoice.renewal_create" | "invoice.update" | "invoice.void" | "join_request.accept" | "join_request.decline" | "lead.contacted" | "lead.convert" | "lead.create" | "lead.delete" | "lead.import" | "lead.move" | "lead.note" | "lead.opt_out" | "lead.task_add" | "lead.task_done" | "lead.update" | "logo.remove" | "logo.set" | "member.branches_change" | "member.class_placement" | "member.coach_scope_change" | "member.guest_create" | "member.home_branch_change" | "member.leave_record" | "member.leave_undo" | "member.programming" | "member.remove" | "member.risk_contacted" | "member.risk_snooze" | "member.role_change" | "member.status_reset" | "member.status_set" | "member.update" | "message.cancel" | "message.retry" | "message.send" | "metric.reset" | "metric.reset_undo" | "nutrition_plan.save" | "organization.archive" | "organization.transfer" | "package.assign" | "package.auto_renew" | "package.beneficiary_add" | "package.beneficiary_remove" | "package.create" | "package.end_reset" | "package.end_set" | "package.entitlements_refresh" | "package.freeze" | "package.freeze_cancel" | "package.removal_undo" | "package.remove" | "package.retire" | "package.update" | "package_audience.exception_add" | "package_audience.exception_remove" | "package_audience.featured_update" | "package_audience.package_update" | "package_audience.update" | "package_request.activate_unpaid" | "package_request.collect" | "package_request.decline" | "pay_item.archive" | "pay_item.create" | "pay_item.update" | "pay_period.adjustment_add" | "pay_period.adjustment_delete" | "pay_period.approve" | "pay_period.calculate" | "pay_period.create" | "pay_period.item_line_add" | "pay_period.item_restore" | "pay_period.line_basis" | "pay_period.reopen" | "pay_rule.archive" | "pay_rule.create" | "pay_rule.update" | "payment.card_link" | "payment.charge_dismiss" | "payment.charge_retry" | "payment.receipt_email" | "payment.receive" | "payment.record" | "payment.refund" | "payment.retry" | "payment.reverse" | "payment.terminal_cancel" | "payment.terminal_result" | "payment.terminal_start" | "payment_account.connect" | "payment_account.disconnect" | "payment_account.options" | "payment_account.save" | "perk.claim_revoke" | "perk.claim_use" | "perk.codes_add" | "perk.create" | "perk.delete" | "perk.expire" | "perk.pause" | "perk.publish" | "perk.update" | "programme.archive" | "programme.cover_remove" | "programme.cover_set" | "programme.create" | "programme.publish" | "programme.refund" | "programme.restore" | "programme.review_moderate" | "programme.update" | "promotion.code_create" | "promotion.create" | "promotion.redeem" | "public_profile.photo_add" | "public_profile.publish" | "public_profile.unpublish" | "public_profile.update" | "rank.award" | "rank.revoke" | "rank.skill_check" | "rank.skills_batch" | "rank_ladder.create" | "rank_ladder.delete" | "rank_ladder.update" | "receipt.create" | "reconciliation.match" | "reconciliation.record" | "reconciliation.unmatch" | "referral.approve" | "referral.create" | "referral.friend_gift" | "referral.reassign" | "referral.reject" | "referral.reward_create" | "referral.reward_given" | "referral.reward_status" | "referral.status" | "referral_program.create" | "referral_program.update" | "relation_request.accept" | "relation_request.decline" | "review.status" | "review_asks.update" | "role_access.change" | "scale_levels.update" | "scaling_suggestion.approve" | "scaling_suggestion.dismiss" | "season.create" | "season.enrollment_confirm" | "season.enrollment_decline" | "season.enrollment_remove" | "season.update" | "settings.ai" | "settings.onboarding" | "settings.recipe_apply" | "settings.time_zone" | "settings.update" | "shop.desk_sale" | "shop.order_cancel" | "shop.order_fiscal_receipt" | "shop.order_payment" | "shop.order_pickup" | "shop.order_ready" | "shop.order_refund" | "shop.pricing_target" | "shop.product_create" | "shop.product_promote" | "shop.product_status" | "shop.product_update" | "shop.promotion_code_update" | "shop.stock_movement" | "shop.variant_archive" | "shop.variant_create" | "shop.variant_update" | "space.archive" | "space.cleaning_point_add" | "space.cleaning_point_delete" | "space.cleaning_point_update" | "space.cleaning_points_order" | "space.create" | "space.photo_add" | "space.photo_delete" | "space.photo_update" | "space.photos_order" | "space.restore" | "space.settings_update" | "space.unavailable" | "space.unavailable_end" | "space.update" | "training_goal.set" | "trial.accept" | "trial.attendance" | "trial.decline" | "trial_policy.update" | "undo.redo" | "undo.undo" | "video.archive" | "video.create" | "video.publish" | "video.update" | "website.domain_add" | "website.domain_instructions" | "website.domain_primary" | "website.domain_remove" | "website.draft_discard" | "website.publish" | "website.translations_keep" | "website.translations_machine" | "website.translations_save" | "website.update" | "workout.copy" | "workout.create" | "workout.delete" | "workout.duplicate" | "workout.exercise_matches" | "workout.goals_update" | "workout.publish" | "workout.reopen" | "workout.update" | "workout_folder.create" | "workout_folder.delete" | "workout_folder.update" | "workout_type.create" | "workout_type.merge" | "workout_type.update";
                             /** @enum {string} */
                             area: "members" | "money" | "packages" | "classes" | "training" | "spaces" | "shop" | "community" | "communication" | "staff_pay" | "settings";
                             /** @description What the use case added: `changes` (field, before, after as text), and keys of its own (e.g. `kind`, `starts_on`, `ends_on`, `amount_cents`) */
@@ -146968,6 +150899,8 @@ export interface operations {
                             id: string;
                             name: string;
                             package_type: string;
+                            /** @description ADR-871: the relation with the box the package gives (classes: member; online programming: athlete) */
+                            relation_grants?: ("member" | "athlete")[];
                             /** @description The package's in-person services (ADR-256): the store apps sell only packages with one */
                             services: {
                                 [key: string]: unknown;
@@ -158003,7 +161936,7 @@ export interface operations {
                         /** @description An action the person may undo or redo, or the money action on top */
                         done: {
                             /** @enum {string} */
-                            action: "accounting_export.request" | "appointment.attendance" | "appointment.book" | "appointment.cancel" | "appointment.slot_cancel" | "appointment.slot_create" | "assigned_workout.create" | "assigned_workout.delete" | "assigned_workout.update" | "attendance.record" | "attendance.remove" | "automation.update" | "benefit.give" | "benefit.revoke" | "booking.approve" | "booking.reject" | "box_review.reply" | "box_review.report" | "box_screen.create" | "box_screen.delete" | "box_screen.override_end" | "box_screen.override_set" | "box_screen.pairing_code" | "box_screen.update" | "branch.archive" | "branch.create" | "branch.update" | "business.activation_request" | "card_surcharge.update" | "challenge.create" | "challenge.delete" | "challenge.update" | "channel.settings_save" | "channel.template_delete" | "channel.template_save" | "check_in.door_rotate" | "check_in.member" | "check_in.member_code_revoke" | "check_in.nfc_rotate" | "check_in.nfc_update" | "check_in.poster_rotate" | "check_in.poster_update" | "check_in.record" | "check_in.settings_update" | "class.booking_workout" | "class.create" | "class.day_workout_follow" | "class.delete" | "class.live_workout" | "class.series_create" | "class.state_change" | "class.update" | "class.workout_link" | "class.workouts_set" | "class_notice.send" | "class_type.create" | "class_type.delete" | "class_type.update" | "cleaning.area_archive" | "cleaning.area_create" | "cleaning.area_update" | "cleaning.finish" | "cleaning.schedule_delete" | "cleaning.schedule_set" | "cleaning.start" | "club.archive" | "club.create" | "club.member_remove" | "club.request_answer" | "club.update" | "coach_note.create" | "coach_note.delete" | "coach_note.update" | "coaching_relationship.create" | "coaching_relationship.end" | "community.group_decide" | "community.group_reopen" | "community.report_act" | "community.settings_update" | "contact.consent" | "contact.delete" | "contact.save" | "corporate.client_create" | "corporate.client_update" | "corporate.invoice_create" | "corporate.invoice_send" | "corporate.invoice_status" | "corporate.payment_record" | "corporate.payment_reverse" | "corporate.seat_add" | "corporate.seat_end" | "credit.apply" | "credit.create" | "credit.reverse" | "data_export.create" | "day_workout.delete" | "day_workout.set" | "demo_data.remove" | "demo_data.seed" | "document.request" | "document.request_cancel" | "document.requirement_set" | "document.settings_update" | "document.template_archive" | "document.template_create" | "document.template_publish" | "door.create" | "door.delete" | "door.token_rotate" | "door.unlock" | "door.update" | "email_sender.delete" | "email_sender.save" | "event.attendee_remove" | "event.cancel" | "event.check_in" | "event.cohost_answer" | "event.cohost_invite" | "event.cohost_remove" | "event.cohost_trial_offer" | "event.create" | "event.mark_paid" | "event.message" | "event.refund" | "event.trial_offer" | "event.update" | "finance_record.purge" | "fiscal.buyer_delete" | "fiscal.buyer_save" | "fiscal.connection_save" | "fiscal.convert_to_invoice" | "fiscal.credit_note" | "fiscal.document_email" | "fiscal.einvoice_retry" | "fiscal.export_settings_save" | "fiscal.identity_save" | "fiscal.null_receipt" | "fiscal.tax_rates_save" | "fiscal.till_retry" | "fiscal.transmission_retry" | "fitness_display.update" | "floor_plan.create" | "floor_plan.delete" | "floor_plan.update" | "follower_invite.send" | "form_review.complete" | "health_certificate.add" | "health_certificate.delete" | "import.apply" | "import.create" | "import.delete" | "import.invite" | "import.undo" | "injury.create" | "injury.heal" | "injury.reopen" | "injury.update" | "injury_warning.acknowledge" | "integration.delivery_replay" | "integration.email_list_delete" | "integration.email_list_save" | "integration.email_list_sync" | "integration.key_create" | "integration.key_revoke" | "integration.key_rotate" | "integration.unsubscribe_url_rotate" | "integration.webhook_create" | "integration.webhook_delete" | "integration.webhook_secret_rotate" | "integration.webhook_update" | "inventory.machine_archive" | "inventory.machine_create" | "inventory.machine_event" | "inventory.machine_place" | "inventory.machine_update" | "inventory.supply_archive" | "inventory.supply_create" | "inventory.supply_low" | "inventory.supply_movement" | "inventory.supply_update" | "invoice.create" | "invoice.file_attach" | "invoice.issue" | "invoice.renewal_create" | "invoice.update" | "invoice.void" | "join_request.accept" | "join_request.decline" | "lead.contacted" | "lead.convert" | "lead.create" | "lead.delete" | "lead.import" | "lead.move" | "lead.note" | "lead.opt_out" | "lead.task_add" | "lead.task_done" | "lead.update" | "logo.remove" | "logo.set" | "member.branches_change" | "member.class_placement" | "member.coach_scope_change" | "member.guest_create" | "member.home_branch_change" | "member.leave_record" | "member.leave_undo" | "member.programming" | "member.remove" | "member.risk_contacted" | "member.risk_snooze" | "member.role_change" | "member.status_reset" | "member.status_set" | "member.update" | "message.cancel" | "message.retry" | "message.send" | "metric.reset" | "metric.reset_undo" | "nutrition_plan.save" | "organization.archive" | "organization.transfer" | "package.assign" | "package.auto_renew" | "package.beneficiary_add" | "package.beneficiary_remove" | "package.create" | "package.end_reset" | "package.end_set" | "package.entitlements_refresh" | "package.freeze" | "package.freeze_cancel" | "package.removal_undo" | "package.remove" | "package.retire" | "package.update" | "package_audience.exception_add" | "package_audience.exception_remove" | "package_audience.featured_update" | "package_audience.package_update" | "package_audience.update" | "package_request.activate_unpaid" | "package_request.collect" | "package_request.decline" | "pay_item.archive" | "pay_item.create" | "pay_item.update" | "pay_period.adjustment_add" | "pay_period.adjustment_delete" | "pay_period.approve" | "pay_period.calculate" | "pay_period.create" | "pay_period.item_line_add" | "pay_period.item_restore" | "pay_period.line_basis" | "pay_period.reopen" | "pay_rule.archive" | "pay_rule.create" | "pay_rule.update" | "payment.card_link" | "payment.charge_dismiss" | "payment.charge_retry" | "payment.receipt_email" | "payment.receive" | "payment.record" | "payment.refund" | "payment.retry" | "payment.reverse" | "payment.terminal_cancel" | "payment.terminal_result" | "payment.terminal_start" | "payment_account.connect" | "payment_account.disconnect" | "payment_account.options" | "payment_account.save" | "perk.claim_revoke" | "perk.claim_use" | "perk.codes_add" | "perk.create" | "perk.delete" | "perk.expire" | "perk.pause" | "perk.publish" | "perk.update" | "programme.archive" | "programme.cover_remove" | "programme.cover_set" | "programme.create" | "programme.publish" | "programme.refund" | "programme.restore" | "programme.review_moderate" | "programme.update" | "promotion.code_create" | "promotion.create" | "promotion.redeem" | "public_profile.photo_add" | "public_profile.publish" | "public_profile.unpublish" | "public_profile.update" | "rank.award" | "rank.revoke" | "rank.skill_check" | "rank.skills_batch" | "rank_ladder.create" | "rank_ladder.delete" | "rank_ladder.update" | "receipt.create" | "reconciliation.match" | "reconciliation.record" | "reconciliation.unmatch" | "referral.approve" | "referral.create" | "referral.friend_gift" | "referral.reassign" | "referral.reject" | "referral.reward_create" | "referral.reward_given" | "referral.reward_status" | "referral.status" | "referral_program.create" | "referral_program.update" | "review.status" | "review_asks.update" | "role_access.change" | "scale_levels.update" | "scaling_suggestion.approve" | "scaling_suggestion.dismiss" | "season.create" | "season.enrollment_confirm" | "season.enrollment_decline" | "season.enrollment_remove" | "season.update" | "settings.ai" | "settings.onboarding" | "settings.recipe_apply" | "settings.time_zone" | "settings.update" | "shop.desk_sale" | "shop.order_cancel" | "shop.order_fiscal_receipt" | "shop.order_payment" | "shop.order_pickup" | "shop.order_ready" | "shop.order_refund" | "shop.pricing_target" | "shop.product_create" | "shop.product_promote" | "shop.product_status" | "shop.product_update" | "shop.promotion_code_update" | "shop.stock_movement" | "shop.variant_archive" | "shop.variant_create" | "shop.variant_update" | "space.archive" | "space.cleaning_point_add" | "space.cleaning_point_delete" | "space.cleaning_point_update" | "space.cleaning_points_order" | "space.create" | "space.photo_add" | "space.photo_delete" | "space.photo_update" | "space.photos_order" | "space.restore" | "space.settings_update" | "space.unavailable" | "space.unavailable_end" | "space.update" | "training_goal.set" | "trial.accept" | "trial.attendance" | "trial.decline" | "trial_policy.update" | "undo.redo" | "undo.undo" | "video.archive" | "video.create" | "video.publish" | "video.update" | "website.domain_add" | "website.domain_instructions" | "website.domain_primary" | "website.domain_remove" | "website.draft_discard" | "website.publish" | "website.translations_keep" | "website.translations_machine" | "website.translations_save" | "website.update" | "workout.copy" | "workout.create" | "workout.delete" | "workout.duplicate" | "workout.exercise_matches" | "workout.goals_update" | "workout.publish" | "workout.reopen" | "workout.update" | "workout_folder.create" | "workout_folder.delete" | "workout_folder.update" | "workout_type.create" | "workout_type.merge" | "workout_type.update";
+                            action: "accounting_export.request" | "appointment.attendance" | "appointment.book" | "appointment.cancel" | "appointment.slot_cancel" | "appointment.slot_create" | "assigned_workout.create" | "assigned_workout.delete" | "assigned_workout.update" | "attendance.record" | "attendance.remove" | "automation.update" | "benefit.give" | "benefit.revoke" | "booking.approve" | "booking.reject" | "box_review.reply" | "box_review.report" | "box_screen.create" | "box_screen.delete" | "box_screen.override_end" | "box_screen.override_set" | "box_screen.pairing_code" | "box_screen.update" | "branch.archive" | "branch.create" | "branch.update" | "business.activation_request" | "card_surcharge.update" | "challenge.create" | "challenge.delete" | "challenge.update" | "channel.settings_save" | "channel.template_delete" | "channel.template_save" | "check_in.door_rotate" | "check_in.member" | "check_in.member_code_revoke" | "check_in.nfc_rotate" | "check_in.nfc_update" | "check_in.poster_rotate" | "check_in.poster_update" | "check_in.record" | "check_in.settings_update" | "class.booking_workout" | "class.create" | "class.day_workout_follow" | "class.delete" | "class.live_workout" | "class.series_create" | "class.state_change" | "class.update" | "class.workout_link" | "class.workouts_set" | "class_notice.send" | "class_type.create" | "class_type.delete" | "class_type.update" | "cleaning.area_archive" | "cleaning.area_create" | "cleaning.area_update" | "cleaning.finish" | "cleaning.schedule_delete" | "cleaning.schedule_set" | "cleaning.start" | "club.archive" | "club.create" | "club.member_remove" | "club.request_answer" | "club.update" | "coach_note.create" | "coach_note.delete" | "coach_note.update" | "coaching_relationship.create" | "coaching_relationship.end" | "community.group_decide" | "community.group_reopen" | "community.report_act" | "community.settings_update" | "contact.consent" | "contact.delete" | "contact.save" | "corporate.client_create" | "corporate.client_update" | "corporate.invoice_create" | "corporate.invoice_send" | "corporate.invoice_status" | "corporate.payment_record" | "corporate.payment_reverse" | "corporate.seat_add" | "corporate.seat_end" | "credit.apply" | "credit.create" | "credit.reverse" | "data_export.create" | "day_workout.delete" | "day_workout.set" | "demo_data.remove" | "demo_data.seed" | "document.request" | "document.request_cancel" | "document.requirement_set" | "document.settings_update" | "document.template_archive" | "document.template_create" | "document.template_publish" | "door.create" | "door.delete" | "door.token_rotate" | "door.unlock" | "door.update" | "email_sender.delete" | "email_sender.save" | "event.attendee_remove" | "event.cancel" | "event.check_in" | "event.cohost_answer" | "event.cohost_invite" | "event.cohost_remove" | "event.cohost_trial_offer" | "event.create" | "event.mark_paid" | "event.message" | "event.refund" | "event.trial_offer" | "event.update" | "finance_record.purge" | "fiscal.buyer_delete" | "fiscal.buyer_save" | "fiscal.connection_save" | "fiscal.convert_to_invoice" | "fiscal.credit_note" | "fiscal.document_email" | "fiscal.einvoice_retry" | "fiscal.export_settings_save" | "fiscal.identity_save" | "fiscal.null_receipt" | "fiscal.tax_rates_save" | "fiscal.till_retry" | "fiscal.transmission_retry" | "fitness_display.update" | "floor_plan.create" | "floor_plan.delete" | "floor_plan.update" | "follower_invite.send" | "form_review.complete" | "health_certificate.add" | "health_certificate.delete" | "import.apply" | "import.create" | "import.delete" | "import.invite" | "import.undo" | "injury.create" | "injury.heal" | "injury.reopen" | "injury.update" | "injury_warning.acknowledge" | "integration.delivery_replay" | "integration.email_list_delete" | "integration.email_list_save" | "integration.email_list_sync" | "integration.key_create" | "integration.key_revoke" | "integration.key_rotate" | "integration.unsubscribe_url_rotate" | "integration.webhook_create" | "integration.webhook_delete" | "integration.webhook_secret_rotate" | "integration.webhook_update" | "inventory.machine_archive" | "inventory.machine_create" | "inventory.machine_event" | "inventory.machine_place" | "inventory.machine_update" | "inventory.supply_archive" | "inventory.supply_create" | "inventory.supply_low" | "inventory.supply_movement" | "inventory.supply_update" | "invoice.create" | "invoice.file_attach" | "invoice.issue" | "invoice.renewal_create" | "invoice.update" | "invoice.void" | "join_request.accept" | "join_request.decline" | "lead.contacted" | "lead.convert" | "lead.create" | "lead.delete" | "lead.import" | "lead.move" | "lead.note" | "lead.opt_out" | "lead.task_add" | "lead.task_done" | "lead.update" | "logo.remove" | "logo.set" | "member.branches_change" | "member.class_placement" | "member.coach_scope_change" | "member.guest_create" | "member.home_branch_change" | "member.leave_record" | "member.leave_undo" | "member.programming" | "member.remove" | "member.risk_contacted" | "member.risk_snooze" | "member.role_change" | "member.status_reset" | "member.status_set" | "member.update" | "message.cancel" | "message.retry" | "message.send" | "metric.reset" | "metric.reset_undo" | "nutrition_plan.save" | "organization.archive" | "organization.transfer" | "package.assign" | "package.auto_renew" | "package.beneficiary_add" | "package.beneficiary_remove" | "package.create" | "package.end_reset" | "package.end_set" | "package.entitlements_refresh" | "package.freeze" | "package.freeze_cancel" | "package.removal_undo" | "package.remove" | "package.retire" | "package.update" | "package_audience.exception_add" | "package_audience.exception_remove" | "package_audience.featured_update" | "package_audience.package_update" | "package_audience.update" | "package_request.activate_unpaid" | "package_request.collect" | "package_request.decline" | "pay_item.archive" | "pay_item.create" | "pay_item.update" | "pay_period.adjustment_add" | "pay_period.adjustment_delete" | "pay_period.approve" | "pay_period.calculate" | "pay_period.create" | "pay_period.item_line_add" | "pay_period.item_restore" | "pay_period.line_basis" | "pay_period.reopen" | "pay_rule.archive" | "pay_rule.create" | "pay_rule.update" | "payment.card_link" | "payment.charge_dismiss" | "payment.charge_retry" | "payment.receipt_email" | "payment.receive" | "payment.record" | "payment.refund" | "payment.retry" | "payment.reverse" | "payment.terminal_cancel" | "payment.terminal_result" | "payment.terminal_start" | "payment_account.connect" | "payment_account.disconnect" | "payment_account.options" | "payment_account.save" | "perk.claim_revoke" | "perk.claim_use" | "perk.codes_add" | "perk.create" | "perk.delete" | "perk.expire" | "perk.pause" | "perk.publish" | "perk.update" | "programme.archive" | "programme.cover_remove" | "programme.cover_set" | "programme.create" | "programme.publish" | "programme.refund" | "programme.restore" | "programme.review_moderate" | "programme.update" | "promotion.code_create" | "promotion.create" | "promotion.redeem" | "public_profile.photo_add" | "public_profile.publish" | "public_profile.unpublish" | "public_profile.update" | "rank.award" | "rank.revoke" | "rank.skill_check" | "rank.skills_batch" | "rank_ladder.create" | "rank_ladder.delete" | "rank_ladder.update" | "receipt.create" | "reconciliation.match" | "reconciliation.record" | "reconciliation.unmatch" | "referral.approve" | "referral.create" | "referral.friend_gift" | "referral.reassign" | "referral.reject" | "referral.reward_create" | "referral.reward_given" | "referral.reward_status" | "referral.status" | "referral_program.create" | "referral_program.update" | "relation_request.accept" | "relation_request.decline" | "review.status" | "review_asks.update" | "role_access.change" | "scale_levels.update" | "scaling_suggestion.approve" | "scaling_suggestion.dismiss" | "season.create" | "season.enrollment_confirm" | "season.enrollment_decline" | "season.enrollment_remove" | "season.update" | "settings.ai" | "settings.onboarding" | "settings.recipe_apply" | "settings.time_zone" | "settings.update" | "shop.desk_sale" | "shop.order_cancel" | "shop.order_fiscal_receipt" | "shop.order_payment" | "shop.order_pickup" | "shop.order_ready" | "shop.order_refund" | "shop.pricing_target" | "shop.product_create" | "shop.product_promote" | "shop.product_status" | "shop.product_update" | "shop.promotion_code_update" | "shop.stock_movement" | "shop.variant_archive" | "shop.variant_create" | "shop.variant_update" | "space.archive" | "space.cleaning_point_add" | "space.cleaning_point_delete" | "space.cleaning_point_update" | "space.cleaning_points_order" | "space.create" | "space.photo_add" | "space.photo_delete" | "space.photo_update" | "space.photos_order" | "space.restore" | "space.settings_update" | "space.unavailable" | "space.unavailable_end" | "space.update" | "training_goal.set" | "trial.accept" | "trial.attendance" | "trial.decline" | "trial_policy.update" | "undo.redo" | "undo.undo" | "video.archive" | "video.create" | "video.publish" | "video.update" | "website.domain_add" | "website.domain_instructions" | "website.domain_primary" | "website.domain_remove" | "website.draft_discard" | "website.publish" | "website.translations_keep" | "website.translations_machine" | "website.translations_save" | "website.update" | "workout.copy" | "workout.create" | "workout.delete" | "workout.duplicate" | "workout.exercise_matches" | "workout.goals_update" | "workout.publish" | "workout.reopen" | "workout.update" | "workout_folder.create" | "workout_folder.delete" | "workout_folder.update" | "workout_type.create" | "workout_type.merge" | "workout_type.update";
                             /** Format: date-time */
                             at: string;
                             /** Format: uuid */
@@ -158021,7 +161954,7 @@ export interface operations {
                             /** @description The newest action is a money action: «🔒 Αναίρεση» explains why */
                             finance: {
                                 /** @enum {string} */
-                                action: "accounting_export.request" | "appointment.attendance" | "appointment.book" | "appointment.cancel" | "appointment.slot_cancel" | "appointment.slot_create" | "assigned_workout.create" | "assigned_workout.delete" | "assigned_workout.update" | "attendance.record" | "attendance.remove" | "automation.update" | "benefit.give" | "benefit.revoke" | "booking.approve" | "booking.reject" | "box_review.reply" | "box_review.report" | "box_screen.create" | "box_screen.delete" | "box_screen.override_end" | "box_screen.override_set" | "box_screen.pairing_code" | "box_screen.update" | "branch.archive" | "branch.create" | "branch.update" | "business.activation_request" | "card_surcharge.update" | "challenge.create" | "challenge.delete" | "challenge.update" | "channel.settings_save" | "channel.template_delete" | "channel.template_save" | "check_in.door_rotate" | "check_in.member" | "check_in.member_code_revoke" | "check_in.nfc_rotate" | "check_in.nfc_update" | "check_in.poster_rotate" | "check_in.poster_update" | "check_in.record" | "check_in.settings_update" | "class.booking_workout" | "class.create" | "class.day_workout_follow" | "class.delete" | "class.live_workout" | "class.series_create" | "class.state_change" | "class.update" | "class.workout_link" | "class.workouts_set" | "class_notice.send" | "class_type.create" | "class_type.delete" | "class_type.update" | "cleaning.area_archive" | "cleaning.area_create" | "cleaning.area_update" | "cleaning.finish" | "cleaning.schedule_delete" | "cleaning.schedule_set" | "cleaning.start" | "club.archive" | "club.create" | "club.member_remove" | "club.request_answer" | "club.update" | "coach_note.create" | "coach_note.delete" | "coach_note.update" | "coaching_relationship.create" | "coaching_relationship.end" | "community.group_decide" | "community.group_reopen" | "community.report_act" | "community.settings_update" | "contact.consent" | "contact.delete" | "contact.save" | "corporate.client_create" | "corporate.client_update" | "corporate.invoice_create" | "corporate.invoice_send" | "corporate.invoice_status" | "corporate.payment_record" | "corporate.payment_reverse" | "corporate.seat_add" | "corporate.seat_end" | "credit.apply" | "credit.create" | "credit.reverse" | "data_export.create" | "day_workout.delete" | "day_workout.set" | "demo_data.remove" | "demo_data.seed" | "document.request" | "document.request_cancel" | "document.requirement_set" | "document.settings_update" | "document.template_archive" | "document.template_create" | "document.template_publish" | "door.create" | "door.delete" | "door.token_rotate" | "door.unlock" | "door.update" | "email_sender.delete" | "email_sender.save" | "event.attendee_remove" | "event.cancel" | "event.check_in" | "event.cohost_answer" | "event.cohost_invite" | "event.cohost_remove" | "event.cohost_trial_offer" | "event.create" | "event.mark_paid" | "event.message" | "event.refund" | "event.trial_offer" | "event.update" | "finance_record.purge" | "fiscal.buyer_delete" | "fiscal.buyer_save" | "fiscal.connection_save" | "fiscal.convert_to_invoice" | "fiscal.credit_note" | "fiscal.document_email" | "fiscal.einvoice_retry" | "fiscal.export_settings_save" | "fiscal.identity_save" | "fiscal.null_receipt" | "fiscal.tax_rates_save" | "fiscal.till_retry" | "fiscal.transmission_retry" | "fitness_display.update" | "floor_plan.create" | "floor_plan.delete" | "floor_plan.update" | "follower_invite.send" | "form_review.complete" | "health_certificate.add" | "health_certificate.delete" | "import.apply" | "import.create" | "import.delete" | "import.invite" | "import.undo" | "injury.create" | "injury.heal" | "injury.reopen" | "injury.update" | "injury_warning.acknowledge" | "integration.delivery_replay" | "integration.email_list_delete" | "integration.email_list_save" | "integration.email_list_sync" | "integration.key_create" | "integration.key_revoke" | "integration.key_rotate" | "integration.unsubscribe_url_rotate" | "integration.webhook_create" | "integration.webhook_delete" | "integration.webhook_secret_rotate" | "integration.webhook_update" | "inventory.machine_archive" | "inventory.machine_create" | "inventory.machine_event" | "inventory.machine_place" | "inventory.machine_update" | "inventory.supply_archive" | "inventory.supply_create" | "inventory.supply_low" | "inventory.supply_movement" | "inventory.supply_update" | "invoice.create" | "invoice.file_attach" | "invoice.issue" | "invoice.renewal_create" | "invoice.update" | "invoice.void" | "join_request.accept" | "join_request.decline" | "lead.contacted" | "lead.convert" | "lead.create" | "lead.delete" | "lead.import" | "lead.move" | "lead.note" | "lead.opt_out" | "lead.task_add" | "lead.task_done" | "lead.update" | "logo.remove" | "logo.set" | "member.branches_change" | "member.class_placement" | "member.coach_scope_change" | "member.guest_create" | "member.home_branch_change" | "member.leave_record" | "member.leave_undo" | "member.programming" | "member.remove" | "member.risk_contacted" | "member.risk_snooze" | "member.role_change" | "member.status_reset" | "member.status_set" | "member.update" | "message.cancel" | "message.retry" | "message.send" | "metric.reset" | "metric.reset_undo" | "nutrition_plan.save" | "organization.archive" | "organization.transfer" | "package.assign" | "package.auto_renew" | "package.beneficiary_add" | "package.beneficiary_remove" | "package.create" | "package.end_reset" | "package.end_set" | "package.entitlements_refresh" | "package.freeze" | "package.freeze_cancel" | "package.removal_undo" | "package.remove" | "package.retire" | "package.update" | "package_audience.exception_add" | "package_audience.exception_remove" | "package_audience.featured_update" | "package_audience.package_update" | "package_audience.update" | "package_request.activate_unpaid" | "package_request.collect" | "package_request.decline" | "pay_item.archive" | "pay_item.create" | "pay_item.update" | "pay_period.adjustment_add" | "pay_period.adjustment_delete" | "pay_period.approve" | "pay_period.calculate" | "pay_period.create" | "pay_period.item_line_add" | "pay_period.item_restore" | "pay_period.line_basis" | "pay_period.reopen" | "pay_rule.archive" | "pay_rule.create" | "pay_rule.update" | "payment.card_link" | "payment.charge_dismiss" | "payment.charge_retry" | "payment.receipt_email" | "payment.receive" | "payment.record" | "payment.refund" | "payment.retry" | "payment.reverse" | "payment.terminal_cancel" | "payment.terminal_result" | "payment.terminal_start" | "payment_account.connect" | "payment_account.disconnect" | "payment_account.options" | "payment_account.save" | "perk.claim_revoke" | "perk.claim_use" | "perk.codes_add" | "perk.create" | "perk.delete" | "perk.expire" | "perk.pause" | "perk.publish" | "perk.update" | "programme.archive" | "programme.cover_remove" | "programme.cover_set" | "programme.create" | "programme.publish" | "programme.refund" | "programme.restore" | "programme.review_moderate" | "programme.update" | "promotion.code_create" | "promotion.create" | "promotion.redeem" | "public_profile.photo_add" | "public_profile.publish" | "public_profile.unpublish" | "public_profile.update" | "rank.award" | "rank.revoke" | "rank.skill_check" | "rank.skills_batch" | "rank_ladder.create" | "rank_ladder.delete" | "rank_ladder.update" | "receipt.create" | "reconciliation.match" | "reconciliation.record" | "reconciliation.unmatch" | "referral.approve" | "referral.create" | "referral.friend_gift" | "referral.reassign" | "referral.reject" | "referral.reward_create" | "referral.reward_given" | "referral.reward_status" | "referral.status" | "referral_program.create" | "referral_program.update" | "review.status" | "review_asks.update" | "role_access.change" | "scale_levels.update" | "scaling_suggestion.approve" | "scaling_suggestion.dismiss" | "season.create" | "season.enrollment_confirm" | "season.enrollment_decline" | "season.enrollment_remove" | "season.update" | "settings.ai" | "settings.onboarding" | "settings.recipe_apply" | "settings.time_zone" | "settings.update" | "shop.desk_sale" | "shop.order_cancel" | "shop.order_fiscal_receipt" | "shop.order_payment" | "shop.order_pickup" | "shop.order_ready" | "shop.order_refund" | "shop.pricing_target" | "shop.product_create" | "shop.product_promote" | "shop.product_status" | "shop.product_update" | "shop.promotion_code_update" | "shop.stock_movement" | "shop.variant_archive" | "shop.variant_create" | "shop.variant_update" | "space.archive" | "space.cleaning_point_add" | "space.cleaning_point_delete" | "space.cleaning_point_update" | "space.cleaning_points_order" | "space.create" | "space.photo_add" | "space.photo_delete" | "space.photo_update" | "space.photos_order" | "space.restore" | "space.settings_update" | "space.unavailable" | "space.unavailable_end" | "space.update" | "training_goal.set" | "trial.accept" | "trial.attendance" | "trial.decline" | "trial_policy.update" | "undo.redo" | "undo.undo" | "video.archive" | "video.create" | "video.publish" | "video.update" | "website.domain_add" | "website.domain_instructions" | "website.domain_primary" | "website.domain_remove" | "website.draft_discard" | "website.publish" | "website.translations_keep" | "website.translations_machine" | "website.translations_save" | "website.update" | "workout.copy" | "workout.create" | "workout.delete" | "workout.duplicate" | "workout.exercise_matches" | "workout.goals_update" | "workout.publish" | "workout.reopen" | "workout.update" | "workout_folder.create" | "workout_folder.delete" | "workout_folder.update" | "workout_type.create" | "workout_type.merge" | "workout_type.update";
+                                action: "accounting_export.request" | "appointment.attendance" | "appointment.book" | "appointment.cancel" | "appointment.slot_cancel" | "appointment.slot_create" | "assigned_workout.create" | "assigned_workout.delete" | "assigned_workout.update" | "attendance.record" | "attendance.remove" | "automation.update" | "benefit.give" | "benefit.revoke" | "booking.approve" | "booking.reject" | "box_review.reply" | "box_review.report" | "box_screen.create" | "box_screen.delete" | "box_screen.override_end" | "box_screen.override_set" | "box_screen.pairing_code" | "box_screen.update" | "branch.archive" | "branch.create" | "branch.update" | "business.activation_request" | "card_surcharge.update" | "challenge.create" | "challenge.delete" | "challenge.update" | "channel.settings_save" | "channel.template_delete" | "channel.template_save" | "check_in.door_rotate" | "check_in.member" | "check_in.member_code_revoke" | "check_in.nfc_rotate" | "check_in.nfc_update" | "check_in.poster_rotate" | "check_in.poster_update" | "check_in.record" | "check_in.settings_update" | "class.booking_workout" | "class.create" | "class.day_workout_follow" | "class.delete" | "class.live_workout" | "class.series_create" | "class.state_change" | "class.update" | "class.workout_link" | "class.workouts_set" | "class_notice.send" | "class_type.create" | "class_type.delete" | "class_type.update" | "cleaning.area_archive" | "cleaning.area_create" | "cleaning.area_update" | "cleaning.finish" | "cleaning.schedule_delete" | "cleaning.schedule_set" | "cleaning.start" | "club.archive" | "club.create" | "club.member_remove" | "club.request_answer" | "club.update" | "coach_note.create" | "coach_note.delete" | "coach_note.update" | "coaching_relationship.create" | "coaching_relationship.end" | "community.group_decide" | "community.group_reopen" | "community.report_act" | "community.settings_update" | "contact.consent" | "contact.delete" | "contact.save" | "corporate.client_create" | "corporate.client_update" | "corporate.invoice_create" | "corporate.invoice_send" | "corporate.invoice_status" | "corporate.payment_record" | "corporate.payment_reverse" | "corporate.seat_add" | "corporate.seat_end" | "credit.apply" | "credit.create" | "credit.reverse" | "data_export.create" | "day_workout.delete" | "day_workout.set" | "demo_data.remove" | "demo_data.seed" | "document.request" | "document.request_cancel" | "document.requirement_set" | "document.settings_update" | "document.template_archive" | "document.template_create" | "document.template_publish" | "door.create" | "door.delete" | "door.token_rotate" | "door.unlock" | "door.update" | "email_sender.delete" | "email_sender.save" | "event.attendee_remove" | "event.cancel" | "event.check_in" | "event.cohost_answer" | "event.cohost_invite" | "event.cohost_remove" | "event.cohost_trial_offer" | "event.create" | "event.mark_paid" | "event.message" | "event.refund" | "event.trial_offer" | "event.update" | "finance_record.purge" | "fiscal.buyer_delete" | "fiscal.buyer_save" | "fiscal.connection_save" | "fiscal.convert_to_invoice" | "fiscal.credit_note" | "fiscal.document_email" | "fiscal.einvoice_retry" | "fiscal.export_settings_save" | "fiscal.identity_save" | "fiscal.null_receipt" | "fiscal.tax_rates_save" | "fiscal.till_retry" | "fiscal.transmission_retry" | "fitness_display.update" | "floor_plan.create" | "floor_plan.delete" | "floor_plan.update" | "follower_invite.send" | "form_review.complete" | "health_certificate.add" | "health_certificate.delete" | "import.apply" | "import.create" | "import.delete" | "import.invite" | "import.undo" | "injury.create" | "injury.heal" | "injury.reopen" | "injury.update" | "injury_warning.acknowledge" | "integration.delivery_replay" | "integration.email_list_delete" | "integration.email_list_save" | "integration.email_list_sync" | "integration.key_create" | "integration.key_revoke" | "integration.key_rotate" | "integration.unsubscribe_url_rotate" | "integration.webhook_create" | "integration.webhook_delete" | "integration.webhook_secret_rotate" | "integration.webhook_update" | "inventory.machine_archive" | "inventory.machine_create" | "inventory.machine_event" | "inventory.machine_place" | "inventory.machine_update" | "inventory.supply_archive" | "inventory.supply_create" | "inventory.supply_low" | "inventory.supply_movement" | "inventory.supply_update" | "invoice.create" | "invoice.file_attach" | "invoice.issue" | "invoice.renewal_create" | "invoice.update" | "invoice.void" | "join_request.accept" | "join_request.decline" | "lead.contacted" | "lead.convert" | "lead.create" | "lead.delete" | "lead.import" | "lead.move" | "lead.note" | "lead.opt_out" | "lead.task_add" | "lead.task_done" | "lead.update" | "logo.remove" | "logo.set" | "member.branches_change" | "member.class_placement" | "member.coach_scope_change" | "member.guest_create" | "member.home_branch_change" | "member.leave_record" | "member.leave_undo" | "member.programming" | "member.remove" | "member.risk_contacted" | "member.risk_snooze" | "member.role_change" | "member.status_reset" | "member.status_set" | "member.update" | "message.cancel" | "message.retry" | "message.send" | "metric.reset" | "metric.reset_undo" | "nutrition_plan.save" | "organization.archive" | "organization.transfer" | "package.assign" | "package.auto_renew" | "package.beneficiary_add" | "package.beneficiary_remove" | "package.create" | "package.end_reset" | "package.end_set" | "package.entitlements_refresh" | "package.freeze" | "package.freeze_cancel" | "package.removal_undo" | "package.remove" | "package.retire" | "package.update" | "package_audience.exception_add" | "package_audience.exception_remove" | "package_audience.featured_update" | "package_audience.package_update" | "package_audience.update" | "package_request.activate_unpaid" | "package_request.collect" | "package_request.decline" | "pay_item.archive" | "pay_item.create" | "pay_item.update" | "pay_period.adjustment_add" | "pay_period.adjustment_delete" | "pay_period.approve" | "pay_period.calculate" | "pay_period.create" | "pay_period.item_line_add" | "pay_period.item_restore" | "pay_period.line_basis" | "pay_period.reopen" | "pay_rule.archive" | "pay_rule.create" | "pay_rule.update" | "payment.card_link" | "payment.charge_dismiss" | "payment.charge_retry" | "payment.receipt_email" | "payment.receive" | "payment.record" | "payment.refund" | "payment.retry" | "payment.reverse" | "payment.terminal_cancel" | "payment.terminal_result" | "payment.terminal_start" | "payment_account.connect" | "payment_account.disconnect" | "payment_account.options" | "payment_account.save" | "perk.claim_revoke" | "perk.claim_use" | "perk.codes_add" | "perk.create" | "perk.delete" | "perk.expire" | "perk.pause" | "perk.publish" | "perk.update" | "programme.archive" | "programme.cover_remove" | "programme.cover_set" | "programme.create" | "programme.publish" | "programme.refund" | "programme.restore" | "programme.review_moderate" | "programme.update" | "promotion.code_create" | "promotion.create" | "promotion.redeem" | "public_profile.photo_add" | "public_profile.publish" | "public_profile.unpublish" | "public_profile.update" | "rank.award" | "rank.revoke" | "rank.skill_check" | "rank.skills_batch" | "rank_ladder.create" | "rank_ladder.delete" | "rank_ladder.update" | "receipt.create" | "reconciliation.match" | "reconciliation.record" | "reconciliation.unmatch" | "referral.approve" | "referral.create" | "referral.friend_gift" | "referral.reassign" | "referral.reject" | "referral.reward_create" | "referral.reward_given" | "referral.reward_status" | "referral.status" | "referral_program.create" | "referral_program.update" | "relation_request.accept" | "relation_request.decline" | "review.status" | "review_asks.update" | "role_access.change" | "scale_levels.update" | "scaling_suggestion.approve" | "scaling_suggestion.dismiss" | "season.create" | "season.enrollment_confirm" | "season.enrollment_decline" | "season.enrollment_remove" | "season.update" | "settings.ai" | "settings.onboarding" | "settings.recipe_apply" | "settings.time_zone" | "settings.update" | "shop.desk_sale" | "shop.order_cancel" | "shop.order_fiscal_receipt" | "shop.order_payment" | "shop.order_pickup" | "shop.order_ready" | "shop.order_refund" | "shop.pricing_target" | "shop.product_create" | "shop.product_promote" | "shop.product_status" | "shop.product_update" | "shop.promotion_code_update" | "shop.stock_movement" | "shop.variant_archive" | "shop.variant_create" | "shop.variant_update" | "space.archive" | "space.cleaning_point_add" | "space.cleaning_point_delete" | "space.cleaning_point_update" | "space.cleaning_points_order" | "space.create" | "space.photo_add" | "space.photo_delete" | "space.photo_update" | "space.photos_order" | "space.restore" | "space.settings_update" | "space.unavailable" | "space.unavailable_end" | "space.update" | "training_goal.set" | "trial.accept" | "trial.attendance" | "trial.decline" | "trial_policy.update" | "undo.redo" | "undo.undo" | "video.archive" | "video.create" | "video.publish" | "video.update" | "website.domain_add" | "website.domain_instructions" | "website.domain_primary" | "website.domain_remove" | "website.draft_discard" | "website.publish" | "website.translations_keep" | "website.translations_machine" | "website.translations_save" | "website.update" | "workout.copy" | "workout.create" | "workout.delete" | "workout.duplicate" | "workout.exercise_matches" | "workout.goals_update" | "workout.publish" | "workout.reopen" | "workout.update" | "workout_folder.create" | "workout_folder.delete" | "workout_folder.update" | "workout_type.create" | "workout_type.merge" | "workout_type.update";
                                 /** Format: date-time */
                                 at: string;
                                 /** Format: uuid */
@@ -158038,7 +161971,7 @@ export interface operations {
                             /** @description An action the person may undo or redo, or the money action on top */
                             redo: {
                                 /** @enum {string} */
-                                action: "accounting_export.request" | "appointment.attendance" | "appointment.book" | "appointment.cancel" | "appointment.slot_cancel" | "appointment.slot_create" | "assigned_workout.create" | "assigned_workout.delete" | "assigned_workout.update" | "attendance.record" | "attendance.remove" | "automation.update" | "benefit.give" | "benefit.revoke" | "booking.approve" | "booking.reject" | "box_review.reply" | "box_review.report" | "box_screen.create" | "box_screen.delete" | "box_screen.override_end" | "box_screen.override_set" | "box_screen.pairing_code" | "box_screen.update" | "branch.archive" | "branch.create" | "branch.update" | "business.activation_request" | "card_surcharge.update" | "challenge.create" | "challenge.delete" | "challenge.update" | "channel.settings_save" | "channel.template_delete" | "channel.template_save" | "check_in.door_rotate" | "check_in.member" | "check_in.member_code_revoke" | "check_in.nfc_rotate" | "check_in.nfc_update" | "check_in.poster_rotate" | "check_in.poster_update" | "check_in.record" | "check_in.settings_update" | "class.booking_workout" | "class.create" | "class.day_workout_follow" | "class.delete" | "class.live_workout" | "class.series_create" | "class.state_change" | "class.update" | "class.workout_link" | "class.workouts_set" | "class_notice.send" | "class_type.create" | "class_type.delete" | "class_type.update" | "cleaning.area_archive" | "cleaning.area_create" | "cleaning.area_update" | "cleaning.finish" | "cleaning.schedule_delete" | "cleaning.schedule_set" | "cleaning.start" | "club.archive" | "club.create" | "club.member_remove" | "club.request_answer" | "club.update" | "coach_note.create" | "coach_note.delete" | "coach_note.update" | "coaching_relationship.create" | "coaching_relationship.end" | "community.group_decide" | "community.group_reopen" | "community.report_act" | "community.settings_update" | "contact.consent" | "contact.delete" | "contact.save" | "corporate.client_create" | "corporate.client_update" | "corporate.invoice_create" | "corporate.invoice_send" | "corporate.invoice_status" | "corporate.payment_record" | "corporate.payment_reverse" | "corporate.seat_add" | "corporate.seat_end" | "credit.apply" | "credit.create" | "credit.reverse" | "data_export.create" | "day_workout.delete" | "day_workout.set" | "demo_data.remove" | "demo_data.seed" | "document.request" | "document.request_cancel" | "document.requirement_set" | "document.settings_update" | "document.template_archive" | "document.template_create" | "document.template_publish" | "door.create" | "door.delete" | "door.token_rotate" | "door.unlock" | "door.update" | "email_sender.delete" | "email_sender.save" | "event.attendee_remove" | "event.cancel" | "event.check_in" | "event.cohost_answer" | "event.cohost_invite" | "event.cohost_remove" | "event.cohost_trial_offer" | "event.create" | "event.mark_paid" | "event.message" | "event.refund" | "event.trial_offer" | "event.update" | "finance_record.purge" | "fiscal.buyer_delete" | "fiscal.buyer_save" | "fiscal.connection_save" | "fiscal.convert_to_invoice" | "fiscal.credit_note" | "fiscal.document_email" | "fiscal.einvoice_retry" | "fiscal.export_settings_save" | "fiscal.identity_save" | "fiscal.null_receipt" | "fiscal.tax_rates_save" | "fiscal.till_retry" | "fiscal.transmission_retry" | "fitness_display.update" | "floor_plan.create" | "floor_plan.delete" | "floor_plan.update" | "follower_invite.send" | "form_review.complete" | "health_certificate.add" | "health_certificate.delete" | "import.apply" | "import.create" | "import.delete" | "import.invite" | "import.undo" | "injury.create" | "injury.heal" | "injury.reopen" | "injury.update" | "injury_warning.acknowledge" | "integration.delivery_replay" | "integration.email_list_delete" | "integration.email_list_save" | "integration.email_list_sync" | "integration.key_create" | "integration.key_revoke" | "integration.key_rotate" | "integration.unsubscribe_url_rotate" | "integration.webhook_create" | "integration.webhook_delete" | "integration.webhook_secret_rotate" | "integration.webhook_update" | "inventory.machine_archive" | "inventory.machine_create" | "inventory.machine_event" | "inventory.machine_place" | "inventory.machine_update" | "inventory.supply_archive" | "inventory.supply_create" | "inventory.supply_low" | "inventory.supply_movement" | "inventory.supply_update" | "invoice.create" | "invoice.file_attach" | "invoice.issue" | "invoice.renewal_create" | "invoice.update" | "invoice.void" | "join_request.accept" | "join_request.decline" | "lead.contacted" | "lead.convert" | "lead.create" | "lead.delete" | "lead.import" | "lead.move" | "lead.note" | "lead.opt_out" | "lead.task_add" | "lead.task_done" | "lead.update" | "logo.remove" | "logo.set" | "member.branches_change" | "member.class_placement" | "member.coach_scope_change" | "member.guest_create" | "member.home_branch_change" | "member.leave_record" | "member.leave_undo" | "member.programming" | "member.remove" | "member.risk_contacted" | "member.risk_snooze" | "member.role_change" | "member.status_reset" | "member.status_set" | "member.update" | "message.cancel" | "message.retry" | "message.send" | "metric.reset" | "metric.reset_undo" | "nutrition_plan.save" | "organization.archive" | "organization.transfer" | "package.assign" | "package.auto_renew" | "package.beneficiary_add" | "package.beneficiary_remove" | "package.create" | "package.end_reset" | "package.end_set" | "package.entitlements_refresh" | "package.freeze" | "package.freeze_cancel" | "package.removal_undo" | "package.remove" | "package.retire" | "package.update" | "package_audience.exception_add" | "package_audience.exception_remove" | "package_audience.featured_update" | "package_audience.package_update" | "package_audience.update" | "package_request.activate_unpaid" | "package_request.collect" | "package_request.decline" | "pay_item.archive" | "pay_item.create" | "pay_item.update" | "pay_period.adjustment_add" | "pay_period.adjustment_delete" | "pay_period.approve" | "pay_period.calculate" | "pay_period.create" | "pay_period.item_line_add" | "pay_period.item_restore" | "pay_period.line_basis" | "pay_period.reopen" | "pay_rule.archive" | "pay_rule.create" | "pay_rule.update" | "payment.card_link" | "payment.charge_dismiss" | "payment.charge_retry" | "payment.receipt_email" | "payment.receive" | "payment.record" | "payment.refund" | "payment.retry" | "payment.reverse" | "payment.terminal_cancel" | "payment.terminal_result" | "payment.terminal_start" | "payment_account.connect" | "payment_account.disconnect" | "payment_account.options" | "payment_account.save" | "perk.claim_revoke" | "perk.claim_use" | "perk.codes_add" | "perk.create" | "perk.delete" | "perk.expire" | "perk.pause" | "perk.publish" | "perk.update" | "programme.archive" | "programme.cover_remove" | "programme.cover_set" | "programme.create" | "programme.publish" | "programme.refund" | "programme.restore" | "programme.review_moderate" | "programme.update" | "promotion.code_create" | "promotion.create" | "promotion.redeem" | "public_profile.photo_add" | "public_profile.publish" | "public_profile.unpublish" | "public_profile.update" | "rank.award" | "rank.revoke" | "rank.skill_check" | "rank.skills_batch" | "rank_ladder.create" | "rank_ladder.delete" | "rank_ladder.update" | "receipt.create" | "reconciliation.match" | "reconciliation.record" | "reconciliation.unmatch" | "referral.approve" | "referral.create" | "referral.friend_gift" | "referral.reassign" | "referral.reject" | "referral.reward_create" | "referral.reward_given" | "referral.reward_status" | "referral.status" | "referral_program.create" | "referral_program.update" | "review.status" | "review_asks.update" | "role_access.change" | "scale_levels.update" | "scaling_suggestion.approve" | "scaling_suggestion.dismiss" | "season.create" | "season.enrollment_confirm" | "season.enrollment_decline" | "season.enrollment_remove" | "season.update" | "settings.ai" | "settings.onboarding" | "settings.recipe_apply" | "settings.time_zone" | "settings.update" | "shop.desk_sale" | "shop.order_cancel" | "shop.order_fiscal_receipt" | "shop.order_payment" | "shop.order_pickup" | "shop.order_ready" | "shop.order_refund" | "shop.pricing_target" | "shop.product_create" | "shop.product_promote" | "shop.product_status" | "shop.product_update" | "shop.promotion_code_update" | "shop.stock_movement" | "shop.variant_archive" | "shop.variant_create" | "shop.variant_update" | "space.archive" | "space.cleaning_point_add" | "space.cleaning_point_delete" | "space.cleaning_point_update" | "space.cleaning_points_order" | "space.create" | "space.photo_add" | "space.photo_delete" | "space.photo_update" | "space.photos_order" | "space.restore" | "space.settings_update" | "space.unavailable" | "space.unavailable_end" | "space.update" | "training_goal.set" | "trial.accept" | "trial.attendance" | "trial.decline" | "trial_policy.update" | "undo.redo" | "undo.undo" | "video.archive" | "video.create" | "video.publish" | "video.update" | "website.domain_add" | "website.domain_instructions" | "website.domain_primary" | "website.domain_remove" | "website.draft_discard" | "website.publish" | "website.translations_keep" | "website.translations_machine" | "website.translations_save" | "website.update" | "workout.copy" | "workout.create" | "workout.delete" | "workout.duplicate" | "workout.exercise_matches" | "workout.goals_update" | "workout.publish" | "workout.reopen" | "workout.update" | "workout_folder.create" | "workout_folder.delete" | "workout_folder.update" | "workout_type.create" | "workout_type.merge" | "workout_type.update";
+                                action: "accounting_export.request" | "appointment.attendance" | "appointment.book" | "appointment.cancel" | "appointment.slot_cancel" | "appointment.slot_create" | "assigned_workout.create" | "assigned_workout.delete" | "assigned_workout.update" | "attendance.record" | "attendance.remove" | "automation.update" | "benefit.give" | "benefit.revoke" | "booking.approve" | "booking.reject" | "box_review.reply" | "box_review.report" | "box_screen.create" | "box_screen.delete" | "box_screen.override_end" | "box_screen.override_set" | "box_screen.pairing_code" | "box_screen.update" | "branch.archive" | "branch.create" | "branch.update" | "business.activation_request" | "card_surcharge.update" | "challenge.create" | "challenge.delete" | "challenge.update" | "channel.settings_save" | "channel.template_delete" | "channel.template_save" | "check_in.door_rotate" | "check_in.member" | "check_in.member_code_revoke" | "check_in.nfc_rotate" | "check_in.nfc_update" | "check_in.poster_rotate" | "check_in.poster_update" | "check_in.record" | "check_in.settings_update" | "class.booking_workout" | "class.create" | "class.day_workout_follow" | "class.delete" | "class.live_workout" | "class.series_create" | "class.state_change" | "class.update" | "class.workout_link" | "class.workouts_set" | "class_notice.send" | "class_type.create" | "class_type.delete" | "class_type.update" | "cleaning.area_archive" | "cleaning.area_create" | "cleaning.area_update" | "cleaning.finish" | "cleaning.schedule_delete" | "cleaning.schedule_set" | "cleaning.start" | "club.archive" | "club.create" | "club.member_remove" | "club.request_answer" | "club.update" | "coach_note.create" | "coach_note.delete" | "coach_note.update" | "coaching_relationship.create" | "coaching_relationship.end" | "community.group_decide" | "community.group_reopen" | "community.report_act" | "community.settings_update" | "contact.consent" | "contact.delete" | "contact.save" | "corporate.client_create" | "corporate.client_update" | "corporate.invoice_create" | "corporate.invoice_send" | "corporate.invoice_status" | "corporate.payment_record" | "corporate.payment_reverse" | "corporate.seat_add" | "corporate.seat_end" | "credit.apply" | "credit.create" | "credit.reverse" | "data_export.create" | "day_workout.delete" | "day_workout.set" | "demo_data.remove" | "demo_data.seed" | "document.request" | "document.request_cancel" | "document.requirement_set" | "document.settings_update" | "document.template_archive" | "document.template_create" | "document.template_publish" | "door.create" | "door.delete" | "door.token_rotate" | "door.unlock" | "door.update" | "email_sender.delete" | "email_sender.save" | "event.attendee_remove" | "event.cancel" | "event.check_in" | "event.cohost_answer" | "event.cohost_invite" | "event.cohost_remove" | "event.cohost_trial_offer" | "event.create" | "event.mark_paid" | "event.message" | "event.refund" | "event.trial_offer" | "event.update" | "finance_record.purge" | "fiscal.buyer_delete" | "fiscal.buyer_save" | "fiscal.connection_save" | "fiscal.convert_to_invoice" | "fiscal.credit_note" | "fiscal.document_email" | "fiscal.einvoice_retry" | "fiscal.export_settings_save" | "fiscal.identity_save" | "fiscal.null_receipt" | "fiscal.tax_rates_save" | "fiscal.till_retry" | "fiscal.transmission_retry" | "fitness_display.update" | "floor_plan.create" | "floor_plan.delete" | "floor_plan.update" | "follower_invite.send" | "form_review.complete" | "health_certificate.add" | "health_certificate.delete" | "import.apply" | "import.create" | "import.delete" | "import.invite" | "import.undo" | "injury.create" | "injury.heal" | "injury.reopen" | "injury.update" | "injury_warning.acknowledge" | "integration.delivery_replay" | "integration.email_list_delete" | "integration.email_list_save" | "integration.email_list_sync" | "integration.key_create" | "integration.key_revoke" | "integration.key_rotate" | "integration.unsubscribe_url_rotate" | "integration.webhook_create" | "integration.webhook_delete" | "integration.webhook_secret_rotate" | "integration.webhook_update" | "inventory.machine_archive" | "inventory.machine_create" | "inventory.machine_event" | "inventory.machine_place" | "inventory.machine_update" | "inventory.supply_archive" | "inventory.supply_create" | "inventory.supply_low" | "inventory.supply_movement" | "inventory.supply_update" | "invoice.create" | "invoice.file_attach" | "invoice.issue" | "invoice.renewal_create" | "invoice.update" | "invoice.void" | "join_request.accept" | "join_request.decline" | "lead.contacted" | "lead.convert" | "lead.create" | "lead.delete" | "lead.import" | "lead.move" | "lead.note" | "lead.opt_out" | "lead.task_add" | "lead.task_done" | "lead.update" | "logo.remove" | "logo.set" | "member.branches_change" | "member.class_placement" | "member.coach_scope_change" | "member.guest_create" | "member.home_branch_change" | "member.leave_record" | "member.leave_undo" | "member.programming" | "member.remove" | "member.risk_contacted" | "member.risk_snooze" | "member.role_change" | "member.status_reset" | "member.status_set" | "member.update" | "message.cancel" | "message.retry" | "message.send" | "metric.reset" | "metric.reset_undo" | "nutrition_plan.save" | "organization.archive" | "organization.transfer" | "package.assign" | "package.auto_renew" | "package.beneficiary_add" | "package.beneficiary_remove" | "package.create" | "package.end_reset" | "package.end_set" | "package.entitlements_refresh" | "package.freeze" | "package.freeze_cancel" | "package.removal_undo" | "package.remove" | "package.retire" | "package.update" | "package_audience.exception_add" | "package_audience.exception_remove" | "package_audience.featured_update" | "package_audience.package_update" | "package_audience.update" | "package_request.activate_unpaid" | "package_request.collect" | "package_request.decline" | "pay_item.archive" | "pay_item.create" | "pay_item.update" | "pay_period.adjustment_add" | "pay_period.adjustment_delete" | "pay_period.approve" | "pay_period.calculate" | "pay_period.create" | "pay_period.item_line_add" | "pay_period.item_restore" | "pay_period.line_basis" | "pay_period.reopen" | "pay_rule.archive" | "pay_rule.create" | "pay_rule.update" | "payment.card_link" | "payment.charge_dismiss" | "payment.charge_retry" | "payment.receipt_email" | "payment.receive" | "payment.record" | "payment.refund" | "payment.retry" | "payment.reverse" | "payment.terminal_cancel" | "payment.terminal_result" | "payment.terminal_start" | "payment_account.connect" | "payment_account.disconnect" | "payment_account.options" | "payment_account.save" | "perk.claim_revoke" | "perk.claim_use" | "perk.codes_add" | "perk.create" | "perk.delete" | "perk.expire" | "perk.pause" | "perk.publish" | "perk.update" | "programme.archive" | "programme.cover_remove" | "programme.cover_set" | "programme.create" | "programme.publish" | "programme.refund" | "programme.restore" | "programme.review_moderate" | "programme.update" | "promotion.code_create" | "promotion.create" | "promotion.redeem" | "public_profile.photo_add" | "public_profile.publish" | "public_profile.unpublish" | "public_profile.update" | "rank.award" | "rank.revoke" | "rank.skill_check" | "rank.skills_batch" | "rank_ladder.create" | "rank_ladder.delete" | "rank_ladder.update" | "receipt.create" | "reconciliation.match" | "reconciliation.record" | "reconciliation.unmatch" | "referral.approve" | "referral.create" | "referral.friend_gift" | "referral.reassign" | "referral.reject" | "referral.reward_create" | "referral.reward_given" | "referral.reward_status" | "referral.status" | "referral_program.create" | "referral_program.update" | "relation_request.accept" | "relation_request.decline" | "review.status" | "review_asks.update" | "role_access.change" | "scale_levels.update" | "scaling_suggestion.approve" | "scaling_suggestion.dismiss" | "season.create" | "season.enrollment_confirm" | "season.enrollment_decline" | "season.enrollment_remove" | "season.update" | "settings.ai" | "settings.onboarding" | "settings.recipe_apply" | "settings.time_zone" | "settings.update" | "shop.desk_sale" | "shop.order_cancel" | "shop.order_fiscal_receipt" | "shop.order_payment" | "shop.order_pickup" | "shop.order_ready" | "shop.order_refund" | "shop.pricing_target" | "shop.product_create" | "shop.product_promote" | "shop.product_status" | "shop.product_update" | "shop.promotion_code_update" | "shop.stock_movement" | "shop.variant_archive" | "shop.variant_create" | "shop.variant_update" | "space.archive" | "space.cleaning_point_add" | "space.cleaning_point_delete" | "space.cleaning_point_update" | "space.cleaning_points_order" | "space.create" | "space.photo_add" | "space.photo_delete" | "space.photo_update" | "space.photos_order" | "space.restore" | "space.settings_update" | "space.unavailable" | "space.unavailable_end" | "space.update" | "training_goal.set" | "trial.accept" | "trial.attendance" | "trial.decline" | "trial_policy.update" | "undo.redo" | "undo.undo" | "video.archive" | "video.create" | "video.publish" | "video.update" | "website.domain_add" | "website.domain_instructions" | "website.domain_primary" | "website.domain_remove" | "website.draft_discard" | "website.publish" | "website.translations_keep" | "website.translations_machine" | "website.translations_save" | "website.update" | "workout.copy" | "workout.create" | "workout.delete" | "workout.duplicate" | "workout.exercise_matches" | "workout.goals_update" | "workout.publish" | "workout.reopen" | "workout.update" | "workout_folder.create" | "workout_folder.delete" | "workout_folder.update" | "workout_type.create" | "workout_type.merge" | "workout_type.update";
                                 /** Format: date-time */
                                 at: string;
                                 /** Format: uuid */
@@ -158055,7 +161988,7 @@ export interface operations {
                             /** @description An action the person may undo or redo, or the money action on top */
                             undo: {
                                 /** @enum {string} */
-                                action: "accounting_export.request" | "appointment.attendance" | "appointment.book" | "appointment.cancel" | "appointment.slot_cancel" | "appointment.slot_create" | "assigned_workout.create" | "assigned_workout.delete" | "assigned_workout.update" | "attendance.record" | "attendance.remove" | "automation.update" | "benefit.give" | "benefit.revoke" | "booking.approve" | "booking.reject" | "box_review.reply" | "box_review.report" | "box_screen.create" | "box_screen.delete" | "box_screen.override_end" | "box_screen.override_set" | "box_screen.pairing_code" | "box_screen.update" | "branch.archive" | "branch.create" | "branch.update" | "business.activation_request" | "card_surcharge.update" | "challenge.create" | "challenge.delete" | "challenge.update" | "channel.settings_save" | "channel.template_delete" | "channel.template_save" | "check_in.door_rotate" | "check_in.member" | "check_in.member_code_revoke" | "check_in.nfc_rotate" | "check_in.nfc_update" | "check_in.poster_rotate" | "check_in.poster_update" | "check_in.record" | "check_in.settings_update" | "class.booking_workout" | "class.create" | "class.day_workout_follow" | "class.delete" | "class.live_workout" | "class.series_create" | "class.state_change" | "class.update" | "class.workout_link" | "class.workouts_set" | "class_notice.send" | "class_type.create" | "class_type.delete" | "class_type.update" | "cleaning.area_archive" | "cleaning.area_create" | "cleaning.area_update" | "cleaning.finish" | "cleaning.schedule_delete" | "cleaning.schedule_set" | "cleaning.start" | "club.archive" | "club.create" | "club.member_remove" | "club.request_answer" | "club.update" | "coach_note.create" | "coach_note.delete" | "coach_note.update" | "coaching_relationship.create" | "coaching_relationship.end" | "community.group_decide" | "community.group_reopen" | "community.report_act" | "community.settings_update" | "contact.consent" | "contact.delete" | "contact.save" | "corporate.client_create" | "corporate.client_update" | "corporate.invoice_create" | "corporate.invoice_send" | "corporate.invoice_status" | "corporate.payment_record" | "corporate.payment_reverse" | "corporate.seat_add" | "corporate.seat_end" | "credit.apply" | "credit.create" | "credit.reverse" | "data_export.create" | "day_workout.delete" | "day_workout.set" | "demo_data.remove" | "demo_data.seed" | "document.request" | "document.request_cancel" | "document.requirement_set" | "document.settings_update" | "document.template_archive" | "document.template_create" | "document.template_publish" | "door.create" | "door.delete" | "door.token_rotate" | "door.unlock" | "door.update" | "email_sender.delete" | "email_sender.save" | "event.attendee_remove" | "event.cancel" | "event.check_in" | "event.cohost_answer" | "event.cohost_invite" | "event.cohost_remove" | "event.cohost_trial_offer" | "event.create" | "event.mark_paid" | "event.message" | "event.refund" | "event.trial_offer" | "event.update" | "finance_record.purge" | "fiscal.buyer_delete" | "fiscal.buyer_save" | "fiscal.connection_save" | "fiscal.convert_to_invoice" | "fiscal.credit_note" | "fiscal.document_email" | "fiscal.einvoice_retry" | "fiscal.export_settings_save" | "fiscal.identity_save" | "fiscal.null_receipt" | "fiscal.tax_rates_save" | "fiscal.till_retry" | "fiscal.transmission_retry" | "fitness_display.update" | "floor_plan.create" | "floor_plan.delete" | "floor_plan.update" | "follower_invite.send" | "form_review.complete" | "health_certificate.add" | "health_certificate.delete" | "import.apply" | "import.create" | "import.delete" | "import.invite" | "import.undo" | "injury.create" | "injury.heal" | "injury.reopen" | "injury.update" | "injury_warning.acknowledge" | "integration.delivery_replay" | "integration.email_list_delete" | "integration.email_list_save" | "integration.email_list_sync" | "integration.key_create" | "integration.key_revoke" | "integration.key_rotate" | "integration.unsubscribe_url_rotate" | "integration.webhook_create" | "integration.webhook_delete" | "integration.webhook_secret_rotate" | "integration.webhook_update" | "inventory.machine_archive" | "inventory.machine_create" | "inventory.machine_event" | "inventory.machine_place" | "inventory.machine_update" | "inventory.supply_archive" | "inventory.supply_create" | "inventory.supply_low" | "inventory.supply_movement" | "inventory.supply_update" | "invoice.create" | "invoice.file_attach" | "invoice.issue" | "invoice.renewal_create" | "invoice.update" | "invoice.void" | "join_request.accept" | "join_request.decline" | "lead.contacted" | "lead.convert" | "lead.create" | "lead.delete" | "lead.import" | "lead.move" | "lead.note" | "lead.opt_out" | "lead.task_add" | "lead.task_done" | "lead.update" | "logo.remove" | "logo.set" | "member.branches_change" | "member.class_placement" | "member.coach_scope_change" | "member.guest_create" | "member.home_branch_change" | "member.leave_record" | "member.leave_undo" | "member.programming" | "member.remove" | "member.risk_contacted" | "member.risk_snooze" | "member.role_change" | "member.status_reset" | "member.status_set" | "member.update" | "message.cancel" | "message.retry" | "message.send" | "metric.reset" | "metric.reset_undo" | "nutrition_plan.save" | "organization.archive" | "organization.transfer" | "package.assign" | "package.auto_renew" | "package.beneficiary_add" | "package.beneficiary_remove" | "package.create" | "package.end_reset" | "package.end_set" | "package.entitlements_refresh" | "package.freeze" | "package.freeze_cancel" | "package.removal_undo" | "package.remove" | "package.retire" | "package.update" | "package_audience.exception_add" | "package_audience.exception_remove" | "package_audience.featured_update" | "package_audience.package_update" | "package_audience.update" | "package_request.activate_unpaid" | "package_request.collect" | "package_request.decline" | "pay_item.archive" | "pay_item.create" | "pay_item.update" | "pay_period.adjustment_add" | "pay_period.adjustment_delete" | "pay_period.approve" | "pay_period.calculate" | "pay_period.create" | "pay_period.item_line_add" | "pay_period.item_restore" | "pay_period.line_basis" | "pay_period.reopen" | "pay_rule.archive" | "pay_rule.create" | "pay_rule.update" | "payment.card_link" | "payment.charge_dismiss" | "payment.charge_retry" | "payment.receipt_email" | "payment.receive" | "payment.record" | "payment.refund" | "payment.retry" | "payment.reverse" | "payment.terminal_cancel" | "payment.terminal_result" | "payment.terminal_start" | "payment_account.connect" | "payment_account.disconnect" | "payment_account.options" | "payment_account.save" | "perk.claim_revoke" | "perk.claim_use" | "perk.codes_add" | "perk.create" | "perk.delete" | "perk.expire" | "perk.pause" | "perk.publish" | "perk.update" | "programme.archive" | "programme.cover_remove" | "programme.cover_set" | "programme.create" | "programme.publish" | "programme.refund" | "programme.restore" | "programme.review_moderate" | "programme.update" | "promotion.code_create" | "promotion.create" | "promotion.redeem" | "public_profile.photo_add" | "public_profile.publish" | "public_profile.unpublish" | "public_profile.update" | "rank.award" | "rank.revoke" | "rank.skill_check" | "rank.skills_batch" | "rank_ladder.create" | "rank_ladder.delete" | "rank_ladder.update" | "receipt.create" | "reconciliation.match" | "reconciliation.record" | "reconciliation.unmatch" | "referral.approve" | "referral.create" | "referral.friend_gift" | "referral.reassign" | "referral.reject" | "referral.reward_create" | "referral.reward_given" | "referral.reward_status" | "referral.status" | "referral_program.create" | "referral_program.update" | "review.status" | "review_asks.update" | "role_access.change" | "scale_levels.update" | "scaling_suggestion.approve" | "scaling_suggestion.dismiss" | "season.create" | "season.enrollment_confirm" | "season.enrollment_decline" | "season.enrollment_remove" | "season.update" | "settings.ai" | "settings.onboarding" | "settings.recipe_apply" | "settings.time_zone" | "settings.update" | "shop.desk_sale" | "shop.order_cancel" | "shop.order_fiscal_receipt" | "shop.order_payment" | "shop.order_pickup" | "shop.order_ready" | "shop.order_refund" | "shop.pricing_target" | "shop.product_create" | "shop.product_promote" | "shop.product_status" | "shop.product_update" | "shop.promotion_code_update" | "shop.stock_movement" | "shop.variant_archive" | "shop.variant_create" | "shop.variant_update" | "space.archive" | "space.cleaning_point_add" | "space.cleaning_point_delete" | "space.cleaning_point_update" | "space.cleaning_points_order" | "space.create" | "space.photo_add" | "space.photo_delete" | "space.photo_update" | "space.photos_order" | "space.restore" | "space.settings_update" | "space.unavailable" | "space.unavailable_end" | "space.update" | "training_goal.set" | "trial.accept" | "trial.attendance" | "trial.decline" | "trial_policy.update" | "undo.redo" | "undo.undo" | "video.archive" | "video.create" | "video.publish" | "video.update" | "website.domain_add" | "website.domain_instructions" | "website.domain_primary" | "website.domain_remove" | "website.draft_discard" | "website.publish" | "website.translations_keep" | "website.translations_machine" | "website.translations_save" | "website.update" | "workout.copy" | "workout.create" | "workout.delete" | "workout.duplicate" | "workout.exercise_matches" | "workout.goals_update" | "workout.publish" | "workout.reopen" | "workout.update" | "workout_folder.create" | "workout_folder.delete" | "workout_folder.update" | "workout_type.create" | "workout_type.merge" | "workout_type.update";
+                                action: "accounting_export.request" | "appointment.attendance" | "appointment.book" | "appointment.cancel" | "appointment.slot_cancel" | "appointment.slot_create" | "assigned_workout.create" | "assigned_workout.delete" | "assigned_workout.update" | "attendance.record" | "attendance.remove" | "automation.update" | "benefit.give" | "benefit.revoke" | "booking.approve" | "booking.reject" | "box_review.reply" | "box_review.report" | "box_screen.create" | "box_screen.delete" | "box_screen.override_end" | "box_screen.override_set" | "box_screen.pairing_code" | "box_screen.update" | "branch.archive" | "branch.create" | "branch.update" | "business.activation_request" | "card_surcharge.update" | "challenge.create" | "challenge.delete" | "challenge.update" | "channel.settings_save" | "channel.template_delete" | "channel.template_save" | "check_in.door_rotate" | "check_in.member" | "check_in.member_code_revoke" | "check_in.nfc_rotate" | "check_in.nfc_update" | "check_in.poster_rotate" | "check_in.poster_update" | "check_in.record" | "check_in.settings_update" | "class.booking_workout" | "class.create" | "class.day_workout_follow" | "class.delete" | "class.live_workout" | "class.series_create" | "class.state_change" | "class.update" | "class.workout_link" | "class.workouts_set" | "class_notice.send" | "class_type.create" | "class_type.delete" | "class_type.update" | "cleaning.area_archive" | "cleaning.area_create" | "cleaning.area_update" | "cleaning.finish" | "cleaning.schedule_delete" | "cleaning.schedule_set" | "cleaning.start" | "club.archive" | "club.create" | "club.member_remove" | "club.request_answer" | "club.update" | "coach_note.create" | "coach_note.delete" | "coach_note.update" | "coaching_relationship.create" | "coaching_relationship.end" | "community.group_decide" | "community.group_reopen" | "community.report_act" | "community.settings_update" | "contact.consent" | "contact.delete" | "contact.save" | "corporate.client_create" | "corporate.client_update" | "corporate.invoice_create" | "corporate.invoice_send" | "corporate.invoice_status" | "corporate.payment_record" | "corporate.payment_reverse" | "corporate.seat_add" | "corporate.seat_end" | "credit.apply" | "credit.create" | "credit.reverse" | "data_export.create" | "day_workout.delete" | "day_workout.set" | "demo_data.remove" | "demo_data.seed" | "document.request" | "document.request_cancel" | "document.requirement_set" | "document.settings_update" | "document.template_archive" | "document.template_create" | "document.template_publish" | "door.create" | "door.delete" | "door.token_rotate" | "door.unlock" | "door.update" | "email_sender.delete" | "email_sender.save" | "event.attendee_remove" | "event.cancel" | "event.check_in" | "event.cohost_answer" | "event.cohost_invite" | "event.cohost_remove" | "event.cohost_trial_offer" | "event.create" | "event.mark_paid" | "event.message" | "event.refund" | "event.trial_offer" | "event.update" | "finance_record.purge" | "fiscal.buyer_delete" | "fiscal.buyer_save" | "fiscal.connection_save" | "fiscal.convert_to_invoice" | "fiscal.credit_note" | "fiscal.document_email" | "fiscal.einvoice_retry" | "fiscal.export_settings_save" | "fiscal.identity_save" | "fiscal.null_receipt" | "fiscal.tax_rates_save" | "fiscal.till_retry" | "fiscal.transmission_retry" | "fitness_display.update" | "floor_plan.create" | "floor_plan.delete" | "floor_plan.update" | "follower_invite.send" | "form_review.complete" | "health_certificate.add" | "health_certificate.delete" | "import.apply" | "import.create" | "import.delete" | "import.invite" | "import.undo" | "injury.create" | "injury.heal" | "injury.reopen" | "injury.update" | "injury_warning.acknowledge" | "integration.delivery_replay" | "integration.email_list_delete" | "integration.email_list_save" | "integration.email_list_sync" | "integration.key_create" | "integration.key_revoke" | "integration.key_rotate" | "integration.unsubscribe_url_rotate" | "integration.webhook_create" | "integration.webhook_delete" | "integration.webhook_secret_rotate" | "integration.webhook_update" | "inventory.machine_archive" | "inventory.machine_create" | "inventory.machine_event" | "inventory.machine_place" | "inventory.machine_update" | "inventory.supply_archive" | "inventory.supply_create" | "inventory.supply_low" | "inventory.supply_movement" | "inventory.supply_update" | "invoice.create" | "invoice.file_attach" | "invoice.issue" | "invoice.renewal_create" | "invoice.update" | "invoice.void" | "join_request.accept" | "join_request.decline" | "lead.contacted" | "lead.convert" | "lead.create" | "lead.delete" | "lead.import" | "lead.move" | "lead.note" | "lead.opt_out" | "lead.task_add" | "lead.task_done" | "lead.update" | "logo.remove" | "logo.set" | "member.branches_change" | "member.class_placement" | "member.coach_scope_change" | "member.guest_create" | "member.home_branch_change" | "member.leave_record" | "member.leave_undo" | "member.programming" | "member.remove" | "member.risk_contacted" | "member.risk_snooze" | "member.role_change" | "member.status_reset" | "member.status_set" | "member.update" | "message.cancel" | "message.retry" | "message.send" | "metric.reset" | "metric.reset_undo" | "nutrition_plan.save" | "organization.archive" | "organization.transfer" | "package.assign" | "package.auto_renew" | "package.beneficiary_add" | "package.beneficiary_remove" | "package.create" | "package.end_reset" | "package.end_set" | "package.entitlements_refresh" | "package.freeze" | "package.freeze_cancel" | "package.removal_undo" | "package.remove" | "package.retire" | "package.update" | "package_audience.exception_add" | "package_audience.exception_remove" | "package_audience.featured_update" | "package_audience.package_update" | "package_audience.update" | "package_request.activate_unpaid" | "package_request.collect" | "package_request.decline" | "pay_item.archive" | "pay_item.create" | "pay_item.update" | "pay_period.adjustment_add" | "pay_period.adjustment_delete" | "pay_period.approve" | "pay_period.calculate" | "pay_period.create" | "pay_period.item_line_add" | "pay_period.item_restore" | "pay_period.line_basis" | "pay_period.reopen" | "pay_rule.archive" | "pay_rule.create" | "pay_rule.update" | "payment.card_link" | "payment.charge_dismiss" | "payment.charge_retry" | "payment.receipt_email" | "payment.receive" | "payment.record" | "payment.refund" | "payment.retry" | "payment.reverse" | "payment.terminal_cancel" | "payment.terminal_result" | "payment.terminal_start" | "payment_account.connect" | "payment_account.disconnect" | "payment_account.options" | "payment_account.save" | "perk.claim_revoke" | "perk.claim_use" | "perk.codes_add" | "perk.create" | "perk.delete" | "perk.expire" | "perk.pause" | "perk.publish" | "perk.update" | "programme.archive" | "programme.cover_remove" | "programme.cover_set" | "programme.create" | "programme.publish" | "programme.refund" | "programme.restore" | "programme.review_moderate" | "programme.update" | "promotion.code_create" | "promotion.create" | "promotion.redeem" | "public_profile.photo_add" | "public_profile.publish" | "public_profile.unpublish" | "public_profile.update" | "rank.award" | "rank.revoke" | "rank.skill_check" | "rank.skills_batch" | "rank_ladder.create" | "rank_ladder.delete" | "rank_ladder.update" | "receipt.create" | "reconciliation.match" | "reconciliation.record" | "reconciliation.unmatch" | "referral.approve" | "referral.create" | "referral.friend_gift" | "referral.reassign" | "referral.reject" | "referral.reward_create" | "referral.reward_given" | "referral.reward_status" | "referral.status" | "referral_program.create" | "referral_program.update" | "relation_request.accept" | "relation_request.decline" | "review.status" | "review_asks.update" | "role_access.change" | "scale_levels.update" | "scaling_suggestion.approve" | "scaling_suggestion.dismiss" | "season.create" | "season.enrollment_confirm" | "season.enrollment_decline" | "season.enrollment_remove" | "season.update" | "settings.ai" | "settings.onboarding" | "settings.recipe_apply" | "settings.time_zone" | "settings.update" | "shop.desk_sale" | "shop.order_cancel" | "shop.order_fiscal_receipt" | "shop.order_payment" | "shop.order_pickup" | "shop.order_ready" | "shop.order_refund" | "shop.pricing_target" | "shop.product_create" | "shop.product_promote" | "shop.product_status" | "shop.product_update" | "shop.promotion_code_update" | "shop.stock_movement" | "shop.variant_archive" | "shop.variant_create" | "shop.variant_update" | "space.archive" | "space.cleaning_point_add" | "space.cleaning_point_delete" | "space.cleaning_point_update" | "space.cleaning_points_order" | "space.create" | "space.photo_add" | "space.photo_delete" | "space.photo_update" | "space.photos_order" | "space.restore" | "space.settings_update" | "space.unavailable" | "space.unavailable_end" | "space.update" | "training_goal.set" | "trial.accept" | "trial.attendance" | "trial.decline" | "trial_policy.update" | "undo.redo" | "undo.undo" | "video.archive" | "video.create" | "video.publish" | "video.update" | "website.domain_add" | "website.domain_instructions" | "website.domain_primary" | "website.domain_remove" | "website.draft_discard" | "website.publish" | "website.translations_keep" | "website.translations_machine" | "website.translations_save" | "website.update" | "workout.copy" | "workout.create" | "workout.delete" | "workout.duplicate" | "workout.exercise_matches" | "workout.goals_update" | "workout.publish" | "workout.reopen" | "workout.update" | "workout_folder.create" | "workout_folder.delete" | "workout_folder.update" | "workout_type.create" | "workout_type.merge" | "workout_type.update";
                                 /** Format: date-time */
                                 at: string;
                                 /** Format: uuid */
@@ -160466,6 +164399,13 @@ export interface operations {
                             /** CommunityAuthor */
                             author: {
                                 avatar_url?: string | null;
+                                /** CoachBadge */
+                                coach_badge?: {
+                                    /** @description Names of the published boxes they coach at */
+                                    coach_at: string[];
+                                    /** @description Owns an independent coach's practice */
+                                    independent: boolean;
+                                } | null;
                                 /** Format: uuid */
                                 id: string;
                                 nickname?: string | null;
@@ -160548,6 +164488,13 @@ export interface operations {
                                 /** @description Who's going, for people who can see the club (a preview in lists, everyone on the event page); null for everyone else, who see going_count */
                                 goers?: {
                                     avatar_url?: string | null;
+                                    /** CoachBadge */
+                                    coach_badge?: {
+                                        /** @description Names of the published boxes they coach at */
+                                        coach_at: string[];
+                                        /** @description Owns an independent coach's practice */
+                                        independent: boolean;
+                                    } | null;
                                     /** Format: uuid */
                                     id: string;
                                     nickname?: string | null;
@@ -160582,6 +164529,13 @@ export interface operations {
                                      */
                                     person?: {
                                         avatar_url?: string | null;
+                                        /** CoachBadge */
+                                        coach_badge?: {
+                                            /** @description Names of the published boxes they coach at */
+                                            coach_at: string[];
+                                            /** @description Owns an independent coach's practice */
+                                            independent: boolean;
+                                        } | null;
                                         /** Format: uuid */
                                         id: string;
                                         nickname?: string | null;
@@ -160598,6 +164552,13 @@ export interface operations {
                                     /** CommunityAuthor */
                                     inviter: {
                                         avatar_url?: string | null;
+                                        /** CoachBadge */
+                                        coach_badge?: {
+                                            /** @description Names of the published boxes they coach at */
+                                            coach_at: string[];
+                                            /** @description Owns an independent coach's practice */
+                                            independent: boolean;
+                                        } | null;
                                         /** Format: uuid */
                                         id: string;
                                         nickname?: string | null;
@@ -162536,7 +166497,7 @@ export interface operations {
                             /** @description The newest action is a money action: «🔒 Αναίρεση» explains why */
                             finance: {
                                 /** @enum {string} */
-                                action: "accounting_export.request" | "appointment.attendance" | "appointment.book" | "appointment.cancel" | "appointment.slot_cancel" | "appointment.slot_create" | "assigned_workout.create" | "assigned_workout.delete" | "assigned_workout.update" | "attendance.record" | "attendance.remove" | "automation.update" | "benefit.give" | "benefit.revoke" | "booking.approve" | "booking.reject" | "box_review.reply" | "box_review.report" | "box_screen.create" | "box_screen.delete" | "box_screen.override_end" | "box_screen.override_set" | "box_screen.pairing_code" | "box_screen.update" | "branch.archive" | "branch.create" | "branch.update" | "business.activation_request" | "card_surcharge.update" | "challenge.create" | "challenge.delete" | "challenge.update" | "channel.settings_save" | "channel.template_delete" | "channel.template_save" | "check_in.door_rotate" | "check_in.member" | "check_in.member_code_revoke" | "check_in.nfc_rotate" | "check_in.nfc_update" | "check_in.poster_rotate" | "check_in.poster_update" | "check_in.record" | "check_in.settings_update" | "class.booking_workout" | "class.create" | "class.day_workout_follow" | "class.delete" | "class.live_workout" | "class.series_create" | "class.state_change" | "class.update" | "class.workout_link" | "class.workouts_set" | "class_notice.send" | "class_type.create" | "class_type.delete" | "class_type.update" | "cleaning.area_archive" | "cleaning.area_create" | "cleaning.area_update" | "cleaning.finish" | "cleaning.schedule_delete" | "cleaning.schedule_set" | "cleaning.start" | "club.archive" | "club.create" | "club.member_remove" | "club.request_answer" | "club.update" | "coach_note.create" | "coach_note.delete" | "coach_note.update" | "coaching_relationship.create" | "coaching_relationship.end" | "community.group_decide" | "community.group_reopen" | "community.report_act" | "community.settings_update" | "contact.consent" | "contact.delete" | "contact.save" | "corporate.client_create" | "corporate.client_update" | "corporate.invoice_create" | "corporate.invoice_send" | "corporate.invoice_status" | "corporate.payment_record" | "corporate.payment_reverse" | "corporate.seat_add" | "corporate.seat_end" | "credit.apply" | "credit.create" | "credit.reverse" | "data_export.create" | "day_workout.delete" | "day_workout.set" | "demo_data.remove" | "demo_data.seed" | "document.request" | "document.request_cancel" | "document.requirement_set" | "document.settings_update" | "document.template_archive" | "document.template_create" | "document.template_publish" | "door.create" | "door.delete" | "door.token_rotate" | "door.unlock" | "door.update" | "email_sender.delete" | "email_sender.save" | "event.attendee_remove" | "event.cancel" | "event.check_in" | "event.cohost_answer" | "event.cohost_invite" | "event.cohost_remove" | "event.cohost_trial_offer" | "event.create" | "event.mark_paid" | "event.message" | "event.refund" | "event.trial_offer" | "event.update" | "finance_record.purge" | "fiscal.buyer_delete" | "fiscal.buyer_save" | "fiscal.connection_save" | "fiscal.convert_to_invoice" | "fiscal.credit_note" | "fiscal.document_email" | "fiscal.einvoice_retry" | "fiscal.export_settings_save" | "fiscal.identity_save" | "fiscal.null_receipt" | "fiscal.tax_rates_save" | "fiscal.till_retry" | "fiscal.transmission_retry" | "fitness_display.update" | "floor_plan.create" | "floor_plan.delete" | "floor_plan.update" | "follower_invite.send" | "form_review.complete" | "health_certificate.add" | "health_certificate.delete" | "import.apply" | "import.create" | "import.delete" | "import.invite" | "import.undo" | "injury.create" | "injury.heal" | "injury.reopen" | "injury.update" | "injury_warning.acknowledge" | "integration.delivery_replay" | "integration.email_list_delete" | "integration.email_list_save" | "integration.email_list_sync" | "integration.key_create" | "integration.key_revoke" | "integration.key_rotate" | "integration.unsubscribe_url_rotate" | "integration.webhook_create" | "integration.webhook_delete" | "integration.webhook_secret_rotate" | "integration.webhook_update" | "inventory.machine_archive" | "inventory.machine_create" | "inventory.machine_event" | "inventory.machine_place" | "inventory.machine_update" | "inventory.supply_archive" | "inventory.supply_create" | "inventory.supply_low" | "inventory.supply_movement" | "inventory.supply_update" | "invoice.create" | "invoice.file_attach" | "invoice.issue" | "invoice.renewal_create" | "invoice.update" | "invoice.void" | "join_request.accept" | "join_request.decline" | "lead.contacted" | "lead.convert" | "lead.create" | "lead.delete" | "lead.import" | "lead.move" | "lead.note" | "lead.opt_out" | "lead.task_add" | "lead.task_done" | "lead.update" | "logo.remove" | "logo.set" | "member.branches_change" | "member.class_placement" | "member.coach_scope_change" | "member.guest_create" | "member.home_branch_change" | "member.leave_record" | "member.leave_undo" | "member.programming" | "member.remove" | "member.risk_contacted" | "member.risk_snooze" | "member.role_change" | "member.status_reset" | "member.status_set" | "member.update" | "message.cancel" | "message.retry" | "message.send" | "metric.reset" | "metric.reset_undo" | "nutrition_plan.save" | "organization.archive" | "organization.transfer" | "package.assign" | "package.auto_renew" | "package.beneficiary_add" | "package.beneficiary_remove" | "package.create" | "package.end_reset" | "package.end_set" | "package.entitlements_refresh" | "package.freeze" | "package.freeze_cancel" | "package.removal_undo" | "package.remove" | "package.retire" | "package.update" | "package_audience.exception_add" | "package_audience.exception_remove" | "package_audience.featured_update" | "package_audience.package_update" | "package_audience.update" | "package_request.activate_unpaid" | "package_request.collect" | "package_request.decline" | "pay_item.archive" | "pay_item.create" | "pay_item.update" | "pay_period.adjustment_add" | "pay_period.adjustment_delete" | "pay_period.approve" | "pay_period.calculate" | "pay_period.create" | "pay_period.item_line_add" | "pay_period.item_restore" | "pay_period.line_basis" | "pay_period.reopen" | "pay_rule.archive" | "pay_rule.create" | "pay_rule.update" | "payment.card_link" | "payment.charge_dismiss" | "payment.charge_retry" | "payment.receipt_email" | "payment.receive" | "payment.record" | "payment.refund" | "payment.retry" | "payment.reverse" | "payment.terminal_cancel" | "payment.terminal_result" | "payment.terminal_start" | "payment_account.connect" | "payment_account.disconnect" | "payment_account.options" | "payment_account.save" | "perk.claim_revoke" | "perk.claim_use" | "perk.codes_add" | "perk.create" | "perk.delete" | "perk.expire" | "perk.pause" | "perk.publish" | "perk.update" | "programme.archive" | "programme.cover_remove" | "programme.cover_set" | "programme.create" | "programme.publish" | "programme.refund" | "programme.restore" | "programme.review_moderate" | "programme.update" | "promotion.code_create" | "promotion.create" | "promotion.redeem" | "public_profile.photo_add" | "public_profile.publish" | "public_profile.unpublish" | "public_profile.update" | "rank.award" | "rank.revoke" | "rank.skill_check" | "rank.skills_batch" | "rank_ladder.create" | "rank_ladder.delete" | "rank_ladder.update" | "receipt.create" | "reconciliation.match" | "reconciliation.record" | "reconciliation.unmatch" | "referral.approve" | "referral.create" | "referral.friend_gift" | "referral.reassign" | "referral.reject" | "referral.reward_create" | "referral.reward_given" | "referral.reward_status" | "referral.status" | "referral_program.create" | "referral_program.update" | "review.status" | "review_asks.update" | "role_access.change" | "scale_levels.update" | "scaling_suggestion.approve" | "scaling_suggestion.dismiss" | "season.create" | "season.enrollment_confirm" | "season.enrollment_decline" | "season.enrollment_remove" | "season.update" | "settings.ai" | "settings.onboarding" | "settings.recipe_apply" | "settings.time_zone" | "settings.update" | "shop.desk_sale" | "shop.order_cancel" | "shop.order_fiscal_receipt" | "shop.order_payment" | "shop.order_pickup" | "shop.order_ready" | "shop.order_refund" | "shop.pricing_target" | "shop.product_create" | "shop.product_promote" | "shop.product_status" | "shop.product_update" | "shop.promotion_code_update" | "shop.stock_movement" | "shop.variant_archive" | "shop.variant_create" | "shop.variant_update" | "space.archive" | "space.cleaning_point_add" | "space.cleaning_point_delete" | "space.cleaning_point_update" | "space.cleaning_points_order" | "space.create" | "space.photo_add" | "space.photo_delete" | "space.photo_update" | "space.photos_order" | "space.restore" | "space.settings_update" | "space.unavailable" | "space.unavailable_end" | "space.update" | "training_goal.set" | "trial.accept" | "trial.attendance" | "trial.decline" | "trial_policy.update" | "undo.redo" | "undo.undo" | "video.archive" | "video.create" | "video.publish" | "video.update" | "website.domain_add" | "website.domain_instructions" | "website.domain_primary" | "website.domain_remove" | "website.draft_discard" | "website.publish" | "website.translations_keep" | "website.translations_machine" | "website.translations_save" | "website.update" | "workout.copy" | "workout.create" | "workout.delete" | "workout.duplicate" | "workout.exercise_matches" | "workout.goals_update" | "workout.publish" | "workout.reopen" | "workout.update" | "workout_folder.create" | "workout_folder.delete" | "workout_folder.update" | "workout_type.create" | "workout_type.merge" | "workout_type.update";
+                                action: "accounting_export.request" | "appointment.attendance" | "appointment.book" | "appointment.cancel" | "appointment.slot_cancel" | "appointment.slot_create" | "assigned_workout.create" | "assigned_workout.delete" | "assigned_workout.update" | "attendance.record" | "attendance.remove" | "automation.update" | "benefit.give" | "benefit.revoke" | "booking.approve" | "booking.reject" | "box_review.reply" | "box_review.report" | "box_screen.create" | "box_screen.delete" | "box_screen.override_end" | "box_screen.override_set" | "box_screen.pairing_code" | "box_screen.update" | "branch.archive" | "branch.create" | "branch.update" | "business.activation_request" | "card_surcharge.update" | "challenge.create" | "challenge.delete" | "challenge.update" | "channel.settings_save" | "channel.template_delete" | "channel.template_save" | "check_in.door_rotate" | "check_in.member" | "check_in.member_code_revoke" | "check_in.nfc_rotate" | "check_in.nfc_update" | "check_in.poster_rotate" | "check_in.poster_update" | "check_in.record" | "check_in.settings_update" | "class.booking_workout" | "class.create" | "class.day_workout_follow" | "class.delete" | "class.live_workout" | "class.series_create" | "class.state_change" | "class.update" | "class.workout_link" | "class.workouts_set" | "class_notice.send" | "class_type.create" | "class_type.delete" | "class_type.update" | "cleaning.area_archive" | "cleaning.area_create" | "cleaning.area_update" | "cleaning.finish" | "cleaning.schedule_delete" | "cleaning.schedule_set" | "cleaning.start" | "club.archive" | "club.create" | "club.member_remove" | "club.request_answer" | "club.update" | "coach_note.create" | "coach_note.delete" | "coach_note.update" | "coaching_relationship.create" | "coaching_relationship.end" | "community.group_decide" | "community.group_reopen" | "community.report_act" | "community.settings_update" | "contact.consent" | "contact.delete" | "contact.save" | "corporate.client_create" | "corporate.client_update" | "corporate.invoice_create" | "corporate.invoice_send" | "corporate.invoice_status" | "corporate.payment_record" | "corporate.payment_reverse" | "corporate.seat_add" | "corporate.seat_end" | "credit.apply" | "credit.create" | "credit.reverse" | "data_export.create" | "day_workout.delete" | "day_workout.set" | "demo_data.remove" | "demo_data.seed" | "document.request" | "document.request_cancel" | "document.requirement_set" | "document.settings_update" | "document.template_archive" | "document.template_create" | "document.template_publish" | "door.create" | "door.delete" | "door.token_rotate" | "door.unlock" | "door.update" | "email_sender.delete" | "email_sender.save" | "event.attendee_remove" | "event.cancel" | "event.check_in" | "event.cohost_answer" | "event.cohost_invite" | "event.cohost_remove" | "event.cohost_trial_offer" | "event.create" | "event.mark_paid" | "event.message" | "event.refund" | "event.trial_offer" | "event.update" | "finance_record.purge" | "fiscal.buyer_delete" | "fiscal.buyer_save" | "fiscal.connection_save" | "fiscal.convert_to_invoice" | "fiscal.credit_note" | "fiscal.document_email" | "fiscal.einvoice_retry" | "fiscal.export_settings_save" | "fiscal.identity_save" | "fiscal.null_receipt" | "fiscal.tax_rates_save" | "fiscal.till_retry" | "fiscal.transmission_retry" | "fitness_display.update" | "floor_plan.create" | "floor_plan.delete" | "floor_plan.update" | "follower_invite.send" | "form_review.complete" | "health_certificate.add" | "health_certificate.delete" | "import.apply" | "import.create" | "import.delete" | "import.invite" | "import.undo" | "injury.create" | "injury.heal" | "injury.reopen" | "injury.update" | "injury_warning.acknowledge" | "integration.delivery_replay" | "integration.email_list_delete" | "integration.email_list_save" | "integration.email_list_sync" | "integration.key_create" | "integration.key_revoke" | "integration.key_rotate" | "integration.unsubscribe_url_rotate" | "integration.webhook_create" | "integration.webhook_delete" | "integration.webhook_secret_rotate" | "integration.webhook_update" | "inventory.machine_archive" | "inventory.machine_create" | "inventory.machine_event" | "inventory.machine_place" | "inventory.machine_update" | "inventory.supply_archive" | "inventory.supply_create" | "inventory.supply_low" | "inventory.supply_movement" | "inventory.supply_update" | "invoice.create" | "invoice.file_attach" | "invoice.issue" | "invoice.renewal_create" | "invoice.update" | "invoice.void" | "join_request.accept" | "join_request.decline" | "lead.contacted" | "lead.convert" | "lead.create" | "lead.delete" | "lead.import" | "lead.move" | "lead.note" | "lead.opt_out" | "lead.task_add" | "lead.task_done" | "lead.update" | "logo.remove" | "logo.set" | "member.branches_change" | "member.class_placement" | "member.coach_scope_change" | "member.guest_create" | "member.home_branch_change" | "member.leave_record" | "member.leave_undo" | "member.programming" | "member.remove" | "member.risk_contacted" | "member.risk_snooze" | "member.role_change" | "member.status_reset" | "member.status_set" | "member.update" | "message.cancel" | "message.retry" | "message.send" | "metric.reset" | "metric.reset_undo" | "nutrition_plan.save" | "organization.archive" | "organization.transfer" | "package.assign" | "package.auto_renew" | "package.beneficiary_add" | "package.beneficiary_remove" | "package.create" | "package.end_reset" | "package.end_set" | "package.entitlements_refresh" | "package.freeze" | "package.freeze_cancel" | "package.removal_undo" | "package.remove" | "package.retire" | "package.update" | "package_audience.exception_add" | "package_audience.exception_remove" | "package_audience.featured_update" | "package_audience.package_update" | "package_audience.update" | "package_request.activate_unpaid" | "package_request.collect" | "package_request.decline" | "pay_item.archive" | "pay_item.create" | "pay_item.update" | "pay_period.adjustment_add" | "pay_period.adjustment_delete" | "pay_period.approve" | "pay_period.calculate" | "pay_period.create" | "pay_period.item_line_add" | "pay_period.item_restore" | "pay_period.line_basis" | "pay_period.reopen" | "pay_rule.archive" | "pay_rule.create" | "pay_rule.update" | "payment.card_link" | "payment.charge_dismiss" | "payment.charge_retry" | "payment.receipt_email" | "payment.receive" | "payment.record" | "payment.refund" | "payment.retry" | "payment.reverse" | "payment.terminal_cancel" | "payment.terminal_result" | "payment.terminal_start" | "payment_account.connect" | "payment_account.disconnect" | "payment_account.options" | "payment_account.save" | "perk.claim_revoke" | "perk.claim_use" | "perk.codes_add" | "perk.create" | "perk.delete" | "perk.expire" | "perk.pause" | "perk.publish" | "perk.update" | "programme.archive" | "programme.cover_remove" | "programme.cover_set" | "programme.create" | "programme.publish" | "programme.refund" | "programme.restore" | "programme.review_moderate" | "programme.update" | "promotion.code_create" | "promotion.create" | "promotion.redeem" | "public_profile.photo_add" | "public_profile.publish" | "public_profile.unpublish" | "public_profile.update" | "rank.award" | "rank.revoke" | "rank.skill_check" | "rank.skills_batch" | "rank_ladder.create" | "rank_ladder.delete" | "rank_ladder.update" | "receipt.create" | "reconciliation.match" | "reconciliation.record" | "reconciliation.unmatch" | "referral.approve" | "referral.create" | "referral.friend_gift" | "referral.reassign" | "referral.reject" | "referral.reward_create" | "referral.reward_given" | "referral.reward_status" | "referral.status" | "referral_program.create" | "referral_program.update" | "relation_request.accept" | "relation_request.decline" | "review.status" | "review_asks.update" | "role_access.change" | "scale_levels.update" | "scaling_suggestion.approve" | "scaling_suggestion.dismiss" | "season.create" | "season.enrollment_confirm" | "season.enrollment_decline" | "season.enrollment_remove" | "season.update" | "settings.ai" | "settings.onboarding" | "settings.recipe_apply" | "settings.time_zone" | "settings.update" | "shop.desk_sale" | "shop.order_cancel" | "shop.order_fiscal_receipt" | "shop.order_payment" | "shop.order_pickup" | "shop.order_ready" | "shop.order_refund" | "shop.pricing_target" | "shop.product_create" | "shop.product_promote" | "shop.product_status" | "shop.product_update" | "shop.promotion_code_update" | "shop.stock_movement" | "shop.variant_archive" | "shop.variant_create" | "shop.variant_update" | "space.archive" | "space.cleaning_point_add" | "space.cleaning_point_delete" | "space.cleaning_point_update" | "space.cleaning_points_order" | "space.create" | "space.photo_add" | "space.photo_delete" | "space.photo_update" | "space.photos_order" | "space.restore" | "space.settings_update" | "space.unavailable" | "space.unavailable_end" | "space.update" | "training_goal.set" | "trial.accept" | "trial.attendance" | "trial.decline" | "trial_policy.update" | "undo.redo" | "undo.undo" | "video.archive" | "video.create" | "video.publish" | "video.update" | "website.domain_add" | "website.domain_instructions" | "website.domain_primary" | "website.domain_remove" | "website.draft_discard" | "website.publish" | "website.translations_keep" | "website.translations_machine" | "website.translations_save" | "website.update" | "workout.copy" | "workout.create" | "workout.delete" | "workout.duplicate" | "workout.exercise_matches" | "workout.goals_update" | "workout.publish" | "workout.reopen" | "workout.update" | "workout_folder.create" | "workout_folder.delete" | "workout_folder.update" | "workout_type.create" | "workout_type.merge" | "workout_type.update";
                                 /** Format: date-time */
                                 at: string;
                                 /** Format: uuid */
@@ -162553,7 +166514,7 @@ export interface operations {
                             /** @description An action the person may undo or redo, or the money action on top */
                             redo: {
                                 /** @enum {string} */
-                                action: "accounting_export.request" | "appointment.attendance" | "appointment.book" | "appointment.cancel" | "appointment.slot_cancel" | "appointment.slot_create" | "assigned_workout.create" | "assigned_workout.delete" | "assigned_workout.update" | "attendance.record" | "attendance.remove" | "automation.update" | "benefit.give" | "benefit.revoke" | "booking.approve" | "booking.reject" | "box_review.reply" | "box_review.report" | "box_screen.create" | "box_screen.delete" | "box_screen.override_end" | "box_screen.override_set" | "box_screen.pairing_code" | "box_screen.update" | "branch.archive" | "branch.create" | "branch.update" | "business.activation_request" | "card_surcharge.update" | "challenge.create" | "challenge.delete" | "challenge.update" | "channel.settings_save" | "channel.template_delete" | "channel.template_save" | "check_in.door_rotate" | "check_in.member" | "check_in.member_code_revoke" | "check_in.nfc_rotate" | "check_in.nfc_update" | "check_in.poster_rotate" | "check_in.poster_update" | "check_in.record" | "check_in.settings_update" | "class.booking_workout" | "class.create" | "class.day_workout_follow" | "class.delete" | "class.live_workout" | "class.series_create" | "class.state_change" | "class.update" | "class.workout_link" | "class.workouts_set" | "class_notice.send" | "class_type.create" | "class_type.delete" | "class_type.update" | "cleaning.area_archive" | "cleaning.area_create" | "cleaning.area_update" | "cleaning.finish" | "cleaning.schedule_delete" | "cleaning.schedule_set" | "cleaning.start" | "club.archive" | "club.create" | "club.member_remove" | "club.request_answer" | "club.update" | "coach_note.create" | "coach_note.delete" | "coach_note.update" | "coaching_relationship.create" | "coaching_relationship.end" | "community.group_decide" | "community.group_reopen" | "community.report_act" | "community.settings_update" | "contact.consent" | "contact.delete" | "contact.save" | "corporate.client_create" | "corporate.client_update" | "corporate.invoice_create" | "corporate.invoice_send" | "corporate.invoice_status" | "corporate.payment_record" | "corporate.payment_reverse" | "corporate.seat_add" | "corporate.seat_end" | "credit.apply" | "credit.create" | "credit.reverse" | "data_export.create" | "day_workout.delete" | "day_workout.set" | "demo_data.remove" | "demo_data.seed" | "document.request" | "document.request_cancel" | "document.requirement_set" | "document.settings_update" | "document.template_archive" | "document.template_create" | "document.template_publish" | "door.create" | "door.delete" | "door.token_rotate" | "door.unlock" | "door.update" | "email_sender.delete" | "email_sender.save" | "event.attendee_remove" | "event.cancel" | "event.check_in" | "event.cohost_answer" | "event.cohost_invite" | "event.cohost_remove" | "event.cohost_trial_offer" | "event.create" | "event.mark_paid" | "event.message" | "event.refund" | "event.trial_offer" | "event.update" | "finance_record.purge" | "fiscal.buyer_delete" | "fiscal.buyer_save" | "fiscal.connection_save" | "fiscal.convert_to_invoice" | "fiscal.credit_note" | "fiscal.document_email" | "fiscal.einvoice_retry" | "fiscal.export_settings_save" | "fiscal.identity_save" | "fiscal.null_receipt" | "fiscal.tax_rates_save" | "fiscal.till_retry" | "fiscal.transmission_retry" | "fitness_display.update" | "floor_plan.create" | "floor_plan.delete" | "floor_plan.update" | "follower_invite.send" | "form_review.complete" | "health_certificate.add" | "health_certificate.delete" | "import.apply" | "import.create" | "import.delete" | "import.invite" | "import.undo" | "injury.create" | "injury.heal" | "injury.reopen" | "injury.update" | "injury_warning.acknowledge" | "integration.delivery_replay" | "integration.email_list_delete" | "integration.email_list_save" | "integration.email_list_sync" | "integration.key_create" | "integration.key_revoke" | "integration.key_rotate" | "integration.unsubscribe_url_rotate" | "integration.webhook_create" | "integration.webhook_delete" | "integration.webhook_secret_rotate" | "integration.webhook_update" | "inventory.machine_archive" | "inventory.machine_create" | "inventory.machine_event" | "inventory.machine_place" | "inventory.machine_update" | "inventory.supply_archive" | "inventory.supply_create" | "inventory.supply_low" | "inventory.supply_movement" | "inventory.supply_update" | "invoice.create" | "invoice.file_attach" | "invoice.issue" | "invoice.renewal_create" | "invoice.update" | "invoice.void" | "join_request.accept" | "join_request.decline" | "lead.contacted" | "lead.convert" | "lead.create" | "lead.delete" | "lead.import" | "lead.move" | "lead.note" | "lead.opt_out" | "lead.task_add" | "lead.task_done" | "lead.update" | "logo.remove" | "logo.set" | "member.branches_change" | "member.class_placement" | "member.coach_scope_change" | "member.guest_create" | "member.home_branch_change" | "member.leave_record" | "member.leave_undo" | "member.programming" | "member.remove" | "member.risk_contacted" | "member.risk_snooze" | "member.role_change" | "member.status_reset" | "member.status_set" | "member.update" | "message.cancel" | "message.retry" | "message.send" | "metric.reset" | "metric.reset_undo" | "nutrition_plan.save" | "organization.archive" | "organization.transfer" | "package.assign" | "package.auto_renew" | "package.beneficiary_add" | "package.beneficiary_remove" | "package.create" | "package.end_reset" | "package.end_set" | "package.entitlements_refresh" | "package.freeze" | "package.freeze_cancel" | "package.removal_undo" | "package.remove" | "package.retire" | "package.update" | "package_audience.exception_add" | "package_audience.exception_remove" | "package_audience.featured_update" | "package_audience.package_update" | "package_audience.update" | "package_request.activate_unpaid" | "package_request.collect" | "package_request.decline" | "pay_item.archive" | "pay_item.create" | "pay_item.update" | "pay_period.adjustment_add" | "pay_period.adjustment_delete" | "pay_period.approve" | "pay_period.calculate" | "pay_period.create" | "pay_period.item_line_add" | "pay_period.item_restore" | "pay_period.line_basis" | "pay_period.reopen" | "pay_rule.archive" | "pay_rule.create" | "pay_rule.update" | "payment.card_link" | "payment.charge_dismiss" | "payment.charge_retry" | "payment.receipt_email" | "payment.receive" | "payment.record" | "payment.refund" | "payment.retry" | "payment.reverse" | "payment.terminal_cancel" | "payment.terminal_result" | "payment.terminal_start" | "payment_account.connect" | "payment_account.disconnect" | "payment_account.options" | "payment_account.save" | "perk.claim_revoke" | "perk.claim_use" | "perk.codes_add" | "perk.create" | "perk.delete" | "perk.expire" | "perk.pause" | "perk.publish" | "perk.update" | "programme.archive" | "programme.cover_remove" | "programme.cover_set" | "programme.create" | "programme.publish" | "programme.refund" | "programme.restore" | "programme.review_moderate" | "programme.update" | "promotion.code_create" | "promotion.create" | "promotion.redeem" | "public_profile.photo_add" | "public_profile.publish" | "public_profile.unpublish" | "public_profile.update" | "rank.award" | "rank.revoke" | "rank.skill_check" | "rank.skills_batch" | "rank_ladder.create" | "rank_ladder.delete" | "rank_ladder.update" | "receipt.create" | "reconciliation.match" | "reconciliation.record" | "reconciliation.unmatch" | "referral.approve" | "referral.create" | "referral.friend_gift" | "referral.reassign" | "referral.reject" | "referral.reward_create" | "referral.reward_given" | "referral.reward_status" | "referral.status" | "referral_program.create" | "referral_program.update" | "review.status" | "review_asks.update" | "role_access.change" | "scale_levels.update" | "scaling_suggestion.approve" | "scaling_suggestion.dismiss" | "season.create" | "season.enrollment_confirm" | "season.enrollment_decline" | "season.enrollment_remove" | "season.update" | "settings.ai" | "settings.onboarding" | "settings.recipe_apply" | "settings.time_zone" | "settings.update" | "shop.desk_sale" | "shop.order_cancel" | "shop.order_fiscal_receipt" | "shop.order_payment" | "shop.order_pickup" | "shop.order_ready" | "shop.order_refund" | "shop.pricing_target" | "shop.product_create" | "shop.product_promote" | "shop.product_status" | "shop.product_update" | "shop.promotion_code_update" | "shop.stock_movement" | "shop.variant_archive" | "shop.variant_create" | "shop.variant_update" | "space.archive" | "space.cleaning_point_add" | "space.cleaning_point_delete" | "space.cleaning_point_update" | "space.cleaning_points_order" | "space.create" | "space.photo_add" | "space.photo_delete" | "space.photo_update" | "space.photos_order" | "space.restore" | "space.settings_update" | "space.unavailable" | "space.unavailable_end" | "space.update" | "training_goal.set" | "trial.accept" | "trial.attendance" | "trial.decline" | "trial_policy.update" | "undo.redo" | "undo.undo" | "video.archive" | "video.create" | "video.publish" | "video.update" | "website.domain_add" | "website.domain_instructions" | "website.domain_primary" | "website.domain_remove" | "website.draft_discard" | "website.publish" | "website.translations_keep" | "website.translations_machine" | "website.translations_save" | "website.update" | "workout.copy" | "workout.create" | "workout.delete" | "workout.duplicate" | "workout.exercise_matches" | "workout.goals_update" | "workout.publish" | "workout.reopen" | "workout.update" | "workout_folder.create" | "workout_folder.delete" | "workout_folder.update" | "workout_type.create" | "workout_type.merge" | "workout_type.update";
+                                action: "accounting_export.request" | "appointment.attendance" | "appointment.book" | "appointment.cancel" | "appointment.slot_cancel" | "appointment.slot_create" | "assigned_workout.create" | "assigned_workout.delete" | "assigned_workout.update" | "attendance.record" | "attendance.remove" | "automation.update" | "benefit.give" | "benefit.revoke" | "booking.approve" | "booking.reject" | "box_review.reply" | "box_review.report" | "box_screen.create" | "box_screen.delete" | "box_screen.override_end" | "box_screen.override_set" | "box_screen.pairing_code" | "box_screen.update" | "branch.archive" | "branch.create" | "branch.update" | "business.activation_request" | "card_surcharge.update" | "challenge.create" | "challenge.delete" | "challenge.update" | "channel.settings_save" | "channel.template_delete" | "channel.template_save" | "check_in.door_rotate" | "check_in.member" | "check_in.member_code_revoke" | "check_in.nfc_rotate" | "check_in.nfc_update" | "check_in.poster_rotate" | "check_in.poster_update" | "check_in.record" | "check_in.settings_update" | "class.booking_workout" | "class.create" | "class.day_workout_follow" | "class.delete" | "class.live_workout" | "class.series_create" | "class.state_change" | "class.update" | "class.workout_link" | "class.workouts_set" | "class_notice.send" | "class_type.create" | "class_type.delete" | "class_type.update" | "cleaning.area_archive" | "cleaning.area_create" | "cleaning.area_update" | "cleaning.finish" | "cleaning.schedule_delete" | "cleaning.schedule_set" | "cleaning.start" | "club.archive" | "club.create" | "club.member_remove" | "club.request_answer" | "club.update" | "coach_note.create" | "coach_note.delete" | "coach_note.update" | "coaching_relationship.create" | "coaching_relationship.end" | "community.group_decide" | "community.group_reopen" | "community.report_act" | "community.settings_update" | "contact.consent" | "contact.delete" | "contact.save" | "corporate.client_create" | "corporate.client_update" | "corporate.invoice_create" | "corporate.invoice_send" | "corporate.invoice_status" | "corporate.payment_record" | "corporate.payment_reverse" | "corporate.seat_add" | "corporate.seat_end" | "credit.apply" | "credit.create" | "credit.reverse" | "data_export.create" | "day_workout.delete" | "day_workout.set" | "demo_data.remove" | "demo_data.seed" | "document.request" | "document.request_cancel" | "document.requirement_set" | "document.settings_update" | "document.template_archive" | "document.template_create" | "document.template_publish" | "door.create" | "door.delete" | "door.token_rotate" | "door.unlock" | "door.update" | "email_sender.delete" | "email_sender.save" | "event.attendee_remove" | "event.cancel" | "event.check_in" | "event.cohost_answer" | "event.cohost_invite" | "event.cohost_remove" | "event.cohost_trial_offer" | "event.create" | "event.mark_paid" | "event.message" | "event.refund" | "event.trial_offer" | "event.update" | "finance_record.purge" | "fiscal.buyer_delete" | "fiscal.buyer_save" | "fiscal.connection_save" | "fiscal.convert_to_invoice" | "fiscal.credit_note" | "fiscal.document_email" | "fiscal.einvoice_retry" | "fiscal.export_settings_save" | "fiscal.identity_save" | "fiscal.null_receipt" | "fiscal.tax_rates_save" | "fiscal.till_retry" | "fiscal.transmission_retry" | "fitness_display.update" | "floor_plan.create" | "floor_plan.delete" | "floor_plan.update" | "follower_invite.send" | "form_review.complete" | "health_certificate.add" | "health_certificate.delete" | "import.apply" | "import.create" | "import.delete" | "import.invite" | "import.undo" | "injury.create" | "injury.heal" | "injury.reopen" | "injury.update" | "injury_warning.acknowledge" | "integration.delivery_replay" | "integration.email_list_delete" | "integration.email_list_save" | "integration.email_list_sync" | "integration.key_create" | "integration.key_revoke" | "integration.key_rotate" | "integration.unsubscribe_url_rotate" | "integration.webhook_create" | "integration.webhook_delete" | "integration.webhook_secret_rotate" | "integration.webhook_update" | "inventory.machine_archive" | "inventory.machine_create" | "inventory.machine_event" | "inventory.machine_place" | "inventory.machine_update" | "inventory.supply_archive" | "inventory.supply_create" | "inventory.supply_low" | "inventory.supply_movement" | "inventory.supply_update" | "invoice.create" | "invoice.file_attach" | "invoice.issue" | "invoice.renewal_create" | "invoice.update" | "invoice.void" | "join_request.accept" | "join_request.decline" | "lead.contacted" | "lead.convert" | "lead.create" | "lead.delete" | "lead.import" | "lead.move" | "lead.note" | "lead.opt_out" | "lead.task_add" | "lead.task_done" | "lead.update" | "logo.remove" | "logo.set" | "member.branches_change" | "member.class_placement" | "member.coach_scope_change" | "member.guest_create" | "member.home_branch_change" | "member.leave_record" | "member.leave_undo" | "member.programming" | "member.remove" | "member.risk_contacted" | "member.risk_snooze" | "member.role_change" | "member.status_reset" | "member.status_set" | "member.update" | "message.cancel" | "message.retry" | "message.send" | "metric.reset" | "metric.reset_undo" | "nutrition_plan.save" | "organization.archive" | "organization.transfer" | "package.assign" | "package.auto_renew" | "package.beneficiary_add" | "package.beneficiary_remove" | "package.create" | "package.end_reset" | "package.end_set" | "package.entitlements_refresh" | "package.freeze" | "package.freeze_cancel" | "package.removal_undo" | "package.remove" | "package.retire" | "package.update" | "package_audience.exception_add" | "package_audience.exception_remove" | "package_audience.featured_update" | "package_audience.package_update" | "package_audience.update" | "package_request.activate_unpaid" | "package_request.collect" | "package_request.decline" | "pay_item.archive" | "pay_item.create" | "pay_item.update" | "pay_period.adjustment_add" | "pay_period.adjustment_delete" | "pay_period.approve" | "pay_period.calculate" | "pay_period.create" | "pay_period.item_line_add" | "pay_period.item_restore" | "pay_period.line_basis" | "pay_period.reopen" | "pay_rule.archive" | "pay_rule.create" | "pay_rule.update" | "payment.card_link" | "payment.charge_dismiss" | "payment.charge_retry" | "payment.receipt_email" | "payment.receive" | "payment.record" | "payment.refund" | "payment.retry" | "payment.reverse" | "payment.terminal_cancel" | "payment.terminal_result" | "payment.terminal_start" | "payment_account.connect" | "payment_account.disconnect" | "payment_account.options" | "payment_account.save" | "perk.claim_revoke" | "perk.claim_use" | "perk.codes_add" | "perk.create" | "perk.delete" | "perk.expire" | "perk.pause" | "perk.publish" | "perk.update" | "programme.archive" | "programme.cover_remove" | "programme.cover_set" | "programme.create" | "programme.publish" | "programme.refund" | "programme.restore" | "programme.review_moderate" | "programme.update" | "promotion.code_create" | "promotion.create" | "promotion.redeem" | "public_profile.photo_add" | "public_profile.publish" | "public_profile.unpublish" | "public_profile.update" | "rank.award" | "rank.revoke" | "rank.skill_check" | "rank.skills_batch" | "rank_ladder.create" | "rank_ladder.delete" | "rank_ladder.update" | "receipt.create" | "reconciliation.match" | "reconciliation.record" | "reconciliation.unmatch" | "referral.approve" | "referral.create" | "referral.friend_gift" | "referral.reassign" | "referral.reject" | "referral.reward_create" | "referral.reward_given" | "referral.reward_status" | "referral.status" | "referral_program.create" | "referral_program.update" | "relation_request.accept" | "relation_request.decline" | "review.status" | "review_asks.update" | "role_access.change" | "scale_levels.update" | "scaling_suggestion.approve" | "scaling_suggestion.dismiss" | "season.create" | "season.enrollment_confirm" | "season.enrollment_decline" | "season.enrollment_remove" | "season.update" | "settings.ai" | "settings.onboarding" | "settings.recipe_apply" | "settings.time_zone" | "settings.update" | "shop.desk_sale" | "shop.order_cancel" | "shop.order_fiscal_receipt" | "shop.order_payment" | "shop.order_pickup" | "shop.order_ready" | "shop.order_refund" | "shop.pricing_target" | "shop.product_create" | "shop.product_promote" | "shop.product_status" | "shop.product_update" | "shop.promotion_code_update" | "shop.stock_movement" | "shop.variant_archive" | "shop.variant_create" | "shop.variant_update" | "space.archive" | "space.cleaning_point_add" | "space.cleaning_point_delete" | "space.cleaning_point_update" | "space.cleaning_points_order" | "space.create" | "space.photo_add" | "space.photo_delete" | "space.photo_update" | "space.photos_order" | "space.restore" | "space.settings_update" | "space.unavailable" | "space.unavailable_end" | "space.update" | "training_goal.set" | "trial.accept" | "trial.attendance" | "trial.decline" | "trial_policy.update" | "undo.redo" | "undo.undo" | "video.archive" | "video.create" | "video.publish" | "video.update" | "website.domain_add" | "website.domain_instructions" | "website.domain_primary" | "website.domain_remove" | "website.draft_discard" | "website.publish" | "website.translations_keep" | "website.translations_machine" | "website.translations_save" | "website.update" | "workout.copy" | "workout.create" | "workout.delete" | "workout.duplicate" | "workout.exercise_matches" | "workout.goals_update" | "workout.publish" | "workout.reopen" | "workout.update" | "workout_folder.create" | "workout_folder.delete" | "workout_folder.update" | "workout_type.create" | "workout_type.merge" | "workout_type.update";
                                 /** Format: date-time */
                                 at: string;
                                 /** Format: uuid */
@@ -162570,7 +166531,7 @@ export interface operations {
                             /** @description An action the person may undo or redo, or the money action on top */
                             undo: {
                                 /** @enum {string} */
-                                action: "accounting_export.request" | "appointment.attendance" | "appointment.book" | "appointment.cancel" | "appointment.slot_cancel" | "appointment.slot_create" | "assigned_workout.create" | "assigned_workout.delete" | "assigned_workout.update" | "attendance.record" | "attendance.remove" | "automation.update" | "benefit.give" | "benefit.revoke" | "booking.approve" | "booking.reject" | "box_review.reply" | "box_review.report" | "box_screen.create" | "box_screen.delete" | "box_screen.override_end" | "box_screen.override_set" | "box_screen.pairing_code" | "box_screen.update" | "branch.archive" | "branch.create" | "branch.update" | "business.activation_request" | "card_surcharge.update" | "challenge.create" | "challenge.delete" | "challenge.update" | "channel.settings_save" | "channel.template_delete" | "channel.template_save" | "check_in.door_rotate" | "check_in.member" | "check_in.member_code_revoke" | "check_in.nfc_rotate" | "check_in.nfc_update" | "check_in.poster_rotate" | "check_in.poster_update" | "check_in.record" | "check_in.settings_update" | "class.booking_workout" | "class.create" | "class.day_workout_follow" | "class.delete" | "class.live_workout" | "class.series_create" | "class.state_change" | "class.update" | "class.workout_link" | "class.workouts_set" | "class_notice.send" | "class_type.create" | "class_type.delete" | "class_type.update" | "cleaning.area_archive" | "cleaning.area_create" | "cleaning.area_update" | "cleaning.finish" | "cleaning.schedule_delete" | "cleaning.schedule_set" | "cleaning.start" | "club.archive" | "club.create" | "club.member_remove" | "club.request_answer" | "club.update" | "coach_note.create" | "coach_note.delete" | "coach_note.update" | "coaching_relationship.create" | "coaching_relationship.end" | "community.group_decide" | "community.group_reopen" | "community.report_act" | "community.settings_update" | "contact.consent" | "contact.delete" | "contact.save" | "corporate.client_create" | "corporate.client_update" | "corporate.invoice_create" | "corporate.invoice_send" | "corporate.invoice_status" | "corporate.payment_record" | "corporate.payment_reverse" | "corporate.seat_add" | "corporate.seat_end" | "credit.apply" | "credit.create" | "credit.reverse" | "data_export.create" | "day_workout.delete" | "day_workout.set" | "demo_data.remove" | "demo_data.seed" | "document.request" | "document.request_cancel" | "document.requirement_set" | "document.settings_update" | "document.template_archive" | "document.template_create" | "document.template_publish" | "door.create" | "door.delete" | "door.token_rotate" | "door.unlock" | "door.update" | "email_sender.delete" | "email_sender.save" | "event.attendee_remove" | "event.cancel" | "event.check_in" | "event.cohost_answer" | "event.cohost_invite" | "event.cohost_remove" | "event.cohost_trial_offer" | "event.create" | "event.mark_paid" | "event.message" | "event.refund" | "event.trial_offer" | "event.update" | "finance_record.purge" | "fiscal.buyer_delete" | "fiscal.buyer_save" | "fiscal.connection_save" | "fiscal.convert_to_invoice" | "fiscal.credit_note" | "fiscal.document_email" | "fiscal.einvoice_retry" | "fiscal.export_settings_save" | "fiscal.identity_save" | "fiscal.null_receipt" | "fiscal.tax_rates_save" | "fiscal.till_retry" | "fiscal.transmission_retry" | "fitness_display.update" | "floor_plan.create" | "floor_plan.delete" | "floor_plan.update" | "follower_invite.send" | "form_review.complete" | "health_certificate.add" | "health_certificate.delete" | "import.apply" | "import.create" | "import.delete" | "import.invite" | "import.undo" | "injury.create" | "injury.heal" | "injury.reopen" | "injury.update" | "injury_warning.acknowledge" | "integration.delivery_replay" | "integration.email_list_delete" | "integration.email_list_save" | "integration.email_list_sync" | "integration.key_create" | "integration.key_revoke" | "integration.key_rotate" | "integration.unsubscribe_url_rotate" | "integration.webhook_create" | "integration.webhook_delete" | "integration.webhook_secret_rotate" | "integration.webhook_update" | "inventory.machine_archive" | "inventory.machine_create" | "inventory.machine_event" | "inventory.machine_place" | "inventory.machine_update" | "inventory.supply_archive" | "inventory.supply_create" | "inventory.supply_low" | "inventory.supply_movement" | "inventory.supply_update" | "invoice.create" | "invoice.file_attach" | "invoice.issue" | "invoice.renewal_create" | "invoice.update" | "invoice.void" | "join_request.accept" | "join_request.decline" | "lead.contacted" | "lead.convert" | "lead.create" | "lead.delete" | "lead.import" | "lead.move" | "lead.note" | "lead.opt_out" | "lead.task_add" | "lead.task_done" | "lead.update" | "logo.remove" | "logo.set" | "member.branches_change" | "member.class_placement" | "member.coach_scope_change" | "member.guest_create" | "member.home_branch_change" | "member.leave_record" | "member.leave_undo" | "member.programming" | "member.remove" | "member.risk_contacted" | "member.risk_snooze" | "member.role_change" | "member.status_reset" | "member.status_set" | "member.update" | "message.cancel" | "message.retry" | "message.send" | "metric.reset" | "metric.reset_undo" | "nutrition_plan.save" | "organization.archive" | "organization.transfer" | "package.assign" | "package.auto_renew" | "package.beneficiary_add" | "package.beneficiary_remove" | "package.create" | "package.end_reset" | "package.end_set" | "package.entitlements_refresh" | "package.freeze" | "package.freeze_cancel" | "package.removal_undo" | "package.remove" | "package.retire" | "package.update" | "package_audience.exception_add" | "package_audience.exception_remove" | "package_audience.featured_update" | "package_audience.package_update" | "package_audience.update" | "package_request.activate_unpaid" | "package_request.collect" | "package_request.decline" | "pay_item.archive" | "pay_item.create" | "pay_item.update" | "pay_period.adjustment_add" | "pay_period.adjustment_delete" | "pay_period.approve" | "pay_period.calculate" | "pay_period.create" | "pay_period.item_line_add" | "pay_period.item_restore" | "pay_period.line_basis" | "pay_period.reopen" | "pay_rule.archive" | "pay_rule.create" | "pay_rule.update" | "payment.card_link" | "payment.charge_dismiss" | "payment.charge_retry" | "payment.receipt_email" | "payment.receive" | "payment.record" | "payment.refund" | "payment.retry" | "payment.reverse" | "payment.terminal_cancel" | "payment.terminal_result" | "payment.terminal_start" | "payment_account.connect" | "payment_account.disconnect" | "payment_account.options" | "payment_account.save" | "perk.claim_revoke" | "perk.claim_use" | "perk.codes_add" | "perk.create" | "perk.delete" | "perk.expire" | "perk.pause" | "perk.publish" | "perk.update" | "programme.archive" | "programme.cover_remove" | "programme.cover_set" | "programme.create" | "programme.publish" | "programme.refund" | "programme.restore" | "programme.review_moderate" | "programme.update" | "promotion.code_create" | "promotion.create" | "promotion.redeem" | "public_profile.photo_add" | "public_profile.publish" | "public_profile.unpublish" | "public_profile.update" | "rank.award" | "rank.revoke" | "rank.skill_check" | "rank.skills_batch" | "rank_ladder.create" | "rank_ladder.delete" | "rank_ladder.update" | "receipt.create" | "reconciliation.match" | "reconciliation.record" | "reconciliation.unmatch" | "referral.approve" | "referral.create" | "referral.friend_gift" | "referral.reassign" | "referral.reject" | "referral.reward_create" | "referral.reward_given" | "referral.reward_status" | "referral.status" | "referral_program.create" | "referral_program.update" | "review.status" | "review_asks.update" | "role_access.change" | "scale_levels.update" | "scaling_suggestion.approve" | "scaling_suggestion.dismiss" | "season.create" | "season.enrollment_confirm" | "season.enrollment_decline" | "season.enrollment_remove" | "season.update" | "settings.ai" | "settings.onboarding" | "settings.recipe_apply" | "settings.time_zone" | "settings.update" | "shop.desk_sale" | "shop.order_cancel" | "shop.order_fiscal_receipt" | "shop.order_payment" | "shop.order_pickup" | "shop.order_ready" | "shop.order_refund" | "shop.pricing_target" | "shop.product_create" | "shop.product_promote" | "shop.product_status" | "shop.product_update" | "shop.promotion_code_update" | "shop.stock_movement" | "shop.variant_archive" | "shop.variant_create" | "shop.variant_update" | "space.archive" | "space.cleaning_point_add" | "space.cleaning_point_delete" | "space.cleaning_point_update" | "space.cleaning_points_order" | "space.create" | "space.photo_add" | "space.photo_delete" | "space.photo_update" | "space.photos_order" | "space.restore" | "space.settings_update" | "space.unavailable" | "space.unavailable_end" | "space.update" | "training_goal.set" | "trial.accept" | "trial.attendance" | "trial.decline" | "trial_policy.update" | "undo.redo" | "undo.undo" | "video.archive" | "video.create" | "video.publish" | "video.update" | "website.domain_add" | "website.domain_instructions" | "website.domain_primary" | "website.domain_remove" | "website.draft_discard" | "website.publish" | "website.translations_keep" | "website.translations_machine" | "website.translations_save" | "website.update" | "workout.copy" | "workout.create" | "workout.delete" | "workout.duplicate" | "workout.exercise_matches" | "workout.goals_update" | "workout.publish" | "workout.reopen" | "workout.update" | "workout_folder.create" | "workout_folder.delete" | "workout_folder.update" | "workout_type.create" | "workout_type.merge" | "workout_type.update";
+                                action: "accounting_export.request" | "appointment.attendance" | "appointment.book" | "appointment.cancel" | "appointment.slot_cancel" | "appointment.slot_create" | "assigned_workout.create" | "assigned_workout.delete" | "assigned_workout.update" | "attendance.record" | "attendance.remove" | "automation.update" | "benefit.give" | "benefit.revoke" | "booking.approve" | "booking.reject" | "box_review.reply" | "box_review.report" | "box_screen.create" | "box_screen.delete" | "box_screen.override_end" | "box_screen.override_set" | "box_screen.pairing_code" | "box_screen.update" | "branch.archive" | "branch.create" | "branch.update" | "business.activation_request" | "card_surcharge.update" | "challenge.create" | "challenge.delete" | "challenge.update" | "channel.settings_save" | "channel.template_delete" | "channel.template_save" | "check_in.door_rotate" | "check_in.member" | "check_in.member_code_revoke" | "check_in.nfc_rotate" | "check_in.nfc_update" | "check_in.poster_rotate" | "check_in.poster_update" | "check_in.record" | "check_in.settings_update" | "class.booking_workout" | "class.create" | "class.day_workout_follow" | "class.delete" | "class.live_workout" | "class.series_create" | "class.state_change" | "class.update" | "class.workout_link" | "class.workouts_set" | "class_notice.send" | "class_type.create" | "class_type.delete" | "class_type.update" | "cleaning.area_archive" | "cleaning.area_create" | "cleaning.area_update" | "cleaning.finish" | "cleaning.schedule_delete" | "cleaning.schedule_set" | "cleaning.start" | "club.archive" | "club.create" | "club.member_remove" | "club.request_answer" | "club.update" | "coach_note.create" | "coach_note.delete" | "coach_note.update" | "coaching_relationship.create" | "coaching_relationship.end" | "community.group_decide" | "community.group_reopen" | "community.report_act" | "community.settings_update" | "contact.consent" | "contact.delete" | "contact.save" | "corporate.client_create" | "corporate.client_update" | "corporate.invoice_create" | "corporate.invoice_send" | "corporate.invoice_status" | "corporate.payment_record" | "corporate.payment_reverse" | "corporate.seat_add" | "corporate.seat_end" | "credit.apply" | "credit.create" | "credit.reverse" | "data_export.create" | "day_workout.delete" | "day_workout.set" | "demo_data.remove" | "demo_data.seed" | "document.request" | "document.request_cancel" | "document.requirement_set" | "document.settings_update" | "document.template_archive" | "document.template_create" | "document.template_publish" | "door.create" | "door.delete" | "door.token_rotate" | "door.unlock" | "door.update" | "email_sender.delete" | "email_sender.save" | "event.attendee_remove" | "event.cancel" | "event.check_in" | "event.cohost_answer" | "event.cohost_invite" | "event.cohost_remove" | "event.cohost_trial_offer" | "event.create" | "event.mark_paid" | "event.message" | "event.refund" | "event.trial_offer" | "event.update" | "finance_record.purge" | "fiscal.buyer_delete" | "fiscal.buyer_save" | "fiscal.connection_save" | "fiscal.convert_to_invoice" | "fiscal.credit_note" | "fiscal.document_email" | "fiscal.einvoice_retry" | "fiscal.export_settings_save" | "fiscal.identity_save" | "fiscal.null_receipt" | "fiscal.tax_rates_save" | "fiscal.till_retry" | "fiscal.transmission_retry" | "fitness_display.update" | "floor_plan.create" | "floor_plan.delete" | "floor_plan.update" | "follower_invite.send" | "form_review.complete" | "health_certificate.add" | "health_certificate.delete" | "import.apply" | "import.create" | "import.delete" | "import.invite" | "import.undo" | "injury.create" | "injury.heal" | "injury.reopen" | "injury.update" | "injury_warning.acknowledge" | "integration.delivery_replay" | "integration.email_list_delete" | "integration.email_list_save" | "integration.email_list_sync" | "integration.key_create" | "integration.key_revoke" | "integration.key_rotate" | "integration.unsubscribe_url_rotate" | "integration.webhook_create" | "integration.webhook_delete" | "integration.webhook_secret_rotate" | "integration.webhook_update" | "inventory.machine_archive" | "inventory.machine_create" | "inventory.machine_event" | "inventory.machine_place" | "inventory.machine_update" | "inventory.supply_archive" | "inventory.supply_create" | "inventory.supply_low" | "inventory.supply_movement" | "inventory.supply_update" | "invoice.create" | "invoice.file_attach" | "invoice.issue" | "invoice.renewal_create" | "invoice.update" | "invoice.void" | "join_request.accept" | "join_request.decline" | "lead.contacted" | "lead.convert" | "lead.create" | "lead.delete" | "lead.import" | "lead.move" | "lead.note" | "lead.opt_out" | "lead.task_add" | "lead.task_done" | "lead.update" | "logo.remove" | "logo.set" | "member.branches_change" | "member.class_placement" | "member.coach_scope_change" | "member.guest_create" | "member.home_branch_change" | "member.leave_record" | "member.leave_undo" | "member.programming" | "member.remove" | "member.risk_contacted" | "member.risk_snooze" | "member.role_change" | "member.status_reset" | "member.status_set" | "member.update" | "message.cancel" | "message.retry" | "message.send" | "metric.reset" | "metric.reset_undo" | "nutrition_plan.save" | "organization.archive" | "organization.transfer" | "package.assign" | "package.auto_renew" | "package.beneficiary_add" | "package.beneficiary_remove" | "package.create" | "package.end_reset" | "package.end_set" | "package.entitlements_refresh" | "package.freeze" | "package.freeze_cancel" | "package.removal_undo" | "package.remove" | "package.retire" | "package.update" | "package_audience.exception_add" | "package_audience.exception_remove" | "package_audience.featured_update" | "package_audience.package_update" | "package_audience.update" | "package_request.activate_unpaid" | "package_request.collect" | "package_request.decline" | "pay_item.archive" | "pay_item.create" | "pay_item.update" | "pay_period.adjustment_add" | "pay_period.adjustment_delete" | "pay_period.approve" | "pay_period.calculate" | "pay_period.create" | "pay_period.item_line_add" | "pay_period.item_restore" | "pay_period.line_basis" | "pay_period.reopen" | "pay_rule.archive" | "pay_rule.create" | "pay_rule.update" | "payment.card_link" | "payment.charge_dismiss" | "payment.charge_retry" | "payment.receipt_email" | "payment.receive" | "payment.record" | "payment.refund" | "payment.retry" | "payment.reverse" | "payment.terminal_cancel" | "payment.terminal_result" | "payment.terminal_start" | "payment_account.connect" | "payment_account.disconnect" | "payment_account.options" | "payment_account.save" | "perk.claim_revoke" | "perk.claim_use" | "perk.codes_add" | "perk.create" | "perk.delete" | "perk.expire" | "perk.pause" | "perk.publish" | "perk.update" | "programme.archive" | "programme.cover_remove" | "programme.cover_set" | "programme.create" | "programme.publish" | "programme.refund" | "programme.restore" | "programme.review_moderate" | "programme.update" | "promotion.code_create" | "promotion.create" | "promotion.redeem" | "public_profile.photo_add" | "public_profile.publish" | "public_profile.unpublish" | "public_profile.update" | "rank.award" | "rank.revoke" | "rank.skill_check" | "rank.skills_batch" | "rank_ladder.create" | "rank_ladder.delete" | "rank_ladder.update" | "receipt.create" | "reconciliation.match" | "reconciliation.record" | "reconciliation.unmatch" | "referral.approve" | "referral.create" | "referral.friend_gift" | "referral.reassign" | "referral.reject" | "referral.reward_create" | "referral.reward_given" | "referral.reward_status" | "referral.status" | "referral_program.create" | "referral_program.update" | "relation_request.accept" | "relation_request.decline" | "review.status" | "review_asks.update" | "role_access.change" | "scale_levels.update" | "scaling_suggestion.approve" | "scaling_suggestion.dismiss" | "season.create" | "season.enrollment_confirm" | "season.enrollment_decline" | "season.enrollment_remove" | "season.update" | "settings.ai" | "settings.onboarding" | "settings.recipe_apply" | "settings.time_zone" | "settings.update" | "shop.desk_sale" | "shop.order_cancel" | "shop.order_fiscal_receipt" | "shop.order_payment" | "shop.order_pickup" | "shop.order_ready" | "shop.order_refund" | "shop.pricing_target" | "shop.product_create" | "shop.product_promote" | "shop.product_status" | "shop.product_update" | "shop.promotion_code_update" | "shop.stock_movement" | "shop.variant_archive" | "shop.variant_create" | "shop.variant_update" | "space.archive" | "space.cleaning_point_add" | "space.cleaning_point_delete" | "space.cleaning_point_update" | "space.cleaning_points_order" | "space.create" | "space.photo_add" | "space.photo_delete" | "space.photo_update" | "space.photos_order" | "space.restore" | "space.settings_update" | "space.unavailable" | "space.unavailable_end" | "space.update" | "training_goal.set" | "trial.accept" | "trial.attendance" | "trial.decline" | "trial_policy.update" | "undo.redo" | "undo.undo" | "video.archive" | "video.create" | "video.publish" | "video.update" | "website.domain_add" | "website.domain_instructions" | "website.domain_primary" | "website.domain_remove" | "website.draft_discard" | "website.publish" | "website.translations_keep" | "website.translations_machine" | "website.translations_save" | "website.update" | "workout.copy" | "workout.create" | "workout.delete" | "workout.duplicate" | "workout.exercise_matches" | "workout.goals_update" | "workout.publish" | "workout.reopen" | "workout.update" | "workout_folder.create" | "workout_folder.delete" | "workout_folder.update" | "workout_type.create" | "workout_type.merge" | "workout_type.update";
                                 /** Format: date-time */
                                 at: string;
                                 /** Format: uuid */
@@ -162624,7 +166585,7 @@ export interface operations {
                         /** @description An action the person may undo or redo, or the money action on top */
                         done: {
                             /** @enum {string} */
-                            action: "accounting_export.request" | "appointment.attendance" | "appointment.book" | "appointment.cancel" | "appointment.slot_cancel" | "appointment.slot_create" | "assigned_workout.create" | "assigned_workout.delete" | "assigned_workout.update" | "attendance.record" | "attendance.remove" | "automation.update" | "benefit.give" | "benefit.revoke" | "booking.approve" | "booking.reject" | "box_review.reply" | "box_review.report" | "box_screen.create" | "box_screen.delete" | "box_screen.override_end" | "box_screen.override_set" | "box_screen.pairing_code" | "box_screen.update" | "branch.archive" | "branch.create" | "branch.update" | "business.activation_request" | "card_surcharge.update" | "challenge.create" | "challenge.delete" | "challenge.update" | "channel.settings_save" | "channel.template_delete" | "channel.template_save" | "check_in.door_rotate" | "check_in.member" | "check_in.member_code_revoke" | "check_in.nfc_rotate" | "check_in.nfc_update" | "check_in.poster_rotate" | "check_in.poster_update" | "check_in.record" | "check_in.settings_update" | "class.booking_workout" | "class.create" | "class.day_workout_follow" | "class.delete" | "class.live_workout" | "class.series_create" | "class.state_change" | "class.update" | "class.workout_link" | "class.workouts_set" | "class_notice.send" | "class_type.create" | "class_type.delete" | "class_type.update" | "cleaning.area_archive" | "cleaning.area_create" | "cleaning.area_update" | "cleaning.finish" | "cleaning.schedule_delete" | "cleaning.schedule_set" | "cleaning.start" | "club.archive" | "club.create" | "club.member_remove" | "club.request_answer" | "club.update" | "coach_note.create" | "coach_note.delete" | "coach_note.update" | "coaching_relationship.create" | "coaching_relationship.end" | "community.group_decide" | "community.group_reopen" | "community.report_act" | "community.settings_update" | "contact.consent" | "contact.delete" | "contact.save" | "corporate.client_create" | "corporate.client_update" | "corporate.invoice_create" | "corporate.invoice_send" | "corporate.invoice_status" | "corporate.payment_record" | "corporate.payment_reverse" | "corporate.seat_add" | "corporate.seat_end" | "credit.apply" | "credit.create" | "credit.reverse" | "data_export.create" | "day_workout.delete" | "day_workout.set" | "demo_data.remove" | "demo_data.seed" | "document.request" | "document.request_cancel" | "document.requirement_set" | "document.settings_update" | "document.template_archive" | "document.template_create" | "document.template_publish" | "door.create" | "door.delete" | "door.token_rotate" | "door.unlock" | "door.update" | "email_sender.delete" | "email_sender.save" | "event.attendee_remove" | "event.cancel" | "event.check_in" | "event.cohost_answer" | "event.cohost_invite" | "event.cohost_remove" | "event.cohost_trial_offer" | "event.create" | "event.mark_paid" | "event.message" | "event.refund" | "event.trial_offer" | "event.update" | "finance_record.purge" | "fiscal.buyer_delete" | "fiscal.buyer_save" | "fiscal.connection_save" | "fiscal.convert_to_invoice" | "fiscal.credit_note" | "fiscal.document_email" | "fiscal.einvoice_retry" | "fiscal.export_settings_save" | "fiscal.identity_save" | "fiscal.null_receipt" | "fiscal.tax_rates_save" | "fiscal.till_retry" | "fiscal.transmission_retry" | "fitness_display.update" | "floor_plan.create" | "floor_plan.delete" | "floor_plan.update" | "follower_invite.send" | "form_review.complete" | "health_certificate.add" | "health_certificate.delete" | "import.apply" | "import.create" | "import.delete" | "import.invite" | "import.undo" | "injury.create" | "injury.heal" | "injury.reopen" | "injury.update" | "injury_warning.acknowledge" | "integration.delivery_replay" | "integration.email_list_delete" | "integration.email_list_save" | "integration.email_list_sync" | "integration.key_create" | "integration.key_revoke" | "integration.key_rotate" | "integration.unsubscribe_url_rotate" | "integration.webhook_create" | "integration.webhook_delete" | "integration.webhook_secret_rotate" | "integration.webhook_update" | "inventory.machine_archive" | "inventory.machine_create" | "inventory.machine_event" | "inventory.machine_place" | "inventory.machine_update" | "inventory.supply_archive" | "inventory.supply_create" | "inventory.supply_low" | "inventory.supply_movement" | "inventory.supply_update" | "invoice.create" | "invoice.file_attach" | "invoice.issue" | "invoice.renewal_create" | "invoice.update" | "invoice.void" | "join_request.accept" | "join_request.decline" | "lead.contacted" | "lead.convert" | "lead.create" | "lead.delete" | "lead.import" | "lead.move" | "lead.note" | "lead.opt_out" | "lead.task_add" | "lead.task_done" | "lead.update" | "logo.remove" | "logo.set" | "member.branches_change" | "member.class_placement" | "member.coach_scope_change" | "member.guest_create" | "member.home_branch_change" | "member.leave_record" | "member.leave_undo" | "member.programming" | "member.remove" | "member.risk_contacted" | "member.risk_snooze" | "member.role_change" | "member.status_reset" | "member.status_set" | "member.update" | "message.cancel" | "message.retry" | "message.send" | "metric.reset" | "metric.reset_undo" | "nutrition_plan.save" | "organization.archive" | "organization.transfer" | "package.assign" | "package.auto_renew" | "package.beneficiary_add" | "package.beneficiary_remove" | "package.create" | "package.end_reset" | "package.end_set" | "package.entitlements_refresh" | "package.freeze" | "package.freeze_cancel" | "package.removal_undo" | "package.remove" | "package.retire" | "package.update" | "package_audience.exception_add" | "package_audience.exception_remove" | "package_audience.featured_update" | "package_audience.package_update" | "package_audience.update" | "package_request.activate_unpaid" | "package_request.collect" | "package_request.decline" | "pay_item.archive" | "pay_item.create" | "pay_item.update" | "pay_period.adjustment_add" | "pay_period.adjustment_delete" | "pay_period.approve" | "pay_period.calculate" | "pay_period.create" | "pay_period.item_line_add" | "pay_period.item_restore" | "pay_period.line_basis" | "pay_period.reopen" | "pay_rule.archive" | "pay_rule.create" | "pay_rule.update" | "payment.card_link" | "payment.charge_dismiss" | "payment.charge_retry" | "payment.receipt_email" | "payment.receive" | "payment.record" | "payment.refund" | "payment.retry" | "payment.reverse" | "payment.terminal_cancel" | "payment.terminal_result" | "payment.terminal_start" | "payment_account.connect" | "payment_account.disconnect" | "payment_account.options" | "payment_account.save" | "perk.claim_revoke" | "perk.claim_use" | "perk.codes_add" | "perk.create" | "perk.delete" | "perk.expire" | "perk.pause" | "perk.publish" | "perk.update" | "programme.archive" | "programme.cover_remove" | "programme.cover_set" | "programme.create" | "programme.publish" | "programme.refund" | "programme.restore" | "programme.review_moderate" | "programme.update" | "promotion.code_create" | "promotion.create" | "promotion.redeem" | "public_profile.photo_add" | "public_profile.publish" | "public_profile.unpublish" | "public_profile.update" | "rank.award" | "rank.revoke" | "rank.skill_check" | "rank.skills_batch" | "rank_ladder.create" | "rank_ladder.delete" | "rank_ladder.update" | "receipt.create" | "reconciliation.match" | "reconciliation.record" | "reconciliation.unmatch" | "referral.approve" | "referral.create" | "referral.friend_gift" | "referral.reassign" | "referral.reject" | "referral.reward_create" | "referral.reward_given" | "referral.reward_status" | "referral.status" | "referral_program.create" | "referral_program.update" | "review.status" | "review_asks.update" | "role_access.change" | "scale_levels.update" | "scaling_suggestion.approve" | "scaling_suggestion.dismiss" | "season.create" | "season.enrollment_confirm" | "season.enrollment_decline" | "season.enrollment_remove" | "season.update" | "settings.ai" | "settings.onboarding" | "settings.recipe_apply" | "settings.time_zone" | "settings.update" | "shop.desk_sale" | "shop.order_cancel" | "shop.order_fiscal_receipt" | "shop.order_payment" | "shop.order_pickup" | "shop.order_ready" | "shop.order_refund" | "shop.pricing_target" | "shop.product_create" | "shop.product_promote" | "shop.product_status" | "shop.product_update" | "shop.promotion_code_update" | "shop.stock_movement" | "shop.variant_archive" | "shop.variant_create" | "shop.variant_update" | "space.archive" | "space.cleaning_point_add" | "space.cleaning_point_delete" | "space.cleaning_point_update" | "space.cleaning_points_order" | "space.create" | "space.photo_add" | "space.photo_delete" | "space.photo_update" | "space.photos_order" | "space.restore" | "space.settings_update" | "space.unavailable" | "space.unavailable_end" | "space.update" | "training_goal.set" | "trial.accept" | "trial.attendance" | "trial.decline" | "trial_policy.update" | "undo.redo" | "undo.undo" | "video.archive" | "video.create" | "video.publish" | "video.update" | "website.domain_add" | "website.domain_instructions" | "website.domain_primary" | "website.domain_remove" | "website.draft_discard" | "website.publish" | "website.translations_keep" | "website.translations_machine" | "website.translations_save" | "website.update" | "workout.copy" | "workout.create" | "workout.delete" | "workout.duplicate" | "workout.exercise_matches" | "workout.goals_update" | "workout.publish" | "workout.reopen" | "workout.update" | "workout_folder.create" | "workout_folder.delete" | "workout_folder.update" | "workout_type.create" | "workout_type.merge" | "workout_type.update";
+                            action: "accounting_export.request" | "appointment.attendance" | "appointment.book" | "appointment.cancel" | "appointment.slot_cancel" | "appointment.slot_create" | "assigned_workout.create" | "assigned_workout.delete" | "assigned_workout.update" | "attendance.record" | "attendance.remove" | "automation.update" | "benefit.give" | "benefit.revoke" | "booking.approve" | "booking.reject" | "box_review.reply" | "box_review.report" | "box_screen.create" | "box_screen.delete" | "box_screen.override_end" | "box_screen.override_set" | "box_screen.pairing_code" | "box_screen.update" | "branch.archive" | "branch.create" | "branch.update" | "business.activation_request" | "card_surcharge.update" | "challenge.create" | "challenge.delete" | "challenge.update" | "channel.settings_save" | "channel.template_delete" | "channel.template_save" | "check_in.door_rotate" | "check_in.member" | "check_in.member_code_revoke" | "check_in.nfc_rotate" | "check_in.nfc_update" | "check_in.poster_rotate" | "check_in.poster_update" | "check_in.record" | "check_in.settings_update" | "class.booking_workout" | "class.create" | "class.day_workout_follow" | "class.delete" | "class.live_workout" | "class.series_create" | "class.state_change" | "class.update" | "class.workout_link" | "class.workouts_set" | "class_notice.send" | "class_type.create" | "class_type.delete" | "class_type.update" | "cleaning.area_archive" | "cleaning.area_create" | "cleaning.area_update" | "cleaning.finish" | "cleaning.schedule_delete" | "cleaning.schedule_set" | "cleaning.start" | "club.archive" | "club.create" | "club.member_remove" | "club.request_answer" | "club.update" | "coach_note.create" | "coach_note.delete" | "coach_note.update" | "coaching_relationship.create" | "coaching_relationship.end" | "community.group_decide" | "community.group_reopen" | "community.report_act" | "community.settings_update" | "contact.consent" | "contact.delete" | "contact.save" | "corporate.client_create" | "corporate.client_update" | "corporate.invoice_create" | "corporate.invoice_send" | "corporate.invoice_status" | "corporate.payment_record" | "corporate.payment_reverse" | "corporate.seat_add" | "corporate.seat_end" | "credit.apply" | "credit.create" | "credit.reverse" | "data_export.create" | "day_workout.delete" | "day_workout.set" | "demo_data.remove" | "demo_data.seed" | "document.request" | "document.request_cancel" | "document.requirement_set" | "document.settings_update" | "document.template_archive" | "document.template_create" | "document.template_publish" | "door.create" | "door.delete" | "door.token_rotate" | "door.unlock" | "door.update" | "email_sender.delete" | "email_sender.save" | "event.attendee_remove" | "event.cancel" | "event.check_in" | "event.cohost_answer" | "event.cohost_invite" | "event.cohost_remove" | "event.cohost_trial_offer" | "event.create" | "event.mark_paid" | "event.message" | "event.refund" | "event.trial_offer" | "event.update" | "finance_record.purge" | "fiscal.buyer_delete" | "fiscal.buyer_save" | "fiscal.connection_save" | "fiscal.convert_to_invoice" | "fiscal.credit_note" | "fiscal.document_email" | "fiscal.einvoice_retry" | "fiscal.export_settings_save" | "fiscal.identity_save" | "fiscal.null_receipt" | "fiscal.tax_rates_save" | "fiscal.till_retry" | "fiscal.transmission_retry" | "fitness_display.update" | "floor_plan.create" | "floor_plan.delete" | "floor_plan.update" | "follower_invite.send" | "form_review.complete" | "health_certificate.add" | "health_certificate.delete" | "import.apply" | "import.create" | "import.delete" | "import.invite" | "import.undo" | "injury.create" | "injury.heal" | "injury.reopen" | "injury.update" | "injury_warning.acknowledge" | "integration.delivery_replay" | "integration.email_list_delete" | "integration.email_list_save" | "integration.email_list_sync" | "integration.key_create" | "integration.key_revoke" | "integration.key_rotate" | "integration.unsubscribe_url_rotate" | "integration.webhook_create" | "integration.webhook_delete" | "integration.webhook_secret_rotate" | "integration.webhook_update" | "inventory.machine_archive" | "inventory.machine_create" | "inventory.machine_event" | "inventory.machine_place" | "inventory.machine_update" | "inventory.supply_archive" | "inventory.supply_create" | "inventory.supply_low" | "inventory.supply_movement" | "inventory.supply_update" | "invoice.create" | "invoice.file_attach" | "invoice.issue" | "invoice.renewal_create" | "invoice.update" | "invoice.void" | "join_request.accept" | "join_request.decline" | "lead.contacted" | "lead.convert" | "lead.create" | "lead.delete" | "lead.import" | "lead.move" | "lead.note" | "lead.opt_out" | "lead.task_add" | "lead.task_done" | "lead.update" | "logo.remove" | "logo.set" | "member.branches_change" | "member.class_placement" | "member.coach_scope_change" | "member.guest_create" | "member.home_branch_change" | "member.leave_record" | "member.leave_undo" | "member.programming" | "member.remove" | "member.risk_contacted" | "member.risk_snooze" | "member.role_change" | "member.status_reset" | "member.status_set" | "member.update" | "message.cancel" | "message.retry" | "message.send" | "metric.reset" | "metric.reset_undo" | "nutrition_plan.save" | "organization.archive" | "organization.transfer" | "package.assign" | "package.auto_renew" | "package.beneficiary_add" | "package.beneficiary_remove" | "package.create" | "package.end_reset" | "package.end_set" | "package.entitlements_refresh" | "package.freeze" | "package.freeze_cancel" | "package.removal_undo" | "package.remove" | "package.retire" | "package.update" | "package_audience.exception_add" | "package_audience.exception_remove" | "package_audience.featured_update" | "package_audience.package_update" | "package_audience.update" | "package_request.activate_unpaid" | "package_request.collect" | "package_request.decline" | "pay_item.archive" | "pay_item.create" | "pay_item.update" | "pay_period.adjustment_add" | "pay_period.adjustment_delete" | "pay_period.approve" | "pay_period.calculate" | "pay_period.create" | "pay_period.item_line_add" | "pay_period.item_restore" | "pay_period.line_basis" | "pay_period.reopen" | "pay_rule.archive" | "pay_rule.create" | "pay_rule.update" | "payment.card_link" | "payment.charge_dismiss" | "payment.charge_retry" | "payment.receipt_email" | "payment.receive" | "payment.record" | "payment.refund" | "payment.retry" | "payment.reverse" | "payment.terminal_cancel" | "payment.terminal_result" | "payment.terminal_start" | "payment_account.connect" | "payment_account.disconnect" | "payment_account.options" | "payment_account.save" | "perk.claim_revoke" | "perk.claim_use" | "perk.codes_add" | "perk.create" | "perk.delete" | "perk.expire" | "perk.pause" | "perk.publish" | "perk.update" | "programme.archive" | "programme.cover_remove" | "programme.cover_set" | "programme.create" | "programme.publish" | "programme.refund" | "programme.restore" | "programme.review_moderate" | "programme.update" | "promotion.code_create" | "promotion.create" | "promotion.redeem" | "public_profile.photo_add" | "public_profile.publish" | "public_profile.unpublish" | "public_profile.update" | "rank.award" | "rank.revoke" | "rank.skill_check" | "rank.skills_batch" | "rank_ladder.create" | "rank_ladder.delete" | "rank_ladder.update" | "receipt.create" | "reconciliation.match" | "reconciliation.record" | "reconciliation.unmatch" | "referral.approve" | "referral.create" | "referral.friend_gift" | "referral.reassign" | "referral.reject" | "referral.reward_create" | "referral.reward_given" | "referral.reward_status" | "referral.status" | "referral_program.create" | "referral_program.update" | "relation_request.accept" | "relation_request.decline" | "review.status" | "review_asks.update" | "role_access.change" | "scale_levels.update" | "scaling_suggestion.approve" | "scaling_suggestion.dismiss" | "season.create" | "season.enrollment_confirm" | "season.enrollment_decline" | "season.enrollment_remove" | "season.update" | "settings.ai" | "settings.onboarding" | "settings.recipe_apply" | "settings.time_zone" | "settings.update" | "shop.desk_sale" | "shop.order_cancel" | "shop.order_fiscal_receipt" | "shop.order_payment" | "shop.order_pickup" | "shop.order_ready" | "shop.order_refund" | "shop.pricing_target" | "shop.product_create" | "shop.product_promote" | "shop.product_status" | "shop.product_update" | "shop.promotion_code_update" | "shop.stock_movement" | "shop.variant_archive" | "shop.variant_create" | "shop.variant_update" | "space.archive" | "space.cleaning_point_add" | "space.cleaning_point_delete" | "space.cleaning_point_update" | "space.cleaning_points_order" | "space.create" | "space.photo_add" | "space.photo_delete" | "space.photo_update" | "space.photos_order" | "space.restore" | "space.settings_update" | "space.unavailable" | "space.unavailable_end" | "space.update" | "training_goal.set" | "trial.accept" | "trial.attendance" | "trial.decline" | "trial_policy.update" | "undo.redo" | "undo.undo" | "video.archive" | "video.create" | "video.publish" | "video.update" | "website.domain_add" | "website.domain_instructions" | "website.domain_primary" | "website.domain_remove" | "website.draft_discard" | "website.publish" | "website.translations_keep" | "website.translations_machine" | "website.translations_save" | "website.update" | "workout.copy" | "workout.create" | "workout.delete" | "workout.duplicate" | "workout.exercise_matches" | "workout.goals_update" | "workout.publish" | "workout.reopen" | "workout.update" | "workout_folder.create" | "workout_folder.delete" | "workout_folder.update" | "workout_type.create" | "workout_type.merge" | "workout_type.update";
                             /** Format: date-time */
                             at: string;
                             /** Format: uuid */
@@ -162642,7 +166603,7 @@ export interface operations {
                             /** @description The newest action is a money action: «🔒 Αναίρεση» explains why */
                             finance: {
                                 /** @enum {string} */
-                                action: "accounting_export.request" | "appointment.attendance" | "appointment.book" | "appointment.cancel" | "appointment.slot_cancel" | "appointment.slot_create" | "assigned_workout.create" | "assigned_workout.delete" | "assigned_workout.update" | "attendance.record" | "attendance.remove" | "automation.update" | "benefit.give" | "benefit.revoke" | "booking.approve" | "booking.reject" | "box_review.reply" | "box_review.report" | "box_screen.create" | "box_screen.delete" | "box_screen.override_end" | "box_screen.override_set" | "box_screen.pairing_code" | "box_screen.update" | "branch.archive" | "branch.create" | "branch.update" | "business.activation_request" | "card_surcharge.update" | "challenge.create" | "challenge.delete" | "challenge.update" | "channel.settings_save" | "channel.template_delete" | "channel.template_save" | "check_in.door_rotate" | "check_in.member" | "check_in.member_code_revoke" | "check_in.nfc_rotate" | "check_in.nfc_update" | "check_in.poster_rotate" | "check_in.poster_update" | "check_in.record" | "check_in.settings_update" | "class.booking_workout" | "class.create" | "class.day_workout_follow" | "class.delete" | "class.live_workout" | "class.series_create" | "class.state_change" | "class.update" | "class.workout_link" | "class.workouts_set" | "class_notice.send" | "class_type.create" | "class_type.delete" | "class_type.update" | "cleaning.area_archive" | "cleaning.area_create" | "cleaning.area_update" | "cleaning.finish" | "cleaning.schedule_delete" | "cleaning.schedule_set" | "cleaning.start" | "club.archive" | "club.create" | "club.member_remove" | "club.request_answer" | "club.update" | "coach_note.create" | "coach_note.delete" | "coach_note.update" | "coaching_relationship.create" | "coaching_relationship.end" | "community.group_decide" | "community.group_reopen" | "community.report_act" | "community.settings_update" | "contact.consent" | "contact.delete" | "contact.save" | "corporate.client_create" | "corporate.client_update" | "corporate.invoice_create" | "corporate.invoice_send" | "corporate.invoice_status" | "corporate.payment_record" | "corporate.payment_reverse" | "corporate.seat_add" | "corporate.seat_end" | "credit.apply" | "credit.create" | "credit.reverse" | "data_export.create" | "day_workout.delete" | "day_workout.set" | "demo_data.remove" | "demo_data.seed" | "document.request" | "document.request_cancel" | "document.requirement_set" | "document.settings_update" | "document.template_archive" | "document.template_create" | "document.template_publish" | "door.create" | "door.delete" | "door.token_rotate" | "door.unlock" | "door.update" | "email_sender.delete" | "email_sender.save" | "event.attendee_remove" | "event.cancel" | "event.check_in" | "event.cohost_answer" | "event.cohost_invite" | "event.cohost_remove" | "event.cohost_trial_offer" | "event.create" | "event.mark_paid" | "event.message" | "event.refund" | "event.trial_offer" | "event.update" | "finance_record.purge" | "fiscal.buyer_delete" | "fiscal.buyer_save" | "fiscal.connection_save" | "fiscal.convert_to_invoice" | "fiscal.credit_note" | "fiscal.document_email" | "fiscal.einvoice_retry" | "fiscal.export_settings_save" | "fiscal.identity_save" | "fiscal.null_receipt" | "fiscal.tax_rates_save" | "fiscal.till_retry" | "fiscal.transmission_retry" | "fitness_display.update" | "floor_plan.create" | "floor_plan.delete" | "floor_plan.update" | "follower_invite.send" | "form_review.complete" | "health_certificate.add" | "health_certificate.delete" | "import.apply" | "import.create" | "import.delete" | "import.invite" | "import.undo" | "injury.create" | "injury.heal" | "injury.reopen" | "injury.update" | "injury_warning.acknowledge" | "integration.delivery_replay" | "integration.email_list_delete" | "integration.email_list_save" | "integration.email_list_sync" | "integration.key_create" | "integration.key_revoke" | "integration.key_rotate" | "integration.unsubscribe_url_rotate" | "integration.webhook_create" | "integration.webhook_delete" | "integration.webhook_secret_rotate" | "integration.webhook_update" | "inventory.machine_archive" | "inventory.machine_create" | "inventory.machine_event" | "inventory.machine_place" | "inventory.machine_update" | "inventory.supply_archive" | "inventory.supply_create" | "inventory.supply_low" | "inventory.supply_movement" | "inventory.supply_update" | "invoice.create" | "invoice.file_attach" | "invoice.issue" | "invoice.renewal_create" | "invoice.update" | "invoice.void" | "join_request.accept" | "join_request.decline" | "lead.contacted" | "lead.convert" | "lead.create" | "lead.delete" | "lead.import" | "lead.move" | "lead.note" | "lead.opt_out" | "lead.task_add" | "lead.task_done" | "lead.update" | "logo.remove" | "logo.set" | "member.branches_change" | "member.class_placement" | "member.coach_scope_change" | "member.guest_create" | "member.home_branch_change" | "member.leave_record" | "member.leave_undo" | "member.programming" | "member.remove" | "member.risk_contacted" | "member.risk_snooze" | "member.role_change" | "member.status_reset" | "member.status_set" | "member.update" | "message.cancel" | "message.retry" | "message.send" | "metric.reset" | "metric.reset_undo" | "nutrition_plan.save" | "organization.archive" | "organization.transfer" | "package.assign" | "package.auto_renew" | "package.beneficiary_add" | "package.beneficiary_remove" | "package.create" | "package.end_reset" | "package.end_set" | "package.entitlements_refresh" | "package.freeze" | "package.freeze_cancel" | "package.removal_undo" | "package.remove" | "package.retire" | "package.update" | "package_audience.exception_add" | "package_audience.exception_remove" | "package_audience.featured_update" | "package_audience.package_update" | "package_audience.update" | "package_request.activate_unpaid" | "package_request.collect" | "package_request.decline" | "pay_item.archive" | "pay_item.create" | "pay_item.update" | "pay_period.adjustment_add" | "pay_period.adjustment_delete" | "pay_period.approve" | "pay_period.calculate" | "pay_period.create" | "pay_period.item_line_add" | "pay_period.item_restore" | "pay_period.line_basis" | "pay_period.reopen" | "pay_rule.archive" | "pay_rule.create" | "pay_rule.update" | "payment.card_link" | "payment.charge_dismiss" | "payment.charge_retry" | "payment.receipt_email" | "payment.receive" | "payment.record" | "payment.refund" | "payment.retry" | "payment.reverse" | "payment.terminal_cancel" | "payment.terminal_result" | "payment.terminal_start" | "payment_account.connect" | "payment_account.disconnect" | "payment_account.options" | "payment_account.save" | "perk.claim_revoke" | "perk.claim_use" | "perk.codes_add" | "perk.create" | "perk.delete" | "perk.expire" | "perk.pause" | "perk.publish" | "perk.update" | "programme.archive" | "programme.cover_remove" | "programme.cover_set" | "programme.create" | "programme.publish" | "programme.refund" | "programme.restore" | "programme.review_moderate" | "programme.update" | "promotion.code_create" | "promotion.create" | "promotion.redeem" | "public_profile.photo_add" | "public_profile.publish" | "public_profile.unpublish" | "public_profile.update" | "rank.award" | "rank.revoke" | "rank.skill_check" | "rank.skills_batch" | "rank_ladder.create" | "rank_ladder.delete" | "rank_ladder.update" | "receipt.create" | "reconciliation.match" | "reconciliation.record" | "reconciliation.unmatch" | "referral.approve" | "referral.create" | "referral.friend_gift" | "referral.reassign" | "referral.reject" | "referral.reward_create" | "referral.reward_given" | "referral.reward_status" | "referral.status" | "referral_program.create" | "referral_program.update" | "review.status" | "review_asks.update" | "role_access.change" | "scale_levels.update" | "scaling_suggestion.approve" | "scaling_suggestion.dismiss" | "season.create" | "season.enrollment_confirm" | "season.enrollment_decline" | "season.enrollment_remove" | "season.update" | "settings.ai" | "settings.onboarding" | "settings.recipe_apply" | "settings.time_zone" | "settings.update" | "shop.desk_sale" | "shop.order_cancel" | "shop.order_fiscal_receipt" | "shop.order_payment" | "shop.order_pickup" | "shop.order_ready" | "shop.order_refund" | "shop.pricing_target" | "shop.product_create" | "shop.product_promote" | "shop.product_status" | "shop.product_update" | "shop.promotion_code_update" | "shop.stock_movement" | "shop.variant_archive" | "shop.variant_create" | "shop.variant_update" | "space.archive" | "space.cleaning_point_add" | "space.cleaning_point_delete" | "space.cleaning_point_update" | "space.cleaning_points_order" | "space.create" | "space.photo_add" | "space.photo_delete" | "space.photo_update" | "space.photos_order" | "space.restore" | "space.settings_update" | "space.unavailable" | "space.unavailable_end" | "space.update" | "training_goal.set" | "trial.accept" | "trial.attendance" | "trial.decline" | "trial_policy.update" | "undo.redo" | "undo.undo" | "video.archive" | "video.create" | "video.publish" | "video.update" | "website.domain_add" | "website.domain_instructions" | "website.domain_primary" | "website.domain_remove" | "website.draft_discard" | "website.publish" | "website.translations_keep" | "website.translations_machine" | "website.translations_save" | "website.update" | "workout.copy" | "workout.create" | "workout.delete" | "workout.duplicate" | "workout.exercise_matches" | "workout.goals_update" | "workout.publish" | "workout.reopen" | "workout.update" | "workout_folder.create" | "workout_folder.delete" | "workout_folder.update" | "workout_type.create" | "workout_type.merge" | "workout_type.update";
+                                action: "accounting_export.request" | "appointment.attendance" | "appointment.book" | "appointment.cancel" | "appointment.slot_cancel" | "appointment.slot_create" | "assigned_workout.create" | "assigned_workout.delete" | "assigned_workout.update" | "attendance.record" | "attendance.remove" | "automation.update" | "benefit.give" | "benefit.revoke" | "booking.approve" | "booking.reject" | "box_review.reply" | "box_review.report" | "box_screen.create" | "box_screen.delete" | "box_screen.override_end" | "box_screen.override_set" | "box_screen.pairing_code" | "box_screen.update" | "branch.archive" | "branch.create" | "branch.update" | "business.activation_request" | "card_surcharge.update" | "challenge.create" | "challenge.delete" | "challenge.update" | "channel.settings_save" | "channel.template_delete" | "channel.template_save" | "check_in.door_rotate" | "check_in.member" | "check_in.member_code_revoke" | "check_in.nfc_rotate" | "check_in.nfc_update" | "check_in.poster_rotate" | "check_in.poster_update" | "check_in.record" | "check_in.settings_update" | "class.booking_workout" | "class.create" | "class.day_workout_follow" | "class.delete" | "class.live_workout" | "class.series_create" | "class.state_change" | "class.update" | "class.workout_link" | "class.workouts_set" | "class_notice.send" | "class_type.create" | "class_type.delete" | "class_type.update" | "cleaning.area_archive" | "cleaning.area_create" | "cleaning.area_update" | "cleaning.finish" | "cleaning.schedule_delete" | "cleaning.schedule_set" | "cleaning.start" | "club.archive" | "club.create" | "club.member_remove" | "club.request_answer" | "club.update" | "coach_note.create" | "coach_note.delete" | "coach_note.update" | "coaching_relationship.create" | "coaching_relationship.end" | "community.group_decide" | "community.group_reopen" | "community.report_act" | "community.settings_update" | "contact.consent" | "contact.delete" | "contact.save" | "corporate.client_create" | "corporate.client_update" | "corporate.invoice_create" | "corporate.invoice_send" | "corporate.invoice_status" | "corporate.payment_record" | "corporate.payment_reverse" | "corporate.seat_add" | "corporate.seat_end" | "credit.apply" | "credit.create" | "credit.reverse" | "data_export.create" | "day_workout.delete" | "day_workout.set" | "demo_data.remove" | "demo_data.seed" | "document.request" | "document.request_cancel" | "document.requirement_set" | "document.settings_update" | "document.template_archive" | "document.template_create" | "document.template_publish" | "door.create" | "door.delete" | "door.token_rotate" | "door.unlock" | "door.update" | "email_sender.delete" | "email_sender.save" | "event.attendee_remove" | "event.cancel" | "event.check_in" | "event.cohost_answer" | "event.cohost_invite" | "event.cohost_remove" | "event.cohost_trial_offer" | "event.create" | "event.mark_paid" | "event.message" | "event.refund" | "event.trial_offer" | "event.update" | "finance_record.purge" | "fiscal.buyer_delete" | "fiscal.buyer_save" | "fiscal.connection_save" | "fiscal.convert_to_invoice" | "fiscal.credit_note" | "fiscal.document_email" | "fiscal.einvoice_retry" | "fiscal.export_settings_save" | "fiscal.identity_save" | "fiscal.null_receipt" | "fiscal.tax_rates_save" | "fiscal.till_retry" | "fiscal.transmission_retry" | "fitness_display.update" | "floor_plan.create" | "floor_plan.delete" | "floor_plan.update" | "follower_invite.send" | "form_review.complete" | "health_certificate.add" | "health_certificate.delete" | "import.apply" | "import.create" | "import.delete" | "import.invite" | "import.undo" | "injury.create" | "injury.heal" | "injury.reopen" | "injury.update" | "injury_warning.acknowledge" | "integration.delivery_replay" | "integration.email_list_delete" | "integration.email_list_save" | "integration.email_list_sync" | "integration.key_create" | "integration.key_revoke" | "integration.key_rotate" | "integration.unsubscribe_url_rotate" | "integration.webhook_create" | "integration.webhook_delete" | "integration.webhook_secret_rotate" | "integration.webhook_update" | "inventory.machine_archive" | "inventory.machine_create" | "inventory.machine_event" | "inventory.machine_place" | "inventory.machine_update" | "inventory.supply_archive" | "inventory.supply_create" | "inventory.supply_low" | "inventory.supply_movement" | "inventory.supply_update" | "invoice.create" | "invoice.file_attach" | "invoice.issue" | "invoice.renewal_create" | "invoice.update" | "invoice.void" | "join_request.accept" | "join_request.decline" | "lead.contacted" | "lead.convert" | "lead.create" | "lead.delete" | "lead.import" | "lead.move" | "lead.note" | "lead.opt_out" | "lead.task_add" | "lead.task_done" | "lead.update" | "logo.remove" | "logo.set" | "member.branches_change" | "member.class_placement" | "member.coach_scope_change" | "member.guest_create" | "member.home_branch_change" | "member.leave_record" | "member.leave_undo" | "member.programming" | "member.remove" | "member.risk_contacted" | "member.risk_snooze" | "member.role_change" | "member.status_reset" | "member.status_set" | "member.update" | "message.cancel" | "message.retry" | "message.send" | "metric.reset" | "metric.reset_undo" | "nutrition_plan.save" | "organization.archive" | "organization.transfer" | "package.assign" | "package.auto_renew" | "package.beneficiary_add" | "package.beneficiary_remove" | "package.create" | "package.end_reset" | "package.end_set" | "package.entitlements_refresh" | "package.freeze" | "package.freeze_cancel" | "package.removal_undo" | "package.remove" | "package.retire" | "package.update" | "package_audience.exception_add" | "package_audience.exception_remove" | "package_audience.featured_update" | "package_audience.package_update" | "package_audience.update" | "package_request.activate_unpaid" | "package_request.collect" | "package_request.decline" | "pay_item.archive" | "pay_item.create" | "pay_item.update" | "pay_period.adjustment_add" | "pay_period.adjustment_delete" | "pay_period.approve" | "pay_period.calculate" | "pay_period.create" | "pay_period.item_line_add" | "pay_period.item_restore" | "pay_period.line_basis" | "pay_period.reopen" | "pay_rule.archive" | "pay_rule.create" | "pay_rule.update" | "payment.card_link" | "payment.charge_dismiss" | "payment.charge_retry" | "payment.receipt_email" | "payment.receive" | "payment.record" | "payment.refund" | "payment.retry" | "payment.reverse" | "payment.terminal_cancel" | "payment.terminal_result" | "payment.terminal_start" | "payment_account.connect" | "payment_account.disconnect" | "payment_account.options" | "payment_account.save" | "perk.claim_revoke" | "perk.claim_use" | "perk.codes_add" | "perk.create" | "perk.delete" | "perk.expire" | "perk.pause" | "perk.publish" | "perk.update" | "programme.archive" | "programme.cover_remove" | "programme.cover_set" | "programme.create" | "programme.publish" | "programme.refund" | "programme.restore" | "programme.review_moderate" | "programme.update" | "promotion.code_create" | "promotion.create" | "promotion.redeem" | "public_profile.photo_add" | "public_profile.publish" | "public_profile.unpublish" | "public_profile.update" | "rank.award" | "rank.revoke" | "rank.skill_check" | "rank.skills_batch" | "rank_ladder.create" | "rank_ladder.delete" | "rank_ladder.update" | "receipt.create" | "reconciliation.match" | "reconciliation.record" | "reconciliation.unmatch" | "referral.approve" | "referral.create" | "referral.friend_gift" | "referral.reassign" | "referral.reject" | "referral.reward_create" | "referral.reward_given" | "referral.reward_status" | "referral.status" | "referral_program.create" | "referral_program.update" | "relation_request.accept" | "relation_request.decline" | "review.status" | "review_asks.update" | "role_access.change" | "scale_levels.update" | "scaling_suggestion.approve" | "scaling_suggestion.dismiss" | "season.create" | "season.enrollment_confirm" | "season.enrollment_decline" | "season.enrollment_remove" | "season.update" | "settings.ai" | "settings.onboarding" | "settings.recipe_apply" | "settings.time_zone" | "settings.update" | "shop.desk_sale" | "shop.order_cancel" | "shop.order_fiscal_receipt" | "shop.order_payment" | "shop.order_pickup" | "shop.order_ready" | "shop.order_refund" | "shop.pricing_target" | "shop.product_create" | "shop.product_promote" | "shop.product_status" | "shop.product_update" | "shop.promotion_code_update" | "shop.stock_movement" | "shop.variant_archive" | "shop.variant_create" | "shop.variant_update" | "space.archive" | "space.cleaning_point_add" | "space.cleaning_point_delete" | "space.cleaning_point_update" | "space.cleaning_points_order" | "space.create" | "space.photo_add" | "space.photo_delete" | "space.photo_update" | "space.photos_order" | "space.restore" | "space.settings_update" | "space.unavailable" | "space.unavailable_end" | "space.update" | "training_goal.set" | "trial.accept" | "trial.attendance" | "trial.decline" | "trial_policy.update" | "undo.redo" | "undo.undo" | "video.archive" | "video.create" | "video.publish" | "video.update" | "website.domain_add" | "website.domain_instructions" | "website.domain_primary" | "website.domain_remove" | "website.draft_discard" | "website.publish" | "website.translations_keep" | "website.translations_machine" | "website.translations_save" | "website.update" | "workout.copy" | "workout.create" | "workout.delete" | "workout.duplicate" | "workout.exercise_matches" | "workout.goals_update" | "workout.publish" | "workout.reopen" | "workout.update" | "workout_folder.create" | "workout_folder.delete" | "workout_folder.update" | "workout_type.create" | "workout_type.merge" | "workout_type.update";
                                 /** Format: date-time */
                                 at: string;
                                 /** Format: uuid */
@@ -162659,7 +166620,7 @@ export interface operations {
                             /** @description An action the person may undo or redo, or the money action on top */
                             redo: {
                                 /** @enum {string} */
-                                action: "accounting_export.request" | "appointment.attendance" | "appointment.book" | "appointment.cancel" | "appointment.slot_cancel" | "appointment.slot_create" | "assigned_workout.create" | "assigned_workout.delete" | "assigned_workout.update" | "attendance.record" | "attendance.remove" | "automation.update" | "benefit.give" | "benefit.revoke" | "booking.approve" | "booking.reject" | "box_review.reply" | "box_review.report" | "box_screen.create" | "box_screen.delete" | "box_screen.override_end" | "box_screen.override_set" | "box_screen.pairing_code" | "box_screen.update" | "branch.archive" | "branch.create" | "branch.update" | "business.activation_request" | "card_surcharge.update" | "challenge.create" | "challenge.delete" | "challenge.update" | "channel.settings_save" | "channel.template_delete" | "channel.template_save" | "check_in.door_rotate" | "check_in.member" | "check_in.member_code_revoke" | "check_in.nfc_rotate" | "check_in.nfc_update" | "check_in.poster_rotate" | "check_in.poster_update" | "check_in.record" | "check_in.settings_update" | "class.booking_workout" | "class.create" | "class.day_workout_follow" | "class.delete" | "class.live_workout" | "class.series_create" | "class.state_change" | "class.update" | "class.workout_link" | "class.workouts_set" | "class_notice.send" | "class_type.create" | "class_type.delete" | "class_type.update" | "cleaning.area_archive" | "cleaning.area_create" | "cleaning.area_update" | "cleaning.finish" | "cleaning.schedule_delete" | "cleaning.schedule_set" | "cleaning.start" | "club.archive" | "club.create" | "club.member_remove" | "club.request_answer" | "club.update" | "coach_note.create" | "coach_note.delete" | "coach_note.update" | "coaching_relationship.create" | "coaching_relationship.end" | "community.group_decide" | "community.group_reopen" | "community.report_act" | "community.settings_update" | "contact.consent" | "contact.delete" | "contact.save" | "corporate.client_create" | "corporate.client_update" | "corporate.invoice_create" | "corporate.invoice_send" | "corporate.invoice_status" | "corporate.payment_record" | "corporate.payment_reverse" | "corporate.seat_add" | "corporate.seat_end" | "credit.apply" | "credit.create" | "credit.reverse" | "data_export.create" | "day_workout.delete" | "day_workout.set" | "demo_data.remove" | "demo_data.seed" | "document.request" | "document.request_cancel" | "document.requirement_set" | "document.settings_update" | "document.template_archive" | "document.template_create" | "document.template_publish" | "door.create" | "door.delete" | "door.token_rotate" | "door.unlock" | "door.update" | "email_sender.delete" | "email_sender.save" | "event.attendee_remove" | "event.cancel" | "event.check_in" | "event.cohost_answer" | "event.cohost_invite" | "event.cohost_remove" | "event.cohost_trial_offer" | "event.create" | "event.mark_paid" | "event.message" | "event.refund" | "event.trial_offer" | "event.update" | "finance_record.purge" | "fiscal.buyer_delete" | "fiscal.buyer_save" | "fiscal.connection_save" | "fiscal.convert_to_invoice" | "fiscal.credit_note" | "fiscal.document_email" | "fiscal.einvoice_retry" | "fiscal.export_settings_save" | "fiscal.identity_save" | "fiscal.null_receipt" | "fiscal.tax_rates_save" | "fiscal.till_retry" | "fiscal.transmission_retry" | "fitness_display.update" | "floor_plan.create" | "floor_plan.delete" | "floor_plan.update" | "follower_invite.send" | "form_review.complete" | "health_certificate.add" | "health_certificate.delete" | "import.apply" | "import.create" | "import.delete" | "import.invite" | "import.undo" | "injury.create" | "injury.heal" | "injury.reopen" | "injury.update" | "injury_warning.acknowledge" | "integration.delivery_replay" | "integration.email_list_delete" | "integration.email_list_save" | "integration.email_list_sync" | "integration.key_create" | "integration.key_revoke" | "integration.key_rotate" | "integration.unsubscribe_url_rotate" | "integration.webhook_create" | "integration.webhook_delete" | "integration.webhook_secret_rotate" | "integration.webhook_update" | "inventory.machine_archive" | "inventory.machine_create" | "inventory.machine_event" | "inventory.machine_place" | "inventory.machine_update" | "inventory.supply_archive" | "inventory.supply_create" | "inventory.supply_low" | "inventory.supply_movement" | "inventory.supply_update" | "invoice.create" | "invoice.file_attach" | "invoice.issue" | "invoice.renewal_create" | "invoice.update" | "invoice.void" | "join_request.accept" | "join_request.decline" | "lead.contacted" | "lead.convert" | "lead.create" | "lead.delete" | "lead.import" | "lead.move" | "lead.note" | "lead.opt_out" | "lead.task_add" | "lead.task_done" | "lead.update" | "logo.remove" | "logo.set" | "member.branches_change" | "member.class_placement" | "member.coach_scope_change" | "member.guest_create" | "member.home_branch_change" | "member.leave_record" | "member.leave_undo" | "member.programming" | "member.remove" | "member.risk_contacted" | "member.risk_snooze" | "member.role_change" | "member.status_reset" | "member.status_set" | "member.update" | "message.cancel" | "message.retry" | "message.send" | "metric.reset" | "metric.reset_undo" | "nutrition_plan.save" | "organization.archive" | "organization.transfer" | "package.assign" | "package.auto_renew" | "package.beneficiary_add" | "package.beneficiary_remove" | "package.create" | "package.end_reset" | "package.end_set" | "package.entitlements_refresh" | "package.freeze" | "package.freeze_cancel" | "package.removal_undo" | "package.remove" | "package.retire" | "package.update" | "package_audience.exception_add" | "package_audience.exception_remove" | "package_audience.featured_update" | "package_audience.package_update" | "package_audience.update" | "package_request.activate_unpaid" | "package_request.collect" | "package_request.decline" | "pay_item.archive" | "pay_item.create" | "pay_item.update" | "pay_period.adjustment_add" | "pay_period.adjustment_delete" | "pay_period.approve" | "pay_period.calculate" | "pay_period.create" | "pay_period.item_line_add" | "pay_period.item_restore" | "pay_period.line_basis" | "pay_period.reopen" | "pay_rule.archive" | "pay_rule.create" | "pay_rule.update" | "payment.card_link" | "payment.charge_dismiss" | "payment.charge_retry" | "payment.receipt_email" | "payment.receive" | "payment.record" | "payment.refund" | "payment.retry" | "payment.reverse" | "payment.terminal_cancel" | "payment.terminal_result" | "payment.terminal_start" | "payment_account.connect" | "payment_account.disconnect" | "payment_account.options" | "payment_account.save" | "perk.claim_revoke" | "perk.claim_use" | "perk.codes_add" | "perk.create" | "perk.delete" | "perk.expire" | "perk.pause" | "perk.publish" | "perk.update" | "programme.archive" | "programme.cover_remove" | "programme.cover_set" | "programme.create" | "programme.publish" | "programme.refund" | "programme.restore" | "programme.review_moderate" | "programme.update" | "promotion.code_create" | "promotion.create" | "promotion.redeem" | "public_profile.photo_add" | "public_profile.publish" | "public_profile.unpublish" | "public_profile.update" | "rank.award" | "rank.revoke" | "rank.skill_check" | "rank.skills_batch" | "rank_ladder.create" | "rank_ladder.delete" | "rank_ladder.update" | "receipt.create" | "reconciliation.match" | "reconciliation.record" | "reconciliation.unmatch" | "referral.approve" | "referral.create" | "referral.friend_gift" | "referral.reassign" | "referral.reject" | "referral.reward_create" | "referral.reward_given" | "referral.reward_status" | "referral.status" | "referral_program.create" | "referral_program.update" | "review.status" | "review_asks.update" | "role_access.change" | "scale_levels.update" | "scaling_suggestion.approve" | "scaling_suggestion.dismiss" | "season.create" | "season.enrollment_confirm" | "season.enrollment_decline" | "season.enrollment_remove" | "season.update" | "settings.ai" | "settings.onboarding" | "settings.recipe_apply" | "settings.time_zone" | "settings.update" | "shop.desk_sale" | "shop.order_cancel" | "shop.order_fiscal_receipt" | "shop.order_payment" | "shop.order_pickup" | "shop.order_ready" | "shop.order_refund" | "shop.pricing_target" | "shop.product_create" | "shop.product_promote" | "shop.product_status" | "shop.product_update" | "shop.promotion_code_update" | "shop.stock_movement" | "shop.variant_archive" | "shop.variant_create" | "shop.variant_update" | "space.archive" | "space.cleaning_point_add" | "space.cleaning_point_delete" | "space.cleaning_point_update" | "space.cleaning_points_order" | "space.create" | "space.photo_add" | "space.photo_delete" | "space.photo_update" | "space.photos_order" | "space.restore" | "space.settings_update" | "space.unavailable" | "space.unavailable_end" | "space.update" | "training_goal.set" | "trial.accept" | "trial.attendance" | "trial.decline" | "trial_policy.update" | "undo.redo" | "undo.undo" | "video.archive" | "video.create" | "video.publish" | "video.update" | "website.domain_add" | "website.domain_instructions" | "website.domain_primary" | "website.domain_remove" | "website.draft_discard" | "website.publish" | "website.translations_keep" | "website.translations_machine" | "website.translations_save" | "website.update" | "workout.copy" | "workout.create" | "workout.delete" | "workout.duplicate" | "workout.exercise_matches" | "workout.goals_update" | "workout.publish" | "workout.reopen" | "workout.update" | "workout_folder.create" | "workout_folder.delete" | "workout_folder.update" | "workout_type.create" | "workout_type.merge" | "workout_type.update";
+                                action: "accounting_export.request" | "appointment.attendance" | "appointment.book" | "appointment.cancel" | "appointment.slot_cancel" | "appointment.slot_create" | "assigned_workout.create" | "assigned_workout.delete" | "assigned_workout.update" | "attendance.record" | "attendance.remove" | "automation.update" | "benefit.give" | "benefit.revoke" | "booking.approve" | "booking.reject" | "box_review.reply" | "box_review.report" | "box_screen.create" | "box_screen.delete" | "box_screen.override_end" | "box_screen.override_set" | "box_screen.pairing_code" | "box_screen.update" | "branch.archive" | "branch.create" | "branch.update" | "business.activation_request" | "card_surcharge.update" | "challenge.create" | "challenge.delete" | "challenge.update" | "channel.settings_save" | "channel.template_delete" | "channel.template_save" | "check_in.door_rotate" | "check_in.member" | "check_in.member_code_revoke" | "check_in.nfc_rotate" | "check_in.nfc_update" | "check_in.poster_rotate" | "check_in.poster_update" | "check_in.record" | "check_in.settings_update" | "class.booking_workout" | "class.create" | "class.day_workout_follow" | "class.delete" | "class.live_workout" | "class.series_create" | "class.state_change" | "class.update" | "class.workout_link" | "class.workouts_set" | "class_notice.send" | "class_type.create" | "class_type.delete" | "class_type.update" | "cleaning.area_archive" | "cleaning.area_create" | "cleaning.area_update" | "cleaning.finish" | "cleaning.schedule_delete" | "cleaning.schedule_set" | "cleaning.start" | "club.archive" | "club.create" | "club.member_remove" | "club.request_answer" | "club.update" | "coach_note.create" | "coach_note.delete" | "coach_note.update" | "coaching_relationship.create" | "coaching_relationship.end" | "community.group_decide" | "community.group_reopen" | "community.report_act" | "community.settings_update" | "contact.consent" | "contact.delete" | "contact.save" | "corporate.client_create" | "corporate.client_update" | "corporate.invoice_create" | "corporate.invoice_send" | "corporate.invoice_status" | "corporate.payment_record" | "corporate.payment_reverse" | "corporate.seat_add" | "corporate.seat_end" | "credit.apply" | "credit.create" | "credit.reverse" | "data_export.create" | "day_workout.delete" | "day_workout.set" | "demo_data.remove" | "demo_data.seed" | "document.request" | "document.request_cancel" | "document.requirement_set" | "document.settings_update" | "document.template_archive" | "document.template_create" | "document.template_publish" | "door.create" | "door.delete" | "door.token_rotate" | "door.unlock" | "door.update" | "email_sender.delete" | "email_sender.save" | "event.attendee_remove" | "event.cancel" | "event.check_in" | "event.cohost_answer" | "event.cohost_invite" | "event.cohost_remove" | "event.cohost_trial_offer" | "event.create" | "event.mark_paid" | "event.message" | "event.refund" | "event.trial_offer" | "event.update" | "finance_record.purge" | "fiscal.buyer_delete" | "fiscal.buyer_save" | "fiscal.connection_save" | "fiscal.convert_to_invoice" | "fiscal.credit_note" | "fiscal.document_email" | "fiscal.einvoice_retry" | "fiscal.export_settings_save" | "fiscal.identity_save" | "fiscal.null_receipt" | "fiscal.tax_rates_save" | "fiscal.till_retry" | "fiscal.transmission_retry" | "fitness_display.update" | "floor_plan.create" | "floor_plan.delete" | "floor_plan.update" | "follower_invite.send" | "form_review.complete" | "health_certificate.add" | "health_certificate.delete" | "import.apply" | "import.create" | "import.delete" | "import.invite" | "import.undo" | "injury.create" | "injury.heal" | "injury.reopen" | "injury.update" | "injury_warning.acknowledge" | "integration.delivery_replay" | "integration.email_list_delete" | "integration.email_list_save" | "integration.email_list_sync" | "integration.key_create" | "integration.key_revoke" | "integration.key_rotate" | "integration.unsubscribe_url_rotate" | "integration.webhook_create" | "integration.webhook_delete" | "integration.webhook_secret_rotate" | "integration.webhook_update" | "inventory.machine_archive" | "inventory.machine_create" | "inventory.machine_event" | "inventory.machine_place" | "inventory.machine_update" | "inventory.supply_archive" | "inventory.supply_create" | "inventory.supply_low" | "inventory.supply_movement" | "inventory.supply_update" | "invoice.create" | "invoice.file_attach" | "invoice.issue" | "invoice.renewal_create" | "invoice.update" | "invoice.void" | "join_request.accept" | "join_request.decline" | "lead.contacted" | "lead.convert" | "lead.create" | "lead.delete" | "lead.import" | "lead.move" | "lead.note" | "lead.opt_out" | "lead.task_add" | "lead.task_done" | "lead.update" | "logo.remove" | "logo.set" | "member.branches_change" | "member.class_placement" | "member.coach_scope_change" | "member.guest_create" | "member.home_branch_change" | "member.leave_record" | "member.leave_undo" | "member.programming" | "member.remove" | "member.risk_contacted" | "member.risk_snooze" | "member.role_change" | "member.status_reset" | "member.status_set" | "member.update" | "message.cancel" | "message.retry" | "message.send" | "metric.reset" | "metric.reset_undo" | "nutrition_plan.save" | "organization.archive" | "organization.transfer" | "package.assign" | "package.auto_renew" | "package.beneficiary_add" | "package.beneficiary_remove" | "package.create" | "package.end_reset" | "package.end_set" | "package.entitlements_refresh" | "package.freeze" | "package.freeze_cancel" | "package.removal_undo" | "package.remove" | "package.retire" | "package.update" | "package_audience.exception_add" | "package_audience.exception_remove" | "package_audience.featured_update" | "package_audience.package_update" | "package_audience.update" | "package_request.activate_unpaid" | "package_request.collect" | "package_request.decline" | "pay_item.archive" | "pay_item.create" | "pay_item.update" | "pay_period.adjustment_add" | "pay_period.adjustment_delete" | "pay_period.approve" | "pay_period.calculate" | "pay_period.create" | "pay_period.item_line_add" | "pay_period.item_restore" | "pay_period.line_basis" | "pay_period.reopen" | "pay_rule.archive" | "pay_rule.create" | "pay_rule.update" | "payment.card_link" | "payment.charge_dismiss" | "payment.charge_retry" | "payment.receipt_email" | "payment.receive" | "payment.record" | "payment.refund" | "payment.retry" | "payment.reverse" | "payment.terminal_cancel" | "payment.terminal_result" | "payment.terminal_start" | "payment_account.connect" | "payment_account.disconnect" | "payment_account.options" | "payment_account.save" | "perk.claim_revoke" | "perk.claim_use" | "perk.codes_add" | "perk.create" | "perk.delete" | "perk.expire" | "perk.pause" | "perk.publish" | "perk.update" | "programme.archive" | "programme.cover_remove" | "programme.cover_set" | "programme.create" | "programme.publish" | "programme.refund" | "programme.restore" | "programme.review_moderate" | "programme.update" | "promotion.code_create" | "promotion.create" | "promotion.redeem" | "public_profile.photo_add" | "public_profile.publish" | "public_profile.unpublish" | "public_profile.update" | "rank.award" | "rank.revoke" | "rank.skill_check" | "rank.skills_batch" | "rank_ladder.create" | "rank_ladder.delete" | "rank_ladder.update" | "receipt.create" | "reconciliation.match" | "reconciliation.record" | "reconciliation.unmatch" | "referral.approve" | "referral.create" | "referral.friend_gift" | "referral.reassign" | "referral.reject" | "referral.reward_create" | "referral.reward_given" | "referral.reward_status" | "referral.status" | "referral_program.create" | "referral_program.update" | "relation_request.accept" | "relation_request.decline" | "review.status" | "review_asks.update" | "role_access.change" | "scale_levels.update" | "scaling_suggestion.approve" | "scaling_suggestion.dismiss" | "season.create" | "season.enrollment_confirm" | "season.enrollment_decline" | "season.enrollment_remove" | "season.update" | "settings.ai" | "settings.onboarding" | "settings.recipe_apply" | "settings.time_zone" | "settings.update" | "shop.desk_sale" | "shop.order_cancel" | "shop.order_fiscal_receipt" | "shop.order_payment" | "shop.order_pickup" | "shop.order_ready" | "shop.order_refund" | "shop.pricing_target" | "shop.product_create" | "shop.product_promote" | "shop.product_status" | "shop.product_update" | "shop.promotion_code_update" | "shop.stock_movement" | "shop.variant_archive" | "shop.variant_create" | "shop.variant_update" | "space.archive" | "space.cleaning_point_add" | "space.cleaning_point_delete" | "space.cleaning_point_update" | "space.cleaning_points_order" | "space.create" | "space.photo_add" | "space.photo_delete" | "space.photo_update" | "space.photos_order" | "space.restore" | "space.settings_update" | "space.unavailable" | "space.unavailable_end" | "space.update" | "training_goal.set" | "trial.accept" | "trial.attendance" | "trial.decline" | "trial_policy.update" | "undo.redo" | "undo.undo" | "video.archive" | "video.create" | "video.publish" | "video.update" | "website.domain_add" | "website.domain_instructions" | "website.domain_primary" | "website.domain_remove" | "website.draft_discard" | "website.publish" | "website.translations_keep" | "website.translations_machine" | "website.translations_save" | "website.update" | "workout.copy" | "workout.create" | "workout.delete" | "workout.duplicate" | "workout.exercise_matches" | "workout.goals_update" | "workout.publish" | "workout.reopen" | "workout.update" | "workout_folder.create" | "workout_folder.delete" | "workout_folder.update" | "workout_type.create" | "workout_type.merge" | "workout_type.update";
                                 /** Format: date-time */
                                 at: string;
                                 /** Format: uuid */
@@ -162676,7 +166637,7 @@ export interface operations {
                             /** @description An action the person may undo or redo, or the money action on top */
                             undo: {
                                 /** @enum {string} */
-                                action: "accounting_export.request" | "appointment.attendance" | "appointment.book" | "appointment.cancel" | "appointment.slot_cancel" | "appointment.slot_create" | "assigned_workout.create" | "assigned_workout.delete" | "assigned_workout.update" | "attendance.record" | "attendance.remove" | "automation.update" | "benefit.give" | "benefit.revoke" | "booking.approve" | "booking.reject" | "box_review.reply" | "box_review.report" | "box_screen.create" | "box_screen.delete" | "box_screen.override_end" | "box_screen.override_set" | "box_screen.pairing_code" | "box_screen.update" | "branch.archive" | "branch.create" | "branch.update" | "business.activation_request" | "card_surcharge.update" | "challenge.create" | "challenge.delete" | "challenge.update" | "channel.settings_save" | "channel.template_delete" | "channel.template_save" | "check_in.door_rotate" | "check_in.member" | "check_in.member_code_revoke" | "check_in.nfc_rotate" | "check_in.nfc_update" | "check_in.poster_rotate" | "check_in.poster_update" | "check_in.record" | "check_in.settings_update" | "class.booking_workout" | "class.create" | "class.day_workout_follow" | "class.delete" | "class.live_workout" | "class.series_create" | "class.state_change" | "class.update" | "class.workout_link" | "class.workouts_set" | "class_notice.send" | "class_type.create" | "class_type.delete" | "class_type.update" | "cleaning.area_archive" | "cleaning.area_create" | "cleaning.area_update" | "cleaning.finish" | "cleaning.schedule_delete" | "cleaning.schedule_set" | "cleaning.start" | "club.archive" | "club.create" | "club.member_remove" | "club.request_answer" | "club.update" | "coach_note.create" | "coach_note.delete" | "coach_note.update" | "coaching_relationship.create" | "coaching_relationship.end" | "community.group_decide" | "community.group_reopen" | "community.report_act" | "community.settings_update" | "contact.consent" | "contact.delete" | "contact.save" | "corporate.client_create" | "corporate.client_update" | "corporate.invoice_create" | "corporate.invoice_send" | "corporate.invoice_status" | "corporate.payment_record" | "corporate.payment_reverse" | "corporate.seat_add" | "corporate.seat_end" | "credit.apply" | "credit.create" | "credit.reverse" | "data_export.create" | "day_workout.delete" | "day_workout.set" | "demo_data.remove" | "demo_data.seed" | "document.request" | "document.request_cancel" | "document.requirement_set" | "document.settings_update" | "document.template_archive" | "document.template_create" | "document.template_publish" | "door.create" | "door.delete" | "door.token_rotate" | "door.unlock" | "door.update" | "email_sender.delete" | "email_sender.save" | "event.attendee_remove" | "event.cancel" | "event.check_in" | "event.cohost_answer" | "event.cohost_invite" | "event.cohost_remove" | "event.cohost_trial_offer" | "event.create" | "event.mark_paid" | "event.message" | "event.refund" | "event.trial_offer" | "event.update" | "finance_record.purge" | "fiscal.buyer_delete" | "fiscal.buyer_save" | "fiscal.connection_save" | "fiscal.convert_to_invoice" | "fiscal.credit_note" | "fiscal.document_email" | "fiscal.einvoice_retry" | "fiscal.export_settings_save" | "fiscal.identity_save" | "fiscal.null_receipt" | "fiscal.tax_rates_save" | "fiscal.till_retry" | "fiscal.transmission_retry" | "fitness_display.update" | "floor_plan.create" | "floor_plan.delete" | "floor_plan.update" | "follower_invite.send" | "form_review.complete" | "health_certificate.add" | "health_certificate.delete" | "import.apply" | "import.create" | "import.delete" | "import.invite" | "import.undo" | "injury.create" | "injury.heal" | "injury.reopen" | "injury.update" | "injury_warning.acknowledge" | "integration.delivery_replay" | "integration.email_list_delete" | "integration.email_list_save" | "integration.email_list_sync" | "integration.key_create" | "integration.key_revoke" | "integration.key_rotate" | "integration.unsubscribe_url_rotate" | "integration.webhook_create" | "integration.webhook_delete" | "integration.webhook_secret_rotate" | "integration.webhook_update" | "inventory.machine_archive" | "inventory.machine_create" | "inventory.machine_event" | "inventory.machine_place" | "inventory.machine_update" | "inventory.supply_archive" | "inventory.supply_create" | "inventory.supply_low" | "inventory.supply_movement" | "inventory.supply_update" | "invoice.create" | "invoice.file_attach" | "invoice.issue" | "invoice.renewal_create" | "invoice.update" | "invoice.void" | "join_request.accept" | "join_request.decline" | "lead.contacted" | "lead.convert" | "lead.create" | "lead.delete" | "lead.import" | "lead.move" | "lead.note" | "lead.opt_out" | "lead.task_add" | "lead.task_done" | "lead.update" | "logo.remove" | "logo.set" | "member.branches_change" | "member.class_placement" | "member.coach_scope_change" | "member.guest_create" | "member.home_branch_change" | "member.leave_record" | "member.leave_undo" | "member.programming" | "member.remove" | "member.risk_contacted" | "member.risk_snooze" | "member.role_change" | "member.status_reset" | "member.status_set" | "member.update" | "message.cancel" | "message.retry" | "message.send" | "metric.reset" | "metric.reset_undo" | "nutrition_plan.save" | "organization.archive" | "organization.transfer" | "package.assign" | "package.auto_renew" | "package.beneficiary_add" | "package.beneficiary_remove" | "package.create" | "package.end_reset" | "package.end_set" | "package.entitlements_refresh" | "package.freeze" | "package.freeze_cancel" | "package.removal_undo" | "package.remove" | "package.retire" | "package.update" | "package_audience.exception_add" | "package_audience.exception_remove" | "package_audience.featured_update" | "package_audience.package_update" | "package_audience.update" | "package_request.activate_unpaid" | "package_request.collect" | "package_request.decline" | "pay_item.archive" | "pay_item.create" | "pay_item.update" | "pay_period.adjustment_add" | "pay_period.adjustment_delete" | "pay_period.approve" | "pay_period.calculate" | "pay_period.create" | "pay_period.item_line_add" | "pay_period.item_restore" | "pay_period.line_basis" | "pay_period.reopen" | "pay_rule.archive" | "pay_rule.create" | "pay_rule.update" | "payment.card_link" | "payment.charge_dismiss" | "payment.charge_retry" | "payment.receipt_email" | "payment.receive" | "payment.record" | "payment.refund" | "payment.retry" | "payment.reverse" | "payment.terminal_cancel" | "payment.terminal_result" | "payment.terminal_start" | "payment_account.connect" | "payment_account.disconnect" | "payment_account.options" | "payment_account.save" | "perk.claim_revoke" | "perk.claim_use" | "perk.codes_add" | "perk.create" | "perk.delete" | "perk.expire" | "perk.pause" | "perk.publish" | "perk.update" | "programme.archive" | "programme.cover_remove" | "programme.cover_set" | "programme.create" | "programme.publish" | "programme.refund" | "programme.restore" | "programme.review_moderate" | "programme.update" | "promotion.code_create" | "promotion.create" | "promotion.redeem" | "public_profile.photo_add" | "public_profile.publish" | "public_profile.unpublish" | "public_profile.update" | "rank.award" | "rank.revoke" | "rank.skill_check" | "rank.skills_batch" | "rank_ladder.create" | "rank_ladder.delete" | "rank_ladder.update" | "receipt.create" | "reconciliation.match" | "reconciliation.record" | "reconciliation.unmatch" | "referral.approve" | "referral.create" | "referral.friend_gift" | "referral.reassign" | "referral.reject" | "referral.reward_create" | "referral.reward_given" | "referral.reward_status" | "referral.status" | "referral_program.create" | "referral_program.update" | "review.status" | "review_asks.update" | "role_access.change" | "scale_levels.update" | "scaling_suggestion.approve" | "scaling_suggestion.dismiss" | "season.create" | "season.enrollment_confirm" | "season.enrollment_decline" | "season.enrollment_remove" | "season.update" | "settings.ai" | "settings.onboarding" | "settings.recipe_apply" | "settings.time_zone" | "settings.update" | "shop.desk_sale" | "shop.order_cancel" | "shop.order_fiscal_receipt" | "shop.order_payment" | "shop.order_pickup" | "shop.order_ready" | "shop.order_refund" | "shop.pricing_target" | "shop.product_create" | "shop.product_promote" | "shop.product_status" | "shop.product_update" | "shop.promotion_code_update" | "shop.stock_movement" | "shop.variant_archive" | "shop.variant_create" | "shop.variant_update" | "space.archive" | "space.cleaning_point_add" | "space.cleaning_point_delete" | "space.cleaning_point_update" | "space.cleaning_points_order" | "space.create" | "space.photo_add" | "space.photo_delete" | "space.photo_update" | "space.photos_order" | "space.restore" | "space.settings_update" | "space.unavailable" | "space.unavailable_end" | "space.update" | "training_goal.set" | "trial.accept" | "trial.attendance" | "trial.decline" | "trial_policy.update" | "undo.redo" | "undo.undo" | "video.archive" | "video.create" | "video.publish" | "video.update" | "website.domain_add" | "website.domain_instructions" | "website.domain_primary" | "website.domain_remove" | "website.draft_discard" | "website.publish" | "website.translations_keep" | "website.translations_machine" | "website.translations_save" | "website.update" | "workout.copy" | "workout.create" | "workout.delete" | "workout.duplicate" | "workout.exercise_matches" | "workout.goals_update" | "workout.publish" | "workout.reopen" | "workout.update" | "workout_folder.create" | "workout_folder.delete" | "workout_folder.update" | "workout_type.create" | "workout_type.merge" | "workout_type.update";
+                                action: "accounting_export.request" | "appointment.attendance" | "appointment.book" | "appointment.cancel" | "appointment.slot_cancel" | "appointment.slot_create" | "assigned_workout.create" | "assigned_workout.delete" | "assigned_workout.update" | "attendance.record" | "attendance.remove" | "automation.update" | "benefit.give" | "benefit.revoke" | "booking.approve" | "booking.reject" | "box_review.reply" | "box_review.report" | "box_screen.create" | "box_screen.delete" | "box_screen.override_end" | "box_screen.override_set" | "box_screen.pairing_code" | "box_screen.update" | "branch.archive" | "branch.create" | "branch.update" | "business.activation_request" | "card_surcharge.update" | "challenge.create" | "challenge.delete" | "challenge.update" | "channel.settings_save" | "channel.template_delete" | "channel.template_save" | "check_in.door_rotate" | "check_in.member" | "check_in.member_code_revoke" | "check_in.nfc_rotate" | "check_in.nfc_update" | "check_in.poster_rotate" | "check_in.poster_update" | "check_in.record" | "check_in.settings_update" | "class.booking_workout" | "class.create" | "class.day_workout_follow" | "class.delete" | "class.live_workout" | "class.series_create" | "class.state_change" | "class.update" | "class.workout_link" | "class.workouts_set" | "class_notice.send" | "class_type.create" | "class_type.delete" | "class_type.update" | "cleaning.area_archive" | "cleaning.area_create" | "cleaning.area_update" | "cleaning.finish" | "cleaning.schedule_delete" | "cleaning.schedule_set" | "cleaning.start" | "club.archive" | "club.create" | "club.member_remove" | "club.request_answer" | "club.update" | "coach_note.create" | "coach_note.delete" | "coach_note.update" | "coaching_relationship.create" | "coaching_relationship.end" | "community.group_decide" | "community.group_reopen" | "community.report_act" | "community.settings_update" | "contact.consent" | "contact.delete" | "contact.save" | "corporate.client_create" | "corporate.client_update" | "corporate.invoice_create" | "corporate.invoice_send" | "corporate.invoice_status" | "corporate.payment_record" | "corporate.payment_reverse" | "corporate.seat_add" | "corporate.seat_end" | "credit.apply" | "credit.create" | "credit.reverse" | "data_export.create" | "day_workout.delete" | "day_workout.set" | "demo_data.remove" | "demo_data.seed" | "document.request" | "document.request_cancel" | "document.requirement_set" | "document.settings_update" | "document.template_archive" | "document.template_create" | "document.template_publish" | "door.create" | "door.delete" | "door.token_rotate" | "door.unlock" | "door.update" | "email_sender.delete" | "email_sender.save" | "event.attendee_remove" | "event.cancel" | "event.check_in" | "event.cohost_answer" | "event.cohost_invite" | "event.cohost_remove" | "event.cohost_trial_offer" | "event.create" | "event.mark_paid" | "event.message" | "event.refund" | "event.trial_offer" | "event.update" | "finance_record.purge" | "fiscal.buyer_delete" | "fiscal.buyer_save" | "fiscal.connection_save" | "fiscal.convert_to_invoice" | "fiscal.credit_note" | "fiscal.document_email" | "fiscal.einvoice_retry" | "fiscal.export_settings_save" | "fiscal.identity_save" | "fiscal.null_receipt" | "fiscal.tax_rates_save" | "fiscal.till_retry" | "fiscal.transmission_retry" | "fitness_display.update" | "floor_plan.create" | "floor_plan.delete" | "floor_plan.update" | "follower_invite.send" | "form_review.complete" | "health_certificate.add" | "health_certificate.delete" | "import.apply" | "import.create" | "import.delete" | "import.invite" | "import.undo" | "injury.create" | "injury.heal" | "injury.reopen" | "injury.update" | "injury_warning.acknowledge" | "integration.delivery_replay" | "integration.email_list_delete" | "integration.email_list_save" | "integration.email_list_sync" | "integration.key_create" | "integration.key_revoke" | "integration.key_rotate" | "integration.unsubscribe_url_rotate" | "integration.webhook_create" | "integration.webhook_delete" | "integration.webhook_secret_rotate" | "integration.webhook_update" | "inventory.machine_archive" | "inventory.machine_create" | "inventory.machine_event" | "inventory.machine_place" | "inventory.machine_update" | "inventory.supply_archive" | "inventory.supply_create" | "inventory.supply_low" | "inventory.supply_movement" | "inventory.supply_update" | "invoice.create" | "invoice.file_attach" | "invoice.issue" | "invoice.renewal_create" | "invoice.update" | "invoice.void" | "join_request.accept" | "join_request.decline" | "lead.contacted" | "lead.convert" | "lead.create" | "lead.delete" | "lead.import" | "lead.move" | "lead.note" | "lead.opt_out" | "lead.task_add" | "lead.task_done" | "lead.update" | "logo.remove" | "logo.set" | "member.branches_change" | "member.class_placement" | "member.coach_scope_change" | "member.guest_create" | "member.home_branch_change" | "member.leave_record" | "member.leave_undo" | "member.programming" | "member.remove" | "member.risk_contacted" | "member.risk_snooze" | "member.role_change" | "member.status_reset" | "member.status_set" | "member.update" | "message.cancel" | "message.retry" | "message.send" | "metric.reset" | "metric.reset_undo" | "nutrition_plan.save" | "organization.archive" | "organization.transfer" | "package.assign" | "package.auto_renew" | "package.beneficiary_add" | "package.beneficiary_remove" | "package.create" | "package.end_reset" | "package.end_set" | "package.entitlements_refresh" | "package.freeze" | "package.freeze_cancel" | "package.removal_undo" | "package.remove" | "package.retire" | "package.update" | "package_audience.exception_add" | "package_audience.exception_remove" | "package_audience.featured_update" | "package_audience.package_update" | "package_audience.update" | "package_request.activate_unpaid" | "package_request.collect" | "package_request.decline" | "pay_item.archive" | "pay_item.create" | "pay_item.update" | "pay_period.adjustment_add" | "pay_period.adjustment_delete" | "pay_period.approve" | "pay_period.calculate" | "pay_period.create" | "pay_period.item_line_add" | "pay_period.item_restore" | "pay_period.line_basis" | "pay_period.reopen" | "pay_rule.archive" | "pay_rule.create" | "pay_rule.update" | "payment.card_link" | "payment.charge_dismiss" | "payment.charge_retry" | "payment.receipt_email" | "payment.receive" | "payment.record" | "payment.refund" | "payment.retry" | "payment.reverse" | "payment.terminal_cancel" | "payment.terminal_result" | "payment.terminal_start" | "payment_account.connect" | "payment_account.disconnect" | "payment_account.options" | "payment_account.save" | "perk.claim_revoke" | "perk.claim_use" | "perk.codes_add" | "perk.create" | "perk.delete" | "perk.expire" | "perk.pause" | "perk.publish" | "perk.update" | "programme.archive" | "programme.cover_remove" | "programme.cover_set" | "programme.create" | "programme.publish" | "programme.refund" | "programme.restore" | "programme.review_moderate" | "programme.update" | "promotion.code_create" | "promotion.create" | "promotion.redeem" | "public_profile.photo_add" | "public_profile.publish" | "public_profile.unpublish" | "public_profile.update" | "rank.award" | "rank.revoke" | "rank.skill_check" | "rank.skills_batch" | "rank_ladder.create" | "rank_ladder.delete" | "rank_ladder.update" | "receipt.create" | "reconciliation.match" | "reconciliation.record" | "reconciliation.unmatch" | "referral.approve" | "referral.create" | "referral.friend_gift" | "referral.reassign" | "referral.reject" | "referral.reward_create" | "referral.reward_given" | "referral.reward_status" | "referral.status" | "referral_program.create" | "referral_program.update" | "relation_request.accept" | "relation_request.decline" | "review.status" | "review_asks.update" | "role_access.change" | "scale_levels.update" | "scaling_suggestion.approve" | "scaling_suggestion.dismiss" | "season.create" | "season.enrollment_confirm" | "season.enrollment_decline" | "season.enrollment_remove" | "season.update" | "settings.ai" | "settings.onboarding" | "settings.recipe_apply" | "settings.time_zone" | "settings.update" | "shop.desk_sale" | "shop.order_cancel" | "shop.order_fiscal_receipt" | "shop.order_payment" | "shop.order_pickup" | "shop.order_ready" | "shop.order_refund" | "shop.pricing_target" | "shop.product_create" | "shop.product_promote" | "shop.product_status" | "shop.product_update" | "shop.promotion_code_update" | "shop.stock_movement" | "shop.variant_archive" | "shop.variant_create" | "shop.variant_update" | "space.archive" | "space.cleaning_point_add" | "space.cleaning_point_delete" | "space.cleaning_point_update" | "space.cleaning_points_order" | "space.create" | "space.photo_add" | "space.photo_delete" | "space.photo_update" | "space.photos_order" | "space.restore" | "space.settings_update" | "space.unavailable" | "space.unavailable_end" | "space.update" | "training_goal.set" | "trial.accept" | "trial.attendance" | "trial.decline" | "trial_policy.update" | "undo.redo" | "undo.undo" | "video.archive" | "video.create" | "video.publish" | "video.update" | "website.domain_add" | "website.domain_instructions" | "website.domain_primary" | "website.domain_remove" | "website.draft_discard" | "website.publish" | "website.translations_keep" | "website.translations_machine" | "website.translations_save" | "website.update" | "workout.copy" | "workout.create" | "workout.delete" | "workout.duplicate" | "workout.exercise_matches" | "workout.goals_update" | "workout.publish" | "workout.reopen" | "workout.update" | "workout_folder.create" | "workout_folder.delete" | "workout_folder.update" | "workout_type.create" | "workout_type.merge" | "workout_type.update";
                                 /** Format: date-time */
                                 at: string;
                                 /** Format: uuid */
@@ -167460,6 +171421,13 @@ export interface operations {
                         people: {
                             avatar_url?: string | null;
                             buddy: boolean;
+                            /** CoachBadge */
+                            coach_badge?: {
+                                /** @description Names of the published boxes they coach at */
+                                coach_at: string[];
+                                /** @description Owns an independent coach's practice */
+                                independent: boolean;
+                            } | null;
                             handle?: string | null;
                             /** Format: uuid */
                             id: string;
@@ -167518,6 +171486,13 @@ export interface operations {
                         box_id?: string | null;
                         /** @description ADR-193: you follow each other */
                         buddy: boolean;
+                        /** CoachBadge */
+                        coach_badge?: {
+                            /** @description Names of the published boxes they coach at */
+                            coach_at: string[];
+                            /** @description Owns an independent coach's practice */
+                            independent: boolean;
+                        } | null;
                         /**
                          * FollowGroups
                          * @description ADR-193: the person's follows of people in three groups that never overlap: Buddies (both ways), people who follow them only, people they follow only
@@ -167615,6 +171590,13 @@ export interface operations {
                             /** CommunityAuthor */
                             author: {
                                 avatar_url?: string | null;
+                                /** CoachBadge */
+                                coach_badge?: {
+                                    /** @description Names of the published boxes they coach at */
+                                    coach_at: string[];
+                                    /** @description Owns an independent coach's practice */
+                                    independent: boolean;
+                                } | null;
                                 /** Format: uuid */
                                 id: string;
                                 nickname?: string | null;
@@ -167697,6 +171679,13 @@ export interface operations {
                                 /** @description Who's going, for people who can see the club (a preview in lists, everyone on the event page); null for everyone else, who see going_count */
                                 goers?: {
                                     avatar_url?: string | null;
+                                    /** CoachBadge */
+                                    coach_badge?: {
+                                        /** @description Names of the published boxes they coach at */
+                                        coach_at: string[];
+                                        /** @description Owns an independent coach's practice */
+                                        independent: boolean;
+                                    } | null;
                                     /** Format: uuid */
                                     id: string;
                                     nickname?: string | null;
@@ -167731,6 +171720,13 @@ export interface operations {
                                      */
                                     person?: {
                                         avatar_url?: string | null;
+                                        /** CoachBadge */
+                                        coach_badge?: {
+                                            /** @description Names of the published boxes they coach at */
+                                            coach_at: string[];
+                                            /** @description Owns an independent coach's practice */
+                                            independent: boolean;
+                                        } | null;
                                         /** Format: uuid */
                                         id: string;
                                         nickname?: string | null;
@@ -167747,6 +171743,13 @@ export interface operations {
                                     /** CommunityAuthor */
                                     inviter: {
                                         avatar_url?: string | null;
+                                        /** CoachBadge */
+                                        coach_badge?: {
+                                            /** @description Names of the published boxes they coach at */
+                                            coach_at: string[];
+                                            /** @description Owns an independent coach's practice */
+                                            independent: boolean;
+                                        } | null;
                                         /** Format: uuid */
                                         id: string;
                                         nickname?: string | null;
@@ -167925,6 +171928,13 @@ export interface operations {
                             /** CommunityAuthor */
                             author: {
                                 avatar_url?: string | null;
+                                /** CoachBadge */
+                                coach_badge?: {
+                                    /** @description Names of the published boxes they coach at */
+                                    coach_at: string[];
+                                    /** @description Owns an independent coach's practice */
+                                    independent: boolean;
+                                } | null;
                                 /** Format: uuid */
                                 id: string;
                                 nickname?: string | null;
@@ -168007,6 +172017,13 @@ export interface operations {
                                 /** @description Who's going, for people who can see the club (a preview in lists, everyone on the event page); null for everyone else, who see going_count */
                                 goers?: {
                                     avatar_url?: string | null;
+                                    /** CoachBadge */
+                                    coach_badge?: {
+                                        /** @description Names of the published boxes they coach at */
+                                        coach_at: string[];
+                                        /** @description Owns an independent coach's practice */
+                                        independent: boolean;
+                                    } | null;
                                     /** Format: uuid */
                                     id: string;
                                     nickname?: string | null;
@@ -168041,6 +172058,13 @@ export interface operations {
                                      */
                                     person?: {
                                         avatar_url?: string | null;
+                                        /** CoachBadge */
+                                        coach_badge?: {
+                                            /** @description Names of the published boxes they coach at */
+                                            coach_at: string[];
+                                            /** @description Owns an independent coach's practice */
+                                            independent: boolean;
+                                        } | null;
                                         /** Format: uuid */
                                         id: string;
                                         nickname?: string | null;
@@ -168057,6 +172081,13 @@ export interface operations {
                                     /** CommunityAuthor */
                                     inviter: {
                                         avatar_url?: string | null;
+                                        /** CoachBadge */
+                                        coach_badge?: {
+                                            /** @description Names of the published boxes they coach at */
+                                            coach_at: string[];
+                                            /** @description Owns an independent coach's practice */
+                                            independent: boolean;
+                                        } | null;
                                         /** Format: uuid */
                                         id: string;
                                         nickname?: string | null;
@@ -172867,6 +176898,13 @@ export interface operations {
                             /** CommunityAuthor */
                             author: {
                                 avatar_url?: string | null;
+                                /** CoachBadge */
+                                coach_badge?: {
+                                    /** @description Names of the published boxes they coach at */
+                                    coach_at: string[];
+                                    /** @description Owns an independent coach's practice */
+                                    independent: boolean;
+                                } | null;
                                 /** Format: uuid */
                                 id: string;
                                 nickname?: string | null;
@@ -172949,6 +176987,13 @@ export interface operations {
                                 /** @description Who's going, for people who can see the club (a preview in lists, everyone on the event page); null for everyone else, who see going_count */
                                 goers?: {
                                     avatar_url?: string | null;
+                                    /** CoachBadge */
+                                    coach_badge?: {
+                                        /** @description Names of the published boxes they coach at */
+                                        coach_at: string[];
+                                        /** @description Owns an independent coach's practice */
+                                        independent: boolean;
+                                    } | null;
                                     /** Format: uuid */
                                     id: string;
                                     nickname?: string | null;
@@ -172983,6 +177028,13 @@ export interface operations {
                                      */
                                     person?: {
                                         avatar_url?: string | null;
+                                        /** CoachBadge */
+                                        coach_badge?: {
+                                            /** @description Names of the published boxes they coach at */
+                                            coach_at: string[];
+                                            /** @description Owns an independent coach's practice */
+                                            independent: boolean;
+                                        } | null;
                                         /** Format: uuid */
                                         id: string;
                                         nickname?: string | null;
@@ -172999,6 +177051,13 @@ export interface operations {
                                     /** CommunityAuthor */
                                     inviter: {
                                         avatar_url?: string | null;
+                                        /** CoachBadge */
+                                        coach_badge?: {
+                                            /** @description Names of the published boxes they coach at */
+                                            coach_at: string[];
+                                            /** @description Owns an independent coach's practice */
+                                            independent: boolean;
+                                        } | null;
                                         /** Format: uuid */
                                         id: string;
                                         nickname?: string | null;
@@ -173186,6 +177245,13 @@ export interface operations {
                             /** CommunityAuthor */
                             author: {
                                 avatar_url?: string | null;
+                                /** CoachBadge */
+                                coach_badge?: {
+                                    /** @description Names of the published boxes they coach at */
+                                    coach_at: string[];
+                                    /** @description Owns an independent coach's practice */
+                                    independent: boolean;
+                                } | null;
                                 /** Format: uuid */
                                 id: string;
                                 nickname?: string | null;
@@ -173236,6 +177302,13 @@ export interface operations {
                             /** CommunityAuthor */
                             author: {
                                 avatar_url?: string | null;
+                                /** CoachBadge */
+                                coach_badge?: {
+                                    /** @description Names of the published boxes they coach at */
+                                    coach_at: string[];
+                                    /** @description Owns an independent coach's practice */
+                                    independent: boolean;
+                                } | null;
                                 /** Format: uuid */
                                 id: string;
                                 nickname?: string | null;
@@ -173299,6 +177372,13 @@ export interface operations {
                             /** CommunityAuthor */
                             author: {
                                 avatar_url?: string | null;
+                                /** CoachBadge */
+                                coach_badge?: {
+                                    /** @description Names of the published boxes they coach at */
+                                    coach_at: string[];
+                                    /** @description Owns an independent coach's practice */
+                                    independent: boolean;
+                                } | null;
                                 /** Format: uuid */
                                 id: string;
                                 nickname?: string | null;
@@ -173381,6 +177461,13 @@ export interface operations {
                                 /** @description Who's going, for people who can see the club (a preview in lists, everyone on the event page); null for everyone else, who see going_count */
                                 goers?: {
                                     avatar_url?: string | null;
+                                    /** CoachBadge */
+                                    coach_badge?: {
+                                        /** @description Names of the published boxes they coach at */
+                                        coach_at: string[];
+                                        /** @description Owns an independent coach's practice */
+                                        independent: boolean;
+                                    } | null;
                                     /** Format: uuid */
                                     id: string;
                                     nickname?: string | null;
@@ -173415,6 +177502,13 @@ export interface operations {
                                      */
                                     person?: {
                                         avatar_url?: string | null;
+                                        /** CoachBadge */
+                                        coach_badge?: {
+                                            /** @description Names of the published boxes they coach at */
+                                            coach_at: string[];
+                                            /** @description Owns an independent coach's practice */
+                                            independent: boolean;
+                                        } | null;
                                         /** Format: uuid */
                                         id: string;
                                         nickname?: string | null;
@@ -173431,6 +177525,13 @@ export interface operations {
                                     /** CommunityAuthor */
                                     inviter: {
                                         avatar_url?: string | null;
+                                        /** CoachBadge */
+                                        coach_badge?: {
+                                            /** @description Names of the published boxes they coach at */
+                                            coach_at: string[];
+                                            /** @description Owns an independent coach's practice */
+                                            independent: boolean;
+                                        } | null;
                                         /** Format: uuid */
                                         id: string;
                                         nickname?: string | null;
@@ -174059,6 +178160,13 @@ export interface operations {
                                 /** CommunityAuthor */
                                 person: {
                                     avatar_url?: string | null;
+                                    /** CoachBadge */
+                                    coach_badge?: {
+                                        /** @description Names of the published boxes they coach at */
+                                        coach_at: string[];
+                                        /** @description Owns an independent coach's practice */
+                                        independent: boolean;
+                                    } | null;
                                     /** Format: uuid */
                                     id: string;
                                     nickname?: string | null;
@@ -174076,6 +178184,13 @@ export interface operations {
                                 /** CommunityAuthor */
                                 person: {
                                     avatar_url?: string | null;
+                                    /** CoachBadge */
+                                    coach_badge?: {
+                                        /** @description Names of the published boxes they coach at */
+                                        coach_at: string[];
+                                        /** @description Owns an independent coach's practice */
+                                        independent: boolean;
+                                    } | null;
                                     /** Format: uuid */
                                     id: string;
                                     nickname?: string | null;
@@ -174256,6 +178371,8 @@ export interface operations {
                             id: string;
                             name: string;
                             package_type: string;
+                            /** @description ADR-871: the relation with the box the package gives (classes: member; online programming: athlete) */
+                            relation_grants?: ("member" | "athlete")[];
                             /** @description The package's in-person services (ADR-256): the store apps sell only packages with one */
                             services: {
                                 [key: string]: unknown;
@@ -174263,6 +178380,8 @@ export interface operations {
                         }[];
                         /** @description The provider members pay through, or null when online payment is off */
                         provider: string | null;
+                        /** @description ADR-871: a box (gym) or an independent coach, for the relation's words */
+                        provider_kind?: string;
                         withdrawal_days: number | null;
                     };
                 };

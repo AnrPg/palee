@@ -46,6 +46,7 @@ defmodule Palee.Community.Ports.SocialStore do
   @callback get_profile_card(context(), id()) :: map() | nil
   @callback put_profile_card(context(), id(), map()) :: {:ok, map()} | {:error, term()}
   @callback profile_box(context(), id()) :: map() | nil
+  @callback coach_badges(context(), [id()]) :: %{optional(id()) => map()}
   @callback profile_workouts(context(), id(), pos_integer()) :: [map()]
   @callback profile_progress(context(), id()) :: map() | nil
   @callback booking_sharer_ids(context()) :: [id()]

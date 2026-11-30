@@ -192,3 +192,27 @@ export function payErrorKey(error: unknown): string | null {
   if (!(error instanceof ApiError)) return null;
   return PAY_ERRORS[error.payload.code ?? ""] ?? null;
 }
+
+type RelationGrantsLike = { relation_grants?: ("member" | "athlete")[] | null };
+
+/**
+ * ADR-871: «Πώς θα προπονείσαι;» shows only when the box sells both ways
+ * (packages with classes and packages with online programming).
+ */
+export function offersBothRelations(packages: RelationGrantsLike[]) {
+  const grants = new Set(packages.flatMap((pkg) => pkg.relation_grants ?? []));
+  return grants.has("member") && grants.has("athlete");
+}
+
+/**
+ * The packages for a chosen relation: «Μέλος box» the ones with classes,
+ * «Online αθλητής» the ones with online programming, both (or none chosen)
+ * all of them. A package that gives neither (a shop credit, an event) stays.
+ */
+export function packagesForRelation<T extends RelationGrantsLike>(packages: T[], relation: "member" | "athlete" | "both" | null): T[] {
+  if (!relation || relation === "both") return packages;
+  return packages.filter((pkg) => {
+    const grants = pkg.relation_grants ?? [];
+    return grants.length === 0 || grants.includes(relation);
+  });
+}

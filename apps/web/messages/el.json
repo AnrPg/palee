@@ -109,7 +109,8 @@
     "switchProfile": "Αλλαγή προφίλ",
     "spaces": "Χώροι",
     "leads": "Ενδιαφερόμενοι",
-    "trainingProgrammes": "Προγράμματα προπόνησης"
+    "trainingProgrammes": "Προγράμματα προπόνησης",
+    "coachTab": "Coach"
   },
   "Profile": {
     "eyebrow": "Λογαριασμός",
@@ -6804,7 +6805,10 @@
     "cardCollect": "Είσπραξη",
     "cardFollowers": "{count, plural, one {# ακόλουθος} other {# ακόλουθοι}}",
     "cardSharedBox": "Κοινό box: {name}",
-    "cardBox": "Box: {name}"
+    "cardBox": "Box: {name}",
+    "joinCoach": "Κάνε τον coach σου",
+    "coachBadgeIndependent": "Ανεξάρτητος coach",
+    "coachBadgeAt": "Coach στο {box}"
   },
   "BoxPage": {
     "allWeek": "Όλη η εβδομάδα",
@@ -21868,5 +21872,51 @@
     "notOnTop": "Η ενέργεια άλλαξε σε άλλη καρτέλα. Δες το μενού για την τελευταία.",
     "refusedUndo": "{reason, select, forbidden {Δεν έχεις πια δικαίωμα γι’ αυτή την ενέργεια, οπότε δεν αναιρείται.} not_found {Αυτό που άλλαξες δεν υπάρχει πια.} other {Αυτή η ενέργεια δεν μπορεί πια να αναιρεθεί.}}",
     "refusedRedo": "{reason, select, forbidden {Δεν έχεις πια δικαίωμα γι’ αυτή την ενέργεια, οπότε δεν επαναλαμβάνεται.} not_found {Αυτό που άλλαξες δεν υπάρχει πια.} other {Αυτή η ενέργεια δεν μπορεί πια να επαναληφθεί.}}"
+  },
+  "TrainingRelation": {
+    "member": "Μέλος box",
+    "athlete": "Online αθλητής",
+    "both": "Μέλος box και online αθλητής",
+    "coachMember": "Από κοντά",
+    "coachBoth": "Από κοντά και online",
+    "memberDescription": "Έρχεσαι στο box και κλείνεις θέση σε τμήματα.",
+    "athleteDescription": "Ο coach σου σού στέλνει πρόγραμμα και προπονείσαι όπου θες.",
+    "bothDescription": "Κλείνεις θέση σε τμήματα του box και παίρνεις προσωπικό πρόγραμμα.",
+    "coachMemberDescription": "Κλείνεις ραντεβού με τον coach σου.",
+    "coachAthleteDescription": "Ο coach σου σού στέλνει πρόγραμμα και προπονείσαι όπου θες.",
+    "coachBothDescription": "Κλείνεις ραντεβού και παίρνεις προσωπικό πρόγραμμα.",
+    "notOffered": "Δεν προσφέρεται ακόμη",
+    "current": "Τώρα",
+    "change": "Αλλαγή",
+    "changeNamed": "Αλλαγή του πώς προπονείσαι με {box}",
+    "waitingShort": "αίτημα εστάλη",
+    "sheetTitle": "Πώς προπονείσαι με {box}",
+    "chooseLegend": "Διάλεξε πώς προπονείσαι με {box}",
+    "dropsClassesWarning": "Οι κρατήσεις σου σε τμήματα θα ακυρωθούν.",
+    "dropsSessionsWarning": "Τα ραντεβού σου θα ακυρωθούν.",
+    "startAfterBookings": "Ξεκίνα μετά τις κρατήσεις σου",
+    "startNow": "Ξεκίνα τώρα",
+    "startsAfterBookings": "Ξεκινά στις {date}, μετά τις κρατήσεις σου, που μένουν.",
+    "howItChanges": "Αν τα πακέτα σου την καλύπτουν, αλλάζει αμέσως. Αλλιώς στέλνεται αίτημα.",
+    "save": "Αποθήκευση",
+    "done": "Εντάξει",
+    "outcomeChanged": "Έγινε. Τώρα είσαι «{relation}».",
+    "outcomeScheduled": "Από {date} θα είσαι «{relation}».",
+    "outcomeRequested": "Το αίτημα στάλθηκε. Θα ειδοποιηθείς όταν απαντηθεί.",
+    "requestWaiting": "Το αίτημά σου για «{relation}» περιμένει απάντηση.",
+    "requestScheduled": "Από {date} θα είσαι «{relation}».",
+    "cancelRequest": "Ακύρωση αιτήματος",
+    "staffTitle": "{count, plural, one {# άτομο ζητά άλλη σχέση} other {# άτομα ζητούν άλλη σχέση}}",
+    "staffSomeone": "Κάποιος",
+    "staffChange": "{from} → {to}",
+    "staffWants": "Θέλει «{to}»",
+    "staffAsked": "ζήτησε {date}",
+    "staffStarts": "από {date}",
+    "staffAccept": "Αποδοχή",
+    "staffDecline": "Απόρριψη",
+    "staffAcceptNamed": "{name}: αποδοχή αιτήματος",
+    "staffDeclineNamed": "{name}: απόρριψη αιτήματος",
+    "chooseTitle": "Πώς θα προπονείσαι;",
+    "allPackages": "Όλα τα πακέτα"
   }
 }

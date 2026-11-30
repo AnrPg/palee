@@ -183,6 +183,10 @@ defmodule Palee.Finance.Ports.FinanceStore do
   @callback rejoin_after_leaving(Ecto.UUID.t()) :: {:ok, map() | nil} | {:error, term()}
   @doc "Refreshes every snapshot; returns the memberships that lost access."
   @callback refresh_entitlement_snapshots() :: [map()]
+  @doc "ADR-871: the relation grants (`[:member | :athlete]`) of each package active today."
+  @callback active_relation_grants(Ecto.UUID.t()) :: [[atom()]]
+  @doc "ADR-871: whether the box in scope sells online programming."
+  @callback offers_online_programming?() :: boolean()
   @doc "ADR-612: settles what is owed on an invoice with a non-cash forgiveness credit."
   @callback forgive_invoice(Ecto.UUID.t(), Ecto.UUID.t(), map()) ::
               {:ok, map()} | {:error, term()}

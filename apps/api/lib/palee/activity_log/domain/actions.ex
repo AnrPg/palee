@@ -48,6 +48,8 @@ defmodule Palee.ActivityLog.Domain.Actions do
     "lead.opt_out" => :members,
     "join_request.accept" => :members,
     "join_request.decline" => :members,
+    "relation_request.accept" => :members,
+    "relation_request.decline" => :members,
     "follower_invite.send" => :members,
     "trial.accept" => :members,
     "trial.decline" => :members,

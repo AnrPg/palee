@@ -109,7 +109,8 @@
     "switchProfile": "Profil wechseln",
     "spaces": "Räume",
     "leads": "Interessenten",
-    "trainingProgrammes": "Trainingsprogramme"
+    "trainingProgrammes": "Trainingsprogramme",
+    "coachTab": "Coach"
   },
   "Profile": {
     "eyebrow": "Profil",
@@ -6804,7 +6805,10 @@
     "cardCollect": "Kassieren",
     "cardFollowers": "{count, plural, one {# Follower} other {# Follower}}",
     "cardSharedBox": "Gemeinsame Box: {name}",
-    "cardBox": "Box: {name}"
+    "cardBox": "Box: {name}",
+    "joinCoach": "Mach ihn zu deinem Coach",
+    "coachBadgeIndependent": "Unabhängiger Coach",
+    "coachBadgeAt": "Coach bei {box}"
   },
   "BoxPage": {
     "allWeek": "Ganze Woche",
@@ -21868,5 +21872,51 @@
     "notOnTop": "Die Aktion hat sich in einem anderen Tab geändert. Die letzte steht im Menü.",
     "refusedUndo": "{reason, select, forbidden {Du hast für diese Aktion keine Berechtigung mehr, daher wird sie nicht rückgängig gemacht.} not_found {Was du geändert hast, gibt es nicht mehr.} other {Diese Aktion lässt sich nicht mehr rückgängig machen.}}",
     "refusedRedo": "{reason, select, forbidden {Du hast für diese Aktion keine Berechtigung mehr, daher wird sie nicht wiederholt.} not_found {Was du geändert hast, gibt es nicht mehr.} other {Diese Aktion lässt sich nicht mehr wiederholen.}}"
+  },
+  "TrainingRelation": {
+    "member": "Box-Mitglied",
+    "athlete": "Online-Athlet",
+    "both": "Box-Mitglied und Online-Athlet",
+    "coachMember": "Vor Ort",
+    "coachBoth": "Vor Ort und online",
+    "memberDescription": "Du kommst in die Box und buchst Kurse.",
+    "athleteDescription": "Dein Coach schickt dir ein Programm und du trainierst, wo du willst.",
+    "bothDescription": "Du buchst Kurse in der Box und bekommst ein persönliches Programm.",
+    "coachMemberDescription": "Du buchst Termine mit deinem Coach.",
+    "coachAthleteDescription": "Dein Coach schickt dir ein Programm und du trainierst, wo du willst.",
+    "coachBothDescription": "Du buchst Termine und bekommst ein persönliches Programm.",
+    "notOffered": "Noch nicht im Angebot",
+    "current": "Aktuell",
+    "change": "Ändern",
+    "changeNamed": "Ändern, wie du mit {box} trainierst",
+    "waitingShort": "Anfrage gesendet",
+    "sheetTitle": "Wie du mit {box} trainierst",
+    "chooseLegend": "Wähle, wie du mit {box} trainierst",
+    "dropsClassesWarning": "Deine gebuchten Kurse werden storniert.",
+    "dropsSessionsWarning": "Deine gebuchten Termine werden storniert.",
+    "startAfterBookings": "Nach deinen Buchungen starten",
+    "startNow": "Jetzt starten",
+    "startsAfterBookings": "Es beginnt am {date}, nach deinen Buchungen, die bleiben.",
+    "howItChanges": "Wenn deine Pakete es abdecken, ändert es sich sofort. Sonst geht eine Anfrage raus.",
+    "save": "Speichern",
+    "done": "Fertig",
+    "outcomeChanged": "Erledigt. Du bist jetzt «{relation}».",
+    "outcomeScheduled": "Ab {date} bist du «{relation}».",
+    "outcomeRequested": "Anfrage gesendet. Du bekommst eine Benachrichtigung, sobald sie beantwortet ist.",
+    "requestWaiting": "Deine Anfrage für «{relation}» wartet auf Antwort.",
+    "requestScheduled": "Ab {date} bist du «{relation}».",
+    "cancelRequest": "Anfrage zurückziehen",
+    "staffTitle": "{count, plural, one {# Person möchte eine andere Beziehung} other {# Personen möchten eine andere Beziehung}}",
+    "staffSomeone": "Jemand",
+    "staffChange": "{from} → {to}",
+    "staffWants": "Möchte «{to}»",
+    "staffAsked": "gefragt am {date}",
+    "staffStarts": "ab {date}",
+    "staffAccept": "Annehmen",
+    "staffDecline": "Ablehnen",
+    "staffAcceptNamed": "Anfrage von {name} annehmen",
+    "staffDeclineNamed": "Anfrage von {name} ablehnen",
+    "chooseTitle": "Wie wirst du trainieren?",
+    "allPackages": "Alle Pakete"
   }
 }

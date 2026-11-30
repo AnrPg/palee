@@ -109,7 +109,8 @@
     "switchProfile": "Profiel wisselen",
     "spaces": "Ruimtes",
     "leads": "Geïnteresseerden",
-    "trainingProgrammes": "Trainingsprogramma’s"
+    "trainingProgrammes": "Trainingsprogramma’s",
+    "coachTab": "Coach"
   },
   "Profile": {
     "eyebrow": "Profiel",
@@ -6804,7 +6805,10 @@
     "cardCollect": "Innen",
     "cardFollowers": "{count, plural, one {# volger} other {# volgers}}",
     "cardSharedBox": "Gedeelde box: {name}",
-    "cardBox": "Box: {name}"
+    "cardBox": "Box: {name}",
+    "joinCoach": "Maak hem je coach",
+    "coachBadgeIndependent": "Onafhankelijke coach",
+    "coachBadgeAt": "Coach bij {box}"
   },
   "BoxPage": {
     "allWeek": "Hele week",
@@ -21868,5 +21872,51 @@
     "notOnTop": "De actie is in een ander tabblad veranderd. Kijk in het menu voor de laatste.",
     "refusedUndo": "{reason, select, forbidden {Je hebt geen recht meer op deze actie, dus die wordt niet ongedaan gemaakt.} not_found {Wat je hebt gewijzigd, bestaat niet meer.} other {Deze actie kan niet meer ongedaan worden gemaakt.}}",
     "refusedRedo": "{reason, select, forbidden {Je hebt geen recht meer op deze actie, dus die wordt niet opnieuw gedaan.} not_found {Wat je hebt gewijzigd, bestaat niet meer.} other {Deze actie kan niet meer opnieuw worden gedaan.}}"
+  },
+  "TrainingRelation": {
+    "member": "Boxlid",
+    "athlete": "Online atleet",
+    "both": "Boxlid en online atleet",
+    "coachMember": "Op locatie",
+    "coachBoth": "Op locatie en online",
+    "memberDescription": "Je komt naar de box en boekt lessen.",
+    "athleteDescription": "Je coach stuurt je een programma en je traint waar je wilt.",
+    "bothDescription": "Je boekt lessen in de box en krijgt een persoonlijk programma.",
+    "coachMemberDescription": "Je boekt sessies met je coach.",
+    "coachAthleteDescription": "Je coach stuurt je een programma en je traint waar je wilt.",
+    "coachBothDescription": "Je boekt sessies en krijgt een persoonlijk programma.",
+    "notOffered": "Nog niet aangeboden",
+    "current": "Nu",
+    "change": "Wijzigen",
+    "changeNamed": "Wijzig hoe je traint met {box}",
+    "waitingShort": "verzoek verstuurd",
+    "sheetTitle": "Hoe je traint met {box}",
+    "chooseLegend": "Kies hoe je traint met {box}",
+    "dropsClassesWarning": "Je geboekte lessen worden geannuleerd.",
+    "dropsSessionsWarning": "Je geboekte sessies worden geannuleerd.",
+    "startAfterBookings": "Begin na je boekingen",
+    "startNow": "Nu beginnen",
+    "startsAfterBookings": "Het begint op {date}, na je boekingen, die blijven staan.",
+    "howItChanges": "Als je pakketten het al dekken, verandert het meteen. Anders gaat er een verzoek uit.",
+    "save": "Opslaan",
+    "done": "Klaar",
+    "outcomeChanged": "Klaar. Je bent nu «{relation}».",
+    "outcomeScheduled": "Vanaf {date} ben je «{relation}».",
+    "outcomeRequested": "Verzoek verstuurd. Je krijgt een melding zodra het beantwoord is.",
+    "requestWaiting": "Je verzoek voor «{relation}» wacht op antwoord.",
+    "requestScheduled": "Vanaf {date} ben je «{relation}».",
+    "cancelRequest": "Verzoek intrekken",
+    "staffTitle": "{count, plural, one {# persoon wil een andere relatie} other {# mensen willen een andere relatie}}",
+    "staffSomeone": "Iemand",
+    "staffChange": "{from} → {to}",
+    "staffWants": "Wil «{to}»",
+    "staffAsked": "gevraagd op {date}",
+    "staffStarts": "vanaf {date}",
+    "staffAccept": "Accepteren",
+    "staffDecline": "Weigeren",
+    "staffAcceptNamed": "Verzoek van {name} accepteren",
+    "staffDeclineNamed": "Verzoek van {name} weigeren",
+    "chooseTitle": "Hoe ga je trainen?",
+    "allPackages": "Alle pakketten"
   }
 }

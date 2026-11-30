@@ -47,6 +47,9 @@ defmodule Palee.Application.Payments.OnlineSales do
                |> Map.put(:how, PackageSale.how(&1, offer)))
            ),
          own_only: view.own_only,
+         # ADR-871: «Μέλος box» or «Από κοντά» in the relation choice.
+         provider_kind:
+           Palee.Organizations.get_provider_kind(%{organization_id: context.organization_id}),
          online_payments: Payments.available?(context, "packages"),
          provider: Payments.provider(context),
          withdrawal_days: if(withdrawal_applies?(context), do: Withdrawal.days())
@@ -155,6 +158,15 @@ defmodule Palee.Application.Payments.OnlineSales do
       :currency
     ])
     |> Map.put(:services, Map.take(package[:fields] || %{}, @service_fields))
+    # ADR-871: which relation with the box it gives («Μέλος box», «Online
+    # αθλητής»), so «Γίνε μέλος» shows the packages of the chosen one.
+    |> Map.put(
+      :relation_grants,
+      package
+      |> Map.get(:params)
+      |> Palee.Finance.Domain.PackageRelationGrant.of()
+      |> Enum.map(&to_string/1)
+    )
   end
 
   # ADR-553: the viewer's own package («Ανανέωση», «Το πακέτο συνδρομής σου είναι X»).

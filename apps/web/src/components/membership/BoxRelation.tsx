@@ -21,7 +21,10 @@ import { localizeError } from "@/i18n/presentation";
 import { useUiTranslations } from "@/i18n/ui";
 import { useUiLocale } from "@/i18n/use-ui-locale";
 import { formatMinorUnits } from "@/lib/finance-accounting";
-import { ORGANIZATION_MEMBERSHIPS_KEY } from "@/lib/organization-slug";
+import { relationOfRoles } from "@/api/box-relations";
+import { useRelationLabel } from "@/components/box-relation/RelationCards";
+import { ORGANIZATION_MEMBERSHIPS_KEY, useOrganizationMemberships } from "@/lib/organization-slug";
+import { membershipRoles } from "@/lib/role-navigation";
 import { useMediaQuery } from "@/lib/use-media-query";
 
 /**
@@ -71,6 +74,18 @@ function ChevronDown() {
 type BoxFacts = { slug: string; name: string; organizationId: string; kind: ProviderKind };
 
 /**
+ * ADR-871: the person's relation with the box in the provider's words
+ * («Μέλος box», «Online αθλητής», «Από κοντά» …); `fallback` while unknown.
+ */
+function useRelationTitle(box: BoxFacts, fallback: string) {
+  const memberships = useOrganizationMemberships();
+  const label = useRelationLabel();
+  const entry = (Array.isArray(memberships.data) ? memberships.data : []).find((membership) => membership.organization.slug === box.slug);
+  const relation = entry ? relationOfRoles(membershipRoles(entry)) : null;
+  return relation ? label(relation, box.kind) : fallback;
+}
+
+/**
  * «Μέλος box ▾»: what the membership is (package and its last day, «Οι
  * πληρωμές μου») and «Αποχώρηση από το box…». A sheet on phones, a small
  * popover beside «Μήνυμα» on desktop (pick 8).
@@ -84,7 +99,8 @@ export function MembershipButton({ box, short = false, testId = "box-membership"
   const [leaving, setLeaving] = useState(false);
   const { provider } = useBoxBilling(box.slug, open || leaving);
   const current = provider?.subscriptions?.find((entry) => entry.current) ?? null;
-  const label = short ? t("memberShort", { kind: box.kind }) : t("member", { kind: box.kind });
+  const title = useRelationTitle(box, t("member", { kind: box.kind }));
+  const label = short ? t("memberShort", { kind: box.kind }) : title;
 
   const panel = (
     <div className="flex flex-col gap-3" data-testid={`${testId}-panel`}>
@@ -135,13 +151,13 @@ export function MembershipButton({ box, short = false, testId = "box-membership"
       {open && desktop ? (
         <Popover anchorRef={anchorRef} open onClose={() => setOpen(false)} role="dialog" ariaLabel={t("menuAria", { name: box.name })} width={300} align="end">
           <div className="p-4">
-            <p className="mb-2 text-sm font-extrabold" style={{ color: "var(--text)" }}>{t("member", { kind: box.kind })}</p>
+            <p className="mb-2 text-sm font-extrabold" style={{ color: "var(--text)" }}>{title}</p>
             {panel}
           </div>
         </Popover>
       ) : null}
       {open && !desktop ? (
-        <Dialog onClose={() => setOpen(false)} title={t("member", { kind: box.kind })} description={box.name} size="sm">
+        <Dialog onClose={() => setOpen(false)} title={title} description={box.name} size="sm">
           {panel}
         </Dialog>
       ) : null}
@@ -160,6 +176,7 @@ export function BoxRelationCard({ box, staff }: { box: BoxFacts; staff: boolean 
   const [leaving, setLeaving] = useState(false);
   const { provider } = useBoxBilling(box.slug, !staff);
   const current = provider?.subscriptions?.find((entry) => entry.current) ?? null;
+  const title = useRelationTitle(box, t("member", { kind: box.kind }));
 
   return (
     <section className="rounded-3xl p-5" style={{ background: "var(--panel)", border: "1px solid var(--border)" }} data-testid="box-relation-card">
@@ -167,7 +184,7 @@ export function BoxRelationCard({ box, staff }: { box: BoxFacts; staff: boolean 
       <div className="flex flex-col gap-4">
         {staff ? null : (
           <Line
-            title={t("member", { kind: box.kind })}
+            title={title}
             hint={current?.package_name ? (current.ends_on ? t("packageUntil", { name: current.package_name, date: formatDate(locale, current.ends_on) }) : current.package_name) : t("noPackage")}
           >
             <button

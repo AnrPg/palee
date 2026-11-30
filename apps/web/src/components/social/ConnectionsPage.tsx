@@ -28,6 +28,7 @@ import { MembershipButton } from "@/components/membership/BoxRelation";
 import { FollowRequestsRow } from "@/components/social/FollowRequestsRow";
 import { PeopleResults, PeopleSearchField } from "@/components/social/PeopleSearch";
 import { PersonAvatar } from "@/components/social/PersonAvatar";
+import { CoachBadges } from "@/components/social/CoachBadges";
 import { BuddyBadge } from "@/components/social/SocialBits";
 import { CONNECTIONS_TABS, connectionsTab, isPeopleSearch, type ConnectionsTab } from "@/components/social/social-model";
 import { useSocialSummary } from "@/components/social/use-social";
@@ -265,7 +266,7 @@ function People({ type }: { type: "user" | "organization" }) {
                   }}
                 />
               ) : (
-                <JoinBoxButton slug={entry.box.slug} status={entry.box.my_join} />
+                <JoinBoxButton slug={entry.box.slug} status={entry.box.my_join} kind={entry.box.provider_kind} />
               )}
               <FollowButton targetType="organization" targetId={entry.box.organization_id} initialStatus={entry.status} quiet />
             </Row>
@@ -280,11 +281,16 @@ function People({ type }: { type: "user" | "organization" }) {
 function PersonRow({ entry, marker = true, children }: { entry: FollowEntry; marker?: boolean; children: React.ReactNode }) {
   const person = entry.person!;
   const detail =
-    person.handle || (marker && person.buddy) ? (
-      <span className="flex min-w-0 items-center gap-1.5 text-xs" style={{ color: "var(--dim)" }}>
-        {person.handle ? <span className="truncate">@{person.handle}</span> : null}
-        {marker && person.buddy ? <BuddyBadge /> : null}
-      </span>
+    person.handle || (marker && person.buddy) || person.coach_badge ? (
+      <>
+        <CoachBadges badge={person.coach_badge} />
+        {person.handle || (marker && person.buddy) ? (
+          <span className="flex min-w-0 items-center gap-1.5 text-xs" style={{ color: "var(--dim)" }}>
+            {person.handle ? <span className="truncate">@{person.handle}</span> : null}
+            {marker && person.buddy ? <BuddyBadge /> : null}
+          </span>
+        ) : null}
+      </>
     ) : null;
   return (
     <Row href={`/people/${person.id}`} personId={person.id} name={person.nickname ?? "?"} image={person.avatar_url} detail={detail}>

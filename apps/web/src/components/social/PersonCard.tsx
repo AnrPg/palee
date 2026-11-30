@@ -15,6 +15,7 @@ import { useSession } from "@/components/session-provider";
 import { profileHref } from "@/components/social/AvatarViewer";
 import { FollowButton } from "@/components/social/FollowButton";
 import { PersonAvatar } from "@/components/social/PersonAvatar";
+import { CoachBadges, type CoachBadge } from "@/components/social/CoachBadges";
 import { Dialog } from "@/components/ui/Dialog";
 import { useAnchoredPosition } from "@/components/ui/floating";
 import { Layer } from "@/components/ui/Layer";
@@ -233,12 +234,23 @@ export function PersonCardBody({ personId, name, onNavigate }: { personId: strin
   );
 }
 
-function CardHeader({ name, handle, url }: { name: string; handle?: string | null; url?: string | null }) {
+function CardHeader({
+  name,
+  handle,
+  url,
+  badge,
+}: {
+  name: string;
+  handle?: string | null;
+  url?: string | null;
+  badge?: CoachBadge | null;
+}) {
   return (
     <div className="flex items-center gap-3">
       <PersonAvatar name={name} url={url} size={56} />
       <p className="min-w-0">
         <span className="block truncate text-base font-extrabold">{name}</span>
+        <CoachBadges badge={badge} />
         {handle ? (
           <span className="block truncate text-xs" style={{ color: "var(--dim)" }}>
             @{handle}
@@ -290,7 +302,7 @@ function StaffCardBody({ personId, name, pathname, onNavigate }: { personId: str
 
   return (
     <div className="grid gap-3">
-      <CardHeader name={data?.person.nickname ?? name} handle={data?.person.handle} url={data?.person.avatar_url} />
+      <CardHeader name={data?.person.nickname ?? name} handle={data?.person.handle} url={data?.person.avatar_url} badge={data?.person.coach_badge} />
       {card.isPending ? (
         <p className="text-xs" style={{ color: "var(--dim)" }}>
           {ui("loading33ce417")}
@@ -383,7 +395,7 @@ function MemberCardBody({ personId, name, onNavigate }: { personId: string; name
 
   return (
     <div className="grid gap-3">
-      <CardHeader name={data?.nickname ?? name} handle={data?.handle} url={data?.avatar_url} />
+      <CardHeader name={data?.nickname ?? name} handle={data?.handle} url={data?.avatar_url} badge={data?.coach_badge} />
       {person.isPending ? (
         <p className="text-xs" style={{ color: "var(--dim)" }}>
           {ui("loading33ce417")}

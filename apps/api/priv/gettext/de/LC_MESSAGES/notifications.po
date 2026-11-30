@@ -1111,3 +1111,57 @@ msgstr "Abgelaufen"
 
 msgid "Open Palee to see your class."
 msgstr "Öffne Palee, um deine Stunde zu sehen."
+
+msgid "Now that %{packages} is active, you are «%{relation}» at %{box}: %{what}."
+msgstr "Da %{packages} jetzt aktiv ist, bist du bei %{box} «%{relation}»: %{what}."
+
+msgid "%{box} accepted your request: you are «%{relation}» now, %{what}."
+msgstr "%{box} hat deine Anfrage angenommen: Du bist jetzt «%{relation}», %{what}."
+
+msgid "From today you are «%{relation}» at %{box}: %{what}."
+msgstr "Ab heute bist du bei %{box} «%{relation}»: %{what}."
+
+msgid "Your relation with %{box}"
+msgstr "Deine Beziehung zu %{box}"
+
+msgid "A relation change to answer"
+msgstr "Eine Änderung der Beziehung zu beantworten"
+
+msgid "%{nickname} asks to become «%{relation}»."
+msgstr "%{nickname} möchte «%{relation}» werden."
+
+msgid "Your request for another relation"
+msgstr "Deine Anfrage für eine andere Beziehung"
+
+msgid "%{box} did not accept «%{relation}». You can write to the box."
+msgstr "%{box} hat «%{relation}» nicht angenommen. Du kannst der Box schreiben."
+
+msgid "In person"
+msgstr "Vor Ort"
+
+msgid "In person and online"
+msgstr "Vor Ort und online"
+
+msgid "Box member"
+msgstr "Box-Mitglied"
+
+msgid "Online athlete"
+msgstr "Online-Athlet"
+
+msgid "Box member and online athlete"
+msgstr "Box-Mitglied und Online-Athlet"
+
+msgid "you book sessions with your coach"
+msgstr "du buchst Termine bei deinem Coach"
+
+msgid "you come to the box and book classes"
+msgstr "du kommst in die Box und buchst Kurse"
+
+msgid "your coach sends you a programme and you train wherever you like"
+msgstr "dein Coach schickt dir einen Plan und du trainierst, wo du willst"
+
+msgid "you book sessions and get a personal programme"
+msgstr "du buchst Termine und bekommst einen persönlichen Plan"
+
+msgid "you book classes at the box and get a personal programme"
+msgstr "du buchst Kurse in der Box und bekommst einen persönlichen Plan"

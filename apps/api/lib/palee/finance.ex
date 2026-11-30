@@ -703,6 +703,14 @@ defmodule Palee.Finance do
   def refresh_entitlement_snapshots(context),
     do: scoped(context, fn -> FinanceStore.refresh_entitlement_snapshots() end)
 
+  @doc "ADR-871: the relation grants of each package the person holds today."
+  def active_relation_grants(context, user_id),
+    do: scoped(context, fn -> FinanceStore.active_relation_grants(user_id) end)
+
+  @doc "ADR-871: whether the box sells online programming."
+  def offers_online_programming?(context),
+    do: scoped(context, fn -> FinanceStore.offers_online_programming?() end)
+
   @doc "ADR-612: settles what is owed on an invoice with a non-cash forgiveness credit."
   def forgive_invoice(context, membership_id, invoice_id, params),
     do: scoped(context, fn -> FinanceStore.forgive_invoice(membership_id, invoice_id, params) end)

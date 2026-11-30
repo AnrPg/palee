@@ -159,7 +159,10 @@ defmodule Palee.Application.SocialProfile do
          my_status: my_status,
          follows_me: follows_me,
          buddy: Community.buddies?(my_status, if(follows_me, do: "active", else: "none")),
-         box: box(context, person.id)
+         box: box(context, person.id),
+         # ADR-871: «Ανεξάρτητος coach», «Coach στο <box>».
+         coach_badge:
+           Map.get(Palee.Application.CoachBadges.lookup(context, [person.id]), person.id)
        }
        |> Map.merge(card(context, person.id, person.id == viewer_id))}
     end

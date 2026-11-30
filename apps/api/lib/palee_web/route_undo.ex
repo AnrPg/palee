@@ -111,7 +111,8 @@ defmodule PaleeWeb.RouteUndo do
     member.class_placement member.guest_create member.leave_record member.programming
     member.remove member.risk_contacted member.status_reset member.status_set member.update
     nutrition_plan.save perk.delete programme.cover_remove programme.cover_set programme.create
-    rank.award rank.revoke rank.skill_check rank.skills_batch rank_ladder.update review.status
+    rank.award rank.revoke rank.skill_check rank.skills_batch rank_ladder.update
+    relation_request.accept relation_request.decline review.status
     scale_levels.update scaling_suggestion.approve scaling_suggestion.dismiss
     settings.recipe_apply training_goal.set trial.accept trial.attendance trial.decline
     website.publish website.translations_keep website.translations_save workout.exercise_matches

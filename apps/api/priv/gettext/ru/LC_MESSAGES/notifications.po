@@ -1112,3 +1112,57 @@ msgstr "Срок истёк"
 
 msgid "Open Palee to see your class."
 msgstr "Откройте Palee, чтобы увидеть занятие."
+
+msgid "Now that %{packages} is active, you are «%{relation}» at %{box}: %{what}."
+msgstr "Теперь, когда %{packages} активен, ты «%{relation}» в %{box}: %{what}."
+
+msgid "%{box} accepted your request: you are «%{relation}» now, %{what}."
+msgstr "%{box} приняли твой запрос: теперь ты «%{relation}», %{what}."
+
+msgid "From today you are «%{relation}» at %{box}: %{what}."
+msgstr "С сегодняшнего дня ты «%{relation}» в %{box}: %{what}."
+
+msgid "Your relation with %{box}"
+msgstr "Твоя связь с %{box}"
+
+msgid "A relation change to answer"
+msgstr "Запрос на смену связи"
+
+msgid "%{nickname} asks to become «%{relation}»."
+msgstr "%{nickname} просит стать «%{relation}»."
+
+msgid "Your request for another relation"
+msgstr "Твой запрос на другую связь"
+
+msgid "%{box} did not accept «%{relation}». You can write to the box."
+msgstr "%{box} не приняли «%{relation}». Ты можешь написать в бокс."
+
+msgid "In person"
+msgstr "Очно"
+
+msgid "In person and online"
+msgstr "Очно и онлайн"
+
+msgid "Box member"
+msgstr "Участник бокса"
+
+msgid "Online athlete"
+msgstr "Онлайн-атлет"
+
+msgid "Box member and online athlete"
+msgstr "Участник бокса и онлайн-атлет"
+
+msgid "you book sessions with your coach"
+msgstr "ты бронируешь занятия с тренером"
+
+msgid "you come to the box and book classes"
+msgstr "ты приходишь в бокс и бронируешь занятия"
+
+msgid "your coach sends you a programme and you train wherever you like"
+msgstr "тренер присылает тебе программу, а ты тренируешься где хочешь"
+
+msgid "you book sessions and get a personal programme"
+msgstr "ты бронируешь занятия и получаешь личную программу"
+
+msgid "you book classes at the box and get a personal programme"
+msgstr "ты бронируешь занятия в боксе и получаешь личную программу"

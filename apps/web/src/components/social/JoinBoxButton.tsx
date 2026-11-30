@@ -21,11 +21,14 @@ import { SPARK_GO_STYLE } from "@/lib/spark";
 export function JoinBoxButton({
   slug,
   status,
+  kind,
   wide = false,
 }: {
   slug: string;
   /** Where the viewer stands with the box (API `my_join`); unknown reads as «may join». */
   status: BoxJoinStatus | null | undefined;
+  /** ADR-871 (ANR 2026-11-30): an independent coach says «Κάνε τον coach σου». */
+  kind?: string | null;
   wide?: boolean;
 }) {
   const t = useTranslations("Social");
@@ -39,7 +42,7 @@ export function JoinBoxButton({
       data-testid="join-box"
       data-join-status={status ?? "none"}
     >
-      {waiting ? t("joinSent") : t("join")}
+      {waiting ? t("joinSent") : kind === "coach" ? t("joinCoach") : t("join")}
     </Link>
   );
 }

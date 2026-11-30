@@ -573,6 +573,12 @@ defmodule PaleeWeb.Schemas.Payments do
         billing_period: %Schema{type: :string},
         base_price_cents: @int,
         currency: %Schema{type: :string},
+        relation_grants: %Schema{
+          type: :array,
+          items: %Schema{type: :string, enum: ~w(member athlete)},
+          description:
+            "ADR-871: the relation with the box the package gives (classes: member; online programming: athlete)"
+        },
         services: %Schema{
           type: :object,
           description:
@@ -617,6 +623,10 @@ defmodule PaleeWeb.Schemas.Payments do
             "ADR-553: the viewer sees only packages they hold; the box keeps others for their holders"
         },
         online_payments: %Schema{type: :boolean},
+        provider_kind: %Schema{
+          type: :string,
+          description: "ADR-871: a box (gym) or an independent coach, for the relation's words"
+        },
         provider: %Schema{
           type: :string,
           nullable: true,

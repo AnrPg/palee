@@ -21,6 +21,7 @@ import { FollowButton } from "@/components/social/FollowButton";
 import { AfterFollowSuggestions } from "@/components/social/FollowSuggestions";
 import { MediaGrid } from "@/components/social/MediaGrid";
 import { PersonAvatar } from "@/components/social/PersonAvatar";
+import { CoachBadges } from "@/components/social/CoachBadges";
 import { AddTabButton, EditProfileButton, ShareProfileButton } from "@/components/social/ProfileActions";
 import { ProfileBadges } from "@/components/social/ProfileBadges";
 import { ProfileProgress, ProfileWorkouts } from "@/components/social/ProfileJournalTabs";
@@ -133,6 +134,7 @@ function ProfileHeader({ profile }: { profile: Person }) {
         </div>
         <div className="min-w-0 [grid-area:name]">
           <p className="truncate text-[15px] font-extrabold" style={{ color: "var(--text)" }}>{profile.nickname ?? profile.handle ?? "?"}</p>
+          <CoachBadges badge={profile.coach_badge} />
           {mine ? null : profile.buddy ? (
             <BuddyBadge />
           ) : profile.follows_me ? (

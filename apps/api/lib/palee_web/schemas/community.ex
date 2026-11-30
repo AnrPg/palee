@@ -239,7 +239,8 @@ defmodule PaleeWeb.Schemas.Community do
       properties: %{
         id: @uuid,
         nickname: %Schema{type: :string, nullable: true},
-        avatar_url: %Schema{type: :string, nullable: true}
+        avatar_url: %Schema{type: :string, nullable: true},
+        coach_badge: PaleeWeb.Schemas.Social.coach_badge()
       },
       required: [:id]
     }

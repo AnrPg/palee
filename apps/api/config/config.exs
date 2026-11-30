@@ -47,6 +47,8 @@ config :palee, Oban,
        {"21 * * * *", Palee.Workers.LapsePackageRequestsJob},
        {"53 * * * *", Palee.Workers.ActivityLogBackfillJob},
        {"39 * * * *", Palee.Workers.StartWaitingPackagesJob},
+       # ADR-871: accepted relation changes whose day came.
+       {"44 * * * *", Palee.Workers.ApplyBoxRelationsJob},
        # ADR-346: automatic messages (outbox every 5 minutes, daily recipes hourly).
        {"*/5 * * * *", Palee.Workers.DispatchAutomationsJob},
        {"7 * * * *", Palee.Workers.DailyAutomationsJob},
@@ -213,6 +215,10 @@ config :palee, :follower_invite_store, Palee.Infrastructure.Organizations.EctoFo
 
 # ADR-552: «Ζήτα να γίνεις μέλος» requests.
 config :palee, :join_request_store, Palee.Infrastructure.Organizations.EctoJoinRequestStore
+# ADR-871: requests for another relation with a box.
+config :palee,
+       :box_relation_request_store,
+       Palee.Infrastructure.Organizations.EctoBoxRelationRequestStore
 
 # ADR-186: which branches a staff membership works at.
 config :palee,
@@ -490,6 +496,8 @@ config :palee, :perk_store, Palee.Infrastructure.Perks.EctoPerkStore
 
 # ADR-144: reactions to facts other contexts announce (Palee.DomainEvents).
 config :palee, :domain_event_handlers, %{
+  # ADR-871: the relation with the box follows the active packages.
+  client_packages_changed: [Palee.Application.BoxRelations],
   membership_activated: [
     # ADR-595: coming back to a box ends the leave on the finance side too.
     Palee.Application.LeaveReactions,

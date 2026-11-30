@@ -16,9 +16,8 @@ defmodule Palee.Application.ChangeClientRoles do
   refused with `client_role_required`. Leaving the box is its own action.
 
   With `dry_run?` (the preview route) nothing changes and each result carries the impact:
-    * `future_bookings`: bookings that would be cancelled (only when the
-      person stops being a member or athlete of the box; dropping «Μέλος box»
-      while still an athlete keeps them);
+    * `future_bookings`: bookings that would be cancelled (when the person
+      drops «Μέλος box»: an «Online αθλητής» books no classes, ADR-871);
     * `kept_package`: the running subscription package that stays until its
       last day while the person no longer books as a member or athlete.
   """

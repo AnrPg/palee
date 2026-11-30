@@ -52,7 +52,7 @@ export function BoxResultRow({ box }: { box: BoxSearchResult }) {
         </span>
       </Link>
       <div className={itemRowActions}>
-        <JoinBoxButton slug={box.slug} status={box.my_join} />
+        <JoinBoxButton slug={box.slug} status={box.my_join} kind={box.provider_kind} />
         <FollowButton targetType="organization" targetId={box.organization_id} initialStatus={box.my_status} quiet />
       </div>
     </li>

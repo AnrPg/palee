@@ -296,6 +296,21 @@ defmodule Palee.Infrastructure.Community.EctoSocialStore do
     end
   end
 
+  # ADR-871: «Ανεξάρτητος coach» and «Coach στο <box>» beside a name
+  # (definer, migration 20271130220000).
+  @impl true
+  def coach_badges(_context, []), do: %{}
+
+  def coach_badges(_context, user_ids) do
+    "SELECT user_id, independent, coach_at FROM palee_coach_badges($1)"
+    |> Repo.query!([user_ids |> Enum.uniq() |> Enum.map(&Ecto.UUID.dump!/1)])
+    |> Map.fetch!(:rows)
+    |> Map.new(fn [user_id, independent, coach_at] ->
+      {Ecto.UUID.load!(user_id),
+       %{independent: independent == true, coach_at: Enum.sort(coach_at || [])}}
+    end)
+  end
+
   @impl true
   def profile_workouts(_context, owner_id, limit) do
     "SELECT id, title, completed_at, completed_tz, elapsed_ms FROM palee_profile_workouts($1, $2)"

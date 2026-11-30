@@ -7,7 +7,7 @@ defmodule Palee.Infrastructure.Tenancy.Audit do
     day_workout_workouts
     scheduled_class_workouts
     scheduling_trial_policies scheduling_trial_requests
-    organization_join_requests organization_follower_invites
+    organization_join_requests box_relation_requests organization_follower_invites
     season_offerings season_enrollments
     referral_codes referral_attributions
     perks perk_versions perk_codes perk_claims

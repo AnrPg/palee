@@ -1111,3 +1111,57 @@ msgstr "Έληξε"
 
 msgid "Open Palee to see your class."
 msgstr "Άνοιξε το Palee για να δεις το τμήμα σου."
+
+msgid "Now that %{packages} is active, you are «%{relation}» at %{box}: %{what}."
+msgstr "Ενεργό πλέον: %{packages}. Σχέση με %{box}: «%{relation}», δηλαδή %{what}."
+
+msgid "%{box} accepted your request: you are «%{relation}» now, %{what}."
+msgstr "%{box}: το αίτημά σου έγινε δεκτό. Είσαι πλέον «%{relation}», δηλαδή %{what}."
+
+msgid "From today you are «%{relation}» at %{box}: %{what}."
+msgstr "Από σήμερα, σχέση με %{box}: «%{relation}», δηλαδή %{what}."
+
+msgid "Your relation with %{box}"
+msgstr "Η σχέση σου με %{box}"
+
+msgid "A relation change to answer"
+msgstr "Αίτημα αλλαγής σχέσης"
+
+msgid "%{nickname} asks to become «%{relation}»."
+msgstr "%{nickname} ζητά να γίνει «%{relation}»."
+
+msgid "Your request for another relation"
+msgstr "Το αίτημά σου για άλλη σχέση"
+
+msgid "%{box} did not accept «%{relation}». You can write to the box."
+msgstr "%{box}: το «%{relation}» δεν έγινε δεκτό. Μπορείς να στείλεις μήνυμα."
+
+msgid "In person"
+msgstr "Από κοντά"
+
+msgid "In person and online"
+msgstr "Από κοντά και online"
+
+msgid "Box member"
+msgstr "Μέλος box"
+
+msgid "Online athlete"
+msgstr "Online αθλητής"
+
+msgid "Box member and online athlete"
+msgstr "Μέλος box και online αθλητής"
+
+msgid "you book sessions with your coach"
+msgstr "κλείνεις ραντεβού με τον coach σου"
+
+msgid "you come to the box and book classes"
+msgstr "έρχεσαι στο box και κλείνεις θέση σε τμήματα"
+
+msgid "your coach sends you a programme and you train wherever you like"
+msgstr "ο coach σου σού στέλνει πρόγραμμα και προπονείσαι όπου θες"
+
+msgid "you book sessions and get a personal programme"
+msgstr "κλείνεις ραντεβού και παίρνεις προσωπικό πρόγραμμα"
+
+msgid "you book classes at the box and get a personal programme"
+msgstr "κλείνεις θέση σε τμήματα του box και παίρνεις προσωπικό πρόγραμμα"

@@ -28,6 +28,8 @@ defmodule Palee.Organizations.Domain.TenantDataPolicy do
               %{table: "organization_settings"},
               # ADR-552: asks to be taken in as a member.
               %{table: "organization_join_requests"},
+              # ADR-871: asks for another relation with the box.
+              %{table: "box_relation_requests"},
               # ADR-580: the box's invitations to its followers.
               %{table: "organization_follower_invites"},
               %{table: "organization_provisioning_events"},

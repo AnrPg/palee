@@ -5,7 +5,7 @@ defmodule Palee.Application.PostPresenter do
   audience, its author, its media (ADR-157), and what the viewer may do with it.
   """
 
-  alias Palee.Application.MediaUrls
+  alias Palee.Application.{CoachBadges, MediaUrls}
   alias Palee.{Community, Identity}
 
   def posts(posts, clubs, viewer_id) do
@@ -180,15 +180,31 @@ defmodule Palee.Application.PostPresenter do
     |> Enum.reject(&is_nil/1)
     |> Enum.uniq()
     |> case do
-      [] -> %{}
-      ids -> ids |> Identity.list_by_ids() |> Map.new(&{&1.id, &1})
+      [] ->
+        %{}
+
+      ids ->
+        # ADR-871: «Ανεξάρτητος coach», «Coach στο <box>» beside the name.
+        badges = CoachBadges.lookup(nil, ids)
+
+        ids
+        |> Identity.list_by_ids()
+        |> Map.new(&{&1.id, Map.put(&1, :coach_badge, Map.get(badges, &1.id))})
     end
   end
 
   defp author(authors, id) do
     case Map.get(authors, id) do
-      nil -> %{id: id, nickname: nil, avatar_url: nil}
-      user -> %{id: id, nickname: user.nickname, avatar_url: Map.get(user, :avatar_url)}
+      nil ->
+        %{id: id, nickname: nil, avatar_url: nil, coach_badge: nil}
+
+      user ->
+        %{
+          id: id,
+          nickname: user.nickname,
+          avatar_url: Map.get(user, :avatar_url),
+          coach_badge: user.coach_badge
+        }
     end
   end
 end

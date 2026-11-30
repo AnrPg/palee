@@ -224,7 +224,9 @@ defmodule Palee.Application.Follows do
                  }
                ]
            end
-         end),
+         end)
+         # ADR-871: «Ανεξάρτητος coach», «Coach στο <box>».
+         |> then(&Palee.Application.CoachBadges.attach_nested(context, &1, :person)),
        next_cursor: cursor
      }}
   end

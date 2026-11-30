@@ -109,7 +109,8 @@
     "switchProfile": "Switch profile",
     "spaces": "Spaces",
     "leads": "Leads",
-    "trainingProgrammes": "Training programmes"
+    "trainingProgrammes": "Training programmes",
+    "coachTab": "Coach"
   },
   "Profile": {
     "eyebrow": "Profile",
@@ -6804,7 +6805,10 @@
     "cardCollect": "Collect",
     "cardFollowers": "{count, plural, one {# follower} other {# followers}}",
     "cardSharedBox": "Box in common: {name}",
-    "cardBox": "Box: {name}"
+    "cardBox": "Box: {name}",
+    "joinCoach": "Make them your coach",
+    "coachBadgeIndependent": "Independent coach",
+    "coachBadgeAt": "Coach at {box}"
   },
   "BoxPage": {
     "allWeek": "Whole week",
@@ -21868,5 +21872,51 @@
     "notOnTop": "The action changed in another tab. See the menu for the latest one.",
     "refusedUndo": "{reason, select, forbidden {You no longer have the right to this action, so it is not undone.} not_found {What you changed no longer exists.} other {This action can no longer be undone.}}",
     "refusedRedo": "{reason, select, forbidden {You no longer have the right to this action, so it is not redone.} not_found {What you changed no longer exists.} other {This action can no longer be redone.}}"
+  },
+  "TrainingRelation": {
+    "member": "Box member",
+    "athlete": "Online athlete",
+    "both": "Box member and online athlete",
+    "coachMember": "In person",
+    "coachBoth": "In person and online",
+    "memberDescription": "You come to the box and book classes.",
+    "athleteDescription": "Your coach sends you a programme and you train wherever you like.",
+    "bothDescription": "You book classes at the box and get a personal programme.",
+    "coachMemberDescription": "You book sessions with your coach.",
+    "coachAthleteDescription": "Your coach sends you a programme and you train wherever you like.",
+    "coachBothDescription": "You book sessions and get a personal programme.",
+    "notOffered": "Not offered yet",
+    "current": "Now",
+    "change": "Change",
+    "changeNamed": "Change how you train with {box}",
+    "waitingShort": "request sent",
+    "sheetTitle": "How you train with {box}",
+    "chooseLegend": "Choose how you train with {box}",
+    "dropsClassesWarning": "Your booked classes will be cancelled.",
+    "dropsSessionsWarning": "Your booked sessions will be cancelled.",
+    "startAfterBookings": "Start after your bookings",
+    "startNow": "Start now",
+    "startsAfterBookings": "It starts on {date}, after your bookings, so they stay.",
+    "howItChanges": "If your packages already cover it, it changes now. Otherwise a request goes to the box.",
+    "save": "Save",
+    "done": "Done",
+    "outcomeChanged": "Done. You are now «{relation}».",
+    "outcomeScheduled": "From {date} you will be «{relation}».",
+    "outcomeRequested": "Request sent. You will get a notification when it is answered.",
+    "requestWaiting": "Your request for «{relation}» is waiting for an answer.",
+    "requestScheduled": "From {date} you will be «{relation}».",
+    "cancelRequest": "Cancel request",
+    "staffTitle": "{count, plural, one {# person wants another relation} other {# people want another relation}}",
+    "staffSomeone": "Someone",
+    "staffChange": "{from} → {to}",
+    "staffWants": "Wants «{to}»",
+    "staffAsked": "asked {date}",
+    "staffStarts": "from {date}",
+    "staffAccept": "Accept",
+    "staffDecline": "Decline",
+    "staffAcceptNamed": "Accept the request of {name}",
+    "staffDeclineNamed": "Decline the request of {name}",
+    "chooseTitle": "How will you train?",
+    "allPackages": "All packages"
   }
 }

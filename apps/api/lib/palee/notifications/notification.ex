@@ -126,6 +126,10 @@ defmodule Palee.Notifications.Notification do
     :join_requested,
     :join_request_accepted,
     :join_request_declined,
+    # ADR-871: the relation with the box.
+    :box_relation_changed,
+    :box_relation_requested,
+    :box_relation_request_declined,
     # ADR-595: the box ended the person's box membership.
     :box_membership_ended,
     # ADR-660: staff removed the member's package.

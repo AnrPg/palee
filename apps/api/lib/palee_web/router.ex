@@ -1581,6 +1581,10 @@ defmodule PaleeWeb.Router do
     post("/follower-invites", AdminFollowerInviteController, :create)
     post("/join-requests/:id/accept", AdminJoinRequestController, :accept)
     post("/join-requests/:id/decline", AdminJoinRequestController, :decline)
+    # ADR-871: requests for another relation with the box.
+    get("/relation-requests", AdminBoxRelationRequestController, :index)
+    post("/relation-requests/:id/accept", AdminBoxRelationRequestController, :accept)
+    post("/relation-requests/:id/decline", AdminBoxRelationRequestController, :decline)
     # ADR-553: who sees the subscription packages.
     get("/package-audience", AdminPackageAudienceController, :show)
     put("/package-audience", AdminPackageAudienceController, :update)
@@ -2885,6 +2889,10 @@ defmodule PaleeWeb.Router do
     post("/boxes/:slug/follower-invite/decline", FollowerInviteController, :decline)
     post("/boxes/:slug/join-request", JoinRequestController, :create)
     post("/boxes/:slug/join-request/cancel", JoinRequestController, :cancel)
+    # ADR-871: the relation with each of one's boxes.
+    get("/me/box-relations", BoxRelationController, :index)
+    post("/me/box-relations/:slug", BoxRelationController, :change)
+    post("/me/box-relations/:slug/cancel", BoxRelationController, :cancel)
     # ADR-144: trials.
     post("/boxes/:slug/trials", TrialController, :create)
     get("/me/trials", TrialController, :index)

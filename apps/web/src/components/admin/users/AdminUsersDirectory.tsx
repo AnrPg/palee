@@ -14,6 +14,7 @@ import { useDocumentsAccess } from "@/components/documents/use-documents";
 import { InviteClientsButton } from "@/components/invites/InviteClients";
 import { FollowerInvitesCard } from "@/components/admin/users/FollowerInvitesCard";
 import { JoinRequestsCard } from "@/components/admin/users/JoinRequestsCard";
+import { RelationRequestsCard } from "@/components/admin/users/RelationRequestsCard";
 import { PageHeader } from "@/components/PageHeader";
 import { MEMBER_STATUSES } from "@/components/admin/finance/shared/member-standing";
 import { useStatusLabel } from "@/components/admin/finance/shared/MemberStandingCells";
@@ -179,6 +180,10 @@ export function AdminUsersDirectory() {
 
         {/* ADR-552: people who asked to become box members. */}
         {can(membership, "manage_memberships") ? <JoinRequestsCard onAccepted={() => void usersQuery.refetch()} /> : null}
+        {/* ADR-871: clients who asked for another relation with the box. */}
+        {can(membership, "manage_memberships") ? (
+          <RelationRequestsCard providerKind={membership?.organization.provider_kind} onDecided={() => void usersQuery.refetch()} />
+        ) : null}
         {/* ADR-580: followers who are not box members yet, to invite. */}
         {can(membership, "manage_memberships") ? <FollowerInvitesCard /> : null}
 

@@ -2,10 +2,13 @@
 
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 
+import { fetchMyBoxRelations, MY_BOX_RELATIONS_KEY, type MyBoxRelation } from "@/api/box-relations";
 import { CLUBS_KEY } from "@/api/community";
+import { useRelationLabel } from "@/components/box-relation/RelationCards";
+import { RelationSheet } from "@/components/box-relation/RelationSheet";
 import { joinPath, redeemInvitation } from "@/api/organizations";
 import { clientErrorMessage } from "@/components/client/errors";
 import { clubInitials } from "@/components/community/community";
@@ -22,11 +25,25 @@ const STAFF_ROLES = new Set(["owner", "admin", "coach"]);
 /**
  * Εγώ › Τα box και τα clubs μου › Box (mockup «myClubs»): the gyms you belong
  * to (the main one marked, switchable), and joining another by invitation
- * code or the gym's join link.
+ * code or the gym's join link. ADR-871: under each box a client sees how
+ * they train with it («Μέλος box», «Online αθλητής», both) and «Αλλαγή».
  */
 export function MyGymsCard() {
   const t = useTranslations("Community");
+  const tRelation = useTranslations("TrainingRelation");
+  const relationLabel = useRelationLabel();
   const { membership, memberships, isLoading } = useSelectedMembershipRole();
+  const { tokens } = useSession();
+  const token = tokens?.access_token ?? "";
+  const relations = useQuery({
+    queryKey: MY_BOX_RELATIONS_KEY,
+    queryFn: () => fetchMyBoxRelations(token),
+    enabled: Boolean(token),
+  });
+  const [changing, setChanging] = useState<string | null>(null);
+  const relationOf = (slug: string): MyBoxRelation | undefined =>
+    (relations.data ?? []).find((entry) => entry.organization.slug === slug);
+  const open = changing ? relationOf(changing) : undefined;
 
   return (
     <HubCard eyebrow={t("myGymsTitle")}>
@@ -40,6 +57,7 @@ export function MyGymsCard() {
             {memberships.map((entry) => {
               const name = entry.settings?.brand_name?.trim() || entry.organization.name;
               const main = entry.id === membership?.id;
+              const relation = relationOf(entry.organization.slug);
               return (
                 <li key={entry.id} className="flex items-center gap-3">
                   <span
@@ -51,10 +69,27 @@ export function MyGymsCard() {
                   </span>
                   <div className="min-w-0 grow">
                     <p className="truncate font-bold" style={{ color: "var(--text)" }}>{name}</p>
-                    <p className="text-xs" style={{ color: "var(--dim)" }}>
-                      {STAFF_ROLES.has(entry.role) ? t("roleStaff") : t("roleMember")}
+                    <p className="text-xs" style={{ color: "var(--dim)" }} data-testid={`my-gym-relation-${entry.organization.slug}`}>
+                      {relation && !relation.staff
+                        ? relationLabel(relation.relation, relation.organization.provider_kind)
+                        : STAFF_ROLES.has(entry.role)
+                          ? t("roleStaff")
+                          : t("roleMember")}
+                      {relation?.request?.status === "requested" ? ` · ${tRelation("waitingShort")}` : null}
                     </p>
                   </div>
+                  {relation ? (
+                    <button
+                      type="button"
+                      onClick={() => setChanging(entry.organization.slug)}
+                      className="min-h-9 shrink-0 rounded-xl px-3 text-xs font-semibold"
+                      style={{ border: "1px solid var(--border)", color: "var(--text)" }}
+                      aria-label={tRelation("changeNamed", { box: name })}
+                      data-testid={`my-gym-relation-change-${entry.organization.slug}`}
+                    >
+                      {tRelation("change")}
+                    </button>
+                  ) : null}
                   {main ? (
                     <span className="rounded-full px-3 py-1 text-xs font-semibold" style={{ color: "var(--primary)", border: "1px solid var(--primary)" }}>
                       {t("myGymsMain")}
@@ -68,6 +103,7 @@ export function MyGymsCard() {
         {memberships.length > 1 ? <OrganizationSelector variant="menu" /> : null}
         <JoinForm />
       </div>
+      {open ? <RelationSheet box={open} onClose={() => setChanging(null)} /> : null}
     </HubCard>
   );
 }

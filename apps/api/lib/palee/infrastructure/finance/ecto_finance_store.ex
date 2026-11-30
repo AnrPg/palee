@@ -51,6 +51,7 @@ defmodule Palee.Infrastructure.Finance.EctoFinanceStore do
     PackageCode,
     PackageContract,
     PackageRemovalPolicy,
+    PackageRelationGrant,
     PackageStart,
     PaymentModelPolicy,
     PromotionRedemptionPolicy,
@@ -6379,8 +6380,90 @@ defmodule Palee.Infrastructure.Finance.EctoFinanceStore do
         |> Ecto.Changeset.change(status: status, status_shown: shown)
         |> Repo.update()
 
-        :ok
+        follow_relation_basis(membership)
     end
+  end
+
+  # ADR-871: the relation with the box follows the active packages. When the
+  # set of subscriptions active today changed since the last refresh, the
+  # basis is stored and `:client_packages_changed` tells the Organizations
+  # side (after the commit), which sets the client roles. The same set keeps
+  # whatever staff set by hand.
+  defp follow_relation_basis(%Membership{} = membership) do
+    today = GymClock.today()
+    active = active_subscription_grants(membership.id, today)
+    basis = PackageRelationGrant.basis(Enum.map(active, & &1.id))
+
+    if basis != membership.relation_basis do
+      Membership
+      |> where([m], m.id == ^membership.id)
+      |> tenant_scope()
+      |> Repo.update_all(set: [relation_basis: basis])
+
+      Palee.DomainEvents.publish(:client_packages_changed, %{
+        organization_id: membership.organization_id,
+        user_id: membership.user_id,
+        membership_id: membership.id,
+        grants: Enum.map(active, & &1.grants),
+        package_names: active |> Enum.map(& &1.name) |> Enum.reject(&is_nil/1),
+        first: is_nil(membership.relation_basis),
+        on: today
+      })
+    end
+
+    :ok
+  end
+
+  defp active_subscription_grants(membership_id, today) do
+    shared_ids = beneficiary_subscription_ids(membership_id)
+
+    MembershipPackageSubscription
+    |> tenant_scope()
+    |> where(
+      [subscription],
+      subscription.membership_id == ^membership_id or subscription.id in ^shared_ids
+    )
+    |> where(
+      [subscription],
+      subscription.status in ^InvoiceLifecycle.active_subscription_statuses()
+    )
+    |> where([subscription], is_nil(subscription.starts_on) or subscription.starts_on <= ^today)
+    |> where([subscription], is_nil(subscription.ends_on) or subscription.ends_on >= ^today)
+    |> join(:left, [subscription], package in MembershipPackage,
+      on: package.id == subscription.membership_package_id
+    )
+    |> select([subscription, package], %{
+      id: subscription.id,
+      params: subscription.params_snapshot,
+      name: package.name
+    })
+    |> Repo.all()
+    |> Enum.map(&Map.put(&1, :grants, PackageRelationGrant.of(&1.params)))
+  end
+
+  @impl true
+  @doc "ADR-871: the sides of the relation the person's active packages give today."
+  def active_relation_grants(user_id) do
+    case Membership |> tenant_scope() |> where([m], m.user_id == ^user_id) |> Repo.one() do
+      nil ->
+        []
+
+      membership ->
+        membership.id
+        |> active_subscription_grants(GymClock.today())
+        |> Enum.map(& &1.grants)
+    end
+  end
+
+  @impl true
+  @doc "ADR-871: whether the box sells online programming (a package not archived with it)."
+  def offers_online_programming? do
+    MembershipPackage
+    |> tenant_scope()
+    |> where([package], package.active == true)
+    |> select([package], package.params)
+    |> Repo.all()
+    |> Enum.any?(&(:athlete in PackageRelationGrant.of(&1)))
   end
 
   defp credit_balance(membership_id) do

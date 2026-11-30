@@ -257,8 +257,9 @@ defmodule Palee.Organizations.SetMembershipRoleTest do
       assert Scheduling.get_booking(context, booking.id) == nil
     end
 
-    # ADR-812: still an athlete, so still a client of the box.
-    test "dropping :member while staying an athlete keeps the bookings and syncs the finance type" do
+    # ADR-871 (replacing ADR-812 α): an «Online αθλητής» books no classes, so
+    # the bookings go; the finance type follows the role.
+    test "dropping :member while staying an athlete cancels the bookings and syncs the finance type" do
       admin = TestFixtures.admin_fixture()
       member = TestFixtures.user_fixture(%{role: :member})
       {:ok, organization} = Organizations.create_organization(%{name: "Kept Booking Gym"})
@@ -298,7 +299,7 @@ defmodule Palee.Organizations.SetMembershipRoleTest do
 
       assert {:ok, updated} = Organizations.set_membership_roles(context, member.id, [:athlete])
       assert updated.roles == [:athlete]
-      assert %{status: :pending} = Scheduling.get_booking(context, booking.id)
+      assert Scheduling.get_booking(context, booking.id) == nil
 
       assert Palee.Finance.get_member_profile(context, member.id).membership.user_type_snapshot ==
                "athlete"

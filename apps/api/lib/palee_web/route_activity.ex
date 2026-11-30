@@ -205,6 +205,8 @@ defmodule PaleeWeb.RouteActivity do
     {W.AdminFollowerInviteController, :create} => "follower_invite.send",
     {W.AdminJoinRequestController, :accept} => "join_request.accept",
     {W.AdminJoinRequestController, :decline} => "join_request.decline",
+    {W.AdminBoxRelationRequestController, :accept} => "relation_request.accept",
+    {W.AdminBoxRelationRequestController, :decline} => "relation_request.decline",
     {W.AdminPackageAudienceController, :update} => "package_audience.update",
     {W.AdminPackageAudienceController, :put_exception} => "package_audience.exception_add",
     {W.AdminPackageAudienceController, :delete_exception} => "package_audience.exception_remove",

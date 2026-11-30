@@ -1115,3 +1115,57 @@ msgstr "انتهت الصلاحية"
 
 msgid "Open Palee to see your class."
 msgstr "افتح Palee لرؤية حصتك."
+
+msgid "Now that %{packages} is active, you are «%{relation}» at %{box}: %{what}."
+msgstr "الآن بعد تفعيل %{packages}، أنت «%{relation}» في %{box}: %{what}."
+
+msgid "%{box} accepted your request: you are «%{relation}» now, %{what}."
+msgstr "قبل %{box} طلبك: أنت الآن «%{relation}»، %{what}."
+
+msgid "From today you are «%{relation}» at %{box}: %{what}."
+msgstr "من اليوم أنت «%{relation}» في %{box}: %{what}."
+
+msgid "Your relation with %{box}"
+msgstr "علاقتك مع %{box}"
+
+msgid "A relation change to answer"
+msgstr "تغيير علاقة بانتظار الرد"
+
+msgid "%{nickname} asks to become «%{relation}»."
+msgstr "%{nickname} يطلب أن يصبح «%{relation}»."
+
+msgid "Your request for another relation"
+msgstr "طلبك لعلاقة أخرى"
+
+msgid "%{box} did not accept «%{relation}». You can write to the box."
+msgstr "لم يقبل %{box} «%{relation}». يمكنك مراسلة النادي."
+
+msgid "In person"
+msgstr "حضوريًا"
+
+msgid "In person and online"
+msgstr "حضوريًا وعبر الإنترنت"
+
+msgid "Box member"
+msgstr "عضو في النادي"
+
+msgid "Online athlete"
+msgstr "رياضي عبر الإنترنت"
+
+msgid "Box member and online athlete"
+msgstr "عضو في النادي ورياضي عبر الإنترنت"
+
+msgid "you book sessions with your coach"
+msgstr "تحجز جلسات مع مدربك"
+
+msgid "you come to the box and book classes"
+msgstr "تأتي إلى النادي وتحجز الحصص"
+
+msgid "your coach sends you a programme and you train wherever you like"
+msgstr "يرسل لك مدربك برنامجًا وتتدرب أينما شئت"
+
+msgid "you book sessions and get a personal programme"
+msgstr "تحجز جلسات وتحصل على برنامج شخصي"
+
+msgid "you book classes at the box and get a personal programme"
+msgstr "تحجز حصصًا في النادي وتحصل على برنامج شخصي"

@@ -80,9 +80,12 @@ export function nextBooking(slots: ScheduleSlot[], now: Date) {
  */
 export function BoxToday({
   nextSession,
+  inPerson = true,
 }: {
   /** ADR-170: an independent coach's Box shows the next session, not a class. */
   nextSession?: ReactNode;
+  /** ADR-871: an «Online αθλητής» only sees no classes, bookings or check-in. */
+  inPerson?: boolean;
 } = {}) {
   const t = useTranslations("MemberApp");
   const tCheckIn = useTranslations("CheckIn");
@@ -272,7 +275,7 @@ export function BoxToday({
       {/* ADR-371 (mockup W8 s6 A): where the member is in each programme they bought. */}
       <MyProgrammesCard />
 
-      {nextSession ?? (booking ? (
+      {!inPerson ? null : nextSession ?? (booking ? (
         <HubCard eyebrow={t("nextSession")}>
           <div className="flex flex-col gap-3">
             <div className="flex items-start justify-between gap-3">

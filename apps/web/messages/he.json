@@ -109,7 +109,8 @@
     "switchProfile": "החלפת פרופיל",
     "spaces": "חללים",
     "leads": "מתעניינים",
-    "trainingProgrammes": "תוכניות אימון"
+    "trainingProgrammes": "תוכניות אימון",
+    "coachTab": "Coach"
   },
   "Profile": {
     "eyebrow": "פרופיל",
@@ -6804,7 +6805,10 @@
     "cardCollect": "גבייה",
     "cardFollowers": "{count, plural, one {עוקב אחד} two {# עוקבים} other {# עוקבים}}",
     "cardSharedBox": "Box משותף: {name}",
-    "cardBox": "Box: {name}"
+    "cardBox": "Box: {name}",
+    "joinCoach": "הפוך/הפכי אותו לקואץ' שלך",
+    "coachBadgeIndependent": "קואץ' עצמאי",
+    "coachBadgeAt": "קואץ' ב-{box}"
   },
   "BoxPage": {
     "allWeek": "כל השבוע",
@@ -21868,5 +21872,51 @@
     "notOnTop": "הפעולה השתנתה בכרטיסייה אחרת. ראו בתפריט את האחרונה.",
     "refusedUndo": "{reason, select, forbidden {אין לך עוד הרשאה לפעולה הזו, ולכן היא לא מתבטלת.} not_found {מה ששינית כבר לא קיים.} other {אי אפשר עוד לבטל את הפעולה הזו.}}",
     "refusedRedo": "{reason, select, forbidden {אין לך עוד הרשאה לפעולה הזו, ולכן היא לא מבוצעת מחדש.} not_found {מה ששינית כבר לא קיים.} other {אי אפשר עוד לבצע מחדש את הפעולה הזו.}}"
+  },
+  "TrainingRelation": {
+    "member": "חבר/ת box",
+    "athlete": "ספורטאי/ת אונליין",
+    "both": "חבר/ת box וספורטאי/ת אונליין",
+    "coachMember": "פנים אל פנים",
+    "coachBoth": "פנים אל פנים ואונליין",
+    "memberDescription": "את/ה מגיע/ה ל-box ומזמין/ה מקום באימונים הקבוצתיים.",
+    "athleteDescription": "הקואץ' שולח/ת לך תוכנית ואת/ה מתאמן/ת איפה שתרצה/י.",
+    "bothDescription": "את/ה מזמין/ה מקום באימונים ב-box ומקבל/ת תוכנית אישית.",
+    "coachMemberDescription": "את/ה קובע/ת מפגשים עם הקואץ' שלך.",
+    "coachAthleteDescription": "הקואץ' שולח/ת לך תוכנית ואת/ה מתאמן/ת איפה שתרצה/י.",
+    "coachBothDescription": "את/ה קובע/ת מפגשים ומקבל/ת תוכנית אישית.",
+    "notOffered": "עדיין לא מוצע",
+    "current": "עכשיו",
+    "change": "שינוי",
+    "changeNamed": "שינוי האופן שבו את/ה מתאמן/ת עם {box}",
+    "waitingShort": "הבקשה נשלחה",
+    "sheetTitle": "איך את/ה מתאמן/ת עם {box}",
+    "chooseLegend": "בחר/י איך את/ה מתאמן/ת עם {box}",
+    "dropsClassesWarning": "ההזמנות שלך לאימונים יבוטלו.",
+    "dropsSessionsWarning": "המפגשים שקבעת יבוטלו.",
+    "startAfterBookings": "התחל/י אחרי ההזמנות שלך",
+    "startNow": "התחל/י עכשיו",
+    "startsAfterBookings": "מתחיל ב-{date}, אחרי ההזמנות שלך, שנשארות.",
+    "howItChanges": "אם החבילות שלך כבר מכסות את זה, זה משתנה מיד. אחרת נשלחת בקשה.",
+    "save": "שמירה",
+    "done": "סיום",
+    "outcomeChanged": "בוצע. עכשיו את/ה «{relation}».",
+    "outcomeScheduled": "מ-{date} תהיה/י «{relation}».",
+    "outcomeRequested": "הבקשה נשלחה. תקבל/י התראה כשיענו.",
+    "requestWaiting": "הבקשה שלך ל«{relation}» ממתינה לתשובה.",
+    "requestScheduled": "מ-{date} תהיה/י «{relation}».",
+    "cancelRequest": "ביטול הבקשה",
+    "staffTitle": "{count, plural, one {אדם אחד מבקש קשר אחר} two {שני אנשים מבקשים קשר אחר} other {# אנשים מבקשים קשר אחר}}",
+    "staffSomeone": "מישהו",
+    "staffChange": "{from} ← {to}",
+    "staffWants": "רוצה «{to}»",
+    "staffAsked": "ביקש/ה ב-{date}",
+    "staffStarts": "מ-{date}",
+    "staffAccept": "אישור",
+    "staffDecline": "דחייה",
+    "staffAcceptNamed": "אישור הבקשה של {name}",
+    "staffDeclineNamed": "דחיית הבקשה של {name}",
+    "chooseTitle": "איך תתאמן/י?",
+    "allPackages": "כל החבילות"
   }
 }

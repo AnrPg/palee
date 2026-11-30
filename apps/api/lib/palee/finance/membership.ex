@@ -26,6 +26,8 @@ defmodule Palee.Finance.Membership do
     # ADR-595: the last day of a grace the member is in, nil otherwise.
     field :entitlement_grace_until, :date
     field :entitlement_updated_at, :utc_datetime_usec
+    # ADR-871: the active subscriptions the relation with the box last followed.
+    field :relation_basis, :string
     field :last_payment_reminder_sent_at, :utc_datetime_usec
     # ADR-220: the member is leaving (or left) the box on `leaving_on`.
     field :leaving_on, :date

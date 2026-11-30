@@ -246,6 +246,24 @@ defmodule PaleeWeb.Schemas.Social do
 
   def status, do: %Schema{type: :string, enum: ~w(none requested active)}
 
+  @doc "ADR-871: «Ανεξάρτητος coach» and «Coach στο <box>» beside a name; null for anyone else."
+  def coach_badge do
+    %Schema{
+      title: "CoachBadge",
+      type: :object,
+      nullable: true,
+      properties: %{
+        independent: %Schema{type: :boolean, description: "Owns an independent coach's practice"},
+        coach_at: %Schema{
+          type: :array,
+          items: %Schema{type: :string},
+          description: "Names of the published boxes they coach at"
+        }
+      },
+      required: [:coach_at, :independent]
+    }
+  end
+
   @doc "ADR-638: where the viewer stands with a box, for «Γίνε μέλος» beside «Ακολούθησε»."
   def join_status,
     do: %Schema{
@@ -296,7 +314,8 @@ defmodule PaleeWeb.Schemas.Social do
         handle: %Schema{type: :string, nullable: true},
         avatar_url: %Schema{type: :string, nullable: true},
         my_status: %Schema{allOf: [status()], description: "Whether you follow them"},
-        buddy: %Schema{type: :boolean, description: "ADR-193: you follow each other"}
+        buddy: %Schema{type: :boolean, description: "ADR-193: you follow each other"},
+        coach_badge: coach_badge()
       },
       required: [:id, :my_status, :buddy]
     }
@@ -604,7 +623,8 @@ defmodule PaleeWeb.Schemas.Social do
         avatar_url: %Schema{type: :string, nullable: true},
         relation: %Schema{type: :string, enum: ~w(club buddy follow nearby public)},
         my_status: status(),
-        buddy: %Schema{type: :boolean}
+        buddy: %Schema{type: :boolean},
+        coach_badge: coach_badge()
       },
       required: [:buddy, :id, :my_status, :relation]
     }
@@ -752,6 +772,7 @@ defmodule PaleeWeb.Schemas.Social do
       type: :object,
       properties: %{
         id: @uuid,
+        coach_badge: coach_badge(),
         nickname: %Schema{type: :string, nullable: true},
         handle: %Schema{type: :string, nullable: true},
         avatar_url: %Schema{type: :string, nullable: true},

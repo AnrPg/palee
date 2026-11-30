@@ -1111,3 +1111,57 @@ msgstr "Verlopen"
 
 msgid "Open Palee to see your class."
 msgstr "Open Palee om je les te zien."
+
+msgid "Now that %{packages} is active, you are «%{relation}» at %{box}: %{what}."
+msgstr "Nu %{packages} actief is, ben je «%{relation}» bij %{box}: %{what}."
+
+msgid "%{box} accepted your request: you are «%{relation}» now, %{what}."
+msgstr "%{box} heeft je verzoek aangenomen: je bent nu «%{relation}», %{what}."
+
+msgid "From today you are «%{relation}» at %{box}: %{what}."
+msgstr "Vanaf vandaag ben je «%{relation}» bij %{box}: %{what}."
+
+msgid "Your relation with %{box}"
+msgstr "Je relatie met %{box}"
+
+msgid "A relation change to answer"
+msgstr "Een relatiewijziging om te beantwoorden"
+
+msgid "%{nickname} asks to become «%{relation}»."
+msgstr "%{nickname} vraagt om «%{relation}» te worden."
+
+msgid "Your request for another relation"
+msgstr "Je verzoek voor een andere relatie"
+
+msgid "%{box} did not accept «%{relation}». You can write to the box."
+msgstr "%{box} heeft «%{relation}» niet aangenomen. Je kunt de box schrijven."
+
+msgid "In person"
+msgstr "Persoonlijk"
+
+msgid "In person and online"
+msgstr "Persoonlijk en online"
+
+msgid "Box member"
+msgstr "Boxlid"
+
+msgid "Online athlete"
+msgstr "Online atleet"
+
+msgid "Box member and online athlete"
+msgstr "Boxlid en online atleet"
+
+msgid "you book sessions with your coach"
+msgstr "je boekt sessies bij je coach"
+
+msgid "you come to the box and book classes"
+msgstr "je komt naar de box en boekt lessen"
+
+msgid "your coach sends you a programme and you train wherever you like"
+msgstr "je coach stuurt je een schema en je traint waar je wilt"
+
+msgid "you book sessions and get a personal programme"
+msgstr "je boekt sessies en krijgt een persoonlijk schema"
+
+msgid "you book classes at the box and get a personal programme"
+msgstr "je boekt lessen in de box en krijgt een persoonlijk schema"

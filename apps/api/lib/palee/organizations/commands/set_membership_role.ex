@@ -59,6 +59,45 @@ defmodule Palee.Organizations.Commands.SetMembershipRole do
 
   def set_roles(_context, _user_id, _roles, _opts), do: {:error, :not_found}
 
+  @doc """
+  ADR-871: sets the client roles of a person on behalf of the box itself,
+  not of an acting member: their packages changed, staff accepted their
+  request, or they changed it themselves with a package that covers it.
+  The caller decided who may; the role set must keep the person's staff
+  roles (`BoxRelation.apply_to/2`). Everything a role change does
+  (bookings, assignments, finance user type, broadcasts) runs as for any.
+  """
+  def set_roles_for_relation(context, user_id, roles, opts \\ []) when is_binary(user_id) do
+    RepoContext.run(context, fn ->
+      with {:ok, roles} <- MembershipPolicy.normalize_roles(roles),
+           {:ok, membership} <- fetch_membership(context, user_id),
+           true <-
+             Enum.reject(membership.roles, &(&1 in [:member, :athlete, :guest])) ==
+               Enum.reject(roles, &(&1 in [:member, :athlete, :guest])) ||
+               {:error, :staff_roles_changed} do
+        if roles == membership.roles do
+          {:ok, membership}
+        else
+          OrganizationStore.transaction(fn ->
+            with :ok <- reconcile_role_owned_state(context, membership, roles),
+                 {:ok, updated} <-
+                   OrganizationStore.update_membership_roles(
+                     context.organization_id,
+                     membership.id,
+                     roles
+                   ),
+                 :ok <- sync_finance_user_type(context, membership, roles) do
+              {:ok, updated}
+            end
+          end)
+          |> then(
+            &if(Keyword.get(opts, :broadcast, true), do: broadcast_change(&1, context), else: &1)
+          )
+        end
+      end
+    end)
+  end
+
   @doc "Tells the person and the box's admins that a membership's roles changed."
   def broadcast(context, membership) do
     RepoContext.run(context, fn -> broadcast_change({:ok, membership}, context) end)
@@ -171,9 +210,20 @@ defmodule Palee.Organizations.Commands.SetMembershipRole do
   defp reconcile_role_owned_state(context, membership, roles) do
     keeps_bookings? = not cancels_bookings?(membership.roles, roles)
 
+    # ADR-871: «Μέλος box και online αθλητής» becoming «Online αθλητής» keeps
+    # the personal programming the athlete side holds.
+    # A member becoming an athlete still leaves the member's assignments (ADR-125).
+    keeps_assignments? = :athlete in membership.roles and :athlete in roles
+
     (membership.roles -- roles)
     |> Enum.reduce_while(:ok, fn lost, :ok ->
-      case abandon_role_state(context, lost, membership.user_id, keeps_bookings?) do
+      case abandon_role_state(
+             context,
+             lost,
+             membership.user_id,
+             keeps_bookings?,
+             keeps_assignments?
+           ) do
         :ok -> {:cont, :ok}
         error -> {:halt, error}
       end
@@ -181,14 +231,15 @@ defmodule Palee.Organizations.Commands.SetMembershipRole do
   end
 
   @doc """
-  ADR-812: whether a change cancels the person's future bookings. Only
-  leaving every client role does: dropping «Μέλος box» while still an
-  athlete keeps them a client of the box, so their bookings stay. Public so
-  the ledger's preview (`ChangeClientRoles`) reads the same rule.
+  ADR-812, ADR-871: whether a change cancels the person's future bookings:
+  dropping «Μέλος box». An online athlete only books no classes (ADR-871
+  replaced ADR-812 α, which kept them while the person stayed an athlete);
+  a change that should keep them waits for them instead (`starts_on` of a
+  relation request). Public so the ledger's preview (`ChangeClientRoles`)
+  reads the same rule.
   """
   def cancels_bookings?(current, roles) do
-    :member in List.wrap(current) and :member not in List.wrap(roles) and
-      not MembershipPolicy.client?(roles)
+    :member in List.wrap(current) and :member not in List.wrap(roles)
   end
 
   # ADR-812: the finance profile is held as the role the person now buys as,
@@ -207,9 +258,12 @@ defmodule Palee.Organizations.Commands.SetMembershipRole do
   end
 
   # ADR-125: members may also hold personal assignments and class variants;
-  # leaving the role archives them like leaving :athlete does. ADR-812: the
-  # bookings stay while the person is still a client (an athlete).
-  defp abandon_role_state(context, :member, user_id, keeps_bookings?) do
+  # leaving the role archives them like leaving :athlete does. ADR-871: the
+  # bookings go with the role (an online athlete books no classes).
+  defp abandon_role_state(context, :member, user_id, keeps_bookings?, true),
+    do: cancel_bookings(context, user_id, keeps_bookings?)
+
+  defp abandon_role_state(context, :member, user_id, keeps_bookings?, false) do
     with :ok <- cancel_bookings(context, user_id, keeps_bookings?),
          {:ok, _assignment_ids} <-
            Workouts.archive_active_assignments_for_athlete(context, user_id) do
@@ -217,14 +271,15 @@ defmodule Palee.Organizations.Commands.SetMembershipRole do
     end
   end
 
-  defp abandon_role_state(context, :athlete, user_id, _keeps_bookings?) do
+  defp abandon_role_state(context, :athlete, user_id, _keeps_bookings?, _keeps_assignments?) do
     case Workouts.archive_active_assignments_for_athlete(context, user_id) do
       {:ok, _assignment_ids} -> :ok
       error -> error
     end
   end
 
-  defp abandon_role_state(_context, _role, _user_id, _keeps_bookings?), do: :ok
+  defp abandon_role_state(_context, _role, _user_id, _keeps_bookings?, _keeps_assignments?),
+    do: :ok
 
   defp cancel_bookings(_context, _user_id, true), do: :ok
 

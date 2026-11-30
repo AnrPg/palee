@@ -27,7 +27,8 @@ defmodule Palee.Application.PeopleSearch do
       {:ok,
        %{
          people:
-           Enum.flat_map(found, fn {id, relation} ->
+           found
+           |> Enum.flat_map(fn {id, relation} ->
              case Map.get(people, id) do
                nil ->
                  []
@@ -46,6 +47,8 @@ defmodule Palee.Application.PeopleSearch do
                  ]
              end
            end)
+           # ADR-871: «Ανεξάρτητος coach», «Coach στο <box>».
+           |> then(&Palee.Application.CoachBadges.attach(context, &1))
        }}
     end
   end

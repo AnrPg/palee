@@ -338,6 +338,13 @@ defmodule Palee.Application.PersonalizedMemberProgrammingTest do
   test "leaving the member role archives that member's assignments" do
     gym = tenant()
     member = gym |> customer(:member) |> then(&entitle(gym, &1))
+    # ADR-871: the hybrid package made them «Μέλος box και online αθλητής»;
+    # staff keep them a box member only (it holds until the packages change).
+    assert {:ok, _membership} =
+             with_runtime_role(fn ->
+               Organizations.set_membership_role(gym.context, member.id, :member)
+             end)
+
     assert {:ok, _assignment} = assign(gym, workout(gym), [member.id])
 
     assert {:ok, _membership} =
