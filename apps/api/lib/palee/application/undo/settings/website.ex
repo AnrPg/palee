@@ -6,7 +6,7 @@ defmodule Palee.Application.Undo.Settings.Website do
 
   An edit that sets the Conversions API token offers nothing (the token is
   a secret). Adding or removing a domain reaches DNS and certificates
-  outside Palee and is never undone (`PaleeWeb.RouteUndo`).
+  outside Palee and is never undone (the route catalog).
   """
 
   import Palee.Application.Undo.Area, only: [expect: 1]
