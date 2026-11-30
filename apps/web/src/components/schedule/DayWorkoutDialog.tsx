@@ -17,7 +17,9 @@ import {
 import { dayLabel, dayWorkoutScope, dayWorkoutsOn, inheritedFrom } from "@/components/schedule/day-workouts";
 import { WodListPicker } from "@/components/schedule/WodListPicker";
 import { WodPickerDialog, useWodSuggestions } from "@/components/schedule/WodPicker";
-import { SPARK_CREATE_STYLE } from "@/lib/spark";
+import { WodAddButtons, WodListHeader } from "@/components/schedule/WodAddButtons";
+import { MoreMenu, type MoreMenuItem } from "@/components/ui/MoreMenu";
+import { WorkoutEditModal } from "@/components/workouts/WorkoutEditModal";
 import { Dialog, DialogButton } from "@/components/ui/Dialog";
 import { ErrorNotice } from "@/components/ui/ErrorNotice";
 import { ContextualWorkoutCreator } from "@/components/workouts/creation/ContextualWorkoutCreator";
@@ -79,6 +81,8 @@ export function DayWorkoutDialog({
   // length) or added (index = its length), from the library or «+ Νέο WOD».
   const [picking, setPicking] = useState<RuleTarget | null>(null);
   const [creatingFor, setCreatingFor] = useState<RuleTarget | null>(null);
+  // ADR-847: «Επεξεργασία WOD» from a WOD's ⋯ (reopen or duplicate it, as on the class page).
+  const [editingWorkout, setEditingWorkout] = useState<{ id: string; title: string } | null>(null);
   const suggestions = useWodSuggestions(token, date, picking?.rule.class_type_id ?? null);
   // ADR-847: «+ Νέο WOD» fills the WOD at this index (the list's length: a new one).
   const [creatingWod, setCreatingWod] = useState<number | null>(null);
@@ -151,6 +155,15 @@ export function DayWorkoutDialog({
   function placeAt(rule: DayWorkout, index: number, workoutId: string) {
     const ids = ruleIds(rule);
     return saveList(rule, index < ids.length ? ids.map((id, at) => (at === index ? workoutId : id)) : [...ids, workoutId]);
+  }
+
+  /** ADR-847: «Πάνω / κάτω» in a WOD's ⋯; the first WOD is the day's main one. */
+  function moveWod(rule: DayWorkout, index: number, step: -1 | 1) {
+    const ids = [...ruleIds(rule)];
+    const to = index + step;
+    if (to < 0 || to >= ids.length) return;
+    [ids[index], ids[to]] = [ids[to]!, ids[index]!];
+    return saveList(rule, ids);
   }
 
   /** «Αφαίρεση» of one WOD; the last one asks first, since it removes the day WOD. */
@@ -258,6 +271,8 @@ export function DayWorkoutDialog({
                   busy={busy}
                   confirmingRemove={confirmRemove === rule.id}
                   onChange={(index) => setPicking({ rule, index })}
+                  onEdit={setEditingWorkout}
+                  onMove={(index, step) => void moveWod(rule, index, step)}
                   onRemove={(workoutId) => removeWod(rule, workoutId)}
                   onConfirmRemove={() => void remove(rule)}
                   onCancelRemove={() => setConfirmRemove(null)}
@@ -290,6 +305,16 @@ export function DayWorkoutDialog({
             setPicking(null);
           }}
           onClose={() => setPicking(null)}
+        />
+      ) : null}
+
+      {editingWorkout ? (
+        <WorkoutEditModal
+          workoutId={editingWorkout.id}
+          workoutTitle={editingWorkout.title}
+          accessToken={token}
+          context={{ kind: "global" }}
+          onClose={() => setEditingWorkout(null)}
         />
       ) : null}
 
@@ -331,6 +356,8 @@ function DayRuleCard({
   busy,
   confirmingRemove,
   onChange,
+  onEdit,
+  onMove,
   onRemove,
   onConfirmRemove,
   onCancelRemove,
@@ -343,6 +370,8 @@ function DayRuleCard({
   busy: boolean;
   confirmingRemove: boolean;
   onChange: (index: number) => void;
+  onEdit: (workout: { id: string; title: string }) => void;
+  onMove: (index: number, step: -1 | 1) => void;
   onRemove: (workoutId: string) => void;
   onConfirmRemove: () => void;
   onCancelRemove: () => void;
@@ -351,52 +380,50 @@ function DayRuleCard({
 }) {
   const t = useTranslations("Schedule");
   const tWods = useTranslations("ClassWods");
+  const tClass = useTranslations("StaffClass");
   const i18n = useUiTranslations();
   const ids = ruleIds(rule);
   const wods = dayWorkoutWods(rule);
-  const pill = "rounded-full px-3 py-1.5 text-xs font-semibold disabled:opacity-60";
 
   return (
-    <li className="rounded-2xl px-4 py-3" style={{ background: "var(--panel-muted)", border: "1px solid var(--border)" }} data-testid="day-wod-rule">
-      <p className="text-xs font-semibold uppercase tracking-[0.14em]" style={{ color: "var(--dim)" }}>
-        {scopeName}
-      </p>
-      <p className="mt-0.5 text-xs" style={{ color: "var(--muted)" }}>
-        {t("dayWodInheritedCount", { count: followers })}
-      </p>
+    <li className="space-y-3 rounded-2xl px-4 py-3" style={{ background: "var(--panel-muted)", border: "1px solid var(--border)" }} data-testid="day-wod-rule">
+      {/* ADR-847 (ANR picks 2026-11-30): who it is for, then the add buttons
+          above the WOD cards, as on the class page; each WOD's own actions in its ⋯. */}
+      <WodListHeader
+        title={
+          <span className="block">
+            <span className="block text-xs font-semibold uppercase tracking-[0.14em]" style={{ color: "var(--dim)" }}>
+              {scopeName}
+            </span>
+            <span className="mt-0.5 block text-xs font-normal" style={{ color: "var(--muted)" }}>
+              {t("dayWodInheritedCount", { count: followers })}
+            </span>
+          </span>
+        }
+        actions={
+          <WodAddButtons onAdd={onAdd} onCreateNew={onCreateNew} disabled={busy} addLabel={tWods("addWodToDay")} testIdPrefix="day-wod" />
+        }
+      />
 
-      <ol className="mt-3 space-y-3">
+      <ol className="space-y-3">
         {ids.map((id, index) => {
           const workout = wods.find((item) => item.id === id) ?? null;
+          const title = workout?.title ?? tWods("untitled");
+          const items: MoreMenuItem[] = [
+            { label: tClass("editWod"), onSelect: () => onEdit({ id, title }), testId: "day-wod-item-edit", disabled: busy },
+            { label: tClass("changeWod"), onSelect: () => onChange(index), testId: "day-wod-item-change", disabled: busy },
+            ...(index > 0 ? [{ label: tWods("moveEarlier"), onSelect: () => onMove(index, -1), disabled: busy }] : []),
+            ...(index < ids.length - 1 ? [{ label: tWods("moveLater"), onSelect: () => onMove(index, 1), disabled: busy }] : []),
+            { label: t("dayWodRemove"), onSelect: () => onRemove(id), tone: "danger", testId: "day-wod-item-remove", disabled: busy },
+          ];
           return (
-            <li key={id} className="rounded-2xl p-3" style={{ background: "var(--card)", border: "1px solid var(--border)" }} data-testid="day-wod-item">
-              <div className="flex flex-wrap items-start justify-between gap-2">
-                <p className="min-w-0 flex-1 truncate text-sm font-semibold" style={{ color: "var(--text)" }}>
+            <li key={id} data-surface="deep" className="rounded-2xl p-3" style={{ background: "var(--bg)", color: "var(--text)", border: "1px solid var(--border)" }} data-testid="day-wod-item">
+              <div className="flex items-start justify-between gap-3">
+                <p className="min-w-0 flex-1 pt-2 text-base font-semibold leading-tight">
                   {ids.length > 1 ? `${tWods("listWodNumber", { number: index + 1 })} · ` : ""}
-                  {workout?.title ?? "WOD"}
+                  {title}
                 </p>
-                <div className="flex shrink-0 flex-wrap gap-2">
-                  <button
-                    type="button"
-                    className={pill}
-                    style={{ background: "var(--panel-muted)", color: "var(--text-soft)" }}
-                    onClick={() => onChange(index)}
-                    disabled={busy}
-                    data-testid="day-wod-item-change"
-                  >
-                    {t("dayWodChange")}
-                  </button>
-                  <button
-                    type="button"
-                    className={pill}
-                    style={{ background: "color-mix(in srgb, var(--danger) 10%, transparent)", color: "var(--danger)" }}
-                    onClick={() => onRemove(id)}
-                    disabled={busy}
-                    data-testid="day-wod-item-remove"
-                  >
-                    {t("dayWodRemove")}
-                  </button>
-                </div>
+                <MoreMenu variant="outline" label={tClass("wodActions")} testId="day-wod-item-actions" items={items} />
               </div>
               {/* The whole WOD, never its name alone. */}
               {workout?.sections ? (
@@ -417,7 +444,7 @@ function DayRuleCard({
       </ol>
 
       {confirmingRemove ? (
-        <div className="mt-3 flex flex-wrap items-center gap-2 text-xs" style={{ color: "var(--text-soft)" }}>
+        <div className="flex flex-wrap items-center gap-2 text-xs" style={{ color: "var(--text-soft)" }}>
           <span className="flex-1">{t("dayWodRemoveConfirm", { count: followers })}</span>
           <button
             type="button"
@@ -439,31 +466,6 @@ function DayRuleCard({
           </button>
         </div>
       ) : null}
-
-      {/* ADR-847: adds one more WOD to this day WOD, never replaces one. */}
-      <div className="mt-3 flex flex-wrap gap-2" data-testid="day-wod-add-more-row">
-        <button
-          type="button"
-          className="flex min-h-9 items-center rounded-full px-3.5 text-sm font-semibold disabled:opacity-60"
-          style={{ border: "1px dashed var(--border-strong)", color: "var(--text-soft)" }}
-          onClick={onAdd}
-          disabled={busy}
-          aria-label={tWods("addWodToDay")}
-          data-testid="day-wod-add-more"
-        >
-          {tWods("addWodChip")}
-        </button>
-        <button
-          type="button"
-          className="flex min-h-9 items-center rounded-full px-3.5 text-sm font-semibold disabled:opacity-60"
-          style={SPARK_CREATE_STYLE}
-          onClick={onCreateNew}
-          disabled={busy}
-          data-testid="day-wod-create-new"
-        >
-          + {t("wodPickerNew")}
-        </button>
-      </div>
     </li>
   );
 }

@@ -202,7 +202,7 @@ test.describe("Schedule › day WOD", () => {
     await expect(useFran).toBeVisible();
     await useFran.click();
 
-    const add = dialog.getByTestId("wod-list-add");
+    const add = dialog.getByTestId("wod-list-add-more");
     await expect(add).toBeVisible();
     await add.click();
     const second = dialog.getByTestId("wod-list-item").nth(1);
@@ -282,13 +282,18 @@ test.describe("Schedule › day WOD", () => {
     await page.getByTestId(`day-wod-${tomorrow}`).click();
     const list = page.getByTestId("day-wod-list");
 
-    // Each WOD has its own «Change» and «Remove»; adding sits below, for the list.
+    // Each WOD's own actions sit in its ⋯; adding sits above the WODs, for the list.
     const item = list.getByTestId("day-wod-item");
     await expect(item).toHaveCount(1);
-    await expect(item.getByRole("button", { name: "Change" })).toBeVisible();
-    await expect(item.getByRole("button", { name: "Remove" })).toBeVisible();
+    const actions = item.getByTestId("day-wod-item-actions");
+    await expect(actions).toBeVisible();
+    await actions.click();
+    for (const name of ["Edit WOD", "Replace with another WOD", "Remove"]) {
+      await expect(page.getByRole("menuitem", { name })).toBeVisible();
+    }
+    await page.keyboard.press("Escape");
     await expect(item.getByTestId("day-wod-add-more")).toHaveCount(0);
-    await expect(list.getByTestId("day-wod-create-new")).toBeVisible();
+    await expect(list.getByTestId("day-wod-create-new")).toHaveText("+ Write a new WOD");
 
     const add = list.getByTestId("day-wod-add-more");
     await expect(add).toBeVisible();
@@ -336,7 +341,12 @@ test.describe("Schedule › day WOD", () => {
     await expect(wod).toContainText("A. Metcon");
     await expect(wod).toContainText("Thrusters 43 kg");
     await expect(wod).toContainText("Pull-ups");
-    await list.getByRole("button", { name: "Remove" }).click();
+    const actions = list.getByTestId("day-wod-item-actions");
+    await expect(actions).toBeVisible();
+    await actions.click();
+    const remove = page.getByRole("menuitem", { name: "Remove" });
+    await expect(remove).toBeVisible();
+    await remove.click();
     await expect(list).toContainText("Remove it? The 1 class that took it falls back to a broader day WOD, or has none.");
     await list.getByRole("button", { name: "Yes, remove" }).click();
 

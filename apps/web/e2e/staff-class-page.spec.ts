@@ -162,7 +162,7 @@ test.describe("Staff class page", () => {
     await expect(page.getByRole("menuitem", { name: "Edit class" })).toBeVisible();
     await page.keyboard.press("Escape");
     await bar.getByRole("button", { name: "Edit WOD" }).click();
-    await expect(page.getByRole("menuitem", { name: "Change WOD" })).toBeVisible();
+    await expect(page.getByRole("menuitem", { name: "Replace with another WOD" })).toBeVisible();
     await page.keyboard.press("Escape");
   });
 
@@ -335,7 +335,11 @@ test.describe("Staff class page", () => {
     await expect(chips).toHaveCount(2);
     await expect(chips.first()).toContainText("Push day");
     await expect(chips.first().getByTestId("class-wod-live")).toHaveText("Now");
-    await expect(dialog.getByTestId("class-wod-add-more")).toHaveText("+ Add a WOD");
+    // ADR-847 (ANR picks 2026-11-30): the chips and the add buttons sit above the WOD card, outside it.
+    await expect(dialog.getByText("Available WODs:")).toBeVisible();
+    await expect(dialog.getByTestId("class-wod").getByTestId("class-wod-chip")).toHaveCount(0);
+    await expect(dialog.getByTestId("class-wod-add-more")).toHaveText("+ Add a saved WOD");
+    await expect(dialog.getByTestId("class-wod-create-new")).toHaveText("+ Write a new WOD");
 
     // Another WOD opens in full; «Now» stays where it is.
     await expect(chips.nth(1)).toBeVisible();

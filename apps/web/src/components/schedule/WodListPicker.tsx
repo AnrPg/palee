@@ -4,15 +4,16 @@ import { useState } from "react";
 import { useTranslations } from "next-intl";
 
 import { WodPicker } from "@/components/schedule/WodPicker";
-import { SPARK_CREATE_STYLE } from "@/lib/spark";
+import { WodAddButtons, WodListHeader } from "@/components/schedule/WodAddButtons";
 
 /**
- * ADR-847: the WODs of a class or of a day, in order, in a form. The first
- * is the field it always was (the class's WOD); «+ WOD» adds another one
- * below, each with its own picker, ↑ ↓ to reorder and × to remove. With a
- * single WOD the form looks as before, plus the small «+ WOD». The green
- * «+ Νέο WOD» sits beside «+ WOD» for the list, and inside a field only
- * while it is empty, so a filled WOD's own controls only change or remove it.
+ * ADR-847: the WODs of a class or of a day, in order, in a form. Empty, it
+ * is the one field it always was. With a WOD, a title row on top holds
+ * «+ Πρόσθεσε έτοιμο WOD» (an empty picker below the list) and the green
+ * «+ Γράψε νέο WOD», like the class page (ANR picks 2026-11-30); each WOD
+ * keeps its own picker, ↑ ↓ to reorder and × to remove. The green button
+ * shows inside a field only while it is empty, so a filled WOD's own
+ * controls only change or remove it.
  *
  * `onCreateNew(index)` leaves the form for «+ Νέο WOD»; the parent puts the
  * published WOD at that index (`values.length` = a new one at the end).
@@ -44,7 +45,6 @@ export function WodListPicker({
   testId?: string;
 }) {
   const t = useTranslations("ClassWods");
-  const tSchedule = useTranslations("Schedule");
   // An empty picker under the list while a new WOD is being chosen.
   const [adding, setAdding] = useState(false);
 
@@ -68,14 +68,31 @@ export function WodListPicker({
 
   const rows = adding ? [...values, null] : values.length ? values : [null];
   const several = values.length > 1;
+  const header = values.length > 0;
   const control = "flex h-9 min-w-9 items-center justify-center rounded-full px-2 text-sm font-semibold disabled:opacity-40";
 
   return (
     <div className="space-y-3" data-testid={testId}>
+      {/* ADR-847 (ANR picks 2026-11-30): as on the class page, the add buttons
+          sit above the WODs in a title row, never inside one WOD's field. */}
+      {header ? (
+        <WodListHeader
+          title={label}
+          actions={
+            <WodAddButtons
+              onAdd={() => setAdding(true)}
+              onCreateNew={() => onCreateNew(values.length)}
+              disabled={disabled || adding}
+              addLabel={addLabel ?? t("addWod")}
+              testIdPrefix="wod-list"
+            />
+          }
+        />
+      ) : null}
       {rows.map((value, index) => (
         <div key={`${index}-${value ?? "new"}`} className="space-y-1" data-testid="wod-list-item">
           <WodPicker
-            label={index === 0 && !several && !adding ? label : `${label} · ${t("listWodNumber", { number: index + 1 })}`}
+            label={header ? t("listWodNumber", { number: index + 1 }) : label}
             token={token}
             value={value}
             onChange={(workoutId) => {
@@ -130,32 +147,6 @@ export function WodListPicker({
           ) : null}
         </div>
       ))}
-      {values.length && !adding ? (
-        <div className="flex flex-wrap gap-2" data-testid="wod-list-actions">
-        <button
-          type="button"
-          disabled={disabled}
-          data-testid="wod-list-add"
-          aria-label={addLabel ?? t("addWod")}
-          className="flex min-h-9 items-center rounded-full px-3.5 text-sm font-semibold disabled:opacity-60"
-          style={{ border: "1px dashed var(--border-strong)", color: "var(--text-soft)" }}
-          onClick={() => setAdding(true)}
-        >
-          {t("addWodChip")}
-        </button>
-        {/* ANR (2026-11-30): the green «+ Νέο WOD» on every surface, for the list. */}
-        <button
-          type="button"
-          disabled={disabled}
-          data-testid="wod-list-create-new"
-          className="flex min-h-9 items-center rounded-full px-3.5 text-sm font-semibold disabled:opacity-60"
-          style={SPARK_CREATE_STYLE}
-          onClick={() => onCreateNew(values.length)}
-        >
-          + {tSchedule("wodPickerNew")}
-        </button>
-        </div>
-      ) : null}
     </div>
   );
 }

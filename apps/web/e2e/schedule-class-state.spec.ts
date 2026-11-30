@@ -285,7 +285,7 @@ test.describe("Schedule › pause, cancel and delete classes", () => {
     // The two ways to add one are the bottom bar's (ANR pick A, 2026-11-21).
     const bar = page.getByTestId("class-bar");
     await expect(bar.getByRole("button", { name: "Choose a WOD" })).toBeVisible();
-    await expect(bar.getByRole("button", { name: "+ New WOD" })).toBeVisible();
+    await expect(bar.getByRole("button", { name: "+ Write a new WOD" })).toBeVisible();
   });
 
   test("a series class without its WOD raises no warning and offers the same two buttons in the bottom bar", async ({ page }) => {
@@ -298,7 +298,7 @@ test.describe("Schedule › pause, cancel and delete classes", () => {
     await expect(page.getByTestId("class-wod-add")).toContainText("No WOD yet");
     const bar = page.getByTestId("class-bar");
     await expect(bar.getByRole("button", { name: "Choose a WOD" })).toBeVisible();
-    await expect(bar.getByRole("button", { name: "+ New WOD" })).toBeVisible();
+    await expect(bar.getByRole("button", { name: "+ Write a new WOD" })).toBeVisible();
   });
 
   test("on a phone, the class and workout action rows stay inside the card", async ({ page }) => {
