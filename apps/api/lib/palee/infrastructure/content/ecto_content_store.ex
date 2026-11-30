@@ -61,6 +61,13 @@ defmodule Palee.Infrastructure.Content.EctoContentStore do
     end)
   end
 
+  @impl true
+  def restore_video(%{organization_id: organization_id}, id) do
+    with_video(organization_id, id, fn video ->
+      video |> Video.archive_changeset(nil) |> Repo.update() |> result()
+    end)
+  end
+
   defp filter_visibility(query, :members) do
     where(query, [video], not is_nil(video.published_at) and is_nil(video.archived_at))
   end

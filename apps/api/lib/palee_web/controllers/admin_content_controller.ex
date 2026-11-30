@@ -5,6 +5,7 @@ defmodule PaleeWeb.AdminContentController do
   use PaleeWeb.ControllerSpecs
 
   alias Guardian.Plug, as: GuardianPlug
+  alias Palee.Application.Undo.Workouts.Library, as: Undo
   alias Palee.Content
   alias PaleeWeb.Schemas.Content, as: ContentSchemas
   alias OpenApiSpex.{MediaType, Parameter, RequestBody, Schema}
@@ -64,6 +65,7 @@ defmodule PaleeWeb.AdminContentController do
     params = Map.put(conn.body_params, :created_by_id, admin.id)
 
     with {:ok, video} <- Content.create_video(conn.assigns.tenant_context, params) do
+      Undo.offer_video_created(video)
       conn |> put_status(:created) |> json(%{video: video})
     end
   end
@@ -80,7 +82,11 @@ defmodule PaleeWeb.AdminContentController do
   )
 
   def update(conn, %{id: id}) do
-    with {:ok, video} <- Content.update_video(conn.assigns.tenant_context, id, conn.body_params) do
+    context = conn.assigns.tenant_context
+    before = Content.get_video(context, id)
+
+    with {:ok, video} <- Content.update_video(context, id, conn.body_params) do
+      if before, do: Undo.offer_video_updated(before, video, conn.body_params)
       json(conn, %{video: video})
     end
   end
@@ -109,7 +115,11 @@ defmodule PaleeWeb.AdminContentController do
   def publish(conn, %{id: id}) do
     published? = Map.get(conn.body_params, :published) == true
 
-    with {:ok, video} <- Content.set_video_published(conn.assigns.tenant_context, id, published?) do
+    context = conn.assigns.tenant_context
+    before = Content.get_video(context, id)
+
+    with {:ok, video} <- Content.set_video_published(context, id, published?) do
+      if before, do: Undo.offer_video_published(before, video)
       json(conn, %{video: video})
     end
   end
@@ -124,7 +134,11 @@ defmodule PaleeWeb.AdminContentController do
   )
 
   def archive(conn, %{id: id}) do
-    with {:ok, video} <- Content.archive_video(conn.assigns.tenant_context, id) do
+    context = conn.assigns.tenant_context
+    before = Content.get_video(context, id)
+
+    with {:ok, video} <- Content.archive_video(context, id) do
+      if before, do: Undo.offer_video_archived(before, video)
       json(conn, %{video: video})
     end
   end

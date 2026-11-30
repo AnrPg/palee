@@ -3,6 +3,7 @@ defmodule PaleeWeb.AdminWorkoutFolderController do
   use PaleeWeb.ControllerSpecs
 
   alias OpenApiSpex.{MediaType, Parameter, RequestBody, Schema}
+  alias Palee.Application.Undo.Workouts.Library, as: Undo
   alias Palee.Application.WorkoutLibraryFolders
   alias Palee.Workouts
 
@@ -95,24 +96,34 @@ defmodule PaleeWeb.AdminWorkoutFolderController do
 
     with {:ok, folder} <-
            Workouts.create_folder(conn.assigns.tenant_context, admin.id, conn.body_params) do
+      Undo.offer_folder_created(folder)
       conn |> put_status(:created) |> json(folder)
     end
   end
 
   def update(conn, params) do
-    with {:ok, folder} <-
-           Workouts.update_folder(
-             conn.assigns.tenant_context,
-             params["id"] || params[:id],
-             conn.body_params
-           ) do
+    context = conn.assigns.tenant_context
+    id = params["id"] || params[:id]
+    before = folder(context, id)
+
+    with {:ok, folder} <- Workouts.update_folder(context, id, conn.body_params) do
+      if before, do: Undo.offer_folder_updated(before, folder)
       json(conn, folder)
     end
   end
 
   def delete(conn, params) do
-    with :ok <- Workouts.delete_folder(conn.assigns.tenant_context, params["id"] || params[:id]) do
+    context = conn.assigns.tenant_context
+    id = params["id"] || params[:id]
+    before = folder(context, id)
+    contents = before && Undo.folder_contents(context, id)
+
+    with :ok <- Workouts.delete_folder(context, id) do
+      if before, do: Undo.offer_folder_deleted(before, contents)
       send_resp(conn, :no_content, "")
     end
   end
+
+  # ADR-860: what the folder was, for its undo.
+  defp folder(context, id), do: context |> Workouts.list_folders() |> Enum.find(&(&1.id == id))
 end

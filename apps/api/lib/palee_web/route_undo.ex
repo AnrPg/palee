@@ -33,8 +33,13 @@ defmodule PaleeWeb.RouteUndo do
     shop.order_refund
   )
 
+  # Workouts (ADR-860): a new box type enters the Palee team's queue; a
+  # merge rewrites the box's WODs and which ones moved is not kept; a deleted
+  # WOD takes its classes, series and assignments and tells their members; a
+  # published programme version is frozen and delivered to buyers.
   @never ~w(
     undo.undo undo.redo
+    workout_type.create workout_type.merge workout.delete programme.publish
     box_review.reply box_review.report box_screen.pairing_code business.activation_request
     check_in.door_rotate check_in.member_code_revoke check_in.nfc_rotate check_in.poster_rotate
     class_notice.send contact.consent data_export.create demo_data.remove demo_data.seed
@@ -60,7 +65,7 @@ defmodule PaleeWeb.RouteUndo do
     class.workout_link class.workouts_set class_type.create class_type.delete class_type.update
     cleaning.area_archive cleaning.area_create cleaning.area_update cleaning.finish
     cleaning.schedule_delete cleaning.schedule_set cleaning.start club.archive club.create
-    club.member_remove club.request_answer club.update coaching_relationship.create
+    club.member_remove club.request_answer club.update
     coaching_relationship.end community.group_decide community.group_reopen
     community.report_act community.settings_update contact.delete contact.save
     day_workout.delete day_workout.set document.request_cancel document.requirement_set
@@ -69,7 +74,7 @@ defmodule PaleeWeb.RouteUndo do
     event.cancel event.check_in event.cohost_answer event.cohost_remove event.create
     event.update fitness_display.update floor_plan.create floor_plan.delete floor_plan.update
     form_review.complete health_certificate.add health_certificate.delete import.create
-    import.delete injury.create injury.heal injury.reopen injury.update
+    import.delete injury.create injury.update
     injury_warning.acknowledge integration.email_list_delete integration.email_list_save
     integration.webhook_create integration.webhook_delete integration.webhook_update
     inventory.machine_archive inventory.machine_create inventory.machine_event
@@ -81,10 +86,9 @@ defmodule PaleeWeb.RouteUndo do
     member.class_placement member.coach_scope_change member.guest_create
     member.home_branch_change member.leave_record member.programming member.remove
     member.risk_contacted member.risk_snooze member.role_change member.status_reset
-    member.status_set member.update metric.reset nutrition_plan.save perk.claim_revoke
+    member.status_set member.update nutrition_plan.save perk.claim_revoke
     perk.claim_use perk.codes_add perk.create perk.delete perk.expire perk.pause perk.publish
-    perk.update programme.archive programme.cover_remove programme.cover_set programme.create
-    programme.publish programme.restore programme.review_moderate programme.update
+    perk.update programme.cover_remove programme.cover_set programme.create
     public_profile.photo_add public_profile.publish public_profile.unpublish
     public_profile.update rank.award rank.revoke rank.skill_check rank.skills_batch
     rank_ladder.create rank_ladder.delete rank_ladder.update review.status review_asks.update
@@ -97,13 +101,12 @@ defmodule PaleeWeb.RouteUndo do
     space.cleaning_points_order space.create space.photo_add space.photo_delete
     space.photo_update space.photos_order space.settings_update space.unavailable
     space.unavailable_end space.update training_goal.set trial.accept trial.attendance
-    trial.decline trial_policy.update video.archive video.create video.publish video.update
+    trial.decline trial_policy.update
     website.domain_add website.domain_primary website.domain_remove website.draft_discard
     website.publish website.translations_keep website.translations_machine
-    website.translations_save website.update workout.copy workout.create workout.delete
-    workout.duplicate workout.exercise_matches workout.goals_update workout.publish
-    workout.reopen workout.update workout_folder.create workout_folder.delete
-    workout_folder.update workout_type.create workout_type.merge workout_type.update
+    website.translations_save website.update
+    workout.exercise_matches workout.goals_update workout.publish
+    workout.reopen
   )
 
   @type class :: :reversible | :finance | :never | :pending | :unclassified

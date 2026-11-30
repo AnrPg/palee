@@ -28,4 +28,7 @@ defmodule Palee.Content.ContentStore do
 
   @impl true
   def archive_video(context, id), do: tenant_call(context, :archive_video, [id])
+
+  @impl true
+  def restore_video(context, id), do: tenant_call(context, :restore_video, [id])
 end

@@ -19,7 +19,8 @@ defmodule Palee.Application.UndoOperations do
   @areas [
     Undo.Classes,
     Undo.Spaces,
-    Undo.Training
+    Undo.Training,
+    Undo.Workouts
   ]
 
   def areas, do: @areas

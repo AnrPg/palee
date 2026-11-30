@@ -9,6 +9,8 @@ defmodule PaleeWeb.AdminWellbeingController do
     MarkInjuryHealed
   }
 
+  alias Palee.Application.Undo.Workouts.Care, as: CareUndo
+
   alias PaleeWeb.Schemas.FeedbackWellbeing
   alias OpenApiSpex.{MediaType, Parameter, RequestBody, Schema}
 
@@ -126,6 +128,7 @@ defmodule PaleeWeb.AdminWellbeingController do
              param_id(params),
              body_params(conn, params)
            ) do
+      CareUndo.offer_healed(injury)
       json(conn, %{injury: injury})
     end
   end
@@ -164,9 +167,11 @@ defmodule PaleeWeb.AdminWellbeingController do
 
   def reopen(conn, params) do
     actor = Guardian.Plug.current_resource(conn)
+    context = conn.assigns.tenant_context
+    before = CareUndo.injury(context, param_id(params))
 
-    with {:ok, injury} <-
-           ChangeInjury.reopen(conn.assigns.tenant_context, actor.id, param_id(params)) do
+    with {:ok, injury} <- ChangeInjury.reopen(context, actor.id, param_id(params)) do
+      if before, do: CareUndo.offer_reopened(injury, before.healed_on)
       json(conn, %{injury: injury})
     end
   end
