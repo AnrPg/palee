@@ -69,16 +69,23 @@ The staff UI is Next.js calling the Phoenix JSON API through one function
   activity log). An operation returns `{:ok, overrides}` (new ids when an
   inverse re-creates something), `{:error, :conflict}` when the thing is no
   longer as the action left it, or an error.
-* **Running.** `Palee.Application.UndoStaffAction` claims the entry with an
-  atomic status update (two tabs cannot undo it twice), checks that the
+* **Running.** `Palee.Application.UndoStaffAction` runs every undo and
+  redo as one database transaction (ANR, 2026-11-30): it claims the entry
+  (a second tab claiming it waits, then finds it gone), checks that the
   person still holds one of the original route's capabilities (stored with
   the entry), runs the operation with offers switched off
-  (`Palee.Undo.replaying/1`), and marks the entry. A conflict discards the
-  entry and names the last person who changed the same thing (from the
+  (`Palee.Undo.replaying/1`), and marks the entry. Whatever stops it takes
+  back all it wrote, also halfway through an operation of many steps (a
+  bulk role change, a class put back with its bookings). Effects that leave
+  the database, realtime hints and in-process domain events, wait for the
+  commit (`Palee.AfterCommit`) and are dropped on a rollback; notifications,
+  push and Oban jobs are rows of the same transaction. A conflict discards
+  the entry and names the last person who changed the same thing (from the
   activity log). A refusal that will not change (no right any more, gone,
-  invalid) discards it too and answers `undo_refused`, and a run that raises
-  discards it, so a broken entry never blocks the ones before it; a row
-  left running for over a minute is discarded. `expect_id` names the entry
+  invalid; areas' own `*_not_found` / `*_forbidden` reasons are read as
+  such) discards it too and answers `undo_refused`, and a run that raises
+  discards it, so a broken entry never blocks the ones before it; a
+  transient error leaves it as it was. `expect_id` names the entry
   the person sees (snackbar, menu); another on top answers `not_on_top`.
   Redo is gone once anything newer was done, even while the undo still ran.
   Passing over a money row happens only once the undo behind it went
@@ -128,15 +135,18 @@ undoable by adding its inverse in one use case and one catalog line.
   keys are `:pending` in `RouteUndo`, each waiting for its inverse; the
   catalog is the backlog.
 * Held notices (pick 6): the use case that tells members holds the notice
-  `Palee.Undo.hold_seconds/0` (class cancel is the first, through an Oban
-  job that re-checks the class before announcing) and offers `notice:
-  true`; undone after that, the operation gets `"notice_sent" => true` and
+  `Palee.Undo.hold_seconds/0` and offers `notice: true` (spaces are the
+  first; class cancel follows with the classes area, through an Oban job
+  that re-checks the class before announcing); undone after that, the operation gets `"notice_sent" => true` and
   sends the correction.
-* «Ήρθε» recorded over another mark (a no-show, a cancellation) is undone by
-  putting that mark back. Recording or removing «Ήρθε», by hand or by undo,
-  sets off what it always does (automations, webhooks, referral steps,
-  package start); an undo does not un-start a package, as with the class
-  page's own undo (ADR-155).
+* «Ήρθε» recorded over another mark is undone by putting that mark back,
+  only for a mark that keeps the visit used (missed, late cancel, a no-show
+  the package does not waive): a cancellation or a waived no-show gave the
+  visit back under a ledger key already spent, so no undo is offered.
+  Recording or removing «Ήρθε», by hand or by undo, sets off what it always
+  does (automations, webhooks, referral steps). A «Ήρθε» that started a
+  package (or put one up for review) is not offered: the package is
+  finance's.
 * Finance: of 122 money-area keys, only the five `package_audience.*` keys
   (who sees which package) are reversible; they move no money and change
   no holdings. The list with reasons:

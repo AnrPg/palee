@@ -113,6 +113,7 @@ defmodule Palee.Infrastructure.Channels.EctoChannelStore do
     with {:ok, id} <- Ecto.UUID.cast(id) do
       Contact
       |> where([c], c.organization_id == ^organization_id and c.id == ^id)
+      |> where([c], is_nil(c.removed_at))
       |> Repo.one()
       |> to_map()
     else
@@ -122,7 +123,12 @@ defmodule Palee.Infrastructure.Channels.EctoChannelStore do
 
   @impl true
   def find_contact(context, person),
-    do: context |> contact_query(person) |> Repo.one() |> to_map()
+    do:
+      context
+      |> contact_query(person)
+      |> where([c], is_nil(c.removed_at))
+      |> Repo.one()
+      |> to_map()
 
   defp contact_query(%{organization_id: organization_id}, {:user, user_id}),
     do: where(Contact, [c], c.organization_id == ^organization_id and c.user_id == ^user_id)
@@ -137,8 +143,9 @@ defmodule Palee.Infrastructure.Channels.EctoChannelStore do
         %Contact{organization_id: context.organization_id}
         |> Contact.changeset(Map.merge(person_attrs(person), attrs))
 
+      # A contact taken off the person comes back with the number saved.
       contact ->
-        Contact.changeset(contact, attrs)
+        Contact.changeset(contact, Map.put(attrs, :removed_at, nil))
     end
     |> Repo.insert_or_update()
     |> result()
@@ -154,6 +161,22 @@ defmodule Palee.Infrastructure.Channels.EctoChannelStore do
     |> Repo.delete_all()
 
     :ok
+  end
+
+  @impl true
+  def remove_contact(%{organization_id: organization_id}, id, %DateTime{} = now) do
+    Contact
+    |> where([c], c.organization_id == ^organization_id and c.id == ^id)
+    |> Repo.update_all(set: [removed_at: now, updated_at: now])
+
+    :ok
+  end
+
+  @impl true
+  def contact_has_messages?(%{organization_id: organization_id}, id) do
+    Message
+    |> where([m], m.organization_id == ^organization_id and m.contact_id == ^id)
+    |> Repo.exists?()
   end
 
   @impl true
@@ -173,7 +196,7 @@ defmodule Palee.Infrastructure.Channels.EctoChannelStore do
   @impl true
   def list_contacts(%{organization_id: organization_id}, filters) do
     Contact
-    |> where([c], c.organization_id == ^organization_id)
+    |> where([c], c.organization_id == ^organization_id and is_nil(c.removed_at))
     |> then(fn query ->
       case filters[:user_ids] do
         nil -> query

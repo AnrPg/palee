@@ -148,18 +148,16 @@ defmodule Palee.Application.Undo.People.Access do
   # ── Operations ────────────────────────────────────────────────────────
 
   @impl true
-  # All or nothing: every person must still hold what the action left, and
-  # every change runs in one transaction that rolls back at the first refusal
-  # (seats, last owner, who may grant what), naming that person.
+  # All or nothing, in one transaction: every person's membership is locked
+  # and must still hold what the action left, then every change runs; the
+  # first that cannot (changed since, seats, last owner, who may grant what)
+  # rolls all back, naming that person.
   def run("member.roles_set", %{"people" => [_ | _] = people}, context) do
-    changed = Enum.find(people, &(current_roles(context, &1["user_id"]) != &1["expect"]))
-
     with :ok <- Organizations.authorize_capability(context, :grant_staff_roles),
-         :ok <- stands(changed),
          {:ok, _memberships} <-
            context
            |> ChangeMembershipRoles.set_roles_together(
-             Enum.map(people, &{&1["user_id"], &1["roles"]})
+             Enum.map(people, &{&1["user_id"], &1["roles"], &1["expect"]})
            )
            |> refused_person() do
       {:ok, %{}}
@@ -201,11 +199,11 @@ defmodule Palee.Application.Undo.People.Access do
 
   # ── Helpers ───────────────────────────────────────────────────────────
 
-  defp stands(nil), do: :ok
-  defp stands(person), do: {:error, {:conflict, person_details(person["user_id"], nil)}}
-
   defp refused_person({:error, {:person_refused, user_id, reason}}),
     do: {:error, {:conflict, person_details(user_id, reason)}}
+
+  defp refused_person({:error, {:person_changed, user_id}}),
+    do: {:error, {:conflict, person_details(user_id, nil)}}
 
   defp refused_person(result), do: result
 
@@ -221,13 +219,6 @@ defmodule Palee.Application.Undo.People.Access do
   defp refusal(reason) when is_atom(reason), do: to_string(reason)
   defp refusal({reason, _details}) when is_atom(reason), do: to_string(reason)
   defp refusal(_reason), do: "refused"
-
-  defp current_roles(context, user_id) do
-    case summary(context, user_id) do
-      %{"roles" => roles} -> names(roles)
-      _none -> nil
-    end
-  end
 
   defp summary(context, user_id) when is_binary(user_id) do
     case Organizations.membership_summary(context.organization_id, user_id) do

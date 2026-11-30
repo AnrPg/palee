@@ -163,7 +163,7 @@ defmodule Palee.Application.CompleteWorkout do
   end
 
   defp broadcast_completion(execution) do
-    Phoenix.PubSub.broadcast(
+    Palee.AfterCommit.broadcast(
       Palee.PubSub,
       "workout:completed",
       {:workout_completed, execution}

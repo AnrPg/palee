@@ -157,11 +157,13 @@ defmodule Palee.Undo do
   @doc """
   Deletes every row of the box (whoever's) whose subject holds `match`
   (string keys), e.g. `%{"lead_id" => id}` when a lead is erased: what the
-  rows kept of it (a name, an email, a phone) goes with it.
+  rows kept of it (a name, an email, a phone) goes with it. `{:ok, count}`;
+  run it in the same transaction as the erasure.
   """
-  def forget(%{organization_id: _} = context, match) when is_map(match) and map_size(match) > 0 do
+  def forget(%{organization_id: organization_id} = context, match)
+      when is_binary(organization_id) and is_map(match) and map_size(match) > 0 do
     match = stringify(match)
-    RepoContext.run(context, fn -> store().forget(match) end)
+    {:ok, RepoContext.run(context, fn -> store().forget(organization_id, match) end)}
   end
 
   # ── Reading ─────────────────────────────────────────────────────────────
@@ -248,6 +250,24 @@ defmodule Palee.Undo do
   @doc "Ends a claimed row for good (the thing changed since: it can never be undone)."
   def discard(%{user_id: actor} = context, entry, direction),
     do: transition(context, actor, entry, Stack.running_status(direction), "discarded", %{})
+
+  @doc """
+  Ends a row that was never claimed, or whose claim was taken back with its
+  transaction: it can never run (refused, changed since, or its run raised).
+  """
+  def drop(%{user_id: actor} = context, entry, direction),
+    do: transition(context, actor, entry, Stack.from_status(direction), "discarded", %{})
+
+  @doc """
+  ADR-860: runs `fun` (a claim, the operation and the row moving on) as one
+  database transaction. Effects that leave the database wait for the commit
+  and are dropped on a rollback (`Palee.AfterCommit`).
+  """
+  def atomically(fun) when is_function(fun, 0) do
+    {result, effects} = Palee.AfterCommit.collect(fn -> store().atomically(fun) end)
+    if match?({:ok, _value}, result), do: Palee.AfterCommit.flush(effects)
+    result
+  end
 
   @doc "Passes over a money action on top, so «Αναίρεση» reaches the one before it."
   def dismiss(%{user_id: actor} = context, %{kind: "finance"} = entry),

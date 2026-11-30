@@ -58,6 +58,8 @@ defmodule Palee.Organizations.Ports.OrganizationStore do
               | {:error, term()}
   @callback get_membership(Ecto.UUID.t(), Ecto.UUID.t()) :: OrganizationMembership.t() | nil
   @callback get_membership_by_id(Ecto.UUID.t(), Ecto.UUID.t()) :: OrganizationMembership.t() | nil
+  @doc "ADR-860: the people's memberships locked (FOR UPDATE) until the transaction ends."
+  @callback lock_memberships(Ecto.UUID.t(), [Ecto.UUID.t()]) :: [OrganizationMembership.t()]
   @callback list_memberships(Ecto.UUID.t()) :: [map()]
   @callback list_organization_memberships(Ecto.UUID.t()) :: [OrganizationMembership.t()]
   @callback list_active_membership_user_ids(Ecto.UUID.t()) :: [Ecto.UUID.t()]

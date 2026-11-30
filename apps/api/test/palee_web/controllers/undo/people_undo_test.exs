@@ -375,6 +375,82 @@ defmodule PaleeWeb.Undo.PeopleUndoTest do
     assert %{"code" => "undo_conflict"} = ctx |> undo() |> json_response(409)
   end
 
+  describe "a contact the save created" do
+    defp sent_message(ctx, contact_id) do
+      %Palee.Channels.Message{organization_id: ctx.organization.id}
+      |> Palee.Channels.Message.changeset(%{
+        contact_id: contact_id,
+        channel: "sms",
+        purpose: "service",
+        template_key: "custom",
+        locale: "el",
+        body: "Hello",
+        to_phone: "+306941112233",
+        idempotency_key: "undo-test-#{System.unique_integer([:positive])}",
+        status: "sent",
+        provider: "sandbox",
+        account_mode: "palee",
+        source: "staff",
+        cost_cents: 7
+      })
+      |> Repo.insert!()
+    end
+
+    defp contact_rows(id),
+      do:
+        Repo.query!("SELECT count(*) FROM channel_contacts WHERE id = $1", [
+          Ecto.UUID.dump!(id)
+        ]).rows
+
+    test "with messages: the number leaves the person, the history and its costs stay", ctx do
+      member = ctx.person.(:member)
+      path = "#{ctx.admin}/channels/contacts"
+
+      %{"contact" => %{"id" => contact_id}} =
+        send_json(ctx.owner, :put, path, %{user_id: member.id, phone: "6941112233"})
+        |> json_response(200)
+
+      message = sent_message(ctx, contact_id)
+
+      ctx |> undo() |> json_response(200)
+
+      # Gone from the person and from sending (delivery reads it by id) ...
+      assert Channels.find_contact(ctx.context, {:user, member.id}) == nil
+      assert Palee.Channels.Contacts.get(ctx.context, contact_id) == nil
+
+      assert %{"contacts" => []} =
+               ctx.owner
+               |> recycle()
+               |> get("#{path}?user_ids=#{member.id}")
+               |> json_response(200)
+
+      # ... while the history stays.
+      assert contact_rows(contact_id) == [[1]]
+      assert %{cost_cents: 7} = Repo.get!(Palee.Channels.Message, message.id)
+
+      # The redo brings the same contact back.
+      ctx |> redo() |> json_response(200)
+
+      assert %{id: ^contact_id, phone_e164: "+306941112233"} =
+               Channels.find_contact(ctx.context, {:user, member.id})
+    end
+
+    test "without messages: deleted", ctx do
+      member = ctx.person.(:member)
+
+      %{"contact" => %{"id" => contact_id}} =
+        ctx.owner
+        |> send_json(:put, "#{ctx.admin}/channels/contacts", %{
+          user_id: member.id,
+          phone: "6941112233"
+        })
+        |> json_response(200)
+
+      ctx |> undo() |> json_response(200)
+      assert contact_rows(contact_id) == [[0]]
+    end
+  end
+
   describe "settings pages" do
     test "community: who may start groups comes back", ctx do
       path = "#{ctx.admin}/community/settings"
@@ -457,6 +533,32 @@ defmodule PaleeWeb.Undo.PeopleUndoTest do
 
     ctx.other |> send_json(:patch, path, %{name: "Mary"}) |> json_response(200)
     assert %{"code" => "undo_conflict"} = ctx |> undo() |> json_response(409)
+  end
+
+  defmodule FailingUndoStore do
+    @moduledoc false
+    def forget(_organization_id, _match), do: raise("undo store down")
+  end
+
+  test "a lead's erasure and its forgetting go together", ctx do
+    %{"lead" => %{"id" => id}} =
+      ctx.owner
+      |> send_json(:post, "#{ctx.admin}/leads", %{name: "Eleni", phone: "6941112200"})
+      |> json_response(201)
+
+    store = Application.fetch_env!(:palee, :undo_store)
+    Application.put_env(:palee, :undo_store, FailingUndoStore)
+
+    try do
+      assert_raise RuntimeError, fn ->
+        Palee.Application.Leads.StaffLeads.erase(ctx.context, id)
+      end
+    after
+      Application.put_env(:palee, :undo_store, store)
+    end
+
+    # Forgetting failed: the lead is still there, nothing half done.
+    assert %{name: "Eleni"} = Palee.Leads.get(ctx.context, id)
   end
 
   test "erasing a lead forgets every undo that kept its details", ctx do

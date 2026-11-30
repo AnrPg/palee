@@ -68,7 +68,7 @@ defmodule Palee.Application.ClassTimerView do
 
   @doc "Sends `payload` on the class's timer topic."
   def broadcast(slot, payload) do
-    Phoenix.PubSub.broadcast(
+    Palee.AfterCommit.broadcast(
       Palee.PubSub,
       "class_timer:updated",
       {:class_timer_updated,

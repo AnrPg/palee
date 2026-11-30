@@ -408,6 +408,16 @@ defmodule Palee.Infrastructure.Organizations.EctoOrganizationStore do
   end
 
   @impl true
+  def lock_memberships(organization_id, user_ids) when is_list(user_ids) do
+    OrganizationMembership
+    |> where([m], m.organization_id == ^organization_id and m.user_id in ^user_ids)
+    # One order for every locker, so two of them never wait on each other.
+    |> order_by([m], asc: m.id)
+    |> lock("FOR UPDATE")
+    |> Repo.all()
+  end
+
+  @impl true
   def get_membership_by_id(organization_id, membership_id) do
     Repo.get_by(OrganizationMembership,
       id: membership_id,

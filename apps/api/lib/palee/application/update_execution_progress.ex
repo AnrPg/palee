@@ -86,7 +86,7 @@ defmodule Palee.Application.UpdateExecutionProgress do
     do: Workouts.materialize_workout_for_scale(context, workout_id, scale_slug)
 
   defp broadcast_progress_updated(execution) do
-    Phoenix.PubSub.broadcast(
+    Palee.AfterCommit.broadcast(
       Palee.PubSub,
       "execution:progress_updated",
       {:execution_progress_updated, execution}

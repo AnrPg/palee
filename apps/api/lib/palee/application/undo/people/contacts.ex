@@ -1,7 +1,8 @@
 defmodule Palee.Application.Undo.People.Contacts do
   @moduledoc """
   ADR-860: undo of a person's number and language saved by staff
-  («Επαφές καναλιών»). A contact the save created goes again; an old number
+  («Επαφές καναλιών»). A contact the save created goes off the person again
+  (kept, without the person, when messages went to it); an old number
   comes back. Either only while the contact's consents are as the save left
   them (a consent given since was given for the number of then). A deleted
   contact (with its consent history) never comes back, so `contact.delete`
@@ -52,13 +53,15 @@ defmodule Palee.Application.Undo.People.Contacts do
 
   def run(_name, _args, _context), do: {:error, :invalid_undo_arguments}
 
-  # The save created it: it goes. It holds no consent (the expected values
-  # say so: a consent given since is a conflict), and the database removes a
-  # contact's consents and messages with it (ON DELETE CASCADE), so nothing
-  # is left behind.
+  # The save created it: the number goes off the person. It holds no
+  # consent (the expected values say so: one given since is a conflict).
+  # Messages that went to it stay with their costs: the contact is then only
+  # taken off the person (nothing finds it or sends to it) and the redo
+  # brings the same contact back; without history it is deleted.
   defp restore(context, _person, current, nil) do
     with :ok <- expect(consents(current) == []),
-         :ok <- Channels.delete_contact(context, current.id),
+         {:ok, _removed_or_deleted} <-
+           Channels.withdraw_contact(context, current.id, DateTime.utc_now()),
          do: {:ok, %{}}
   end
 

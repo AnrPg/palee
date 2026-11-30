@@ -33,6 +33,16 @@ defmodule Palee.Infrastructure.Undo.EctoUndoStore do
   end
 
   @impl true
+  def atomically(fun) when is_function(fun, 0) do
+    Repo.transaction(fn ->
+      case fun.() do
+        {:ok, value} -> value
+        {:error, reason} -> Repo.rollback(reason)
+      end
+    end)
+  end
+
+  @impl true
   def discard_stale(actor_user_id, %DateTime{} = before) do
     {count, _rows} =
       Entry
@@ -108,9 +118,11 @@ defmodule Palee.Infrastructure.Undo.EctoUndoStore do
   end
 
   @impl true
-  def forget(match) when is_map(match) and map_size(match) > 0 do
+  def forget(organization_id, match)
+      when is_binary(organization_id) and is_map(match) and map_size(match) > 0 do
     {count, _rows} =
       Entry
+      |> where([e], e.organization_id == ^organization_id)
       |> where([e], fragment("? @> ?", e.subject, ^match))
       |> Repo.delete_all()
 

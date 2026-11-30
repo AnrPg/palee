@@ -39,20 +39,35 @@ defmodule Palee.Application.ChangeMembershipRoles do
   end
 
   @doc """
-  ADR-860: sets the roles of several people (`[{user_id, roles}]`) all or
-  nothing, in one transaction, each through `set_roles/4` with its rules
-  (who may grant what, branches, the last owner, the plan's seats counted
-  with the changes before it). The first refusal rolls everything back and
-  answers `{:error, {:person_refused, user_id, reason}}`; the person and the
-  admins hear of the changes only after the commit.
+  ADR-860: sets the roles of several people (`[{user_id, roles, expected}]`)
+  all or nothing, in one transaction:
+
+    * their memberships are locked first and each must still hold
+      `expected` (role names, any order; nil skips the check), else
+      `{:error, {:person_changed, user_id}}`;
+    * then each goes through `set_roles/4` with its rules (who may grant
+      what, branches, the last owner, the plan's seats counted with the
+      changes before it); the first refusal answers `{:error,
+      {:person_refused, user_id, reason}}`.
+
+  Either error rolls everything back. The person and the admins hear of the
+  changes only after the commit (`Palee.AfterCommit`, so inside the undo
+  engine's own transaction they wait for that one).
   """
   def set_roles_together(context, changes) when is_list(changes) do
-    fn -> Enum.reduce_while(changes, {:ok, []}, &set_one(context, &1, &2)) end
+    fn ->
+      with :ok <- still_holding(context, changes),
+           do: Enum.reduce_while(changes, {:ok, []}, &set_one(context, &1, &2))
+    end
     |> Organizations.transaction()
     |> case do
       {:ok, memberships} ->
         memberships = Enum.reverse(memberships)
-        Enum.each(memberships, &Organizations.broadcast_membership_roles(context, &1))
+
+        Palee.AfterCommit.defer(fn ->
+          Enum.each(memberships, &Organizations.broadcast_membership_roles(context, &1))
+        end)
+
         {:ok, memberships}
 
       error ->
@@ -60,7 +75,23 @@ defmodule Palee.Application.ChangeMembershipRoles do
     end
   end
 
-  defp set_one(context, {user_id, roles}, {:ok, done}) do
+  defp still_holding(context, changes) do
+    held = Organizations.lock_member_roles(context, Enum.map(changes, &elem(&1, 0)))
+
+    Enum.find_value(changes, :ok, fn
+      {_user_id, _roles, nil} ->
+        nil
+
+      {user_id, _roles, expected} ->
+        if sorted(Map.get(held, user_id)) != sorted(expected),
+          do: {:error, {:person_changed, user_id}}
+    end)
+  end
+
+  defp sorted(nil), do: nil
+  defp sorted(roles), do: roles |> Enum.map(&to_string/1) |> Enum.sort()
+
+  defp set_one(context, {user_id, roles, _expected}, {:ok, done}) do
     case set_roles(context, user_id, roles, offer: false, broadcast: false) do
       {:ok, membership} -> {:cont, {:ok, [membership | done]}}
       {:error, reason} -> {:halt, {:error, {:person_refused, user_id, reason}}}
