@@ -76,12 +76,16 @@ async function pickRole(page: Page, name: RegExp) {
   const radio = page.getByRole("radio", { name });
   // The filters sheet may still be opening: wait for either control before choosing.
   await expect(picker.or(radio).filter({ visible: true }).first()).toBeVisible();
-  if (await picker.isVisible()) {
-    await picker.click();
-    await page.getByRole("option", { name }).click();
-  } else {
-    await radio.click();
-  }
+  // While the sheet slides in neither may count as visible for a moment, so the
+  // choice is retried until one of them takes the click.
+  await expect(async () => {
+    if (await picker.isVisible()) {
+      await picker.click({ timeout: 2_000 });
+      await page.getByRole("option", { name }).click({ timeout: 2_000 });
+    } else {
+      await radio.click({ timeout: 2_000 });
+    }
+  }).toPass({ timeout: 20_000 });
 }
 
 test.describe("box roles in Users (ADR-217)", () => {
