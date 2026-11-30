@@ -1024,3 +1024,78 @@ msgstr "De box heeft je op de wachtlijst gezet voor %{class} (%{time}). Je bent 
 
 msgid "The box put you on the waitlist for %{class} (%{time}). If a place opens, you are booked automatically."
 msgstr "De box heeft je op de wachtlijst gezet voor %{class} (%{time}). Komt er een plek vrij, dan word je automatisch ingeschreven."
+
+msgid "Hey pal, 5′ to go 💪"
+msgstr "Hey pal, over 5′ beginnen we 💪"
+
+msgid "Today counts 🔥"
+msgstr "Vandaag telt 🔥"
+
+msgid "Let's go for a PR!"
+msgstr "Op naar een PR!"
+
+msgid "%{class} in 5′.\nAt the box? Check in with one tap."
+msgstr "%{class} over 5′.\nAl in de box? Check in met één tik."
+
+msgid "Check-in"
+msgstr "Check-in"
+
+msgid "Running late"
+msgstr "Ik ben iets later"
+
+msgid "How did %{class} go?"
+msgstr "Hoe ging %{class}?"
+
+msgid "Well done for coming 💪 One tap and it goes in your Journal."
+msgstr "Goed dat je er was 💪 Eén tik en het staat in je Journal."
+
+msgid "One tap and it goes in your Journal."
+msgstr "Eén tik en het staat in je Journal."
+
+msgid "Running a little late"
+msgstr "Iets later"
+
+msgid "%{name} is running a little late for %{class} (%{when})."
+msgstr "%{name} is iets later voor %{class} (%{when})."
+
+msgid "Tough"
+msgstr "Zwaar"
+
+msgid "Good"
+msgstr "Goed"
+
+msgid "Great"
+msgstr "Top"
+
+msgid "✓ Checked in to %{class}"
+msgstr "✓ Ingecheckt bij %{class}"
+
+msgid "Have a good workout! Your coach can see it already."
+msgstr "Goede training! Je coach ziet het al."
+
+msgid "Check-in didn't go through"
+msgstr "Check-in is niet gelukt"
+
+msgid "Open Palee to check in."
+msgstr "Open Palee om in te checken."
+
+msgid "Your coach knows you're running late"
+msgstr "Je coach weet dat je iets later bent"
+
+msgid "Check in as soon as you arrive."
+msgstr "Check in zodra je er bent."
+
+msgid "✓ %{feeling}: saved to your Journal"
+msgstr "✓ %{feeling}: opgeslagen in je Journal"
+
+msgid "Want to write how it went? A few words are enough."
+msgstr "Wil je opschrijven hoe het ging? Een paar woorden zijn genoeg."
+
+msgid "Write how it went"
+msgstr "Schrijf hoe het ging"
+
+msgid "This has expired"
+msgstr "Verlopen"
+
+msgid "Open Palee to see your class."
+msgstr "Open Palee om je les te zien."

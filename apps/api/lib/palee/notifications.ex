@@ -1223,6 +1223,36 @@ defmodule Palee.Notifications do
         url: "/admin/schedule?open_slot=#{field(payload, :scheduled_class_id)}"
       })
 
+  # ADR-850: «Πριν & μετά το τμήμα». The application layer decided who is
+  # owed which moment; the payload carries the class, the buttons' token and
+  # the link.
+  def process_event(type, payload)
+      when type in ["class_starting_soon", "class_how_did_it_go"],
+      do:
+        enqueue_simple(
+          String.to_existing_atom(type),
+          payload,
+          take_fields(payload, ~w(
+            organization_id scheduled_class_id booking_id class_name class_starts_at
+            class_when opening checked_in action_token dedupe_key url
+          )a)
+        )
+
+  # ADR-850: «Αργώ λίγο», one per person and class, to whoever runs it.
+  def process_event("class_member_late", payload),
+    do:
+      enqueue_simple(:class_member_late, payload, %{
+        organization_id: field(payload, :organization_id),
+        scheduled_class_id: field(payload, :scheduled_class_id),
+        member_user_id: field(payload, :member_user_id),
+        person_nickname: field(payload, :person_nickname),
+        class_name: field(payload, :class_name),
+        class_starts_at: field(payload, :class_starts_at),
+        class_when: field(payload, :class_when),
+        dedupe_key: field(payload, :dedupe_key),
+        url: field(payload, :url)
+      })
+
   # ADR-187: a person asked for a password reset; each event names one of
   # the people who can handle it.
   def process_event("password_reset_requested", payload),
@@ -2286,6 +2316,22 @@ defmodule Palee.Notifications do
 
   defp log_notification_event_enqueue_failure(event, reason) do
     Logger.error("notification_event_enqueue_failed event=#{event} reason=#{inspect(reason)}")
+  end
+
+  # Like `field/2` for several keys, keeping `false` values.
+  defp take_fields(map, keys) do
+    # `false` is a value here («checked_in»), so no filter may test it.
+    keys
+    |> Enum.map(&{&1, fetch_field(map, &1)})
+    |> Enum.reject(fn {_key, value} -> value == :missing end)
+    |> Map.new()
+  end
+
+  defp fetch_field(map, key) do
+    case Map.fetch(map, key) do
+      {:ok, value} -> value
+      :error -> Map.get(map, Atom.to_string(key), :missing)
+    end
   end
 
   defp field(map, key) when is_map(map) do

@@ -1019,3 +1019,78 @@ msgstr ""
 
 msgid "The box put you on the waitlist for %{class} (%{time}). If a place opens, you are booked automatically."
 msgstr ""
+
+msgid "Hey pal, 5′ to go 💪"
+msgstr ""
+
+msgid "Today counts 🔥"
+msgstr ""
+
+msgid "Let's go for a PR!"
+msgstr ""
+
+msgid "%{class} in 5′.\nAt the box? Check in with one tap."
+msgstr ""
+
+msgid "Check-in"
+msgstr ""
+
+msgid "Running late"
+msgstr ""
+
+msgid "How did %{class} go?"
+msgstr ""
+
+msgid "Well done for coming 💪 One tap and it goes in your Journal."
+msgstr ""
+
+msgid "One tap and it goes in your Journal."
+msgstr ""
+
+msgid "Running a little late"
+msgstr ""
+
+msgid "%{name} is running a little late for %{class} (%{when})."
+msgstr ""
+
+msgid "Tough"
+msgstr ""
+
+msgid "Good"
+msgstr ""
+
+msgid "Great"
+msgstr ""
+
+msgid "✓ Checked in to %{class}"
+msgstr ""
+
+msgid "Have a good workout! Your coach can see it already."
+msgstr ""
+
+msgid "Check-in didn't go through"
+msgstr ""
+
+msgid "Open Palee to check in."
+msgstr ""
+
+msgid "Your coach knows you're running late"
+msgstr ""
+
+msgid "Check in as soon as you arrive."
+msgstr ""
+
+msgid "✓ %{feeling}: saved to your Journal"
+msgstr ""
+
+msgid "Want to write how it went? A few words are enough."
+msgstr ""
+
+msgid "Write how it went"
+msgstr ""
+
+msgid "This has expired"
+msgstr ""
+
+msgid "Open Palee to see your class."
+msgstr ""

@@ -30897,6 +30897,66 @@
         "title": "CheckInVisitors",
         "type": "object"
       },
+      "ClassFeel": {
+        "properties": {
+          "feel": {
+            "maximum": 3,
+            "minimum": 1,
+            "nullable": true,
+            "type": "integer"
+          },
+          "note_id": {
+            "format": "uuid",
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "feel",
+          "note_id"
+        ],
+        "title": "ClassFeel",
+        "type": "object"
+      },
+      "ClassMomentFollowUp": {
+        "properties": {
+          "actions": {
+            "items": {
+              "properties": {
+                "action": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "action",
+                "title"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "body": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "body",
+          "actions",
+          "url"
+        ],
+        "title": "ClassMomentFollowUp",
+        "type": "object"
+      },
       "ClassProgrammeLoad": {
         "description": "Muscle groups the same class (class type, branch) worked in the gym days [from, to] before it, from the WODs' goals.",
         "properties": {
@@ -49493,6 +49553,32 @@
         "title": "EquipmentKey",
         "type": "string"
       },
+      "ExecutionClassFeel": {
+        "properties": {
+          "feel": {
+            "maximum": 3,
+            "minimum": 1,
+            "nullable": true,
+            "type": "integer"
+          },
+          "note_id": {
+            "format": "uuid",
+            "nullable": true,
+            "type": "string"
+          },
+          "scheduled_class_id": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "feel",
+          "note_id",
+          "scheduled_class_id"
+        ],
+        "title": "ExecutionClassFeel",
+        "type": "object"
+      },
       "ExecutionInteractionBatch": {
         "properties": {
           "events": {
@@ -66918,6 +67004,8 @@
               "category": {
                 "description": "Only notifications of this category (ADR-199).",
                 "enum": [
+                  "class_before",
+                  "class_after",
                   "bookings",
                   "messages",
                   "community",
@@ -67013,6 +67101,8 @@
           "category": {
             "description": "Only notifications of this category (ADR-199).",
             "enum": [
+              "class_before",
+              "class_after",
               "bookings",
               "messages",
               "community",
@@ -67079,6 +67169,8 @@
           "category": {
             "description": "A notification category, in the order the switches are shown.",
             "enum": [
+              "class_before",
+              "class_after",
               "bookings",
               "messages",
               "community",
@@ -67135,6 +67227,8 @@
                 "category": {
                   "description": "A notification category, in the order the switches are shown.",
                   "enum": [
+                    "class_before",
+                    "class_after",
                     "bookings",
                     "messages",
                     "community",
@@ -67209,6 +67303,8 @@
               "category": {
                 "description": "Only notifications of this category (ADR-199).",
                 "enum": [
+                  "class_before",
+                  "class_after",
                   "bookings",
                   "messages",
                   "community",
@@ -67265,6 +67361,8 @@
               "category": {
                 "description": "Only notifications of this category (ADR-199).",
                 "enum": [
+                  "class_before",
+                  "class_after",
                   "bookings",
                   "messages",
                   "community",
@@ -145603,6 +145701,189 @@
         ]
       }
     },
+    "/api/executions/{id}/class-feel": {
+      "get": {
+        "callbacks": {},
+        "operationId": "PaleeWeb.ClassMomentController.show_execution_feel",
+        "parameters": [
+          {
+            "description": "Workout execution ID",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "feel": {
+                      "maximum": 3,
+                      "minimum": 1,
+                      "nullable": true,
+                      "type": "integer"
+                    },
+                    "note_id": {
+                      "format": "uuid",
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "scheduled_class_id": {
+                      "format": "uuid",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "feel",
+                    "note_id",
+                    "scheduled_class_id"
+                  ],
+                  "title": "ExecutionClassFeel",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Feel"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "«Πώς πήγε;» of the class a run of the timer was of (404 for other runs)",
+        "tags": [
+          "Class moments"
+        ]
+      },
+      "put": {
+        "callbacks": {},
+        "operationId": "PaleeWeb.ClassMomentController.put_execution_feel",
+        "parameters": [
+          {
+            "description": "Workout execution ID",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "feel": {
+                    "maximum": 3,
+                    "minimum": 1,
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "feel"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "description": "Feel",
+          "required": false
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "feel": {
+                      "maximum": 3,
+                      "minimum": 1,
+                      "nullable": true,
+                      "type": "integer"
+                    },
+                    "note_id": {
+                      "format": "uuid",
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "scheduled_class_id": {
+                      "format": "uuid",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "feel",
+                    "note_id",
+                    "scheduled_class_id"
+                  ],
+                  "title": "ExecutionClassFeel",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Feel"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Set «Πώς πήγε;» of the class a run of the timer was of",
+        "tags": [
+          "Class moments"
+        ]
+      }
+    },
     "/api/executions/{id}/complete": {
       "patch": {
         "callbacks": {},
@@ -199105,6 +199386,8 @@
             "schema": {
               "description": "Only notifications of this category (ADR-199).",
               "enum": [
+                "class_before",
+                "class_after",
                 "bookings",
                 "messages",
                 "community",
@@ -199284,6 +199567,8 @@
                       "category": {
                         "description": "Only notifications of this category (ADR-199).",
                         "enum": [
+                          "class_before",
+                          "class_after",
                           "bookings",
                           "messages",
                           "community",
@@ -199683,6 +199968,8 @@
                           "category": {
                             "description": "A notification category, in the order the switches are shown.",
                             "enum": [
+                              "class_before",
+                              "class_after",
                               "bookings",
                               "messages",
                               "community",
@@ -199760,6 +200047,8 @@
             "schema": {
               "description": "A notification category, in the order the switches are shown.",
               "enum": [
+                "class_before",
+                "class_after",
                 "bookings",
                 "messages",
                 "community",
@@ -199816,6 +200105,8 @@
                           "category": {
                             "description": "A notification category, in the order the switches are shown.",
                             "enum": [
+                              "class_before",
+                              "class_after",
                               "bookings",
                               "messages",
                               "community",
@@ -200299,6 +200590,8 @@
                       "category": {
                         "description": "Only notifications of this category (ADR-199).",
                         "enum": [
+                          "class_before",
+                          "class_after",
                           "bookings",
                           "messages",
                           "community",
@@ -200458,6 +200751,8 @@
                       "category": {
                         "description": "Only notifications of this category (ADR-199).",
                         "enum": [
+                          "class_before",
+                          "class_after",
                           "bookings",
                           "messages",
                           "community",
@@ -363493,6 +363788,205 @@
         ]
       }
     },
+    "/api/org/{organization_slug}/me/classes/{id}/feel": {
+      "get": {
+        "callbacks": {},
+        "operationId": "PaleeWeb.ClassMomentController.show_feel",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "organization_slug",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Scheduled class ID",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "feel": {
+                      "maximum": 3,
+                      "minimum": 1,
+                      "nullable": true,
+                      "type": "integer"
+                    },
+                    "note_id": {
+                      "format": "uuid",
+                      "nullable": true,
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "feel",
+                    "note_id"
+                  ],
+                  "title": "ClassFeel",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Feel"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "The current user's «Πώς πήγε;» of a class",
+        "tags": [
+          "Class moments"
+        ]
+      },
+      "put": {
+        "callbacks": {},
+        "operationId": "PaleeWeb.ClassMomentController.put_feel",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "organization_slug",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Scheduled class ID",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "feel": {
+                    "maximum": 3,
+                    "minimum": 1,
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "feel"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "description": "Feel",
+          "required": false
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "feel": {
+                      "maximum": 3,
+                      "minimum": 1,
+                      "nullable": true,
+                      "type": "integer"
+                    },
+                    "note_id": {
+                      "format": "uuid",
+                      "nullable": true,
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "feel",
+                    "note_id"
+                  ],
+                  "title": "ClassFeel",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Feel"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Set the current user's «Πώς πήγε;» of a class (1 Tough, 2 Good, 3 Great)",
+        "tags": [
+          "Class moments"
+        ]
+      }
+    },
     "/api/org/{organization_slug}/me/corporate-enrollment": {
       "get": {
         "callbacks": {},
@@ -447927,6 +448421,116 @@
         "summary": "Stop offers by SMS from this box (withdraws the marketing SMS consent)",
         "tags": [
           "Channels"
+        ]
+      }
+    },
+    "/api/public/class-moments/actions": {
+      "post": {
+        "callbacks": {},
+        "operationId": "PaleeWeb.ClassMomentController.press",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "action": {
+                    "maxLength": 32,
+                    "type": "string"
+                  },
+                  "notification_id": {
+                    "format": "uuid",
+                    "nullable": true,
+                    "type": "string"
+                  },
+                  "token": {
+                    "maxLength": 1024,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "token",
+                  "action"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "description": "Button",
+          "required": false
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "actions": {
+                      "items": {
+                        "properties": {
+                          "action": {
+                            "type": "string"
+                          },
+                          "title": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "action",
+                          "title"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "body": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "url": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "title",
+                    "body",
+                    "actions",
+                    "url"
+                  ],
+                  "title": "ClassMomentFollowUp",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "What the phone shows next"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [],
+        "summary": "Answer a button of a class's 5′-before or «Πώς πήγε;» notification",
+        "tags": [
+          "Class moments"
         ]
       }
     },

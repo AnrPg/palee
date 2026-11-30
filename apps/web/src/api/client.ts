@@ -173,6 +173,8 @@ const TENANT_SCOPED_PREFIXES = [
   "/me/seasons",
   "/me/threads",
   "/me/training-log",
+  // ADR-850: «Πώς πήγε;» of a class.
+  "/me/classes",
   "/me/workouts",
   "/my-workouts",
   "/schedule",

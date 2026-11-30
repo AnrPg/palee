@@ -43,6 +43,7 @@ defmodule Palee.Workers.NativePushDispatchJob do
           # ADR-600: one push per stack of similar notifications.
           |> put_tag(payload["push_tag"])
           |> Map.put(:notification_id, args["notification_id"])
+          |> put_actions(payload)
 
         result = NativePush.send_push(token, message)
 
@@ -74,6 +75,13 @@ defmodule Palee.Workers.NativePushDispatchJob do
 
     {:error, reason}
   end
+
+  # ADR-850: a notification's buttons and the token they answer with.
+  defp put_actions(message, %{"push_actions" => [_ | _] = actions, "action_token" => token})
+       when is_binary(token),
+       do: Map.merge(message, %{actions: actions, action_token: token})
+
+  defp put_actions(message, _payload), do: message
 
   defp put_tag(message, tag) when is_binary(tag) and tag != "", do: Map.put(message, :tag, tag)
   defp put_tag(message, _tag), do: message

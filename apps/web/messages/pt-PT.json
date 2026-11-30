@@ -12389,12 +12389,21 @@
       "account": {
         "title": "Conta e pagamentos",
         "hint": "Segurança, faturas, renovações e encomendas"
+      },
+      "class_before": {
+        "title": "5′ antes: check-in",
+        "hint": "Um empurrão 5′ antes da aula reservada, com check-in na notificação"
+      },
+      "class_after": {
+        "title": "Depois: «Como correu?»",
+        "hint": "15′ depois da aula: um toque sobre como correu, guardado no teu Journal"
       }
     },
     "bookingEmail": {
       "title": "Email de reserva com convite de calendário",
       "hint": "Um email quando reserva uma aula, e quando muda ou é cancelada, com o convite para o seu calendário"
-    }
+    },
+    "classMoments": "Antes e depois da aula"
   },
   "NotificationActions": {
     "delete": "Eliminar esta notificação",
@@ -21776,5 +21785,32 @@
     "saved": "Guardado",
     "corporateKept": "Faturas para {name} · {taxId}",
     "corporateMissing": "Sem dados de faturação: as faturas do período não são emitidas como faturas fiscais."
+  },
+  "ClassMoments": {
+    "question": "Como correu a aula?",
+    "feel": {
+      "tough": "Duro",
+      "good": "Bem",
+      "great": "Ótimo"
+    },
+    "skip": "Saltar",
+    "loading": "Um momento…",
+    "saveError": "Não foi guardado. Tenta de novo.",
+    "starters": {
+      "wentWell": "O que correu bem?",
+      "doDifferently": "O que faria diferente?",
+      "howFelt": "Como me senti?",
+      "hardest": "O que me custou?"
+    },
+    "markedBy": {
+      "self": "Check-in pela app",
+      "scan": "Check-in por leitura",
+      "staff": "Marcado pelo staff"
+    },
+    "undo": {
+      "question": "Anular o check-in de {name}? Fez o check-in sozinho/a.",
+      "keep": "Manter",
+      "confirm": "Anular check-in"
+    }
   }
 }

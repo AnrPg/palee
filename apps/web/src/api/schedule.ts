@@ -142,6 +142,13 @@ export type ScheduleBooking = {
   waitlisted_by_staff?: boolean;
   /** The member's own attendance on this class (TD-105), e.g. "attended". */
   attendance_status?: string | null;
+  /**
+   * ADR-850 (staff roster): who marked it: "self" the member from the app,
+   * "scan" a door/desk code or tag, "staff" a staff tap.
+   */
+  attendance_source?: "self" | "scan" | "staff" | null;
+  /** ADR-850 (staff roster): when the mark was made. */
+  attendance_marked_at?: string | null;
   /** When the member may check themselves in (own booking only). */
   check_in_opens_at?: string | null;
   check_in_closes_at?: string | null;

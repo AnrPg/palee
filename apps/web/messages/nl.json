@@ -12389,12 +12389,21 @@
       "account": {
         "title": "Account en betalingen",
         "hint": "Beveiliging, facturen, verlengingen en bestellingen"
+      },
+      "class_before": {
+        "title": "5′ ervoor: check-in",
+        "hint": "Een duwtje 5′ voor je geboekte les, met check-in in de melding"
+      },
+      "class_after": {
+        "title": "Erna: «Hoe ging het?»",
+        "hint": "15′ na de les: één tik over hoe het ging, bewaard in je Journal"
       }
     },
     "bookingEmail": {
       "title": "Boekingsmail met agenda-uitnodiging",
       "hint": "Eén e-mail als je een les boekt, en als die verandert of wordt geannuleerd, met de uitnodiging voor je agenda"
-    }
+    },
+    "classMoments": "Voor & na de les"
   },
   "NotificationActions": {
     "delete": "Deze melding verwijderen",
@@ -21776,5 +21785,32 @@
     "saved": "Opgeslagen",
     "corporateKept": "Facturen aan {name} · {taxId}",
     "corporateMissing": "Geen factuurgegevens: de periodefacturen worden niet als fiscale facturen uitgegeven."
+  },
+  "ClassMoments": {
+    "question": "Hoe ging de les?",
+    "feel": {
+      "tough": "Zwaar",
+      "good": "Goed",
+      "great": "Top"
+    },
+    "skip": "Overslaan",
+    "loading": "Even geduld…",
+    "saveError": "Niet opgeslagen. Probeer opnieuw.",
+    "starters": {
+      "wentWell": "Wat ging goed?",
+      "doDifferently": "Wat doe ik anders?",
+      "howFelt": "Hoe voelde ik me?",
+      "hardest": "Wat was zwaar?"
+    },
+    "markedBy": {
+      "self": "Ingecheckt via de app",
+      "scan": "Ingecheckt met een scan",
+      "staff": "Door staff gemarkeerd"
+    },
+    "undo": {
+      "question": "Check-in van {name} ongedaan maken? Diegene checkte zelf in.",
+      "keep": "Laten staan",
+      "confirm": "Check-in ongedaan maken"
+    }
   }
 }

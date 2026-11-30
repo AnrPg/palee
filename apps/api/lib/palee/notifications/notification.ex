@@ -143,6 +143,10 @@ defmodule Palee.Notifications.Notification do
     :package_rule_grace,
     # ADR-746: another coach took a box screen that showed your class.
     :box_screen_taken,
+    # ADR-850: «Πριν & μετά το τμήμα», and «Αργώ λίγο» to the coach.
+    :class_starting_soon,
+    :class_how_did_it_go,
+    :class_member_late,
     # ADR-580: a box invites a follower to become a box member.
     :follower_invited,
     # ADR-252: documents to sign and health certificates.

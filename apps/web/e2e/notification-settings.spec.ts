@@ -26,7 +26,7 @@ function token() {
 
 const json = (body: unknown) => ({ status: 200, contentType: "application/json", body: JSON.stringify(body) });
 
-const CATEGORIES = ["bookings", "messages", "community", "coach", "partners", "journal", "staff", "account"] as const;
+const CATEGORIES = ["class_before", "class_after", "bookings", "messages", "community", "coach", "partners", "journal", "staff", "account"] as const;
 
 type Row = { category: string; locked: boolean; audience: string; channels: { in_app: boolean; push: boolean } };
 
@@ -89,7 +89,13 @@ test.describe("notification settings", () => {
     const section = page.locator("section#notifications");
     await expect(section.getByText("Notifications", { exact: true })).toBeVisible();
     const list = section.getByTestId("notification-categories");
-    await expect(list.locator("[data-category]")).toHaveCount(7);
+    await expect(list.locator("[data-category]")).toHaveCount(9);
+    // ADR-850: «Before & after class», two switches under one heading.
+    await expect(list.getByTestId("notification-class-moments")).toHaveText("Before & after class");
+    const howDidItGo = list.getByRole("switch", { name: "After: «How did it go?» · In app" });
+    await expect(howDidItGo).toHaveAttribute("aria-checked", "true");
+    await howDidItGo.click();
+    expect(updates).toContainEqual({ category: "class_after", body: { in_app: false } });
     await expect(list.locator('[data-category="staff"]')).toHaveCount(0);
     await expect(list.locator('[data-category="account"]')).toContainText("Always on");
     await expect(list.locator('[data-category="account"]').getByRole("switch")).toHaveCount(0);

@@ -1028,3 +1028,78 @@ msgstr "وضعك الـbox على قائمة الانتظار لـ %{class} (%{t
 
 msgid "The box put you on the waitlist for %{class} (%{time}). If a place opens, you are booked automatically."
 msgstr "وضعك الـbox على قائمة الانتظار لـ %{class} (%{time}). إذا توفر مكان، يتم حجزك تلقائيًا."
+
+msgid "Hey pal, 5′ to go 💪"
+msgstr "Hey pal، نبدأ بعد 5′ 💪"
+
+msgid "Today counts 🔥"
+msgstr "اليوم يُحسب 🔥"
+
+msgid "Let's go for a PR!"
+msgstr "هيا نحو PR!"
+
+msgid "%{class} in 5′.\nAt the box? Check in with one tap."
+msgstr "%{class} بعد 5′.\nهل أنت في الصالة؟ Check-in بلمسة واحدة."
+
+msgid "Check-in"
+msgstr "Check-in"
+
+msgid "Running late"
+msgstr "سأتأخر قليلًا"
+
+msgid "How did %{class} go?"
+msgstr "كيف كانت %{class}؟"
+
+msgid "Well done for coming 💪 One tap and it goes in your Journal."
+msgstr "أحسنت بالحضور 💪 لمسة واحدة وتُحفظ في Journal."
+
+msgid "One tap and it goes in your Journal."
+msgstr "لمسة واحدة وتُحفظ في Journal."
+
+msgid "Running a little late"
+msgstr "يتأخر قليلًا"
+
+msgid "%{name} is running a little late for %{class} (%{when})."
+msgstr "%{name}: يتأخر قليلًا عن %{class} (%{when})."
+
+msgid "Tough"
+msgstr "صعب"
+
+msgid "Good"
+msgstr "جيد"
+
+msgid "Great"
+msgstr "رائع"
+
+msgid "✓ Checked in to %{class}"
+msgstr "✓ Check-in في %{class}"
+
+msgid "Have a good workout! Your coach can see it already."
+msgstr "تمرين موفق! المدرب يراه بالفعل."
+
+msgid "Check-in didn't go through"
+msgstr "لم يتم Check-in"
+
+msgid "Open Palee to check in."
+msgstr "افتح Palee لإجراء Check-in."
+
+msgid "Your coach knows you're running late"
+msgstr "المدرب يعلم أنك ستتأخر قليلًا"
+
+msgid "Check in as soon as you arrive."
+msgstr "قم بـ Check-in فور وصولك."
+
+msgid "✓ %{feeling}: saved to your Journal"
+msgstr "✓ %{feeling}: حُفظ في Journal"
+
+msgid "Want to write how it went? A few words are enough."
+msgstr "هل تريد كتابة كيف كانت؟ تكفي كلمات قليلة."
+
+msgid "Write how it went"
+msgstr "اكتب كيف كانت"
+
+msgid "This has expired"
+msgstr "انتهت الصلاحية"
+
+msgid "Open Palee to see your class."
+msgstr "افتح Palee لرؤية حصتك."

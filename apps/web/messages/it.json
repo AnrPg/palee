@@ -12389,12 +12389,21 @@
       "account": {
         "title": "Account e pagamenti",
         "hint": "Sicurezza, fatture, rinnovi e ordini"
+      },
+      "class_before": {
+        "title": "5′ prima: check-in",
+        "hint": "Una spinta 5′ prima della lezione prenotata, con il check-in nella notifica"
+      },
+      "class_after": {
+        "title": "Dopo: «Com'è andata?»",
+        "hint": "15′ dopo la lezione: un tocco su com'è andata, salvato nel tuo Journal"
       }
     },
     "bookingEmail": {
       "title": "Email di prenotazione con invito del calendario",
       "hint": "Un’email quando prenoti una lezione, e quando cambia o viene annullata, con l’invito per il tuo calendario"
-    }
+    },
+    "classMoments": "Prima e dopo la lezione"
   },
   "NotificationActions": {
     "delete": "Elimina questa notifica",
@@ -21776,5 +21785,32 @@
     "saved": "Salvato",
     "corporateKept": "Fatture a {name} · {taxId}",
     "corporateMissing": "Nessun dato di fatturazione: le fatture di periodo non vengono emesse come fatture fiscali."
+  },
+  "ClassMoments": {
+    "question": "Com'è andata la lezione?",
+    "feel": {
+      "tough": "Dura",
+      "good": "Bene",
+      "great": "Alla grande"
+    },
+    "skip": "Salta",
+    "loading": "Un momento…",
+    "saveError": "Non salvato. Riprova.",
+    "starters": {
+      "wentWell": "Cosa è andato bene?",
+      "doDifferently": "Cosa farei diversamente?",
+      "howFelt": "Come mi sono sentit*?",
+      "hardest": "Cosa è stato difficile?"
+    },
+    "markedBy": {
+      "self": "Check-in dall'app",
+      "scan": "Check-in con scansione",
+      "staff": "Segnato dallo staff"
+    },
+    "undo": {
+      "question": "Annullare il check-in di {name}? L'ha fatto da sé.",
+      "keep": "Tieni",
+      "confirm": "Annulla check-in"
+    }
   }
 }

@@ -127,7 +127,7 @@ defmodule Palee.Application.GetScheduleCalendar do
     # ADR-198: staff see everyone's on the roster (the coach's check-in desk).
     roster_attendance =
       if admin_role?(context, actor),
-        do: Scheduling.list_class_attendance(context, slot_ids),
+        do: Scheduling.list_class_attendance_marks(context, slot_ids),
         else: %{}
 
     Enum.map(slots, fn slot ->
@@ -576,22 +576,21 @@ defmodule Palee.Application.GetScheduleCalendar do
   end
 
   # Attendance is per member and class; a guest seat has none of its own.
+  # ADR-850 (ANR pick 11A): the roster also says who marked it and when, so
+  # a member's own check-in reads «Check-in από την εφαρμογή · 18:25».
   defp roster_booking(booking, slot_id, people, attendance) do
-    status =
+    mark =
       if Map.get(booking, :guest_name),
         do: nil,
-        else: attendance_status(attendance, slot_id, booking.user_id)
+        else: Map.get(attendance, {slot_id, booking.user_id})
 
     booking
     |> enrich_booking(people)
-    |> Map.put(:attendance_status, status)
-  end
-
-  defp attendance_status(attendance, slot_id, user_id) do
-    case Map.get(attendance, {slot_id, user_id}) do
-      nil -> nil
-      status -> to_string(status)
-    end
+    |> Map.merge(%{
+      attendance_status: mark && to_string(mark.status),
+      attendance_source: mark && mark.source,
+      attendance_marked_at: mark && mark.marked_at
+    })
   end
 
   # Takes the already-resolved decision rather than re-deriving it from the

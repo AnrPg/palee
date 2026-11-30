@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useId, useRef, useState, type ReactNode } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 
@@ -17,6 +17,7 @@ import { CommentList } from "@/components/journal/CommentList";
 import { useJournalCommentWriter } from "@/hooks/useJournalCommentWriter";
 import { useOutboxCommand } from "@/hooks/useOutboxCommand";
 import { FeltStep } from "@/components/wod-goals/FeltStep";
+import { ClassFeelRow, StarterChips } from "@/components/class-moments/ClassFeel";
 import { useUiTranslations } from "@/i18n/ui";
 import { useUiLocale } from "@/i18n/use-ui-locale";
 import {
@@ -399,6 +400,15 @@ function EntryForm({
   const t = useTranslations("MemberApp.comments");
   const queryClient = useQueryClient();
   const sourceType = state.mode === "create" ? state.source.sourceType : state.entry.source_type;
+  // ADR-850: a class's entry starts with «Πώς πήγε το τμήμα;» (the same answer as the notification's).
+  const classId =
+    sourceType === "class"
+      ? state.mode === "create"
+        ? state.source.referenceId
+        : (state.entry.source_reference_id ?? null)
+      : null;
+  const commentRef = useRef<HTMLTextAreaElement>(null);
+  const commentId = useId();
   const sections =
     state.mode === "create" ? state.source.scoreableSections : sectionsFromEntryScores(state.entry);
   const [form, setForm] = useState<TrainingLogForm>(() =>
@@ -467,6 +477,7 @@ function EntryForm({
   return (
     <form className="grid gap-4" onSubmit={submit} noValidate>
       {state.mode === "create" && state.draft ? <VoiceDraftNotice transcript={state.transcript} /> : null}
+      {classId ? <ClassFeelRow token={token} classId={classId} /> : null}
       {sourceType === "freeform" ? (
         <label className={labelClass} style={{ color: "var(--dim)" }}>
           {i18n("trainingLogFormTitle")}
@@ -626,9 +637,21 @@ function EntryForm({
         />
       ) : null}
 
-      <label className={labelClass} style={{ color: "var(--dim)" }}>
-        {t("logComment")}
+      <div className="grid gap-2">
+        <label htmlFor={commentId} className={labelClass} style={{ color: "var(--dim)" }}>
+          {t("logComment")}
+        </label>
+        {classId ? (
+          <StarterChips
+            onPick={(starter) => {
+              update({ comment: form.comment.trim() ? `${form.comment.trimEnd()}\n${starter} ` : `${starter} ` });
+              requestAnimationFrame(() => commentRef.current?.focus());
+            }}
+          />
+        ) : null}
         <textarea
+          id={commentId}
+          ref={commentRef}
           className={`${inputClass} min-h-[96px]`}
           style={inputStyle}
           value={form.comment}
@@ -636,7 +659,7 @@ function EntryForm({
           placeholder={t("bodyPlaceholder")}
           onChange={(event) => update({ comment: event.target.value })}
         />
-      </label>
+      </div>
 
       {errors.length > 0 ? (
         <ErrorNotice>

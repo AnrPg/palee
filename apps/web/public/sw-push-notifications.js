@@ -7,6 +7,7 @@ self.addEventListener("message", (event) => {
 self.addEventListener("push", (event) => {
   const data = event.data?.json() ?? {};
   const notificationId = data.notification_id ?? null;
+  const buttons = pushButtons(data);
 
   event.waitUntil(
     self.registration.showNotification(data.title ?? "Palee", {
@@ -15,13 +16,41 @@ self.addEventListener("push", (event) => {
       dir: data.locale === "ar" || data.locale === "he" ? "rtl" : "ltr",
       icon: "/globe.svg",
       badge: "/globe.svg",
-      data: { url: data.url, notification_id: notificationId },
+      data: {
+        url: data.url,
+        notification_id: notificationId,
+        locale: data.locale ?? "en",
+        ...(buttons.length ? { action_token: data.action_token } : {}),
+      },
+      ...(buttons.length ? { actions: buttons } : {}),
       // ADR-600: similar notifications share a tag, so the newest replaces
       // the earlier one of its stack quietly instead of adding another.
-      ...(typeof data.tag === "string" && data.tag ? { tag: data.tag, renotify: false } : {}),
+      // ADR-850: a notification with buttons always has one, so the answer
+      // to a button replaces it.
+      ...(typeof data.tag === "string" && data.tag
+        ? { tag: data.tag, renotify: false }
+        : buttons.length && notificationId
+          ? { tag: `palee-${notificationId}`, renotify: false }
+          : {}),
     }),
   );
 });
+
+// ADR-850 «Πριν & μετά το τμήμα»: buttons on the notification (the phone
+// shows them on the lock screen too). A browser shows only so many
+// (`Notification.maxActions`, often 2): when the buttons do not all fit, none
+// is shown and a tap opens Palee, so a choice is never cut in half.
+function pushButtons(data) {
+  const actions = Array.isArray(data.actions) ? data.actions : [];
+  if (!actions.length || typeof data.action_token !== "string") return [];
+
+  const max = typeof Notification !== "undefined" && Notification.maxActions;
+  if (typeof max === "number" && max < actions.length) return [];
+
+  return actions
+    .filter((item) => item && typeof item.action === "string" && typeof item.title === "string")
+    .map((item) => ({ action: item.action, title: item.title }));
+}
 
 self.addEventListener("pushsubscriptionchange", (event) => {
   event.waitUntil(handlePushSubscriptionChange());
@@ -29,9 +58,60 @@ self.addEventListener("pushsubscriptionchange", (event) => {
 
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
+  const data = event.notification.data ?? {};
 
-  event.waitUntil(handleNotificationClick(event.notification.data ?? {}));
+  if (event.action && event.action !== "write" && typeof data.action_token === "string") {
+    event.waitUntil(answerButton(event.notification, event.action));
+    return;
+  }
+
+  event.waitUntil(handleNotificationClick(data));
 });
+
+// ADR-850: a button answered without opening Palee. The server does what
+// the button says for the seat the token names and tells what to show next,
+// which replaces the notification (same tag). Anything that fails opens
+// Palee where the person can do it themselves.
+async function answerButton(notification, action) {
+  const data = notification.data ?? {};
+
+  try {
+    const response = await fetch("/api/public/class-moments/actions", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      credentials: "omit",
+      body: JSON.stringify({
+        token: data.action_token,
+        action,
+        notification_id: data.notification_id || null,
+      }),
+    });
+
+    if (!response.ok) throw new Error(`class moment ${response.status}`);
+    const next = await response.json();
+    const buttons = pushButtons({ actions: next.actions, action_token: data.action_token });
+
+    await self.registration.showNotification(next.title ?? "Palee", {
+      body: next.body ?? "",
+      lang: data.locale ?? "en",
+      dir: data.locale === "ar" || data.locale === "he" ? "rtl" : "ltr",
+      icon: "/globe.svg",
+      badge: "/globe.svg",
+      tag: notification.tag || undefined,
+      renotify: false,
+      silent: true,
+      data: {
+        url: next.url || data.url,
+        notification_id: data.notification_id ?? null,
+        locale: data.locale ?? "en",
+        ...(buttons.length ? { action_token: data.action_token } : {}),
+      },
+      ...(buttons.length ? { actions: buttons } : {}),
+    });
+  } catch {
+    await handleNotificationClick(data);
+  }
+}
 
 async function handleNotificationClick(data) {
   const url = data.url || "/";

@@ -1,6 +1,9 @@
 defmodule Palee.Infrastructure.Scheduling.EctoSchedulingStore do
   @behaviour Palee.Scheduling.Ports.SchedulingStore
 
+  # ADR-850: the longest a class may last (ScheduledClass validation).
+  @longest_class_minutes 1440
+
   import Ecto.Query
 
   alias Ecto.Multi
@@ -759,6 +762,56 @@ defmodule Palee.Infrastructure.Scheduling.EctoSchedulingStore do
   end
 
   @impl true
+  def list_class_seats(%{organization_id: organization_id}, edge, from, to)
+      when edge in [:start, :end] do
+    Booking
+    |> join(:inner, [booking], slot in ScheduledClass, on: slot.id == booking.scheduled_class_id)
+    |> where(
+      [booking, slot],
+      booking.organization_id == ^organization_id and slot.organization_id == ^organization_id and
+        booking.status == :approved and is_nil(booking.guest_name) and
+        not is_nil(booking.user_id) and is_nil(slot.cancelled_at)
+    )
+    |> seat_edge(edge, from, to)
+    |> select([booking, slot], %{
+      booking_id: booking.id,
+      user_id: booking.user_id,
+      scheduled_class_id: slot.id,
+      organization_id: slot.organization_id,
+      name: slot.name,
+      scheduled_at: slot.scheduled_at,
+      duration_minutes: slot.duration_minutes,
+      coach_user_id: slot.coach_user_id
+    })
+    |> order_by([booking, slot], asc: slot.scheduled_at, asc: booking.id)
+    |> Repo.all()
+  end
+
+  defp seat_edge(query, :start, from, to),
+    do: where(query, [_booking, slot], slot.scheduled_at > ^from and slot.scheduled_at <= ^to)
+
+  # The end is the start plus the class's length; the bounds move by the
+  # longest class so the index on `scheduled_at` still narrows the scan.
+  defp seat_edge(query, :end, from, to) do
+    earliest = DateTime.add(from, -@longest_class_minutes, :minute)
+
+    where(
+      query,
+      [_booking, slot],
+      slot.scheduled_at > ^earliest and slot.scheduled_at <= ^to and
+        fragment(
+          "? + make_interval(mins => ?) > ? AND ? + make_interval(mins => ?) <= ?",
+          slot.scheduled_at,
+          slot.duration_minutes,
+          type(^from, :utc_datetime),
+          slot.scheduled_at,
+          slot.duration_minutes,
+          type(^to, :utc_datetime)
+        )
+    )
+  end
+
+  @impl true
   def list_member_slots(%{organization_id: organization_id}, user_id, start_at, end_at) do
     Booking
     |> join(:inner, [booking], slot in ScheduledClass, on: slot.id == booking.scheduled_class_id)
@@ -1108,6 +1161,42 @@ defmodule Palee.Infrastructure.Scheduling.EctoSchedulingStore do
     |> Repo.all()
     |> Map.new()
   end
+
+  @impl true
+  def list_class_attendance_marks(_context, []), do: %{}
+
+  def list_class_attendance_marks(%{organization_id: organization_id}, slot_ids) do
+    ClassAttendanceRecord
+    |> where(
+      [record],
+      record.organization_id == ^organization_id and record.scheduled_class_id in ^slot_ids
+    )
+    |> select([record], {
+      {record.scheduled_class_id, record.user_id},
+      %{
+        status: record.status,
+        params: record.params,
+        check_in_method: record.check_in_method,
+        marked_by_id: record.marked_by_id,
+        marked_at: record.marked_at
+      }
+    })
+    |> Repo.all()
+    |> Map.new(fn {{_slot_id, user_id} = key, mark} ->
+      {key,
+       %{
+         status: mark.status,
+         source: attendance_source(mark, user_id),
+         marked_at: mark.marked_at
+       }}
+    end)
+  end
+
+  defp attendance_source(%{params: %{"source" => "self"}}, _user_id), do: "self"
+  defp attendance_source(%{check_in_method: "desk_search"}, _user_id), do: "staff"
+  defp attendance_source(%{check_in_method: method}, _user_id) when is_binary(method), do: "scan"
+  defp attendance_source(%{marked_by_id: user_id}, user_id) when is_binary(user_id), do: "self"
+  defp attendance_source(_mark, _user_id), do: "staff"
 
   @impl true
   def get_attendance_for_user_class(

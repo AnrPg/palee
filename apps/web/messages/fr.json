@@ -12389,12 +12389,21 @@
       "account": {
         "title": "Compte et paiements",
         "hint": "Sécurité, factures, renouvellements et commandes"
+      },
+      "class_before": {
+        "title": "5′ avant : check-in",
+        "hint": "Un coup de pouce 5′ avant ton cours réservé, avec le check-in dans la notification"
+      },
+      "class_after": {
+        "title": "Après : « Comment ça s'est passé ? »",
+        "hint": "15′ après le cours : un geste pour dire comment c'était, gardé dans ton Journal"
       }
     },
     "bookingEmail": {
       "title": "E-mail de réservation avec invitation d’agenda",
       "hint": "Un e-mail quand vous réservez un cours, puis s’il change ou est annulé, avec l’invitation pour votre agenda"
-    }
+    },
+    "classMoments": "Avant et après le cours"
   },
   "NotificationActions": {
     "delete": "Supprimer cette notification",
@@ -21776,5 +21785,32 @@
     "saved": "Enregistré",
     "corporateKept": "Factures à {name} · {taxId}",
     "corporateMissing": "Pas d'informations de facturation : les factures de période ne sont pas émises comme factures fiscales."
+  },
+  "ClassMoments": {
+    "question": "Comment s'est passé le cours ?",
+    "feel": {
+      "tough": "Dur",
+      "good": "Bien",
+      "great": "Top"
+    },
+    "skip": "Passer",
+    "loading": "Un instant…",
+    "saveError": "Non enregistré. Réessaie.",
+    "starters": {
+      "wentWell": "Qu'est-ce qui a bien marché ?",
+      "doDifferently": "Que ferais-je autrement ?",
+      "howFelt": "Comment je me suis senti·e ?",
+      "hardest": "Qu'est-ce qui était dur ?"
+    },
+    "markedBy": {
+      "self": "Check-in depuis l'app",
+      "scan": "Check-in par scan",
+      "staff": "Marqué par le staff"
+    },
+    "undo": {
+      "question": "Annuler le check-in de {name} ? Cette personne l'a fait elle-même.",
+      "keep": "Garder",
+      "confirm": "Annuler le check-in"
+    }
   }
 }

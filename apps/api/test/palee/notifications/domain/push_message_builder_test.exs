@@ -163,4 +163,45 @@ defmodule Palee.Notifications.Domain.PushMessageBuilderTest do
     assert restored.title == "The Palee team restored your review"
     assert restored.body == "Your review shows again in the box's reviews."
   end
+
+  describe "ADR-850 «Πριν & μετά το τμήμα»" do
+    test "5′ before: the motivation first, the class, check-in and «Αργώ λίγο»" do
+      message =
+        PushMessageBuilder.build("class_starting_soon", %{
+          "class_name" => "CrossFit",
+          "opening" => 1
+        })
+
+      assert message.title == "Today counts 🔥"
+      assert message.body == "CrossFit in 5′.\nAt the box? Check in with one tap."
+      assert Enum.map(message.actions, & &1.action) == ["check_in", "late"]
+    end
+
+    test "15′ after: «Well done» only with a check-in, three feelings" do
+      with_check_in =
+        PushMessageBuilder.build("class_how_did_it_go", %{
+          "class_name" => "CrossFit",
+          "checked_in" => true
+        })
+
+      without = PushMessageBuilder.build("class_how_did_it_go", %{"class_name" => "CrossFit"})
+
+      assert with_check_in.title == "How did CrossFit go?"
+      assert with_check_in.body =~ "Well done"
+      refute without.body =~ "Well done"
+      assert Enum.map(without.actions, & &1.action) == ["feel:1", "feel:2", "feel:3"]
+    end
+
+    test "follow-ups say what happened and offer the next step" do
+      assert %{actions: [%{action: "write"}], title: title} =
+               PushMessageBuilder.class_moment_follow_up({:felt, 3}, %{}, fn m, b ->
+                 Enum.reduce(b, m, fn {k, v}, acc -> String.replace(acc, "%{#{k}}", v) end)
+               end)
+
+      assert title =~ "Great"
+
+      assert %{actions: [%{action: "check_in"}]} =
+               PushMessageBuilder.class_moment_follow_up(:late, %{})
+    end
+  end
 end

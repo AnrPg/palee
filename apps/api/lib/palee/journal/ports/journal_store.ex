@@ -12,6 +12,13 @@ defmodule Palee.Journal.Ports.JournalStore do
               {:ok, note()} | {:error, :not_found | :stale | Ecto.Changeset.t()}
   @callback delete_note(id :: Ecto.UUID.t(), user_id :: Ecto.UUID.t(), DateTime.t()) ::
               {:ok, note()} | {:error, :not_found}
+  @doc "ADR-850: the live mood note of one class, if the person answered «Πώς πήγε;»."
+  @callback get_class_feel(user_id :: Ecto.UUID.t(), scheduled_class_id :: Ecto.UUID.t()) ::
+              note() | nil
+
+  @doc "ADR-850: writes or updates the class's mood note (`feel`, `body`)."
+  @callback put_class_feel(map()) :: {:ok, note()} | {:error, Ecto.Changeset.t()}
+
   @callback get_note_for_user(id :: Ecto.UUID.t(), user_id :: Ecto.UUID.t()) :: note() | nil
   @callback set_note_visibility(id :: Ecto.UUID.t(), user_id :: Ecto.UUID.t(), String.t()) ::
               {:ok, note()} | {:error, :not_found | Ecto.Changeset.t()}

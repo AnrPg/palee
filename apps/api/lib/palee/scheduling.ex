@@ -179,6 +179,14 @@ defmodule Palee.Scheduling do
   def list_class_attendance(%{organization_id: _} = context, slot_ids),
     do: Palee.Scheduling.SchedulingStore.list_class_attendance(context, slot_ids)
 
+  @doc """
+  ADR-850: the roster's marks with who made them: `%{status, source,
+  marked_at}` by `{slot_id, user_id}`; `source` is `"self"` for the member's
+  own check-in, `"scan"` for a door scan, else `"staff"`.
+  """
+  def list_class_attendance_marks(%{organization_id: _} = context, slot_ids),
+    do: Palee.Scheduling.SchedulingStore.list_class_attendance_marks(context, slot_ids)
+
   @doc "ADR-155: one attendance record by id (undoing a scan)."
   def get_attendance(%{organization_id: _} = context, id),
     do: Palee.Scheduling.SchedulingStore.get_attendance(context, id)
@@ -357,6 +365,10 @@ defmodule Palee.Scheduling do
   @doc "ADR-176: classes still without a WOD that start in [from, to)."
   def list_slots_missing_workout(%{organization_id: _} = context, from, to),
     do: Palee.Scheduling.SchedulingStore.list_slots_missing_workout(context, from, to)
+
+  @doc "ADR-850: approved member seats of classes starting or ending in `(from, to]`."
+  def list_class_seats(%{organization_id: _} = context, edge, from, to),
+    do: Palee.Scheduling.SchedulingStore.list_class_seats(context, edge, from, to)
 
   defdelegate class_published?(slot),
     to: Palee.Scheduling.Domain.ClassWorkoutReadiness,

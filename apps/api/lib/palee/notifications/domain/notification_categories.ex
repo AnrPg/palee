@@ -22,6 +22,21 @@ defmodule Palee.Notifications.Domain.NotificationCategories do
 
   # Order is the order of the switches in Ρυθμίσεις.
   @categories [
+    # ADR-850 (ANR pick 10A): first in Ειδοποιήσεις, one switch each.
+    %{
+      id: "class_before",
+      channels: ~w(in_app push),
+      locked: false,
+      audience: "everyone",
+      types: ~w(class_starting_soon)
+    },
+    %{
+      id: "class_after",
+      channels: ~w(in_app push),
+      locked: false,
+      audience: "everyone",
+      types: ~w(class_how_did_it_go)
+    },
     %{
       id: "bookings",
       # ADR-392: `email` is the booking email with its calendar invite.
@@ -110,6 +125,7 @@ defmodule Palee.Notifications.Domain.NotificationCategories do
         fiscal_documents_not_reported
         site_request webhook_disabled site_template_changed
         workout_kind_adopted box_screen_taken activity_log_digest
+        class_member_late
       )
     },
     %{

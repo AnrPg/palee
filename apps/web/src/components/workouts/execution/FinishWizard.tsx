@@ -18,6 +18,7 @@ import { SemanticLabel } from "@/components/semantic-label";
 import { LocalizedScore } from "@/components/localized-score";
 import { semanticLabel } from "@/i18n/presentation";
 import { FeltStep } from "@/components/wod-goals/FeltStep";
+import { ClassFeelStep } from "@/components/class-moments/ClassFeel";
 import { buildSegmentStepDefinitions } from "./progress";
 import { TextSectionScoreStep, type TextSectionScoreView } from "./TextSectionScoreStep";
 import type { TextSection, TextSectionResult } from "@/lib/text-sections";
@@ -966,6 +967,7 @@ export function FinishWizard({
   textSections = [],
   stoppedEarly = [],
   feltExecutionId = null,
+  classFeelExecutionId = null,
   videoExecutionId = null,
   isSaving,
   feedback,
@@ -985,6 +987,11 @@ export function FinishWizard({
   stoppedEarly?: StoppedEarlySection[];
   /** Offers «Τι ένιωσες;» (WOD goals feedback) on this execution before the confirm step. */
   feltExecutionId?: string | null;
+  /**
+   * ADR-850 (ANR 2026-11-30): a run of a class starts with «Πώς πήγε το
+   * τμήμα;», the same answer as the notification's; other runs skip it.
+   */
+  classFeelExecutionId?: string | null;
   /** ANR mockup d5 A: the run a technique video from the completion screen is about. */
   videoExecutionId?: string | null;
   isSaving: boolean;
@@ -999,7 +1006,8 @@ export function FinishWizard({
   onCancel?: () => void;
 }) {
   const i18n = useUiTranslations();
-  const [step, setStep] = useState<1 | 2 | "felt" | 3>(1);
+  const [step, setStep] = useState<"mood" | 1 | 2 | "felt" | 3>(classFeelExecutionId ? "mood" : 1);
+  const finishMood = React.useCallback(() => setStep(1), []);
   const afterComments = feltExecutionId ? "felt" : 3;
   const finishFelt = React.useCallback(() => setStep(3), []);
   const [confirmedScores, setConfirmedScores] = useState<SectionScore[]>(scores);
@@ -1032,6 +1040,10 @@ export function FinishWizard({
 
   function handleSave() {
     onConfirm(confirmedScores, { changes: confirmedMods, text: text.trim() || null }, textResults, retirementAnswers);
+  }
+
+  if (step === "mood" && classFeelExecutionId) {
+    return <ClassFeelStep executionId={classFeelExecutionId} onDone={finishMood} />;
   }
 
   if (step === 1 && textScored) {

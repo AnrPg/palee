@@ -488,6 +488,7 @@ export function StaffClassPage({
                   visits={visitBadges.data?.people}
                   onChanged={onSlotChanged}
                   workouts={workouts}
+                  timeZone={timeZone}
                   canAdd={
                     (phase === "upcoming" || phase === "soon") &&
                     !slot.cancelled_at &&

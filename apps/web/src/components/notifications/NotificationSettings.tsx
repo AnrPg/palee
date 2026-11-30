@@ -1,5 +1,6 @@
 "use client";
 
+import { Fragment } from "react";
 import Link from "next/link";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
@@ -27,6 +28,8 @@ import { ErrorNotice } from "@/components/ui/ErrorNotice";
 const CHANNELS: NotificationChannel[] = ["in_app", "push"];
 // One width for a column's head and its switches, so they stay aligned.
 const COLUMN = "flex w-16 shrink-0 justify-center";
+// ADR-850: the 5′-before and the «Πώς πήγε;» after a class, grouped.
+const CLASS_MOMENTS: ReadonlyArray<NotificationCategory | undefined> = ["class_before", "class_after"];
 
 /**
  * Εγώ › Ρυθμίσεις › Ειδοποιήσεις (ADR-199): push on this device, then one row
@@ -106,15 +109,26 @@ export function NotificationSettings() {
                 <span key={channel} className={`${COLUMN} text-center [overflow-wrap:anywhere]`}>{t(`channel.${channel}`)}</span>
               ))}
             </div>
-            {rows.map((row) => (
-              <CategoryRow
-                key={row.category}
-                row={row}
-                pending={save.isPending}
-                onChange={(channel, on) =>
-                  save.mutate({ category: row.category, change: { [channel]: on } as Partial<Record<NotificationChannel, boolean>> })
-                }
-              />
+            {rows.map((row, index) => (
+              <Fragment key={row.category}>
+                {/* ADR-850 (ANR pick 10A): «Πριν & μετά το τμήμα», two switches under one heading. */}
+                {CLASS_MOMENTS.includes(row.category) && !CLASS_MOMENTS.includes(rows[index - 1]?.category) ? (
+                  <p
+                    className="pt-3 text-xs font-bold uppercase tracking-[0.16em]"
+                    style={{ color: "var(--dim)", borderTop: "1px solid var(--border)" }}
+                    data-testid="notification-class-moments"
+                  >
+                    {t("classMoments")}
+                  </p>
+                ) : null}
+                <CategoryRow
+                  row={row}
+                  pending={save.isPending}
+                  onChange={(channel, on) =>
+                    save.mutate({ category: row.category, change: { [channel]: on } as Partial<Record<NotificationChannel, boolean>> })
+                  }
+                />
+              </Fragment>
             ))}
           </div>
         )}

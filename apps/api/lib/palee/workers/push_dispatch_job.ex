@@ -49,6 +49,7 @@ defmodule Palee.Workers.PushDispatchJob do
           # ADR-600: one push per stack of similar notifications.
           |> put_tag(payload["push_tag"])
           |> Map.put(:notification_id, notification_id)
+          |> put_actions(payload)
 
         result = dispatcher().send_push(subscription, message)
         RecordPushDeliveryOutcome.call(args, result, job.attempt || 1, job.max_attempts || 1)
@@ -73,6 +74,13 @@ defmodule Palee.Workers.PushDispatchJob do
         end
     end
   end
+
+  # ADR-850: a notification's buttons and the token they answer with.
+  defp put_actions(message, %{"push_actions" => [_ | _] = actions, "action_token" => token})
+       when is_binary(token),
+       do: Map.merge(message, %{actions: actions, action_token: token})
+
+  defp put_actions(message, _payload), do: message
 
   defp put_tag(message, tag) when is_binary(tag) and tag != "", do: Map.put(message, :tag, tag)
   defp put_tag(message, _tag), do: message

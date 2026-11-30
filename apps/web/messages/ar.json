@@ -12389,12 +12389,21 @@
       "account": {
         "title": "الحساب والمدفوعات",
         "hint": "الأمان والفواتير والتجديدات والطلبات"
+      },
+      "class_before": {
+        "title": "قبل 5′: Check-in",
+        "hint": "تذكير قبل 5′ من حصتك المحجوزة، مع Check-in في الإشعار"
+      },
+      "class_after": {
+        "title": "بعدها: «كيف كانت؟»",
+        "hint": "بعد 15′ من الحصة: لمسة واحدة عن كيف كانت، تُحفظ في Journal"
       }
     },
     "bookingEmail": {
       "title": "بريد الحجز مع دعوة التقويم",
       "hint": "رسالة بريد عند حجز حصة، وعند تغييرها أو إلغائها، مع الدعوة لتقويمك"
-    }
+    },
+    "classMoments": "قبل الحصة وبعدها"
   },
   "NotificationActions": {
     "delete": "احذف هذا الإشعار",
@@ -21776,5 +21785,32 @@
     "saved": "تم الحفظ",
     "corporateKept": "فواتير باسم {name} · {taxId}",
     "corporateMissing": "لا توجد بيانات فوترة: فواتير الفترة لا تصدر كفواتير ضريبية."
+  },
+  "ClassMoments": {
+    "question": "كيف كانت الحصة؟",
+    "feel": {
+      "tough": "صعب",
+      "good": "جيد",
+      "great": "رائع"
+    },
+    "skip": "تخطٍّ",
+    "loading": "لحظة…",
+    "saveError": "لم يُحفظ. حاول مرة أخرى.",
+    "starters": {
+      "wentWell": "ما الذي سار جيدًا؟",
+      "doDifferently": "ماذا سأفعل بشكل مختلف؟",
+      "howFelt": "كيف شعرت؟",
+      "hardest": "ما الذي كان صعبًا؟"
+    },
+    "markedBy": {
+      "self": "Check-in من التطبيق",
+      "scan": "Check-in بالمسح",
+      "staff": "سجّله الطاقم"
+    },
+    "undo": {
+      "question": "إلغاء Check-in الخاص بـ {name}؟ قام به بنفسه.",
+      "keep": "إبقاء",
+      "confirm": "إلغاء Check-in"
+    }
   }
 }

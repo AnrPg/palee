@@ -76,6 +76,61 @@ defmodule Palee.Infrastructure.Journal.EctoJournalStore do
   end
 
   @impl true
+  def get_class_feel(user_id, scheduled_class_id) do
+    case live_class_feel(user_id, scheduled_class_id) do
+      nil -> nil
+      note -> normalize(note)
+    end
+  end
+
+  # ADR-850: one live mood note per person and class. A second tap changes
+  # it; two taps at once meet the unique index and the loser updates.
+  @impl true
+  def put_class_feel(%{user_id: user_id, scheduled_class_id: class_id} = attrs) do
+    case live_class_feel(user_id, class_id) do
+      nil ->
+        %Note{}
+        |> Note.class_feel_changeset(attrs)
+        |> Repo.insert()
+        |> case do
+          {:error, %Ecto.Changeset{errors: errors} = changeset} ->
+            if Keyword.has_key?(errors, :user_id),
+              do: update_class_feel(live_class_feel(user_id, class_id), attrs),
+              else: {:error, changeset}
+
+          ok ->
+            normalize_result(ok)
+        end
+
+      note ->
+        update_class_feel(note, attrs)
+    end
+  end
+
+  defp update_class_feel(nil, _attrs), do: {:error, :not_found}
+
+  defp update_class_feel(%Note{} = note, attrs) do
+    note
+    |> Note.class_feel_changeset(Map.take(attrs, [:feel, :body]))
+    |> Repo.update()
+    |> normalize_result()
+  end
+
+  defp live_class_feel(user_id, scheduled_class_id) do
+    with {:ok, class_id} <- Ecto.UUID.cast(scheduled_class_id) do
+      Note
+      |> where(
+        [note],
+        note.user_id == ^user_id and note.scheduled_class_id == ^class_id and
+          is_nil(note.deleted_at)
+      )
+      |> Repo.one()
+    else
+      :error -> nil
+    end
+  end
+
+  @impl true
   def get_note_for_user(id, user_id) do
     case live_note(id, user_id) do
       nil -> nil
