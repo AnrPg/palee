@@ -47,7 +47,7 @@ msgid "a workout"
 msgstr "μια προπόνηση"
 
 msgid "%{nickname} rejected %{title}."
-msgstr "Ο %{nickname} απέρριψε το %{title}."
+msgstr "%{nickname} απέρριψε το %{title}."
 
 msgid "Workout rescheduled"
 msgstr "Η προπόνηση επαναπρογραμματίστηκε"
@@ -59,7 +59,7 @@ msgid "Message from %{nickname}"
 msgstr "Μήνυμα από %{nickname}"
 
 msgid "%{nickname} sent you a message."
-msgstr "Ο/Η %{nickname} σου έστειλε μήνυμα."
+msgstr "%{nickname} σου έστειλε μήνυμα."
 
 msgid "Message from your coach"
 msgstr "Μήνυμα από τον coach σου"
@@ -113,7 +113,7 @@ msgid "Workout assignment requested"
 msgstr "Ζητήθηκε ανάθεση προπόνησης"
 
 msgid "%{nickname} requested a workout assignment for %{requested_for}."
-msgstr "Ο/Η %{nickname} ζήτησε ανάθεση προπόνησης για τις %{requested_for}."
+msgstr "%{nickname} ζήτησε ανάθεση προπόνησης για τις %{requested_for}."
 
 msgid "a requested date"
 msgstr "μια ζητούμενη ημερομηνία"
@@ -158,7 +158,7 @@ msgid "New form review request"
 msgstr "Νέο αίτημα αξιολόγησης τεχνικής"
 
 msgid "%{client} sent a video for feedback."
-msgstr "Ο/Η %{client} έστειλε βίντεο για σχόλια."
+msgstr "%{client} έστειλε βίντεο για σχόλια."
 
 msgid "Your form review is ready"
 msgstr "Η αξιολόγηση τεχνικής σου είναι έτοιμη"
@@ -170,7 +170,7 @@ msgid "A client is waiting for a reply"
 msgstr "Ένας πελάτης περιμένει απάντηση"
 
 msgid "%{client} has been waiting longer than the promised reply time."
-msgstr "Ο/Η %{client} περιμένει περισσότερο από τον χρόνο απάντησης που υποσχεθήκαμε."
+msgstr "%{client} περιμένει περισσότερο από τον χρόνο απάντησης που υποσχεθήκαμε."
 
 msgid "Your nutrition plan was updated"
 msgstr "Το διατροφικό σου πλάνο ενημερώθηκε"
@@ -182,7 +182,7 @@ msgid "New appointment booked"
 msgstr "Νέο ραντεβού"
 
 msgid "%{client} booked a session for %{time}."
-msgstr "Ο/Η %{client} έκλεισε συνεδρία για %{time}."
+msgstr "%{client} έκλεισε συνεδρία για %{time}."
 
 msgid "Appointment cancelled"
 msgstr "Το ραντεβού ακυρώθηκε"
@@ -194,13 +194,13 @@ msgid "A coach took a new athlete"
 msgstr "Ένας coach ανέλαβε νέο αθλητή"
 
 msgid "%{coach} is now coaching %{client}."
-msgstr "Ο/Η %{coach} προπονεί πλέον τον/την %{client}."
+msgstr "%{client}: νέος coach είναι πλέον %{coach}."
 
 msgid "An admin read your note"
 msgstr "Ένας διαχειριστής διάβασε τη σημείωσή σου"
 
 msgid "%{reader} read your note about %{client} at %{time}."
-msgstr "Ο/Η %{reader} διάβασε τη σημείωσή σου για τον/την %{client} στις %{time}."
+msgstr "%{reader} διάβασε τη σημείωσή σου για %{client} στις %{time}."
 
 msgid "A machine needs attention"
 msgstr "Ένα μηχάνημα χρειάζεται προσοχή"
@@ -263,31 +263,31 @@ msgid "Follow request"
 msgstr "Αίτημα ακολούθησης"
 
 msgid "%{nickname} wants to follow you."
-msgstr "Ο/Η %{nickname} θέλει να σε ακολουθήσει."
+msgstr "%{nickname} θέλει να σε ακολουθήσει."
 
 msgid "Follow request accepted"
 msgstr "Το αίτημα ακολούθησης έγινε δεκτό"
 
 msgid "You now follow %{nickname}."
-msgstr "Τώρα ακολουθείς τον/την %{nickname}."
+msgstr "Τώρα ακολουθείς: %{nickname}."
 
 msgid "Trial request"
 msgstr "Αίτημα δοκιμαστικού"
 
 msgid "%{nickname} asks to try %{class} (%{when})."
-msgstr "Ο/Η %{nickname} ζητά δοκιμαστικό στο %{class} (%{when})."
+msgstr "%{nickname} ζητά δοκιμαστικό στο %{class} (%{when})."
 
 msgid "New trial"
 msgstr "Νέο δοκιμαστικό"
 
 msgid "%{nickname} booked a trial in %{class} (%{when})."
-msgstr "Ο/Η %{nickname} έκλεισε δοκιμαστικό στο %{class} (%{when})."
+msgstr "%{nickname} έκλεισε δοκιμαστικό στο %{class} (%{when})."
 
 msgid "Trial cancelled"
 msgstr "Ακυρώθηκε δοκιμαστικό"
 
 msgid "%{nickname} cancelled their trial in %{class}."
-msgstr "Ο/Η %{nickname} ακύρωσε το δοκιμαστικό στο %{class}."
+msgstr "%{nickname} ακύρωσε το δοκιμαστικό στο %{class}."
 
 msgid "Your trial is booked"
 msgstr "Το δοκιμαστικό σου κλείστηκε"
@@ -323,7 +323,7 @@ msgid "New group to review"
 msgstr "Νέα ομάδα για έγκριση"
 
 msgid "%{nickname} wants to start «%{group}»."
-msgstr "Ο/Η %{nickname} θέλει να ξεκινήσει την «%{group}»."
+msgstr "%{nickname} θέλει να ξεκινήσει την «%{group}»."
 
 msgid "Your group is live"
 msgstr "Η ομάδα σου είναι ενεργή"
@@ -341,7 +341,7 @@ msgid "Request to join"
 msgstr "Αίτημα συμμετοχής"
 
 msgid "%{nickname} asks to join «%{group}»."
-msgstr "Ο/Η %{nickname} ζητά να μπει στην «%{group}»."
+msgstr "%{nickname} ζητά να μπει στην «%{group}»."
 
 msgid "You're in"
 msgstr "Είσαι μέσα"
@@ -398,7 +398,7 @@ msgid "Your guest is coming"
 msgstr "Έρχεται ο καλεσμένος σου"
 
 msgid "%{nickname} is coming to «%{event}» with your guest pass."
-msgstr "Ο/Η %{nickname} έρχεται στο «%{event}» με την πρόσκλησή σου."
+msgstr "%{nickname} έρχεται στο «%{event}» με την πρόσκλησή σου."
 
 msgid "Try a class"
 msgstr "Δοκίμασε ένα τμήμα"
@@ -413,19 +413,19 @@ msgid "Your invite"
 msgstr "Η πρόσκλησή σου"
 
 msgid "%{nickname} signed up with your invite."
-msgstr "Ο/Η %{nickname} έκανε εγγραφή με την πρόσκλησή σου."
+msgstr "%{nickname} έκανε εγγραφή με την πρόσκλησή σου."
 
 msgid "%{nickname} came to the event you invited them to."
-msgstr "Ο/Η %{nickname} ήρθε στο event που τον/την κάλεσες."
+msgstr "%{nickname} ήρθε στο event της πρόσκλησής σου."
 
 msgid "%{nickname} came to a trial."
-msgstr "Ο/Η %{nickname} ήρθε σε δοκιμαστικό."
+msgstr "%{nickname} ήρθε σε δοκιμαστικό."
 
 msgid "%{nickname} subscribed."
-msgstr "Ο/Η %{nickname} γράφτηκε με συνδρομή."
+msgstr "%{nickname} γράφτηκε με συνδρομή."
 
 msgid "%{nickname} joined the box."
-msgstr "Ο/Η %{nickname} έγινε μέλος του box."
+msgstr "%{nickname} έγινε μέλος του box."
 
 msgid "Referral reward"
 msgstr "Ανταμοιβή σύστασης"
@@ -443,7 +443,7 @@ msgid "Referral to approve"
 msgstr "Σύσταση προς έγκριση"
 
 msgid "%{nickname} subscribed, invited by %{referrer}."
-msgstr "Ο/Η %{nickname} γράφτηκε, με πρόσκληση από %{referrer}."
+msgstr "%{nickname} γράφτηκε, με πρόσκληση από %{referrer}."
 
 msgid "New near you"
 msgstr "Νέα γύρω σου"
@@ -455,10 +455,10 @@ msgid "Visitor at the door"
 msgstr "Επισκέπτης στην πόρτα"
 
 msgid "%{nickname} scanned the door at %{box} (%{when}) - not a member yet."
-msgstr "Ο/Η %{nickname} σκάναρε την πόρτα στο %{box} (%{when}) - δεν είναι ακόμη μέλος."
+msgstr "%{nickname} σκάναρε την πόρτα στο %{box} (%{when}) - δεν είναι ακόμη μέλος."
 
 msgid "%{nickname} scanned the door at %{box} (%{when}) - not a member yet. Trials are open."
-msgstr "Ο/Η %{nickname} σκάναρε την πόρτα στο %{box} (%{when}) - δεν είναι ακόμη μέλος. Τα δοκιμαστικά είναι ανοιχτά."
+msgstr "%{nickname} σκάναρε την πόρτα στο %{box} (%{when}) - δεν είναι ακόμη μέλος. Τα δοκιμαστικά είναι ανοιχτά."
 
 msgid "Time for a new measurement"
 msgstr "Ώρα για νέα μέτρηση"
@@ -470,16 +470,16 @@ msgid "A check-in buddy invitation"
 msgstr "Πρόσκληση για φιλαράκι στήριξης"
 
 msgid "%{nickname} asks you to be their check-in buddy."
-msgstr "Ο/Η %{nickname} σου ζητά να γίνεις φιλαράκι στήριξης."
+msgstr "%{nickname} σου ζητά να γίνεις φιλαράκι στήριξης."
 
 msgid "You have a check-in buddy"
 msgstr "Έχεις φιλαράκι στήριξης"
 
 msgid "%{nickname} accepted. They hear from you only when you ask."
-msgstr "Ο/Η %{nickname} αποδέχτηκε. Θα μαθαίνει μόνο όταν το ζητάς εσύ."
+msgstr "%{nickname} αποδέχτηκε. Θα μαθαίνει μόνο όταν το ζητάς εσύ."
 
 msgid "%{nickname} is having a hard moment"
-msgstr "Ο/Η %{nickname} περνάει μια δύσκολη στιγμή"
+msgstr "%{nickname} περνάει μια δύσκολη στιγμή"
 
 msgid "I'm here · Shall we go for a walk? · Call me"
 msgstr "Είμαι εδώ · Πάμε βόλτα; · Πάρε με τηλέφωνο"
@@ -494,7 +494,7 @@ msgid "%{nickname}: I'm here"
 msgstr "%{nickname}: Είμαι εδώ"
 
 msgid "%{nickname} replied"
-msgstr "Ο/Η %{nickname} απάντησε"
+msgstr "%{nickname} απάντησε"
 
 msgid "No one has replied yet"
 msgstr "Δεν απάντησε κανείς ακόμα"
@@ -503,7 +503,7 @@ msgid "Until then, something small: two minutes of breathing, a glass of water, 
 msgstr "Μέχρι τότε, κάτι μικρό: δύο λεπτά αναπνοή, ένα ποτήρι νερό, μια μικρή βόλτα."
 
 msgid "%{nickname}'s week"
-msgstr "Η εβδομάδα του/της %{nickname}"
+msgstr "%{nickname}: η εβδομάδα"
 
 msgid "%{moments} hard moments, %{overcome} overcome, %{requests} requests for support."
 msgstr "%{moments} δύσκολες στιγμές, οι %{overcome} ξεπεράστηκαν, %{requests} αιτήματα στήριξης."
@@ -554,10 +554,10 @@ msgid "Season request"
 msgstr "Αίτημα για season"
 
 msgid "%{nickname} asks for a place in %{season}."
-msgstr "Ο/Η %{nickname} ζητά θέση στο %{season}."
+msgstr "%{nickname} ζητά θέση στο %{season}."
 
 msgid "%{nickname} joined the waitlist of %{season}."
-msgstr "Ο/Η %{nickname} μπήκε στη λίστα αναμονής για το %{season}."
+msgstr "%{nickname} μπήκε στη λίστα αναμονής για το %{season}."
 
 msgid "Your place is confirmed"
 msgstr "Η θέση σου επιβεβαιώθηκε"
@@ -581,7 +581,7 @@ msgid "You found a training partner"
 msgstr "Βρήκες συναθλητή"
 
 msgid "You and %{nickname} both want to train together. Say hi."
-msgstr "Εσύ και ο/η %{nickname} θέλετε να προπονηθείτε μαζί. Πες ένα γεια."
+msgstr "%{nickname} και εσύ θέλετε να προπονηθείτε μαζί. Πες ένα γεια."
 
 msgid "Training partner message"
 msgstr "Μήνυμα από συναθλητή"
@@ -590,7 +590,7 @@ msgid "PT squad invitation"
 msgstr "Πρόσκληση σε ομάδα του coach"
 
 msgid "%{nickname} invited you to the PT squad «%{group}»."
-msgstr "Ο/Η %{nickname} σε προσκάλεσε στην ομάδα του coach «%{group}»."
+msgstr "%{nickname} σε προσκάλεσε στην ομάδα του coach «%{group}»."
 
 # ADR-176: a class without its WOD.
 msgid "A class has no WOD"
@@ -635,7 +635,7 @@ msgid "Password reset request"
 msgstr "Αίτημα επαναφοράς κωδικού"
 
 msgid "%{name} (@%{handle}) can't sign in and asked for a password reset."
-msgstr "Ο/Η %{name} (@%{handle}) δεν μπορεί να συνδεθεί και ζήτησε επαναφορά κωδικού."
+msgstr "%{name} (@%{handle}) δεν μπορεί να συνδεθεί και ζήτησε επαναφορά κωδικού."
 
 msgid "Your password was reset"
 msgstr "Ο κωδικός σου άλλαξε"
@@ -686,13 +686,13 @@ msgid "New follower"
 msgstr "Νέος ακόλουθος"
 
 msgid "%{nickname} started following you."
-msgstr "Το %{nickname} άρχισε να σε ακολουθεί."
+msgstr "%{nickname} άρχισε να σε ακολουθεί."
 
 msgid "Message request"
 msgstr "Αίτημα μηνύματος"
 
 msgid "%{nickname} wants to send you a message."
-msgstr "Το %{nickname} θέλει να σου στείλει μήνυμα."
+msgstr "%{nickname} θέλει να σου στείλει μήνυμα."
 
 msgid "Class cancelled"
 msgstr "Το τμήμα ακυρώθηκε"
@@ -725,7 +725,7 @@ msgid "A box member is leaving"
 msgstr "Ένα μέλος του box αποχωρεί"
 
 msgid "%{nickname} is leaving the box. Last day: %{date}."
-msgstr "Ο/Η %{nickname} αποχωρεί από το box. Τελευταία ημέρα: %{date}."
+msgstr "%{nickname} αποχωρεί από το box. Τελευταία ημέρα: %{date}."
 
 msgid "Card payment failed"
 msgstr "Η πληρωμή με κάρτα απέτυχε"
@@ -768,13 +768,13 @@ msgstr "Κάποια παραστατικά δεν έγιναν δεκτά απ�
 # ADR-280 verification: sponsors and the Palee check of Partners.
 
 msgid "Vouch for %{nickname}?"
-msgstr "Εγγυάσαι για τον/την %{nickname};"
+msgstr "Εγγυάσαι για %{nickname};"
 
 msgid "%{nickname} asks you to vouch for them for Training partners."
-msgstr "Ο/Η %{nickname} σου ζητά να εγγυηθείς γι' αυτόν/ήν στους Συναθλητές."
+msgstr "%{nickname} σου ζητά εγγύηση στους Συναθλητές."
 
 msgid "%{nickname} vouched for you"
-msgstr "Ο/Η %{nickname} εγγυήθηκε για σένα"
+msgstr "%{nickname} εγγυήθηκε για σένα"
 
 msgid "One step closer to Training partners."
 msgstr "Ένα βήμα πιο κοντά στους Συναθλητές."
@@ -819,7 +819,7 @@ msgid "Trial request from the website"
 msgstr "Αίτημα δοκιμαστικού από την ιστοσελίδα"
 
 msgid "%{name} wrote through the box's website. Answer or call them."
-msgstr "Ο/Η %{name} έγραψε από την ιστοσελίδα του box. Απάντησε ή τηλεφώνησε."
+msgstr "%{name} έγραψε από την ιστοσελίδα του box. Απάντησε ή τηλεφώνησε."
 
 msgid "The WOD changed"
 msgstr "Το WOD άλλαξε"
@@ -888,7 +888,7 @@ msgid "Asks to join the box"
 msgstr "Θέλει να γίνει μέλος"
 
 msgid "%{nickname} asks to become a box member."
-msgstr "Ο/Η %{nickname} ζητά να γίνει μέλος του box."
+msgstr "%{nickname} ζητά να γίνει μέλος του box."
 
 msgid "You are a box member"
 msgstr "Είσαι μέλος box"
@@ -931,10 +931,10 @@ msgid "A package to activate"
 msgstr "Πακέτο για ενεργοποίηση"
 
 msgid "%{nickname} wants %{package} and will pay at the front desk."
-msgstr "Ο/Η %{nickname} θέλει το %{package} και θα πληρώσει στην υποδοχή."
+msgstr "%{nickname} θέλει το %{package} και θα πληρώσει στην υποδοχή."
 
 msgid "%{nickname} wants the free package %{package}."
-msgstr "Ο/Η %{nickname} θέλει το δωρεάν πακέτο %{package}."
+msgstr "%{nickname} θέλει το δωρεάν πακέτο %{package}."
 
 msgid "Booking now needs a package"
 msgstr "Οι κρατήσεις θέλουν πλέον πακέτο"
@@ -987,7 +987,7 @@ msgid "%{screen} shows another class"
 msgstr "Η οθόνη %{screen} δείχνει άλλο τμήμα"
 
 msgid "%{coach} took the screen. You can take it back from your class's timer."
-msgstr "Ο/Η %{coach} πήρε την οθόνη. Μπορείς να την ξαναπάρεις από το χρονόμετρο του τμήματός σου."
+msgstr "%{coach} πήρε την οθόνη. Μπορείς να την ξαναπάρεις από το χρονόμετρο του τμήματός σου."
 
 msgid "Your coach gave you your own WOD for a class. Open it to book your place."
 msgstr "Ο coach σού έδωσε δικό σου WOD για ένα τμήμα. Άνοιξέ το για να κλείσεις θέση."
