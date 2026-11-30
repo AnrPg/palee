@@ -35,6 +35,10 @@ defmodule Palee.Channels.Ports.ChannelStore do
   @callback find_contact(context(), person()) :: map() | nil
   @callback save_contact(context(), person(), map()) :: {:ok, map()} | {:error, term()}
   @callback delete_contact(context(), id()) :: :ok
+  @doc "ADR-860: takes a contact off its person, keeping its row and history."
+  @callback remove_contact(context(), id(), DateTime.t()) :: :ok
+  @doc "Whether any message went (or waits to go) to the contact."
+  @callback contact_has_messages?(context(), id()) :: boolean()
   @doc "Deletes the person's contact (with its consents and messages), if any."
   @callback delete_person(context(), person()) :: :ok
   @callback contacts_by_phone(context(), String.t()) :: [map()]

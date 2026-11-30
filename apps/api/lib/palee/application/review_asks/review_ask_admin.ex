@@ -24,10 +24,20 @@ defmodule Palee.Application.ReviewAsks.ReviewAskAdmin do
 
   def update(context, params) do
     params = Map.new(params || %{}, fn {key, value} -> {to_string(key), value} end)
-    before = ReviewAsks.settings(context).google_place_id
+    previous = ReviewAsks.settings(context)
+    before = previous.google_place_id
 
     case ReviewAsks.update_settings(context, params, Map.get(context, :user_id)) do
       {:ok, settings} ->
+        # ADR-860: «Αναίρεση» writes back what this save changed.
+        Palee.Application.Undo.People.Settings.offer(
+          "review_asks.set",
+          previous,
+          settings,
+          [:google_place_id, :enabled, :milestones],
+          nil
+        )
+
         place_id = settings.google_place_id
         if place_id && place_id != before, do: refresh(context, place_id)
         {:ok, %{settings: present(settings), google: BoxReviews.google(context, place_id)}}

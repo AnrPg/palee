@@ -1092,7 +1092,11 @@ defmodule PaleeWeb.AdminUserController do
     scope = Map.get(conn.body_params, :coach_scope) || Map.get(conn.body_params, "coach_scope")
 
     with {:ok, membership} <-
-           Palee.Organizations.set_coach_scope(conn.assigns.tenant_context, id, scope) do
+           Palee.Application.ChangeMembershipRoles.set_coach_scope(
+             conn.assigns.tenant_context,
+             id,
+             scope
+           ) do
       json(conn, %{membership: membership_json(membership)})
     end
   end

@@ -62,6 +62,14 @@ defmodule Palee.Channels.ChannelStore do
     do: tenant_call(context, :delete_contact, [id])
 
   @impl true
+  def remove_contact(context, id, now),
+    do: tenant_call(context, :remove_contact, [id, now])
+
+  @impl true
+  def contact_has_messages?(context, id),
+    do: tenant_call(context, :contact_has_messages?, [id])
+
+  @impl true
   def delete_person(context, person),
     do: tenant_call(context, :delete_person, [person])
 

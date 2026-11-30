@@ -834,8 +834,31 @@ defmodule Palee.Organizations do
   def set_membership_role(context, user_id, role),
     do: SetMembershipRole.call(context, user_id, role)
 
-  def set_membership_roles(context, user_id, roles),
-    do: SetMembershipRole.set_roles(context, user_id, roles)
+  def set_membership_roles(context, user_id, roles, opts \\ []),
+    do: SetMembershipRole.set_roles(context, user_id, roles, opts)
+
+  @doc """
+  ADR-860: locks the people's memberships of the context's gym until the
+  surrounding transaction ends, then reads their roles (`%{user_id =>
+  [role]}`, as `member_roles/2`; people who are not active members are left
+  out).
+  """
+  def lock_member_roles(%{organization_id: organization_id} = context, user_ids)
+      when is_list(user_ids) do
+    _locked =
+      RepoContext.run(context, fn ->
+        OrganizationStore.lock_memberships(organization_id, user_ids)
+      end)
+
+    user_ids
+    |> Enum.map(&{&1, member_roles(organization_id, &1)})
+    |> Enum.reject(fn {_user_id, roles} -> roles == [] end)
+    |> Map.new()
+  end
+
+  @doc "ADR-860: tells the person and the admins of a role change made with `broadcast: false`."
+  def broadcast_membership_roles(context, membership),
+    do: SetMembershipRole.broadcast(context, membership)
 
   def set_coach_scope(context, user_id, scope), do: SetCoachScope.call(context, user_id, scope)
 

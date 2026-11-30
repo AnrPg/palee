@@ -2,6 +2,8 @@ defmodule Palee.Channels.Contact do
   @moduledoc """
   A member's (`user_id`) or lead's (`lead_id`) mobile number in E.164 and
   language in one box (ADR-348 §4). `opted_out_at` is set by a STOP reply.
+  `removed_at` (ADR-860): taken off the person while its message history
+  stays; nothing finds it or sends to it until the number is saved again.
   """
 
   use Ecto.Schema
@@ -16,13 +18,14 @@ defmodule Palee.Channels.Contact do
     field :phone_e164, :string
     field :locale, :string, default: "el"
     field :opted_out_at, :utc_datetime_usec
+    field :removed_at, :utc_datetime_usec
 
     timestamps(type: :utc_datetime_usec)
   end
 
   def changeset(contact, attrs) do
     contact
-    |> cast(attrs, [:user_id, :lead_id, :phone_e164, :locale, :opted_out_at])
+    |> cast(attrs, [:user_id, :lead_id, :phone_e164, :locale, :opted_out_at, :removed_at])
     |> validate_required([:phone_e164, :locale])
     |> unique_constraint([:organization_id, :user_id], name: :channel_contacts_user_index)
     |> unique_constraint([:organization_id, :lead_id], name: :channel_contacts_lead_index)

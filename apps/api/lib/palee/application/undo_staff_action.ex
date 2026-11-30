@@ -232,10 +232,15 @@ defmodule Palee.Application.UndoStaffAction do
   defp settle({:error, {:engine, :forbidden}}, context, entry, direction),
     do: refuse(context, entry, direction, :forbidden)
 
-  defp settle({:error, :conflict}, context, entry, direction) do
+  defp settle({:error, :conflict}, context, entry, direction),
+    do: settle({:error, {:conflict, %{}}}, context, entry, direction)
+
+  # `details` say what stood in the way (e.g. the person a bulk change could
+  # not take back), next to who changed it last.
+  defp settle({:error, {:conflict, details}}, context, entry, direction) when is_map(details) do
     _dropped = Undo.drop(context, entry, direction)
     ActivityLog.note(%{skip: true})
-    {:error, {:undo_conflict, conflict_info(context, entry)}}
+    {:error, {:undo_conflict, Map.merge(conflict_info(context, entry), details)}}
   end
 
   # Worth trying again: everything was taken back, the row is as it was.

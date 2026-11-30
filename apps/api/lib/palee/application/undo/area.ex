@@ -7,7 +7,9 @@ defmodule Palee.Application.Undo.Area do
 
   `run/3` answers `{:ok, produced}` (merged into the opposite operation's
   arguments, e.g. a re-created id), `{:error, :conflict}` (the thing changed
-  since: never undone), or `{:error, reason}` (refused as a screen would be).
+  since: never undone; `{:error, {:conflict, details}}` adds what stood in
+  the way to the answer), or `{:error, reason}` (refused as a screen would
+  be).
   """
 
   @doc "activity key => the operation names its offers use"

@@ -83,28 +83,36 @@ defmodule PaleeWeb.RouteUndo do
   @never @never ++
            ~w(space.photo_delete space.cleaning_point_delete door.delete box_screen.delete)
 
+  # People (ADR-860): imports keep their own 7-day undo on the import page;
+  # a lead's erasure was the person's request to be forgotten; an opt-out is
+  # the person's own no to marketing, which staff never take back.
+  @never @never ++ ~w(import.create import.delete lead.delete lead.opt_out)
+
+  # Pending by case (ADR-860): member.role_change is reversible, but a role
+  # change that adds or drops «Μέλος box» or «Αθλητής», or changes the role
+  # the person buys as, offers no undo: leaving a client role cancels future
+  # bookings (giving their visits back) and archives programmes, and the
+  # buyer role rewrites the finance profile; setting the roles back would
+  # bring none of that back.
   @pending ~w(
     appointment.attendance appointment.book appointment.cancel appointment.slot_cancel
     assigned_workout.create assigned_workout.delete assigned_workout.update booking.approve
     booking.reject challenge.create challenge.delete class.series_create cleaning.finish
-    cleaning.start club.archive club.create club.member_remove club.request_answer club.update
+    cleaning.start club.archive club.create club.member_remove club.request_answer
     coaching_relationship.end community.group_decide community.group_reopen community.report_act
-    community.settings_update contact.delete contact.save document.request_cancel
-    document.requirement_set document.settings_update document.template_archive
+    contact.delete document.request_cancel document.requirement_set document.template_archive
     document.template_create document.template_publish event.attendee_remove event.cancel
     event.check_in event.cohost_answer event.cohost_remove event.create event.update
-    form_review.complete health_certificate.add health_certificate.delete import.create
-    import.delete injury.create injury.update integration.email_list_delete
-    integration.webhook_create integration.webhook_delete inventory.machine_event
-    inventory.supply_low inventory.supply_movement join_request.accept join_request.decline
-    lead.contacted lead.convert lead.create lead.delete lead.move lead.note lead.opt_out
-    lead.task_add lead.task_done lead.update logo.remove logo.set member.branches_change
-    member.class_placement member.coach_scope_change member.guest_create member.home_branch_change
-    member.leave_record member.programming member.remove member.risk_contacted member.risk_snooze
-    member.role_change member.status_reset member.status_set member.update nutrition_plan.save
-    perk.delete programme.cover_remove programme.cover_set programme.create rank.award rank.revoke
-    rank.skill_check rank.skills_batch rank_ladder.update review.status review_asks.update
-    role_access.change scale_levels.update scaling_suggestion.approve scaling_suggestion.dismiss
+    form_review.complete health_certificate.add health_certificate.delete injury.create
+    injury.update integration.email_list_delete integration.webhook_create
+    integration.webhook_delete inventory.machine_event inventory.supply_low
+    inventory.supply_movement join_request.accept join_request.decline lead.contacted lead.convert
+    lead.create lead.move lead.note lead.task_add lead.task_done logo.remove logo.set
+    member.class_placement member.guest_create member.leave_record member.programming
+    member.remove member.risk_contacted member.status_reset member.status_set member.update
+    nutrition_plan.save perk.delete programme.cover_remove programme.cover_set programme.create
+    rank.award rank.revoke rank.skill_check rank.skills_batch rank_ladder.update review.status
+    scale_levels.update scaling_suggestion.approve scaling_suggestion.dismiss
     settings.recipe_apply training_goal.set trial.accept trial.attendance trial.decline
     website.publish website.translations_keep website.translations_save workout.exercise_matches
     workout.goals_update workout.publish workout.reopen workout_type.create

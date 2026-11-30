@@ -26,8 +26,23 @@ defmodule Palee.Application.Channels.ChannelContacts do
     }
   end
 
-  @doc "Saves the number and language: `{:ok, %{contact}}`."
+  @doc """
+  Staff save the number and language: `{:ok, %{contact}}`. ADR-860: the
+  change can be undone (`Undo.People.Contacts`).
+  """
   def save(context, params) do
+    with {:ok, person} <- Channels.person(person_params(params)) do
+      before = Channels.find_contact(context, person)
+
+      with {:ok, _contact} = saved <- store(context, params) do
+        after_save = Channels.find_contact(context, person)
+        Palee.Application.Undo.People.Contacts.offer_save(context, person, before, after_save)
+        saved
+      end
+    end
+  end
+
+  defp store(context, params) do
     with {:ok, person} <- Channels.person(person_params(params)) do
       country = default_country(context)
 
@@ -74,7 +89,7 @@ defmodule Palee.Application.Channels.ChannelContacts do
     consents = param(params, :consents) || []
 
     with true <- is_list(consents) || {:error, {:invalid_fields, %{consents: "invalid"}}},
-         {:ok, %{contact: %{id: id}}} <- save(context, params) do
+         {:ok, %{contact: %{id: id}}} <- store(context, params) do
       Enum.reduce_while(consents, {:ok, nil}, fn consent, _acc ->
         consent_params =
           consent

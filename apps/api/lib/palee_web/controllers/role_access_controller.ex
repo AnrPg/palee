@@ -60,7 +60,11 @@ defmodule PaleeWeb.RoleAccessController do
     capabilities = Map.get(conn.body_params, :capabilities, [])
 
     with {:ok, grants} <-
-           Organizations.set_role_grants(conn.assigns.tenant_context, role, capabilities) do
+           Palee.Application.ChangeMembershipRoles.set_role_grants(
+             conn.assigns.tenant_context,
+             role,
+             capabilities
+           ) do
       json(conn, %{grants: grants, grantable: Organizations.grantable_capabilities()})
     end
   end

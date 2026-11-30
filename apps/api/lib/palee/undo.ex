@@ -154,6 +154,18 @@ defmodule Palee.Undo do
 
   def discard_redos(_context), do: :ok
 
+  @doc """
+  Deletes every row of the box (whoever's) whose subject holds `match`
+  (string keys), e.g. `%{"lead_id" => id}` when a lead is erased: what the
+  rows kept of it (a name, an email, a phone) goes with it. `{:ok, count}`;
+  run it in the same transaction as the erasure.
+  """
+  def forget(%{organization_id: organization_id} = context, match)
+      when is_binary(organization_id) and is_map(match) and map_size(match) > 0 do
+    match = stringify(match)
+    {:ok, RepoContext.run(context, fn -> store().forget(organization_id, match) end)}
+  end
+
   # ── Reading ─────────────────────────────────────────────────────────────
 
   @doc "`%{undo, redo, finance}`: the rows each button reaches now, or nil."

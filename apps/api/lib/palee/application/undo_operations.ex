@@ -20,6 +20,7 @@ defmodule Palee.Application.UndoOperations do
     Undo.Classes,
     Undo.Facility,
     Undo.FinanceSettings,
+    Undo.People,
     Undo.Scheduling,
     Undo.Settings,
     Undo.Shop,

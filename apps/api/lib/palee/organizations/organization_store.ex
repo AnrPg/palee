@@ -79,6 +79,10 @@ defmodule Palee.Organizations.OrganizationStore do
     do: impl().get_membership_by_id(organization_id, membership_id)
 
   @impl true
+  def lock_memberships(organization_id, user_ids),
+    do: impl().lock_memberships(organization_id, user_ids)
+
+  @impl true
   def list_memberships(user_id), do: impl().list_memberships(user_id)
 
   @impl true

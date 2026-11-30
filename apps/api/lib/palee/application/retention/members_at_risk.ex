@@ -155,13 +155,44 @@ defmodule Palee.Application.Retention.MembersAtRisk do
     with true <-
            (is_integer(days) and days in 0..@max_snooze_days) ||
              {:error, {:invalid_fields, %{"days" => "invalid"}}},
-         %Risk{} <- Retention.get(context, user_id) || {:error, :not_found},
+         %Risk{} = before <- Retention.get(context, user_id) || {:error, :not_found},
          until =
            if(days == 0,
              do: nil,
              else: Date.add(Organizations.local_today(organization_id, Retention.now()), days)
            ),
-         {:ok, risk} <- Retention.put(context, user_id, %{snoozed_until: until}),
+         {:ok, risk} <- put_snooze(context, user_id, until) do
+      # ADR-860: «Αναίρεση» puts the day it was hidden until back.
+      Palee.Undo.offer(%{
+        undo:
+          {"member.risk_snooze_set",
+           %{"user_id" => user_id, "until" => iso(before.snoozed_until), "expect" => iso(until)}},
+        redo:
+          {"member.risk_snooze_set",
+           %{"user_id" => user_id, "until" => iso(until), "expect" => iso(before.snoozed_until)}},
+        label: Palee.Application.UndoOperations.person_label(user_id)
+      })
+
+      {:ok, present(risk, people([risk.user_id, risk.contacted_by_id]))}
+    end
+  end
+
+  @doc """
+  ADR-860: hides the member until `until` (a date) or shows them again
+  (nil), as long as they are still hidden until `expected`; `{:error,
+  :conflict}` otherwise.
+  """
+  def set_snooze(context, user_id, until, expected) do
+    with %Risk{} = risk <- Retention.get(context, user_id) || {:error, :not_found},
+         true <- iso(risk.snoozed_until) == expected || {:error, :conflict},
+         {:ok, until} <- date(until),
+         {:ok, risk} <- put_snooze(context, user_id, until) do
+      {:ok, present(risk, people([risk.user_id, risk.contacted_by_id]))}
+    end
+  end
+
+  defp put_snooze(context, user_id, until) do
+    with {:ok, risk} <- Retention.put(context, user_id, %{snoozed_until: until}),
          {:ok, _action} <-
            log(
              context,
@@ -169,10 +200,23 @@ defmodule Palee.Application.Retention.MembersAtRisk do
              if(until, do: "snoozed", else: "unsnoozed"),
              Retention.now(),
              %{snoozed_until: until}
-           ) do
-      {:ok, present(risk, people([risk.user_id, risk.contacted_by_id]))}
+           ),
+         do: {:ok, risk}
+  end
+
+  defp iso(%Date{} = day), do: Date.to_iso8601(day)
+  defp iso(_none), do: nil
+
+  defp date(nil), do: {:ok, nil}
+
+  defp date(value) when is_binary(value) do
+    case Date.from_iso8601(value) do
+      {:ok, day} -> {:ok, day}
+      _error -> {:error, :invalid_undo_arguments}
     end
   end
+
+  defp date(_value), do: {:error, :invalid_undo_arguments}
 
   # ADR-384: every staff action on a member at risk is kept with who and when.
   defp log(context, user_id, kind, at, attrs) do

@@ -140,6 +140,8 @@ defmodule Palee.Application.Leads.StaffLeads do
            {:ok, updated} <- Leads.update(context, lead, details),
            {:ok, updated} <- owner_change(context, updated, params, now),
            :ok <- details_event(context, lead, details, now) do
+        # ADR-860: «Αναίρεση» puts the details and owner back.
+        Palee.Application.Undo.People.Leads.offer_update(lead, updated)
         {:ok, updated}
       end
     end)
@@ -441,7 +443,20 @@ defmodule Palee.Application.Leads.StaffLeads do
   end
 
   @doc "Deletes a lead with its tasks and history (an erasure request, ADR-345)."
-  def erase(context, id), do: Leads.delete(context, id)
+  # ADR-860: the undo rows of the box that kept the lead's details go in the
+  # same transaction, so nothing of the person stays if either fails.
+  def erase(context, id) do
+    context
+    |> Leads.transaction(fn ->
+      with :ok <- Leads.delete(context, id),
+           {:ok, _forgotten} <- Palee.Undo.forget(context, %{"lead_id" => id}),
+           do: {:ok, :erased}
+    end)
+    |> case do
+      {:ok, :erased} -> :ok
+      error -> error
+    end
+  end
 
   # ── Helpers ─────────────────────────────────────────────────────────────
 

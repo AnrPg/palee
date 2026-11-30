@@ -3,19 +3,30 @@ defmodule Palee.Application.SetHomeLocation do
   Sets the home location of a person in a gym (Phase 2): the location their
   schedule and Box open on. A person may set their own; staff who manage
   memberships may set anyone's. Only an active location of the gym qualifies;
-  `nil` clears it.
+  `nil` clears it. ADR-860: the change can be undone.
   """
 
+  alias Palee.Application.Undo.People.Access
   alias Palee.{Facility, Organizations}
 
   def call(context, user_id, location_id) when is_binary(user_id) do
     with :ok <- authorize(context, user_id),
-         :ok <- usable_location(context, location_id) do
-      Organizations.put_home_location(context, user_id, location_id)
+         :ok <- usable_location(context, location_id),
+         before = home_location(context, user_id),
+         {:ok, membership} <- Organizations.put_home_location(context, user_id, location_id) do
+      Access.offer_home_branch(user_id, before, membership.home_location_id)
+      {:ok, membership}
     end
   end
 
   def call(_context, _user_id, _location_id), do: {:error, :not_found}
+
+  defp home_location(context, user_id) do
+    case Organizations.membership_summary(context.organization_id, user_id) do
+      %{home_location_id: location_id} -> location_id
+      _none -> nil
+    end
+  end
 
   defp authorize(%{user_id: user_id}, user_id), do: :ok
 

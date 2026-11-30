@@ -42,6 +42,7 @@ defmodule Palee.Channels do
   defdelegate save_contact(context, person, params, default_country), to: Contacts, as: :save
   defdelegate set_consent(context, contact_id, params, actor_id, now), to: Contacts
   defdelegate delete_contact(context, id), to: Contacts, as: :delete
+  defdelegate withdraw_contact(context, id, now), to: Contacts, as: :withdraw
 
   # ADR-390: the short link at the end of a marketing SMS.
   defdelegate find_unsubscribe(token), to: Palee.Channels.Unsubscribe, as: :find

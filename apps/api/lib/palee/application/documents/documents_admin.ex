@@ -336,8 +336,10 @@ defmodule Palee.Application.Documents.DocumentsAdmin do
   def settings(context), do: %{settings: Documents.settings(context)}
 
   def save_settings(context, params, now \\ DateTime.utc_now()) do
+    before = Documents.settings(context)
+
     changes =
-      Documents.settings(context)
+      before
       |> Map.keys()
       |> Enum.reduce(%{}, fn field, acc ->
         case param(params, field) do
@@ -347,6 +349,15 @@ defmodule Palee.Application.Documents.DocumentsAdmin do
       end)
 
     with {:ok, settings} <- Documents.save_settings(context, changes, context.user_id, now) do
+      # ADR-860: «Αναίρεση» writes back the fields this save changed.
+      Palee.Application.Undo.People.Settings.offer(
+        "document.settings_set",
+        before,
+        settings,
+        Map.keys(changes),
+        nil
+      )
+
       {:ok, %{settings: settings}}
     end
   end

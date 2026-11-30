@@ -154,6 +154,25 @@ defmodule Palee.Channels.Contacts do
   defp person_of(%{user_id: id}) when is_binary(id), do: {:user, id}
   defp person_of(%{lead_id: id}), do: {:lead, id}
 
+  @doc """
+  ADR-860: takes a contact off its person. One that messages went to keeps
+  its row (`removed_at`), so the history and its costs stay while nothing
+  finds it or sends to it; one without history is deleted.
+  `{:ok, :removed | :deleted}`.
+  """
+  def withdraw(context, id, %DateTime{} = now) do
+    cond do
+      is_nil(ChannelStore.get_contact(context, id)) ->
+        {:error, :not_found}
+
+      ChannelStore.contact_has_messages?(context, id) ->
+        with :ok <- ChannelStore.remove_contact(context, id, now), do: {:ok, :removed}
+
+      true ->
+        with :ok <- ChannelStore.delete_contact(context, id), do: {:ok, :deleted}
+    end
+  end
+
   @doc "Deletes a contact with its consents and messages (the person's request)."
   def delete(context, id) do
     case ChannelStore.get_contact(context, id) do

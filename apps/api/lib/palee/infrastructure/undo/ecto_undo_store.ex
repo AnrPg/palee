@@ -122,6 +122,18 @@ defmodule Palee.Infrastructure.Undo.EctoUndoStore do
     count
   end
 
+  @impl true
+  def forget(organization_id, match)
+      when is_binary(organization_id) and is_map(match) and map_size(match) > 0 do
+    {count, _rows} =
+      Entry
+      |> where([e], e.organization_id == ^organization_id)
+      |> where([e], fragment("? @> ?", e.subject, ^match))
+      |> Repo.delete_all()
+
+    count
+  end
+
   defp normalize(nil), do: nil
 
   defp normalize(%Entry{} = entry) do

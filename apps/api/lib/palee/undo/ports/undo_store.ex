@@ -23,4 +23,6 @@ defmodule Palee.Undo.Ports.UndoStore do
   @callback atomically((-> {:ok, term()} | {:error, term()})) :: {:ok, term()} | {:error, term()}
   @doc "Deletes rows that expired before `now`."
   @callback prune(DateTime.t()) :: non_neg_integer()
+  @doc "Deletes every row of the organization whose subject holds `match` (whoever's)."
+  @callback forget(Ecto.UUID.t(), map()) :: non_neg_integer()
 end
