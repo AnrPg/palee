@@ -17,6 +17,16 @@ defmodule Palee.Application.BoxScreens.BoxScreenAdmin do
   alias Palee.{BoxScreens, Facility, Organizations, Scheduling, Spaces}
   alias Palee.Scheduling.Domain.ClassWorkouts
   alias Palee.Application.BoxScreens.{BoxScreenSignals, BoxScreenToday, ScreenPresenter}
+  alias Palee.Application.Undo.Values
+
+  @screen_fields [:name, :location_id, :space_id, :concurrent_mode]
+  @override_fields [
+    :override_view,
+    :override_slot_id,
+    :override_until,
+    :override_workout_id,
+    :override_split_slot_id
+  ]
 
   def list(context) do
     now = BoxScreens.now()
@@ -49,6 +59,15 @@ defmodule Palee.Application.BoxScreens.BoxScreenAdmin do
              context.user_id,
              now
            ) do
+      # ADR-860: a new screen can be taken back; not made again, since its
+      # pairing code is shown once.
+      Palee.Undo.offer(%{
+        undo:
+          {"box_screen.remove",
+           %{"id" => screen.id, "expect" => Values.pick(screen, @screen_fields)}},
+        label: screen.name
+      })
+
       {:ok, %{screen: ScreenPresenter.view(screen, %{}, now), pairing_code: code}}
     end
   end
@@ -61,8 +80,38 @@ defmodule Palee.Application.BoxScreens.BoxScreenAdmin do
          {:ok, changes} <- room_and_mode(context, current, changes, params),
          {:ok, screen} <- BoxScreens.update(context, id, changes) do
       BoxScreenSignals.hint(context.organization_id, "screen")
+
+      Values.offer_edit(
+        "box_screen.update",
+        %{"id" => screen.id},
+        current,
+        screen,
+        @screen_fields,
+        screen.name
+      )
+
       {:ok, %{screen: ScreenPresenter.view(screen, now)}}
     end
+  end
+
+  @doc "What a screen's undo writes back and checks: its name, branch, room and mode."
+  def screen_fields, do: @screen_fields
+
+  @doc "A screen's pin as its undo keeps it, or nil when it follows the day."
+  def override_of(%{override_view: nil}), do: nil
+  def override_of(screen), do: Values.pick(screen, @override_fields)
+
+  # ADR-860: the pin the screen had before (or none) comes back.
+  defp offer_override(before, screen) do
+    was = override_of(before)
+    now = override_of(screen)
+    args = %{"id" => screen.id}
+
+    Palee.Undo.offer(%{
+      undo: {"box_screen.override", Map.merge(args, %{"override" => was, "expect" => now})},
+      redo: {"box_screen.override", Map.merge(args, %{"override" => now, "expect" => was})},
+      label: screen.name
+    })
   end
 
   def delete(context, id) do
@@ -87,8 +136,8 @@ defmodule Palee.Application.BoxScreens.BoxScreenAdmin do
   def put_override(context, id, params) do
     now = BoxScreens.now()
 
-    with {:ok, screen} <- fetch(context, id),
-         slot_ids = BoxScreenToday.slot_ids(context, screen, now),
+    with {:ok, before} <- fetch(context, id),
+         slot_ids = BoxScreenToday.slot_ids(context, before, now),
          {:ok, screen} <-
            BoxScreens.set_override(
              context,
@@ -106,6 +155,7 @@ defmodule Palee.Application.BoxScreens.BoxScreenAdmin do
              now
            ) do
       ScreenPresenter.announce(context, screen, now)
+      offer_override(before, screen)
       {:ok, %{screen: ScreenPresenter.view(screen, now)}}
     end
   end
@@ -114,9 +164,10 @@ defmodule Palee.Application.BoxScreens.BoxScreenAdmin do
   def delete_override(context, id) do
     now = BoxScreens.now()
 
-    with {:ok, _screen} <- fetch(context, id),
+    with {:ok, before} <- fetch(context, id),
          {:ok, screen} <- BoxScreens.clear_override(context, id, context.user_id, now) do
       ScreenPresenter.announce(context, screen, now)
+      offer_override(before, screen)
       {:ok, %{screen: ScreenPresenter.view(screen, now)}}
     end
   end

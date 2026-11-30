@@ -71,6 +71,20 @@ defmodule Palee.Infrastructure.Facility.EctoFacilityStore do
   end
 
   @impl true
+  def restore_location(%{organization_id: organization_id}, id) do
+    case fetch_location(organization_id, id) do
+      nil ->
+        {:error, :not_found}
+
+      location ->
+        location
+        |> Location.archive_changeset(nil)
+        |> Repo.update()
+        |> normalize_result(&normalize_location/1)
+    end
+  end
+
+  @impl true
   def get_check_in(%{organization_id: organization_id}, user_id, %Date{} = date) do
     CheckIn
     |> where(

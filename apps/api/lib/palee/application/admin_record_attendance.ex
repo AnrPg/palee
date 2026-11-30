@@ -107,7 +107,18 @@ defmodule Palee.Application.AdminRecordAttendance do
     target = %{slot_id: stored.scheduled_class_id, user_id: stored.user_id}
     label = Palee.Application.UndoOperations.person_label(stored.user_id)
 
-    case previous do
+    # A «Ήρθε» that started (or put up for review) a package is not offered.
+    started? =
+      Palee.Application.Finance.PackageStarts.started_by_class?(
+        context,
+        stored.user_id,
+        stored.scheduled_class_id
+      )
+
+    case if(started?, do: :package_started, else: previous) do
+      :package_started ->
+        :ok
+
       nil ->
         Palee.Undo.offer(%{
           action: "attendance.record",
