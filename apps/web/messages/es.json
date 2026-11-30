@@ -5700,7 +5700,16 @@
     "apiErrorReceiptsNotIssued": "Este box solo emite facturas, no recibos.",
     "apiErrorNotAReceipt": "Solo un recibo puede convertirse en factura.",
     "apiErrorReceiptAlreadyCredited": "Este recibo ya tiene una nota de crédito, así que no puede convertirse en factura.",
-    "apiErrorInvalidBuyer": "Revisa los datos de facturación."
+    "apiErrorInvalidBuyer": "Revisa los datos de facturación.",
+    "apiErrorCode_online_athlete_books_no_classes": "As an online athlete of this box you train on your own programme and book no classes. To book, change how you train with the box in Me › My boxes and clubs.",
+    "apiErrorCode_invalid_box_relation": "This is not a way to train with a box. Choose box member, online athlete or both.",
+    "apiErrorCode_box_relation_unchanged": "You already train this way with this box, so nothing changed.",
+    "apiErrorCode_box_relation_not_offered": "This box does not offer online programming yet, so you cannot become its online athlete. Ask the box if it plans to.",
+    "apiErrorCode_box_relation_request_open": "You already have a request waiting at this box. Cancel it first if you want to ask for something else.",
+    "apiErrorCode_box_relation_request_closed": "This request was already answered or withdrawn. Refresh to see the current ones.",
+    "apiErrorCode_invalid_box_relation_decision": "A request can only be accepted or declined.",
+    "apiErrorCode_invalid_box_relation_start": "This start date cannot be used. Pick a day from today on.",
+    "apiErrorCode_not_a_box_client": "You train at this box as staff only, so there is no box member or online athlete relation to change."
   },
   "PrSharing": {
     "gymLabel": "¿Dónde conseguiste este PR?",

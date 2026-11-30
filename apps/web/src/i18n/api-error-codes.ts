@@ -7,6 +7,15 @@
 export const API_ERROR_CODE_PREFIX = "apiErrorCode_";
 
 export const API_ERROR_CODES: ReadonlySet<string> = new Set([
+  "online_athlete_books_no_classes",
+  "invalid_box_relation",
+  "box_relation_unchanged",
+  "box_relation_not_offered",
+  "box_relation_request_open",
+  "box_relation_request_closed",
+  "invalid_box_relation_decision",
+  "invalid_box_relation_start",
+  "not_a_box_client",
   "activation_email_unverified",
   "add_on_base_ended",
   "adjustment_reason_required",

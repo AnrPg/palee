@@ -5700,7 +5700,16 @@
     "apiErrorReceiptsNotIssued": "Αυτό το box εκδίδει μόνο τιμολόγια, όχι αποδείξεις.",
     "apiErrorNotAReceipt": "Μόνο μια απόδειξη γίνεται τιμολόγιο.",
     "apiErrorReceiptAlreadyCredited": "Αυτή η απόδειξη έχει ήδη πιστωτικό, οπότε δεν γίνεται τιμολόγιο.",
-    "apiErrorInvalidBuyer": "Έλεγξε τα στοιχεία τιμολόγησης."
+    "apiErrorInvalidBuyer": "Έλεγξε τα στοιχεία τιμολόγησης.",
+    "apiErrorCode_online_athlete_books_no_classes": "Ως Online αθλητής αυτού του box προπονείσαι με το δικό σου πρόγραμμα και δεν κλείνεις θέση σε τμήματα. Για να κλείσεις θέση, άλλαξε πώς προπονείσαι στο Εγώ › Τα box και τα clubs μου.",
+    "apiErrorCode_invalid_box_relation": "Αυτός δεν είναι τρόπος προπόνησης με box. Διάλεξε Μέλος box, Online αθλητής ή και τα δύο.",
+    "apiErrorCode_box_relation_unchanged": "Ήδη προπονείσαι έτσι με αυτό το box, οπότε δεν άλλαξε κάτι.",
+    "apiErrorCode_box_relation_not_offered": "Αυτό το box δεν προσφέρει ακόμη online προγραμματισμό, οπότε δεν μπορείς να γίνεις Online αθλητής του. Ρώτησε το box αν το σχεδιάζει.",
+    "apiErrorCode_box_relation_request_open": "Έχεις ήδη αίτημα που περιμένει σε αυτό το box. Ακύρωσέ το πρώτα αν θέλεις να ζητήσεις κάτι άλλο.",
+    "apiErrorCode_box_relation_request_closed": "Αυτό το αίτημα έχει ήδη απαντηθεί ή ακυρωθεί. Ανανέωσε για να δεις τα τρέχοντα.",
+    "apiErrorCode_invalid_box_relation_decision": "Ένα αίτημα μπορεί μόνο να γίνει αποδεκτό ή να απορριφθεί.",
+    "apiErrorCode_invalid_box_relation_start": "Αυτή η ημερομηνία έναρξης δεν γίνεται. Διάλεξε μια μέρα από σήμερα και μετά.",
+    "apiErrorCode_not_a_box_client": "Σε αυτό το box είσαι μόνο staff, οπότε δεν υπάρχει σχέση Μέλους box ή Online αθλητή για να αλλάξει."
   },
   "PrSharing": {
     "gymLabel": "Πού πέτυχες αυτό το PR;",

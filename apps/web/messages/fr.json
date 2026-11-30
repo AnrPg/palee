@@ -5700,7 +5700,16 @@
     "apiErrorReceiptsNotIssued": "Cette box n'émet que des factures, pas de reçus.",
     "apiErrorNotAReceipt": "Seul un reçu peut devenir une facture.",
     "apiErrorReceiptAlreadyCredited": "Ce reçu a déjà un avoir, il ne peut donc pas devenir une facture.",
-    "apiErrorInvalidBuyer": "Vérifie les informations de facturation."
+    "apiErrorInvalidBuyer": "Vérifie les informations de facturation.",
+    "apiErrorCode_online_athlete_books_no_classes": "En tant qu'athlète en ligne de ce box, tu t'entraînes avec ton propre programme et tu ne réserves pas de cours. Pour réserver, change ta façon de t'entraîner dans Moi › Mes box et clubs.",
+    "apiErrorCode_invalid_box_relation": "This is not a way to train with a box. Choose box member, online athlete or both.",
+    "apiErrorCode_box_relation_unchanged": "You already train this way with this box, so nothing changed.",
+    "apiErrorCode_box_relation_not_offered": "This box does not offer online programming yet, so you cannot become its online athlete. Ask the box if it plans to.",
+    "apiErrorCode_box_relation_request_open": "You already have a request waiting at this box. Cancel it first if you want to ask for something else.",
+    "apiErrorCode_box_relation_request_closed": "This request was already answered or withdrawn. Refresh to see the current ones.",
+    "apiErrorCode_invalid_box_relation_decision": "A request can only be accepted or declined.",
+    "apiErrorCode_invalid_box_relation_start": "This start date cannot be used. Pick a day from today on.",
+    "apiErrorCode_not_a_box_client": "You train at this box as staff only, so there is no box member or online athlete relation to change."
   },
   "PrSharing": {
     "gymLabel": "Où as-tu réalisé ce PR ?",
