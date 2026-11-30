@@ -290,15 +290,16 @@ defmodule PaleeWeb.Undo.WorkoutsUndoTest do
     })
     |> json_response(200)
 
-    %{"id" => assignment_id} =
-      ctx.owner
-      |> send_json(:post, "#{ctx.admin}/assigned-workouts", %{
+    athlete = user_fixture(%{role: :athlete, nickname: "undo_athlete"})
+    AnalyticsHelpers.add_membership(ctx.organization, athlete, :athlete)
+
+    # Assigned as the programming flows do (the package check is theirs).
+    {:ok, %{id: assignment_id}} =
+      Palee.Workouts.assign_workout(ctx.context, %{
         master_workout_id: copy_id,
-        athlete_ids: [ctx.member.id],
+        athlete_ids: [athlete.id],
         scheduled_for: Date.utc_today()
       })
-      |> json_response(201)
-      |> then(&(&1["assigned_workout"] || &1))
 
     %{"programme" => %{"id" => programme_id}} =
       ctx.other
@@ -312,18 +313,23 @@ defmodule PaleeWeb.Undo.WorkoutsUndoTest do
     assert %{"done" => %{"action" => "workout.copy"}} = undo(ctx)
     refute in_library?(ctx, copy_id)
     assert admin_workout(ctx, copy_id)
-    assert assignment_id
+
+    assert {:ok, %{master_workout_id: ^copy_id}} =
+             Palee.Workouts.get_assignment(ctx.context, assignment_id)
 
     assert [%{"workout_id" => ^copy_id}] =
              get_json(ctx.owner, "#{ctx.admin}/programmes/#{programme_id}")["programme"][
                "draft_days"
              ]
 
-    assert [%{"workout" => %{"id" => ^copy_id}}] =
+    # The day's WOD (filed for the day from the copy) still stands on it.
+    assert [%{"master_workout_id" => day_wod}] =
              get_json(
                ctx.owner,
                "#{ctx.admin}/schedule/day-workouts?from=#{day}&to=#{day}"
              )["day_workouts"]
+
+    assert copy_id in [day_wod, admin_workout(ctx, day_wod)["source_workout_id"]]
   end
 
   test "a WOD moved, iconed or tagged by someone else since stays as they left it", ctx do
@@ -528,6 +534,15 @@ defmodule PaleeWeb.Undo.WorkoutsUndoTest do
     assert review.()["status"] == "published"
     redo(ctx)
     assert %{"status" => "hidden", "hidden_reason" => "off_topic"} = review.()
+
+    # Shown again by someone else since: the undo is refused and names them.
+    ctx.other
+    |> send_json(:post, "#{ctx.admin}/programme-reviews/#{review_id}/moderate", %{})
+    |> json_response(200)
+
+    assert %{"code" => "undo_conflict", "details" => %{"by_user_id" => by}} = undo(ctx, 409)
+    assert by == ctx.other_user.id
+    assert review.()["status"] == "published"
   end
 
   # ── Rank ladders and challenges ────────────────────────────────────────
@@ -700,7 +715,7 @@ defmodule PaleeWeb.Undo.WorkoutsUndoTest do
     end
 
     parent = folder.("Parent", nil)
-    child = folder.("Child", parent)
+    _child = folder.("Child", parent)
     elsewhere = folder.("Elsewhere", nil)
     stays = workout_fixture(ctx.owner_user, %{tenant_context: ctx.context})
     moves = workout_fixture(ctx.owner_user, %{tenant_context: ctx.context})
@@ -772,8 +787,10 @@ defmodule PaleeWeb.Undo.WorkoutsUndoTest do
       |> json_response(201)
 
     ctx.other
-    |> send_json(:patch, "#{ctx.admin}/rank-ladders/#{id}", %{
+    |> send_json(:put, "#{ctx.admin}/rank-ladders/#{id}", %{
       name: "Renamed",
+      discipline: ladder["discipline"],
+      style: ladder["style"],
       ranks: ladder["ranks"]
     })
     |> json_response(200)
