@@ -249,19 +249,28 @@ defmodule Palee.Infrastructure.Perks.EctoPerkStore do
 
   @impl true
   def remove_codes(%{organization_id: organization_id}, perk_id, ids) do
+    # Counted under the perk's lock before deleting, so a refusal writes
+    # nothing and needs no rollback (an undo's transaction goes on).
+    free =
+      from c in PerkCode,
+        where:
+          c.organization_id == ^organization_id and c.perk_id == ^perk_id and
+            c.id in ^ids and is_nil(c.claim_id)
+
     transaction(fn ->
-      lock_perk(organization_id, perk_id) || Repo.rollback(:not_found)
+      cond do
+        is_nil(lock_perk(organization_id, perk_id)) ->
+          {:error, :not_found}
 
-      {count, _} =
-        Repo.delete_all(
-          from c in PerkCode,
-            where:
-              c.organization_id == ^organization_id and c.perk_id == ^perk_id and
-                c.id in ^ids and is_nil(c.claim_id)
-        )
+        Repo.aggregate(free, :count) != length(Enum.uniq(ids)) ->
+          {:error, :perk_codes_taken}
 
-      if count == length(Enum.uniq(ids)), do: count, else: Repo.rollback(:perk_codes_taken)
+        true ->
+          {count, _} = Repo.delete_all(free)
+          {:ok, count}
+      end
     end)
+    |> unwrap()
   end
 
   @impl true
@@ -464,42 +473,52 @@ defmodule Palee.Infrastructure.Perks.EctoPerkStore do
 
   @impl true
   def reopen_claim(%{organization_id: organization_id}, claim_id, from, at, claims_count) do
+    # Decided before anything is written, and answered without a rollback:
+    # inside an undo's transaction (ADR-860) a rollback here would end it.
     transaction(fn ->
-      claim = get_claim_row(organization_id, claim_id) || Repo.rollback(:not_found)
-      perk = lock_perk(organization_id, claim.perk_id) || Repo.rollback(:not_found)
-      claim = lock_claim(organization_id, claim.id)
-
-      unless reopenable?(claim, perk, from, at, claims_count), do: Repo.rollback(:conflict)
-
-      now = DateTime.utc_now()
-
-      {set, counter} =
-        case from do
-          :used -> {[used_at: nil, used_via: nil, used_by_id: nil], [uses_count: -1]}
-          :revoked -> {[revoked_at: nil, revoked_by_id: nil], [claims_count: 1]}
-        end
-
-      {1, [reopened]} =
-        Repo.update_all(
-          from(c in PerkClaim,
-            where: c.id == ^claim.id and c.organization_id == ^organization_id,
-            select: c
-          ),
-          set: [status: "claimed", updated_at: now] ++ set
-        )
-
-      {1, [counted]} =
-        Repo.update_all(
-          from(p in Perk,
-            where: p.id == ^perk.id and p.organization_id == ^organization_id,
-            select: p
-          ),
-          inc: counter
-        )
-
-      %{perk: counted, claim: reopened}
+      with %{} = claim <- get_claim_row(organization_id, claim_id) || {:error, :not_found},
+           %{} = perk <- lock_perk(organization_id, claim.perk_id) || {:error, :not_found},
+           claim = lock_claim(organization_id, claim.id),
+           true <- reopenable?(claim, perk, from, at, claims_count) || {:error, :conflict} do
+        reopen(organization_id, claim, perk, from)
+      end
     end)
+    |> unwrap()
   end
+
+  defp reopen(organization_id, claim, perk, from) do
+    now = DateTime.utc_now()
+
+    {set, counter} =
+      case from do
+        :used -> {[used_at: nil, used_via: nil, used_by_id: nil], [uses_count: -1]}
+        :revoked -> {[revoked_at: nil, revoked_by_id: nil], [claims_count: 1]}
+      end
+
+    {1, [reopened]} =
+      Repo.update_all(
+        from(c in PerkClaim,
+          where: c.id == ^claim.id and c.organization_id == ^organization_id,
+          select: c
+        ),
+        set: [status: "claimed", updated_at: now] ++ set
+      )
+
+    {1, [counted]} =
+      Repo.update_all(
+        from(p in Perk,
+          where: p.id == ^perk.id and p.organization_id == ^organization_id,
+          select: p
+        ),
+        inc: counter
+      )
+
+    {:ok, %{perk: counted, claim: reopened}}
+  end
+
+  defp unwrap({:ok, {:ok, value}}), do: {:ok, value}
+  defp unwrap({:ok, {:error, reason}}), do: {:error, reason}
+  defp unwrap(other), do: other
 
   defp reopenable?(%{status: "used", used_at: %DateTime{} = used_at}, _perk, :used, at, _count),
     do: DateTime.compare(used_at, at) == :eq

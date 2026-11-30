@@ -8,6 +8,10 @@ defmodule Palee.Application.Undo.Shop do
 
   Each part keeps its own module: `Products` (products, target margins,
   promotion codes), `Variants` (variants and stock) and `Perks`.
+
+  A stock movement is undone only while nothing else was recorded on the
+  variant at its branches since, reservations and releases included (a
+  member's order, or a reservation expiring, makes it a conflict).
   """
 
   @behaviour Palee.Application.Undo.Area

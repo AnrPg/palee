@@ -12,8 +12,10 @@ defmodule Palee.Application.Undo.Shop.Variants do
       adjustment or a recount by an adjustment of the other sign whose
       reason is `correction` (never read as a loss), a transfer by the
       transfer back. Anything recorded on the variant at those branches
-      after the action (a sale, a recount, another delivery) is a
-      conflict, and so is what the ledger refuses. A recount that changed
+      after the action is a conflict: a sale, a recount, another delivery,
+      and also any reservation or release (a member's order reserving
+      stock, or a reservation expiring), even though those leave on hand
+      as it was. So is what the ledger refuses. A recount that changed
       nothing offers nothing.
 
   A change that told members a variant is back in stock offers nothing:
@@ -123,7 +125,8 @@ defmodule Palee.Application.Undo.Shop.Variants do
         location_id: row.location_id
       })
 
-  @mark_scan 500
+  # Rows written since an undo's mark: an hour of one variant at most.
+  @mark_scan 10_000
 
   defp mark(rows) do
     %{
@@ -133,20 +136,24 @@ defmodule Palee.Application.Undo.Shop.Variants do
     }
   end
 
-  # Nothing was recorded on the variant at the mark's branches after it
-  # (by when it was recorded, so a back-dated movement counts too).
+  # Nothing was recorded on the variant at the mark's branches after it, by
+  # when it was written (`inserted_at`), so a back-dated movement counts too.
   defp untouched?(_context, _variant_id, nil), do: true
 
   defp untouched?(context, variant_id, %{"ids" => ids, "locations" => locations, "since" => at}) do
     case DateTime.from_iso8601(at) do
       {:ok, since, _offset} ->
-        context
-        |> Shop.list_movements(%{variant_ids: [variant_id], limit: @mark_scan})
-        |> Enum.any?(fn row ->
-          row.location_id in locations and row.id not in ids and
-            DateTime.compare(row.inserted_at, since) != :lt
-        end)
-        |> Kernel.not()
+        filters = %{variant_ids: [variant_id], recorded_since: since, except_ids: ids}
+
+        # A stock without a branch (nil) cannot be named in the query.
+        filters =
+          if nil in locations,
+            do: Map.put(filters, :limit, @mark_scan),
+            else: Map.merge(filters, %{location_ids: locations, limit: 1})
+
+        rows = Shop.list_movements(context, filters)
+        # A full page could hide one: then it counts as changed.
+        length(rows) < @mark_scan and not Enum.any?(rows, &(&1.location_id in locations))
 
       _invalid ->
         false

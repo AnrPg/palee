@@ -11792,7 +11792,8 @@
         "damage": "Damage",
         "loss": "Loss",
         "return": "Return",
-        "other": "Other"
+        "other": "Other",
+        "correction": "Correction"
       },
       "adjustEyebrow": "Stock movement",
       "reason": "What happened",

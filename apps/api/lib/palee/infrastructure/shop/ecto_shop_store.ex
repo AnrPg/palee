@@ -419,6 +419,13 @@ defmodule Palee.Infrastructure.Shop.EctoShopStore do
       {:to, %DateTime{} = at}, query ->
         where(query, [m], m.occurred_at < ^at)
 
+      # When it was written, whatever date it names (ADR-860 undo checks).
+      {:recorded_since, %DateTime{} = at}, query ->
+        where(query, [m], m.inserted_at >= ^at)
+
+      {:except_ids, [_ | _] = ids}, query ->
+        where(query, [m], m.id not in ^ids)
+
       {:location_ids, ids}, query when is_list(ids) ->
         where(query, [m], m.location_id in ^ids)
 

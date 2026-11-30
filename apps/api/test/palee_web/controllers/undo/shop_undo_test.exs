@@ -10,6 +10,7 @@ defmodule PaleeWeb.Undo.ShopUndoTest do
 
   import Palee.TestFixtures
 
+  alias Palee.Application.Shop.ManageStock
   alias Palee.{Organizations, Repo, Shop}
 
   setup %{conn: conn} do
@@ -29,6 +30,7 @@ defmodule PaleeWeb.Undo.ShopUndoTest do
       other: put_bearer_token(conn, other),
       member: member,
       context: context,
+      other_context: elem(Organizations.resolve_tenant_context(other, organization.slug), 1),
       shop: "/api/org/#{organization.slug}/staff/shop",
       staff: "/api/org/#{organization.slug}/staff",
       admin: "/api/org/#{organization.slug}/admin"
@@ -251,6 +253,40 @@ defmodule PaleeWeb.Undo.ShopUndoTest do
     send_json(ctx.other, :post, path, %{kind: "recount", counted: 6}) |> json_response(201)
     assert %{"code" => "undo_conflict"} = undo(ctx, 409)
     assert variant(ctx, product["id"], small["sku"])["stock"]["on_hand"] == 6
+  end
+
+  test "a back-dated movement recorded after a delivery refuses its undo, on a busy variant too",
+       ctx do
+    {product, _conn} = create_tee(ctx, 0)
+    [small] = product["variants"]
+    now = DateTime.utc_now()
+
+    # 600 earlier deliveries dated now: a back-dated row sorts after all of them.
+    {:ok, _} =
+      Shop.apply_movements(
+        ctx.context,
+        for(
+          _ <- 1..600,
+          do: %{variant_id: small["id"], kind: :receive, quantity: 1, occurred_at: now}
+        )
+      )
+
+    ctx.owner
+    |> send_json(:post, "#{ctx.shop}/variants/#{small["id"]}/movements", %{
+      kind: "receive",
+      quantity: 5
+    })
+    |> json_response(201)
+
+    {:ok, _} =
+      ManageStock.record(ctx.other_context, small["id"], %{
+        kind: "adjustment",
+        quantity: -1,
+        reason: "damage",
+        occurred_at: DateTime.add(now, -365, :day)
+      })
+
+    assert %{"code" => "undo_conflict"} = undo(ctx, 409)
   end
 
   test "a delivery that told members it is back in stock offers no undo", ctx do

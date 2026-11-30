@@ -11792,7 +11792,8 @@
         "damage": "Casse",
         "loss": "Perte",
         "return": "Retour",
-        "other": "Autre"
+        "other": "Autre",
+        "correction": "Correction"
       },
       "adjustEyebrow": "Mouvement de stock",
       "reason": "Ce qui s'est passé",
