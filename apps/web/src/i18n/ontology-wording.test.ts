@@ -47,9 +47,39 @@ function strings(node: unknown): string[] {
   return [];
 }
 
+// Greek articles carry gender (ο, η, το) and the app never knows a person's,
+// so a person's name never follows an article: «Το Δημήτρης» and «Ο/Η Δημήτρης»
+// both read wrong. Lead with the name, or use «από», «προς», «για» or a colon.
+// `{name}` and `{value0}` also name boxes, classes and packages, which are
+// neuter («στο {name}»), so only the masculine, feminine and «ο/η» forms are
+// banned before them; placeholders that always hold a person take no article.
+const ANY_ARTICLE = "(?:[οΟ]|[ηΗ]|[τΤ]ο|[τΤ]ον|[τΤ]ην|[τΤ]η|[τΤ]ου|[τΤ]ης|[σΣ]τον|[σΣ]την|[σΣ]τη|[σΣ]το)(?:/(?:η|την|τη|της|στην|στη))?";
+const GENDERED_ARTICLE = "(?:[οΟ]|[ηΗ]|[τΤ]ον|[τΤ]ην|[τΤ]η|[τΤ]ης|[σΣ]τον|[σΣ]την|[σΣ]τη|[\\p{L}]+/[\\p{L}]+)";
+const GREEK_ARTICLE_BEFORE_PERSON = new RegExp(
+  `${B}(?:${ANY_ARTICLE}\\s+%?\\{(?:nickname|coach|person|client|reader|memberName|referrer)\\}` +
+    `|${GENDERED_ARTICLE}\\s+%?\\{(?:name|value0)\\})`,
+  "u",
+);
+
+function greekGettextStrings(): string[] {
+  const dir = path.resolve("../api/priv/gettext/el/LC_MESSAGES");
+  return fs
+    .readdirSync(dir)
+    .filter((file) => file.endsWith(".po"))
+    .flatMap((file) => fs.readFileSync(path.join(dir, file), "utf8").split("\n"))
+    .filter((line) => line.startsWith("msgstr"));
+}
+
 describe("canonical wording", () => {
   it("never writes PT or squad in Greek", () => {
     const offending = strings(catalog("el")).filter((text) => /\bPT\b|squad/i.test(text));
+    expect(offending).toEqual([]);
+  });
+
+  it("never puts a Greek article before a person's name", () => {
+    const offending = [...strings(catalog("el")), ...greekGettextStrings()].filter((text) =>
+      GREEK_ARTICLE_BEFORE_PERSON.test(text),
+    );
     expect(offending).toEqual([]);
   });
 
