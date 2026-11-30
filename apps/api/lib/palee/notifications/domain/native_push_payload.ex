@@ -15,8 +15,41 @@ defmodule Palee.Notifications.Domain.NativePushPayload do
   @title_limit 120
   @body_limit 600
 
-  @doc "The FCM HTTP v1 `messages:send` body for one Android token."
+  @doc """
+  The FCM HTTP v1 `messages:send` body for one Android token.
+
+  ADR-850: a message with buttons goes as data only, so the app's own
+  messaging service (`PaleeMessagingService`) shows it with its buttons even
+  when the app is closed; Android would show a `notification` message itself,
+  without them.
+  """
   def fcm(token, message) when is_binary(token) and is_map(message) do
+    case buttons(message) do
+      nil -> fcm_notification(token, message)
+      {actions, action_token} -> fcm_buttons(token, message, actions, action_token)
+    end
+  end
+
+  defp fcm_buttons(token, message, actions, action_token) do
+    %{
+      "message" => %{
+        "token" => token,
+        "data" =>
+          message
+          |> data()
+          |> Map.merge(%{
+            "palee_title" => title(message),
+            "palee_body" => body(message),
+            "palee_actions" => Jason.encode!(actions),
+            "palee_action_token" => action_token
+          })
+          |> put_tag("palee_tag", message),
+        "android" => %{"priority" => "high"}
+      }
+    }
+  end
+
+  defp fcm_notification(token, message) do
     %{
       "message" => %{
         "token" => token,
@@ -30,22 +63,82 @@ defmodule Palee.Notifications.Domain.NativePushPayload do
     }
   end
 
-  @doc "The APNs JSON payload."
+  @doc """
+  The APNs JSON payload.
+
+  ADR-850: a message with buttons names its category (`palee.` + the
+  buttons' actions, e.g. `palee.check_in+late`), which the app registers with
+  the buttons' words in the person's language, and carries the token the
+  buttons answer with.
+  """
   def apns(message) when is_map(message) do
-    Map.merge(
-      %{
-        "aps" =>
-          put_tag(
-            %{
-              "alert" => %{"title" => title(message), "body" => body(message)},
-              "sound" => "default"
-            },
-            "thread-id",
-            message
-          )
-      },
-      data(message)
-    )
+    aps =
+      put_tag(
+        %{
+          "alert" => %{"title" => title(message), "body" => body(message)},
+          "sound" => "default"
+        },
+        "thread-id",
+        message
+      )
+
+    case buttons(message) do
+      nil ->
+        Map.merge(%{"aps" => aps}, data(message))
+
+      {actions, action_token} ->
+        Map.merge(
+          %{"aps" => Map.put(aps, "category", category(actions))},
+          Map.put(data(message), "palee_action_token", action_token)
+        )
+    end
+  end
+
+  # ADR-850: the first app builds with PaleeMessagingService (Android) and
+  # PaleeMomentNotifications (iOS).
+  @buttons_since {3, 1, 0}
+
+  @doc "Whether an app build (its version, e.g. `3.1.0`) shows a push's buttons."
+  def buttons_supported?(version) when is_binary(version) do
+    case version |> String.split(".") |> Enum.map(&Integer.parse/1) do
+      [{major, _}, {minor, _} | rest] ->
+        patch =
+          case rest do
+            [{value, _} | _] -> value
+            _none -> 0
+          end
+
+        {major, minor, patch} >= @buttons_since
+
+      _other ->
+        false
+    end
+  end
+
+  def buttons_supported?(_version), do: false
+
+  @doc "The iOS notification category of a set of buttons."
+  def category(actions), do: "palee." <> Enum.map_join(actions, "+", & &1["action"])
+
+  # The buttons and their token, when the message has both.
+  defp buttons(message) do
+    actions = Map.get(message, :actions) || Map.get(message, "actions")
+    token = Map.get(message, :action_token) || Map.get(message, "action_token")
+
+    with [_ | _] <- actions,
+         true <- is_binary(token) and token != "",
+         clean = for(%{} = item <- actions, button = button(item), do: button),
+         [_ | _] <- clean do
+      {clean, token}
+    else
+      _none -> nil
+    end
+  end
+
+  defp button(item) do
+    action = item["action"] || item[:action]
+    title = item["title"] || item[:title]
+    if is_binary(action) and is_binary(title), do: %{"action" => action, "title" => title}
   end
 
   @doc "The APNs request headers for an alert to `topic` (the app's bundle id)."

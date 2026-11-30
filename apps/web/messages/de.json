@@ -21811,6 +21811,11 @@
       "question": "Check-in von {name} zurücknehmen? Die Person hat selbst eingecheckt.",
       "keep": "Behalten",
       "confirm": "Check-in zurücknehmen"
+    },
+    "actions": {
+      "checkIn": "Check-in",
+      "late": "Ich komme später",
+      "write": "Aufschreiben, wie es war"
     }
   }
 }

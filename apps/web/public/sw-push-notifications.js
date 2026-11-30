@@ -38,18 +38,22 @@ self.addEventListener("push", (event) => {
 
 // ADR-850 «Πριν & μετά το τμήμα»: buttons on the notification (the phone
 // shows them on the lock screen too). A browser shows only so many
-// (`Notification.maxActions`, often 2): when the buttons do not all fit, none
-// is shown and a tap opens Palee, so a choice is never cut in half.
+// (`Notification.maxActions`; Chrome shows 2). The three faces of «Πώς πήγε;»
+// then keep the two ends (😕 Δύσκολα, 🔥 Τέλεια, ANR 2026-11-30) and a tap on
+// the notification opens all three; any other set that does not fit shows
+// none and a tap opens Palee, so a choice is never cut in half.
 function pushButtons(data) {
-  const actions = Array.isArray(data.actions) ? data.actions : [];
+  const actions = (Array.isArray(data.actions) ? data.actions : [])
+    .filter((item) => item && typeof item.action === "string" && typeof item.title === "string")
+    .map((item) => ({ action: item.action, title: item.title }));
   if (!actions.length || typeof data.action_token !== "string") return [];
 
   const max = typeof Notification !== "undefined" && Notification.maxActions;
-  if (typeof max === "number" && max < actions.length) return [];
-
-  return actions
-    .filter((item) => item && typeof item.action === "string" && typeof item.title === "string")
-    .map((item) => ({ action: item.action, title: item.title }));
+  if (typeof max !== "number" || max >= actions.length) return actions;
+  if (max >= 2 && actions.every((item) => item.action.startsWith("feel:"))) {
+    return [actions[0], actions[actions.length - 1]];
+  }
+  return [];
 }
 
 self.addEventListener("pushsubscriptionchange", (event) => {

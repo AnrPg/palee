@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <!-- ADR-256: no cloud backup of the app's data (session, health and widget data stay on this phone). -->
     <application
@@ -119,6 +120,18 @@
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
             </intent-filter>
         </receiver>
+
+        <!-- ADR-850: pushes with buttons («Check-in», «Αργώ λίγο», 😕 🙂 🔥) are shown by the
+             app's own messaging service, which passes every other push on to the plugin's. -->
+        <service
+            android:name="com.capacitorjs.plugins.pushnotifications.MessagingService"
+            tools:node="remove" />
+        <service android:name=".PaleeMessagingService" android:exported="false">
+            <intent-filter>
+                <action android:name="com.google.firebase.MESSAGING_EVENT" />
+            </intent-filter>
+        </service>
+        <receiver android:name=".PaleeMomentActionReceiver" android:exported="false" />
 
         <provider
             android:name="androidx.core.content.FileProvider"

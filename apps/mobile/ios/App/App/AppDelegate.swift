@@ -10,6 +10,8 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         // ADR-173: region events can relaunch the app in the background; the
         // arrival reminder's monitor must exist from launch to receive them.
         PaleeGeofenceMonitor.shared.start()
+        // ADR-850: buttons of the class pushes work even when Palee is closed.
+        PaleeMomentNotifications.shared.install()
         return true
     }
 

@@ -6,10 +6,12 @@
 // its page, and maps Android's back button to the web history.
 import { useRouter } from "next/navigation";
 import { useEffect, useRef } from "react";
+import { useTranslations } from "next-intl";
 
 import { markNotificationClicked } from "@/api/notifications";
 import { useSession } from "@/components/session-provider";
-import { isNative, nativePlatform } from "@/lib/platform";
+import { CLASS_FEELS } from "@/api/class-moments";
+import { hasCapability, isNative, nativePlatform } from "@/lib/platform";
 import { notificationPath } from "@/lib/platform/app-links";
 import { finishCheckout } from "@/lib/platform/checkout";
 import { routeDeepLink } from "@/lib/platform/deep-links";
@@ -19,6 +21,26 @@ type Removable = { remove: () => Promise<void> };
 
 export function NativeAppBridge() {
   const router = useRouter();
+  const tMoments = useTranslations("ClassMoments");
+  const buttonWords = JSON.stringify({
+    check_in: tMoments("actions.checkIn"),
+    late: tMoments("actions.late"),
+    write: tMoments("actions.write"),
+    ...Object.fromEntries(CLASS_FEELS.map((feel) => [`feel:${feel.value}`, `${feel.emoji} ${tMoments(`feel.${feel.key}`)}`])),
+  });
+
+  // ADR-850: iOS shows a push's buttons with words registered ahead, so the
+  // app keeps them in the person's language.
+  useEffect(() => {
+    if (!hasCapability("pushButtons")) return;
+    void (async () => {
+      const { registerPlugin } = await import("@capacitor/core");
+      const plugin = registerPlugin<{ setActionTitles: (options: { titles: Record<string, string> }) => Promise<void> }>(
+        "PaleeNotifications",
+      );
+      await plugin.setActionTitles({ titles: JSON.parse(buttonWords) as Record<string, string> });
+    })().catch(() => undefined);
+  }, [buttonWords]);
   const { tokens } = useSession();
   const accessToken = useRef<string | null>(null);
 

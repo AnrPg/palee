@@ -7,7 +7,7 @@
 
 export type NativePlatform = "ios" | "android";
 
-export type Capability = "nativePush" | "healthKit" | "healthConnect" | "widgets" | "geofence" | "nfc" | "tapToPay" | "watch";
+export type Capability = "nativePush" | "healthKit" | "healthConnect" | "widgets" | "geofence" | "nfc" | "tapToPay" | "watch" | "pushButtons";
 
 export type Capabilities = Record<Capability, boolean>;
 
@@ -31,6 +31,9 @@ const CAPABILITY_PLUGINS: Record<Capability, { plugin: string; platforms: Native
   tapToPay: { plugin: "PaleeVivaTerminal", platforms: ["ios", "android"] },
   // ADR-375: the watch companion (WatchConnectivity / Wearable Data Layer).
   watch: { plugin: "PaleeWatch", platforms: ["ios", "android"] },
+  // ADR-850: the words of the class pushes' buttons (iOS registers them ahead;
+  // Android takes them from each push).
+  pushButtons: { plugin: "PaleeNotifications", platforms: ["ios"] },
 };
 
 export const CAPABILITIES = Object.keys(CAPABILITY_PLUGINS) as Capability[];

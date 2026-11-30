@@ -21811,6 +21811,11 @@
       "question": "Annuler le check-in de {name} ? Cette personne l'a fait elle-même.",
       "keep": "Garder",
       "confirm": "Annuler le check-in"
+    },
+    "actions": {
+      "checkIn": "Check-in",
+      "late": "J'ai un peu de retard",
+      "write": "Écrire comment ça s'est passé"
     }
   }
 }
