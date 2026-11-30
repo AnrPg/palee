@@ -21812,6 +21812,11 @@
       "question": "إلغاء Check-in الخاص بـ {name}؟ قام به بنفسه.",
       "keep": "إبقاء",
       "confirm": "إلغاء Check-in"
+    },
+    "actions": {
+      "checkIn": "Check-in",
+      "late": "سأتأخر قليلًا",
+      "write": "اكتب كيف كانت"
     }
   }
 }

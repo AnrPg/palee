@@ -21812,6 +21812,11 @@
       "question": "Отмяна на check-in: {name}? Направи го сам/а.",
       "keep": "Остави",
       "confirm": "Отмени check-in"
+    },
+    "actions": {
+      "checkIn": "Check-in",
+      "late": "Ще закъснея малко",
+      "write": "Напиши как мина"
     }
   }
 }

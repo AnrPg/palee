@@ -19,4 +19,6 @@ ext {
     coroutinesVersion = '1.10.2'
     // ADR-173: the PaleeGeofence plugin.
     playServicesLocationVersion = '21.3.0'
+    // ADR-850: PaleeMessagingService (the same version @capacitor/push-notifications uses).
+    firebaseMessagingVersion = '25.0.1'
 }

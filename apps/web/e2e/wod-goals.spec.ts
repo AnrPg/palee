@@ -319,6 +319,7 @@ test.describe("member", () => {
 
   test("the finish wizard's felt step saves what was felt", async ({ page }) => {
     const saved: unknown[] = [];
+    const feels: unknown[] = [];
     await stubMember(page, (route, path, method) => {
       if (path === "/api/executions/exec-1") {
         return json(route, {
@@ -331,6 +332,14 @@ test.describe("member", () => {
             workout: fran,
           },
         });
+      }
+      // ADR-850: a class run opens with «How did the class go?».
+      if (path === "/api/executions/exec-1/class-feel") {
+        if (method === "PUT") {
+          feels.push(route.request().postDataJSON());
+          return json(route, { feel: 2, note_id: "note-1", scheduled_class_id: "slot-1" });
+        }
+        return json(route, { feel: null, note_id: null, scheduled_class_id: "slot-1" });
       }
       if (path === "/api/me/goal-feedback/execution/exec-1") {
         if (method === "PUT") {
@@ -346,11 +355,11 @@ test.describe("member", () => {
     await page.goto("/workouts/exec-1/execute");
     await expect(page).toHaveURL(/\/workouts\/free-text\/execute/);
     await page.getByRole("button", { name: "Done", exact: true }).click();
-    // ADR-850: a class run first asks «How did the class go?» → Skip.
-    const classFeel = page.getByTestId("class-feel-step");
-    await expect(classFeel.getByRole("heading", { name: "How did the class go?" })).toBeVisible();
-    await classFeel.getByRole("button", { name: "Skip", exact: true }).click();
-    // No scored sections → Next; then the comments step → Skip.
+    // The class's mood first (one tap), then no scored sections → Next; then the comments step → Skip.
+    const mood = page.getByTestId("class-feel-step");
+    await expect(mood.getByRole("radio", { name: "Good" })).toBeEnabled();
+    await mood.getByRole("radio", { name: "Good" }).click();
+    await expect.poll(() => feels).toEqual([{ feel: 2 }]);
     await page.getByRole("button", { name: "Next →" }).click();
     await page.getByRole("button", { name: "Skip →" }).click();
 

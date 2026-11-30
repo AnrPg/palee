@@ -21812,6 +21812,11 @@
       "question": "Check-in van {name} ongedaan maken? Diegene checkte zelf in.",
       "keep": "Laten staan",
       "confirm": "Check-in ongedaan maken"
+    },
+    "actions": {
+      "checkIn": "Check-in",
+      "late": "Ik ben iets later",
+      "write": "Schrijf hoe het ging"
     }
   }
 }

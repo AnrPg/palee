@@ -21812,6 +21812,11 @@
       "question": "Отменить check-in: {name}? Человек отметился сам.",
       "keep": "Оставить",
       "confirm": "Отменить check-in"
+    },
+    "actions": {
+      "checkIn": "Check-in",
+      "late": "Немного опоздаю",
+      "write": "Записать, как прошло"
     }
   }
 }

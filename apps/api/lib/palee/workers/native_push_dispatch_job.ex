@@ -12,7 +12,7 @@ defmodule Palee.Workers.NativePushDispatchJob do
 
   alias Palee.Application.RecordPushDeliveryOutcome
   alias Palee.Notifications
-  alias Palee.Notifications.Domain.PushMessageBuilder
+  alias Palee.Notifications.Domain.{NativePushPayload, PushMessageBuilder}
   alias Palee.Notifications.NativePush
 
   @impl Oban.Worker
@@ -43,7 +43,7 @@ defmodule Palee.Workers.NativePushDispatchJob do
           # ADR-600: one push per stack of similar notifications.
           |> put_tag(payload["push_tag"])
           |> Map.put(:notification_id, args["notification_id"])
-          |> put_actions(payload)
+          |> put_actions(payload, token)
 
         result = NativePush.send_push(token, message)
 
@@ -76,12 +76,21 @@ defmodule Palee.Workers.NativePushDispatchJob do
     {:error, reason}
   end
 
-  # ADR-850: a notification's buttons and the token they answer with.
-  defp put_actions(message, %{"push_actions" => [_ | _] = actions, "action_token" => token})
-       when is_binary(token),
-       do: Map.merge(message, %{actions: actions, action_token: token})
+  # ADR-850: a notification's buttons and the token they answer with, only
+  # to app builds that show them (older builds get the plain notification:
+  # an older Android build would show nothing of a push sent as data only).
+  defp put_actions(
+         message,
+         %{"push_actions" => [_ | _] = actions, "action_token" => action_token},
+         token
+       )
+       when is_binary(action_token) do
+    if NativePushPayload.buttons_supported?(Map.get(token, :app_version)),
+      do: Map.merge(message, %{actions: actions, action_token: action_token}),
+      else: message
+  end
 
-  defp put_actions(message, _payload), do: message
+  defp put_actions(message, _payload, _token), do: message
 
   defp put_tag(message, tag) when is_binary(tag) and tag != "", do: Map.put(message, :tag, tag)
   defp put_tag(message, _tag), do: message
