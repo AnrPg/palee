@@ -8,6 +8,7 @@ vi.mock("@/components/session-provider", () => ({
 }));
 vi.mock("@/api/settings", () => ({ fetchAdminSettings: vi.fn().mockResolvedValue({ finance: {} }) }));
 
+import { ApiError } from "@/api/client";
 import en from "../../../../../messages/en.json";
 
 import { InlineAssignPackage } from "./InlineAssignPackage";
@@ -78,5 +79,30 @@ describe("InlineAssignPackage", () => {
     await pick("Free");
     fireEvent.click(screen.getByTestId("package-add-alongside"));
     await waitFor(() => expect(onAssign).toHaveBeenCalledWith("p2"));
+  });
+  // ADR-098 + ADR-214: an add-on for a member without a membership. The
+  // package field turns red and says who, which package and what to do.
+  it("marks the package field and explains an add-on without a membership", async () => {
+    const refusal = new ApiError(422, "add-on", {
+      code: "add_on_base_required",
+      params: { field: "membership_package_id", member_name: "Maria", package_name: "Free" },
+    });
+    const onAssign = vi.fn().mockRejectedValue(refusal);
+    const { container } = menu({ onAssign });
+
+    fireEvent.click(container.querySelector("button")!);
+    await pick("Free");
+    fireEvent.click(screen.getByTestId("package-activate-next"));
+
+    const reason = await screen.findByTestId("package-activate-field-error");
+    expect(reason.textContent).toContain("Maria has no active membership");
+    expect(reason.textContent).toContain("“Free” is an add-on");
+    expect(reason.textContent).not.toContain("highlighted");
+    expect(screen.getByTestId("package-activate-select").getAttribute("aria-invalid")).toBe("true");
+
+    // Picking another package clears the reason that belonged to the first.
+    await pick("Monthly");
+    expect(screen.queryByTestId("package-activate-field-error")).toBeNull();
+    expect(screen.getByTestId("package-activate-select").getAttribute("aria-invalid")).toBeNull();
   });
 });

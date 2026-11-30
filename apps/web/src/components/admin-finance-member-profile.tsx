@@ -8,10 +8,11 @@
 
 import {useUiLocale} from "@/i18n/use-ui-locale";
 import {useUiTranslations} from "@/i18n/ui";
-import { localizeError } from "@/i18n/presentation";
+import { isPackageChoiceRefused, localizeError } from "@/i18n/presentation";
+import { fieldBorder, invalidFieldProps } from "@/lib/form-errors";
 import { SemanticLabel } from "@/components/semantic-label";
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import {
@@ -56,7 +57,7 @@ import { sharedSubscriptions } from "@/components/staff/staff-helpers";
 import { SubscriptionBeneficiaries } from "@/components/staff/SubscriptionBeneficiaries";
 import { Select as ThemedSelect } from "@/components/ui/Select";
 import { DateInput } from "@/components/ui/DateInput";
-import { ErrorNotice } from "@/components/ui/ErrorNotice";
+import { ErrorNotice, FieldError } from "@/components/ui/ErrorNotice";
 
 const MANUAL_RECEIPT_PURPOSE = "__manual_receipt_purpose__";
 
@@ -327,6 +328,11 @@ export function AdminFinanceMemberProfile({ userId }: { userId: string }) {
       }),
     onSuccess: invalidateMember,
   });
+
+  // ADR-098 + ADR-214: an add-on refused for want of a membership belongs to the package field.
+  const packageRefusal = isPackageChoiceRefused(assignPackageMutation.error)
+    ? localizeError(assignPackageMutation.error, i18n)
+    : null;
 
   const recordPaymentMutation = useMutation({
     mutationFn: async () =>
@@ -603,14 +609,19 @@ export function AdminFinanceMemberProfile({ userId }: { userId: string }) {
                 value={assignmentForm.membership_package_id}
                 options={activePackages.map((item) => field(item, "id"))}
                 optionLabel={(id) => field(activePackages.find((item) => field(item, "id") === id), "name", id)}
-                onChange={(membership_package_id) => setAssignmentForm({ ...assignmentForm, membership_package_id })}
+                onChange={(membership_package_id) => {
+                  setAssignmentForm({ ...assignmentForm, membership_package_id });
+                  // Another package is another question: the old reason no longer applies.
+                  if (packageRefusal) assignPackageMutation.reset();
+                }}
+                error={packageRefusal}
               />
               <div className="grid gap-3 md:grid-cols-2">
                 <Input label={i18n("startsOn6d888f7")} required={false} type="date" value={assignmentForm.starts_on} onChange={(starts_on) => setAssignmentForm({ ...assignmentForm, starts_on })} />
                 <Input label={i18n("endsOn5c262f3")} required={false} type="date" value={assignmentForm.ends_on} onChange={(ends_on) => setAssignmentForm({ ...assignmentForm, ends_on })} />
               </div>
               <SubmitButton pending={assignPackageMutation.isPending}>{i18n("assignPackage37b3330")}</SubmitButton>
-              <ErrorText error={assignPackageMutation.error} />
+              {packageRefusal ? null : <ErrorText error={assignPackageMutation.error} />}
             </form>
           </Panel>
 
@@ -1145,6 +1156,7 @@ function Select({
   disabled = false,
   required = true,
   showPlaceholder = true,
+  error = null,
 }: {
   label: string;
   value: string;
@@ -1154,13 +1166,18 @@ function Select({
   disabled?: boolean;
   required?: boolean;
   showPlaceholder?: boolean;
+  /** ADR-214: why the picked value was refused; the field turns red and says so under it. */
+  error?: string | null;
 }) {
   const i18n = useUiTranslations();
+  const errorId = useId();
   return (
     <label className="block space-y-1 text-sm font-semibold">
       <span>{label}</span>
       <ThemedSelect
         className="w-full rounded-2xl border border-[var(--border)] px-4 py-3"
+        style={error ? { border: fieldBorder(error) } : undefined}
+        {...invalidFieldProps(error, errorId)}
         required={required}
         disabled={disabled}
         value={value}
@@ -1177,6 +1194,7 @@ function Select({
           </option>
         ))}
       </ThemedSelect>
+      <FieldError id={errorId}>{error}</FieldError>
     </label>
   );
 }

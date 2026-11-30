@@ -9,21 +9,35 @@ defmodule Palee.Finance.Domain.PaymentModelPolicy do
   The subscription an add-on attaches to: the first held base (not itself an
   add-on) allowed by the add-on's compatible packages (`"all"` means any
   membership-type base). `requested_id` pins a specific base.
+
+  The two refusals say different things to the desk: `:add_on_base_required`
+  when the member holds no base at all (give one first), and
+  `:add_on_base_incompatible` when they hold one the add-on does not go with
+  (give one it goes with).
   """
   def add_on_base(subscriptions, compatible, requested_id \\ nil) do
-    subscriptions
-    |> Enum.filter(&base?(&1, compatible))
+    bases = Enum.filter(subscriptions, &base?/1)
+
+    bases
+    |> Enum.filter(&compatible?(&1, compatible))
     |> Enum.find(&(is_nil(requested_id) or &1.id == requested_id))
     |> case do
-      nil -> {:error, :add_on_base_required}
+      nil when bases == [] -> {:error, :add_on_base_required}
+      nil -> {:error, :add_on_base_incompatible}
       base -> {:ok, base}
     end
   end
 
-  defp base?(subscription, compatible) do
-    is_nil(subscription.base_subscription_id) and package_type(subscription) in @base_types and
-      (compatible == "all" or subscription.membership_package_id in List.wrap(compatible))
+  @doc "A held subscription an add-on could stand on: not itself an add-on."
+  def base?(subscription) do
+    is_nil(subscription.base_subscription_id) and package_type(subscription) in @base_types
   end
+
+  @doc "Whether a base is one of the add-on's compatible packages (`\"all\"`: any)."
+  def compatible?(_subscription, "all"), do: true
+
+  def compatible?(subscription, compatible),
+    do: subscription.membership_package_id in List.wrap(compatible)
 
   def package_type(%{params_snapshot: %{"package_type" => type}}), do: type
   def package_type(_subscription), do: "membership"

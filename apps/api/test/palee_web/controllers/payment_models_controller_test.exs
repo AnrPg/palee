@@ -114,7 +114,8 @@ defmodule PaleeWeb.PaymentModelsControllerTest do
     assert :receive_nutrition_plan in capabilities(user)
     assert :book_classes in capabilities(user)
 
-    assert {:error, :add_on_base_required} = Finance.assign_package(membership.id, picky.id, %{})
+    assert {:error, :add_on_base_incompatible} =
+             Finance.assign_package(membership.id, picky.id, %{})
 
     # Ending the base ends the add-on: its benefits go and it is not renewed.
     Repo.update_all(
@@ -130,6 +131,63 @@ defmodule PaleeWeb.PaymentModelsControllerTest do
              Finance.generate_renewal_invoice(membership.id, %{
                "membership_package_subscription_id" => add_on_subscription.id
              })
+  end
+
+  # ADR-098 + ADR-214: the desk reads who, which add-on and what to do, never
+  # "check the highlighted values".
+  test "an add-on refusal names the member and the packages", %{
+    admin_conn: admin_conn,
+    base: base
+  } do
+    {lonely, _} = member()
+    {holder, holder_membership} = member()
+    open_gym = package("membership", %{})
+    unlimited = package("membership", %{})
+    sauna = package("add_on", %{})
+    picky = package("add_on", %{"terms.compatible_package_ids" => [unlimited.id]})
+    {:ok, _} = Finance.assign_package(holder_membership.id, open_gym.id, %{})
+
+    name = fn user ->
+      [user.id]
+      |> Palee.Identity.list_by_ids()
+      |> List.first()
+      |> Palee.Application.CheckInActions.display_name()
+    end
+
+    body =
+      admin_conn
+      |> send_json("POST", "#{base}/admin/finance/members/#{lonely.id}/packages", %{
+        membership_package_id: sauna.id
+      })
+      |> json_response(422)
+
+    assert body["code"] == "add_on_base_required"
+    assert body["error"] =~ "add-on"
+
+    assert body["params"] == %{
+             "field" => "membership_package_id",
+             "member_name" => name.(lonely),
+             "package_name" => sauna.name
+           }
+
+    body =
+      admin_conn
+      |> send_json("POST", "#{base}/admin/finance/members/#{holder.id}/packages", %{
+        membership_package_id: picky.id
+      })
+      |> json_response(422)
+
+    assert body["code"] == "add_on_base_incompatible"
+
+    assert %{
+             "member_name" => member_name,
+             "package_name" => package_name,
+             "held_packages" => [held],
+             "compatible_packages" => [compatible]
+           } = body["params"]
+
+    assert {member_name, package_name, held, compatible} ==
+             {name.(holder), picky.name, open_gym.name, unlimited.name}
   end
 
   test "shared memberships give beneficiaries per-person or pooled quotas", %{

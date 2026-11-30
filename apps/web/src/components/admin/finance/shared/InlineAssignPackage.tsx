@@ -2,16 +2,17 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
-import { useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
 
 import type { FinanceRecord } from "@/api/finance";
 import { fetchAdminSettings } from "@/api/settings";
 import { useSession } from "@/components/session-provider";
 import { PackageActivationChoice } from "./PackageActivationChoice";
-import { ErrorNotice } from "@/components/ui/ErrorNotice";
+import { ErrorNotice, FieldError } from "@/components/ui/ErrorNotice";
 import { Popover } from "@/components/ui/Popover";
 import { Select } from "@/components/ui/Select";
-import { localizeError } from "@/i18n/presentation";
+import { isPackageChoiceRefused, localizeError } from "@/i18n/presentation";
+import { fieldBorder, invalidFieldProps } from "@/lib/form-errors";
 import { useUiTranslations } from "@/i18n/ui";
 
 interface Props {
@@ -55,6 +56,11 @@ export function InlineAssignPackage({ currentCode, currentLabel, packages, pendi
   const [step, setStep] = useState<Step>("pick");
   const [error, setError] = useState<unknown>(null);
   const ref = useRef<HTMLDivElement>(null);
+  const packageErrorId = useId();
+  // ADR-214: a refusal because of the picked package (an add-on without a
+  // membership to go on, ADR-098) turns the package field red and says why
+  // right under it; any other refusal stays at the foot of the menu.
+  const packageError = isPackageChoiceRefused(error) ? localizeError(error, i18n) : null;
   const settingsQuery = useQuery({
     queryKey: ["admin", "settings"],
     queryFn: () => fetchAdminSettings(token!),
@@ -79,6 +85,8 @@ export function InlineAssignPackage({ currentCode, currentLabel, packages, pendi
       after?.();
     } catch (failure) {
       setError(failure);
+      // The package itself was refused: back to the package field, which shows why.
+      if (isPackageChoiceRefused(failure)) setStep("pick");
     }
   }
 
@@ -145,9 +153,15 @@ export function InlineAssignPackage({ currentCode, currentLabel, packages, pendi
           <>
         <Select
           value={selectedId}
-          onValueChange={(value) => setSelectedId(value)}
-          className="mb-3 w-full rounded-lg px-3 py-2.5 text-sm"
-          style={{ background: "var(--panel)", color: "var(--text-soft)", border: "1px solid var(--border-strong)" }}
+          onValueChange={(value) => {
+            setSelectedId(value);
+            // Another package is another question: the old reason no longer applies.
+            setError(null);
+          }}
+          className={`${packageError ? "" : "mb-3 "}w-full rounded-lg px-3 py-2.5 text-sm`}
+          style={{ background: "var(--panel)", color: "var(--text-soft)", border: fieldBorder(packageError, "1px solid var(--border-strong)") }}
+          data-testid="package-activate-select"
+          {...invalidFieldProps(packageError, packageErrorId)}
         >
           <option value="">{i18n("selectPackage02bf832")}</option>
           {packages.map((pkg) => (
@@ -161,6 +175,11 @@ export function InlineAssignPackage({ currentCode, currentLabel, packages, pendi
             </option>
           ))}
         </Select>
+        {packageError ? (
+          <div className="mb-3" data-testid="package-activate-field-error">
+            <FieldError id={packageErrorId}>{packageError}</FieldError>
+          </div>
+        ) : null}
         <button
           type="button"
           onClick={changes ? handleChange : handleNext}
@@ -203,7 +222,7 @@ export function InlineAssignPackage({ currentCode, currentLabel, packages, pendi
           />
         ) : null}
 
-        {error ? (
+        {error && !(packageError && step === "pick") ? (
           <ErrorNotice variant="field" className="mt-2">
             {localizeError(error, i18n)}
           </ErrorNotice>

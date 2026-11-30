@@ -4,6 +4,7 @@ defmodule PaleeWeb.AdminMemberBenefitController do
   use PaleeWeb, :controller
   use PaleeWeb.ControllerSpecs
 
+  alias Palee.Application.Finance.AddOnRefusal
   alias Palee.Application.MemberBenefits
   alias PaleeWeb.Schemas.MemberBenefits, as: S
   alias OpenApiSpex.{Parameter, Schema}
@@ -55,8 +56,14 @@ defmodule PaleeWeb.AdminMemberBenefitController do
   )
 
   def create(conn, %{"id" => user_id}) do
+    context = conn.assigns.tenant_context
+    body = conn.body_params || %{}
+
+    # ADR-098: a free add-on for a member without a membership says so by name.
     with {:ok, result} <-
-           MemberBenefits.grant(conn.assigns.tenant_context, user_id, conn.body_params || %{}) do
+           context
+           |> MemberBenefits.grant(user_id, body)
+           |> AddOnRefusal.explain(context, user_id, body["package_id"]) do
       note(result.benefit)
 
       conn

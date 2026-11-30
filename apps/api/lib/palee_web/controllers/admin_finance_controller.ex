@@ -53,6 +53,7 @@ defmodule PaleeWeb.AdminFinanceController do
   }
 
   alias Palee.Application.DocumentStorage
+  alias Palee.Application.Finance.AddOnRefusal
   alias Palee.Finance
   alias OpenApiSpex.{MediaType, Parameter, RequestBody, Schema}
   alias PaleeWeb.Schemas.AdminDrillDown
@@ -1342,13 +1343,14 @@ defmodule PaleeWeb.AdminFinanceController do
   )
 
   def remove_package(conn, params) do
+    context = conn.assigns.tenant_context
+    body = conn.body_params || %{}
+
+    # ADR-660: a change to an add-on the member then has no membership for.
     with {:ok, removal} <-
-           PackageRemoval.remove(
-             conn.assigns.tenant_context,
-             param_id(params),
-             params["subscription_id"],
-             conn.body_params || %{}
-           ) do
+           context
+           |> PackageRemoval.remove(param_id(params), params["subscription_id"], body)
+           |> AddOnRefusal.explain(context, param_id(params), body["replacement_package_id"]) do
       Palee.ActivityLog.note(removal_activity(removal))
 
       conn
@@ -1444,12 +1446,14 @@ defmodule PaleeWeb.AdminFinanceController do
   )
 
   def assign_package(conn, params) do
+    context = conn.assigns.tenant_context
+    body = body_params(conn, params)
+
+    # ADR-098: an add-on refusal names the member and the packages.
     with {:ok, subscription} <-
-           AssignFinanceMemberPackage.call(
-             conn.assigns.tenant_context,
-             param_id(params),
-             body_params(conn, params)
-           ) do
+           context
+           |> AssignFinanceMemberPackage.call(param_id(params), body)
+           |> AddOnRefusal.explain(context, param_id(params), body["membership_package_id"]) do
       # ADR-760: the package's name goes with the «Αρχείο ενεργειών» row.
       Palee.ActivityLog.note(%{
         subject: %{"subscription_id" => to_string(subscription[:id])},

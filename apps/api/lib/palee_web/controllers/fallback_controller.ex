@@ -3678,7 +3678,11 @@ defmodule PaleeWeb.FallbackController do
     attendance_not_removable: {:conflict, "Only «Here» can be taken back"},
     attendance_requires_approved_booking: {:conflict, "Only an approved booking can check in"},
     add_on_base_required:
-      {:unprocessable_entity, "The member needs a compatible membership first"},
+      {:unprocessable_entity,
+       "This package is an add-on: it only goes on top of an active membership, and the member has none. Assign a membership first, then try again"},
+    add_on_base_incompatible:
+      {:unprocessable_entity,
+       "This add-on does not go with the member's membership. Assign a membership it goes with first, then try again"},
     corporate_package_requires_enrollment:
       {:unprocessable_entity, "Corporate seats are added through the corporate client"},
     beneficiary_is_payer: {:unprocessable_entity, "The payer is already on the membership"},

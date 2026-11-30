@@ -550,6 +550,46 @@ const ADMIN_ASSIGNMENT_ERROR_KEYS: Record<string, string> = {
 
 const WORKOUT_PROBLEMS = new Set(["no_content", "incomplete_sections", "invalid_details"]);
 
+/**
+ * ADR-098: an add-on (πρόσθετο) only goes on top of a membership the member
+ * holds. The API names the member and the packages in `params`; these codes
+ * belong to the package the form picked (`params.field`).
+ */
+const ADD_ON_BASE_CODES = new Set(["add_on_base_required", "add_on_base_incompatible"]);
+
+/** Whether the request was refused because of the package that was picked. */
+export function isPackageChoiceRefused(error: unknown): boolean {
+  return error instanceof ApiError && ADD_ON_BASE_CODES.has(error.payload.code ?? "");
+}
+
+function paramText(value: unknown): string {
+  return typeof value === "string" ? value.trim() : "";
+}
+
+function paramList(value: unknown): string {
+  return Array.isArray(value)
+    ? value
+        .map(paramText)
+        .filter(Boolean)
+        .join(", ")
+    : "";
+}
+
+function addOnBaseMessage(code: string, params: Record<string, unknown>, translate: UiTranslator): string {
+  const member = paramText(params.member_name);
+  const pkg = paramText(params.package_name);
+  if (code === "add_on_base_incompatible") {
+    const compatible = paramList(params.compatible_packages);
+    const held = paramList(params.held_packages);
+    return member && pkg && compatible && held
+      ? translate("apiErrorAddOnBaseIncompatibleNamed", { member, package: pkg, compatible, held })
+      : translate("apiErrorAddOnBaseIncompatible");
+  }
+  return member && pkg
+    ? translate("apiErrorAddOnBaseRequiredNamed", { member, package: pkg })
+    : translate("apiErrorAddOnBaseRequired");
+}
+
 const PACKAGE_RULES = new Set([
   "validity_required",
   "limited_quota_required",
@@ -643,6 +683,11 @@ export function localizeError(error: unknown, translate: UiTranslator): string {
   const rule = error.payload.params?.rule;
   if (error.payload.code === "package_rule_violated" && typeof rule === "string" && PACKAGE_RULES.has(rule)) {
     return translate(`apiErrorPackageRule_${rule}`);
+  }
+
+  // An add-on without a membership to stand on: who, which package, what to do.
+  if (error.payload.code && ADD_ON_BASE_CODES.has(error.payload.code)) {
+    return addOnBaseMessage(error.payload.code, error.payload.params ?? {}, translate);
   }
 
   // A WOD that cannot be given to anyone: name it and what it lacks.

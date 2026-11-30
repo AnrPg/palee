@@ -5,6 +5,7 @@ import {
   allowanceAmount,
   formatScore,
   localizeAdminAssignmentError,
+  isPackageChoiceRefused,
   localizeError,
   roleLabel,
   semanticLabel,
@@ -63,6 +64,40 @@ describe("localizeError", () => {
     });
 
     expect(localizeError(error, translate)).toBe('apiErrorWorkoutNotAssignable_no_content:{"title":"Legs"}');
+  });
+
+  // ADR-098: an add-on without a membership names who, which package and what to do.
+  it("names the member and the add-on when it has no membership to go on", () => {
+    const named = new ApiError(422, "add-on", {
+      code: "add_on_base_required",
+      params: { field: "membership_package_id", member_name: "Maria", package_name: "Sauna" },
+    });
+    expect(localizeError(named, translate)).toBe(
+      'apiErrorAddOnBaseRequiredNamed:{"member":"Maria","package":"Sauna"}',
+    );
+    expect(isPackageChoiceRefused(named)).toBe(true);
+
+    const bare = new ApiError(422, "add-on", { code: "add_on_base_required" });
+    expect(localizeError(bare, translate)).toBe("apiErrorAddOnBaseRequired");
+  });
+
+  it("lists the memberships an add-on goes with and the one the member holds", () => {
+    const error = new ApiError(422, "add-on", {
+      code: "add_on_base_incompatible",
+      params: {
+        member_name: "Maria",
+        package_name: "Sauna",
+        held_packages: ["Open gym"],
+        compatible_packages: ["Unlimited", "12 visits"],
+      },
+    });
+    expect(localizeError(error, translate)).toBe(
+      'apiErrorAddOnBaseIncompatibleNamed:{"member":"Maria","package":"Sauna","compatible":"Unlimited, 12 visits","held":"Open gym"}',
+    );
+    expect(localizeError(new ApiError(422, "x", { code: "add_on_base_incompatible" }), translate)).toBe(
+      "apiErrorAddOnBaseIncompatible",
+    );
+    expect(isPackageChoiceRefused(new ApiError(422, "x", { code: "validation_failed" }))).toBe(false);
   });
 
   it("falls back to a localized status category instead of backend prose", () => {
