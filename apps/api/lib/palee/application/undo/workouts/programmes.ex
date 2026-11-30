@@ -16,6 +16,7 @@ defmodule Palee.Application.Undo.Workouts.Programmes do
   alias Palee.Programmes.Programme
 
   @editable Enum.map(Programme.editable_fields(), &Atom.to_string/1)
+  @changed [:programme_archived, :programme_workout_unavailable]
 
   @impl true
   def reversible_keys do
@@ -32,11 +33,19 @@ defmodule Palee.Application.Undo.Workouts.Programmes do
   @doc "The programme as stored now (`nil` when unknown), before a change."
   def before(context, id), do: Programmes.get_programme(context, id)
 
-  def offer_archived(%{id: id, title: title}),
-    do: offer({"programme.restore", %{id: id}}, {"programme.archive", %{id: id}}, title)
+  # The version it was archived or restored at: a programme archived and
+  # published again as a new version since is a change, never taken back.
+  def offer_archived(context, %{id: id}), do: offer_step(context, id, "restore", "archive")
+  def offer_restored(context, %{id: id}), do: offer_step(context, id, "archive", "restore")
 
-  def offer_restored(%{id: id, title: title}),
-    do: offer({"programme.archive", %{id: id}}, {"programme.restore", %{id: id}}, title)
+  defp offer_step(context, id, undo, redo) do
+    with %{} = programme <- Programmes.get_programme(context, id) do
+      args = %{id: id, version_id: programme.current_version_id}
+      offer({"programme." <> undo, args}, {"programme." <> redo, args}, programme.title)
+    end
+
+    :ok
+  end
 
   def offer_updated(nil, _context, _params), do: :ok
 
@@ -84,16 +93,16 @@ defmodule Palee.Application.Undo.Workouts.Programmes do
   # ── Operations ────────────────────────────────────────────────────────────
 
   @impl true
-  def run("programme.archive", %{"id" => id}, context) do
+  def run("programme.archive", %{"id" => id} = args, context) do
     with {:ok, programme} <- programme(context, id, [:manage_packages]),
-         :ok <- expect(programme.status == "published"),
+         :ok <- expect(programme.status == "published" and same_version?(programme, args)),
          {:ok, _programme} <- Studio.archive(context, id),
          do: {:ok, %{}}
   end
 
-  def run("programme.restore", %{"id" => id}, context) do
+  def run("programme.restore", %{"id" => id} = args, context) do
     with {:ok, programme} <- programme(context, id, [:manage_packages]),
-         :ok <- expect(programme.status == "archived"),
+         :ok <- expect(programme.status == "archived" and same_version?(programme, args)),
          {:ok, _programme} <- Studio.restore(context, id),
          do: {:ok, %{}}
   end
@@ -102,14 +111,19 @@ defmodule Palee.Application.Undo.Workouts.Programmes do
     keys = expected |> Map.keys() |> Enum.filter(&(&1 in @editable))
 
     with {:ok, programme} <- programme(context, id, [:manage_workouts]),
-         :ok <- expect(values(programme, keys) == Map.take(expected, keys)),
-         {:ok, _programme} <- Studio.update(context, id, atomized(fields)),
-         do: {:ok, %{}}
+         :ok <- expect(values(programme, keys) == Map.take(expected, keys)) do
+      # Archived since, or a WOD of the draft no longer published: changed.
+      case Studio.update(context, id, atomized(fields)) do
+        {:ok, _programme} -> {:ok, %{}}
+        {:error, reason} when reason in @changed -> {:error, :conflict}
+        error -> error
+      end
+    end
   end
 
   def run("programme.review_moderate", %{"id" => id, "expect" => expected} = args, context) do
     with :ok <- allowed(context, [:manage_packages]),
-         %{} = review <- Programmes.get_review(context, id) || {:error, :conflict},
+         %{} = review <- Programmes.get_review(context, id) || {:error, :not_found},
          :ok <- expect(stringified(moderation(review)) == expected),
          {:ok, _review} <- Studio.moderate_review(context, id, reason(args)),
          do: {:ok, %{}}
@@ -122,11 +136,16 @@ defmodule Palee.Application.Undo.Workouts.Programmes do
   defp programme(context, id, capabilities) do
     with :ok <- allowed(context, capabilities) do
       case Programmes.get_programme(context, id) do
-        nil -> {:error, :conflict}
+        nil -> {:error, :not_found}
         programme -> {:ok, programme}
       end
     end
   end
+
+  defp same_version?(programme, %{"version_id" => version_id}),
+    do: programme.current_version_id == version_id
+
+  defp same_version?(_programme, _args), do: true
 
   defp values(programme, keys),
     do: Map.new(keys, &{&1, programme |> Map.get(String.to_existing_atom(&1)) |> plain()})

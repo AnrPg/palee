@@ -54,6 +54,10 @@ defmodule Palee.Workouts.Ports.WorkoutStore do
   @callback ensure_system_folder(String.t(), String.t(), binary() | nil) ::
               {:ok, map()} | {:error, term()}
   @callback delete_folder(binary()) :: :ok | {:error, term()}
+  @doc "ADR-860: the ids of the folders and WODs (every visibility) right inside a folder."
+  @callback folder_contents(binary()) :: %{folders: [binary()], workouts: [binary()]}
+  @doc "ADR-860: `id => %{folder_id, library_visibility, awaiting_filing}` of the given WODs."
+  @callback library_places([binary()]) :: %{binary() => map()}
   @callback update_library_metadata(binary(), map()) :: {:ok, map()} | {:error, term()}
   @callback list_scale_levels() :: [map()]
   @callback replace_scale_levels([map()]) ::

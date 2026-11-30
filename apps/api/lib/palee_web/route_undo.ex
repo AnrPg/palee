@@ -33,14 +33,16 @@ defmodule PaleeWeb.RouteUndo do
     shop.order_refund
   )
 
-  # Workouts (ADR-860): a new box type enters the Palee team's queue; a
-  # merge rewrites the box's WODs and which ones moved is not kept; a deleted
+  # Workouts (ADR-860): a type merge marks the type merged for good (the
+  # store has no way back) and rewrites, in one pass, the types, families and
+  # section types of every WOD of the box that had it, merged with what they
+  # had already, without keeping which WODs or sections had which; a deleted
   # WOD takes its classes, series and assignments and tells their members; a
   # published programme version is frozen and delivered to buyers; an
   # injury warning acknowledged only records that the coach saw it.
   @never ~w(
     undo.undo undo.redo
-    workout_type.create workout_type.merge workout.delete programme.publish
+    workout_type.merge workout.delete programme.publish
     injury_warning.acknowledge
     box_review.reply box_review.report box_screen.pairing_code business.activation_request
     check_in.door_rotate check_in.member_code_revoke check_in.nfc_rotate check_in.poster_rotate
@@ -107,7 +109,7 @@ defmodule PaleeWeb.RouteUndo do
     website.domain_add website.domain_primary website.domain_remove website.draft_discard
     website.publish website.translations_keep website.translations_machine
     website.translations_save website.update
-    workout.exercise_matches workout.goals_update workout.publish
+    workout.exercise_matches workout.goals_update workout.publish workout_type.create
     workout.reopen
   )
 

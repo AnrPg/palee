@@ -282,7 +282,7 @@ defmodule PaleeWeb.AdminWorkoutController do
            awaiting_filing: awaiting_filing?(conn)
          ) do
       {:ok, draft} ->
-        WodUndo.offer_created(context, draft, folder_id(conn), awaiting_filing?(conn))
+        WodUndo.offer_new(context, draft)
 
         conn
         |> put_status(:created)
@@ -411,7 +411,7 @@ defmodule PaleeWeb.AdminWorkoutController do
     context = conn.assigns.tenant_context
 
     with {:ok, workout} <- FileWorkoutCopy.copy(context, id, folder_id(conn)) do
-      WodUndo.offer_copied(context, workout, id, folder_id(conn))
+      WodUndo.offer_new(context, workout)
 
       conn
       |> put_status(:created)
@@ -525,7 +525,7 @@ defmodule PaleeWeb.AdminWorkoutController do
 
     case DuplicateWorkout.call(context, id, opts) do
       {:ok, draft} ->
-        WodUndo.offer_duplicated(context, draft, id, opts)
+        WodUndo.offer_new(context, draft)
 
         conn
         |> put_status(:created)

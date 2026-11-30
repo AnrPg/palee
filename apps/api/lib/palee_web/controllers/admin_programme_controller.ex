@@ -106,7 +106,7 @@ defmodule PaleeWeb.AdminProgrammeController do
 
   def archive(conn, %{id: id}) do
     with {:ok, programme} <- Studio.archive(conn.assigns.tenant_context, id) do
-      Undo.offer_archived(programme)
+      Undo.offer_archived(conn.assigns.tenant_context, programme)
       json(conn, %{programme: programme})
     end
   end
@@ -119,7 +119,7 @@ defmodule PaleeWeb.AdminProgrammeController do
 
   def restore(conn, %{id: id}) do
     with {:ok, programme} <- Studio.restore(conn.assigns.tenant_context, id) do
-      Undo.offer_restored(programme)
+      Undo.offer_restored(conn.assigns.tenant_context, programme)
       json(conn, %{programme: programme})
     end
   end

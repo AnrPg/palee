@@ -9,7 +9,10 @@ defmodule PaleeWeb.Undo.WorkoutsUndoTest do
 
   import Palee.TestFixtures
 
-  alias Palee.{AnalyticsHelpers, Organizations}
+  import Ecto.Query
+
+  alias Palee.{AnalyticsHelpers, Organizations, Repo}
+  alias Palee.Organizations.OrganizationMembership
 
   setup %{conn: conn} do
     owner = admin_fixture(%{nickname: "undo_owner"})
@@ -220,14 +223,19 @@ defmodule PaleeWeb.Undo.WorkoutsUndoTest do
     end
   end
 
-  test "a new draft is taken back and made again; an edited one stays", ctx do
+  defp in_library?(ctx, id),
+    do: Enum.any?(get_json(ctx.owner, "#{ctx.admin}/workouts")["workouts"], &(&1["id"] == id))
+
+  test "a new draft leaves the library and comes back; an edited one stays", ctx do
     conn = send_json(ctx.owner, :post, "#{ctx.admin}/workouts", %{})
     %{"draft" => %{"id" => id}} = json_response(conn, 201)
     assert %{"action" => "workout.create"} = offered(conn)
 
     undo(ctx)
-    assert admin_workout(ctx, id) == nil
+    refute in_library?(ctx, id)
+    assert admin_workout(ctx, id)
     assert %{"done" => %{"action" => "workout.create"}} = redo(ctx)
+    assert in_library?(ctx, id)
 
     %{"draft" => %{"id" => second}} =
       ctx.owner |> send_json(:post, "#{ctx.admin}/workouts", %{}) |> json_response(201)
@@ -240,10 +248,10 @@ defmodule PaleeWeb.Undo.WorkoutsUndoTest do
     |> json_response(200)
 
     assert %{"code" => "undo_conflict"} = undo(ctx, 409)
-    assert admin_workout(ctx, second)
+    assert in_library?(ctx, second)
   end
 
-  test "a duplicate and a copy are taken back and made again", ctx do
+  test "a duplicate and a copy leave the library and come back", ctx do
     workout = workout_fixture(ctx.owner_user, %{tenant_context: ctx.context, title: "Murphish"})
 
     conn = send_json(ctx.owner, :post, "#{ctx.admin}/workouts/#{workout.id}/duplicate")
@@ -251,17 +259,124 @@ defmodule PaleeWeb.Undo.WorkoutsUndoTest do
     assert %{"action" => "workout.duplicate"} = offered(conn)
 
     undo(ctx)
-    assert admin_workout(ctx, copy_id) == nil
+    refute in_library?(ctx, copy_id)
     redo(ctx)
+    assert in_library?(ctx, copy_id)
 
     conn = send_json(ctx.owner, :post, "#{ctx.admin}/workouts/#{workout.id}/copy", %{})
     %{"workout" => %{"id" => filed_id}} = json_response(conn, 201)
     assert %{"action" => "workout.copy"} = offered(conn)
 
     undo(ctx)
-    assert admin_workout(ctx, filed_id) == nil
+    refute in_library?(ctx, filed_id)
     redo(ctx)
-    assert admin_workout(ctx, workout.id)
+    assert in_library?(ctx, filed_id)
+  end
+
+  test "a copy that a day, an assignment and a programme use since keeps working", ctx do
+    workout = workout_fixture(ctx.owner_user, %{tenant_context: ctx.context, title: "Cindy"})
+
+    %{"workout" => %{"id" => copy_id}} =
+      ctx.owner
+      |> send_json(:post, "#{ctx.admin}/workouts/#{workout.id}/copy", %{})
+      |> json_response(201)
+
+    day = Date.add(Organizations.local_today(ctx.organization.id), 2)
+
+    ctx.owner
+    |> send_json(:put, "#{ctx.admin}/schedule/day-workouts", %{
+      date: day,
+      master_workout_id: copy_id
+    })
+    |> json_response(200)
+
+    %{"id" => assignment_id} =
+      ctx.owner
+      |> send_json(:post, "#{ctx.admin}/assigned-workouts", %{
+        master_workout_id: copy_id,
+        athlete_ids: [ctx.member.id],
+        scheduled_for: Date.utc_today()
+      })
+      |> json_response(201)
+      |> then(&(&1["assigned_workout"] || &1))
+
+    %{"programme" => %{"id" => programme_id}} =
+      ctx.other
+      |> send_json(:post, "#{ctx.admin}/programmes", %{
+        title: "Cindy weeks",
+        draft_weeks: 1,
+        draft_days: [%{day: 0, workout_id: copy_id}]
+      })
+      |> json_response(201)
+
+    assert %{"done" => %{"action" => "workout.copy"}} = undo(ctx)
+    refute in_library?(ctx, copy_id)
+    assert admin_workout(ctx, copy_id)
+    assert assignment_id
+
+    assert [%{"workout_id" => ^copy_id}] =
+             get_json(ctx.owner, "#{ctx.admin}/programmes/#{programme_id}")["programme"][
+               "draft_days"
+             ]
+
+    assert [%{"workout" => %{"id" => ^copy_id}}] =
+             get_json(
+               ctx.owner,
+               "#{ctx.admin}/schedule/day-workouts?from=#{day}&to=#{day}"
+             )["day_workouts"]
+  end
+
+  test "a WOD moved, iconed or tagged by someone else since stays as they left it", ctx do
+    workout = workout_fixture(ctx.owner_user, %{tenant_context: ctx.context})
+    path = "#{ctx.admin}/workouts/#{workout.id}"
+
+    %{"id" => folder_a} =
+      ctx.owner
+      |> send_json(:post, "#{ctx.admin}/workout-folders", %{name: "A"})
+      |> json_response(201)
+
+    %{"id" => folder_b} =
+      ctx.owner
+      |> send_json(:post, "#{ctx.admin}/workout-folders", %{name: "B"})
+      |> json_response(201)
+
+    ctx.owner
+    |> send_json(:patch, "#{path}/library", %{folder_id: folder_a})
+    |> json_response(200)
+
+    ctx.other
+    |> send_json(:patch, "#{path}/library", %{folder_id: folder_b})
+    |> json_response(200)
+
+    assert %{"code" => "undo_conflict"} = undo(ctx, 409)
+    assert admin_workout(ctx, workout.id)["folder_id"] == folder_b
+
+    ctx.owner |> send_json(:patch, "#{path}/icon", %{icon: "🔥"}) |> json_response(200)
+    ctx.other |> send_json(:patch, "#{path}/icon", %{icon: "💪"}) |> json_response(200)
+    assert %{"code" => "undo_conflict"} = undo(ctx, 409)
+    assert admin_workout(ctx, workout.id)["icon"] == "💪"
+
+    ctx.owner
+    |> send_json(:put, "#{path}/benchmark", %{benchmark_key: "annie"})
+    |> json_response(200)
+
+    ctx.other
+    |> send_json(:put, "#{path}/benchmark", %{benchmark_key: "jackie"})
+    |> json_response(200)
+
+    assert %{"code" => "undo_conflict"} = undo(ctx, 409)
+    assert admin_workout(ctx, workout.id)["benchmark_key"] == "jackie"
+
+    # The folder it would go back into is gone.
+    ctx.owner |> send_json(:patch, "#{path}/library", %{folder_id: nil}) |> json_response(200)
+
+    assert response(
+             send_json(ctx.other, :delete, "#{ctx.admin}/workout-folders/#{folder_b}"),
+             204
+           )
+
+    assert %{"code" => "undo_conflict"} = undo(ctx, 409)
+    assert admin_workout(ctx, workout.id)["folder_id"] == nil
   end
 
   test "a WOD's icon, benchmark and folder come back", ctx do
@@ -563,5 +678,139 @@ defmodule PaleeWeb.Undo.WorkoutsUndoTest do
     redo(ctx)
     assert [%{"id" => new_id}] = active.()
     refute new_id == id
+  end
+
+  # ── More conflicts and refusals ────────────────────────────────────────
+
+  defp set_role(ctx, user, role) do
+    Repo.update_all(
+      from(m in OrganizationMembership,
+        where: m.user_id == ^user.id and m.organization_id == ^ctx.organization.id
+      ),
+      set: [role: role, roles: [role]]
+    )
+  end
+
+  test "a deleted folder comes back with its subfolders; a WOD moved away meanwhile stays", ctx do
+    folder = fn name, parent ->
+      ctx.owner
+      |> send_json(:post, "#{ctx.admin}/workout-folders", %{name: name, parent_id: parent})
+      |> json_response(201)
+      |> Map.fetch!("id")
+    end
+
+    parent = folder.("Parent", nil)
+    child = folder.("Child", parent)
+    elsewhere = folder.("Elsewhere", nil)
+    stays = workout_fixture(ctx.owner_user, %{tenant_context: ctx.context})
+    moves = workout_fixture(ctx.owner_user, %{tenant_context: ctx.context})
+
+    for workout <- [stays, moves] do
+      ctx.owner
+      |> send_json(:patch, "#{ctx.admin}/workouts/#{workout.id}/library", %{folder_id: parent})
+      |> json_response(200)
+    end
+
+    assert response(send_json(ctx.owner, :delete, "#{ctx.admin}/workout-folders/#{parent}"), 204)
+    assert folder_named(ctx, "Child")["parent_id"] == nil
+
+    # Someone else files one of its WODs somewhere else meanwhile.
+    ctx.other
+    |> send_json(:patch, "#{ctx.admin}/workouts/#{moves.id}/library", %{folder_id: elsewhere})
+    |> json_response(200)
+
+    undo(ctx)
+    assert %{"id" => back} = folder_named(ctx, "Parent")
+    assert folder_named(ctx, "Child")["parent_id"] == back
+    assert admin_workout(ctx, stays.id)["folder_id"] == back
+    assert admin_workout(ctx, moves.id)["folder_id"] == elsewhere
+  end
+
+  test "a box type renamed by someone else since keeps their name", ctx do
+    %{"workout_kind" => %{"id" => id}} =
+      ctx.owner
+      |> send_json(:post, "#{ctx.admin}/workout-kinds", %{label: "Ruck", family: "functional"})
+      |> json_response(201)
+
+    ctx.owner |> send_json(:patch, "#{ctx.admin}/workout-kinds/#{id}", %{label: "Ruck A"})
+    ctx.other |> send_json(:patch, "#{ctx.admin}/workout-kinds/#{id}", %{label: "Ruck B"})
+    assert %{"code" => "undo_conflict"} = undo(ctx, 409)
+  end
+
+  test "a programme archived and published again as a new version is not restored", ctx do
+    %{"id" => id} = published_programme(ctx)
+
+    ctx.owner |> send_json(:post, "#{ctx.admin}/programmes/#{id}/archive") |> json_response(200)
+    ctx.other |> send_json(:post, "#{ctx.admin}/programmes/#{id}/restore") |> json_response(200)
+
+    ctx.other
+    |> send_json(:post, "#{ctx.admin}/programmes/#{id}/publish", %{changelog: "2"})
+    |> json_response(200)
+
+    ctx.other |> send_json(:post, "#{ctx.admin}/programmes/#{id}/archive") |> json_response(200)
+
+    assert %{"code" => "undo_conflict"} = undo(ctx, 409)
+    assert programme(ctx, id)["status"] == "archived"
+  end
+
+  test "an undo is refused once the right it needed is gone", ctx do
+    %{"id" => id} = published_programme(ctx)
+
+    ctx.other |> send_json(:post, "#{ctx.admin}/programmes/#{id}/archive") |> json_response(200)
+    set_role(ctx, ctx.other_user, :coach)
+
+    assert %{"code" => "undo_refused"} =
+             ctx.other |> send_json(:post, "#{ctx.staff}/undo") |> json_response(409)
+
+    assert programme(ctx, id)["status"] == "archived"
+  end
+
+  test "a new ladder edited by someone else since is not archived", ctx do
+    %{"ladder" => %{"id" => id} = ladder} =
+      ctx.owner
+      |> send_json(:post, "#{ctx.admin}/rank-ladders", %{template: "bjj_adult"})
+      |> json_response(201)
+
+    ctx.other
+    |> send_json(:patch, "#{ctx.admin}/rank-ladders/#{id}", %{
+      name: "Renamed",
+      ranks: ladder["ranks"]
+    })
+    |> json_response(200)
+
+    assert %{"code" => "undo_conflict"} = undo(ctx, 409)
+    assert id in ladder_ids(ctx)
+
+    # Archived by someone else meanwhile: a conflict too.
+    %{"ladder" => %{"id" => second}} =
+      ctx.owner
+      |> send_json(:post, "#{ctx.admin}/rank-ladders", %{template: "bjj_adult"})
+      |> json_response(201)
+
+    assert response(send_json(ctx.other, :delete, "#{ctx.admin}/rank-ladders/#{second}"), 204)
+    assert %{"code" => "undo_conflict"} = undo(ctx, 409)
+  end
+
+  test "a coaching relationship ended or no longer possible is not touched", ctx do
+    coach = user_fixture(%{nickname: "undo_coach2"})
+    AnalyticsHelpers.add_membership(ctx.organization, coach, :coach)
+    path = "#{ctx.staff}/coaching-relationships"
+
+    %{"relationship" => %{"id" => id}} =
+      ctx.owner
+      |> send_json(:post, path, %{coach_user_id: coach.id, client_user_id: ctx.member.id})
+      |> json_response(201)
+
+    ctx.other |> send_json(:post, "#{path}/#{id}/end") |> json_response(200)
+    assert %{"code" => "undo_conflict"} = undo(ctx, 409)
+
+    # Undone, then the coach is no longer a coach: doing it again is a conflict.
+    ctx.owner
+    |> send_json(:post, path, %{coach_user_id: coach.id, client_user_id: ctx.member.id})
+    |> json_response(201)
+
+    undo(ctx)
+    set_role(ctx, coach, :member)
+    assert %{"code" => "undo_conflict"} = redo(ctx, 409)
   end
 end

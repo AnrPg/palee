@@ -356,6 +356,12 @@ defmodule Palee.Workouts do
   def delete_folder(id), do: Palee.Workouts.WorkoutStore.delete_folder(id)
   def delete_folder(context, id), do: WorkoutStore.delete_folder(context, id)
 
+  @doc "ADR-860: what a folder holds right inside it (folder and WOD ids)."
+  def folder_contents(context, id), do: WorkoutStore.folder_contents(context, id)
+
+  @doc "ADR-860: where WODs are in the library (folder, visibility, awaiting filing)."
+  def library_places(context, ids), do: WorkoutStore.library_places(context, ids)
+
   def update_library_metadata(id, params),
     do: Palee.Workouts.WorkoutStore.update_library_metadata(id, params)
 

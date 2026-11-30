@@ -19,10 +19,11 @@ defmodule Palee.Application.ManageCoachingRelationships do
     end
   end
 
-  def self_assign(context, client_user_id) do
+  @doc "`notify: false` (an undo's redo, ADR-860): the managers were told already."
+  def self_assign(context, client_user_id, opts \\ []) do
     with :ok <- Organizations.authorize_capability(context, :self_assign_athletes),
          {:ok, relationship} <- start(context, :self_assigned, context.user_id, client_user_id) do
-      notify_managers(context, client_user_id)
+      if Keyword.get(opts, :notify, true), do: notify_managers(context, client_user_id)
       {:ok, relationship}
     end
   end

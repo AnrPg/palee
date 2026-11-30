@@ -3,14 +3,15 @@ defmodule Palee.Application.Undo.Workouts.Care do
   ADR-860: undo in the care of members: an injury healed or reopened (each
   the other's undo; both stay on the injury's timeline, as when staff do
   them by hand), a box metric reset (its own ADR-462 undo, so the reset row
-  stays in the history) and a coaching relationship started (ended again;
-  doing it again starts a new one).
+  stays in the history; done again with its first moment) and a coaching
+  relationship started (ended again while nothing it brought changed; doing
+  it again starts a new one and tells nobody again).
   """
 
   @behaviour Palee.Application.Undo.Area
 
   import Palee.Application.Undo.Area, only: [expect: 1]
-  import Palee.Application.Undo.Workouts, only: [offer: 3]
+  import Palee.Application.Undo.Workouts, only: [allowed: 2, offer: 3, offer: 4]
 
   alias Palee.Application.{
     ChangeInjury,
@@ -22,7 +23,10 @@ defmodule Palee.Application.Undo.Workouts.Care do
     UndoOperations
   }
 
-  alias Palee.{Coaching, Wellbeing}
+  alias Palee.{Coaching, Community, Pantheon, Wellbeing}
+  alias Palee.Pantheon.FitnessSettingsStore
+
+  @roles_changed [:not_a_coach, :not_a_client, :only_athletes_self_assigned]
 
   @impl true
   def reversible_keys do
@@ -60,24 +64,31 @@ defmodule Palee.Application.Undo.Workouts.Care do
     end
   end
 
+  # Done again, the reset keeps its own moment: the same baseline comes back.
   def offer_reset(reset) do
     offer(
       {"metric.reset_undo", %{id: reset.id}},
-      {"metric.reset", %{metric_key: reset.metric_key}},
-      reset.metric_key
+      {"metric.reset", %{metric_key: reset.metric_key, reset_at: reset.reset_at}},
+      reset.metric_key,
+      %{id: reset.id}
     )
   end
 
   def offer_relationship_started(context, relationship) do
     offer(
-      {"coaching_relationship.end", %{id: relationship.id}},
+      {"coaching_relationship.end",
+       %{
+         id: relationship.id,
+         snapshot: snapshot(context, relationship.coach_user_id, relationship.client_user_id)
+       }},
       {"coaching_relationship.create",
        %{
          coach_user_id: relationship.coach_user_id,
          client_user_id: relationship.client_user_id,
          self: relationship.coach_user_id == context.user_id
        }},
-      UndoOperations.person_label(relationship.client_user_id)
+      UndoOperations.person_label(relationship.client_user_id),
+      %{id: relationship.id, person_user_id: relationship.client_user_id}
     )
   end
 
@@ -110,13 +121,23 @@ defmodule Palee.Application.Undo.Workouts.Care do
     end
   end
 
-  def run("metric.reset", %{"metric_key" => key}, context) do
-    with {:ok, reset} <- ResetAnalyticsMetric.call(context, :organization, key),
+  def run("metric.reset", %{"metric_key" => key} = args, context) do
+    at = reset_at(args["reset_at"])
+
+    with {:ok, reset} <- ResetAnalyticsMetric.call(context, :organization, key, at),
          do: {:ok, %{"id" => reset.id}}
   end
 
-  def run("coaching_relationship.end", %{"id" => id}, context) when is_binary(id) do
-    with :ok <- expect(active?(context, id)),
+  # Ended by someone else, or squads or the fitness card changed since (the
+  # end would take them away): a conflict.
+  def run("coaching_relationship.end", %{"id" => id} = args, context) when is_binary(id) do
+    with :ok <- allowed(context, [:assign_coaches, :manage_coaching]),
+         %{} = relationship <- active(context, id) || {:error, :conflict},
+         :ok <-
+           expect(
+             args["snapshot"] ==
+               snapshot(context, relationship.coach_user_id, relationship.client_user_id)
+           ),
          {:ok, _ended} <- ManageCoachingRelationships.finish(context, id),
          do: {:ok, %{}}
   end
@@ -125,34 +146,71 @@ defmodule Palee.Application.Undo.Workouts.Care do
     coach_id = args["coach_user_id"]
     client_id = args["client_user_id"]
 
+    # Done again, managers are not told a second time.
     result =
       if args["self"] == true and coach_id == context.user_id,
-        do: ManageCoachingRelationships.self_assign(context, client_id),
+        do: ManageCoachingRelationships.self_assign(context, client_id, notify: false),
         else: ManageCoachingRelationships.assign(context, coach_id, client_id)
 
-    with {:ok, relationship} <- result, do: {:ok, %{"id" => relationship.id}}
+    case result do
+      {:ok, relationship} ->
+        {:ok, %{"id" => relationship.id, "snapshot" => snapshot(context, coach_id, client_id)}}
+
+      # Roles changed since: they can no longer coach and be coached.
+      {:error, reason} when reason in @roles_changed ->
+        {:error, :conflict}
+
+      error ->
+        error
+    end
   end
 
   def run(_name, _args, _context), do: {:error, :invalid_undo_arguments}
 
   # ── Helpers ───────────────────────────────────────────────────────────────
 
-  # Gone or out of reach since: a conflict, never someone else's injury.
+  # Gone or out of reach since: refused, never someone else's injury.
   defp changeable(context, id) do
     Wellbeing.with_tenant_context(context, fn ->
-      case StaffInjuryAccess.changeable(context, id) do
-        {:ok, injury} -> {:ok, injury}
-        {:error, :not_found} -> {:error, :conflict}
-        error -> error
-      end
+      StaffInjuryAccess.changeable(context, id)
     end)
   end
 
-  defp active?(context, id) do
+  defp active(context, id) do
     context
     |> Coaching.list_relationships(%{})
-    |> Enum.any?(&(&1.id == id and is_nil(Map.get(&1, :ended_at))))
+    |> Enum.find(&(&1.id == id and is_nil(Map.get(&1, :ended_at))))
   end
+
+  # What ending the relationship also takes away: the client's place in the
+  # coach's PT squads and the box's choice for their fitness card.
+  defp snapshot(context, coach_id, client_id) do
+    squads =
+      context
+      |> Community.squad_memberships_of(client_id)
+      |> Enum.filter(&(&1.coach_id == coach_id))
+      |> Enum.map(&{&1.channel_id, &1.source, &1.role})
+      |> Enum.sort()
+
+    override =
+      Pantheon.with_tenant_context(context, fn ->
+        FitnessSettingsStore.get_override(context.organization_id, client_id)
+      end)
+
+    [squads, override]
+    |> :erlang.term_to_binary([:deterministic])
+    |> then(&:crypto.hash(:sha256, &1))
+    |> Base.encode16(case: :lower)
+  end
+
+  defp reset_at(value) when is_binary(value) do
+    case DateTime.from_iso8601(value) do
+      {:ok, at, _offset} -> at
+      _invalid -> DateTime.utc_now()
+    end
+  end
+
+  defp reset_at(_value), do: DateTime.utc_now()
 
   defp date(%Date{} = date), do: Date.to_iso8601(date)
   defp date(value), do: value

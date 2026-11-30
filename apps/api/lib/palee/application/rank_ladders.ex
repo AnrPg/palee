@@ -107,7 +107,7 @@ defmodule Palee.Application.RankLadders do
   def restore(context, id) do
     with :ok <- authorize(context) do
       Ranks.with_context(context, fn ->
-        with {:ok, _ladder} <- Ranks.restore_ladder(id), do: :ok
+        with {:ok, _ladder} <- Ranks.restore_ladder(context.organization_id, id), do: :ok
       end)
     end
   end

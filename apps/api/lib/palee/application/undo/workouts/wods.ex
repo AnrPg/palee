@@ -2,34 +2,31 @@ defmodule Palee.Application.Undo.Workouts.Wods do
   @moduledoc """
   ADR-860: undo of a WOD's library changes: its folder (moved), its icon
   and its benchmark tag (`workout.update`), and a WOD made new, duplicated
-  or copied, taken back by deleting it while it is still as the action left
-  it and no class, member or athlete uses it (nobody is told, since nobody
-  had it). Doing it again makes a new WOD (a new id).
+  or copied.
+
+  A new WOD is taken back by taking it out of the library (it becomes a
+  personal WOD, as a programme's frozen copies are), never by deleting it:
+  whatever came to use it since (a class, a day's WOD, an assignment, a
+  programme, a box screen, a log entry) keeps working and nobody is told.
+  Doing it again puts the same WOD back in the library. Both refuse when the
+  WOD was edited since (its content, goals or exercise matches).
   """
 
   @behaviour Palee.Application.Undo.Area
 
   import Palee.Application.Undo.Area, only: [expect: 1]
-  import Palee.Application.Undo.Workouts, only: [allowed: 2, offer: 3]
+  import Palee.Application.Undo.Workouts, only: [allowed: 2, offer: 4]
 
-  alias Palee.Application.{
-    CreateDraftWorkout,
-    DeleteWorkout,
-    DuplicateWorkout,
-    FileWorkoutCopy,
-    SetWorkoutBenchmark,
-    SetWorkoutIcon
-  }
-
-  alias Palee.{Scheduling, Workouts}
+  alias Palee.Application.{ExerciseMatches, SetWorkoutBenchmark, SetWorkoutIcon}
+  alias Palee.Workouts
 
   @impl true
   def reversible_keys do
     %{
       "workout.update" => ~w(workout.place workout.icon workout.benchmark),
-      "workout.create" => ~w(workout.discard workout.create),
-      "workout.duplicate" => ~w(workout.discard workout.duplicate),
-      "workout.copy" => ~w(workout.discard workout.copy)
+      "workout.create" => ~w(workout.hide workout.show),
+      "workout.duplicate" => ~w(workout.hide workout.show),
+      "workout.copy" => ~w(workout.hide workout.show)
     }
   end
 
@@ -39,25 +36,17 @@ defmodule Palee.Application.Undo.Workouts.Wods do
   def before(context, id) when is_binary(id), do: Workouts.get_workout_for_admin(context, id)
   def before(_context, _id), do: nil
 
-  def offer_created(context, %{id: id}, folder_id, awaiting?) do
-    offer_new(
-      context,
-      id,
-      {"workout.create", %{folder_id: folder_id, awaiting_filing: awaiting?}}
-    )
-  end
+  @doc "A WOD made new (created, duplicated or filed as a copy) in the library."
+  def offer_new(context, %{id: id}) do
+    with %{} = workout <- Workouts.get_workout_for_admin(context, id),
+         %{library_visibility: "shared"} <- place_of(context, id) do
+      args = %{id: id, fingerprint: fingerprint(context, workout)}
 
-  def offer_duplicated(context, %{id: id}, source_id, opts) do
-    offer_new(
-      context,
-      id,
-      {"workout.duplicate",
-       %{source_id: source_id, assignment_id: opts[:assignment_id], slot_id: opts[:slot_id]}}
-    )
-  end
+      offer({"workout.hide", args}, {"workout.show", args}, label(workout), %{id: id})
+    end
 
-  def offer_copied(context, %{id: id}, source_id, folder_id),
-    do: offer_new(context, id, {"workout.copy", %{source_id: source_id, folder_id: folder_id}})
+    :ok
+  end
 
   def offer_moved(nil, _after), do: :ok
 
@@ -69,7 +58,8 @@ defmodule Palee.Application.Undo.Workouts.Wods do
       offer(
         {"workout.place", Map.merge(was, %{id: id, expect: is})},
         {"workout.place", Map.merge(is, %{id: id, expect: was})},
-        label(before)
+        label(before),
+        %{id: id}
       )
     end
 
@@ -86,7 +76,8 @@ defmodule Palee.Application.Undo.Workouts.Wods do
       offer(
         {"workout.icon", Map.merge(was, %{id: before.id, expect: is})},
         {"workout.icon", Map.merge(is, %{id: before.id, expect: was})},
-        label(before)
+        label(before),
+        %{id: before.id}
       )
     end
 
@@ -103,68 +94,29 @@ defmodule Palee.Application.Undo.Workouts.Wods do
       offer(
         {"workout.benchmark", %{id: before.id, key: was, expect: is}},
         {"workout.benchmark", %{id: before.id, key: is, expect: was}},
-        label(before)
+        label(before),
+        %{id: before.id}
       )
     end
 
     :ok
   end
 
-  defp offer_new(context, id, redo) do
-    case Workouts.get_workout_for_admin(context, id) do
-      nil ->
-        :ok
-
-      workout ->
-        offer(
-          {"workout.discard", %{id: id, fingerprint: fingerprint(workout)}},
-          redo,
-          label(workout)
-        )
-    end
-  end
-
   # ── Operations ────────────────────────────────────────────────────────────
 
   @impl true
-  def run("workout.discard", %{"id" => id, "fingerprint" => fingerprint}, context)
-      when is_binary(id) do
-    with :ok <- allowed(context, [:manage_workouts]),
-         %{} = workout <- Workouts.get_workout_for_admin(context, id) || {:error, :conflict},
-         :ok <- expect(fingerprint(workout) == fingerprint and unused?(context, id)),
-         :ok <- DeleteWorkout.call(context, id),
-         do: {:ok, %{}}
-  end
-
-  def run("workout.create", args, context) do
-    with :ok <- allowed(context, [:manage_workouts]),
-         {:ok, draft} <-
-           CreateDraftWorkout.call(context, %{id: context.user_id}, args["folder_id"],
-             awaiting_filing: args["awaiting_filing"] == true
-           ),
-         do: made(context, draft)
-  end
-
-  def run("workout.duplicate", %{"source_id" => source_id} = args, context) do
-    opts = [assignment_id: args["assignment_id"], slot_id: args["slot_id"]]
-
-    with :ok <- allowed(context, [:manage_workouts]),
-         {:ok, draft} <- DuplicateWorkout.call(context, source_id, opts),
-         do: made(context, draft)
-  end
-
-  def run("workout.copy", %{"source_id" => source_id} = args, context) do
-    with :ok <- allowed(context, [:manage_workouts]),
-         {:ok, copy} <- FileWorkoutCopy.copy(context, source_id, args["folder_id"]),
-         do: made(context, copy)
-  end
+  def run("workout.hide", args, context), do: visibility(context, args, "shared", "personal")
+  def run("workout.show", args, context), do: visibility(context, args, "personal", "shared")
 
   def run("workout.place", %{"id" => id, "expect" => expected} = args, context) do
+    folder_id = args["folder_id"]
+
     with {:ok, workout} <- workout(context, id),
          :ok <- expect(stringified(place(workout)) == expected),
+         :ok <- expect(is_nil(folder_id) or folder?(context, folder_id)),
          {:ok, _metadata} <-
            Workouts.update_library_metadata(context, id, %{
-             folder_id: args["folder_id"],
+             folder_id: folder_id,
              awaiting_filing: args["awaiting_filing"] == true
            }),
          do: {:ok, %{}}
@@ -190,36 +142,55 @@ defmodule Palee.Application.Undo.Workouts.Wods do
 
   # ── Helpers ───────────────────────────────────────────────────────────────
 
-  defp made(context, %{id: id}) do
-    case Workouts.get_workout_for_admin(context, id) do
-      nil -> {:ok, %{"id" => id}}
-      workout -> {:ok, %{"id" => id, "fingerprint" => fingerprint(workout)}}
+  # In or out of the library, if it is still the WOD the action made.
+  defp visibility(context, %{"id" => id, "fingerprint" => fingerprint}, from, to) do
+    with {:ok, workout} <- workout(context, id),
+         %{library_visibility: ^from} <- place_of(context, id) || {:error, :conflict},
+         :ok <- expect(fingerprint(context, workout) == fingerprint),
+         {:ok, _metadata} <-
+           Workouts.update_library_metadata(context, id, %{library_visibility: to}) do
+      {:ok, %{}}
+    else
+      %{library_visibility: _other} -> {:error, :conflict}
+      error -> error
     end
   end
+
+  defp visibility(_context, _args, _from, _to), do: {:error, :invalid_undo_arguments}
 
   defp workout(context, id) do
     with :ok <- allowed(context, [:manage_workouts]) do
       case before(context, id) do
-        nil -> {:error, :conflict}
+        nil -> {:error, :not_found}
         workout -> {:ok, workout}
       end
     end
   end
 
-  # What a WOD reads as: edited since, it is no longer the one the action made.
-  defp fingerprint(workout) do
-    [:title, :status, :draft_data, :dsl_source_revision, :free_text_body, :dsl_source]
-    |> Enum.map(&Map.get(workout, &1))
-    |> Jason.encode!()
+  defp place_of(context, id), do: context |> Workouts.library_places([id]) |> Map.get(id)
+
+  defp folder?(context, id), do: Enum.any?(Workouts.list_folders(context), &(&1.id == id))
+
+  # What a WOD reads as, with its goals and exercise matches: edited since,
+  # it is no longer the one the action made.
+  defp fingerprint(context, workout) do
+    content =
+      Enum.map(
+        [:title, :status, :draft_data, :dsl_source_revision, :free_text_body, :dsl_source],
+        &Map.get(workout, &1)
+      )
+
+    [content, Workouts.get_workout_goals(context, workout.id), matches(context, workout.id)]
+    |> :erlang.term_to_binary([:deterministic])
     |> then(&:crypto.hash(:sha256, &1))
     |> Base.encode16(case: :lower)
   end
 
-  # No class, series, member or athlete has it.
-  defp unused?(context, id) do
-    Scheduling.list_slot_ids_for_workout(context, id) == [] and
-      Workouts.list_workout_change_targets(context, id) == [] and
-      Scheduling.list_workout_change_targets(context, id) == []
+  defp matches(context, id) do
+    case ExerciseMatches.list(context, id) do
+      {:ok, result} -> result
+      _none -> nil
+    end
   end
 
   defp place(workout),

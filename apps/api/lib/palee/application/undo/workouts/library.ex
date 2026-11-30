@@ -4,12 +4,14 @@ defmodule Palee.Application.Undo.Workouts.Library do
   deleted (a deleted folder comes back as a new folder with its subfolders
   and WODs moved back in), the box's workout types renamed, re-familied or
   hidden, and on-demand videos (a new video is taken back by archiving it).
+  Something gone since is refused (`:not_found`); something changed since,
+  or a folder to go back into that is gone, is a conflict.
   """
 
   @behaviour Palee.Application.Undo.Area
 
   import Palee.Application.Undo.Area, only: [expect: 1]
-  import Palee.Application.Undo.Workouts, only: [allowed: 2, offer: 3]
+  import Palee.Application.Undo.Workouts, only: [allowed: 2, offer: 3, offer: 4]
 
   alias Palee.Application.WorkoutKinds
   alias Palee.{Content, Workouts}
@@ -41,7 +43,8 @@ defmodule Palee.Application.Undo.Workouts.Library do
     offer(
       {"workout_folder.delete", %{id: folder.id, name: folder.name, empty: true}},
       {"workout_folder.create", %{name: folder.name, parent_id: folder.parent_id}},
-      folder.name
+      folder.name,
+      %{id: folder.id}
     )
   end
 
@@ -64,13 +67,7 @@ defmodule Palee.Application.Undo.Workouts.Library do
   end
 
   @doc "What a folder holds before it is deleted (its contents move to its parent)."
-  def folder_contents(context, id) do
-    %{
-      folders: context |> Workouts.list_folders() |> Enum.filter(&(&1.parent_id == id)) |> ids(),
-      workouts:
-        context |> Workouts.list_workouts() |> Enum.filter(&(&1[:folder_id] == id)) |> ids()
-    }
-  end
+  def folder_contents(context, id), do: Workouts.folder_contents(context, id)
 
   @doc "A folder was deleted: it comes back with what it held."
   def offer_folder_deleted(%{system_key: key}, _contents) when is_binary(key), do: :ok
@@ -147,7 +144,7 @@ defmodule Palee.Application.Undo.Workouts.Library do
   @impl true
   def run("workout_folder.delete", %{"id" => id} = args, context) when is_binary(id) do
     with :ok <- allowed(context, [:manage_workouts]),
-         %{} = folder <- folder(context, id) || {:error, :conflict},
+         %{} = folder <- folder(context, id) || {:error, :not_found},
          :ok <- expect(folder.name == args["name"]),
          :ok <- expect(args["empty"] != true or empty?(context, id)),
          :ok <- Workouts.delete_folder(context, id),
@@ -158,6 +155,7 @@ defmodule Palee.Application.Undo.Workouts.Library do
     parent = args["parent_id"]
 
     with :ok <- allowed(context, [:manage_workouts]),
+         :ok <- expect(is_nil(parent) or not is_nil(folder(context, parent))),
          {:ok, folder} <-
            Workouts.create_folder(context, context.user_id, %{
              "name" => name,
@@ -170,7 +168,7 @@ defmodule Palee.Application.Undo.Workouts.Library do
 
   def run("workout_folder.update", %{"id" => id, "expect" => expected} = args, context) do
     with :ok <- allowed(context, [:manage_workouts]),
-         %{} = folder <- folder(context, id) || {:error, :conflict},
+         %{} = folder <- folder(context, id) || {:error, :not_found},
          :ok <- expect(%{"name" => folder.name, "parent_id" => folder.parent_id} == expected),
          {:ok, _folder} <-
            Workouts.update_folder(context, id, %{
@@ -181,7 +179,7 @@ defmodule Palee.Application.Undo.Workouts.Library do
   end
 
   def run("workout_type.update", %{"id" => id, "expect" => expected} = args, context) do
-    with %{} = kind <- WorkoutKindStore.get_box_kind(context, id) || {:error, :conflict},
+    with %{} = kind <- WorkoutKindStore.get_box_kind(context, id) || {:error, :not_found},
          :ok <- expect(kind.status != "merged" and kind_values(kind) == expected),
          {:ok, _kind} <- WorkoutKinds.update(context, id, Map.take(args, @kind_fields)),
          do: {:ok, %{}}
@@ -227,7 +225,7 @@ defmodule Palee.Application.Undo.Workouts.Library do
     do: folder_contents(context, id) == %{folders: [], workouts: []}
 
   # What the deleted folder held moved to its parent: what is still there
-  # goes back in.
+  # goes back in (personal WODs too); what someone moved elsewhere stays.
   defp move_back(context, args, parent, folder_id) do
     folders = context |> Workouts.list_folders() |> Map.new(&{&1.id, &1.parent_id})
 
@@ -235,17 +233,12 @@ defmodule Palee.Application.Undo.Workouts.Library do
       Workouts.update_folder(context, id, %{"parent_id" => folder_id})
     end
 
-    workouts = MapSet.new(args["workouts"] || [])
-
-    for %{id: id, folder_id: ^parent} <- Workouts.list_workouts(context),
-        MapSet.member?(workouts, id) do
+    for {id, %{folder_id: ^parent}} <- Workouts.library_places(context, args["workouts"] || []) do
       Workouts.update_library_metadata(context, id, %{folder_id: folder_id})
     end
 
     :ok
   end
-
-  defp ids(rows), do: Enum.map(rows, & &1.id)
 
   defp kind_values(kind),
     do: %{"label" => kind.label, "family" => kind.family, "hidden" => kind.status == "hidden"}
@@ -253,7 +246,7 @@ defmodule Palee.Application.Undo.Workouts.Library do
   defp video(context, id) do
     with :ok <- allowed(context, [:manage_content]) do
       case Content.get_video(context, id) do
-        nil -> {:error, :conflict}
+        nil -> {:error, :not_found}
         video -> {:ok, video}
       end
     end

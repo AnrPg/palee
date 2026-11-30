@@ -44,12 +44,17 @@ defmodule Palee.Application.Undo.Workouts do
       else: {:error, :forbidden}
   end
 
-  @doc "Offers an undo of the current request (`Palee.Undo.offer/1`)."
-  def offer(undo, redo, label) do
+  @doc """
+  Offers an undo of the current request (`Palee.Undo.offer/1`); `subject`
+  names what it touched beyond the route's path ids, so a later change by
+  someone else is found and named.
+  """
+  def offer(undo, redo, label, subject \\ %{}) do
     Palee.Undo.offer(%{
       undo: undo,
       redo: redo,
-      label: if(is_binary(label), do: String.slice(label, 0, 200))
+      label: if(is_binary(label), do: String.slice(label, 0, 200)),
+      subject: subject
     })
   end
 end

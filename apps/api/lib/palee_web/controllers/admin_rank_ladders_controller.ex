@@ -51,7 +51,7 @@ defmodule PaleeWeb.AdminRankLaddersController do
 
   def create(conn, _params) do
     with {:ok, ladder} <- RankLadders.create(conn.assigns.tenant_context, conn.body_params) do
-      GoalsUndo.offer_ladder_created(ladder)
+      GoalsUndo.offer_ladder_created(conn.assigns.tenant_context, ladder)
       conn |> put_status(:created) |> json(%{ladder: ladder})
     end
   end
