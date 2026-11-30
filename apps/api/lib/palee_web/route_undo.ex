@@ -22,6 +22,15 @@ defmodule PaleeWeb.RouteUndo do
 
   @finance_areas ~w(money packages staff_pay)a
 
+  # Finance-area keys that are reversible all the same, because they move no
+  # money: the `package_audience.*` settings (who sees which package, the
+  # featured package) change no charge, payment, receipt, holding, balance
+  # or provider object and tell no one. `Palee.Application.Undo.FinanceSettings`
+  # lists them; `class/1` checks reversible keys first. Every other key of the
+  # money, packages and staff_pay areas stays `:finance` (reviewed one by one
+  # for ANR on 2026-11-30: each moves money or changes what people pay, hold
+  # or are paid).
+
   # Money outside the money areas: paid events, card surcharges, a box's
   # payment and fiscal connections, shop orders and desk sales (pick 13).
   @finance_keys ~w(
