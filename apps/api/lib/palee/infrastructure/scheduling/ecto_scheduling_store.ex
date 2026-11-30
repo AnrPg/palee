@@ -134,6 +134,30 @@ defmodule Palee.Infrastructure.Scheduling.EctoSchedulingStore do
   end
 
   @impl true
+  def restore_class_type(%{organization_id: organization_id}, id) do
+    ClassType
+    |> where([class_type], class_type.id == ^id)
+    |> for_organization(organization_id)
+    |> Repo.one()
+    |> case do
+      nil ->
+        {:error, :not_found}
+
+      %ClassType{archived_at: nil} ->
+        {:error, :class_type_not_archived}
+
+      class_type ->
+        restored =
+          class_type
+          |> ClassType.archive_changeset(nil)
+          |> Repo.update!()
+          |> normalize_class_type()
+
+        {:ok, restored}
+    end
+  end
+
+  @impl true
   def list_class_types(%{organization_id: organization_id}, opts \\ []) do
     include_archived = Keyword.get(opts, :include_archived, false)
 

@@ -101,6 +101,11 @@ defmodule Palee.Scheduling do
   defdelegate update_class_type(id, params), to: UpdateClassType, as: :call
   defdelegate archive_class_type(context, id, replacement_id), to: ArchiveClassType, as: :call
   defdelegate archive_class_type(id, replacement_id), to: ArchiveClassType, as: :call
+
+  @doc "ADR-860: an archived class type in use again (the undo of its archive)."
+  def restore_class_type(%{organization_id: _} = context, id),
+    do: Palee.Scheduling.SchedulingStore.restore_class_type(context, id)
+
   defdelegate list_class_types(context, opts), to: ListClassTypes, as: :call
   defdelegate list_class_types(context), to: ListClassTypes, as: :call
   defdelegate list_class_types(), to: ListClassTypes, as: :call

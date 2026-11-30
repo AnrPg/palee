@@ -1,0 +1,383 @@
+defmodule PaleeWeb.Undo.SchedulingUndoTest do
+  @moduledoc """
+  ADR-860: undo and redo in the schedule, through the screens' own routes:
+  class state (with the held cancel notice), edits, creates and deletes,
+  WODs, class types, day WODs, trial settings and appointment slots.
+  """
+
+  use PaleeWeb.ConnCase, async: false
+  use Oban.Testing, repo: Palee.Repo
+
+  import Ecto.Query, only: [from: 2]
+  import Palee.TestFixtures
+
+  alias Palee.{Notifications, Organizations, Repo, Scheduling, Trials}
+
+  setup %{conn: conn} do
+    start_supervised!(
+      {Oban, Keyword.put(Application.fetch_env!(:palee, Oban), :testing, :manual)}
+    )
+
+    {:ok, organization} = Organizations.ensure_legacy_organization_for_migration()
+    Repo.query!("SELECT set_config($1, $2, false)", ["app.organization_id", organization.id])
+
+    owner_user = admin_fixture()
+    {:ok, _} = Organizations.ensure_legacy_membership_for_migration(owner_user, :owner)
+    other_user = user_fixture()
+    {:ok, _} = Organizations.ensure_legacy_membership_for_migration(other_user, :admin)
+    slug = Organizations.legacy_organization_slug()
+    {:ok, context} = Organizations.resolve_tenant_context(owner_user, slug)
+
+    %{
+      owner: put_bearer_token(conn, owner_user),
+      owner_user: owner_user,
+      other: put_bearer_token(build_conn(), other_user),
+      other_user: other_user,
+      context: context,
+      organization: organization,
+      admin: "/api/org/#{slug}/admin",
+      staff: "/api/org/#{slug}/staff",
+      class_type: class_type_fixture(%{name: "CrossFit"})
+    }
+  end
+
+  defp send_json(conn, method, path, body \\ %{}) do
+    conn
+    |> recycle()
+    |> put_req_header("content-type", "application/json")
+    |> dispatch(@endpoint, method, path, Jason.encode!(body))
+  end
+
+  defp offered(conn) do
+    [value] = get_resp_header(conn, "x-palee-undo")
+    value |> URI.decode() |> Jason.decode!()
+  end
+
+  defp undo(ctx, status \\ 200),
+    do: ctx.owner |> send_json(:post, "#{ctx.staff}/undo") |> json_response(status)
+
+  defp redo(ctx, status \\ 200),
+    do: ctx.owner |> send_json(:post, "#{ctx.staff}/redo") |> json_response(status)
+
+  defp tomorrow_at(hour) do
+    Date.utc_today()
+    |> Date.add(2)
+    |> DateTime.new!(Time.new!(hour, 0, 0))
+    |> DateTime.to_iso8601()
+  end
+
+  defp create_class(ctx, attrs \\ %{}) do
+    body =
+      Map.merge(
+        %{
+          master_workout_id: workout_fixture(ctx.owner_user).id,
+          class_type_id: ctx.class_type.id,
+          name: "Morning WOD",
+          scheduled_at: tomorrow_at(7),
+          duration_minutes: 60,
+          capacity: 10,
+          auto_approve: true,
+          booking_timeout_minutes: 30
+        },
+        attrs
+      )
+
+    conn = send_json(ctx.owner, :post, "#{ctx.admin}/schedule/slots", body)
+    {conn, json_response(conn, 201)["slot"]}
+  end
+
+  defp edit(ctx, attrs) do
+    Map.merge(
+      %{
+        class_type_id: ctx.class_type.id,
+        scheduled_at: tomorrow_at(7),
+        auto_approve: true,
+        booking_timeout_minutes: 30
+      },
+      attrs
+    )
+  end
+
+  defp slot(ctx, id), do: Scheduling.get_slot(ctx.context, id)
+
+  defp member_booking(ctx, slot_id) do
+    member = user_fixture()
+    {:ok, _} = Organizations.ensure_legacy_membership_for_migration(member, :member)
+
+    {:ok, _booking} =
+      Scheduling.submit_auto_approved_booking_with(ctx.context, member.id, slot_id, %{})
+
+    member
+  end
+
+  defp change(ctx, conn, id, body),
+    do: send_json(conn, :post, "#{ctx.admin}/schedule/slots/#{id}/state", body)
+
+  defp cancelled_notices(member),
+    do: member.id |> Notifications.list_for_user() |> Enum.filter(&(&1.type == "class_cancelled"))
+
+  describe "class state" do
+    test "pause, undo, redo; someone else's resume refuses the undo", ctx do
+      {_conn, class} = create_class(ctx)
+
+      conn = change(ctx, ctx.owner, class["id"], %{action: "pause"})
+      assert json_response(conn, 200)
+      assert %{"action" => "class.state_change", "label" => "Morning WOD"} = offered(conn)
+
+      undo(ctx)
+      assert is_nil(slot(ctx, class["id"]).paused_at)
+      redo(ctx)
+      assert slot(ctx, class["id"]).paused_at
+
+      undo(ctx)
+      change(ctx, ctx.owner, class["id"], %{action: "pause"}) |> json_response(200)
+      change(ctx, ctx.other, class["id"], %{action: "resume"}) |> json_response(200)
+
+      assert %{"code" => "undo_conflict", "details" => %{"by_user_id" => by}} = undo(ctx, 409)
+      assert by == ctx.other_user.id
+    end
+
+    test "a cancel holds its notice: an undo inside the hold reaches nobody", ctx do
+      {_conn, class} = create_class(ctx)
+      member = member_booking(ctx, class["id"])
+
+      conn = change(ctx, ctx.owner, class["id"], %{action: "cancel", reason: "Water leak"})
+      assert %{"released_count" => 1} = json_response(conn, 200)
+      assert %{"notice" => true} = offered(conn)
+      # Held: nobody heard yet.
+      assert cancelled_notices(member) == []
+      assert slot(ctx, class["id"]).bookings == []
+
+      undo(ctx)
+      restored = slot(ctx, class["id"])
+      assert is_nil(restored.cancelled_at)
+      assert [%{user_id: user_id, status: :approved}] = restored.bookings
+      assert user_id == member.id
+
+      # The held job finds the class back and tells nobody.
+      assert %{success: 1} = Oban.drain_queue(queue: :notifications, with_scheduled: true)
+      assert cancelled_notices(member) == []
+
+      # Redo cancels again; once the hold passes the member hears it once.
+      redo(ctx)
+      cancelled = slot(ctx, class["id"])
+      assert %{cancelled_at: %DateTime{}, cancel_reason: "Water leak"} = cancelled
+      assert cancelled.bookings == []
+      Oban.drain_queue(queue: :notifications, with_scheduled: true)
+      assert [_one] = cancelled_notices(member)
+    end
+
+    test "a cancel that released a waitlist place is not offered", ctx do
+      {_conn, class} = create_class(ctx, %{capacity: 1})
+      _member = member_booking(ctx, class["id"])
+      waiting = user_fixture()
+      {:ok, _} = Organizations.ensure_legacy_membership_for_migration(waiting, :member)
+      {:ok, _} = Palee.Application.JoinClassWaitlist.call(ctx.context, waiting, class["id"])
+
+      conn = change(ctx, ctx.owner, class["id"], %{action: "cancel"})
+      assert json_response(conn, 200)
+      assert get_resp_header(conn, "x-palee-undo") == []
+    end
+
+    test "restore is undone by cancelling again while nobody booked", ctx do
+      {_conn, class} = create_class(ctx)
+
+      change(ctx, ctx.owner, class["id"], %{action: "cancel", reason: "Storm"})
+      |> json_response(200)
+
+      change(ctx, ctx.owner, class["id"], %{action: "restore"}) |> json_response(200)
+
+      undo(ctx)
+      assert %{cancel_reason: "Storm", cancelled_at: %DateTime{}} = slot(ctx, class["id"])
+      redo(ctx)
+      assert is_nil(slot(ctx, class["id"]).cancelled_at)
+    end
+  end
+
+  describe "class edits" do
+    test "an edit comes back; someone else's edit refuses the undo", ctx do
+      {_conn, class} = create_class(ctx)
+      path = "#{ctx.admin}/schedule/slots/#{class["id"]}"
+
+      conn = send_json(ctx.owner, :patch, path, edit(ctx, %{name: "Evening WOD", capacity: 12}))
+      assert json_response(conn, 200)
+      assert %{"action" => "class.update", "label" => "Evening WOD"} = offered(conn)
+
+      undo(ctx)
+      assert %{name: "Morning WOD", capacity: 10} = slot(ctx, class["id"])
+      redo(ctx)
+      assert %{name: "Evening WOD", capacity: 12} = slot(ctx, class["id"])
+
+      send_json(ctx.other, :patch, path, edit(ctx, %{name: "Noon WOD", capacity: 12}))
+      |> json_response(200)
+
+      assert %{"code" => "undo_conflict"} = undo(ctx, 409)
+      assert %{name: "Noon WOD"} = slot(ctx, class["id"])
+    end
+
+    test "a class created goes again; redo creates it again", ctx do
+      {conn, class} = create_class(ctx)
+      assert %{"action" => "class.create"} = offered(conn)
+
+      undo(ctx)
+      assert is_nil(slot(ctx, class["id"]))
+      redo(ctx)
+
+      assert [%{id: new_id}] = list_named(ctx, "Morning WOD")
+      refute new_id == class["id"]
+    end
+
+    test "a class someone booked meanwhile is not deleted by the undo of its create", ctx do
+      {_conn, class} = create_class(ctx)
+      _member = member_booking(ctx, class["id"])
+
+      assert %{"code" => "undo_conflict"} = undo(ctx, 409)
+      assert slot(ctx, class["id"])
+    end
+
+    test "a deleted class comes back with the same content", ctx do
+      {_conn, class} = create_class(ctx, %{name: "Lunch WOD"})
+      conn = send_json(ctx.owner, :delete, "#{ctx.admin}/schedule/slots/#{class["id"]}")
+      assert response(conn, 204)
+      assert %{"action" => "class.delete"} = offered(conn)
+
+      undo(ctx)
+      assert [%{name: "Lunch WOD", capacity: 10} = back] = list_named(ctx, "Lunch WOD")
+      assert DateTime.to_iso8601(back.scheduled_at) == tomorrow_at(7)
+
+      redo(ctx)
+      assert list_named(ctx, "Lunch WOD") == []
+    end
+  end
+
+  describe "WODs of a class" do
+    test "the class's WODs and «Τώρα» come back", ctx do
+      fran = workout_fixture(ctx.owner_user, %{title: "Fran"})
+      grace = workout_fixture(ctx.owner_user, %{title: "Grace"})
+      {_conn, class} = create_class(ctx, %{master_workout_id: fran.id})
+      first = slot(ctx, class["id"]).master_workout_id
+      path = "#{ctx.admin}/schedule/slots/#{class["id"]}"
+
+      conn = send_json(ctx.owner, :put, "#{path}/workouts", %{workout_ids: [first, grace.id]})
+      assert json_response(conn, 200)
+      assert %{"action" => "class.workouts_set"} = offered(conn)
+      [_first, second] = Palee.Scheduling.Domain.ClassWorkouts.ids(slot(ctx, class["id"]))
+
+      conn = send_json(ctx.owner, :put, "#{path}/live-workout", %{workout_id: second})
+      assert json_response(conn, 200)
+      assert %{"action" => "class.live_workout"} = offered(conn)
+
+      undo(ctx)
+      assert is_nil(slot(ctx, class["id"]).live_workout_id)
+      undo(ctx)
+      assert Palee.Scheduling.Domain.ClassWorkouts.ids(slot(ctx, class["id"])) == [first]
+      redo(ctx)
+      assert Palee.Scheduling.Domain.ClassWorkouts.ids(slot(ctx, class["id"])) == [first, second]
+    end
+  end
+
+  describe "class types" do
+    test "create, edit and delete come back", ctx do
+      conn = send_json(ctx.owner, :post, "#{ctx.admin}/class-types", %{name: "Yoga"})
+      %{"class_type" => %{"id" => id}} = json_response(conn, 201)
+      assert %{"action" => "class_type.create"} = offered(conn)
+
+      undo(ctx)
+      assert is_nil(Scheduling.get_class_type(ctx.context, id))
+      redo(ctx)
+      assert %{name: "Yoga"} = Scheduling.get_class_type(ctx.context, id)
+
+      send_json(ctx.owner, :patch, "#{ctx.admin}/class-types/#{id}", %{
+        name: "Hot Yoga",
+        sort_order: 3
+      })
+      |> json_response(200)
+
+      undo(ctx)
+      assert %{name: "Yoga"} = Scheduling.get_class_type(ctx.context, id)
+
+      send_json(ctx.owner, :delete, "#{ctx.admin}/class-types/#{id}") |> json_response(200)
+      assert is_nil(Scheduling.get_class_type(ctx.context, id))
+      undo(ctx)
+      assert %{name: "Yoga"} = Scheduling.get_class_type(ctx.context, id)
+    end
+  end
+
+  describe "day WODs" do
+    test "a day WOD set comes off and back; a removed one comes back", ctx do
+      fran = workout_fixture(ctx.owner_user, %{title: "Fran"})
+      date = Date.add(Organizations.local_today(ctx.organization.id), 2)
+      body = %{date: date, master_workout_id: fran.id}
+
+      conn = send_json(ctx.owner, :put, "#{ctx.admin}/schedule/day-workouts", body)
+      assert %{"day_workouts" => [%{"id" => _id}]} = json_response(conn, 200)
+      assert %{"action" => "day_workout.set"} = offered(conn)
+
+      undo(ctx)
+      assert Scheduling.DayWorkoutStore.list_rules(ctx.context, date, date) == []
+      redo(ctx)
+      assert [rule] = Scheduling.DayWorkoutStore.list_rules(ctx.context, date, date)
+
+      conn = send_json(ctx.owner, :delete, "#{ctx.admin}/schedule/day-workouts/#{rule.id}")
+      assert json_response(conn, 200)
+      assert %{"action" => "day_workout.delete"} = offered(conn)
+      undo(ctx)
+
+      assert [%{master_workout_id: workout_id}] =
+               Scheduling.DayWorkoutStore.list_rules(ctx.context, date, date)
+
+      assert workout_id == rule.master_workout_id
+    end
+  end
+
+  describe "trial settings" do
+    test "the settings before come back", ctx do
+      conn =
+        send_json(ctx.owner, :put, "#{ctx.admin}/trial-policy", %{
+          enabled: true,
+          seats_per_class: 3
+        })
+
+      assert json_response(conn, 200)
+      assert %{"action" => "trial_policy.update"} = offered(conn)
+
+      undo(ctx)
+      assert %{enabled: false, seats_per_class: 2} = Trials.policy(ctx.context)
+      redo(ctx)
+      assert %{enabled: true, seats_per_class: 3} = Trials.policy(ctx.context)
+    end
+  end
+
+  describe "appointment slots" do
+    test "a slot published goes again while nobody booked it", ctx do
+      conn =
+        send_json(ctx.owner, :post, "#{ctx.staff}/appointment-slots", %{
+          kind: "pt_session",
+          format: "one_to_one",
+          starts_at: tomorrow_at(9),
+          duration_minutes: 60
+        })
+
+      %{"slot" => %{"id" => id}} = json_response(conn, 201)
+      assert %{"action" => "appointment.slot_create"} = offered(conn)
+
+      undo(ctx)
+      assert %{cancelled_at: %DateTime{}} = Palee.Appointments.get_slot(ctx.context, id)
+      redo(ctx)
+
+      assert Enum.any?(
+               Palee.Appointments.list_slots(ctx.context, %{}),
+               &(is_nil(&1.cancelled_at) and &1.id != id)
+             )
+    end
+  end
+
+  defp list_named(ctx, name) do
+    ids =
+      Repo.all(
+        from(slot in Palee.Scheduling.ScheduledClass, where: slot.name == ^name, select: slot.id)
+      )
+
+    Scheduling.list_slots_by_ids(ctx.context, ids)
+  end
+end

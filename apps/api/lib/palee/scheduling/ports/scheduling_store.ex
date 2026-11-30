@@ -24,6 +24,8 @@ defmodule Palee.Scheduling.Ports.SchedulingStore do
               | {:error, :not_found | :class_type_archived | :invalid_class_type_replacement}
               | {:error, {:class_type_replacement_required, non_neg_integer()}}
               | {:error, Ecto.Changeset.t()}
+  @callback restore_class_type(TenantContext.t(), Ecto.UUID.t()) ::
+              {:ok, map()} | {:error, :not_found | :class_type_not_archived}
   @callback list_class_types(TenantContext.t(), keyword()) :: [map()]
   @callback get_class_type(TenantContext.t(), Ecto.UUID.t(), keyword()) :: map() | nil
   @callback create_slot(TenantContext.t(), map()) :: {:ok, map()} | {:error, Ecto.Changeset.t()}

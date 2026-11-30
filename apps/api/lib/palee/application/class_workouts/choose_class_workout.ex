@@ -39,6 +39,10 @@ defmodule Palee.Application.ClassWorkouts.ChooseClassWorkout do
         slot_id: slot.id
       })
 
+      # ADR-860: a coach's choice for someone can be taken back.
+      if Keyword.has_key?(opts, :booking_id),
+        do: Palee.Application.Undo.Scheduling.ClassWorkouts.offer_choice(slot, booking, updated)
+
       {:ok, updated}
     end
   end

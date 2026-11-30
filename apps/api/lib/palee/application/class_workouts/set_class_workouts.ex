@@ -23,6 +23,12 @@ defmodule Palee.Application.ClassWorkouts.SetClassWorkouts do
       case Scheduling.set_class_workouts(context, slot.id, Enum.map(filed, & &1.id)) do
         {:ok, updated} ->
           announce(updated)
+          # ADR-860: the class's WODs as they were can come back.
+          Palee.Application.Undo.Scheduling.ClassWorkouts.offer_change(
+            slot,
+            Scheduling.get_slot(context, slot.id)
+          )
+
           {:ok, updated}
 
         error ->

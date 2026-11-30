@@ -14,6 +14,7 @@ defmodule Palee.Application.ChangeClassState do
   """
 
   alias Palee.Application.{
+    ClassCancelNotices,
     ClassLocation,
     PromoteClassWaitlist,
     ScheduleRealtime,
@@ -22,7 +23,7 @@ defmodule Palee.Application.ChangeClassState do
     WithdrawBooking
   }
 
-  alias Palee.{Notifications, Scheduling}
+  alias Palee.Scheduling
   alias Palee.Scheduling.Domain.ClassState
 
   @release_reason "Class cancelled"
@@ -37,6 +38,15 @@ defmodule Palee.Application.ChangeClassState do
          :ok <- refusal(plans, resolved),
          {:ok, outcome} <- apply_plans(context, plans, resolved, action) do
       after_commit(context, outcome, action, now)
+      # ADR-860: the classes it changed can be put back as they were.
+      Palee.Application.Undo.Scheduling.ClassState.offer(
+        context,
+        outcome,
+        plans,
+        resolved,
+        action
+      )
+
       {:ok, summary(outcome, plans, action)}
     end
   end
@@ -132,29 +142,20 @@ defmodule Palee.Application.ChangeClassState do
     end
   end
 
+  # ADR-860: what reaches members and other systems about a cancel waits
+  # out the undo hold (`ClassCancelNotices`); the visits go back at once.
   defp after_commit(context, outcome, action, now) do
-    Enum.each(outcome.released, fn {booking, slot} ->
+    Enum.each(outcome.released, fn {booking, _slot} ->
       WithdrawBooking.reconcile_now(context, booking, false, @release_reason)
-
-      Palee.DomainEvents.publish(:booking_cancelled, %{
-        organization_id: context.organization_id,
-        scheduled_class_id: slot.id,
-        booking_id: booking.id,
-        user_id: booking.user_id,
-        kind: Map.get(booking, :kind) || "member",
-        by: :staff,
-        previous_status: Map.get(booking, :status),
-        guest_name: Map.get(booking, :guest_name),
-        at: now
-      })
     end)
 
     Enum.each(outcome.changed, fn slot ->
-      if action == :cancel, do: class_gone(context, slot.id, now)
       ScheduleRealtime.broadcast("slot_updated", slot)
       # A resumed or restored class may take its waitlist again.
       if action in [:resume, :restore], do: PromoteClassWaitlist.call(context, slot.id)
     end)
+
+    if action == :cancel, do: ClassCancelNotices.hold(context, outcome.changed, outcome.released)
 
     Enum.each(outcome.deleted, fn slot ->
       class_gone(context, slot.id, now)
@@ -165,7 +166,6 @@ defmodule Palee.Application.ChangeClassState do
       })
     end)
 
-    notify_members(context, outcome.released)
     track(context, outcome, action)
   end
 
@@ -191,24 +191,6 @@ defmodule Palee.Application.ChangeClassState do
       scheduled_class_id: slot_id,
       at: now
     })
-  end
-
-  # Members hear once per class; a trial's person hears through the trial.
-  defp notify_members(context, released) do
-    released
-    |> Enum.filter(fn {booking, _slot} -> (Map.get(booking, :kind) || "member") == "member" end)
-    |> Enum.uniq_by(fn {booking, slot} -> {booking.user_id, slot.id} end)
-    |> Enum.each(fn {booking, slot} ->
-      Notifications.process_event("class_cancelled", %{
-        user_id: booking.user_id,
-        organization_id: context.organization_id,
-        scheduled_class_id: slot.id,
-        class_name: slot.name,
-        class_starts_at: slot.scheduled_at,
-        cancelled_at: slot.cancelled_at,
-        reason: slot.cancel_reason
-      })
-    end)
   end
 
   defp summary(outcome, plans, action) do

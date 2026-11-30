@@ -107,6 +107,10 @@ defmodule PaleeWeb.ClassStateTest do
     assert slot["cancel_reason"] == "Water leak"
     assert Scheduling.get_slot(context, first.id).bookings == []
 
+    # ADR-860: members hear it once the undo hold has passed.
+    assert [] = member.id |> Notifications.list_for_user() |> only("class_cancelled")
+    Oban.drain_queue(queue: :notifications, with_scheduled: true)
+
     assert [%{type: "class_cancelled", payload: payload}] =
              member.id |> Notifications.list_for_user() |> only("class_cancelled")
 

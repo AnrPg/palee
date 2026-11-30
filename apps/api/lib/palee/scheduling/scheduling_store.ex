@@ -41,6 +41,9 @@ defmodule Palee.Scheduling.SchedulingStore do
   def archive_class_type(_id, _replacement_id), do: missing_tenant()
 
   @impl true
+  def restore_class_type(context, id), do: tenant_call(context, :restore_class_type, [id])
+
+  @impl true
   def list_class_types(context, opts), do: tenant_call(context, :list_class_types, [opts])
 
   def list_class_types(%{organization_id: _} = context), do: list_class_types(context, [])

@@ -2,7 +2,14 @@ defmodule Palee.Application.CreateClassType do
   alias Palee.Scheduling
   alias Palee.Scheduling.Domain.ClassTypeNaming
 
-  def call(context, params), do: Scheduling.create_class_type(context, attrs(params))
+  def call(context, params) do
+    with {:ok, type} <- Scheduling.create_class_type(context, attrs(params)) do
+      # ADR-860: a type just created can go again.
+      Palee.Application.Undo.Scheduling.ClassTypes.offer_create(type)
+      {:ok, type}
+    end
+  end
+
   def call(params), do: Scheduling.create_class_type(attrs(params))
 
   defp attrs(params) do

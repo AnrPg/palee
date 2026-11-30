@@ -49,9 +49,12 @@ defmodule Palee.Application.UpdateScheduledSlot do
          {:ok, resolved} <- SeriesScope.resolve(context, id, scope),
          :ok <- ClassSpace.check_edit(context, id, params, resolved),
          before = placements([resolved.current | resolved.targets]),
+         as_they_were = as_they_were(context, resolved),
          {:ok, {slot, others}} <- update(context, params, resolved),
          {:ok, [slot | others]} <- inherit_day_workout(context, [slot | others]) do
       Enum.each([slot | others], &after_update(context, &1, before))
+      # ADR-860: each class can get back the values it had.
+      Palee.Application.Undo.Scheduling.ClassEdits.offer_update(context, resolved, as_they_were)
       {:ok, %{slot: slot, updated_count: 1 + length(others)}}
     end
   end
@@ -142,6 +145,16 @@ defmodule Palee.Application.UpdateScheduledSlot do
     # A larger capacity may admit waitlisted members (ADR-097).
     PromoteClassWaitlist.call(context, slot.id)
     announce_move(context, slot, Map.get(before, slot.id))
+  end
+
+  defp as_they_were(context, resolved) do
+    if Palee.Undo.replaying?(),
+      do: [],
+      else:
+        Scheduling.list_slots_by_ids(
+          context,
+          Enum.map([resolved.current | resolved.targets], & &1.id)
+        )
   end
 
   # ADR-392: where and when each class was before the edit.
