@@ -24,6 +24,7 @@ defmodule Palee.Application.Perks do
   """
 
   alias Palee.Application.{BoxPhotoCovers, CoveringBranches, PerkPresenter, TrackAnalyticsEvent}
+  alias Palee.Application.Undo.Shop.Perks, as: UndoPerks
   alias Palee.{Facility, Finance, Organizations, Perks}
   alias Palee.Perks.Rules
 
@@ -87,6 +88,7 @@ defmodule Palee.Application.Perks do
            ) do
       BoxPhotoCovers.settle(context, nil, perk.logo_media_id)
       track("perk_created", context, perk)
+      UndoPerks.offer_create(perk)
       {:ok, PerkPresenter.staff(context, perk, today(context))}
     end
   end
@@ -119,6 +121,8 @@ defmodule Palee.Application.Perks do
 
       if updated.current_version != perk.current_version,
         do: track("perk_versioned", context, updated)
+
+      UndoPerks.offer_update(perk, updated)
 
       {:ok, PerkPresenter.staff(context, updated, today)}
     end
@@ -190,11 +194,18 @@ defmodule Palee.Application.Perks do
          do: step(context, perk, step, event)
   end
 
+  @doc "ADR-860, undo only: a first publish taken back while nobody claimed it."
+  def unpublish(context, id), do: simple_step(context, id, :unpublish, nil)
+
+  @doc "ADR-860, undo only: «Λήξη» taken back, to `status` (published or paused)."
+  def reopen(context, id, status), do: simple_step(context, id, {:reopen, status}, nil)
+
   defp step(context, perk, step, event) do
     today = today(context)
 
     with {:ok, updated} <- Perks.transition(context, perk, step, DateTime.utc_now(), today) do
-      track(event, context, updated)
+      if event, do: track(event, context, updated)
+      UndoPerks.offer_step(step, perk, updated)
       {:ok, PerkPresenter.staff(context, updated, today)}
     end
   end
@@ -222,14 +233,24 @@ defmodule Palee.Application.Perks do
          {:ok, result} <- Perks.add_codes(context, perk.id, input) do
       stats = Map.get(Perks.code_stats(context, [perk.id]), perk.id, %{total: 0, free: 0})
       track("perk_codes_added", context, perk)
+      UndoPerks.offer_codes(perk, result.codes)
 
       {:ok,
-       Map.merge(result, %{
+       Map.merge(Map.delete(result, :codes), %{
          total: stats.total,
          free: stats.free,
          low: Perks.pool_low?(Map.from_struct(perk.version.redemption), stats.free)
        })}
     end
+  end
+
+  @doc "ADR-860, undo only: takes codes an upload added out of the pool, while none is claimed."
+  def remove_codes(context, id, codes) when is_list(codes) do
+    with {:ok, perk} <- fetch(context, id),
+         :ok <- CoveringBranches.authorize(context, CoveringBranches.of_row(perk)),
+         :ok <- pool_perk(perk),
+         {:ok, removed} <- Perks.remove_codes(context, perk.id, codes),
+         do: {:ok, %{removed: removed}}
   end
 
   defp pool_perk(%{redemption_method: "code_pool"}), do: :ok
@@ -308,6 +329,7 @@ defmodule Palee.Application.Perks do
              usable(context, perk, claim)
            end) do
       track_claim("perk_redeemed", context, perk, claim, %{via: "staff"})
+      UndoPerks.offer_use(perk, claim)
       {:ok, PerkPresenter.staff_claim(claim)}
     end
   end
@@ -318,8 +340,20 @@ defmodule Palee.Application.Perks do
          {:ok, %{perk: perk, claim: claim}} <-
            Perks.revoke_claim(context, claim_id, context.user_id, DateTime.utc_now()) do
       track_claim("perk_claim_revoked", context, perk, claim, %{})
+      UndoPerks.offer_revoke(perk, claim)
       {:ok, PerkPresenter.staff_claim(claim)}
     end
+  end
+
+  @doc """
+  ADR-860, undo only: a claim marked used (`from: :used`) or revoked
+  (`:revoked`) is open again, while it is as that action left it (`at`; for
+  a revocation, nobody took its place: `claims_count`).
+  """
+  def reopen_claim(context, claim_id, from, at, claims_count \\ nil) do
+    with {:ok, _perk} <- claim_perk(context, claim_id),
+         {:ok, %{claim: claim}} <- Perks.reopen_claim(context, claim_id, from, at, claims_count),
+         do: {:ok, PerkPresenter.staff_claim(claim)}
   end
 
   defp claim_perk(context, claim_id) do

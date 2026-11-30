@@ -33,6 +33,7 @@ defmodule PaleeWeb.RouteUndo do
     shop.order_refund
   )
 
+  # shop.product_promote: a club post members (or the public feed) already saw.
   @never ~w(
     undo.undo undo.redo
     box_review.reply box_review.report box_screen.pairing_code business.activation_request
@@ -44,7 +45,7 @@ defmodule PaleeWeb.RouteUndo do
     integration.email_list_sync integration.key_create integration.key_revoke
     integration.key_rotate integration.unsubscribe_url_rotate integration.webhook_secret_rotate
     lead.import member.leave_undo message.cancel message.retry message.send metric.reset_undo
-    organization.archive organization.transfer website.domain_instructions
+    organization.archive organization.transfer shop.product_promote website.domain_instructions
   )
 
   @pending ~w(
@@ -81,18 +82,15 @@ defmodule PaleeWeb.RouteUndo do
     member.class_placement member.coach_scope_change member.guest_create
     member.home_branch_change member.leave_record member.programming member.remove
     member.risk_contacted member.risk_snooze member.role_change member.status_reset
-    member.status_set member.update metric.reset nutrition_plan.save perk.claim_revoke
-    perk.claim_use perk.codes_add perk.create perk.delete perk.expire perk.pause perk.publish
-    perk.update programme.archive programme.cover_remove programme.cover_set programme.create
+    member.status_set member.update metric.reset nutrition_plan.save perk.delete
+    programme.archive programme.cover_remove programme.cover_set programme.create
     programme.publish programme.restore programme.review_moderate programme.update
     public_profile.photo_add public_profile.publish public_profile.unpublish
     public_profile.update rank.award rank.revoke rank.skill_check rank.skills_batch
     rank_ladder.create rank_ladder.delete rank_ladder.update review.status review_asks.update
     role_access.change scale_levels.update scaling_suggestion.approve
     scaling_suggestion.dismiss settings.ai settings.onboarding settings.recipe_apply
-    settings.time_zone settings.update shop.pricing_target shop.product_create
-    shop.product_promote shop.product_status shop.product_update shop.promotion_code_update
-    shop.stock_movement shop.variant_archive shop.variant_create shop.variant_update
+    settings.time_zone settings.update
     space.cleaning_point_add space.cleaning_point_delete space.cleaning_point_update
     space.cleaning_points_order space.create space.photo_add space.photo_delete
     space.photo_update space.photos_order space.settings_update space.unavailable

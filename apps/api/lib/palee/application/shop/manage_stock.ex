@@ -13,6 +13,8 @@ defmodule Palee.Application.Shop.ManageStock do
   """
 
   alias Palee.Application.Shop.{ManageCatalog, Observability}
+  alias Palee.Application.Undo.Shop, as: UndoShop
+  alias Palee.Application.Undo.Shop.Variants
   alias Palee.{Identity, Organizations, Shop}
 
   @doc "Records one movement on a variant; returns the variant with its stock and the ledger rows."
@@ -20,12 +22,14 @@ defmodule Palee.Application.Shop.ManageStock do
     params = normalize(params)
 
     with %{} = variant <- Shop.get_variant(context, variant_id) || {:error, :not_found},
-         {:ok, _product} <- ManageCatalog.get(context, variant.product_id),
+         {:ok, product} <- ManageCatalog.get(context, variant.product_id),
          {:ok, movements} <- movements(context, variant, params),
          :ok <- authorize(context, movements),
+         waiting = UndoShop.waiting(context, [variant.id]),
          {:ok, %{movements: rows}} <- Shop.apply_movements(context, movements) do
       Observability.stock_moved(context, rows)
       ManageCatalog.alert_stock(context, Shop.refresh_stock_status(context, [variant.id]))
+      Variants.offer_movement(context, product, variant, params, rows, waiting)
       {:ok, %{variant: Shop.get_variant(context, variant.id), movements: rows}}
     else
       {:error, {reason, _at}} when is_atom(reason) -> {:error, reason}

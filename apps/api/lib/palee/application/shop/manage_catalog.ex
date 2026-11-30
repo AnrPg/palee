@@ -24,6 +24,8 @@ defmodule Palee.Application.Shop.ManageCatalog do
   alias Palee.Application.{CoveringBranches, GoLive}
   alias Palee.Application.Fiscal.SoldItemTax
   alias Palee.Application.Shop.{Observability, ProductMedia}
+  alias Palee.Application.Undo.Shop, as: UndoShop
+  alias Palee.Application.Undo.Shop.{Products, Variants}
   alias Palee.Shop
 
   @price_fields [:price_cents, :compare_at_price_cents, :cost_price_cents, :currency]
@@ -135,6 +137,7 @@ defmodule Palee.Application.Shop.ManageCatalog do
             previous: :draft
           })
 
+      Products.offer_create(product)
       {:ok, product}
     else
       [] -> {:error, :product_has_no_variants}
@@ -236,6 +239,7 @@ defmodule Palee.Application.Shop.ManageCatalog do
          {:ok, attrs} <- options_change(product, attrs, plan),
          {:ok, status} <- optional_status(params[:status]),
          :ok <- still_publishable(context, product, attrs),
+         waiting = UndoShop.waiting(context, Enum.map(product.variants, & &1.id)),
          {:ok, {saved, changes}} <-
            Shop.transaction(context, fn ->
              with {:ok, _saved} <- Shop.save_product(context, id, attrs),
@@ -264,6 +268,7 @@ defmodule Palee.Application.Shop.ManageCatalog do
           Shop.refresh_stock_status(context, Enum.map(saved.variants, & &1.id))
         )
 
+      Products.offer_update(context, product, saved, waiting)
       {:ok, saved}
     end
   end
@@ -430,6 +435,7 @@ defmodule Palee.Application.Shop.ManageCatalog do
         previous: product.status
       })
 
+      Products.offer_status(product, saved)
       {:ok, saved}
     end
   end
@@ -476,10 +482,17 @@ defmodule Palee.Application.Shop.ManageCatalog do
          {:ok, product} <- get(context, product_id),
          :ok <- CoveringBranches.authorize(context, CoveringBranches.of_row(product)),
          {:ok, before} <- existing_variant(product, variant_id),
+         waiting = UndoShop.waiting(context, List.wrap(variant_id)),
          {:ok, saved} <- write_variant(context, product, before, params) do
       if price_changed?(before, saved), do: Observability.price_changed(context, before, saved)
       _ = alert_stock(context, Shop.refresh_stock_status(context, [saved.id]))
-      {:ok, Shop.get_variant(context, saved.id)}
+      variant = Shop.get_variant(context, saved.id)
+
+      if before,
+        do: Variants.offer_update(context, product, before, variant, waiting),
+        else: Variants.offer_create(product, variant)
+
+      {:ok, variant}
     end
   end
 
@@ -512,8 +525,29 @@ defmodule Palee.Application.Shop.ManageCatalog do
   def archive_variant(context, product_id, variant_id, now \\ DateTime.utc_now()) do
     with {:ok, product} <- get(context, product_id),
          :ok <- CoveringBranches.authorize(context, CoveringBranches.of_row(product)),
-         {:ok, %{}} <- existing_variant(product, variant_id) do
-      Shop.save_variant(context, variant_id, %{archived_at: now})
+         {:ok, %{archived_at: nil}} <- existing_variant(product, variant_id),
+         {:ok, archived} <- Shop.save_variant(context, variant_id, %{archived_at: now}) do
+      Variants.offer_archive(product, archived)
+      {:ok, archived}
+    else
+      {:ok, %{archived_at: %DateTime{}} = archived} -> {:ok, archived}
+      error -> error
+    end
+  end
+
+  @doc """
+  ADR-860, undo only: brings an archived variant back, while its option
+  values still fit the product's options.
+  """
+  def restore_variant(context, product_id, variant_id) do
+    with {:ok, product} <- get(context, product_id),
+         :ok <- CoveringBranches.authorize(context, CoveringBranches.of_row(product)),
+         {:ok, %{archived_at: %DateTime{}} = variant} <- existing_variant(product, variant_id),
+         {:ok, _values} <- Shop.validate_option_values(product.options, variant.option_values) do
+      Shop.save_variant(context, variant_id, %{archived_at: nil})
+    else
+      {:ok, %{archived_at: nil} = live} -> {:ok, live}
+      error -> error
     end
   end
 

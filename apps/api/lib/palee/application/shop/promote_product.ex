@@ -76,8 +76,11 @@ defmodule Palee.Application.Shop.PromoteProduct do
 
   @doc "Changes a code's discount, window, cap or `active` (to switch it off)."
   def update_code(context, id, params) do
+    before = Shop.get_promotion_code(context, id, by: :id)
+
     with {:ok, code} <-
            Shop.save_promotion_code(context, id, Map.take(params, @code_fields ++ [:active])) do
+      if before, do: Palee.Application.Undo.Shop.Products.offer_code(before, code)
       {:ok, Map.put(code, :status, Shop.promotion_status(code, DateTime.utc_now()))}
     end
   end

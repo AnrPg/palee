@@ -37,6 +37,8 @@ defmodule Palee.Perks do
   defdelegate claim(context, perk_id, user_id, decide), to: PerkStore
   defdelegate use_claim(context, claim_id, via, actor_id, at, check), to: PerkStore
   defdelegate revoke_claim(context, claim_id, actor_id, at), to: PerkStore
+  defdelegate reopen_claim(context, claim_id, from, at, claims_count), to: PerkStore
+  defdelegate remove_codes(context, perk_id, codes), to: PerkStore
   defdelegate rotate_token(context, claim_id, user_id, token_hash), to: PerkStore
   defdelegate get_claim(context, id), to: PerkStore
   defdelegate list_member_claims(context, user_id), to: PerkStore
@@ -60,7 +62,7 @@ defmodule Palee.Perks do
   @doc """
   Adds codes (a list, or `{:csv, text}` read by its first column) to a
   perk's pool, normalised like Finance's discount codes:
-  `{:ok, %{added, duplicates}}`.
+  `{:ok, %{added, duplicates, codes}}` (`codes`: the ones added).
   """
   def add_codes(context, perk_id, {:csv, csv}) do
     with {:ok, codes} <- CodeImport.parse(csv), do: add_codes(context, perk_id, codes)
@@ -68,8 +70,8 @@ defmodule Palee.Perks do
 
   def add_codes(context, perk_id, codes) when is_list(codes) do
     with {:ok, unique} <- PerkCode.normalize_all(codes),
-         {:ok, %{added: added}} <- PerkStore.add_codes(context, perk_id, unique),
-         do: {:ok, %{added: added, duplicates: length(codes) - added}}
+         {:ok, %{added: added, codes: new}} <- PerkStore.add_codes(context, perk_id, unique),
+         do: {:ok, %{added: added, duplicates: length(codes) - added, codes: new}}
   end
 
   def editable_fields, do: Perk.editable_fields()
