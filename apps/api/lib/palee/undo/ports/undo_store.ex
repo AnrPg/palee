@@ -16,6 +16,11 @@ defmodule Palee.Undo.Ports.UndoStore do
               entry() | nil
   @doc "Marks the person's undone rows `discarded` (a newer action)."
   @callback discard_redos(Ecto.UUID.t()) :: non_neg_integer()
+  @doc """
+  Runs `fun` in one database transaction: `{:ok, value}` keeps everything it
+  wrote, `{:error, reason}` takes all of it back. A raise takes it back too.
+  """
+  @callback atomically((-> {:ok, term()} | {:error, term()})) :: {:ok, term()} | {:error, term()}
   @doc "Deletes rows that expired before `now`."
   @callback prune(DateTime.t()) :: non_neg_integer()
 end

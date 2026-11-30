@@ -26,21 +26,23 @@ defmodule Palee.Application.UndoOperations do
     Undo.Workouts
   ]
 
-  def areas, do: @areas
+  # Tests add an area of their own (an operation that fails halfway).
+  def areas, do: @areas ++ Application.get_env(:palee, :undo_extra_areas, [])
 
   @doc "activity key => operation names, over every area."
   def reversible_keys do
-    Enum.reduce(@areas, %{}, fn area, acc -> Map.merge(acc, area.reversible_keys()) end)
+    Enum.reduce(areas(), %{}, fn area, acc -> Map.merge(acc, area.reversible_keys()) end)
   end
 
   @doc "The names an offer may use."
-  def names, do: Enum.flat_map(@areas, &Undo.Area.operations/1)
+  def names, do: Enum.flat_map(areas(), &Undo.Area.operations/1)
 
-  def known?(name), do: is_binary(name) and Enum.any?(@areas, &(name in Undo.Area.operations(&1)))
+  def known?(name),
+    do: is_binary(name) and Enum.any?(areas(), &(name in Undo.Area.operations(&1)))
 
   @spec run(String.t(), map(), map()) :: {:ok, map()} | {:error, term()}
   def run(name, args, context) when is_binary(name) and is_map(args) do
-    case Enum.find(@areas, &(name in Undo.Area.operations(&1))) do
+    case Enum.find(areas(), &(name in Undo.Area.operations(&1))) do
       nil -> {:error, :unknown_undo_operation}
       area -> area.run(name, args, context)
     end

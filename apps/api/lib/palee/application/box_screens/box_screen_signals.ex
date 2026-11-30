@@ -39,6 +39,6 @@ defmodule Palee.Application.BoxScreens.BoxScreenSignals do
   def disconnect(screen_id), do: publish({:box_screen_disconnect, %{screen_id: screen_id}})
 
   defp publish(message) do
-    Phoenix.PubSub.broadcast(Palee.PubSub, @topic, message)
+    Palee.AfterCommit.broadcast(Palee.PubSub, @topic, message)
   end
 end

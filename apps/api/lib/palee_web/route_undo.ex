@@ -49,11 +49,14 @@ defmodule PaleeWeb.RouteUndo do
   # WOD takes its classes, series and assignments and tells their members; a
   # published programme version is frozen and delivered to buyers; an
   # injury warning acknowledged only records that the coach saw it.
-  # Settings (ADR-860): saving an email list syncs the members to the provider
-  # at once; a photo upload is a step (the photo joins the page with
-  # public_profile.update, whose undo covers it); a custom domain added or
-  # removed reaches DNS, the Ingress and its certificate, and adding it again
-  # draws a new verification token; machine translation runs a paid AI call.
+  # Settings (ADR-860):
+  #   * integration.email_list_save syncs the members to the outside provider at once;
+  #   * public_profile.photo_add is an upload step, not a change: the photo joins
+  #     the page only with public_profile.update, whose undo covers it;
+  #   * website.domain_add / domain_remove reach DNS, the Ingress and its
+  #     certificate, and adding a host again draws a new verification token;
+  #   * website.translations_machine reaches no one: it is a paid AI call, and an
+  #     undo would throw away what was paid for.
   @never ~w(
     undo.undo undo.redo
     workout_type.merge workout.delete programme.publish

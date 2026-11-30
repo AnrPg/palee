@@ -230,7 +230,7 @@ defmodule Palee.Application.SubmitBooking do
   end
 
   defp broadcast_submission(booking) do
-    Phoenix.PubSub.broadcast(
+    Palee.AfterCommit.broadcast(
       Palee.PubSub,
       "booking:submitted",
       {:booking_submitted, booking}
@@ -298,7 +298,7 @@ defmodule Palee.Application.SubmitBooking do
 
   @doc false
   def broadcast_booking_event(%{auto_approve: true}, booking) do
-    Phoenix.PubSub.broadcast(
+    Palee.AfterCommit.broadcast(
       Palee.PubSub,
       "booking:resolved",
       {:booking_resolved, booking}

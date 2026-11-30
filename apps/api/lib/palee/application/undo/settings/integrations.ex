@@ -1,12 +1,13 @@
 defmodule Palee.Application.Undo.Settings.Integrations do
   @moduledoc """
   ADR-860: undo of the box's integrations and messaging settings: a webhook
-  endpoint's address, events, description or switch; the SMS/Viber
+  endpoint's events, description or switch; the SMS/Viber
   connection's senders, channels, budget and quiet hours; the box's wording
   of a message; an automation recipe.
 
   Secrets never go into an undo: a save that sets a credential, rotates
-  the webhook address or changes the provider offers nothing, and an
+  the webhook address or changes the provider offers nothing; a webhook's
+  URL (it often carries a token) is never stored, labelled or offered; an
   endpoint deleted or created (its signing secret) is not undone. An
   automation switched off that cancelled queued messages offers nothing:
   those messages cannot be queued again.
@@ -20,7 +21,8 @@ defmodule Palee.Application.Undo.Settings.Integrations do
   alias Palee.Application.Undo.Settings.Fields
   alias Palee.{Automations, Channels, Integrations}
 
-  @endpoint_fields ~w(url events description status)
+  # Never the URL: it often carries a token (Zapier, Slack), like a secret.
+  @endpoint_fields ~w(events description status)
   @connection_fields ~w(account_mode account_id base_url sms_sender viber_sender whatsapp_sender
                         channels channel_order default_country monthly_budget_cents quiet_start
                         quiet_end)
@@ -41,17 +43,28 @@ defmodule Palee.Application.Undo.Settings.Integrations do
 
   # ── Offers ──────────────────────────────────────────────────────────────
 
-  @doc "An endpoint's fields the change touched."
-  def offer_webhook({:ok, before}, endpoint) do
+  @doc """
+  An endpoint's events, description or switch the change touched. A new
+  address is treated like a rotated secret (it often carries a token):
+  nothing is offered, and the label is the description or the host only.
+  """
+  def offer_webhook({:ok, %{url: url} = before}, %{url: url} = endpoint) do
     Fields.offer(
       "integration.webhook_restore",
       %{"id" => endpoint.id},
       Fields.changed(endpoint_view(before), endpoint_view(endpoint), @endpoint_fields),
-      endpoint.url
+      endpoint_label(endpoint)
     )
   end
 
   def offer_webhook(_before, _endpoint), do: :ok
+
+  defp endpoint_label(%{description: description})
+       when is_binary(description) and description != "",
+       do: description
+
+  defp endpoint_label(%{url: url}) when is_binary(url), do: URI.parse(url).host
+  defp endpoint_label(_endpoint), do: nil
 
   @doc "The connection's plain settings, unless the save touched a credential or the provider."
   def offer_connection(nil, _params, _now), do: :ok
