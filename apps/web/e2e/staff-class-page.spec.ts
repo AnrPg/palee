@@ -302,7 +302,7 @@ test.describe("Staff class page", () => {
     await expect(chips).toHaveCount(2);
     await expect(chips.first()).toContainText("Push day");
     await expect(chips.first().getByTestId("class-wod-live")).toHaveText("Now");
-    await expect(dialog.getByTestId("class-wod-add-more")).toHaveText("+ WOD");
+    await expect(dialog.getByTestId("class-wod-add-more")).toHaveText("+ Add a WOD");
 
     // Another WOD opens in full; «Now» stays where it is.
     await expect(chips.nth(1)).toBeVisible();

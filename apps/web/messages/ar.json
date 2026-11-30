@@ -20718,7 +20718,7 @@
   },
   "ClassWods": {
     "addWod": "إضافة WOD إلى الحصة",
-    "addWodChip": "+ WOD",
+    "addWodChip": "+ أضف WOD",
     "backTo": "العودة إليه",
     "classWodsLabel": "تمارين WOD للحصة",
     "coachSetYou": "وضعك المدرب على {title}. يمكنك تغييره.",

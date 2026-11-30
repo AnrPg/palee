@@ -20718,7 +20718,7 @@
   },
   "ClassWods": {
     "addWod": "WOD zum Kurs hinzufügen",
-    "addWodChip": "+ WOD",
+    "addWodChip": "+ WOD hinzufügen",
     "backTo": "Zurück dazu",
     "classWodsLabel": "Die WODs des Kurses",
     "coachSetYou": "Dein Coach hat dich bei {title} eingetragen. Du kannst es ändern.",

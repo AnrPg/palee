@@ -20718,7 +20718,7 @@
   },
   "ClassWods": {
     "addWod": "Добавить WOD в занятие",
-    "addWodChip": "+ WOD",
+    "addWodChip": "+ Добавить WOD",
     "backTo": "Вернуться",
     "classWodsLabel": "WOD занятия",
     "coachSetYou": "Тренер выбрал для тебя {title}. Можно изменить.",
