@@ -60,6 +60,13 @@ defmodule Palee.Notifications do
     to: Palee.Notifications.Domain.PushDeliveryOutcome,
     as: :classify
 
+  @doc "ADR-860: whether the person already got the notification keyed `key`."
+  def has_dedupe_key?(user_id, key) when is_binary(user_id) and is_binary(key),
+    do:
+      NotificationStore.with_user_context(%{user_id: user_id}, fn ->
+        NotificationStore.has_dedupe_key?(user_id, key)
+      end)
+
   def list_for_user(user_id),
     do:
       NotificationStore.with_user_context(%{user_id: user_id}, fn ->

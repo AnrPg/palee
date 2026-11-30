@@ -28,7 +28,13 @@ defmodule Palee.Application.ChangeClassState do
 
   @release_reason "Class cancelled"
 
-  def call(%{organization_id: _} = context, id, params) do
+  @doc """
+  `promote_waitlist: false` leaves a resumed or restored class's waitlist
+  for the caller (ADR-860: an undone cancel gives its places back first).
+  """
+  def call(context, id, params, opts \\ [])
+
+  def call(%{organization_id: _} = context, id, params, opts) do
     with {:ok, action} <- ClassState.action(value(params, :action)),
          {:ok, scope} <- SeriesScope.read(params),
          :ok <- ClassLocation.authorize_class(context, id),
@@ -37,7 +43,7 @@ defmodule Palee.Application.ChangeClassState do
          plans = plans(context, resolved, action, now, reason(params)),
          :ok <- refusal(plans, resolved),
          {:ok, outcome} <- apply_plans(context, plans, resolved, action) do
-      after_commit(context, outcome, action, now)
+      after_commit(context, outcome, action, now, opts)
       # ADR-860: the classes it changed can be put back as they were.
       Palee.Application.Undo.Scheduling.ClassState.offer(
         context,
@@ -51,7 +57,7 @@ defmodule Palee.Application.ChangeClassState do
     end
   end
 
-  def call(_id, _params), do: {:error, :organization_context_required}
+  def call(_context, _id, _params, _opts), do: {:error, :organization_context_required}
 
   defp plans(context, resolved, action, now, reason) do
     reached = SeriesScope.reached(resolved)
@@ -144,7 +150,7 @@ defmodule Palee.Application.ChangeClassState do
 
   # ADR-860: what reaches members and other systems about a cancel waits
   # out the undo hold (`ClassCancelNotices`); the visits go back at once.
-  defp after_commit(context, outcome, action, now) do
+  defp after_commit(context, outcome, action, now, opts) do
     Enum.each(outcome.released, fn {booking, _slot} ->
       WithdrawBooking.reconcile_now(context, booking, false, @release_reason)
     end)
@@ -152,7 +158,8 @@ defmodule Palee.Application.ChangeClassState do
     Enum.each(outcome.changed, fn slot ->
       ScheduleRealtime.broadcast("slot_updated", slot)
       # A resumed or restored class may take its waitlist again.
-      if action in [:resume, :restore], do: PromoteClassWaitlist.call(context, slot.id)
+      if action in [:resume, :restore] and Keyword.get(opts, :promote_waitlist, true),
+        do: PromoteClassWaitlist.call(context, slot.id)
     end)
 
     if action == :cancel, do: ClassCancelNotices.hold(context, outcome.changed, outcome.released)

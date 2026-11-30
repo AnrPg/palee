@@ -189,6 +189,73 @@ defmodule PaleeWeb.Undo.SchedulingUndoTest do
                |> Enum.filter(&(&1.type == "class_restored"))
     end
 
+    test "the undo gives the released places back before the waitlist moves", ctx do
+      {_conn, class} = create_class(ctx, %{capacity: 1})
+      member = member_booking(ctx, class["id"])
+      change(ctx, ctx.owner, class["id"], %{action: "cancel"}) |> json_response(200)
+
+      # Someone is put on the cancelled class's waitlist meanwhile.
+      waiting = user_fixture()
+      {:ok, _} = Organizations.ensure_legacy_membership_for_migration(waiting, :member)
+
+      Repo.insert!(%Palee.Scheduling.Booking{
+        organization_id: ctx.organization.id,
+        scheduled_class_id: class["id"],
+        user_id: waiting.id,
+        status: :waitlisted,
+        waitlisted_at: DateTime.utc_now()
+      })
+
+      undo(ctx)
+      statuses = Map.new(slot(ctx, class["id"]).bookings, &{&1.user_id, &1.status})
+      assert statuses[member.id] == :approved
+      assert statuses[waiting.id] == :waitlisted
+    end
+
+    test "after the hold, only members who got the cancel notice hear it is back", ctx do
+      {_conn, class} = create_class(ctx)
+      member = member_booking(ctx, class["id"])
+      change(ctx, ctx.owner, class["id"], %{action: "cancel"}) |> json_response(200)
+
+      # The hold is over but the held job has not run: nobody heard.
+      age_last_entry(ctx)
+
+      ctx.owner
+      |> send_json(:post, "#{ctx.staff}/undo", %{confirm_notice: true})
+      |> json_response(200)
+
+      assert [%{status: :approved}] = slot(ctx, class["id"]).bookings
+      Oban.drain_queue(queue: :notifications, with_scheduled: true)
+
+      assert member.id
+             |> Notifications.list_for_user()
+             |> Enum.filter(&(&1.type in ["class_cancelled", "class_restored"])) == []
+    end
+
+    test "members' class variants: kept by an undo inside the hold, refuse one after", ctx do
+      {_conn, class} = create_class(ctx)
+      member = member_booking(ctx, class["id"])
+      entitle(ctx, member)
+      assert {:ok, %{mode: "class_variant"}} = class_variant(ctx, member, class)
+
+      change(ctx, ctx.owner, class["id"], %{action: "cancel"}) |> json_response(200)
+      undo(ctx)
+      assert [_kept] = Palee.Workouts.list_class_variants(ctx.context, [class["id"]], nil)
+
+      redo(ctx)
+      # The cancel is announced: the variants go with it.
+      Oban.drain_queue(queue: :notifications, with_scheduled: true)
+      assert Palee.Workouts.list_class_variants(ctx.context, [class["id"]], nil) == []
+      age_last_entry(ctx)
+
+      assert %{"code" => "undo_refused"} =
+               ctx.owner
+               |> send_json(:post, "#{ctx.staff}/undo", %{confirm_notice: true})
+               |> json_response(409)
+
+      assert %{cancelled_at: %DateTime{}, bookings: []} = slot(ctx, class["id"])
+    end
+
     test "a place that cannot come back keeps the class cancelled", ctx do
       {_conn, class} = create_class(ctx, %{capacity: 2})
       _first = member_booking(ctx, class["id"])
@@ -246,6 +313,19 @@ defmodule PaleeWeb.Undo.SchedulingUndoTest do
   end
 
   describe "class edits" do
+    test "an undo stored before the fingerprints (ids only) still removes the class", ctx do
+      {_conn, class} = create_class(ctx, %{name: "Old row"})
+
+      assert {:ok, _} =
+               Palee.Application.UndoOperations.run(
+                 "class.remove",
+                 %{"ids" => [class["id"]]},
+                 ctx.context
+               )
+
+      assert list_named(ctx, "Old row") == []
+    end
+
     test "an edit comes back; someone else's edit refuses the undo", ctx do
       {_conn, class} = create_class(ctx)
       path = "#{ctx.admin}/schedule/slots/#{class["id"]}"
@@ -486,6 +566,44 @@ defmodule PaleeWeb.Undo.SchedulingUndoTest do
                &(is_nil(&1.cancelled_at) and &1.id != id)
              )
     end
+  end
+
+  defp entitle(ctx, member) do
+    {:ok, package} =
+      Palee.Finance.create_package(ctx.context, %{
+        code: "adr860-#{System.unique_integer([:positive])}",
+        name: "Class only",
+        family: "hybrid",
+        billing_period: "monthly",
+        params: %{
+          "entitlement_version" => 1,
+          "channels" => ["in_person"],
+          "capabilities" => ["book_classes", "execute_class_workouts"],
+          "allowances" => %{}
+        }
+      })
+
+    {:ok, membership} =
+      Palee.Finance.upsert_membership(ctx.context, member.id, %{
+        user_type_snapshot: "member",
+        status: "active",
+        signup_source: "admin_created"
+      })
+
+    {:ok, _subscription} =
+      Palee.Finance.assign_package(ctx.context, membership.id, package.id, %{
+        starts_on: Date.utc_today()
+      })
+  end
+
+  defp class_variant(ctx, member, class) do
+    {:ok, at, _offset} = DateTime.from_iso8601(class["scheduled_at"])
+
+    Palee.Application.ProgramUserWorkout.call(ctx.context, ctx.owner_user, member.id, %{
+      scheduled_for: at |> DateTime.to_date() |> Date.to_iso8601(),
+      slot_id: class["id"],
+      copy_source: true
+    })
   end
 
   # The newest action happened before the hold: members heard of it.

@@ -19,8 +19,15 @@ defmodule Palee.Application.Undo.Scheduling.ClassState do
 
   import Palee.Application.Undo.Area, only: [expect: 1]
 
-  alias Palee.Application.{ChangeClassState, ClassCancelNotices, SeriesScope, SubmitBooking}
-  alias Palee.{Identity, Notifications, Scheduling, Trials, Undo}
+  alias Palee.Application.{
+    ChangeClassState,
+    ClassCancelNotices,
+    PromoteClassWaitlist,
+    SeriesScope,
+    SubmitBooking
+  }
+
+  alias Palee.{Identity, Notifications, Scheduling, Trials, Undo, Workouts}
   alias Palee.Scheduling.Domain.ClassState, as: Rules
 
   require Logger
@@ -40,7 +47,7 @@ defmodule Palee.Application.Undo.Scheduling.ClassState do
       )
       when action in [:pause, :resume, :cancel, :restore] do
     if offerable?(context, outcome, plans, resolved, action) do
-      {undo, redo} = ops(action, changed, plans, outcome.released)
+      {undo, redo} = ops(context, action, changed, plans, outcome.released)
 
       Undo.offer(%{
         undo: undo,
@@ -64,20 +71,24 @@ defmodule Palee.Application.Undo.Scheduling.ClassState do
 
   defp offerable?(_context, _outcome, _plans, _resolved, _action), do: true
 
-  defp ops(:pause, changed, _plans, _released),
+  defp ops(_context, :pause, changed, _plans, _released),
     do: {{"class.resume", %{ids: ids(changed)}}, {"class.pause", %{ids: ids(changed)}}}
 
-  defp ops(:resume, changed, _plans, _released),
+  defp ops(_context, :resume, changed, _plans, _released),
     do: {{"class.pause", %{ids: ids(changed)}}, {"class.resume", %{ids: ids(changed)}}}
 
-  defp ops(:cancel, changed, _plans, released) do
+  defp ops(context, :cancel, changed, _plans, released) do
     seats = Enum.map(released, fn {booking, slot} -> seat(booking.user_id, slot.id) end)
 
-    {{"class.uncancel", %{slots: Enum.map(changed, &cancelled/1), bookings: seats}},
-     {"class.cancel", %{slots: Enum.map(changed, &reason/1), bookings: seats}}}
+    {{"class.uncancel",
+      %{
+        slots: Enum.map(changed, &cancelled/1),
+        bookings: seats,
+        variants: variants(context, changed)
+      }}, {"class.cancel", %{slots: Enum.map(changed, &reason/1), bookings: seats}}}
   end
 
-  defp ops(:restore, changed, plans, _released) do
+  defp ops(_context, :restore, changed, plans, _released) do
     originals = changed_originals(changed, plans)
 
     {{"class.cancel", %{slots: Enum.map(originals, &reason/1), bookings: []}},
@@ -108,6 +119,7 @@ defmodule Palee.Application.Undo.Scheduling.ClassState do
     with {:ok, slots} <- slots(context, ids),
          :ok <- expect(Enum.all?(slots, &is_nil(&1.cancelled_at))),
          seats = current_seats(slots),
+         variants = variants(context, slots),
          :ok <- expect(same_seats?(seats, args["bookings"] || [])),
          :ok <-
            Enum.reduce_while(held, :ok, fn %{"id" => id} = item, :ok ->
@@ -120,7 +132,12 @@ defmodule Palee.Application.Undo.Scheduling.ClassState do
              end
            end),
          {:ok, cancelled} <- slots(context, ids) do
-      {:ok, %{"slots" => Enum.map(cancelled, &cancelled/1), "bookings" => seats}}
+      {:ok,
+       %{
+         "slots" => Enum.map(cancelled, &cancelled/1),
+         "bookings" => seats,
+         "variants" => variants
+       }}
     end
   end
 
@@ -134,10 +151,15 @@ defmodule Palee.Application.Undo.Scheduling.ClassState do
 
     with {:ok, slots} <- slots(context, ids),
          :ok <- expect(still_cancelled?(slots, held)),
+         :ok <- variants_kept(context, slots, args["variants"] || []),
          {:ok, rebooked} <-
            Scheduling.transaction(context, fn ->
-             with :ok <- each(context, ids, %{"action" => "restore"}),
-                  do: rebook(context, seats)
+             with :ok <- each(context, ids, %{"action" => "restore"}, promote_waitlist: false),
+                  {:ok, rebooked} <- rebook(context, seats) do
+               # The waitlist comes after the places the cancel released.
+               Enum.each(ids, &PromoteClassWaitlist.call(context, &1))
+               {:ok, rebooked}
+             end
            end) do
       announce(context, rebooked, slots, args["notice_sent"] == true)
       {:ok, %{"slots" => Enum.map(slots, &reason/1), "bookings" => seats}}
@@ -148,9 +170,9 @@ defmodule Palee.Application.Undo.Scheduling.ClassState do
 
   # ── Helpers ─────────────────────────────────────────────────────────────
 
-  defp each(context, ids, params) do
+  defp each(context, ids, params, opts \\ []) do
     Enum.reduce_while(ids, :ok, fn id, :ok ->
-      case ChangeClassState.call(context, id, params) do
+      case ChangeClassState.call(context, id, params, opts) do
         {:ok, _summary} -> {:cont, :ok}
         error -> {:halt, error}
       end
@@ -212,8 +234,32 @@ defmodule Palee.Application.Undo.Scheduling.ClassState do
     Enum.each(rebooked, fn {slot, booking} ->
       SubmitBooking.broadcast_booking_event(slot, booking)
       SubmitBooking.broadcast_entitlement_change(booking.user_id)
-      if notice_sent?, do: correct(context, slot, booking, moments[slot.id])
+
+      if notice_sent? and heard?(booking.user_id, slot.id, moments[slot.id]),
+        do: correct(context, slot, booking, moments[slot.id])
     end)
+  end
+
+  # The held notice went out to this member (the job may not have run yet,
+  # even after the hold): only then is there something to correct.
+  defp heard?(user_id, slot_id, cancelled_at),
+    do: Notifications.has_dedupe_key?(user_id, "class_cancelled:#{slot_id}:#{cancelled_at}")
+
+  # ADR-785: once the cancel was announced, the members' class variants are
+  # gone (`ClassVariants` on :class_cancelled) and cannot be made again as
+  # they were: the undo is refused then.
+  defp variants_kept(context, slots, expected) do
+    present = MapSet.new(variants(context, slots))
+
+    if Enum.all?(expected, &MapSet.member?(present, &1)),
+      do: :ok,
+      else: {:error, :class_variants_removed}
+  end
+
+  defp variants(context, slots) do
+    context
+    |> Workouts.list_class_variants(Enum.map(slots, & &1.id), nil)
+    |> Enum.map(& &1.assignment_id)
   end
 
   defp correct(context, slot, booking, cancelled_at) do

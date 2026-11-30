@@ -140,6 +140,11 @@ defmodule Palee.Application.Undo.Scheduling.ClassEdits do
          do: {:ok, %{}}
   end
 
+  # Rows stored before the classes' fingerprints: only "nobody booked it".
+  def run("class.remove", %{"ids" => ids}, context) when is_list(ids),
+    do:
+      run("class.remove", %{"slots" => Enum.map(ids, &%{"id" => &1, "expect" => :any})}, context)
+
   def run("class.create", %{"params" => params}, context) do
     with {:ok, slots} <- CreateScheduledSlot.call_at_branches(context, atomize(params)),
          do: {:ok, %{"slots" => created(context, slots)}}
@@ -218,6 +223,7 @@ defmodule Palee.Application.Undo.Scheduling.ClassEdits do
 
   defp fingerprint(slot), do: %{"id" => slot.id, "expect" => snapshot(slot)}
 
+  defp untouched?(%{bookings: []}, :any), do: true
   defp untouched?(%{bookings: []} = slot, expected), do: snapshot(slot) == expected
   defp untouched?(_slot_booked_or_gone, _expected), do: false
 
