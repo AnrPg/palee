@@ -4,7 +4,7 @@ defmodule Palee.Application.Undo.Shop do
   out) and in the partner perks. Catalogue edits (products, variants,
   prices of what is sold next, stock corrections, target margins,
   promotion codes) and perk changes are reversible; orders, payments,
-  desk sales and receipts are money (`PaleeWeb.RouteUndo` finance keys).
+  desk sales and receipts are money (the route catalog's finance keys).
 
   Each part keeps its own module: `Products` (products, target margins,
   promotion codes), `Variants` (variants and stock) and `Perks`.
