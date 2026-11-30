@@ -7,6 +7,7 @@ defmodule Palee.Application.Undo.Workouts do
     * `Wods`: a WOD's library place, icon and benchmark; a new, duplicated
       or copied WOD taken back while nobody uses it;
     * `Programmes`: programmes archived, restored, edited; reviews hidden;
+    * `Goals`: rank ladders made and archived, seasonal challenges edited;
     * `Care`: injuries healed and reopened, box metrics reset, coaching
       relationships started.
 
@@ -19,10 +20,10 @@ defmodule Palee.Application.Undo.Workouts do
   @behaviour Palee.Application.Undo.Area
 
   alias Palee.Application.Undo.Area
-  alias Palee.Application.Undo.Workouts.{Care, Library, Programmes, Wods}
+  alias Palee.Application.Undo.Workouts.{Care, Goals, Library, Programmes, Wods}
   alias Palee.Organizations
 
-  @parts [Library, Wods, Programmes, Care]
+  @parts [Library, Wods, Programmes, Goals, Care]
 
   @impl true
   def reversible_keys,

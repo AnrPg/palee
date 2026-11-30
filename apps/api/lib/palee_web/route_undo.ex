@@ -58,7 +58,7 @@ defmodule PaleeWeb.RouteUndo do
     assigned_workout.update automation.update booking.approve booking.reject box_screen.create
     box_screen.delete box_screen.override_end box_screen.override_set box_screen.update
     branch.archive branch.create branch.update challenge.create challenge.delete
-    challenge.update channel.settings_save channel.template_delete channel.template_save
+    channel.settings_save channel.template_delete channel.template_save
     check_in.member check_in.nfc_update check_in.poster_update check_in.record
     check_in.settings_update class.booking_workout class.create class.day_workout_follow
     class.delete class.live_workout class.series_create class.state_change class.update
@@ -91,7 +91,7 @@ defmodule PaleeWeb.RouteUndo do
     perk.update programme.cover_remove programme.cover_set programme.create
     public_profile.photo_add public_profile.publish public_profile.unpublish
     public_profile.update rank.award rank.revoke rank.skill_check rank.skills_batch
-    rank_ladder.create rank_ladder.delete rank_ladder.update review.status review_asks.update
+    rank_ladder.update review.status review_asks.update
     role_access.change scale_levels.update scaling_suggestion.approve
     scaling_suggestion.dismiss settings.ai settings.onboarding settings.recipe_apply
     settings.time_zone settings.update shop.pricing_target shop.product_create

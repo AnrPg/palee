@@ -55,6 +55,14 @@ defmodule Palee.Infrastructure.Ranks.EctoRankStore do
   def archive_ladder(%RankLadder{} = ladder, now),
     do: ladder |> RankLadder.archive_changeset(now) |> Repo.update()
 
+  @impl true
+  def restore_ladder(id) do
+    case RankLadder |> where([l], l.id == ^id and not is_nil(l.archived_at)) |> Repo.one() do
+      nil -> {:error, :not_found}
+      ladder -> ladder |> RankLadder.archive_changeset(nil) |> Repo.update()
+    end
+  end
+
   defp insert_ranks(ladder, ranks) do
     now = DateTime.utc_now()
 

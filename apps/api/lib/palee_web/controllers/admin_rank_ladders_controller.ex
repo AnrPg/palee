@@ -4,6 +4,7 @@ defmodule PaleeWeb.AdminRankLaddersController do
   use PaleeWeb, :controller
   use PaleeWeb.ControllerSpecs
 
+  alias Palee.Application.Undo.Workouts.Goals, as: GoalsUndo
   alias OpenApiSpex.{Parameter, Schema}
   alias Palee.Application.RankLadders
   alias PaleeWeb.Schemas.Ranks, as: S
@@ -50,6 +51,7 @@ defmodule PaleeWeb.AdminRankLaddersController do
 
   def create(conn, _params) do
     with {:ok, ladder} <- RankLadders.create(conn.assigns.tenant_context, conn.body_params) do
+      GoalsUndo.offer_ladder_created(ladder)
       conn |> put_status(:created) |> json(%{ladder: ladder})
     end
   end
@@ -81,7 +83,12 @@ defmodule PaleeWeb.AdminRankLaddersController do
   )
 
   def delete(conn, %{id: id}) do
-    with :ok <- RankLadders.archive(conn.assigns.tenant_context, id),
-         do: send_resp(conn, :no_content, "")
+    context = conn.assigns.tenant_context
+    before = GoalsUndo.ladder(context, id)
+
+    with :ok <- RankLadders.archive(context, id) do
+      if before, do: GoalsUndo.offer_ladder_archived(before)
+      send_resp(conn, :no_content, "")
+    end
   end
 end

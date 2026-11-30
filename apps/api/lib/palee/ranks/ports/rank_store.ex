@@ -16,6 +16,7 @@ defmodule Palee.Ranks.Ports.RankStore do
   @doc "Changes a ladder and replaces its ranks: kept by id, new ones added, missing ones removed (`:rank_in_use` when awarded)."
   @callback update_ladder(RankLadder.t(), map(), [map()]) :: result(RankLadder.t())
   @callback archive_ladder(RankLadder.t(), DateTime.t()) :: result(RankLadder.t())
+  @callback restore_ladder(id()) :: result(RankLadder.t()) | {:error, :not_found}
 
   @callback list_awards(user_id :: id()) :: [RankAward.t()]
   @callback get_award(id()) :: RankAward.t() | nil

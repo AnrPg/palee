@@ -48,6 +48,7 @@ defmodule Palee.Ranks do
   defdelegate insert_ladder(attrs, ranks), to: RankStore
   defdelegate update_ladder(ladder, attrs, ranks), to: RankStore
   defdelegate archive_ladder(ladder, now), to: RankStore
+  defdelegate restore_ladder(id), to: RankStore
   defdelegate list_awards(user_id), to: RankStore
   defdelegate get_award(id), to: RankStore
   defdelegate insert_award(attrs), to: RankStore

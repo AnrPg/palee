@@ -415,6 +415,69 @@ defmodule PaleeWeb.Undo.WorkoutsUndoTest do
     assert %{"status" => "hidden", "hidden_reason" => "off_topic"} = review.()
   end
 
+  # ── Rank ladders and challenges ────────────────────────────────────────
+
+  defp ladder_ids(ctx),
+    do: get_json(ctx.owner, "#{ctx.admin}/rank-ladders")["ladders"] |> Enum.map(& &1["id"])
+
+  test "a rank ladder made or archived comes back", ctx do
+    conn = send_json(ctx.owner, :post, "#{ctx.admin}/rank-ladders", %{template: "bjj_adult"})
+    %{"ladder" => %{"id" => id}} = json_response(conn, 201)
+    assert %{"action" => "rank_ladder.create"} = offered(conn)
+
+    undo(ctx)
+    refute id in ladder_ids(ctx)
+    redo(ctx)
+    assert id in ladder_ids(ctx)
+
+    conn = send_json(ctx.owner, :delete, "#{ctx.admin}/rank-ladders/#{id}")
+    assert response(conn, 204)
+    assert %{"action" => "rank_ladder.delete"} = offered(conn)
+
+    undo(ctx)
+    assert id in ladder_ids(ctx)
+    redo(ctx)
+    refute id in ladder_ids(ctx)
+  end
+
+  test "a challenge edited comes back, unless someone edited it since", ctx do
+    today = Date.utc_today()
+
+    body = %{
+      title: "Streak Week",
+      description: "Hit two sessions",
+      criteria_type: "workout_count",
+      criteria_value: %{count: 2},
+      badge_key: "challenge_streak_week",
+      badge_label: "Streak Week",
+      starts_at: Date.to_iso8601(today),
+      ends_at: Date.to_iso8601(Date.add(today, 7))
+    }
+
+    %{"challenge" => %{"id" => id}} =
+      ctx.owner |> send_json(:post, "#{ctx.admin}/challenges", body) |> json_response(201)
+
+    path = "#{ctx.admin}/challenges/#{id}"
+    title = fn -> get_json(ctx.owner, path)["challenge"]["title"] end
+    edit = fn conn, changes -> send_json(conn, :patch, path, Map.merge(body, changes)) end
+
+    conn =
+      edit.(ctx.owner, %{title: "Streak Month", ends_at: Date.to_iso8601(Date.add(today, 30))})
+
+    assert json_response(conn, 200)
+    assert %{"action" => "challenge.update", "label" => "Streak Month"} = offered(conn)
+
+    undo(ctx)
+    assert title.() == "Streak Week"
+    redo(ctx)
+    assert title.() == "Streak Month"
+
+    edit.(ctx.owner, %{title: "Streak A"}) |> json_response(200)
+    edit.(ctx.other, %{title: "Streak B"}) |> json_response(200)
+    assert %{"code" => "undo_conflict"} = undo(ctx, 409)
+    assert title.() == "Streak B"
+  end
+
   # ── Injuries, metrics, coaching ────────────────────────────────────────
 
   test "an injury healed or reopened comes back", ctx do
