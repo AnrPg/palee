@@ -6,6 +6,7 @@ defmodule Palee.Application.Channels.ChannelSettings do
   """
 
   alias Palee.Application.Channels.SendThroughChannel
+  alias Palee.Application.Undo.Settings.Integrations, as: IntegrationsUndo
   alias Palee.Channels
 
   @doc "`%{connection, providers, usage}`."
@@ -43,9 +44,13 @@ defmodule Palee.Application.Channels.ChannelSettings do
       |> Enum.filter(&has?(params, &1))
       |> Map.new(&{&1, param(params, &1)})
 
-    with {:ok, _saved} <- Channels.save_connection(context, attrs, Map.get(context, :user_id)),
+    before = Channels.connection(context)
+
+    with {:ok, saved} <- Channels.save_connection(context, attrs, Map.get(context, :user_id)),
          {:ok, check} <- Channels.check_connection(context, now) do
       SendThroughChannel.schedule(context)
+      # ADR-860: the plain settings can be put back (never a credential).
+      :ok = IntegrationsUndo.offer_connection(before, params, saved)
 
       {:ok,
        %{
@@ -78,11 +83,26 @@ defmodule Palee.Application.Channels.ChannelSettings do
       |> Map.new(&{&1, param(params, &1)})
       |> Map.reject(fn {_key, value} -> is_nil(value) end)
 
-    Channels.save_template(context, key, attrs, Map.get(context, :user_id))
+    before = IntegrationsUndo.template(context, key, attrs[:locale], attrs[:channel])
+
+    with {:ok, row} <- Channels.save_template(context, key, attrs, Map.get(context, :user_id)) do
+      # ADR-860: the previous wording (or Palee's) can come back.
+      :ok = IntegrationsUndo.offer_template(key, row.locale, row.channel, before, row)
+      {:ok, row}
+    end
   end
 
   def delete_template(context, key, params) do
-    Channels.delete_template(context, key, param(params, :locale), param(params, :channel))
+    locale = param(params, :locale)
+    channel = param(params, :channel)
+    before = IntegrationsUndo.template(context, key, locale, channel)
+    :ok = Channels.delete_template(context, key, locale, channel)
+
+    # ADR-860: the deleted wording can come back.
+    if before,
+      do: IntegrationsUndo.offer_template(key, before.locale, before.channel, before, nil)
+
+    :ok
   end
 
   defp has?(params, key),

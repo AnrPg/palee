@@ -5,6 +5,7 @@ defmodule Palee.Application.AdminOnboarding do
   independent coach (ADR-170) get different steps.
   """
 
+  alias Palee.Application.Undo.Settings.Box, as: SettingsUndo
   alias Palee.{Appointments, Community, Finance, Organizations, Scheduling, Workouts}
 
   def get(context) do
@@ -14,8 +15,11 @@ defmodule Palee.Application.AdminOnboarding do
   end
 
   def update(context, params) do
-    with :ok <- time_zone_step(context, value(params, :action), value(params, :step)),
+    with {:ok, before} <- Organizations.get_onboarding_state(context),
+         :ok <- time_zone_step(context, value(params, :action), value(params, :step)),
          {:ok, state} <- Organizations.update_onboarding(context, params) do
+      # ADR-860: a step's choice or the hidden checklist can be undone.
+      :ok = SettingsUndo.offer_onboarding(before, params)
       {:ok, checklist(context, state)}
     end
   end
