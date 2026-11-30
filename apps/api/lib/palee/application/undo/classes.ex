@@ -49,7 +49,7 @@ defmodule Palee.Application.Undo.Classes do
         %{"slot_id" => slot_id, "user_id" => user_id, "status" => status} = args,
         context
       )
-      when status in ~w(missed cancelled late_cancel no_show) do
+      when status in ~w(missed late_cancel no_show) do
     expected_id = args["attendance_id"]
 
     case Scheduling.get_attendance_for_user_class(context, user_id, slot_id) do

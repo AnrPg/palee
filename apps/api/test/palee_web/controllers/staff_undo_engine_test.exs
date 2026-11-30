@@ -159,8 +159,10 @@ defmodule PaleeWeb.StaffUndoEngineTest do
 
       assert row_status(top.id) == "discarded"
 
-      assert %{"code" => "undo_refused", "details" => %{"entry" => %{"id" => older_id}}} =
-               undo(ctx) |> json_response(409)
+      assert %{
+               "code" => "undo_refused",
+               "details" => %{"entry" => %{"id" => older_id}, "reason" => "not_found"}
+             } = undo(ctx) |> json_response(409)
 
       assert older_id == older.id
     end
@@ -338,5 +340,105 @@ defmodule PaleeWeb.StaffUndoEngineTest do
              undo(ctx, %{expect_id: entry.id, confirm_notice: true}) |> json_response(200)
 
     assert id == entry.id
+  end
+
+  describe "atomic: an undo of many steps that stops halfway takes back all it wrote" do
+    setup do
+      Application.put_env(:palee, :undo_extra_areas, [Palee.TestSupport.HalfwayUndoArea])
+      on_exit(fn -> Application.delete_env(:palee, :undo_extra_areas) end)
+      Phoenix.PubSub.subscribe(Palee.PubSub, Palee.TestSupport.HalfwayUndoArea.topic())
+      :ok
+    end
+
+    defp halfway(ctx, ending) do
+      {:ok, entry} =
+        Undo.record(ctx.context, %{
+          action: "test.halfway",
+          kind: "reversible",
+          undo_op: "test.halfway",
+          undo_args: %{"names" => ["Half A", "Half B"], "end" => ending},
+          subject: %{}
+        })
+
+      entry
+    end
+
+    defp spaces(ctx) do
+      ctx.context
+      |> Palee.Spaces.list_spaces(%{})
+      |> Enum.map(& &1.name)
+      |> Enum.filter(&String.starts_with?(&1, "Half"))
+    end
+
+    test "a refusal after two writes: nothing stays, nobody heard, the row leaves", ctx do
+      entry = halfway(ctx, "refused")
+
+      assert %{"code" => "undo_refused", "details" => %{"reason" => "not_found"}} =
+               undo(ctx) |> json_response(409)
+
+      assert spaces(ctx) == []
+      refute_received {:created, _name}
+      assert row_status(entry.id) == "discarded"
+    end
+
+    test "a conflict after two writes: nothing stays and the row leaves", ctx do
+      entry = halfway(ctx, "conflict")
+      assert %{"code" => "undo_conflict"} = undo(ctx) |> json_response(409)
+      assert spaces(ctx) == []
+      refute_received {:created, _name}
+      assert row_status(entry.id) == "discarded"
+    end
+
+    test "a raise after two writes: nothing stays and the row leaves", ctx do
+      entry = halfway(ctx, "raise")
+
+      raised =
+        try do
+          undo(ctx)
+          false
+        rescue
+          _error -> true
+        end
+
+      assert raised
+      assert spaces(ctx) == []
+      refute_received {:created, _name}
+      assert row_status(entry.id) == "discarded"
+    end
+
+    test "a transient failure: nothing stays and the row can be tried again", ctx do
+      entry = halfway(ctx, "transient")
+      assert undo(ctx).status >= 400
+      assert spaces(ctx) == []
+      refute_received {:created, _name}
+      assert row_status(entry.id) == "done"
+    end
+
+    test "a whole run keeps every step and the hints go out after the commit", ctx do
+      {:ok, entry} =
+        Undo.record(ctx.context, %{
+          action: "test.halfway",
+          kind: "reversible",
+          undo_op: "test.whole",
+          undo_args: %{"names" => ["Half A", "Half B"]},
+          subject: %{}
+        })
+
+      assert undo(ctx) |> json_response(200)
+      assert Enum.sort(spaces(ctx)) == ["Half A", "Half B"]
+      assert_received {:created, "Half A"}
+      assert_received {:created, "Half B"}
+      assert row_status(entry.id) == "undone"
+    end
+  end
+
+  describe "«Ήρθε» over a mark that gave the visit back" do
+    test "over a cancellation: no undo is offered (the visit stays as the mark left it)", ctx do
+      slot = booked_slot(ctx)
+      assert mark(ctx, slot, "cancelled") |> json_response(200)
+      conn = mark(ctx, slot, "attended")
+      assert json_response(conn, 200)
+      assert get_resp_header(conn, "x-palee-undo") == []
+    end
   end
 end

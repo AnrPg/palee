@@ -10,6 +10,9 @@ defmodule Palee.Application.UpdateAdminSettings do
 
   alias Palee.{Finance, Gamification, Organizations, Scheduling}
 
+  # The fields of a flat (unsectioned) gamification body (ADR-229).
+  @gamification_fields ~w(streak_shields streak_shield_reset_day leaderboard_enabled)
+
   def call(context, params) do
     do_call(context, params)
   end
@@ -94,7 +97,10 @@ defmodule Palee.Application.UpdateAdminSettings do
   defp gamification_params(%{"gamification" => g}) when is_map(g), do: g
   defp gamification_params(%{body: body}) when is_map(body), do: gamification_params(body)
   defp gamification_params(%{"body" => body}) when is_map(body), do: gamification_params(body)
-  defp gamification_params(params) when is_map(params), do: params
+  # A flat body names only the gamification fields; every other key is left out.
+  defp gamification_params(params) when is_map(params) do
+    Map.filter(params, fn {key, _value} -> to_string(key) in @gamification_fields end)
+  end
 
   defp finance_params(%{finance: f}) when is_map(f), do: f
   defp finance_params(%{"finance" => f}) when is_map(f), do: f

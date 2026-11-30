@@ -42,11 +42,14 @@ defmodule PaleeWeb.RouteUndo do
     shop.order_refund
   )
 
-  # Settings (ADR-860): saving an email list syncs the members to the provider
-  # at once; a photo upload is a step (the photo joins the page with
-  # public_profile.update, whose undo covers it); a custom domain added or
-  # removed reaches DNS, the Ingress and its certificate, and adding it again
-  # draws a new verification token; machine translation runs a paid AI call.
+  # Settings (ADR-860):
+  #   * integration.email_list_save syncs the members to the outside provider at once;
+  #   * public_profile.photo_add is an upload step, not a change: the photo joins
+  #     the page only with public_profile.update, whose undo covers it;
+  #   * website.domain_add / domain_remove reach DNS, the Ingress and its
+  #     certificate, and adding a host again draws a new verification token;
+  #   * website.translations_machine reaches no one: it is a paid AI call, and an
+  #     undo would throw away what was paid for.
   # shop.product_promote: a club post members (or the public feed) already saw.
   @never ~w(
     undo.undo undo.redo

@@ -12,16 +12,20 @@ defmodule Palee.Application.UndoStaffAction do
      went through.
   2. A row other than `expect_id` on top: `{:not_on_top, state}`, nothing
      runs (another tab did or undid something meanwhile).
-  3. The person must still hold one of the capabilities of the original
-     route; the row is claimed atomically (another tab cannot run it twice)
-     and its operation runs through `UndoOperations`, with offers switched
-     off.
+  3. One database transaction (ANR, 2026-11-30): the row is claimed (another
+     tab claiming it waits, then finds it gone), the person must still hold
+     one of the capabilities of the original route, the operation runs
+     through `UndoOperations` with offers switched off, and the row moves
+     on. Whatever stops it takes back everything it wrote, also halfway
+     through an operation of many steps, and effects that leave the
+     database (realtime hints, domain events) wait for the commit
+     (`Palee.AfterCommit`).
   4. The thing changed since: the row is discarded for good and the answer
      names who changed it last (`{:undo_conflict, info}`, pick 10). A refusal
      that will not change (no right any more, gone, invalid) also discards
      it (`{:undo_refused, info}`), so it never blocks the actions before it.
-     A run that raises discards the row too (it may have changed part of
-     it) and raises on.
+     A run that raises discards the row too and raises on; a transient
+     error leaves it as it was.
   5. Done: the row moves on, the «Αρχείο ενεργειών» records the undo or redo
      with what it reached (in the area of the original action), and the new
      state comes back.
@@ -48,12 +52,8 @@ defmodule Palee.Application.UndoStaffAction do
 
     with {:ok, entry, passed_over} <- pick(state, direction, opts),
          :ok <- expected(context, entry, opts),
-         :ok <- confirm_notice(entry, direction, opts, now),
-         {:ok, claimed} <- claim(context, entry, direction),
-         :ok <- allowed(context, claimed, direction) do
-      context
-      |> run(claimed, direction, Undo.notice_sent?(claimed, now))
-      |> settle(context, claimed, direction, passed_over)
+         :ok <- confirm_notice(entry, direction, opts, now) do
+      attempt(context, entry, direction, Undo.notice_sent?(entry, now), passed_over)
     end
   end
 
@@ -91,16 +91,49 @@ defmodule Palee.Application.UndoStaffAction do
 
   defp confirm_notice(_entry, :redo, _opts, _now), do: :ok
 
+  # ADR-860: the claim, the operation and the row moving on are one
+  # database transaction. Whatever stops it (a refusal, a conflict, a raise,
+  # a failure halfway through an operation of many steps) takes back all it
+  # wrote, and effects that leave the database (realtime hints, domain
+  # events) are dropped with it. Another tab claiming the same row waits for
+  # the transaction and then finds it gone.
+  defp attempt(context, entry, direction, notice_sent?, passed_over) do
+    context
+    |> transaction(entry, direction, notice_sent?, passed_over)
+    |> settle(context, entry, direction)
+  rescue
+    error ->
+      _dropped = Undo.drop(context, entry, direction)
+      ActivityLog.note(%{skip: true})
+      Logger.error("undo_run_failed #{Exception.format(:error, error, __STACKTRACE__)}")
+      reraise error, __STACKTRACE__
+  end
+
+  defp transaction(context, entry, direction, notice_sent?, passed_over) do
+    Undo.atomically(fn ->
+      with {:ok, claimed} <- claim(context, entry, direction),
+           :ok <- allowed(context, claimed),
+           {:ok, produced} <- run(context, claimed, direction, notice_sent?),
+           {:ok, _finished} <- finish(context, claimed, direction, produced) do
+        _dismissed = passed_over && Undo.dismiss(context, passed_over)
+        {:ok, claimed}
+      end
+    end)
+  end
+
   defp claim(context, entry, direction) do
     case Undo.claim(context, entry, direction) do
-      nil -> {:error, if(direction == :undo, do: :nothing_to_undo, else: :nothing_to_redo)}
+      nil -> {:error, {:engine, direction_nothing(direction)}}
       claimed -> {:ok, claimed}
     end
   end
 
+  defp direction_nothing(:undo), do: :nothing_to_undo
+  defp direction_nothing(:redo), do: :nothing_to_redo
+
   # The route's capabilities, as the person holds them now: a right taken
   # away also takes away undoing what it allowed.
-  defp allowed(context, entry, direction) do
+  defp allowed(context, entry) do
     case Map.get(entry, :capabilities) || [] do
       [] ->
         :ok
@@ -108,7 +141,7 @@ defmodule Palee.Application.UndoStaffAction do
       capabilities ->
         if Enum.any?(capabilities, &TenantAuthorization.can?(context, safe_atom(&1))),
           do: :ok,
-          else: refuse(context, entry, direction, :forbidden)
+          else: {:error, {:engine, :forbidden}}
     end
   end
 
@@ -125,16 +158,7 @@ defmodule Palee.Application.UndoStaffAction do
 
       {name, args} ->
         args = if notice_sent?, do: Map.put(args || %{}, "notice_sent", true), else: args || %{}
-
-        try do
-          Undo.replaying(fn -> UndoOperations.run(name, args, context) end)
-        rescue
-          error ->
-            _discarded = Undo.discard(context, entry, direction)
-            ActivityLog.note(%{skip: true})
-            Logger.error("undo_run_failed #{Exception.format(:error, error, __STACKTRACE__)}")
-            reraise error, __STACKTRACE__
-        end
+        Undo.replaying(fn -> UndoOperations.run(name, args, context) end)
     end
   end
 
@@ -142,41 +166,53 @@ defmodule Palee.Application.UndoStaffAction do
   defp operation(%{redo_op: nil}, :redo), do: nil
   defp operation(entry, :redo), do: {entry.redo_op, entry.redo_args}
 
-  defp settle({:ok, produced}, context, entry, direction, passed_over) do
-    overrides = counterpart(entry, direction, produced)
-    _finished = Undo.finish(context, entry, direction, overrides)
-    _dismissed = passed_over && Undo.dismiss(context, passed_over)
-
-    ActivityLog.note(%{
-      subject_label: entry.label,
-      subject: Map.drop(entry.subject || %{}, ["person_user_id"]),
-      person_user_id: (entry.subject || %{})["person_user_id"],
-      details: %{"action" => entry.action, "entry_id" => entry.id}
-    })
-
-    {:ok, %{state: present_state(context), done: Undo.present(entry)}}
+  defp finish(context, entry, direction, produced) do
+    case Undo.finish(context, entry, direction, counterpart(entry, direction, produced)) do
+      nil -> {:error, :busy}
+      finished -> {:ok, finished}
+    end
   end
 
-  defp settle({:error, :conflict}, context, entry, direction, _passed_over) do
-    _discarded = Undo.discard(context, entry, direction)
+  defp settle({:ok, claimed}, context, entry, _direction) do
+    ActivityLog.note(%{
+      subject_label: claimed.label,
+      subject: Map.drop(claimed.subject || %{}, ["person_user_id"]),
+      person_user_id: (claimed.subject || %{})["person_user_id"],
+      details: %{"action" => claimed.action, "entry_id" => entry.id}
+    })
+
+    {:ok, %{state: present_state(context), done: Undo.present(claimed)}}
+  end
+
+  # Someone (another tab) got the row first: nothing ran.
+  defp settle({:error, {:engine, nothing}}, _context, _entry, _direction)
+       when nothing in [:nothing_to_undo, :nothing_to_redo] do
+    ActivityLog.note(%{skip: true})
+    {:error, nothing}
+  end
+
+  defp settle({:error, {:engine, :forbidden}}, context, entry, direction),
+    do: refuse(context, entry, direction, :forbidden)
+
+  defp settle({:error, :conflict}, context, entry, direction) do
+    _dropped = Undo.drop(context, entry, direction)
     ActivityLog.note(%{skip: true})
     {:error, {:undo_conflict, conflict_info(context, entry)}}
   end
 
-  defp settle({:error, reason}, context, entry, direction, _passed_over)
-       when reason in @transient do
-    _released = Undo.release(context, entry, direction)
+  # Worth trying again: everything was taken back, the row is as it was.
+  defp settle({:error, reason}, _context, _entry, _direction) when reason in @transient do
     ActivityLog.note(%{skip: true})
     {:error, reason}
   end
 
-  defp settle({:error, reason}, context, entry, direction, _passed_over),
+  defp settle({:error, reason}, context, entry, direction),
     do: refuse(context, entry, direction, reason)
 
   # It will never run: out of the stack, with the reason in words the
   # screens know (forbidden, not_found, invalid).
   defp refuse(context, entry, direction, reason) do
-    _discarded = Undo.discard(context, entry, direction)
+    _dropped = Undo.drop(context, entry, direction)
     ActivityLog.note(%{skip: true})
 
     {:error,
@@ -184,10 +220,27 @@ defmodule Palee.Application.UndoStaffAction do
       %{entry: Undo.present(entry), state: present_state(context), reason: refusal(reason)}}}
   end
 
-  defp refusal(reason) when reason in [:forbidden, :unauthorized, :branch_forbidden],
-    do: "forbidden"
-
+  # Areas name their own reasons (`:space_not_found`, `:site_domain_not_found`,
+  # `:branch_forbidden`); the screens know three.
+  defp refusal(reason) when reason in [:forbidden, :unauthorized], do: "forbidden"
   defp refusal(reason) when reason in [:not_found, :gone], do: "not_found"
+
+  defp refusal(reason) when is_atom(reason) do
+    name = Atom.to_string(reason)
+
+    cond do
+      String.ends_with?(name, "_not_found") or String.ends_with?(name, "_gone") ->
+        "not_found"
+
+      String.ends_with?(name, "_forbidden") or String.ends_with?(name, "_unauthorized") ->
+        "forbidden"
+
+      true ->
+        "invalid"
+    end
+  end
+
+  defp refusal({reason, _detail}) when is_atom(reason), do: refusal(reason)
   defp refusal(_reason), do: "invalid"
 
   # The new id of something re-created goes to the opposite operation.
