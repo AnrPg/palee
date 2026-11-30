@@ -22,10 +22,10 @@ import { SPARK_CREATE_STYLE } from "@/lib/spark";
  * calm card with the most likely WODs one tap away; choosing from the whole
  * library and «+ Νέο WOD» sit in the page's bottom bar.
  *
- * ADR-746 (ANR picks 2A, 5A): a class may hold several WODs. A row of chips
- * above the hero picks which one it shows, «ΤΩΡΑ» marks the one the class
- * timer and the box screens follow, and «+ WOD» adds one; beside it the
- * green «+ Νέο WOD» makes a new one for the list (ANR, 2026-11-30).
+ * ADR-746 (ANR picks 2A, 5A): a class may hold several WODs. With two or
+ * more, a row of chips above the hero picks which one it shows and «ΤΩΡΑ»
+ * marks the one the class timer and the box screens follow. «+ Προσθήκη WOD»
+ * and the green «+ Νέο WOD» close the card (ADR-847, ANR 2026-11-30).
  */
 export function StaffClassWod({
   slot,
@@ -65,15 +65,11 @@ export function StaffClassWod({
       className="rounded-[1.6rem] p-4 sm:p-5"
       style={{ background: "var(--bg)", color: "var(--text)", border: "1px solid var(--border)" }}
     >
-      <ClassWodChips
-        workouts={workouts}
-        viewedId={workout.id}
-        liveId={liveId}
-        onView={onView}
-        onAdd={wod.openAdd}
-        onCreateNew={wod.openCreateAdd}
-        busy={wod.busy}
-      />
+      {/* The WOD chips only when there is a choice; otherwise the header row
+          (title + ⋯) starts the card, with no empty row above it (ANR, 2026-11-30). */}
+      {workouts.length > 1 ? (
+        <ClassWodChips workouts={workouts} viewedId={workout.id} liveId={liveId} onView={onView} />
+      ) : null}
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
           <ClassDayWorkoutNote
@@ -102,92 +98,98 @@ export function StaffClassWod({
       </div>
       {/* ADR-670: the class's goals; its atlas adds «Φορτίο προγράμματος». */}
       <StaffWodGoalsStrip workoutId={workout.id} atlas={{ kind: "class", classId: slot.id }} className="mt-4" />
+      {/* ADR-847: adding is about the list, so it closes the card, never sits in the WOD's header. */}
+      <ClassWodAddRow onAdd={wod.openAdd} onCreateNew={wod.openCreateAdd} busy={wod.busy} />
       {wod.error ? <ErrorNotice className="mt-3">{wod.error}</ErrorNotice> : null}
     </section>
   );
 }
 
 /**
- * ADR-746: one chip per WOD of the class, «ΤΩΡΑ» on the one the timer and
- * screens follow, then «+ WOD» and the green «+ Νέο WOD» (ADR-847).
+ * ADR-746: one chip per WOD of the class (shown only with two or more), with
+ * «ΤΩΡΑ» on the one the timer and screens follow.
  */
 function ClassWodChips({
   workouts,
   viewedId,
   liveId,
   onView,
-  onAdd,
-  onCreateNew,
-  busy,
 }: {
   workouts: WorkoutPreview[];
   viewedId: string;
   liveId: string | null;
   onView: (workoutId: string) => void;
-  onAdd: () => void;
-  onCreateNew: () => void;
-  busy: boolean;
 }) {
   const t = useTranslations("ClassWods");
-  const tSchedule = useTranslations("Schedule");
-  const several = workouts.length > 1;
-  const chip = "flex min-h-9 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-sm font-semibold disabled:opacity-60";
 
   return (
     <div
       role="group"
       aria-label={t("classWodsLabel")}
       data-testid="class-wod-chips"
-      className={several ? "-mx-1 mb-3 flex gap-2 overflow-x-auto px-1 pb-1" : "mb-2 flex flex-wrap justify-end gap-2"}
+      className="-mx-1 mb-3 flex gap-2 overflow-x-auto px-1 pb-1"
     >
-      {several
-        ? workouts.map((item) => {
-            const viewed = item.id === viewedId;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                aria-pressed={viewed}
-                data-testid="class-wod-chip"
-                className={chip}
-                style={
-                  viewed
-                    ? { background: "var(--text)", color: "var(--bg)" }
-                    : { border: "1px solid var(--border)", color: "var(--text-soft)" }
-                }
-                onClick={() => onView(item.id)}
+      {workouts.map((item) => {
+        const viewed = item.id === viewedId;
+        return (
+          <button
+            key={item.id}
+            type="button"
+            aria-pressed={viewed}
+            data-testid="class-wod-chip"
+            className={CHIP}
+            style={
+              viewed
+                ? { background: "var(--text)", color: "var(--bg)" }
+                : { border: "1px solid var(--border)", color: "var(--text-soft)" }
+            }
+            onClick={() => onView(item.id)}
+          >
+            <span className="max-w-[11rem] truncate">{item.title}</span>
+            {item.id === liveId ? (
+              <span
+                data-testid="class-wod-live"
+                className="rounded-full px-1.5 text-[0.65rem] font-black uppercase"
+                style={{ background: "var(--primary)", color: "var(--primary-contrast)" }}
               >
-                <span className="max-w-[11rem] truncate">{item.title}</span>
-                {item.id === liveId ? (
-                  <span
-                    data-testid="class-wod-live"
-                    className="rounded-full px-1.5 text-[0.65rem] font-black uppercase"
-                    style={{ background: "var(--primary)", color: "var(--primary-contrast)" }}
-                  >
-                    {t("now")}
-                  </span>
-                ) : null}
-              </button>
-            );
-          })
-        : null}
+                {t("now")}
+              </span>
+            ) : null}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+const CHIP = "flex min-h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-sm font-semibold disabled:opacity-60";
+
+/**
+ * ADR-847 (ANR, 2026-11-30): «+ Προσθήκη WOD» (from the library) and the
+ * green «+ Νέο WOD» add one more WOD to the class, at the end of the card.
+ */
+function ClassWodAddRow({ onAdd, onCreateNew, busy }: { onAdd: () => void; onCreateNew: () => void; busy: boolean }) {
+  const t = useTranslations("ClassWods");
+  const tSchedule = useTranslations("Schedule");
+
+  return (
+    <div className="mt-4 flex flex-wrap gap-2" data-testid="class-wod-add-row">
       <button
         type="button"
         disabled={busy}
         data-testid="class-wod-add-more"
         aria-label={t("addWod")}
-        className={chip}
+        className={CHIP}
         style={{ border: "1px dashed var(--border-strong)", color: "var(--text-soft)" }}
         onClick={onAdd}
       >
         {t("addWodChip")}
       </button>
-      {/* ANR (2026-11-30): the green «+ Νέο WOD» beside «+ WOD», for the list. */}
       <button
         type="button"
         disabled={busy}
         data-testid="class-wod-create-new"
-        className={chip}
+        className={CHIP}
         style={SPARK_CREATE_STYLE}
         onClick={onCreateNew}
       >
