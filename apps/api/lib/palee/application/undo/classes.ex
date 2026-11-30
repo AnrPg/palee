@@ -1,5 +1,12 @@
 defmodule Palee.Application.Undo.Classes do
-  @moduledoc "ADR-860: undo in classes: «Ήρθε» recorded and taken back."
+  @moduledoc """
+  ADR-860: undo in classes: «Ήρθε» recorded and taken back.
+
+  A «Ήρθε» over another mark (a no-show, a cancellation) is undone by
+  putting that mark back (`attendance.restore`), not by removing the
+  record. Package starts and automations that a «Ήρθε» set off stay, as with
+  the class page's own undo (ADR-155).
+  """
 
   @behaviour Palee.Application.Undo.Area
 
@@ -9,7 +16,7 @@ defmodule Palee.Application.Undo.Classes do
   @impl true
   def reversible_keys do
     %{
-      "attendance.record" => ~w(attendance.remove attendance.record),
+      "attendance.record" => ~w(attendance.remove attendance.record attendance.restore),
       "attendance.remove" => ~w(attendance.record attendance.remove)
     }
   end
@@ -33,19 +40,47 @@ defmodule Palee.Application.Undo.Classes do
     end
   end
 
-  def run("attendance.record", %{"slot_id" => slot_id, "user_id" => user_id}, context) do
-    case Scheduling.get_attendance_for_user_class(context, user_id, slot_id) do
-      nil ->
-        with {:ok, attendance} <-
-               AdminRecordAttendance.call(context, slot_id, user_id, context.user_id, %{
-                 "status" => "attended"
-               }),
-             do: {:ok, %{"attendance_id" => attendance.id}}
+  # Puts back the mark the «Ήρθε» replaced, while that «Ήρθε» still stands.
+  def run(
+        "attendance.restore",
+        %{"slot_id" => slot_id, "user_id" => user_id, "status" => status} = args,
+        context
+      )
+      when status in ~w(missed cancelled late_cancel no_show) do
+    expected_id = args["attendance_id"]
 
-      _recorded_since ->
+    case Scheduling.get_attendance_for_user_class(context, user_id, slot_id) do
+      %{status: "attended", id: id} when is_nil(expected_id) or expected_id == id ->
+        with {:ok, _attendance} <-
+               AdminRecordAttendance.call(context, slot_id, user_id, context.user_id, %{
+                 "status" => status
+               }),
+             do: {:ok, %{}}
+
+      _other ->
         {:error, :conflict}
     end
   end
 
+  # «Ήρθε» again: over no mark, or over the mark the undo put back.
+  def run("attendance.record", %{"slot_id" => slot_id, "user_id" => user_id} = args, context) do
+    current = Scheduling.get_attendance_for_user_class(context, user_id, slot_id)
+
+    if unchanged?(current, args["from_status"]) do
+      with {:ok, _attendance} <-
+             AdminRecordAttendance.call(context, slot_id, user_id, context.user_id, %{
+               "status" => "attended"
+             }),
+           %{id: id} <- Scheduling.get_attendance_for_user_class(context, user_id, slot_id),
+           do: {:ok, %{"attendance_id" => id}}
+    else
+      {:error, :conflict}
+    end
+  end
+
   def run(_name, _args, _context), do: {:error, :invalid_undo_arguments}
+
+  defp unchanged?(nil, nil), do: true
+  defp unchanged?(%{status: status}, status) when is_binary(status), do: true
+  defp unchanged?(_current, _from_status), do: false
 end

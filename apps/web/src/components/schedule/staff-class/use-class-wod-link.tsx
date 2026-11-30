@@ -153,6 +153,11 @@ export function useClassWodLink({
       setTarget({ kind: "add" });
       setPicking(true);
     },
+    /** ADR-847: the green «+ Νέο WOD» beside «+ WOD»: a new WOD joins the list. */
+    openCreateAdd: () => {
+      setTarget({ kind: "add" });
+      setCreating(true);
+    },
     openCreator: () => {
       setTarget({ kind: "replace", index: 0 });
       setCreating(true);

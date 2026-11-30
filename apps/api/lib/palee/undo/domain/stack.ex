@@ -12,6 +12,7 @@ defmodule Palee.Undo.Domain.Stack do
   """
 
   @window_seconds 3_600
+  @stale_seconds 60
   @max_entries 20
   @kinds ~w(reversible finance)
   @statuses ~w(done undoing undone redoing discarded dismissed)
@@ -32,6 +33,9 @@ defmodule Palee.Undo.Domain.Stack do
   def statuses, do: @statuses
   def window_seconds, do: @window_seconds
   def max_entries, do: @max_entries
+
+  @doc "A row still `undoing`/`redoing` after this long belongs to a run that died."
+  def stale_seconds, do: @stale_seconds
 
   @doc "When an action done at `now` stops being undoable."
   @spec expires_at(DateTime.t()) :: DateTime.t()
@@ -86,12 +90,29 @@ defmodule Palee.Undo.Domain.Stack do
     end
   end
 
+  # The action undone last, unless something was done after it was undone
+  # (e.g. in another tab while the undo still ran), and only with a redo.
   defp redo_candidate(live) do
-    live
-    |> Enum.filter(&(&1.kind == "reversible" and &1.status == "undone"))
-    |> Enum.sort_by(&{&1.changed_at, &1.id}, &newer_or_same?/2)
-    |> List.first()
+    candidate =
+      live
+      |> Enum.filter(&(&1.kind == "reversible" and &1.status == "undone"))
+      |> Enum.sort_by(&{&1.changed_at, &1.id}, &newer_or_same?/2)
+      |> List.first()
+
+    cond do
+      is_nil(candidate) -> nil
+      Map.has_key?(candidate, :redo_op) and is_nil(candidate.redo_op) -> nil
+      Enum.any?(live, &done_after?(&1, candidate)) -> nil
+      true -> candidate
+    end
   end
+
+  defp done_after?(%{id: id}, %{id: id}), do: false
+
+  defp done_after?(entry, candidate),
+    do:
+      entry.status not in ["discarded", "dismissed"] and
+        DateTime.compare(entry.inserted_at, candidate.changed_at) == :gt
 
   defp newer_or_same?({a_at, a_id}, {b_at, b_id}) do
     case DateTime.compare(a_at, b_at) do

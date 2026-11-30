@@ -84,13 +84,29 @@ defmodule PaleeWeb.Plugs.RecordActivity do
     })
   end
 
-  defp replayed?(%{resp_body: body}) when is_binary(body),
-    do: String.contains?(body, ~s("replayed":true))
+  @doc """
+  Whether the response replays an earlier idempotent request (a
+  `"replayed": true` key anywhere in the JSON body, never text that merely
+  contains it): nothing new happened.
+  """
+  def replayed?(%{resp_body: body}) when is_list(body),
+    do: replayed?(%{resp_body: IO.iodata_to_binary(body)})
 
-  defp replayed?(%{resp_body: body}) when is_list(body),
-    do: body |> IO.iodata_to_binary() |> String.contains?(~s("replayed":true))
+  def replayed?(%{resp_body: body}) when is_binary(body) do
+    with true <- String.contains?(body, ~s("replayed")),
+         {:ok, %{} = decoded} <- Jason.decode(body) do
+      replay_key?(decoded)
+    else
+      _other -> false
+    end
+  end
 
-  defp replayed?(_conn), do: false
+  def replayed?(_conn), do: false
+
+  defp replay_key?(%{"replayed" => true}), do: true
+  defp replay_key?(%{} = map), do: Enum.any?(map, fn {_key, value} -> replay_key?(value) end)
+  defp replay_key?(list) when is_list(list), do: Enum.any?(list, &replay_key?/1)
+  defp replay_key?(_value), do: false
 
   # CastAndValidate (OpenApiSpex) leaves the body cast, with atom keys (and
   # sometimes as a struct): read it the same way either way.
