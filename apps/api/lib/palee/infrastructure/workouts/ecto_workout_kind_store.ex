@@ -211,6 +211,29 @@ defmodule Palee.Infrastructure.Workouts.EctoWorkoutKindStore do
     end)
   end
 
+  @impl true
+  def note_interest_candidate(name, folded, group, now) do
+    note_candidate(name, folded, now, fn candidate ->
+      votes =
+        if group,
+          do: Map.update(candidate.interest_group_votes, group, 1, &(&1 + 1)),
+          else: candidate.interest_group_votes
+
+      %{interest_people: candidate.interest_people + 1, interest_group_votes: votes}
+    end)
+  end
+
+  @impl true
+  def decided_targets([]), do: %{}
+
+  def decided_targets(folded) do
+    WorkoutKindCandidate
+    |> where([c], c.folded in ^folded and c.status in ["adopted", "aliased"])
+    |> select([c], {c.folded, fragment("?->>'target'", c.decision)})
+    |> Repo.all()
+    |> Map.new()
+  end
+
   # One row per folded name; a decided name reopens when a new box or a new
   # suggestion brings it back only if it was kept for the boxes.
   defp note_candidate(label, folded, now, change) do
@@ -226,6 +249,8 @@ defmodule Palee.Infrastructure.Workouts.EctoWorkoutKindStore do
             family_votes: %{},
             organization_ids: [],
             profile_suggestion_ids: [],
+            interest_people: 0,
+            interest_group_votes: %{},
             status: "pending",
             first_seen_at: now
           }

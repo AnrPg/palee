@@ -11438,7 +11438,6 @@
     "photoFailed": "A foto não foi carregada. Tenta de novo ou salta este passo.",
     "interestsTitle": "O que fazes?",
     "interestsLead": "Escolhe o que treinas ou queres experimentar. Usamos isto para sugerir clubes, eventos e boxes, e nunca esconde nada.",
-    "levelTitle": "O teu nível",
     "loadFailed": "A lista não carregou. Verifica a tua ligação.",
     "saveFailed": "Não foi possível guardar. Tenta de novo ou salta este passo.",
     "whereTitle": "Onde treinas?",
@@ -11465,7 +11464,23 @@
     "athleteYesHint": "Continuamos com desportos e zona.",
     "athleteNo": "Não, só para o trabalho",
     "athleteNoHint": "Terminas agora. Não vais ver sugestões pensadas para atletas.",
-    "athleteNote": "Podes mudar quando quiseres em Eu › Definições."
+    "athleteNote": "Podes mudar quando quiseres em Eu › Definições.",
+    "searchLabel": "Procurar modalidade",
+    "searchPlaceholder": "Escreve p. ex. yoga, corrida, boxe",
+    "searchPlaceholderMore": "Mais uma…",
+    "popularTitle": "Populares",
+    "showAll": "Todas as modalidades ({count})",
+    "showLess": "Menos",
+    "pickedCount": "{count, plural, one {# escolha} other {# escolhas}}",
+    "noMatch": "Não encontrámos.",
+    "addOther": "Adicionar «{name}»",
+    "addOtherInstead": "Nenhuma destas? Adiciona «{name}» como Outra",
+    "otherGroupPrompt": "Se quiseres, escolhe também um grupo:",
+    "otherLabel": "Outra: {name}",
+    "otherInGroup": "Outra: {name} · {group}",
+    "otherNote": "A equipa Palee vê o que adicionas como «Outra» para entrar na lista.",
+    "removePick": "Remover {name}",
+    "levelFor": "Nível em {name}"
   },
   "Business": {
     "common": {
@@ -21465,7 +21480,8 @@
     "keyHint": "Minúsculas latinas, dígitos e _. Não muda depois.",
     "family": "Família",
     "names": "Nome em cada língua",
-    "adoptConfirm": "Adicionar para todos"
+    "adoptConfirm": "Adicionar para todos",
+    "people": "{count, plural, one {# pessoa em «O que fazes»} other {# pessoas em «O que fazes»}}"
   },
   "StaffClass": {
     "settingsTitle": "Definições da aula",

@@ -2736,6 +2736,8 @@ defmodule PaleeWeb.Router do
     # ADR-461: exercise names are free text with suggestions.
     get("/me/exercise-suggestions", ExerciseSuggestionsController, :index)
     get("/me/interests", MyInterestsController, :show)
+    # ADR-950: the picker's groups, additions and most popular.
+    get("/me/interests/catalogue", MyInterestsController, :catalogue)
     put("/me/interests", MyInterestsController, :update)
     get("/me/wellness", WellnessController, :show)
     post("/me/wellness/entries", WellnessController, :create_entry)

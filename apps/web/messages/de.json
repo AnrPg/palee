@@ -11438,7 +11438,6 @@
     "photoFailed": "Das Foto wurde nicht hochgeladen. Versuch es noch einmal oder überspring den Schritt.",
     "interestsTitle": "Was machst du?",
     "interestsLead": "Wähle, was du trainierst oder ausprobieren willst. Wir schlagen dir damit Clubs, Events und Boxen vor, und es blendet nie etwas aus.",
-    "levelTitle": "Dein Level",
     "loadFailed": "Die Liste wurde nicht geladen. Prüfe deine Verbindung.",
     "saveFailed": "Speichern fehlgeschlagen. Versuch es noch einmal oder überspring den Schritt.",
     "whereTitle": "Wo trainierst du?",
@@ -11465,7 +11464,23 @@
     "athleteYesHint": "Weiter mit Sportarten und Gegend.",
     "athleteNo": "Nein, nur für die Arbeit",
     "athleteNoHint": "Du bist jetzt fertig. Vorschläge für Sportler siehst du nicht.",
-    "athleteNote": "Jederzeit änderbar unter Ich › Einstellungen."
+    "athleteNote": "Jederzeit änderbar unter Ich › Einstellungen.",
+    "searchLabel": "Sportart suchen",
+    "searchPlaceholder": "Tippe z. B. Yoga, Laufen, Boxen",
+    "searchPlaceholderMore": "Noch eine…",
+    "popularTitle": "Beliebt",
+    "showAll": "Alle Sportarten ({count})",
+    "showLess": "Weniger",
+    "pickedCount": "{count, plural, one {# Auswahl} other {# Auswahlen}}",
+    "noMatch": "Nicht gefunden.",
+    "addOther": "„{name}“ hinzufügen",
+    "addOtherInstead": "Nichts davon? „{name}“ als Sonstiges hinzufügen",
+    "otherGroupPrompt": "Wenn du magst, wähle auch eine Gruppe:",
+    "otherLabel": "Sonstiges: {name}",
+    "otherInGroup": "Sonstiges: {name} · {group}",
+    "otherNote": "Was du als „Sonstiges“ hinzufügst, sieht das Palee-Team, damit es in die Liste kommt.",
+    "removePick": "{name} entfernen",
+    "levelFor": "Level in {name}"
   },
   "Business": {
     "common": {
@@ -21465,7 +21480,8 @@
     "keyHint": "Lateinische Kleinbuchstaben, Ziffern und _. Später nicht änderbar.",
     "family": "Familie",
     "names": "Name in jeder Sprache",
-    "adoptConfirm": "Für alle hinzufügen"
+    "adoptConfirm": "Für alle hinzufügen",
+    "people": "{count, plural, one {# Person in „Was machst du“} other {# Personen in „Was machst du“}}"
   },
   "StaffClass": {
     "settingsTitle": "Kurseinstellungen",

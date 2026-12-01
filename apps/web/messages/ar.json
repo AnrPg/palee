@@ -11438,7 +11438,6 @@
     "photoFailed": "لم تُرفع الصورة. حاول مرة أخرى أو تخطَّ هذه الخطوة.",
     "interestsTitle": "ماذا تمارس؟",
     "interestsLead": "اختر ما تتدرب عليه أو تريد تجربته. نستخدمه لاقتراح أندية وفعاليات وبوكسات، ولا يُخفي أي شيء أبدًا.",
-    "levelTitle": "مستواك",
     "loadFailed": "لم تُحمَّل القائمة. تحقق من اتصالك.",
     "saveFailed": "تعذّر الحفظ. حاول مرة أخرى أو تخطَّ هذه الخطوة.",
     "whereTitle": "أين تتدرب؟",
@@ -11465,7 +11464,23 @@
     "athleteYesHint": "نتابع مع الرياضات والمنطقة.",
     "athleteNo": "لا، للعمل فقط",
     "athleteNoHint": "تنتهي الآن. لن ترى اقتراحات موجّهة للرياضيين.",
-    "athleteNote": "يمكنك تغيير ذلك متى شئت من أنا › الإعدادات."
+    "athleteNote": "يمكنك تغيير ذلك متى شئت من أنا › الإعدادات.",
+    "searchLabel": "ابحث عن رياضة",
+    "searchPlaceholder": "اكتب مثلًا: يوغا، جري، ملاكمة",
+    "searchPlaceholderMore": "أضف أخرى…",
+    "popularTitle": "الأكثر شيوعًا",
+    "showAll": "كل الرياضات ({count})",
+    "showLess": "أقل",
+    "pickedCount": "{count, plural, zero {لا اختيارات} one {اختيار واحد} two {اختياران} few {# اختيارات} many {# اختيارًا} other {# اختيار}}",
+    "noMatch": "لم نجده.",
+    "addOther": "أضف «{name}»",
+    "addOtherInstead": "لا شيء منها؟ أضف «{name}» كـ«أخرى»",
+    "otherGroupPrompt": "إن أردت، اختر مجموعة أيضًا:",
+    "otherLabel": "أخرى: {name}",
+    "otherInGroup": "أخرى: {name} · {group}",
+    "otherNote": "يرى فريق Palee ما تضيفه كـ«أخرى» ليضيفه إلى القائمة.",
+    "removePick": "إزالة {name}",
+    "levelFor": "المستوى في {name}"
   },
   "Business": {
     "common": {
@@ -21465,7 +21480,8 @@
     "keyHint": "أحرف لاتينية صغيرة وأرقام و_. لا يتغيّر لاحقًا.",
     "family": "الفئة",
     "names": "الاسم بكل لغة",
-    "adoptConfirm": "إضافة للجميع"
+    "adoptConfirm": "إضافة للجميع",
+    "people": "{count, plural, zero {لا أحد في «ماذا تمارس»} one {شخص واحد في «ماذا تمارس»} two {شخصان في «ماذا تمارس»} few {# أشخاص في «ماذا تمارس»} many {# شخصًا في «ماذا تمارس»} other {# شخص في «ماذا تمارس»}}"
   },
   "StaffClass": {
     "settingsTitle": "إعدادات الحصة",

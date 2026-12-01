@@ -51,7 +51,7 @@ import {
   type DayTime,
   type When,
 } from "./around";
-import { useMyInterests } from "@/components/interests/InterestsEditor";
+import { useMyDisciplineKeys } from "@/components/interests/InterestsEditor";
 import { useSession } from "@/components/session-provider";
 import { usesAppAsAthlete } from "@/lib/athlete-use";
 
@@ -81,7 +81,7 @@ export function AroundChipRow({ resultCount, onShowMap }: { resultCount: number;
   const count = activeFilterCount(filter);
   // ADR-183: what the person does is one tap away, never applied on its own.
   // ADR-463: not for someone who said they only work, not train.
-  const interests = useMyInterests().data?.disciplines ?? [];
+  const interests = useMyDisciplineKeys();
   const mine = usesAppAsAthlete(useSession().currentUser) ? interests : [];
 
   const modelChips: FilterChip[] = chipModel(filter).map((chip) =>

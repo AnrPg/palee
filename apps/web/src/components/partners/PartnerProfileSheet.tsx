@@ -7,7 +7,7 @@ import { useTranslations } from "next-intl";
 import { PARTNERS_KEY, putPartnerProfile, type PartnersOverview } from "@/api/partners";
 import { SwitchRow } from "@/components/buddy/BuddyBits";
 import { ChoicePill, ErrorLine, Sheet, SheetButton } from "@/components/community/Sheet";
-import { useMyInterests } from "@/components/interests/InterestsEditor";
+import { useMyDisciplineKeys } from "@/components/interests/InterestsEditor";
 import { FieldError } from "@/components/ui/ErrorNotice";
 import { useUiTranslations } from "@/i18n/ui";
 
@@ -35,7 +35,7 @@ export function PartnerProfileSheet({ overview, onClose }: { overview: PartnersO
   const [draft, setDraft] = useState<ProfileDraft>(() => profileDraft(profile));
   const [tried, setTried] = useState(false);
   const [more, setMore] = useState(Boolean(profile?.gender) || (profile?.gender_preference ?? "any") !== "any");
-  const interests = useMyInterests().data?.disciplines ?? [];
+  const interests = useMyDisciplineKeys();
   const [allDisciplines, setAllDisciplines] = useState(false);
   const offered = new Set(options.disciplines);
   const shortList = Array.from(new Set([...draft.disciplines, ...interests])).filter((key) => offered.has(key));

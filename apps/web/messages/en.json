@@ -11438,7 +11438,6 @@
     "photoFailed": "The photo didn't upload. Try again or skip this step.",
     "interestsTitle": "What do you do?",
     "interestsLead": "Pick what you train or want to try. We use it to suggest clubs, events and boxes, and it never hides anything.",
-    "levelTitle": "Your level",
     "loadFailed": "The list didn't load. Check your connection.",
     "saveFailed": "Couldn't save. Try again or skip this step.",
     "whereTitle": "Where do you train?",
@@ -11465,7 +11464,23 @@
     "athleteYesHint": "We carry on with sports and area.",
     "athleteNo": "No, just for work",
     "athleteNoHint": "You're done now. You won't see suggestions meant for athletes.",
-    "athleteNote": "Change it any time in Me › Settings."
+    "athleteNote": "Change it any time in Me › Settings.",
+    "searchLabel": "Search sports",
+    "searchPlaceholder": "Type e.g. yoga, running, boxing",
+    "searchPlaceholderMore": "Add another…",
+    "popularTitle": "Popular",
+    "showAll": "All sports ({count})",
+    "showLess": "Fewer",
+    "pickedCount": "{count, plural, one {# pick} other {# picks}}",
+    "noMatch": "We couldn't find it.",
+    "addOther": "Add “{name}”",
+    "addOtherInstead": "None of these? Add “{name}” as Other",
+    "otherGroupPrompt": "If you like, pick a group too:",
+    "otherLabel": "Other: {name}",
+    "otherInGroup": "Other: {name} · {group}",
+    "otherNote": "The Palee team sees what you add as “Other”, so it can join the list.",
+    "removePick": "Remove {name}",
+    "levelFor": "Level in {name}"
   },
   "Business": {
     "common": {
@@ -21465,7 +21480,8 @@
     "keyHint": "Latin lowercase, digits and _. It cannot change later.",
     "family": "Family",
     "names": "Name in every language",
-    "adoptConfirm": "Add for everyone"
+    "adoptConfirm": "Add for everyone",
+    "people": "{count, plural, one {# person in “What do you do”} other {# people in “What do you do”}}"
   },
   "StaffClass": {
     "settingsTitle": "Class settings",

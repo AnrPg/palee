@@ -25,6 +25,9 @@ export type WorkoutKindCandidate = {
   boxes: number;
   family_votes: Record<string, number>;
   profile_suggestions: number;
+  /** ADR-950: people who typed it as «Άλλο» in «Τι κάνεις», never who. */
+  people: number;
+  people_group_votes: Record<string, number>;
   decision: Record<string, unknown> | null;
   first_seen_at: string;
   decided_at: string | null;
@@ -149,6 +152,7 @@ function CandidateRow({ candidate, additions, token }: { candidate: WorkoutKindC
           <p className="text-sm text-[var(--text-soft)]">
             {t("boxes", { count: candidate.boxes })}
             {candidate.profile_suggestions > 0 ? ` · ${t("suggestions", { count: candidate.profile_suggestions })}` : ""}
+            {candidate.people > 0 ? ` · ${t("people", { count: candidate.people })}` : ""}
           </p>
           {votes ? <p className="text-xs text-[var(--dim)]">{votes}</p> : null}
         </div>

@@ -84,6 +84,8 @@ defmodule PaleeWeb.Schemas.WorkoutKinds do
         :boxes,
         :family_votes,
         :profile_suggestions,
+        :people,
+        :people_group_votes,
         :first_seen_at
       ],
       properties: %{
@@ -99,6 +101,15 @@ defmodule PaleeWeb.Schemas.WorkoutKinds do
         profile_suggestions: %Schema{
           type: :integer,
           description: "Public page «Πρότεινέ το» discipline suggestions with this name"
+        },
+        people: %Schema{
+          type: :integer,
+          description: "People who typed it as «Άλλο» in «Τι κάνεις» (ADR-950); never who"
+        },
+        people_group_votes: %Schema{
+          type: :object,
+          additionalProperties: %Schema{type: :integer},
+          description: "Discipline group => people who chose it"
         },
         decision: %Schema{type: :object, nullable: true, additionalProperties: true},
         first_seen_at: %Schema{type: :string, format: :"date-time"},
@@ -133,6 +144,8 @@ defmodule PaleeWeb.Schemas.WorkoutKinds do
       boxes: length(candidate.organization_ids || []),
       family_votes: candidate.family_votes || %{},
       profile_suggestions: length(candidate.profile_suggestion_ids || []),
+      people: candidate.interest_people || 0,
+      people_group_votes: candidate.interest_group_votes || %{},
       decision: candidate.decision,
       first_seen_at: candidate.first_seen_at,
       decided_at: candidate.decided_at

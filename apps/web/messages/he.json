@@ -11438,7 +11438,6 @@
     "photoFailed": "התמונה לא הועלתה. נסו שוב או דלגו על השלב.",
     "interestsTitle": "במה אתם מתאמנים?",
     "interestsLead": "בחרו במה אתם מתאמנים או רוצים לנסות. נשתמש בזה כדי להציע מועדונים, אירועים ובוקסים, וזה אף פעם לא מסתיר דבר.",
-    "levelTitle": "הרמה שלכם",
     "loadFailed": "הרשימה לא נטענה. בדקו את החיבור.",
     "saveFailed": "השמירה נכשלה. נסו שוב או דלגו על השלב.",
     "whereTitle": "איפה אתם מתאמנים?",
@@ -11465,7 +11464,23 @@
     "athleteYesHint": "ממשיכים עם ענפי ספורט ואזור.",
     "athleteNo": "לא, רק לעבודה",
     "athleteNoHint": "סיימתם. לא יוצגו לכם הצעות שמיועדות למתאמנים.",
-    "athleteNote": "אפשר לשנות בכל זמן ב־אני › הגדרות."
+    "athleteNote": "אפשר לשנות בכל זמן ב־אני › הגדרות.",
+    "searchLabel": "חיפוש ענף",
+    "searchPlaceholder": "כתבו למשל יוגה, ריצה, אגרוף",
+    "searchPlaceholderMore": "עוד…",
+    "popularTitle": "פופולרי",
+    "showAll": "כל הענפים ({count})",
+    "showLess": "פחות",
+    "pickedCount": "{count, plural, one {בחירה אחת} other {# בחירות}}",
+    "noMatch": "לא מצאנו.",
+    "addOther": "הוספת „{name}”",
+    "addOtherInstead": "אף אחד מאלה? הוסיפו „{name}” כאחר",
+    "otherGroupPrompt": "אם תרצו, בחרו גם קבוצה:",
+    "otherLabel": "אחר: {name}",
+    "otherInGroup": "אחר: {name} · {group}",
+    "otherNote": "צוות Palee רואה מה שאתם מוסיפים כ„אחר”, כדי להכניס אותו לרשימה.",
+    "removePick": "הסרת {name}",
+    "levelFor": "רמה ב{name}"
   },
   "Business": {
     "common": {
@@ -21465,7 +21480,8 @@
     "keyHint": "אותיות לטיניות קטנות, ספרות ו-_. לא משתנה אחר כך.",
     "family": "משפחה",
     "names": "שם בכל שפה",
-    "adoptConfirm": "הוספה לכולם"
+    "adoptConfirm": "הוספה לכולם",
+    "people": "{count, plural, one {אדם אחד ב„במה אתם מתאמנים”} other {# אנשים ב„במה אתם מתאמנים”}}"
   },
   "StaffClass": {
     "settingsTitle": "הגדרות השיעור",

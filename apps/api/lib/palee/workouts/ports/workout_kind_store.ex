@@ -37,6 +37,11 @@ defmodule Palee.Workouts.Ports.WorkoutKindStore do
               {:ok, map()} | {:error, term()}
   @callback note_profile_suggestion(String.t(), String.t(), Ecto.UUID.t(), DateTime.t()) ::
               {:ok, map()} | {:error, term()}
+  @doc "ADR-950: one more person typed `name` as «Άλλο» in «Τι κάνεις», with an optional group."
+  @callback note_interest_candidate(String.t(), String.t(), String.t() | nil, DateTime.t()) ::
+              {:ok, map()} | {:error, term()}
+  @doc "The decided target (adopted or aliased) of each of `folded` that has one."
+  @callback decided_targets([String.t()]) :: %{String.t() => String.t()}
   @callback list_candidates(String.t(), pos_integer()) :: [map()]
   @callback recently_decided(pos_integer()) :: [map()]
   @callback get_candidate(String.t()) :: map() | nil

@@ -11438,7 +11438,6 @@
     "photoFailed": "La photo n'a pas été envoyée. Réessaie ou passe cette étape.",
     "interestsTitle": "Que fais-tu ?",
     "interestsLead": "Choisis ce que tu pratiques ou veux essayer. Nous l'utilisons pour te suggérer des clubs, des événements et des box, et cela ne masque jamais rien.",
-    "levelTitle": "Ton niveau",
     "loadFailed": "La liste ne s'est pas chargée. Vérifie ta connexion.",
     "saveFailed": "Échec de l'enregistrement. Réessaie ou passe cette étape.",
     "whereTitle": "Où t'entraînes-tu ?",
@@ -11465,7 +11464,23 @@
     "athleteYesHint": "On continue avec les sports et la zone.",
     "athleteNo": "Non, seulement pour le travail",
     "athleteNoHint": "Tu as terminé. Tu ne verras pas les suggestions destinées aux sportifs.",
-    "athleteNote": "Modifiable à tout moment dans Moi › Paramètres."
+    "athleteNote": "Modifiable à tout moment dans Moi › Paramètres.",
+    "searchLabel": "Chercher un sport",
+    "searchPlaceholder": "Tape p. ex. yoga, course, boxe",
+    "searchPlaceholderMore": "Un autre…",
+    "popularTitle": "Populaires",
+    "showAll": "Tous les sports ({count})",
+    "showLess": "Moins",
+    "pickedCount": "{count, plural, one {# choix} other {# choix}}",
+    "noMatch": "Introuvable.",
+    "addOther": "Ajouter « {name} »",
+    "addOtherInstead": "Aucun ? Ajoute « {name} » comme Autre",
+    "otherGroupPrompt": "Si tu veux, choisis aussi un groupe :",
+    "otherLabel": "Autre : {name}",
+    "otherInGroup": "Autre : {name} · {group}",
+    "otherNote": "L’équipe Palee voit ce que tu ajoutes comme « Autre » pour l’ajouter à la liste.",
+    "removePick": "Retirer {name}",
+    "levelFor": "Niveau en {name}"
   },
   "Business": {
     "common": {
@@ -21465,7 +21480,8 @@
     "keyHint": "Minuscules latines, chiffres et _. Ne change plus ensuite.",
     "family": "Famille",
     "names": "Nom dans chaque langue",
-    "adoptConfirm": "Ajouter pour tous"
+    "adoptConfirm": "Ajouter pour tous",
+    "people": "{count, plural, one {# personne dans « Que fais-tu »} other {# personnes dans « Que fais-tu »}}"
   },
   "StaffClass": {
     "settingsTitle": "Réglages du cours",

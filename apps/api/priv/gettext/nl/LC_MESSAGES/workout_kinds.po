@@ -10,8 +10,8 @@ msgstr "Nieuwe trainingssoorten om te bekijken: %{count}"
 msgid "Boxes added these workout types. Each one is in its box's list already; decide whether it joins the Palee list for everyone."
 msgstr "Boxen hebben deze trainingssoorten toegevoegd. Elke staat al in de lijst van zijn box; beslis of hij voor iedereen in de Palee-lijst komt."
 
-msgid "«%{label}»: %{boxes} boxes, %{suggestions} public page suggestions"
-msgstr "«%{label}»: %{boxes} boxen, %{suggestions} suggesties van openbare pagina’s"
+msgid "«%{label}»: %{boxes} boxes, %{suggestions} public page suggestions, %{people} people in “What do you do”"
+msgstr "«%{label}»: %{boxes} boxen, %{suggestions} suggesties van openbare pagina’s, %{people} personen in „Wat doe je”"
 
 msgid "Open the queue"
 msgstr "Wachtrij openen"

@@ -17,6 +17,9 @@ defmodule Palee.Workouts.WorkoutKindCandidate do
     field :family_votes, :map, default: %{}
     field :organization_ids, {:array, :binary_id}, default: []
     field :profile_suggestion_ids, {:array, :binary_id}, default: []
+    # ADR-950: how many people typed it in «Τι κάνεις», and their groups.
+    field :interest_people, :integer, default: 0
+    field :interest_group_votes, :map, default: %{}
     field :status, :string, default: "pending"
     field :decision, :map
     field :first_seen_at, :utc_datetime_usec

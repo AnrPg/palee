@@ -25,7 +25,7 @@ vi.mock("./use-around", () => ({
 }));
 
 vi.mock("@/components/interests/InterestsEditor", () => ({
-  useMyInterests: () => ({ data: { disciplines: state.mine } }),
+  useMyDisciplineKeys: () => state.mine,
 }));
 
 vi.mock("@/components/session-provider", () => ({

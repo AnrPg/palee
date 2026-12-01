@@ -1,5 +1,5 @@
 defmodule Palee.Interests.AccountInterests do
-  @moduledoc "One account's disciplines and level (ADR-183); one row per account."
+  @moduledoc "One account's disciplines and a level per discipline (ADR-183, ADR-950); one row per account."
 
   use Ecto.Schema
 
@@ -9,7 +9,8 @@ defmodule Palee.Interests.AccountInterests do
 
   schema "account_interests" do
     field :disciplines, {:array, :string}, default: []
-    field :level, :string
+    # %{discipline => level}
+    field :levels, :map, default: %{}
 
     timestamps(type: :utc_datetime_usec)
   end

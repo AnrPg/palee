@@ -10,8 +10,8 @@ msgstr "Νέοι τύποι προπόνησης για έλεγχο: %{count}"
 msgid "Boxes added these workout types. Each one is in its box's list already; decide whether it joins the Palee list for everyone."
 msgstr "Box πρόσθεσαν αυτούς τους τύπους προπόνησης. Ο καθένας είναι ήδη στη λίστα του box του· αποφάσισε αν θα μπει στη λίστα της Palee για όλους."
 
-msgid "«%{label}»: %{boxes} boxes, %{suggestions} public page suggestions"
-msgstr "«%{label}»: %{boxes} box, %{suggestions} προτάσεις από δημόσιες σελίδες"
+msgid "«%{label}»: %{boxes} boxes, %{suggestions} public page suggestions, %{people} people in “What do you do”"
+msgstr "«%{label}»: %{boxes} box, %{suggestions} προτάσεις από δημόσιες σελίδες, %{people} άτομα στο «Τι κάνεις»"
 
 msgid "Open the queue"
 msgstr "Άνοιξε την ουρά"

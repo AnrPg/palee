@@ -3684,10 +3684,27 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Your disciplines and level (empty until you say) */
+        /** Your disciplines, their levels and «Άλλο» (empty until you say) */
         get: operations["PaleeWeb.MyInterestsController.show"];
-        /** Replace your disciplines and level */
+        /** Replace your disciplines, their levels and «Άλλο» */
         put: operations["PaleeWeb.MyInterestsController.update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/me/interests/catalogue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What «Τι κάνεις» offers: groups, the Palee team's additions, the most popular */
+        get: operations["PaleeWeb.MyInterestsController.catalogue"];
+        put?: never;
         post?: never;
         delete?: never;
         options?: never;
@@ -22499,23 +22516,53 @@ export interface components {
         };
         /**
          * AccountInterests
-         * @description Disciplines are keys of the box vocabulary (GET /box-vocabulary); level is a Partners level or null
+         * @description Disciplines are keys of GET /interests/catalogue, each with its own level; others are names the list does not have («Άλλο»), with an optional group
          */
         AccountInterests: {
-            disciplines: string[];
-            /** @enum {string|null} */
-            level: "beginner" | "intermediate" | "advanced" | null;
+            disciplines: {
+                key: string;
+                /**
+                 * @description A Partners level, or null when the person did not say
+                 * @enum {string|null}
+                 */
+                level: "beginner" | "intermediate" | "advanced" | null;
+            }[];
+            others: {
+                /** @description A discipline group key of the catalogue, or null */
+                group: string | null;
+                /**
+                 * @description A Partners level, or null when the person did not say
+                 * @enum {string|null}
+                 */
+                level: "beginner" | "intermediate" | "advanced" | null;
+                name: string;
+            }[];
         };
         /** AccountInterestsResponse */
         AccountInterestsResponse: {
             /**
              * AccountInterests
-             * @description Disciplines are keys of the box vocabulary (GET /box-vocabulary); level is a Partners level or null
+             * @description Disciplines are keys of GET /interests/catalogue, each with its own level; others are names the list does not have («Άλλο»), with an optional group
              */
             interests: {
-                disciplines: string[];
-                /** @enum {string|null} */
-                level: "beginner" | "intermediate" | "advanced" | null;
+                disciplines: {
+                    key: string;
+                    /**
+                     * @description A Partners level, or null when the person did not say
+                     * @enum {string|null}
+                     */
+                    level: "beginner" | "intermediate" | "advanced" | null;
+                }[];
+                others: {
+                    /** @description A discipline group key of the catalogue, or null */
+                    group: string | null;
+                    /**
+                     * @description A Partners level, or null when the person did not say
+                     * @enum {string|null}
+                     */
+                    level: "beginner" | "intermediate" | "advanced" | null;
+                    name: string;
+                }[];
             };
         };
         /** AccountProgress */
@@ -40931,6 +40978,59 @@ export interface components {
                 en: string;
                 scope?: string;
             }[];
+        };
+        /** InterestAddition */
+        InterestAddition: {
+            family: string;
+            key: string;
+            /** @description Label per locale (en, el, de, es, fr, it, nl, pt_PT, ru, bg, ar, he) */
+            labels: {
+                [key: string]: string;
+            };
+        };
+        /** InterestDiscipline */
+        InterestDiscipline: {
+            key: string;
+            /**
+             * @description A Partners level, or null when the person did not say
+             * @enum {string|null}
+             */
+            level: "beginner" | "intermediate" | "advanced" | null;
+        };
+        /** InterestGroup */
+        InterestGroup: {
+            items: string[];
+            key: string;
+        };
+        /** InterestOther */
+        InterestOther: {
+            /** @description A discipline group key of the catalogue, or null */
+            group: string | null;
+            /**
+             * @description A Partners level, or null when the person did not say
+             * @enum {string|null}
+             */
+            level: "beginner" | "intermediate" | "advanced" | null;
+            name: string;
+        };
+        /**
+         * InterestsCatalogue
+         * @description What a person can pick: groups in picker order (clients translate the keys; additions carry their own labels), and the most done or offered keys
+         */
+        InterestsCatalogue: {
+            additions: {
+                family: string;
+                key: string;
+                /** @description Label per locale (en, el, de, es, fr, it, nl, pt_PT, ru, bg, ar, he) */
+                labels: {
+                    [key: string]: string;
+                };
+            }[];
+            groups: {
+                items: string[];
+                key: string;
+            }[];
+            popular: string[];
         };
         /** InventoryLowReport */
         InventoryLowReport: {
@@ -83383,12 +83483,27 @@ export interface operations {
                     "application/json": {
                         /**
                          * AccountInterests
-                         * @description Disciplines are keys of the box vocabulary (GET /box-vocabulary); level is a Partners level or null
+                         * @description Disciplines are keys of GET /interests/catalogue, each with its own level; others are names the list does not have («Άλλο»), with an optional group
                          */
                         interests: {
-                            disciplines: string[];
-                            /** @enum {string|null} */
-                            level: "beginner" | "intermediate" | "advanced" | null;
+                            disciplines: {
+                                key: string;
+                                /**
+                                 * @description A Partners level, or null when the person did not say
+                                 * @enum {string|null}
+                                 */
+                                level: "beginner" | "intermediate" | "advanced" | null;
+                            }[];
+                            others: {
+                                /** @description A discipline group key of the catalogue, or null */
+                                group: string | null;
+                                /**
+                                 * @description A Partners level, or null when the person did not say
+                                 * @enum {string|null}
+                                 */
+                                level: "beginner" | "intermediate" | "advanced" | null;
+                                name: string;
+                            }[];
                         };
                     };
                 };
@@ -83405,9 +83520,24 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": {
-                    disciplines: string[];
-                    /** @enum {string|null} */
-                    level: "beginner" | "intermediate" | "advanced" | null;
+                    disciplines: {
+                        key: string;
+                        /**
+                         * @description A Partners level, or null when the person did not say
+                         * @enum {string|null}
+                         */
+                        level: "beginner" | "intermediate" | "advanced" | null;
+                    }[];
+                    others: {
+                        /** @description A discipline group key of the catalogue, or null */
+                        group: string | null;
+                        /**
+                         * @description A Partners level, or null when the person did not say
+                         * @enum {string|null}
+                         */
+                        level: "beginner" | "intermediate" | "advanced" | null;
+                        name: string;
+                    }[];
                 };
             };
         };
@@ -83421,13 +83551,62 @@ export interface operations {
                     "application/json": {
                         /**
                          * AccountInterests
-                         * @description Disciplines are keys of the box vocabulary (GET /box-vocabulary); level is a Partners level or null
+                         * @description Disciplines are keys of GET /interests/catalogue, each with its own level; others are names the list does not have («Άλλο»), with an optional group
                          */
                         interests: {
-                            disciplines: string[];
-                            /** @enum {string|null} */
-                            level: "beginner" | "intermediate" | "advanced" | null;
+                            disciplines: {
+                                key: string;
+                                /**
+                                 * @description A Partners level, or null when the person did not say
+                                 * @enum {string|null}
+                                 */
+                                level: "beginner" | "intermediate" | "advanced" | null;
+                            }[];
+                            others: {
+                                /** @description A discipline group key of the catalogue, or null */
+                                group: string | null;
+                                /**
+                                 * @description A Partners level, or null when the person did not say
+                                 * @enum {string|null}
+                                 */
+                                level: "beginner" | "intermediate" | "advanced" | null;
+                                name: string;
+                            }[];
                         };
+                    };
+                };
+            };
+        };
+    };
+    "PaleeWeb.MyInterestsController.catalogue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Catalogue */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        additions: {
+                            family: string;
+                            key: string;
+                            /** @description Label per locale (en, el, de, es, fr, it, nl, pt_PT, ru, bg, ar, he) */
+                            labels: {
+                                [key: string]: string;
+                            };
+                        }[];
+                        groups: {
+                            items: string[];
+                            key: string;
+                        }[];
+                        popular: string[];
                     };
                 };
             };

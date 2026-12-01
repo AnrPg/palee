@@ -8,7 +8,7 @@ msgstr ""
 msgid "Boxes added these workout types. Each one is in its box's list already; decide whether it joins the Palee list for everyone."
 msgstr ""
 
-msgid "«%{label}»: %{boxes} boxes, %{suggestions} public page suggestions"
+msgid "«%{label}»: %{boxes} boxes, %{suggestions} public page suggestions, %{people} people in “What do you do”"
 msgstr ""
 
 msgid "Open the queue"

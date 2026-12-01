@@ -11438,7 +11438,6 @@
     "photoFailed": "La foto no se subió. Inténtalo de nuevo u omite este paso.",
     "interestsTitle": "¿Qué haces?",
     "interestsLead": "Elige lo que entrenas o quieres probar. Lo usamos para sugerirte clubs, eventos y boxes, y nunca oculta nada.",
-    "levelTitle": "Tu nivel",
     "loadFailed": "La lista no se cargó. Revisa tu conexión.",
     "saveFailed": "No se pudo guardar. Inténtalo de nuevo u omite este paso.",
     "whereTitle": "¿Dónde entrenas?",
@@ -11465,7 +11464,23 @@
     "athleteYesHint": "Seguimos con deportes y zona.",
     "athleteNo": "No, solo para el trabajo",
     "athleteNoHint": "Terminas ahora. No verás sugerencias pensadas para deportistas.",
-    "athleteNote": "Puedes cambiarlo cuando quieras en Yo › Ajustes."
+    "athleteNote": "Puedes cambiarlo cuando quieras en Yo › Ajustes.",
+    "searchLabel": "Buscar deporte",
+    "searchPlaceholder": "Escribe p. ej. yoga, running, boxeo",
+    "searchPlaceholderMore": "Añade otro…",
+    "popularTitle": "Populares",
+    "showAll": "Todos los deportes ({count})",
+    "showLess": "Menos",
+    "pickedCount": "{count, plural, one {# elección} other {# elecciones}}",
+    "noMatch": "No lo encontramos.",
+    "addOther": "Añadir «{name}»",
+    "addOtherInstead": "¿Ninguno? Añade «{name}» como Otro",
+    "otherGroupPrompt": "Si quieres, elige también un grupo:",
+    "otherLabel": "Otro: {name}",
+    "otherInGroup": "Otro: {name} · {group}",
+    "otherNote": "El equipo de Palee ve lo que añades como «Otro» para sumarlo a la lista.",
+    "removePick": "Quitar {name}",
+    "levelFor": "Nivel en {name}"
   },
   "Business": {
     "common": {
@@ -21465,7 +21480,8 @@
     "keyHint": "Minúsculas latinas, dígitos y _. No cambia después.",
     "family": "Familia",
     "names": "Nombre en cada idioma",
-    "adoptConfirm": "Añadir para todos"
+    "adoptConfirm": "Añadir para todos",
+    "people": "{count, plural, one {# persona en «Qué haces»} other {# personas en «Qué haces»}}"
   },
   "StaffClass": {
     "settingsTitle": "Ajustes de la clase",

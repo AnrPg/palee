@@ -11438,7 +11438,6 @@
     "photoFailed": "De foto is niet geüpload. Probeer het opnieuw of sla deze stap over.",
     "interestsTitle": "Wat doe jij?",
     "interestsLead": "Kies wat je traint of wilt proberen. We gebruiken het om clubs, events en boxen voor te stellen, en het verbergt nooit iets.",
-    "levelTitle": "Jouw niveau",
     "loadFailed": "De lijst is niet geladen. Controleer je verbinding.",
     "saveFailed": "Opslaan is mislukt. Probeer het opnieuw of sla deze stap over.",
     "whereTitle": "Waar train je?",
@@ -11465,7 +11464,23 @@
     "athleteYesHint": "We gaan verder met sporten en gebied.",
     "athleteNo": "Nee, alleen voor het werk",
     "athleteNoHint": "Je bent nu klaar. Je ziet geen suggesties voor sporters.",
-    "athleteNote": "Altijd te wijzigen via Ik › Instellingen."
+    "athleteNote": "Altijd te wijzigen via Ik › Instellingen.",
+    "searchLabel": "Sport zoeken",
+    "searchPlaceholder": "Typ bv. yoga, hardlopen, boksen",
+    "searchPlaceholderMore": "Nog een…",
+    "popularTitle": "Populair",
+    "showAll": "Alle sporten ({count})",
+    "showLess": "Minder",
+    "pickedCount": "{count, plural, one {# keuze} other {# keuzes}}",
+    "noMatch": "Niet gevonden.",
+    "addOther": "„{name}” toevoegen",
+    "addOtherInstead": "Geen van deze? Voeg „{name}” toe als Anders",
+    "otherGroupPrompt": "Kies als je wilt ook een groep:",
+    "otherLabel": "Anders: {name}",
+    "otherInGroup": "Anders: {name} · {group}",
+    "otherNote": "Het Palee-team ziet wat je als „Anders” toevoegt, zodat het in de lijst kan komen.",
+    "removePick": "{name} verwijderen",
+    "levelFor": "Niveau in {name}"
   },
   "Business": {
     "common": {
@@ -21465,7 +21480,8 @@
     "keyHint": "Latijnse kleine letters, cijfers en _. Later niet te wijzigen.",
     "family": "Familie",
     "names": "Naam in elke taal",
-    "adoptConfirm": "Voor iedereen toevoegen"
+    "adoptConfirm": "Voor iedereen toevoegen",
+    "people": "{count, plural, one {# persoon in „Wat doe je”} other {# personen in „Wat doe je”}}"
   },
   "StaffClass": {
     "settingsTitle": "Lesinstellingen",

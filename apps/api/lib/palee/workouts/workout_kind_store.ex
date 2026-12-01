@@ -42,6 +42,11 @@ defmodule Palee.Workouts.WorkoutKindStore do
   def note_profile_suggestion(name, folded, suggestion_id, now),
     do: adapter().note_profile_suggestion(name, folded, suggestion_id, now)
 
+  def note_interest_candidate(name, folded, group, now),
+    do: adapter().note_interest_candidate(name, folded, group, now)
+
+  def decided_targets(folded), do: adapter().decided_targets(folded)
+
   def list_candidates(status, limit), do: adapter().list_candidates(status, limit)
   def recently_decided(limit), do: adapter().recently_decided(limit)
   def get_candidate(id), do: adapter().get_candidate(id)

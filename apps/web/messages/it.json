@@ -11438,7 +11438,6 @@
     "photoFailed": "La foto non è stata caricata. Riprova o salta questo passo.",
     "interestsTitle": "Che cosa fai?",
     "interestsLead": "Scegli cosa alleni o vuoi provare. Lo usiamo per suggerirti club, eventi e box, e non nasconde mai nulla.",
-    "levelTitle": "Il tuo livello",
     "loadFailed": "L'elenco non si è caricato. Controlla la connessione.",
     "saveFailed": "Salvataggio non riuscito. Riprova o salta questo passo.",
     "whereTitle": "Dove ti alleni?",
@@ -11465,7 +11464,23 @@
     "athleteYesHint": "Continuiamo con sport e zona.",
     "athleteNo": "No, solo per lavoro",
     "athleteNoHint": "Hai finito. Non vedrai i suggerimenti pensati per gli atleti.",
-    "athleteNote": "Puoi cambiarlo quando vuoi in Io › Impostazioni."
+    "athleteNote": "Puoi cambiarlo quando vuoi in Io › Impostazioni.",
+    "searchLabel": "Cerca sport",
+    "searchPlaceholder": "Scrivi ad es. yoga, corsa, boxe",
+    "searchPlaceholderMore": "Aggiungine un altro…",
+    "popularTitle": "Popolari",
+    "showAll": "Tutti gli sport ({count})",
+    "showLess": "Meno",
+    "pickedCount": "{count, plural, one {# scelta} other {# scelte}}",
+    "noMatch": "Non l'abbiamo trovato.",
+    "addOther": "Aggiungi «{name}»",
+    "addOtherInstead": "Nessuno di questi? Aggiungi «{name}» come Altro",
+    "otherGroupPrompt": "Se vuoi, scegli anche un gruppo:",
+    "otherLabel": "Altro: {name}",
+    "otherInGroup": "Altro: {name} · {group}",
+    "otherNote": "Il team Palee vede ciò che aggiungi come «Altro» per inserirlo nella lista.",
+    "removePick": "Rimuovi {name}",
+    "levelFor": "Livello in {name}"
   },
   "Business": {
     "common": {
@@ -21465,7 +21480,8 @@
     "keyHint": "Minuscole latine, cifre e _. Non cambia dopo.",
     "family": "Famiglia",
     "names": "Nome in ogni lingua",
-    "adoptConfirm": "Aggiungi per tutti"
+    "adoptConfirm": "Aggiungi per tutti",
+    "people": "{count, plural, one {# persona in «Cosa fai»} other {# persone in «Cosa fai»}}"
   },
   "StaffClass": {
     "settingsTitle": "Impostazioni della lezione",

@@ -16,14 +16,16 @@ defmodule Palee.Application.WorkoutKinds do
       (`send_digest/1`); none on a day without news.
 
   The public page's «Πρότεινέ το» disciplines share the queue: a name is
-  one row whichever way it came.
+  one row whichever way it came. So do the names people type as «Άλλο» in
+  «Τι κάνεις» (ADR-950), counted without saying who; a decided name becomes
+  their discipline (`ApplyInterestDecisionJob`).
   """
 
   require Logger
 
   alias Palee.{Email, Notifications, Organizations}
   alias Palee.Application.{PublicURL, SuggestBoxTag}
-  alias Palee.Workers.ApplyWorkoutKindDecisionJob
+  alias Palee.Workers.{ApplyInterestDecisionJob, ApplyWorkoutKindDecisionJob}
   alias Palee.Workouts.Domain.{WorkoutKinds, WorkoutType}
   alias Palee.Workouts.WorkoutKindStore
 
@@ -188,6 +190,20 @@ defmodule Palee.Application.WorkoutKinds do
     %{additions: additions(), box: box ++ WorkoutKindStore.box_kinds_by_ids(Enum.uniq(targets))}
   end
 
+  @doc """
+  ADR-950: names people typed as «Άλλο» (`%{name, folded, group}`) join the
+  queue, each counting one more person.
+  """
+  def note_interest_names(others, now \\ DateTime.utc_now()) do
+    Enum.each(others, fn other ->
+      {:ok, _candidate} =
+        WorkoutKindStore.note_interest_candidate(other.name, other.folded, other.group, now)
+    end)
+  end
+
+  @doc "The kind each decided name became (`%{folded => key}`), for `folded` names."
+  def decided_targets(folded), do: WorkoutKindStore.decided_targets(Enum.uniq(folded))
+
   # Discipline suggestions join the queue under their folded name (the same
   # keys as the workout kinds); noting one twice changes nothing.
   defp sync_profile_suggestions(now) do
@@ -295,6 +311,12 @@ defmodule Palee.Application.WorkoutKinds do
       end)
     end
 
+    if decision in ["adopt", "alias"] and (candidate.interest_people || 0) > 0 do
+      %{folded: candidate.folded, target: target}
+      |> ApplyInterestDecisionJob.new()
+      |> Oban.insert()
+    end
+
     status = if decision == "keep", do: "declined", else: "added"
     Enum.each(candidate.profile_suggestion_ids, &SuggestBoxTag.resolve(&1, status))
   end
@@ -377,7 +399,8 @@ defmodule Palee.Application.WorkoutKinds do
     %{
       label: candidate.label,
       boxes: length(candidate.organization_ids),
-      suggestions: length(candidate.profile_suggestion_ids)
+      suggestions: length(candidate.profile_suggestion_ids),
+      people: candidate.interest_people || 0
     }
   end
 

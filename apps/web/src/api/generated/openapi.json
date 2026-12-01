@@ -382,28 +382,73 @@
         "type": "object"
       },
       "AccountInterests": {
-        "description": "Disciplines are keys of the box vocabulary (GET /box-vocabulary); level is a Partners level or null",
+        "description": "Disciplines are keys of GET /interests/catalogue, each with its own level; others are names the list does not have («Άλλο»), with an optional group",
         "properties": {
           "disciplines": {
             "items": {
-              "type": "string"
+              "properties": {
+                "key": {
+                  "type": "string"
+                },
+                "level": {
+                  "description": "A Partners level, or null when the person did not say",
+                  "enum": [
+                    "beginner",
+                    "intermediate",
+                    "advanced"
+                  ],
+                  "nullable": true,
+                  "type": "string"
+                }
+              },
+              "required": [
+                "key",
+                "level"
+              ],
+              "title": "InterestDiscipline",
+              "type": "object"
             },
-            "maxItems": 12,
             "type": "array"
           },
-          "level": {
-            "enum": [
-              "beginner",
-              "intermediate",
-              "advanced"
-            ],
-            "nullable": true,
-            "type": "string"
+          "others": {
+            "items": {
+              "properties": {
+                "group": {
+                  "description": "A discipline group key of the catalogue, or null",
+                  "nullable": true,
+                  "type": "string"
+                },
+                "level": {
+                  "description": "A Partners level, or null when the person did not say",
+                  "enum": [
+                    "beginner",
+                    "intermediate",
+                    "advanced"
+                  ],
+                  "nullable": true,
+                  "type": "string"
+                },
+                "name": {
+                  "maxLength": 40,
+                  "minLength": 2,
+                  "type": "string"
+                }
+              },
+              "required": [
+                "name",
+                "group",
+                "level"
+              ],
+              "title": "InterestOther",
+              "type": "object"
+            },
+            "maxItems": 30,
+            "type": "array"
           }
         },
         "required": [
           "disciplines",
-          "level"
+          "others"
         ],
         "title": "AccountInterests",
         "type": "object"
@@ -411,28 +456,73 @@
       "AccountInterestsResponse": {
         "properties": {
           "interests": {
-            "description": "Disciplines are keys of the box vocabulary (GET /box-vocabulary); level is a Partners level or null",
+            "description": "Disciplines are keys of GET /interests/catalogue, each with its own level; others are names the list does not have («Άλλο»), with an optional group",
             "properties": {
               "disciplines": {
                 "items": {
-                  "type": "string"
+                  "properties": {
+                    "key": {
+                      "type": "string"
+                    },
+                    "level": {
+                      "description": "A Partners level, or null when the person did not say",
+                      "enum": [
+                        "beginner",
+                        "intermediate",
+                        "advanced"
+                      ],
+                      "nullable": true,
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "key",
+                    "level"
+                  ],
+                  "title": "InterestDiscipline",
+                  "type": "object"
                 },
-                "maxItems": 12,
                 "type": "array"
               },
-              "level": {
-                "enum": [
-                  "beginner",
-                  "intermediate",
-                  "advanced"
-                ],
-                "nullable": true,
-                "type": "string"
+              "others": {
+                "items": {
+                  "properties": {
+                    "group": {
+                      "description": "A discipline group key of the catalogue, or null",
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "level": {
+                      "description": "A Partners level, or null when the person did not say",
+                      "enum": [
+                        "beginner",
+                        "intermediate",
+                        "advanced"
+                      ],
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "name": {
+                      "maxLength": 40,
+                      "minLength": 2,
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "group",
+                    "level"
+                  ],
+                  "title": "InterestOther",
+                  "type": "object"
+                },
+                "maxItems": 30,
+                "type": "array"
               }
             },
             "required": [
               "disciplines",
-              "level"
+              "others"
             ],
             "title": "AccountInterests",
             "type": "object"
@@ -60505,6 +60595,170 @@
           "scopes"
         ],
         "title": "IntegrationCatalog",
+        "type": "object"
+      },
+      "InterestAddition": {
+        "properties": {
+          "family": {
+            "type": "string"
+          },
+          "key": {
+            "type": "string"
+          },
+          "labels": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Label per locale (en, el, de, es, fr, it, nl, pt_PT, ru, bg, ar, he)",
+            "type": "object"
+          }
+        },
+        "required": [
+          "key",
+          "family",
+          "labels"
+        ],
+        "title": "InterestAddition",
+        "type": "object"
+      },
+      "InterestDiscipline": {
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "level": {
+            "description": "A Partners level, or null when the person did not say",
+            "enum": [
+              "beginner",
+              "intermediate",
+              "advanced"
+            ],
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "level"
+        ],
+        "title": "InterestDiscipline",
+        "type": "object"
+      },
+      "InterestGroup": {
+        "properties": {
+          "items": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "key": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "items"
+        ],
+        "title": "InterestGroup",
+        "type": "object"
+      },
+      "InterestOther": {
+        "properties": {
+          "group": {
+            "description": "A discipline group key of the catalogue, or null",
+            "nullable": true,
+            "type": "string"
+          },
+          "level": {
+            "description": "A Partners level, or null when the person did not say",
+            "enum": [
+              "beginner",
+              "intermediate",
+              "advanced"
+            ],
+            "nullable": true,
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 40,
+            "minLength": 2,
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "group",
+          "level"
+        ],
+        "title": "InterestOther",
+        "type": "object"
+      },
+      "InterestsCatalogue": {
+        "description": "What a person can pick: groups in picker order (clients translate the keys; additions carry their own labels), and the most done or offered keys",
+        "properties": {
+          "additions": {
+            "items": {
+              "properties": {
+                "family": {
+                  "type": "string"
+                },
+                "key": {
+                  "type": "string"
+                },
+                "labels": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "description": "Label per locale (en, el, de, es, fr, it, nl, pt_PT, ru, bg, ar, he)",
+                  "type": "object"
+                }
+              },
+              "required": [
+                "key",
+                "family",
+                "labels"
+              ],
+              "title": "InterestAddition",
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "groups": {
+            "items": {
+              "properties": {
+                "items": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "key": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "key",
+                "items"
+              ],
+              "title": "InterestGroup",
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "popular": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "groups",
+          "additions",
+          "popular"
+        ],
+        "title": "InterestsCatalogue",
         "type": "object"
       },
       "InventoryLowReport": {
@@ -188764,28 +189018,73 @@
                 "schema": {
                   "properties": {
                     "interests": {
-                      "description": "Disciplines are keys of the box vocabulary (GET /box-vocabulary); level is a Partners level or null",
+                      "description": "Disciplines are keys of GET /interests/catalogue, each with its own level; others are names the list does not have («Άλλο»), with an optional group",
                       "properties": {
                         "disciplines": {
                           "items": {
-                            "type": "string"
+                            "properties": {
+                              "key": {
+                                "type": "string"
+                              },
+                              "level": {
+                                "description": "A Partners level, or null when the person did not say",
+                                "enum": [
+                                  "beginner",
+                                  "intermediate",
+                                  "advanced"
+                                ],
+                                "nullable": true,
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "key",
+                              "level"
+                            ],
+                            "title": "InterestDiscipline",
+                            "type": "object"
                           },
-                          "maxItems": 12,
                           "type": "array"
                         },
-                        "level": {
-                          "enum": [
-                            "beginner",
-                            "intermediate",
-                            "advanced"
-                          ],
-                          "nullable": true,
-                          "type": "string"
+                        "others": {
+                          "items": {
+                            "properties": {
+                              "group": {
+                                "description": "A discipline group key of the catalogue, or null",
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "level": {
+                                "description": "A Partners level, or null when the person did not say",
+                                "enum": [
+                                  "beginner",
+                                  "intermediate",
+                                  "advanced"
+                                ],
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "name": {
+                                "maxLength": 40,
+                                "minLength": 2,
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "name",
+                              "group",
+                              "level"
+                            ],
+                            "title": "InterestOther",
+                            "type": "object"
+                          },
+                          "maxItems": 30,
+                          "type": "array"
                         }
                       },
                       "required": [
                         "disciplines",
-                        "level"
+                        "others"
                       ],
                       "title": "AccountInterests",
                       "type": "object"
@@ -188807,7 +189106,7 @@
             "bearerAuth": []
           }
         ],
-        "summary": "Your disciplines and level (empty until you say)",
+        "summary": "Your disciplines, their levels and «Άλλο» (empty until you say)",
         "tags": [
           "Interests"
         ]
@@ -188820,28 +189119,73 @@
           "content": {
             "application/json": {
               "schema": {
-                "description": "Disciplines are keys of the box vocabulary (GET /box-vocabulary); level is a Partners level or null",
+                "description": "Disciplines are keys of GET /interests/catalogue, each with its own level; others are names the list does not have («Άλλο»), with an optional group",
                 "properties": {
                   "disciplines": {
                     "items": {
-                      "type": "string"
+                      "properties": {
+                        "key": {
+                          "type": "string"
+                        },
+                        "level": {
+                          "description": "A Partners level, or null when the person did not say",
+                          "enum": [
+                            "beginner",
+                            "intermediate",
+                            "advanced"
+                          ],
+                          "nullable": true,
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "key",
+                        "level"
+                      ],
+                      "title": "InterestDiscipline",
+                      "type": "object"
                     },
-                    "maxItems": 12,
                     "type": "array"
                   },
-                  "level": {
-                    "enum": [
-                      "beginner",
-                      "intermediate",
-                      "advanced"
-                    ],
-                    "nullable": true,
-                    "type": "string"
+                  "others": {
+                    "items": {
+                      "properties": {
+                        "group": {
+                          "description": "A discipline group key of the catalogue, or null",
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "level": {
+                          "description": "A Partners level, or null when the person did not say",
+                          "enum": [
+                            "beginner",
+                            "intermediate",
+                            "advanced"
+                          ],
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "name": {
+                          "maxLength": 40,
+                          "minLength": 2,
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "name",
+                        "group",
+                        "level"
+                      ],
+                      "title": "InterestOther",
+                      "type": "object"
+                    },
+                    "maxItems": 30,
+                    "type": "array"
                   }
                 },
                 "required": [
                   "disciplines",
-                  "level"
+                  "others"
                 ],
                 "title": "AccountInterests",
                 "type": "object"
@@ -188857,28 +189201,73 @@
                 "schema": {
                   "properties": {
                     "interests": {
-                      "description": "Disciplines are keys of the box vocabulary (GET /box-vocabulary); level is a Partners level or null",
+                      "description": "Disciplines are keys of GET /interests/catalogue, each with its own level; others are names the list does not have («Άλλο»), with an optional group",
                       "properties": {
                         "disciplines": {
                           "items": {
-                            "type": "string"
+                            "properties": {
+                              "key": {
+                                "type": "string"
+                              },
+                              "level": {
+                                "description": "A Partners level, or null when the person did not say",
+                                "enum": [
+                                  "beginner",
+                                  "intermediate",
+                                  "advanced"
+                                ],
+                                "nullable": true,
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "key",
+                              "level"
+                            ],
+                            "title": "InterestDiscipline",
+                            "type": "object"
                           },
-                          "maxItems": 12,
                           "type": "array"
                         },
-                        "level": {
-                          "enum": [
-                            "beginner",
-                            "intermediate",
-                            "advanced"
-                          ],
-                          "nullable": true,
-                          "type": "string"
+                        "others": {
+                          "items": {
+                            "properties": {
+                              "group": {
+                                "description": "A discipline group key of the catalogue, or null",
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "level": {
+                                "description": "A Partners level, or null when the person did not say",
+                                "enum": [
+                                  "beginner",
+                                  "intermediate",
+                                  "advanced"
+                                ],
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "name": {
+                                "maxLength": 40,
+                                "minLength": 2,
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "name",
+                              "group",
+                              "level"
+                            ],
+                            "title": "InterestOther",
+                            "type": "object"
+                          },
+                          "maxItems": 30,
+                          "type": "array"
                         }
                       },
                       "required": [
                         "disciplines",
-                        "level"
+                        "others"
                       ],
                       "title": "AccountInterests",
                       "type": "object"
@@ -188900,7 +189289,99 @@
             "bearerAuth": []
           }
         ],
-        "summary": "Replace your disciplines and level",
+        "summary": "Replace your disciplines, their levels and «Άλλο»",
+        "tags": [
+          "Interests"
+        ]
+      }
+    },
+    "/api/me/interests/catalogue": {
+      "get": {
+        "callbacks": {},
+        "operationId": "PaleeWeb.MyInterestsController.catalogue",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "What a person can pick: groups in picker order (clients translate the keys; additions carry their own labels), and the most done or offered keys",
+                  "properties": {
+                    "additions": {
+                      "items": {
+                        "properties": {
+                          "family": {
+                            "type": "string"
+                          },
+                          "key": {
+                            "type": "string"
+                          },
+                          "labels": {
+                            "additionalProperties": {
+                              "type": "string"
+                            },
+                            "description": "Label per locale (en, el, de, es, fr, it, nl, pt_PT, ru, bg, ar, he)",
+                            "type": "object"
+                          }
+                        },
+                        "required": [
+                          "key",
+                          "family",
+                          "labels"
+                        ],
+                        "title": "InterestAddition",
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "groups": {
+                      "items": {
+                        "properties": {
+                          "items": {
+                            "items": {
+                              "type": "string"
+                            },
+                            "type": "array"
+                          },
+                          "key": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "key",
+                          "items"
+                        ],
+                        "title": "InterestGroup",
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "popular": {
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "groups",
+                    "additions",
+                    "popular"
+                  ],
+                  "title": "InterestsCatalogue",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Catalogue"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "What «Τι κάνεις» offers: groups, the Palee team's additions, the most popular",
         "tags": [
           "Interests"
         ]

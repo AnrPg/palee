@@ -5,7 +5,7 @@ defmodule Palee.Email.Templates.WorkoutKindsDigest do
   public page) since the last one, with a link to the console «Προτάσεις
   τύπων». Sent only on days with news.
 
-  Assigns: `names` (`[%{label, boxes, suggestions}]`), `url`.
+  Assigns: `names` (`[%{label, boxes, suggestions, people}]`), `url`.
   Strings: the `workout_kinds` gettext domain.
 
   Category `:account`: Palee's own mail to its team, never a business's.
@@ -63,11 +63,16 @@ defmodule Palee.Email.Templates.WorkoutKindsDigest do
 
   defp line_list(%{names: names}, locale) do
     Enum.map(names, fn name ->
-      s(locale, "«%{label}»: %{boxes} boxes, %{suggestions} public page suggestions", %{
-        label: name.label,
-        boxes: name.boxes,
-        suggestions: name.suggestions
-      })
+      s(
+        locale,
+        "«%{label}»: %{boxes} boxes, %{suggestions} public page suggestions, %{people} people in “What do you do”",
+        %{
+          label: name.label,
+          boxes: name.boxes,
+          suggestions: name.suggestions,
+          people: Map.get(name, :people, 0)
+        }
+      )
     end)
   end
 

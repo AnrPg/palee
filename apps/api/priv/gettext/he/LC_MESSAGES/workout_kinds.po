@@ -10,8 +10,8 @@ msgstr "סוגי אימון חדשים לבדיקה: %{count}"
 msgid "Boxes added these workout types. Each one is in its box's list already; decide whether it joins the Palee list for everyone."
 msgstr "בוקסים הוסיפו את סוגי האימון האלה. כל אחד כבר ברשימה של הבוקס שלו; החליטו אם יצטרף לרשימה של Palee לכולם."
 
-msgid "«%{label}»: %{boxes} boxes, %{suggestions} public page suggestions"
-msgstr "«%{label}»: ‏%{boxes} בוקסים, ‏%{suggestions} הצעות מדפים ציבוריים"
+msgid "«%{label}»: %{boxes} boxes, %{suggestions} public page suggestions, %{people} people in “What do you do”"
+msgstr "«%{label}»: ‏%{boxes} בוקסים, ‏%{suggestions} הצעות מדפים ציבוריים, ‏%{people} אנשים ב„במה אתם מתאמנים”"
 
 msgid "Open the queue"
 msgstr "פתיחת התור"

@@ -562,7 +562,7 @@ test.describe("Γύρω μου", () => {
   test("the chip row fits a 320 px phone without scrolling sideways, in the longest languages", async ({ page }) => {
     await stub(page);
     // «Τα αθλήματά μου» shows only for someone with interests (ADR-183): the widest row.
-    await page.route("**/api/me/interests", (route) => route.fulfill(json({ interests: { disciplines: ["hyrox", "running"], level: null } })));
+    await page.route("**/api/me/interests", (route) => route.fulfill(json({ interests: { disciplines: [{ key: "hyrox", level: null }, { key: "running", level: null }], others: [] } })));
 
     await page.setViewportSize({ width: 320, height: 800 });
     await page.goto("/around");

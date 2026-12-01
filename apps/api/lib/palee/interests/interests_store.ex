@@ -1,5 +1,9 @@
 defmodule Palee.Interests.InterestsStore do
-  @moduledoc "Facade over the interests adapter; every call runs in the person's `RepoContext` session (ADR-183)."
+  @moduledoc """
+  Facade over the interests adapter; a person's calls run in their
+  `RepoContext` session (ADR-183). The platform calls go through SECURITY
+  DEFINER functions that never return a person (ADR-950).
+  """
 
   @behaviour Palee.Interests.Ports.InterestsStore
 
@@ -13,4 +17,10 @@ defmodule Palee.Interests.InterestsStore do
   @impl true
   def put(context, attrs, now),
     do: RepoContext.run(context, fn -> adapter().put(context, attrs, now) end)
+
+  @impl true
+  def adopt_others(folded, target), do: adapter().adopt_others(folded, target)
+
+  @impl true
+  def popular(limit), do: adapter().popular(limit)
 end

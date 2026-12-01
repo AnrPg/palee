@@ -1,9 +1,15 @@
 import { apiRequest, requiredField } from "@/api/client";
 import type { components } from "@/api/generated/schema";
 
-/** «Τι κάνεις» (ADR-183): disciplines are box-vocabulary keys, level a Partners level. */
+/**
+ * «Τι κάνεις» (ADR-183, ADR-950): disciplines are catalogue keys, each with
+ * its own Partners level; «Άλλο» are names the list does not have.
+ */
 export type AccountInterests = components["schemas"]["AccountInterests"];
-export type InterestLevel = NonNullable<AccountInterests["level"]>;
+export type InterestDiscipline = components["schemas"]["InterestDiscipline"];
+export type InterestOther = components["schemas"]["InterestOther"];
+export type InterestLevel = NonNullable<InterestDiscipline["level"]>;
+export type InterestsCatalogue = components["schemas"]["InterestsCatalogue"];
 
 export const INTEREST_LEVELS: InterestLevel[] = ["beginner", "intermediate", "advanced"];
 
@@ -19,4 +25,8 @@ export async function saveMyInterests(token: string, interests: AccountInterests
     body: interests,
   });
   return data.interests;
+}
+
+export async function fetchInterestsCatalogue(token: string) {
+  return apiRequest<InterestsCatalogue>("/me/interests/catalogue", { token });
 }
