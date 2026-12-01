@@ -24,6 +24,14 @@ defmodule Palee.Workouts.Domain.WorkoutDsl.Vocabulary do
       body: "work-sequence",
       scores: ~w(time)
     },
+    # ADR-880: the For Time clock, scored by the load lifted (kg, more is better).
+    "for_kilos" => %{
+      required: [],
+      optional: [:rounds, :time_cap_seconds, :transition_seconds],
+      dsl_required: [],
+      body: "work-sequence",
+      scores: ~w(load weight)
+    },
     "train_to_exhaustion" => %{
       required: [],
       optional: [:rest_seconds, :rounds, :time_cap_seconds],
@@ -154,6 +162,7 @@ defmodule Palee.Workouts.Domain.WorkoutDsl.Vocabulary do
   @section_formats [
     "untimed",
     "for_time",
+    "for_kilos",
     "train_to_exhaustion",
     "kcal_target",
     "emom",

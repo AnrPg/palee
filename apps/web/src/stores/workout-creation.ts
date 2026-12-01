@@ -111,7 +111,7 @@ type WorkoutCreationStore = DraftWorkoutState & {
 
 function parseSectionFormat(value: unknown): SectionFormat {
   const valid: SectionFormat[] = [
-    "untimed", "for_time", "train_to_exhaustion", "kcal_target", "emom",
+    "untimed", "for_time", "for_kilos", "train_to_exhaustion", "kcal_target", "emom",
     "complex_emom", "even_odd", "billat", "amrap", "edt", "death_by",
     "tabata", "custom_hiit", "cluster", "hrr", "ladder_ascending",
     "ladder_descending", "pyramid", "rest",

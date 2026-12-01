@@ -13,6 +13,10 @@
       "segments": [["countdown", "work", 720, null]] },
     { "preset": { "format": "for_time", "duration_seconds": 600 },
       "segments": [["countup", "work", 600, null]] },
+    { "preset": { "format": "for_kilos", "duration_seconds": 900 },
+      "segments": [["countup", "work", 900, null]] },
+    { "preset": { "format": "for_kilos" },
+      "segments": [["countup", "work", null, null]] },
     { "preset": { "format": "untimed" },
       "segments": [["countup", "work", null, null]] }
   ]

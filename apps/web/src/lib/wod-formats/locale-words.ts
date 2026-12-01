@@ -28,6 +28,7 @@ export const LOCALE_WORDS: Record<string, LocaleWords> = {
     labels: {
       sets: "Sätze",
       for_time: "For Time",
+      for_kilos: "For Kilos",
       amrap: "AMRAP",
       emom: "EMOM",
       intervals: "Intervalle",
@@ -52,6 +53,7 @@ export const LOCALE_WORDS: Record<string, LocaleWords> = {
     },
     names: {
       for_time: ["Auf Zeit", "Für Zeit", "Runden auf Zeit"],
+      for_kilos: ["Auf Kilo", "Für Kilo", "Auf Gewicht"],
       amrap: ["So viele Runden wie möglich", "Max. Runden"],
       emom: ["Jede Minute", "Jede Minute auf die Minute"],
       intervals: ["Intervall"],
@@ -71,6 +73,7 @@ export const LOCALE_WORDS: Record<string, LocaleWords> = {
     labels: {
       sets: "Séries",
       for_time: "For Time",
+      for_kilos: "For Kilos",
       amrap: "AMRAP",
       emom: "EMOM",
       intervals: "Intervalles",
@@ -95,6 +98,7 @@ export const LOCALE_WORDS: Record<string, LocaleWords> = {
     },
     names: {
       for_time: ["Pour le temps", "Au temps", "Chrono", "Tours pour le temps"],
+      for_kilos: ["Pour les kilos", "Au poids", "Pour la charge"],
       amrap: ["Max de tours", "Maximum de tours"],
       emom: ["Chaque minute", "Toutes les minutes"],
       intervals: ["Intervalle"],
@@ -114,6 +118,7 @@ export const LOCALE_WORDS: Record<string, LocaleWords> = {
     labels: {
       sets: "Series",
       for_time: "For Time",
+      for_kilos: "For Kilos",
       amrap: "AMRAP",
       emom: "EMOM",
       intervals: "Intervalos",
@@ -138,6 +143,7 @@ export const LOCALE_WORDS: Record<string, LocaleWords> = {
     },
     names: {
       for_time: ["Por tiempo", "Rondas por tiempo"],
+      for_kilos: ["Por kilos", "Por peso", "Por carga"],
       amrap: ["Máximo de rondas", "Máximas rondas"],
       emom: ["Cada minuto"],
       intervals: ["Intervalo"],
@@ -157,6 +163,7 @@ export const LOCALE_WORDS: Record<string, LocaleWords> = {
     labels: {
       sets: "Serie",
       for_time: "For Time",
+      for_kilos: "For Kilos",
       amrap: "AMRAP",
       emom: "EMOM",
       intervals: "Intervalli",
@@ -181,6 +188,7 @@ export const LOCALE_WORDS: Record<string, LocaleWords> = {
     },
     names: {
       for_time: ["Per tempo", "A tempo", "Round per tempo"],
+      for_kilos: ["Per chili", "Per peso", "Per carico"],
       amrap: ["Più round possibili", "Massimo dei round"],
       emom: ["Ogni minuto"],
       intervals: ["Intervallo"],
@@ -200,6 +208,7 @@ export const LOCALE_WORDS: Record<string, LocaleWords> = {
     labels: {
       sets: "Sets",
       for_time: "For Time",
+      for_kilos: "For Kilos",
       amrap: "AMRAP",
       emom: "EMOM",
       intervals: "Intervallen",
@@ -224,6 +233,7 @@ export const LOCALE_WORDS: Record<string, LocaleWords> = {
     },
     names: {
       for_time: ["Op tijd", "Voor tijd", "Rondes op tijd"],
+      for_kilos: ["Voor kilo's", "Op gewicht", "Voor gewicht"],
       amrap: ["Zoveel mogelijk rondes"],
       emom: ["Elke minuut", "Iedere minuut"],
       intervals: ["Interval"],
@@ -243,6 +253,7 @@ export const LOCALE_WORDS: Record<string, LocaleWords> = {
     labels: {
       sets: "Séries",
       for_time: "For Time",
+      for_kilos: "For Kilos",
       amrap: "AMRAP",
       emom: "EMOM",
       intervals: "Intervalos",
@@ -267,6 +278,7 @@ export const LOCALE_WORDS: Record<string, LocaleWords> = {
     },
     names: {
       for_time: ["Por tempo", "Rondas por tempo"],
+      for_kilos: ["Por quilos", "Por peso", "Por carga"],
       amrap: ["Máximo de rondas"],
       emom: ["A cada minuto", "Cada minuto"],
       intervals: ["Intervalo"],
@@ -286,6 +298,7 @@ export const LOCALE_WORDS: Record<string, LocaleWords> = {
     labels: {
       sets: "Подходы",
       for_time: "For Time",
+      for_kilos: "For Kilos",
       amrap: "AMRAP",
       emom: "EMOM",
       intervals: "Интервалы",
@@ -310,6 +323,7 @@ export const LOCALE_WORDS: Record<string, LocaleWords> = {
     },
     names: {
       for_time: ["На время", "Раунды на время"],
+      for_kilos: ["На килограммы", "На вес"],
       amrap: ["Максимум раундов", "Как можно больше раундов"],
       emom: ["Каждую минуту"],
       intervals: ["Интервал"],
@@ -338,6 +352,7 @@ export const LOCALE_WORDS: Record<string, LocaleWords> = {
     labels: {
       sets: "Серии",
       for_time: "For Time",
+      for_kilos: "For Kilos",
       amrap: "AMRAP",
       emom: "EMOM",
       intervals: "Интервали",
@@ -362,6 +377,7 @@ export const LOCALE_WORDS: Record<string, LocaleWords> = {
     },
     names: {
       for_time: ["За време", "Рундове за време"],
+      for_kilos: ["За килограми", "За тежест"],
       amrap: ["Максимум рундове"],
       emom: ["Всяка минута"],
       intervals: ["Интервал"],
@@ -381,6 +397,7 @@ export const LOCALE_WORDS: Record<string, LocaleWords> = {
     labels: {
       sets: "مجموعات",
       for_time: "For Time",
+      for_kilos: "For Kilos",
       amrap: "AMRAP",
       emom: "EMOM",
       intervals: "فترات",
@@ -405,6 +422,7 @@ export const LOCALE_WORDS: Record<string, LocaleWords> = {
     },
     names: {
       for_time: ["على الوقت", "للوقت", "جولات على الوقت"],
+      for_kilos: ["للكيلوغرامات", "على الوزن"],
       amrap: ["أكبر عدد من الجولات"],
       emom: ["كل دقيقة"],
       intervals: ["فترات"],
@@ -424,6 +442,7 @@ export const LOCALE_WORDS: Record<string, LocaleWords> = {
     labels: {
       sets: "סטים",
       for_time: "For Time",
+      for_kilos: "For Kilos",
       amrap: "AMRAP",
       emom: "EMOM",
       intervals: "אינטרוולים",
@@ -448,6 +467,7 @@ export const LOCALE_WORDS: Record<string, LocaleWords> = {
     },
     names: {
       for_time: ["לזמן", "על זמן", "סבבים לזמן"],
+      for_kilos: ["לקילוגרמים", "על משקל"],
       amrap: ["כמה שיותר סבבים"],
       emom: ["כל דקה"],
       intervals: ["אינטרוול"],

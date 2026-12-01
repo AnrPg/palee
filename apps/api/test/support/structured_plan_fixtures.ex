@@ -34,6 +34,7 @@ defmodule Palee.StructuredPlanFixtures do
   # The flow's default score (the first of its list).
   def score("sets"), do: "none"
   def score("for_time"), do: "time"
+  def score("for_kilos"), do: "best_load"
   def score("amrap"), do: "rounds_reps"
   def score("emom"), do: "none"
   def score("intervals"), do: "total_reps"

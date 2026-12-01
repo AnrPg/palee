@@ -1,6 +1,7 @@
 {
   "untimed": { "required": [], "optional": [] },
   "for_time": { "required": [], "optional": ["rounds", "time_cap_seconds", "transition_seconds"] },
+  "for_kilos": { "required": [], "optional": ["rounds", "time_cap_seconds", "transition_seconds"] },
   "train_to_exhaustion": { "required": [], "optional": ["rest_seconds", "rounds", "time_cap_seconds"] },
   "kcal_target": { "required": [], "optional": ["kcal_target", "time_cap_seconds"] },
   "emom": { "required": ["duration_seconds", "interval_seconds"], "optional": ["scoring_mode", "max_windows", "transition_seconds"] },

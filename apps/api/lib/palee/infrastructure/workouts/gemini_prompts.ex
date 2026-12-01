@@ -40,6 +40,7 @@ defmodule Palee.Infrastructure.Workouts.GeminiPrompts do
   @format_guide """
   - untimed: strength or skill work ("5x5", "build to a heavy single", "3 rounds: ..." with no clock), warm-ups, cool-downs, supersets (A1/A2), circuits without time pressure. Repeated rounds without a clock become each exercise's sets.
   - for_time: "For time", "FT", "RFT", "5 rounds for time", "cap 20", "as fast as possible" → rounds (when stated), time_cap_seconds.
+  - for_kilos: "For kilos", "For load", "Για κιλά", "max kg" → the for_time clock (rounds, time_cap_seconds when stated), scored by the load lifted.
   - ladder_descending: "21-15-9", "10-8-6-4-2", "10 down to 1" (equal steps) → start_reps 21, step_reps 6, min_reps 9; the exercises carry no reps. Unequal schemes ("21-15-9-6") cannot be a ladder: use for_time and write the scheme in the section note.
   - amrap: "AMRAP 12", "12' AMRAP", "as many rounds as possible in 15'", "max rounds in 20 min", or just a time limit written after the movements → duration_seconds.
   - emom: "EMOM 10" → duration 600, interval 60. "E2MOM 16" / "every 2' x 8" / "every 2 min for 16 min" → duration 960, interval 120. "Every 1:30 x 6" → interval 90, duration 540.

@@ -31,7 +31,7 @@ describe("newRow and newSection", () => {
     expect(s).toMatchObject({ v: 1, flow: "emom", params: { every: "1:00", times: "10" }, score: "none", preset: null, mods: {} });
     expect(s.blocks).toHaveLength(1);
     expect(newSection("rest").blocks).toEqual([]);
-    for (const flow of ["sets", "for_time", "amrap", "emom", "intervals", "rest"] as const) expect(validateSection(newSection(flow))).toEqual([]);
+    for (const flow of ["sets", "for_time", "for_kilos", "amrap", "emom", "intervals", "rest"] as const) expect(validateSection(newSection(flow))).toEqual([]);
   });
 });
 

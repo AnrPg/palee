@@ -43,6 +43,7 @@ export type { WorkoutType };
 export type SectionFormat =
   | "untimed"
   | "for_time"
+  | "for_kilos"
   | "train_to_exhaustion"
   | "kcal_target"
   | "emom"
@@ -178,6 +179,7 @@ export type MobileView = "sections" | "exercises" | "preview";
 
 export const AUTO_SCORE_MAP: Partial<Record<SectionFormat, ScoreType>> = {
   for_time: "time",
+  for_kilos: "load",
   kcal_target: "kcal",
   amrap: "rounds+reps",
   edt: "reps",
@@ -190,7 +192,7 @@ export const AUTO_SCORE_MAP: Partial<Record<SectionFormat, ScoreType>> = {
 const FORMAT_GROUP_DEFINITIONS: { labelKey: string; formats: SectionFormat[] }[] = [
   {
     labelKey: "formatGroupBasic",
-    formats: ["untimed", "for_time", "train_to_exhaustion", "kcal_target"],
+    formats: ["untimed", "for_time", "for_kilos", "train_to_exhaustion", "kcal_target"],
   },
   {
     labelKey: "formatGroupInterval",
@@ -216,7 +218,7 @@ export function getFormatGroups(i18n: UiTranslate) {
 }
 
 const ALL_SECTION_FORMATS: SectionFormat[] = [
-  "untimed", "for_time", "train_to_exhaustion", "kcal_target", "emom", "complex_emom", "even_odd",
+  "untimed", "for_time", "for_kilos", "train_to_exhaustion", "kcal_target", "emom", "complex_emom", "even_odd",
   "billat", "amrap", "edt", "death_by", "tabata", "custom_hiit", "cluster", "hrr",
   "ladder_ascending", "ladder_descending", "pyramid", "rest",
 ];
@@ -226,7 +228,7 @@ export function getFormatLabels(i18n: UiTranslate): Record<SectionFormat, string
 }
 
 const FORMAT_TOOLTIP_SCORE_FORMATS = new Set<SectionFormat>([
-  "for_time", "train_to_exhaustion", "kcal_target", "emom", "complex_emom", "amrap", "edt",
+  "for_time", "for_kilos", "train_to_exhaustion", "kcal_target", "emom", "complex_emom", "amrap", "edt",
   "death_by", "hrr", "ladder_descending", "pyramid",
 ]);
 
@@ -257,6 +259,7 @@ type FormatFieldDef = {
 
 export const FORMAT_FIELD_DEFS: Partial<Record<SectionFormat, FormatFieldDef[]>> = {
   for_time: [{ key: "time_cap_seconds", defaultValue: 900 }, { key: "rounds", defaultValue: 0 }],
+  for_kilos: [{ key: "time_cap_seconds", defaultValue: 900 }, { key: "rounds", defaultValue: 0 }],
   train_to_exhaustion: [{ key: "rest_seconds", defaultValue: 90 }],
   kcal_target: [{ key: "kcal_target", defaultValue: 100, required: true }, { key: "time_cap_seconds", defaultValue: 900 }],
   emom: [
@@ -426,6 +429,7 @@ export function makeDefaultAdvancedSettings(): AdvancedSettings {
 export const FORMAT_EXERCISE_CONTEXT: Record<SectionFormat, ExerciseFormatContext> = {
   untimed:             { showSets: true,  showPrescription: true,  showLoad: true,  intervalMode: "none" },
   for_time:            { showSets: true,  showPrescription: true,  showLoad: true,  intervalMode: "none" },
+  for_kilos:           { showSets: true,  showPrescription: true,  showLoad: true,  intervalMode: "none" },
   // No rep count for TTE — load is the prescription; athlete goes until failure
   train_to_exhaustion: { showSets: true,  showPrescription: false, showLoad: true,  intervalMode: "none" },
   kcal_target:         { showSets: false, showPrescription: false, showLoad: false, intervalMode: "none" },
@@ -537,6 +541,10 @@ export function getFormatInstruction(i18n: UiTranslate, format: SectionFormat, p
       return params.time_cap_seconds
         ? i18n("instructionForTimeWithCap", {cap: fmins(i18n, params.time_cap_seconds)})
         : i18n("instructionForTime");
+    case "for_kilos":
+      return params.time_cap_seconds
+        ? i18n("instructionForKilosWithCap", {cap: fmins(i18n, params.time_cap_seconds)})
+        : i18n("instructionForKilos");
     case "train_to_exhaustion":
       return params.rest_seconds
         ? i18n("instructionFailureWithRest", {rest: fsecs(i18n, params.rest_seconds)})

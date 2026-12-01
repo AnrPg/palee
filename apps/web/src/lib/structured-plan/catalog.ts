@@ -46,12 +46,19 @@ export type ScoreKey =
   | "lowest_round"
   | "distance";
 
+/**
+ * How a flow's clock runs: `up` to an optional cap, ending when the work is
+ * done (For Time, For Kilos); `down` on fixed lengths; `none` without a clock.
+ */
+export type FlowClock = "up" | "down" | "none";
+
 export type FlowDef = {
   key: PlanFlow;
   labelKey: string;
   hintKey: string;
   aliases: string[];
   layout: FlowLayout;
+  clock: FlowClock;
   params: ParamDef[];
   /** Score options; the first is the default. */
   scores: ScoreKey[];
@@ -67,7 +74,7 @@ const p = (key: ParamKey, kind: ParamKind, dflt: string, bare: "min" | "smart" =
   bare,
 });
 
-export const FLOW_KEYS: PlanFlow[] = ["sets", "for_time", "amrap", "emom", "intervals", "rest"];
+export const FLOW_KEYS: PlanFlow[] = ["sets", "for_time", "for_kilos", "amrap", "emom", "intervals", "rest"];
 
 export const FLOWS: Record<PlanFlow, FlowDef> = {
   sets: {
@@ -76,6 +83,7 @@ export const FLOWS: Record<PlanFlow, FlowDef> = {
     hintKey: "PlanCore.flowHint.sets",
     aliases: ["sets", "untimed", "strength", "hypertrophy", "σετ", "δύναμη", "υπερτροφία", "χωρίς χρόνο"],
     layout: "grid",
+    clock: "none",
     params: [p("sets", "range", "4"), { ...p("rest", "time", "90″"), labelKey: "PlanCore.param.restBetween" }],
     scores: ["none", "best_load", "reps"],
     structs: ["single", "superset", "complex", "cluster", "drop", "restpause"],
@@ -87,8 +95,22 @@ export const FLOWS: Record<PlanFlow, FlowDef> = {
     hintKey: "PlanCore.flowHint.for_time",
     aliases: ["for time", "rft", "rounds for time", "για χρόνο"],
     layout: "loop",
+    clock: "up",
     params: [p("rounds", "count", "1"), p("cap", "time", "", "min")],
     scores: ["time", "rounds_reps"],
+    structs: ["single", "superset", "complex"],
+    mods: ["interrupt"],
+  },
+  // ADR-880: the For Time clock, scored by the load lifted (kg, more is better).
+  for_kilos: {
+    key: "for_kilos",
+    labelKey: "PlanCore.flow.for_kilos",
+    hintKey: "PlanCore.flowHint.for_kilos",
+    aliases: ["for kilos", "for kg", "for load", "max load", "για κιλά", "για φορτίο"],
+    layout: "loop",
+    clock: "up",
+    params: [p("rounds", "count", "1"), p("cap", "time", "", "min")],
+    scores: ["best_load", "reps"],
     structs: ["single", "superset", "complex"],
     mods: ["interrupt"],
   },
@@ -98,6 +120,7 @@ export const FLOWS: Record<PlanFlow, FlowDef> = {
     hintKey: "PlanCore.flowHint.amrap",
     aliases: ["amrap", "as many rounds", "as many reps", "όσοι γύροι"],
     layout: "loop",
+    clock: "down",
     params: [p("dur", "times", "12", "min"), { ...p("rest", "time", ""), labelKey: "PlanCore.param.restWindows" }],
     scores: ["rounds_reps", "reps"],
     structs: ["single", "superset", "complex"],
@@ -109,6 +132,7 @@ export const FLOWS: Record<PlanFlow, FlowDef> = {
     hintKey: "PlanCore.flowHint.emom",
     aliases: ["emom", "e2mom", "every minute", "otm", "κάθε λεπτό"],
     layout: "slots",
+    clock: "down",
     params: [p("every", "time", "1:00"), p("times", "count", "10")],
     scores: ["none", "done", "reps"],
     structs: ["single", "superset", "complex", "cluster"],
@@ -120,6 +144,7 @@ export const FLOWS: Record<PlanFlow, FlowDef> = {
     hintKey: "PlanCore.flowHint.intervals",
     aliases: ["intervals", "hiit", "custom", "διαλειμματική", "διαστήματα"],
     layout: "strip",
+    clock: "down",
     params: [p("work", "time", "20″"), p("off", "time", "10″"), p("rounds", "count", "8")],
     scores: ["total_reps", "lowest_round", "distance"],
     structs: ["single", "superset", "complex"],
@@ -131,6 +156,7 @@ export const FLOWS: Record<PlanFlow, FlowDef> = {
     hintKey: "PlanCore.flowHint.rest",
     aliases: ["rest", "break", "ξεκούραση", "διάλειμμα"],
     layout: "none",
+    clock: "down",
     params: [{ ...p("dur", "time", "2:00"), labelKey: "PlanCore.param.dur" }],
     scores: ["none"],
     structs: [],
@@ -332,6 +358,8 @@ export function paramDefs(flow: PlanFlow, mods: PlanMods | undefined): ParamDef[
 }
 
 /** The flow has a time step (any parameter) / an exercises step (any layout). */
+/** ADR-880: the clock counts up to an optional cap and the section ends when its work is done (For Time, For Kilos). */
+export const countsUp = (flow: PlanFlow): boolean => FLOWS[flow]?.clock === "up";
 export const hasTimeStep = (flow: PlanFlow): boolean => FLOWS[flow].params.length > 0;
 export const hasExercises = (flow: PlanFlow): boolean => FLOWS[flow].layout !== "none";
 

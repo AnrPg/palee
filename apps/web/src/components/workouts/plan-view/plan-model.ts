@@ -259,7 +259,8 @@ export function paramsLine(section: PlanSection, t: Translate): string {
       if (p.sets?.trim()) parts.push(t("params.sets", { sets: p.sets.trim() }));
       if (p.rest?.trim()) parts.push(t("params.rest", { time: showTime(p.rest, "smart") }));
       break;
-    case "for_time": {
+    case "for_time":
+    case "for_kilos": {
       const rounds = Number((p.rounds ?? "").trim());
       if (rounds > 1) parts.push(t("params.rounds", { rounds }));
       if (p.cap?.trim()) parts.push(t("params.cap", { time: showTime(p.cap, "min") }));

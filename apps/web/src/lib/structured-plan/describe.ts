@@ -4,6 +4,7 @@
  * cards. Words are i18n keys under `PlanCore.describe.*` and
  * `PlanCore.summary.*`; values are already formatted (clocks, counts).
  */
+import { countsUp } from "./catalog";
 import { clock, parseClock, parseTimes, type PlanText } from "./parse";
 import { paramCount, paramSecs } from "./rounds";
 import type { PlanRow, PlanSection } from "./types";
@@ -44,9 +45,12 @@ export function describe(section: PlanSection): PlanText[] {
       }
       break;
     }
-    case "for_time": {
+    case "for_time":
+    case "for_kilos": {
+      // ADR-880: both read «rounds, then the cap», each with its own words.
+      const word = section.flow === "for_time" ? "forTime" : "forKilos";
       const rounds = paramCount(section, "rounds") || 1;
-      out.push(p.cap ? { key: "PlanCore.describe.forTimeCap", values: { rounds, cap: p.cap } } : { key: "PlanCore.describe.forTime", values: { rounds } });
+      out.push(p.cap ? { key: `PlanCore.describe.${word}Cap`, values: { rounds, cap: p.cap } } : { key: `PlanCore.describe.${word}`, values: { rounds } });
       break;
     }
     case "intervals":
@@ -115,7 +119,7 @@ export function timeline(section: PlanSection): Timeline {
         if (b > 0) segs.push({ secs: b, kind: "rest" });
       }
     }
-  } else if (section.flow === "for_time" && section.mods?.interrupt) {
+  } else if (countsUp(section.flow) && section.mods?.interrupt) {
     segs.push({ secs: paramSecs(section, "cap") || UNCAPPED_DISPLAY_SECS, kind: "work" });
   }
   const total = segs.reduce((a, s) => a + s.secs, 0);
@@ -153,7 +157,8 @@ export function summary(section: PlanSection): { params: PlanText[]; names: Summ
       }
       break;
     }
-    case "for_time": {
+    case "for_time":
+    case "for_kilos": {
       const n = paramCount(section, "rounds");
       if (n && n > 1) params.push({ key: "PlanCore.summary.rounds", values: { rounds: n } });
       break;

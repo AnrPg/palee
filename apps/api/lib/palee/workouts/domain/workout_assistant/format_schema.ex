@@ -34,6 +34,8 @@ defmodule Palee.Workouts.Domain.WorkoutAssistant.FormatSchema do
       "No clock. Strength sets, skills, warm-up or cool-down. Exercises are done in order with their own sets × reps.",
     "for_time" =>
       "Clock counts up until all the work is done. Optional rounds repeat the whole exercise list; optional time_cap_seconds stops it. \"3 RFT\", \"For time\".",
+    "for_kilos" =>
+      "Same clock as for_time (counts up, optional rounds and time_cap_seconds), but the score is the load lifted in kg (more is better). \"For kilos\", \"For load\", \"Για κιλά\".",
     "train_to_exhaustion" => "Work until failure (max reps / max rounds), progression is manual.",
     "kcal_target" =>
       "Accumulate kcal_target calories as fast as possible (counts up, optional cap). \"50 cal row for time\".",

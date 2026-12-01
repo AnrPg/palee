@@ -13,11 +13,12 @@ defmodule Palee.Execution.Domain.TimerPresetsTest do
   @external_resource @fixture_path
   @fixture @fixture_path |> File.read!() |> Jason.decode!()
 
-  for %{"preset" => preset, "segments" => expected} <- @fixture["cases"] do
+  for {%{"preset" => preset, "segments" => expected}, index} <-
+        Enum.with_index(@fixture["cases"], 1) do
     @preset preset
     @expected expected
 
-    test "builds #{preset["format"]} like the web app" do
+    test "case #{index}: builds #{preset["format"]} like the web app" do
       segments = @preset |> TimerPresets.parse() |> TimerPresets.build()
 
       assert Enum.map(

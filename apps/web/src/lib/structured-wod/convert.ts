@@ -64,7 +64,8 @@ export function presetForSection(section: DraftSection): FreeTextTimerPreset {
     case "amrap":
       return { format: "amrap", duration_seconds: number("duration_seconds") };
     case "for_time":
-      return { format: "for_time", duration_seconds: number("time_cap_seconds") };
+    case "for_kilos":
+      return { format: section.format, duration_seconds: number("time_cap_seconds") };
     case "emom":
     case "complex_emom":
     case "even_odd": {
@@ -93,7 +94,8 @@ export function sectionFormatForPreset(preset: FreeTextTimerPreset | null): { fo
     case "amrap":
       return params("amrap", { duration_seconds: preset.duration_seconds ?? null });
     case "for_time":
-      return params("for_time", { time_cap_seconds: preset.duration_seconds ?? null });
+    case "for_kilos":
+      return params(preset.format, { time_cap_seconds: preset.duration_seconds ?? null });
     case "emom": {
       const interval = preset.interval_seconds ?? 60;
       return params("emom", { interval_seconds: interval, duration_seconds: preset.rounds ? preset.rounds * interval : null });
