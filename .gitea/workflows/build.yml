@@ -4,6 +4,9 @@ on:
   push:
     branches: [main]
     tags: ['v*']
+  # A pull request is verified before it reaches main; images are built and
+  # pushed for main and tags only (see the build job).
+  pull_request:
 
 # One run per ref: a newer push to main (or a force-moved tag) cancels the
 # run it supersedes instead of queueing behind it. Needs Gitea >= 1.25.
@@ -42,6 +45,20 @@ jobs:
         working-directory: apps/api
       - run: mix local.rebar --force
         working-directory: apps/api
+      # Dependencies, their compiled code and the Dialyzer PLTs change only with
+      # mix.lock, yet were rebuilt on every run: about 7 minutes of compiling
+      # and 6 of PLTs in a 40-minute job. The cache lives on the runner that
+      # saved it, so a job that lands on another runner, or on a runner that
+      # restarted, starts cold and is no slower than before.
+      - uses: actions/cache@v4
+        with:
+          path: |
+            apps/api/deps
+            apps/api/_build
+            ~/.mix/dialyxir_*
+          key: api-test-${{ hashFiles('apps/api/mix.lock') }}
+          restore-keys: |
+            api-test-
       - run: mix deps.get
         working-directory: apps/api
       # The admin user only creates the non-superuser owner role and the
@@ -54,6 +71,15 @@ jobs:
           DB_NAME: palee_test
           DB_ADMIN_PASSWORD: postgres
           DB_ADMIN_USER: postgres
+      # The generated web client matches the API (web's `check:contract`).
+      # Here, with the test build precommit just compiled, rather than in the
+      # web job, where the export compiled the whole API a second time.
+      - run: npm ci
+        working-directory: apps/web
+      - run: npm run check:contract
+        working-directory: apps/web
+        env:
+          MIX_ENV: test
 
   web-verify:
     name: Verify web
@@ -68,20 +94,34 @@ jobs:
           elixir -v
       - run: npm ci
         working-directory: apps/web
-      - run: mix local.hex --force
-        working-directory: apps/api
-      - run: mix local.rebar --force
-        working-directory: apps/api
-      - run: mix deps.get
-        working-directory: apps/api
-      - run: npm run check
+      # `npm run check` step by step, without two of its parts: check:contract
+      # runs in the API job, and the production build is the one the e2e job
+      # makes and serves. Keep in step with the "check" script in package.json.
+      - run: npm run lint
         working-directory: apps/web
+      - run: npm run type-check
+        working-directory: apps/web
+      - run: npm run test
+        working-directory: apps/web
+
+  web-e2e:
+    name: E2E web
+    runs-on: ubuntu-latest
+    container: cimg/elixir:1.18.1-erlang-27.2.2-browsers
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm ci
+        working-directory: apps/web
+      # Against a production build (PLAYWRIGHT_SERVER, see playwright.config.ts):
+      # the dev server compiled each route on its first request, which took the
+      # suite to an hour and timed tests out while a route compiled.
       # The image's Chrome: the runner cannot reach cdn.playwright.dev to
       # download Playwright's Chromium. playwright.config.ts asks it for
       # software WebGL; the 3D figure tests skip if it still has none.
       - run: npm run test:e2e
         working-directory: apps/web
         env:
+          PLAYWRIGHT_SERVER: production
           PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH: /usr/bin/google-chrome
       # The traces of failed e2e tests (what the page showed, step by step),
       # so a CI-only failure can be read instead of guessed at.
@@ -150,7 +190,10 @@ jobs:
 
   build:
     name: Build ${{ matrix.image }}
-    needs: [api-verify, web-verify, version]
+    needs: [api-verify, web-verify, web-e2e, version]
+    # A pull request is verified only: nothing is pushed to the registry, so
+    # nothing unmerged can be deployed.
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false

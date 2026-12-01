@@ -16,6 +16,18 @@ export const chromeArgs = [
 ];
 const launchOptions = executablePath ? { executablePath, args: chromeArgs } : { args: chromeArgs };
 
+// PLAYWRIGHT_SERVER=production serves a production build instead of the dev
+// server. The dev server compiles each route on its first request, which on
+// CI made the suite take an hour and time tests out while a route compiled;
+// the build compiles everything once, up front. Local runs keep the dev
+// server (and an already running one) unless they ask for the build.
+const production = process.env.PLAYWRIGHT_SERVER === "production";
+const distDir = ".next-playwright";
+const serve = `-- -H 127.0.0.1 -p ${port}`;
+const serverCommand = production
+  ? `NEXT_DIST_DIR=${distDir} npm run build && NEXT_DIST_DIR=${distDir} npm run start ${serve}`
+  : `NEXT_DIST_DIR=${distDir} npm run dev ${serve}`;
+
 export default defineConfig({
   testDir: "./e2e",
   workers: 1,
@@ -29,11 +41,12 @@ export default defineConfig({
     trace: "retain-on-failure",
   },
   webServer: {
-    command: `NEXT_DIST_DIR=.next-playwright npm run dev -- -H 127.0.0.1 -p ${port}`,
+    command: serverCommand,
     url: `http://127.0.0.1:${port}`,
     env: { API_PROXY_TARGET: `http://127.0.0.1:${stubApiPort}`, PALEE_E2E: "1" },
     reuseExistingServer: !process.env.CI,
-    timeout: 120_000,
+    // The production command builds before it serves.
+    timeout: production ? 1_200_000 : 120_000,
   },
   projects: [
     {

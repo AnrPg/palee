@@ -1,3 +1,5 @@
+import path from "node:path";
+
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
 
@@ -38,7 +40,14 @@ const nextConfig: NextConfig = {
   distDir: process.env.NEXT_DIST_DIR ?? ".next",
   // Under Playwright the dev indicator (bottom-left) sits over buttons on a
   // phone-sized page and swallows taps; build errors still show.
-  ...(process.env.PALEE_E2E === "1" ? { devIndicators: false as const } : {}),
+  // And no server read outlives its request (e2e/support/no-data-cache.cjs).
+  ...(process.env.PALEE_E2E === "1"
+    ? {
+        devIndicators: false as const,
+        cacheHandler: path.resolve("e2e/support/no-data-cache.cjs"),
+        cacheMaxMemorySize: 0,
+      }
+    : {}),
   turbopack: {
     root: process.cwd(),
   },
@@ -57,8 +66,12 @@ const nextConfig: NextConfig = {
       dynamic: 300,
     },
   },
-  // ADR-164: the dev-only anatomy preview (`page.dev.tsx`) is a route in `next dev` only.
-  pageExtensions: process.env.NODE_ENV === "production" ? ["tsx", "ts", "jsx", "js"] : ["dev.tsx", "tsx", "ts", "jsx", "js"],
+  // ADR-164: the dev-only anatomy preview (`page.dev.tsx`) is a route in `next dev` only,
+  // and in the production build Playwright serves (PALEE_E2E): anatomy-figure.spec.ts opens it.
+  pageExtensions:
+    process.env.NODE_ENV === "production" && process.env.PALEE_E2E !== "1"
+      ? ["tsx", "ts", "jsx", "js"]
+      : ["dev.tsx", "tsx", "ts", "jsx", "js"],
   async headers() {
     // ADR-164: atlas files are versioned by folder (v1), so they never change in place.
     return [
