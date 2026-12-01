@@ -250,7 +250,7 @@ function VaultFilters({
   );
 }
 
-function VaultGroupCard({
+export function VaultGroupCard({
   group,
   onPerformance,
   onRepeat,

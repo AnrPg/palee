@@ -38,6 +38,7 @@ import {
 } from "./partners-model";
 import { FLY_MS, dragTransform, flyTransform, keyDecision, stampOpacity, swipeDecision } from "./swipe-gesture";
 import { usePartnerDeck, usePartnersToken } from "./use-partners";
+import { FunnelIcon } from "@/components/ui/FunnelIcon";
 
 type LastSwipe = { card: PartnerCard; direction: SwipeDirection };
 
@@ -176,7 +177,7 @@ function Deck({
           style={{ background: "var(--panel-raised)", border: `1px solid ${count > 0 ? "var(--primary)" : "var(--border)"}`, color: "var(--text)" }}
           data-testid="partner-filters"
         >
-          <PartnerIcon name="filters" size={18} />
+          <FunnelIcon size={18} />
           {distance ? <span>{t("withinKmShort", { km })} · </span> : null}
           {count > 0 ? t("filtersCount", { count }) : t("filters")}
         </button>

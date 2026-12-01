@@ -12,6 +12,7 @@ defmodule PaleeWeb.WorkoutGoalsController do
 
   # ADR-551: no workout content once the member's access has closed.
   plug PaleeWeb.Plugs.RequireWodAccess when action in [:show]
+  plug PaleeWeb.Plugs.RequireWodReveal when action in [:show]
 
   tags(["Workouts"])
   security([%{"bearerAuth" => []}])

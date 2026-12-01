@@ -142,6 +142,8 @@ export function ClassSheet({
   // WODs. Their names show as pills, each opening that WOD; once booked, an
   // optional «Ποιο WOD;» starts at «Θα αποφασίσω στο box».
   const tWods = useTranslations("ClassWods");
+  // ADR-920: a limited package opens the class's WOD when free cancellation ends.
+  const revealLocked = slot.wod_reveal?.state === "locked" || slot.wod_reveal?.state === "revoked";
   const workouts = classWorkouts(slot);
   const several = workouts.length > 1;
   const myBooking = slot.current_user_booking ?? null;
@@ -585,7 +587,15 @@ export function ClassSheet({
                 />
               </div>
             ) : null}
-            {viewed ? <WodOutline workout={viewed} /> : (
+            {viewed && revealLocked ? (
+              // ADR-920: the WOD's name and type show; its content opens when free cancellation ends.
+              <p className="mt-2 text-sm" style={{ color: "var(--dim)" }} data-testid="class-sheet-wod-locked">
+                <span aria-hidden="true">🔒 </span>
+                {slot.wod_reveal?.opens_at
+                  ? t("wodOpensAt", { time: formatInZone(slot.wod_reveal.opens_at, timeZone, locale, "time") })
+                  : t("wodOpensWithPlace")}
+              </p>
+            ) : viewed ? <WodOutline workout={viewed} /> : (
               <p className="mt-2 text-sm" style={{ color: "var(--dim)" }}>
                 {/* ADR-551: the server keeps the WOD while the member's access is closed. */}
                 {slot.wod_locked
@@ -595,7 +605,7 @@ export function ClassSheet({
                   : t("wodNotPosted")}
               </p>
             )}
-            {viewed ? <WodGoalsStrip workoutId={viewed.id} className="mt-3" /> : null}
+            {viewed && !revealLocked ? <WodGoalsStrip workoutId={viewed.id} className="mt-3" /> : null}
           </section>
 
           {several && ownBooking && !variantActive ? (

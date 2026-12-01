@@ -439,6 +439,16 @@ timeline and every "work time" compound; HR is heart rate («παλμοί», FC,
 | I'll decide at the box | Θα αποφασίσω στο box | `chosen_workout_id: null` | The default answer to «Ποιο WOD;» when booking a class with several WODs. The member's choice is optional and the coach can change it. | Not booked. |
 | Variation | Παραλλαγή | `assigned_workouts` with `source_scheduled_class_id` (ADR-125, ADR-785) | A WOD a coach makes for one person in one class, from now until that class ends (also while it runs). It starts from the WOD the person does there, needs no online programming and costs nothing; only the class booking counts. The person sees «Η παραλλαγή σου · από coach X» and may go back to the class's WODs. On the day leaderboard it comes after Rx and Scaled, unranked, tagged «Παραλλαγή». One name everywhere: never «εκδοχή», «version» or «ξεχωριστό WOD». | Separate workout («Ξεχωριστή προπόνηση», personal programming, needs the package's online programming); Scale level (Rx/Scaled). |
 
+### 4.10b WOD archive (ADR-920)
+
+| English | Ελληνικά | Code | What it is | Not to be confused with |
+|---|---|---|---|---|
+| WOD archive | Αρχείο WOD | `/me/wod-archive`, `wod_archive_*` | A person's own record of every WOD they were given: their coach's programme (at once, future ones too) and the WODs of the classes they held a place in. Folders by provider and month come by themselves; the person adds their own, moves or copies WODs into them and hides what they don't want to see. Short label on buttons: "Archive" / «Αρχείο». Never «Vault», «Θησαυροφυλάκιο» or «Οι προπονήσεις μου». | «Τα workouts μου» and Σήμερα (what to do now); the coach's WOD library (Βιβλιοθήκη WOD). |
+| WOD visibility | Ορατότητα WOD | `booking.wod_visibility` (`auto`, `always`, `after_free_cancellation`) | A subscription package's rule for when its members see a class's WOD. «Αυτόματα» (default): packages with unlimited visits or no class visits see it always; packages with counted visits see it once free cancellation ends (the package's cutoff, else the box's, else 30′), and only with a place in the class. | Closed access (ADR-551), which hides every WOD from a member whose access ended. |
+| Opens at | Ανοίγει στις | `wod_reveal.opens_at` | The moment a locked class WOD opens for a member: the end of free cancellation. Before it, the WOD's name and type show with a lock and «Ανοίγει στις 18:30». | Cancellation cutoff (when cancelling starts to cost the visit): the same moment, seen from the booking side. |
+
+In other languages the archive keeps the word WOD: de «WOD-Archiv», fr «Archives WOD», es «Archivo de WOD», it «Archivio WOD», ru «Архив WOD», pt-PT «Arquivo de WOD», nl «WOD-archief», bg «Архив WOD», ar «أرشيف WOD», he «ארכיון WOD».
+
 ### 4.11 Documents and signatures (ADR-252)
 
 | English | Ελληνικά | Code | What it is | Not to be confused with |

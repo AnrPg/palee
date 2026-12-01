@@ -527,44 +527,81 @@ test.describe("member app shell", () => {
     await expect(page.getByText("The requested item was not found.")).toHaveCount(0);
   });
 
-  test("Vault shows done workouts in folders or as a tree list", async ({ page }) => {
+  test("WOD archive files given WODs by provider and month, locks a class WOD until it opens, and switches layout", async ({ page }) => {
     await stubMemberApi(page);
     const box = { kind: "organization", organization_id: "org-1", name: "Box Kypseli", former: false };
-    const coach = { kind: "organization", organization_id: "org-2", name: "Nikos P.", former: false };
-    const group = (identity: string, type: string, sources: object[]) => ({
-      identity,
-      title: identity,
-      workout_type: type,
-      sources,
-      attempts: [],
-      attempt_count: 1,
-      last_at: "2026-10-20T08:00:00Z",
-    });
     await page.route("**/api/me/vault**", (route) =>
       route.fulfill(
         json({
           active_filter_count: 0,
           filter: {},
-          groups: [group("Fran", "for_time", [box, coach]), group("Cindy", "amrap", [box])],
+          groups: [
+            {
+              identity: "title:park run",
+              title: "Park run",
+              workout_type: "running",
+              sources: [{ kind: "freeform", organization_id: null, name: null, former: false }],
+              attempts: [],
+              attempt_count: 1,
+              last_at: "2026-10-20T08:00:00Z",
+            },
+          ],
+        }),
+      ),
+    );
+    const item = (key: string, title: string, at: string, reveal: object, done = false) => ({
+      key,
+      kind: key.startsWith("class") ? "class" : "assigned",
+      at,
+      provider_id: box.organization_id,
+      workout: { id: `w-${title}`, title, type: "crossfit", types: ["crossfit"], families: ["functional"], icon: null },
+      benchmark: null,
+      class: key.startsWith("class") ? { id: "c1", name: "WOD 18:00", class_type_id: "t1", class_type_name: "CrossFit", cancelled: false } : null,
+      reveal,
+      done,
+      pr: false,
+    });
+    await page.route("**/api/me/wod-archive", (route) =>
+      route.fulfill(
+        json({
+          items: [
+            item("class:c1:w1", "Murph", "2026-11-20T16:00:00Z", { state: "locked", opens_at: "2026-11-20T15:30:00Z", reason: null }),
+            item("assigned:a1", "Back squat 5x5", "2026-11-18T00:00:00Z", { state: "open", opens_at: null, reason: null }, true),
+          ],
+          providers: [{ organization_id: box.organization_id, name: box.name, kind: "gym", logo_url: null, primary_color: null, former: false }],
+          folders: [],
+          placements: [],
+          hidden: [],
         }),
       ),
     );
     await page.goto("/journal/vault");
 
-    const view = page.getByRole("tablist", { name: "View" });
-    await expect(view.getByRole("tab", { name: "Folders" })).toHaveAttribute("aria-selected", "true");
-    await page.getByRole("button", { name: /Box Kypseli/ }).click();
+    await expect(page.getByRole("heading", { name: "WOD archive" })).toBeVisible();
+    const boxFolder = page.getByTestId("wod-archive-folder").filter({ hasText: "Box Kypseli" });
+    await expect(boxFolder).toBeVisible();
+    await boxFolder.click();
     await expect(page.getByRole("navigation", { name: "Folder path" })).toContainText("Box Kypseli");
-    await page.getByRole("button", { name: /For time/i }).click();
-    await expect(page.getByText("Fran").first()).toBeVisible();
-    await expect(page.getByText("Cindy")).toHaveCount(0);
+    await page.getByTestId("wod-archive-folder").filter({ hasText: /November 2026/ }).click();
+    const murph = page.getByTestId("wod-archive-file").filter({ hasText: "Murph" });
+    await expect(murph.getByTestId("wod-archive-badge")).toContainText("Opens");
+    await expect(page.getByTestId("wod-archive-file").filter({ hasText: "Back squat" }).getByTestId("wod-archive-badge")).toContainText("Done");
+    await murph.getByRole("button", { name: /Murph/ }).first().click();
+    await expect(page.getByTestId("wod-archive-locked")).toBeVisible();
+    await page.keyboard.press("Escape");
 
-    await view.getByRole("tab", { name: "List" }).click();
-    const tree = page.getByRole("tree", { name: "Workouts by folder" });
-    await tree.getByRole("button", { name: /Nikos P\./ }).click();
-    await tree.getByRole("button", { name: /For time/i }).click();
-    await expect(tree.getByText("Fran").first()).toBeVisible();
-    await page.screenshot({ path: "test-results/member-app/vault-tree.png", fullPage: true });
+    const layout = page.getByTestId("wod-archive-layout");
+    await expect(layout).toBeVisible();
+    await layout.click();
+    await page.getByRole("menuitemradio", { name: "List" }).click();
+    const tree = page.getByRole("tree", { name: "WOD archive" });
+    await expect(tree).toBeVisible();
+    await tree.getByRole("button", { name: /Box Kypseli/ }).click();
+    await expect(tree.getByRole("button", { name: /November 2026/ })).toBeVisible();
+
+    await page.getByRole("button", { name: /Filters/ }).first().click();
+    await expect(page.getByRole("checkbox", { name: "Done" })).toBeVisible();
+    await page.screenshot({ path: "test-results/member-app/wod-archive.png", fullPage: true });
   });
 
   test("Me is my profile with Media first; the ☰ holds the secondary links, and old URLs land on the new pages", async ({ page }) => {
@@ -651,7 +688,7 @@ test.describe("member app shell", () => {
     await expect(flow.getByText("Fran")).toBeVisible();
     await expect(flow.getByText("Park run")).toBeVisible();
     await expect(flow.getByText("Love the new journal")).toBeVisible();
-    await expect(page.getByRole("navigation", { name: "Journal" }).getByRole("link")).toHaveText(["Timeline", "Vault", "Body", "Wellbeing", "Progress"]);
+    await expect(page.getByRole("navigation", { name: "Journal" }).getByRole("link")).toHaveText(["Timeline", "Archive", "Body", "Wellbeing", "Progress"]);
     await expect(flow.getByRole("button", { name: /Share in Palee: Fran/ })).toBeVisible();
     await page.screenshot({ path: "test-results/member-app/journal-flow.png", fullPage: true });
 

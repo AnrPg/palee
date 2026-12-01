@@ -15,6 +15,7 @@ defmodule Palee.Infrastructure.Scheduling.EctoSchedulingStore do
   alias Palee.Scheduling.{
     Booking,
     ClassAttendanceRecord,
+    ClassCancelRelease,
     ClassSeries,
     ClassType,
     ScheduledClass,
@@ -1158,6 +1159,141 @@ defmodule Palee.Infrastructure.Scheduling.EctoSchedulingStore do
     |> select([record], {record.scheduled_class_id, record.status})
     |> Repo.all()
     |> Map.new()
+  end
+
+  # -- ADR-920: «Αρχείο WOD» ---------------------------------------------------
+
+  @impl true
+  def record_class_cancel_releases(_context, _slot_id, []), do: :ok
+
+  def record_class_cancel_releases(%{organization_id: organization_id}, slot_id, user_ids) do
+    now = DateTime.utc_now()
+
+    rows =
+      user_ids
+      |> Enum.uniq()
+      |> Enum.map(
+        &%{
+          organization_id: organization_id,
+          scheduled_class_id: slot_id,
+          user_id: &1,
+          released_at: now
+        }
+      )
+
+    Repo.insert_all(ClassCancelRelease, rows, on_conflict: :nothing)
+    :ok
+  end
+
+  @impl true
+  def class_cancel_releases(_context, _user_id, []), do: []
+
+  def class_cancel_releases(%{organization_id: organization_id}, user_id, slot_ids) do
+    ClassCancelRelease
+    |> where(
+      [release],
+      release.organization_id == ^organization_id and release.user_id == ^user_id and
+        release.scheduled_class_id in ^slot_ids
+    )
+    |> select([release], release.scheduled_class_id)
+    |> Repo.all()
+  end
+
+  @impl true
+  def member_wod_classes(%{organization_id: organization_id}, user_id, workout_id) do
+    booked =
+      Booking
+      |> where(
+        [booking],
+        booking.organization_id == ^organization_id and booking.user_id == ^user_id and
+          booking.status in [:pending, :approved] and is_nil(booking.guest_name) and
+          booking.kind == "member"
+      )
+      |> select([booking], %{
+        scheduled_class_id: booking.scheduled_class_id,
+        status: booking.status,
+        chosen_workout_id: booking.chosen_workout_id
+      })
+      |> Repo.all()
+
+    released =
+      ClassCancelRelease
+      |> where(
+        [release],
+        release.organization_id == ^organization_id and release.user_id == ^user_id
+      )
+      |> select([release], release.scheduled_class_id)
+      |> Repo.all()
+
+    bookings = Map.new(booked, &{&1.scheduled_class_id, &1})
+    ids = Enum.uniq(Map.keys(bookings) ++ released)
+    released = MapSet.new(released)
+
+    slots =
+      ScheduledClass
+      |> where([slot], slot.organization_id == ^organization_id and slot.id in ^ids)
+      |> preload([:class_type, :additional_workouts])
+      |> Repo.all()
+      |> Enum.map(
+        &Map.merge(&1, %{
+          scheduled_at: as_utc(&1.scheduled_at),
+          additional_workout_ids: normalize_additional_workout_ids(&1.additional_workouts)
+        })
+      )
+      |> Enum.filter(&(is_nil(workout_id) or workout_id in ClassWorkouts.ids(&1)))
+
+    attendance = list_user_attendance(%{organization_id: organization_id}, user_id, ids)
+
+    slots
+    |> Enum.map(fn slot ->
+      booking = Map.get(bookings, slot.id)
+
+      %{
+        id: slot.id,
+        name: slot.name,
+        scheduled_at: slot.scheduled_at,
+        duration_minutes: slot.duration_minutes,
+        cancelled_at: slot.cancelled_at,
+        class_type_id: slot.class_type_id,
+        class_type_name: slot.class_type && slot.class_type.name,
+        workout_ids: ClassWorkouts.ids(slot),
+        booking_status: booking && booking.status,
+        chosen_workout_id: booking && booking.chosen_workout_id,
+        attendance: Map.get(attendance, slot.id),
+        # A cancel that was undone gave the place back: only a class still
+        # cancelled counts as released.
+        released_by_class_cancel:
+          not is_nil(slot.cancelled_at) and MapSet.member?(released, slot.id)
+      }
+    end)
+    |> Enum.sort_by(& &1.scheduled_at, {:desc, DateTime})
+  end
+
+  @impl true
+  def workout_class_slots(%{organization_id: organization_id}, workout_id, limit) do
+    extra_class_ids =
+      ScheduledClassWorkout
+      |> where(
+        [row],
+        row.organization_id == ^organization_id and row.master_workout_id == ^workout_id
+      )
+      |> select([row], row.scheduled_class_id)
+
+    ScheduledClass
+    |> where(
+      [slot],
+      slot.organization_id == ^organization_id and
+        (slot.master_workout_id == ^workout_id or slot.id in subquery(extra_class_ids))
+    )
+    |> order_by([slot], desc: slot.scheduled_at)
+    |> limit(^limit)
+    |> select([slot], %{
+      id: slot.id,
+      scheduled_at: slot.scheduled_at,
+      cancelled_at: slot.cancelled_at
+    })
+    |> Repo.all()
+    |> Enum.map(&%{&1 | scheduled_at: as_utc(&1.scheduled_at)})
   end
 
   @impl true

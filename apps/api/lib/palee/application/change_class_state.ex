@@ -108,6 +108,7 @@ defmodule Palee.Application.ChangeClassState do
 
   defp apply_plan(context, {slot, {:change, %{cancelled_at: %DateTime{}} = fields}}) do
     with {:ok, released} <- release_bookings(context, slot),
+         :ok <- keep_wod_for_released(context, slot, released),
          {:ok, changed} <- Scheduling.set_slot_state(context, slot.id, fields) do
       {:ok, %{changed: [changed], released: Enum.map(released, &{&1, changed})}}
     end
@@ -135,6 +136,19 @@ defmodule Palee.Application.ChangeClassState do
         {:error, reason} -> {:halt, {:error, reason}}
       end
     end)
+  end
+
+  # ADR-920 (ANR pick 11B): a class the box cancels for everyone does not take
+  # its WOD away; everyone who held a place keeps it in their «Αρχείο WOD».
+  defp keep_wod_for_released(context, slot, released) do
+    user_ids =
+      for booking <- released,
+          booking.status in [:pending, :approved],
+          is_nil(Map.get(booking, :guest_name)),
+          Map.get(booking, :kind, "member") == "member",
+          do: booking.user_id
+
+    Scheduling.record_class_cancel_releases(context, slot.id, user_ids)
   end
 
   defp end_series(context, resolved, action) do

@@ -438,6 +438,16 @@ defmodule Palee.Finance.Domain.PackageTermChanges do
     end
   end
 
+  # ADR-920: seeing the WOD only after free cancellation is a loss; «auto»
+  # depends on the visits, so a change to or from it says nothing alone.
+  defp kind_direction(%{kind: :enum}, "booking.wod_visibility", from, to) do
+    case {from, to} do
+      {"always", "after_free_cancellation"} -> :worse
+      {"after_free_cancellation", "always"} -> :better
+      _other -> :neutral
+    end
+  end
+
   # A free-text note says nothing the member loses.
   defp kind_direction(%{kind: :string_or_null}, _key, _from, _to), do: :neutral
 

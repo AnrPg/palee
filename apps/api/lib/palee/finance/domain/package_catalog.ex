@@ -149,6 +149,14 @@ defmodule Palee.Finance.Domain.PackageCatalog do
       max: 168
     },
     %{key: "booking.no_show_penalty_waived", section: "booking", kind: :boolean, phase: :b},
+    # ADR-920: when members see a class's WOD («auto» follows the visits).
+    %{
+      key: "booking.wod_visibility",
+      section: "booking",
+      kind: :enum,
+      phase: :b,
+      options: ["auto", "always", "after_free_cancellation"]
+    },
     # CP-A8 (ADR-342): booking limits of the package (nil: no limit).
     %{
       key: "booking.daily_limit",

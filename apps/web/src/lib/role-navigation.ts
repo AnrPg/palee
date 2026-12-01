@@ -268,7 +268,7 @@ export function sectionGroupFor(
         ...(feature("coaching") ? [{ id: "coaching", href: "/box/coach", labelKey: "coach", match: ["/box/coach"] }] : []),
       ],
     });
-    // Journal segments in the map's order: Ροή · Vault · Σώμα · Ευεξία ·
+    // Journal segments in the map's order: Ροή · Αρχείο (ADR-920) · Σώμα · Ευεξία ·
     // Πρόοδος. Σώμα and Ευεξία leave when switched off in Ρυθμίσεις › Σώμα. Reviews are entries of Ροή; their form page lights Ροή.
     // Πρόοδος is for everyone (its advanced statistics stay package-gated
     // inside the page) and owns the full Pantheon page.

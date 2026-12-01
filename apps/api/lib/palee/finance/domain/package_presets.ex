@@ -41,6 +41,7 @@ defmodule Palee.Finance.Domain.PackagePresets do
     "booking.waitlist_priority" => "normal",
     "booking.cancellation_cutoff_hours" => nil,
     "booking.no_show_penalty_waived" => false,
+    "booking.wod_visibility" => "auto",
     "booking.daily_limit" => nil,
     "booking.open_bookings_limit" => nil,
     "personal_training.included" => false,

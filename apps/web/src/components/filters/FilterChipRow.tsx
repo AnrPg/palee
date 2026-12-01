@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 
+import { FunnelIcon } from "@/components/ui/FunnelIcon";
 import { Popover } from "@/components/ui/Popover";
 import { balancedLineBreak } from "@/lib/segment-layout";
 
@@ -108,7 +109,8 @@ export function FilterChipRow({
   const stretch = fit && lineBreak !== null;
   const filtersChip = (
     <span key="filters" className={`${chipBase} pr-1.5 ${stretch ? stretched : ""}`} style={chipStyle(activeCount > 0, true)}>
-      <button type="button" onClick={onOpenFilters} className="flex h-full min-w-0 items-center">
+      <button type="button" onClick={onOpenFilters} className="flex h-full min-w-0 items-center gap-1.5">
+        <FunnelIcon size={15} />
         <span className="truncate">{t("filtersCount", { count: activeCount })}</span>
       </button>
       {activeCount > 0 ? (

@@ -593,6 +593,8 @@ defmodule PaleeWeb.FallbackController do
     package_request_exists: {:conflict, "You have already asked for this package"},
     # ADR-633: no package, no booking.
     finance_package_required: {:forbidden, "Choose a package to book classes at this box"},
+    # ADR-920: a limited package opens a class's WOD when free cancellation ends.
+    wod_not_open_yet: {:forbidden, "This class's WOD opens for you when free cancellation ends"},
     package_decline_reason_required: {:unprocessable_entity, "Say why the request is declined"},
     package_decline_reason_too_long:
       {:unprocessable_entity, "The reason is longer than 500 characters"},

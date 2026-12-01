@@ -100,6 +100,8 @@ defmodule Palee.PersonalData.Domain.Catalog do
       tenant("bookings", "bookings", @me, drop: ~w(timeout_job_id)),
       tenant("bookings", "appointment_bookings", @me),
       tenant("bookings", "class_attendance_records", @me),
+      # ADR-920: the places released when the box cancelled the class.
+      tenant("bookings", "class_cancel_releases", @me),
       tenant("bookings", "facility_check_ins", @me),
       tenant("bookings", "season_enrollments", @me),
       tenant("bookings", "scheduling_trial_requests", @me),
@@ -119,6 +121,11 @@ defmodule Palee.PersonalData.Domain.Catalog do
       account("training", "user_achievements", @me),
       account("training", "user_stats", @me),
       account("training", "training_goals", @me),
+      # ADR-920: the person's own folders, placements and hidden items of
+      # their «Αρχείο WOD».
+      account("training", "wod_archive_folders", @me),
+      account("training", "wod_archive_placements", @me),
+      account("training", "wod_archive_hidden", @me),
       # ADR-374/375: split marks and a watch's heart rate of each workout.
       account("training", "execution_splits", @me),
       account("training", "execution_heart_rate_batches", @me),

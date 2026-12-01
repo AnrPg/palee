@@ -48,6 +48,22 @@ defmodule Palee.Scheduling do
   @doc "ADR-342: start times of the member's live bookings from `from` on."
   defdelegate member_booking_times(context, user_id, from), to: Palee.Scheduling.SchedulingStore
 
+  @doc "ADR-920: records who held a place when the box cancelled a class."
+  defdelegate record_class_cancel_releases(context, slot_id, user_ids),
+    to: Palee.Scheduling.SchedulingStore
+
+  @doc "ADR-920: of `slot_ids`, the cancelled classes that released this person's place."
+  defdelegate class_cancel_releases(context, user_id, slot_ids),
+    to: Palee.Scheduling.SchedulingStore
+
+  @doc "ADR-920: the classes a member holds or held a place in, with their WODs and facts."
+  defdelegate member_wod_classes(context, user_id, workout_id \\ nil),
+    to: Palee.Scheduling.SchedulingStore
+
+  @doc "ADR-920: the classes that use a WOD, newest first."
+  defdelegate workout_class_slots(context, workout_id, limit),
+    to: Palee.Scheduling.SchedulingStore
+
   @doc "ADR-341: classes held in `[from, to)` with coach and attendance counts."
   defdelegate coach_classes(context, from, to), to: Palee.Scheduling.SchedulingStore
 

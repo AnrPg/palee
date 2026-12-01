@@ -220,6 +220,8 @@ defmodule Palee.Finance.Domain.EntitlementPlan do
       cancellation_cutoff_hours: fields["booking.cancellation_cutoff_hours"],
       waitlist_priority: fields["booking.waitlist_priority"] || "normal",
       no_show_penalty_waived: fields["booking.no_show_penalty_waived"] == true,
+      # ADR-920: «auto», «always» or «after_free_cancellation».
+      wod_visibility: fields["booking.wod_visibility"] || "auto",
       # ADR-342: booking limits of the package (nil: no limit).
       daily_booking_limit: fields["booking.daily_limit"],
       open_bookings_limit: fields["booking.open_bookings_limit"],
@@ -317,7 +319,7 @@ defmodule Palee.Finance.Domain.EntitlementPlan do
   defp parse_compiled_allowances(_), do: {:error, :invalid_entitlement_plan}
 
   @term_keys ~w[
-    booking_window_days cancellation_cutoff_hours waitlist_priority no_show_penalty_waived
+    booking_window_days cancellation_cutoff_hours waitlist_priority no_show_penalty_waived wod_visibility
     daily_booking_limit open_bookings_limit rollover_max freeze_days_per_year member_discount_percent member_discount_scope
     minimum_commitment_months joining_fee_cents expiry_reminder_days validity
     auto_renew response_sla_hours pt_format pt_group_size pt_session_minutes pt_coach_id

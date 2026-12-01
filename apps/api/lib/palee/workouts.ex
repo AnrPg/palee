@@ -221,6 +221,10 @@ defmodule Palee.Workouts do
   def workout_choices_by_ids(context, ids),
     do: Palee.Workouts.WorkoutStore.workout_choices_by_ids(context, ids)
 
+  @doc "ADR-920: name, type and families of any of the tenant's WODs, by id."
+  def workout_summaries_by_ids(context, ids),
+    do: Palee.Workouts.WorkoutStore.workout_summaries_by_ids(context, ids)
+
   defdelegate list_scale_levels(context), to: ListScaleLevels, as: :all
   defdelegate replace_scale_levels(context, levels), to: ReplaceScaleLevels, as: :call
   defdelegate seed_default_scale_levels(context), to: SeedDefaultScaleLevels, as: :call

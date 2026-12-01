@@ -1,12 +1,13 @@
 import { AuthGuard } from "@/components/auth-guard";
-import { AccountVault } from "@/components/client/AccountVault";
+import { WodArchive } from "@/components/client/WodArchive";
 
 export const dynamic = "force-dynamic";
 
-export default function JournalPage() {
+/** Ημερολόγιο › «Αρχείο» (ADR-920): the person's «Αρχείο WOD». */
+export default function WodArchivePage() {
   return (
     <AuthGuard roles={["member", "athlete"]}>
-      <AccountVault />
+      <WodArchive />
     </AuthGuard>
   );
 }

@@ -763,6 +763,8 @@ config :palee,
        Palee.Infrastructure.Finance.EctoFinanceAccountingStore
 
 config :palee, :workout_store, Palee.Infrastructure.Workouts.EctoWorkoutStore
+# ADR-920: the person's arrangement of their «Αρχείο WOD».
+config :palee, :wod_archive_store, Palee.Infrastructure.Workouts.EctoWodArchiveStore
 # ADR-461: approved additions to the exercise catalog, candidates, audit trail.
 config :palee, :exercise_catalog_store, Palee.Infrastructure.Workouts.EctoExerciseCatalogStore
 config :palee, :workout_kind_store, Palee.Infrastructure.Workouts.EctoWorkoutKindStore

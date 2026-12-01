@@ -210,4 +210,20 @@ defmodule Palee.Scheduling.Ports.SchedulingStore do
   # ADR-138 D7: recurring classes and who books them often.
   @callback list_active_class_series(TenantContext.t()) :: [map()]
   @callback series_booking_counts(TenantContext.t(), DateTime.t()) :: [map()]
+  # ADR-920: the «Αρχείο WOD» and when a member sees a class's WOD.
+  @doc "Records the people whose places a class cancel released (once each)."
+  @callback record_class_cancel_releases(TenantContext.t(), Ecto.UUID.t(), [Ecto.UUID.t()]) ::
+              :ok
+  @doc "Of `slot_ids`, the classes whose cancel released this person's place."
+  @callback class_cancel_releases(TenantContext.t(), Ecto.UUID.t(), [Ecto.UUID.t()]) :: [
+              Ecto.UUID.t()
+            ]
+  @doc """
+  The classes a member holds or held a place in (their own booking, pending
+  or approved, or a place a class cancel released), with their WODs and the
+  member's facts; when `workout_id` is given, only the classes that use it.
+  """
+  @callback member_wod_classes(TenantContext.t(), Ecto.UUID.t(), Ecto.UUID.t() | nil) :: [map()]
+  @doc "The classes that use a WOD (first or extra), newest first, at most `limit`."
+  @callback workout_class_slots(TenantContext.t(), Ecto.UUID.t(), pos_integer()) :: [map()]
 end
