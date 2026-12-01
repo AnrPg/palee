@@ -22,6 +22,12 @@
  * classes, default or rest parameters, destructuring, for…of, `catch {}`
  * without a binding, or any built-in newer than ES5 without checking for it.
  */
+
+import { APP_THEMES, DEFAULT_THEME_SLUG } from "@/lib/theme";
+// The page's own colours when the theme's CSS did not load: the default
+// theme's tokens (lib/theme.ts), written into the source as plain text.
+const FALLBACK = APP_THEMES[DEFAULT_THEME_SLUG].tokens;
+
 export const STARTUP_GUARD_SOURCE = String.raw`
 function (window, document, config) {
   var BOOT_TIMEOUT_MS = config.bootTimeoutMs || 10000;
@@ -315,31 +321,32 @@ function (window, document, config) {
 
   var STYLE = [
     "#palee-startup-failure{position:fixed;top:0;right:0;bottom:0;left:0;z-index:2147483647;overflow:auto;-webkit-overflow-scrolling:touch;",
-    "background:var(--bg,#0e1116);color:var(--text,#f3f5f7);font-family:Commissioner Variable,-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif;",
+    "background:var(--bg,${FALLBACK.bg});color:var(--text,${FALLBACK.text});font-family:Commissioner Variable,-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif;",
     "padding:max(24px,env(safe-area-inset-top)) 16px max(24px,env(safe-area-inset-bottom));box-sizing:border-box;line-height:1.5}",
     "#palee-startup-failure *{box-sizing:border-box}",
-    "#palee-startup-failure .psf-card{max-width:30rem;margin:8vh auto 0;padding:24px;border-radius:24px;background:var(--panel,#161b22);border:1px solid var(--border,#2a313b)}",
-    "#palee-startup-failure .psf-brand{font-weight:800;font-size:15px;letter-spacing:.02em;color:var(--primary,#3ddc84);margin:0 0 16px}",
+    "#palee-startup-failure .psf-card{max-width:30rem;margin:8vh auto 0;padding:24px;border-radius:24px;background:var(--panel,${FALLBACK.panel});border:1px solid var(--border,${FALLBACK.border})}",
+    "#palee-startup-failure .psf-brand{font-weight:800;font-size:15px;letter-spacing:.02em;color:var(--primary,${FALLBACK.primary});margin:0 0 16px}",
     "#palee-startup-failure h1{font-size:21px;line-height:1.3;margin:0 0 10px;font-weight:750}",
-    "#palee-startup-failure p{margin:0 0 12px;font-size:15px;color:var(--text-soft,#c9d1d9)}",
-    "#palee-startup-failure .psf-label{font-weight:700;color:var(--text,#f3f5f7);margin:16px 0 6px;font-size:15px}",
-    "#palee-startup-failure ul,#palee-startup-failure ol{margin:0 0 12px;padding-inline-start:20px;font-size:15px;color:var(--text-soft,#c9d1d9)}",
+    "#palee-startup-failure p{margin:0 0 12px;font-size:15px;color:var(--text-soft,${FALLBACK.textSoft})}",
+    "#palee-startup-failure .psf-label{font-weight:700;color:var(--text,${FALLBACK.text});margin:16px 0 6px;font-size:15px}",
+    "#palee-startup-failure ul,#palee-startup-failure ol{margin:0 0 12px;padding-inline-start:20px;font-size:15px;color:var(--text-soft,${FALLBACK.textSoft})}",
     "#palee-startup-failure li{margin:0 0 6px}",
-    "#palee-startup-failure .psf-note{font-size:14px;color:var(--muted,#9aa4af);border-inline-start:3px solid var(--border-strong,#3a434f);padding-inline-start:10px}",
+    "#palee-startup-failure .psf-note{font-size:14px;color:var(--muted,${FALLBACK.muted});border-inline-start:3px solid var(--border-strong,${FALLBACK.borderStrong});padding-inline-start:10px}",
     "#palee-startup-failure .psf-browsers{display:flex;flex-wrap:wrap;gap:10px;margin:4px 0 12px}",
-    "#palee-startup-failure .psf-browser{display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:16px;border:1px solid var(--border-strong,#3a434f);color:var(--text,#f3f5f7);text-decoration:none;font-weight:650;font-size:15px}",
+    "#palee-startup-failure .psf-browser{display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:16px;border:1px solid var(--border-strong,${FALLBACK.borderStrong});color:var(--text,${FALLBACK.text});text-decoration:none;font-weight:650;font-size:15px}",
     "#palee-startup-failure .psf-browser svg{width:24px;height:24px;flex:none}",
     "#palee-startup-failure .psf-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}",
-    "#palee-startup-failure .psf-primary{display:inline-block;padding:11px 18px;border-radius:16px;background:var(--primary,#3ddc84);color:var(--primary-contrast,#07140c);font-weight:700;text-decoration:none;font-size:15px}",
-    "#palee-startup-failure .psf-secondary{display:inline-block;padding:11px 18px;border-radius:16px;border:1px solid var(--border-strong,#3a434f);color:var(--text-soft,#c9d1d9);font-weight:650;text-decoration:none;font-size:15px}",
-    "#palee-startup-failure .psf-code{margin:16px 0 0;font-size:13px;color:var(--muted,#9aa4af)}",
+    "#palee-startup-failure .psf-primary{display:inline-block;padding:11px 18px;border-radius:16px;background:var(--primary,${FALLBACK.primary});color:var(--primary-contrast,${FALLBACK.primaryContrast});font-weight:700;text-decoration:none;font-size:15px}",
+    "#palee-startup-failure .psf-secondary{display:inline-block;padding:11px 18px;border-radius:16px;border:1px solid var(--border-strong,${FALLBACK.borderStrong});color:var(--text-soft,${FALLBACK.textSoft});font-weight:650;text-decoration:none;font-size:15px}",
+    "#palee-startup-failure .psf-code{margin:16px 0 0;font-size:13px;color:var(--muted,${FALLBACK.muted})}",
     "#palee-startup-failure .psf-code b{font-family:ui-monospace,Menlo,Consolas,monospace;letter-spacing:.06em}"
   ].join("");
 
+  // Browser marks in the theme's own colour (currentColor), never brand colours.
   var BROWSERS = [
-    { name: "Chrome", href: "https://www.google.com/chrome/", icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#db4437"/><path d="M12 12 2.5 6.5A11 11 0 0 0 12 23z" fill="#0f9d58"/><path d="M12 12 12 23A11 11 0 0 0 21.5 6.5z" fill="#f4b400"/><circle cx="12" cy="12" r="5" fill="#fff"/><circle cx="12" cy="12" r="3.8" fill="#4285f4"/></svg>' },
-    { name: "Firefox", href: "https://www.mozilla.org/firefox/new/", icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#ff7139"/><circle cx="12.5" cy="12.5" r="6.5" fill="#7542e5"/><path d="M5 9c1-3 4-5 7-5-1 1-1 2 0 3 3 0 6 2 6 6" fill="none" stroke="#ffbd4f" stroke-width="2.4" stroke-linecap="round"/></svg>' },
-    { name: "Edge", href: "https://www.microsoft.com/edge/download", icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#0c59a4"/><path d="M5 13c0-5 4-8 8-8 4 0 6 3 6 5 0 2-2 3-5 3H9c0 3 3 5 6 5 1.5 0 3-.4 4-1-1.5 2.5-4 4-7 4-4 0-7-3-7-8z" fill="#33c481"/></svg>' }
+    { name: "Chrome", href: "https://www.google.com/chrome/", icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="currentColor" fill-opacity=".3"/><path d="M12 12 2.5 6.5A11 11 0 0 0 12 23z" fill="currentColor" fill-opacity=".55"/><path d="M12 12 12 23A11 11 0 0 0 21.5 6.5z" fill="currentColor" fill-opacity=".75"/><circle cx="12" cy="12" r="4.4" fill="currentColor"/></svg>' },
+    { name: "Firefox", href: "https://www.mozilla.org/firefox/new/", icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="currentColor" fill-opacity=".3"/><circle cx="12.5" cy="12.5" r="6.5" fill="currentColor" fill-opacity=".75"/><path d="M5 9c1-3 4-5 7-5-1 1-1 2 0 3 3 0 6 2 6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>' },
+    { name: "Edge", href: "https://www.microsoft.com/edge/download", icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="currentColor" fill-opacity=".3"/><path d="M5 13c0-5 4-8 8-8 4 0 6 3 6 5 0 2-2 3-5 3H9c0 3 3 5 6 5 1.5 0 3-.4 4-1-1.5 2.5-4 4-7 4-4 0-7-3-7-8z" fill="currentColor"/></svg>' }
   ];
 
   function list(items, ordered) {

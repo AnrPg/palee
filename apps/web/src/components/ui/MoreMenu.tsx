@@ -158,5 +158,5 @@ export const OUTLINE_ICON_STYLE: CSSProperties = {
 export const LUX_ICON_STYLE: CSSProperties = {
   background: "var(--text)",
   color: "var(--bg)",
-  boxShadow: "0 1px 2px color-mix(in srgb, #000 25%, transparent)",
+  boxShadow: "var(--shadow-sm)",
 };

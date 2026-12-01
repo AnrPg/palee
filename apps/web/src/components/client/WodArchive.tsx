@@ -384,7 +384,7 @@ export function WodArchive() {
           size="md"
           variant="center"
           footer={
-            <div className="flex w-full justify-end gap-2">
+            <div className="flex w-full flex-wrap justify-end gap-2">
               <DialogButton onClick={() => setDialog(null)}>{i18n("cancel77dfd21")}</DialogButton>
               <DialogButton tone="danger" disabled={action.isPending} onClick={() => run(() => deleteWodArchiveFolder(token!, dialog.folder.ownId!))}>
                 {t("deleteFolder")}
@@ -861,7 +861,7 @@ function FolderDialog({
         if (name.trim()) onSave({ name: name.trim(), icon });
       }}
       footer={
-        <div className="flex w-full justify-end gap-2">
+        <div className="flex w-full flex-wrap justify-end gap-2">
           <DialogButton onClick={onCancel}>{i18n("cancel77dfd21")}</DialogButton>
           <DialogButton type="submit" tone="primary" disabled={busy || !name.trim()}>
             {folder ? t("save") : t("create")}

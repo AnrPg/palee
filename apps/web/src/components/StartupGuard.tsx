@@ -40,12 +40,14 @@ export async function StartupNoscript() {
   const t = await getTranslations("StartupFailure");
   return (
     <noscript>
-      <div
-        role="alert"
+      {/* A whole page, not an error notice: its heading names it. The top of
+          the layer scale (ADR-177) covers the app that cannot start. */}
+      <section
+        aria-labelledby="startup-noscript-title"
         style={{
           position: "fixed",
           inset: 0,
-          zIndex: 2147483647,
+          zIndex: "var(--z-toast)",
           overflow: "auto",
           background: "var(--bg)",
           color: "var(--text)",
@@ -63,7 +65,7 @@ export async function StartupNoscript() {
           }}
         >
           <p style={{ margin: "0 0 16px", fontWeight: 800, color: "var(--primary)" }}>{t("brand")}</p>
-          <h1 style={{ margin: "0 0 10px", fontSize: 21, lineHeight: 1.3 }}>{t("noscriptTitle")}</h1>
+          <h1 id="startup-noscript-title" style={{ margin: "0 0 10px", fontSize: 21, lineHeight: 1.3 }}>{t("noscriptTitle")}</h1>
           <p style={{ margin: "0 0 12px", color: "var(--text-soft)" }}>{t("noscriptBody")}</p>
           <ul style={{ margin: 0, paddingInlineStart: 20, color: "var(--text-soft)", lineHeight: 1.5 }}>
             <li>{t("noscriptIos")}</li>
@@ -72,7 +74,7 @@ export async function StartupNoscript() {
             <li>{t("noscriptFirefox")}</li>
           </ul>
         </div>
-      </div>
+      </section>
     </noscript>
   );
 }
