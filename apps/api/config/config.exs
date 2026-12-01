@@ -180,6 +180,8 @@ config :palee, :retirement_idle_factor, 3
 config :palee, :execution_abandonment_after_close_minutes, 60
 config :palee, :redis_url, System.get_env("REDIS_URL", "redis://localhost:6379")
 config :palee, :readiness_checker, Palee.Infrastructure.Readiness.Live
+# ADR-881: failed starts of the web app, as logs and a metric.
+config :palee, :startup_reports, Palee.Infrastructure.Observability.StartupReportLog
 
 # ADR-364: the public status page. Payments and fiscal are probed by reaching
 # the providers' APIs (no credentials are sent; any answer below 500 counts).

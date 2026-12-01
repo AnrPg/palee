@@ -470021,6 +470021,111 @@
         ]
       }
     },
+    "/api/startup-reports": {
+      "post": {
+        "callbacks": {},
+        "description": "Sent by the web app's start-up guard when the app could not start in this browser: the cause it found, the browser and system, and the first error. Unknown values are dropped.",
+        "operationId": "PaleeWeb.StartupReportController.create",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "browser": {
+                    "nullable": true,
+                    "type": "string"
+                  },
+                  "browser_version": {
+                    "nullable": true,
+                    "type": "integer"
+                  },
+                  "cause": {
+                    "enum": [
+                      "browser-old",
+                      "browser-unknown",
+                      "offline",
+                      "network",
+                      "server",
+                      "slow",
+                      "updated",
+                      "bug"
+                    ],
+                    "type": "string"
+                  },
+                  "code": {
+                    "description": "Shown to the person, to quote",
+                    "maxLength": 12,
+                    "type": "string"
+                  },
+                  "error_count": {
+                    "nullable": true,
+                    "type": "integer"
+                  },
+                  "error_kind": {
+                    "nullable": true,
+                    "type": "string"
+                  },
+                  "error_message": {
+                    "nullable": true,
+                    "type": "string"
+                  },
+                  "error_source": {
+                    "nullable": true,
+                    "type": "string"
+                  },
+                  "locale": {
+                    "nullable": true,
+                    "type": "string"
+                  },
+                  "missing": {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "online": {
+                    "nullable": true,
+                    "type": "boolean"
+                  },
+                  "os": {
+                    "nullable": true,
+                    "type": "string"
+                  },
+                  "os_version": {
+                    "nullable": true,
+                    "type": "string"
+                  },
+                  "path": {
+                    "nullable": true,
+                    "type": "string"
+                  },
+                  "user_agent": {
+                    "nullable": true,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "cause"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "description": "Startup failure",
+          "required": false
+        },
+        "responses": {
+          "204": {
+            "description": "Received"
+          }
+        },
+        "summary": "Report a failed start of the web app",
+        "tags": [
+          "Health"
+        ]
+      }
+    },
     "/api/wallet/passes/{token}": {
       "get": {
         "callbacks": {},

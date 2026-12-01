@@ -366,6 +366,12 @@ defmodule PaleeWeb.Telemetry do
 
   defp readiness_metrics do
     [
+      # ADR-881: browsers where the web app could not start, and why.
+      counter("palee.web.startup_failure.count",
+        tags: [:cause, :browser, :os],
+        description: "Failed starts of the web app reported by browsers",
+        reporter_options: [prometheus_name: "palee_web_startup_failures_total"]
+      ),
       counter("palee.readiness.failure.count",
         tags: [:failed],
         tag_values: &readiness_failure_tags/1,

@@ -34,6 +34,7 @@ import { isAppLocale, localeDirection } from "@/i18n/locales";
 import "@fontsource-variable/commissioner";
 import "./globals.css";
 import { HydrationMarker } from "@/components/HydrationMarker";
+import { StartupGuardScript, StartupNoscript } from "@/components/StartupGuard";
 import { siteOrigin } from "@/lib/site-url";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { loadSiteFacts } from "@/lib/seo/site-facts";
@@ -124,6 +125,8 @@ export default async function RootLayout({
       suppressHydrationWarning
     >
       <head>
+        {/* ADR-881: first, so it sees every script that fails after it. */}
+        <StartupGuardScript nonce={nonce} />
         <style id="palee-theme" dangerouslySetInnerHTML={{ __html: themeCss }} />
         <script
           nonce={nonce}
@@ -134,6 +137,7 @@ export default async function RootLayout({
       </head>
       {/* --bottom-nav-space (globals.css): room for the member app's floating bar. */}
       <body className="min-h-full flex flex-col pb-(--bottom-nav-space)">
+        <StartupNoscript />
         <ClientMessagesProvider locale={locale} timeZone={timeZone}>
           <QueryProvider>
             <ThemeProvider>

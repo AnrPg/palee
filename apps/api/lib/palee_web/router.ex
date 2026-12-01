@@ -115,6 +115,11 @@ defmodule PaleeWeb.Router do
     plug(PaleeWeb.Plugs.RateLimit, max: 120, interval: 60_000, bucket: "public-referral")
   end
 
+  # ADR-881: a browser reports a failed start once per page load.
+  pipeline :startup_report_rate_limited do
+    plug(PaleeWeb.Plugs.RateLimit, max: 10, interval: 60_000, bucket: "startup-report")
+  end
+
   # ADR-364: sign-ups to status emails send an email, so few per client.
   pipeline :public_status_write_rate_limited do
     plug(PaleeWeb.Plugs.RateLimit, max: 10, interval: 60_000, bucket: "public-status")
@@ -374,6 +379,12 @@ defmodule PaleeWeb.Router do
 
     get("/health", PaleeWeb.HealthController, :index)
     get("/openapi", OpenApiSpex.Plug.RenderSpec, [])
+  end
+
+  scope "/api" do
+    pipe_through([:api, :startup_report_rate_limited])
+
+    post("/startup-reports", PaleeWeb.StartupReportController, :create)
     get("/calendar/feed.ics", PaleeWeb.CalendarFeedController, :feed)
     get("/box-vocabulary", PaleeWeb.BoxVocabularyController, :show)
   end
