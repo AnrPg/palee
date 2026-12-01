@@ -186,7 +186,7 @@ export type TermsHolder = {
   notes: Array<"custom_price" | "renewal_stopped" | "ends_before">;
 };
 
-/** ADR-920: what a new package type means for one holder. */
+/** ADR-930: what a new package type means for one holder. */
 export type TypeChangeOutcome = "switch" | "needs_base" | "keeps";
 
 export type PackageTypeChange = {
@@ -247,7 +247,7 @@ export async function retireFinancePackage(
   );
 }
 
-/** ADR-920: what keeps a package from being deleted. */
+/** ADR-930: what keeps a package from being deleted. */
 export type PackageUsage = {
   deletable: boolean;
   current_count: number;
@@ -263,7 +263,7 @@ export async function fetchFinancePackageUsage(token: string, packageId: string)
   return apiRequest<{ usage: PackageUsage }>(`/admin/finance/packages/${packageId}/usage`, { token });
 }
 
-/** ADR-920: deletes a package nobody ever held; a 409 `package_in_use` carries the usage. */
+/** ADR-930: deletes a package nobody ever held; a 409 `package_in_use` carries the usage. */
 export async function deleteFinancePackage(token: string, packageId: string) {
   return apiRequest<{ deleted: { id: string; name: string; code: string | null } }>(
     `/admin/finance/packages/${packageId}`,
@@ -271,7 +271,7 @@ export async function deleteFinancePackage(token: string, packageId: string) {
   );
 }
 
-/** ADR-920: a new, unrelated package from the filled form of another. */
+/** ADR-930: a new, unrelated package from the filled form of another. */
 export async function copyFinancePackage(token: string, packageId: string, body: FinanceRecord) {
   return apiRequest<{ package: FinanceRecord }>(`/admin/finance/packages/${packageId}/copy`, {
     method: "POST",

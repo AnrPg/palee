@@ -1,5 +1,5 @@
 defmodule Palee.Finance.PackageDeleteCopyTypeTest do
-  # ADR-920: a package nobody ever held is deleted for good; a copy is a new
+  # ADR-930: a package nobody ever held is deleted for good; a copy is a new
   # package with every setting of the original; a type change reaches the
   # holders only by moving them from their next period.
   use Palee.DataCase

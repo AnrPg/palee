@@ -80,10 +80,10 @@ defmodule Palee.Finance do
   def retire_package(context, id, replacement_package_by_role),
     do: scoped(context, fn -> retire_package(id, replacement_package_by_role) end)
 
-  @doc "ADR-920: who holds or held the package and what else keeps it from deletion."
+  @doc "ADR-930: who holds or held the package and what else keeps it from deletion."
   def package_usage(context, id), do: scoped(context, fn -> FinanceStore.package_usage(id) end)
 
-  @doc "ADR-920: deletes a package that nobody ever held, requested or sold."
+  @doc "ADR-930: deletes a package that nobody ever held, requested or sold."
   def delete_package(context, id), do: scoped(context, fn -> FinanceStore.delete_package(id) end)
 
   defdelegate list_packages(), to: ListPackages, as: :call

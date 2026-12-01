@@ -83,7 +83,7 @@ export function PackagesTab({ locationIds }: { locationIds?: string } = {}) {
   const activePackages = packages.filter((pkg) => pkg.active !== false);
   const inactivePackages = packages.filter((pkg) => pkg.active === false);
   const { catalog, classTypes, locations, error: catalogError } = usePackageAuthoring(token);
-  // ADR-920: «Αντιγραφή ως νέο πακέτο» fills the new-package form from the original.
+  // ADR-930: «Αντιγραφή ως νέο πακέτο» fills the new-package form from the original.
   const [duplicate, setDuplicate] = useState<{ draft: PackageDraft; copyOf: string } | null>(null);
   const { membership } = useSelectedMembershipRole();
   const canManage = can(membership, "manage_packages");

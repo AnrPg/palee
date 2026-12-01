@@ -26,7 +26,7 @@ defmodule Palee.Application.CreateFinancePackage do
     end
   end
 
-  # ADR-920: a copy is recorded as «Αντέγραψε πακέτο», naming both.
+  # ADR-930: a copy is recorded as «Αντέγραψε πακέτο», naming both.
   defp note_copy(context, params, package) do
     case params["copy_of"] || params[:copy_of] do
       id when is_binary(id) and id != "" ->

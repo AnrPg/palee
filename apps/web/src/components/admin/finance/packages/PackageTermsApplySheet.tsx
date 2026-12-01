@@ -41,7 +41,7 @@ export function PackageTermsApplySheet({
   packageId = "",
 }: {
   preview: PackageTermsPreview;
-  /** ADR-920: after a member who cannot follow a type change was moved. */
+  /** ADR-930: after a member who cannot follow a type change was moved. */
   onMoved?: () => Promise<unknown>;
   packages?: FinanceRecord[];
   packageId?: string;

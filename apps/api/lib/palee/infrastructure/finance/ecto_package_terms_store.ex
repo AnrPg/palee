@@ -94,7 +94,7 @@ defmodule Palee.Infrastructure.Finance.EctoPackageTermsStore do
             needs_choice? and apply_to not in ["active", "new_only"] ->
               Repo.rollback(:package_terms_choice_required)
 
-            # ADR-920: a new type is never given term by term; a holder either
+            # ADR-930: a new type is never given term by term; a holder either
             # keeps what they bought or moves to the package as it is then.
             type_change != nil ->
               move_holders(package, before, after_change, summary, type_change, %{
@@ -424,7 +424,7 @@ defmodule Palee.Infrastructure.Finance.EctoPackageTermsStore do
     |> Repo.one()
   end
 
-  # ── ADR-920: a new package type ──────────────────────────────────────────
+  # ── ADR-930: a new package type ──────────────────────────────────────────
 
   defp type_change(%{type_before: same, type_after: same}, _package, _holders, _today), do: nil
 

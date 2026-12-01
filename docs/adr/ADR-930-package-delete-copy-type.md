@@ -1,4 +1,4 @@
-# ADR-920: Delete, duplicate and change the type of a subscription package
+# ADR-930: Delete, duplicate and change the type of a subscription package
 Date: 2026-12-01
 Status: Accepted
 Amends: ADR-096 (a sold package kept its type), ADR-660, ADR-770

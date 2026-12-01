@@ -141,7 +141,7 @@ export function switchType(catalog: PackageCatalog, draft: PackageDraft, typeKey
 }
 
 /**
- * ADR-920 (pick ε): changing the type of a saved package. Where the new
+ * ADR-930 (pick ε): changing the type of a saved package. Where the new
  * type suggests something other than the old one, its suggestion is taken;
  * every other value staff set stays. The new type's locks then apply. The
  * billing period stays when the new type allows it.

@@ -232,7 +232,7 @@ function FilterSheet({
     onChange({ ...filter, [dimension]: current.includes(value) ? current.filter((item) => item !== value) : [...current, value] });
   };
   const hasDemographics = dimensions.some((dimension) => DEMOGRAPHIC.includes(dimension));
-  // ADR-920: retired packages only behind «Δείξε και τα αποσυρμένα» (off unless one is picked).
+  // ADR-930: retired packages only behind «Δείξε και τα αποσυρμένα» (off unless one is picked).
   const [showRetired, setShowRetired] = useState(() => retiredPackages.some((option) => filter.package_ids.includes(option.value)));
 
   return (

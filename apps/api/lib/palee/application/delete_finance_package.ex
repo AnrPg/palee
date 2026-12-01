@@ -1,6 +1,6 @@
 defmodule Palee.Application.DeleteFinancePackage do
   @moduledoc """
-  ADR-920: deleting a subscription package for good.
+  ADR-930: deleting a subscription package for good.
 
   A package that someone holds or ever held, that was requested at the
   desk, or that a company contract or season sells, keeps its history and

@@ -288,7 +288,7 @@ test("mockup 1A + 2A: «Διαθέσιμο» and «Ποιος το βλέπει�
   await expect(top.getByRole("switch", { name: "Διαθέσιμο" })).toHaveAttribute("aria-checked", "true");
 });
 
-test("ADR-920: the package's ✎ edits, duplicates and deletes; a package nobody held goes after one confirmation", async ({ page }) => {
+test("ADR-930: the package's ✎ edits, duplicates and deletes; a package nobody held goes after one confirmation", async ({ page }) => {
   const writes: Write[] = [];
   await stub(page, writes);
   await page.goto("/admin/finance?tab=packages&package=p-w3");

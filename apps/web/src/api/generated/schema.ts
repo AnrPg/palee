@@ -9344,7 +9344,7 @@ export interface paths {
         get: operations["PaleeWeb.AdminFinanceController.package"];
         put?: never;
         post?: never;
-        /** Delete a package that nobody ever held, requested or sold (ADR-920) */
+        /** Delete a package that nobody ever held, requested or sold (ADR-930) */
         delete: operations["PaleeWeb.AdminFinanceController.delete_package"];
         options?: never;
         head?: never;
@@ -9362,7 +9362,7 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Create a new package from the filled form of another (ADR-920)
+         * Create a new package from the filled form of another (ADR-930)
          * @description The new package is unrelated to the original (new id and code). Its online sale, tax category and audience come from the original unless the request sets them.
          */
         post: operations["PaleeWeb.AdminFinanceController.copy_package"];
@@ -9413,7 +9413,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** What keeps a package from being deleted: holders, history, requests (ADR-920) */
+        /** What keeps a package from being deleted: holders, history, requests (ADR-930) */
         get: operations["PaleeWeb.AdminFinanceController.package_usage"];
         put?: never;
         post?: never;

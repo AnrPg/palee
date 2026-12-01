@@ -41,7 +41,7 @@ export function MoreMenu({
    * for a card's ⋯, so the two menus never look like the same thing.
    */
   variant?: "plain" | "pill" | "tile" | "solid" | "outline" | "lux";
-  /** Drawn instead of ⋯ (ADR-920: the package's ✎ that edits, copies and deletes). */
+  /** Drawn instead of ⋯ (ADR-930: the package's ✎ that edits, copies and deletes). */
   icon?: ReactNode;
   /** Show each item's `hint` under its label (a screen's «?» help mode). */
   showHints?: boolean;

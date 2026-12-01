@@ -7,7 +7,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import en from "../../../../../messages/en.json";
 import type { PackageUsage } from "@/api/finance";
 
-// ADR-920 (2A, β): «Διαγραφή πακέτου…»: delete for good, or say who keeps it.
+// ADR-930 (2A, β): «Διαγραφή πακέτου…»: delete for good, or say who keeps it.
 
 const api = vi.hoisted(() => ({
   fetchFinancePackageUsage: vi.fn(),

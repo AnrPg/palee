@@ -970,7 +970,7 @@ defmodule PaleeWeb.AdminFinanceController do
   end
 
   operation(:copy_package,
-    summary: "Create a new package from the filled form of another (ADR-920)",
+    summary: "Create a new package from the filled form of another (ADR-930)",
     description:
       "The new package is unrelated to the original (new id and code). Its online sale, " <>
         "tax category and audience come from the original unless the request sets them.",
@@ -990,7 +990,7 @@ defmodule PaleeWeb.AdminFinanceController do
   end
 
   operation(:package_usage,
-    summary: "What keeps a package from being deleted: holders, history, requests (ADR-920)",
+    summary: "What keeps a package from being deleted: holders, history, requests (ADR-930)",
     parameters: [@id_parameter],
     responses: [ok: {"Package usage", "application/json", @open_object}]
   )
@@ -1003,7 +1003,7 @@ defmodule PaleeWeb.AdminFinanceController do
   end
 
   operation(:delete_package,
-    summary: "Delete a package that nobody ever held, requested or sold (ADR-920)",
+    summary: "Delete a package that nobody ever held, requested or sold (ADR-930)",
     parameters: [@id_parameter],
     responses: [ok: {"Deleted package", "application/json", @open_object}]
   )

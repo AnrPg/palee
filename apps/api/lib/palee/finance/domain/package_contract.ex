@@ -44,7 +44,7 @@ defmodule Palee.Finance.Domain.PackageContract do
   end
 
   @doc """
-  ADR-920: `params` without any mention of the package `package_id` (it
+  ADR-930: `params` without any mention of the package `package_id` (it
   was deleted): it leaves «Συνδυάζεται με», «Χρειάζεται πρώτα» and
   «Μετά γίνεται». Legacy documents without a field map stay as they are.
   """

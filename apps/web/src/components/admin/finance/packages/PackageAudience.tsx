@@ -191,7 +191,7 @@ export function PackageAudienceRow({ token, pkg, canManage }: { token: string; p
   const { audience, summary, loading } = usePackageAudienceSummary(token, pkg);
   const retired = pkg.active === false;
   const interactive = canManage && !retired;
-  // ADR-920 (ANR 2026-12-01): a compact chip in the package's top row; the
+  // ADR-930 (ANR 2026-12-01): a compact chip in the package's top row; the
   // full summary is its name and hint.
   const full = retired ? t("retiredNoOne") : loading ? "…" : summary;
   const short = retired ? t("chip_retired") : t(`chip_${audience}`);

@@ -61,7 +61,7 @@ defmodule Palee.Application.UpdateFinancePackage do
     end
   end
 
-  # ADR-920: «Άλλαξε πακέτο συνδρομής» says the type moved, from and to.
+  # ADR-930: «Άλλαξε πακέτο συνδρομής» says the type moved, from and to.
   defp note_type_change(before, %{package_type: after_type} = package)
        when is_binary(before) and before != after_type do
     ActivityLog.note(%{

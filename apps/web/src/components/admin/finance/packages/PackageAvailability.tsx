@@ -53,7 +53,7 @@ export function PackageAvailabilityRow({
   const pending = restore.isPending;
   const shown = pending ? true : available;
 
-  // ADR-920 (ANR 2026-12-01): a compact chip in the package's top row, not
+  // ADR-930 (ANR 2026-12-01): a compact chip in the package's top row, not
   // a block with a subtitle and a switch. Green while it sells.
   const chipStyle = shown
     ? { background: "color-mix(in srgb, var(--success) 14%, var(--panel))", border: "1px solid var(--success)", color: "var(--success)" }

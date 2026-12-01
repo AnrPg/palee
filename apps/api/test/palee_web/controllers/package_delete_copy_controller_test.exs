@@ -1,5 +1,5 @@
 defmodule PaleeWeb.PackageDeleteCopyControllerTest do
-  # ADR-920: the staff routes for deleting and copying a package.
+  # ADR-930: the staff routes for deleting and copying a package.
   use PaleeWeb.ConnCase, async: false
 
   alias Palee.{ActivityLog, Finance, Organizations}

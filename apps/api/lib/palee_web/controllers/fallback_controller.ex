@@ -1907,7 +1907,7 @@ defmodule PaleeWeb.FallbackController do
     )
   end
 
-  # ADR-920: the package has history; the usage says who and how much.
+  # ADR-930: the package has history; the usage says who and how much.
   def call(conn, {:error, {:package_in_use, usage}}) do
     conn
     |> put_status(:conflict)
@@ -3863,7 +3863,7 @@ defmodule PaleeWeb.FallbackController do
     booking_has_attendance:
       {:conflict, "Attendance is recorded for this booking. Take it back first"},
     cancellation_deadline_passed: {:conflict, "The cancellation cutoff has passed"},
-    # ADR-920: `{:package_in_use, usage}` has its own clause (with the usage).
+    # ADR-930: `{:package_in_use, usage}` has its own clause (with the usage).
     package_in_use:
       {:conflict, "This package has members, documents or requests and cannot be deleted"},
     package_copy_source_not_found: {:not_found, "The package being copied no longer exists"},

@@ -16,7 +16,7 @@ export type AnalyticsDirectory = {
   coaches: DirectoryOption[];
   packages: DirectoryOption[];
   /**
-   * ADR-920 (ANR 2026-12-01): retired packages are as if they did not
+   * ADR-930 (ANR 2026-12-01): retired packages are as if they did not
    * exist; the filters and charts offer them only behind «Δείξε και τα
    * αποσυρμένα».
    */

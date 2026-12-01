@@ -2172,7 +2172,7 @@ defmodule PaleeWeb.Router do
     patch("/finance/packages/:id", AdminFinanceController, :update_package)
     post("/finance/packages/:id/terms-preview", AdminFinanceController, :package_terms_preview)
     patch("/finance/packages/:id/retire", AdminFinanceController, :retire_package)
-    # ADR-920: deleting a package nobody ever held.
+    # ADR-930: deleting a package nobody ever held.
     get("/finance/packages/:id/usage", AdminFinanceController, :package_usage)
     post("/finance/packages/:id/copy", AdminFinanceController, :copy_package)
     delete("/finance/packages/:id", AdminFinanceController, :delete_package)

@@ -85,7 +85,7 @@ describe("termValue", () => {
     expect(termValue(t, "en", "price", 6500)).toBe("€65.00");
   });
 
-  it("names who cannot follow a change to add-on, only when it reaches holders (ADR-920)", () => {
+  it("names who cannot follow a change to add-on, only when it reaches holders (ADR-930)", () => {
     const typed = preview({
       changes: [],
       type_change: {

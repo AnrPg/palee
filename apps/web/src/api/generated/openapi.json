@@ -260704,7 +260704,7 @@
             "bearerAuth": []
           }
         ],
-        "summary": "Delete a package that nobody ever held, requested or sold (ADR-920)",
+        "summary": "Delete a package that nobody ever held, requested or sold (ADR-930)",
         "tags": [
           "Admin Finance"
         ]
@@ -262182,7 +262182,7 @@
             "bearerAuth": []
           }
         ],
-        "summary": "Create a new package from the filled form of another (ADR-920)",
+        "summary": "Create a new package from the filled form of another (ADR-930)",
         "tags": [
           "Admin Finance"
         ]
@@ -262969,7 +262969,7 @@
             "bearerAuth": []
           }
         ],
-        "summary": "What keeps a package from being deleted: holders, history, requests (ADR-920)",
+        "summary": "What keeps a package from being deleted: holders, history, requests (ADR-930)",
         "tags": [
           "Admin Finance"
         ]

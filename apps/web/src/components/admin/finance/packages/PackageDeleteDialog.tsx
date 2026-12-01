@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * ADR-920 (ANR picks 2A + β, 2026-12-01): «Διαγραφή πακέτου…» from the ✎
+ * ADR-930 (ANR picks 2A + β, 2026-12-01): «Διαγραφή πακέτου…» from the ✎
  * menu. A package nobody holds or ever held is deleted after one
  * confirmation whose red button names it (no typing). Otherwise the dialog
  * says who and how much keeps it, and offers to retire it instead: with a

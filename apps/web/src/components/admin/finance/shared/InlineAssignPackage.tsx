@@ -164,7 +164,7 @@ export function InlineAssignPackage({ currentCode, currentLabel, packages, pendi
           {...invalidFieldProps(packageError, packageErrorId)}
         >
           <option value="">{i18n("selectPackage02bf832")}</option>
-          {/* ADR-920 (ANR 2026-12-01): a retired package is as if it did not exist. */}
+          {/* ADR-930 (ANR 2026-12-01): a retired package is as if it did not exist. */}
           {packages.filter((pkg) => pkg.active !== false).map((pkg) => (
             <option key={String(pkg.id)} value={String(pkg.id)}>
               {String(pkg.name || pkg.code)}

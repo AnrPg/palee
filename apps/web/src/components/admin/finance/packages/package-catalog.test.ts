@@ -49,7 +49,7 @@ describe("package catalog helpers", () => {
     expect(isPartLocked(type, "group_classes.visits", "limit")).toBe(false);
   });
 
-  it("changes the type of a saved package keeping what the new type does not suggest otherwise (ADR-920 ε)", () => {
+  it("changes the type of a saved package keeping what the new type does not suggest otherwise (ADR-930 ε)", () => {
     const draft = { ...newDraft(catalog, "membership"), name: "Open gym", price: "30" };
     draft.fields = { ...draft.fields, "booking.cancellation_cutoff_hours": 6 };
     const { draft: changed, changed: keys } = changeType(catalog, draft, "add_on");

@@ -100,7 +100,7 @@ defmodule Palee.Infrastructure.Finance.EctoFinanceStore do
     end
   end
 
-  # ADR-920: «Αντιγραφή ως νέο πακέτο» sends the form filled from the
+  # ADR-930: «Αντιγραφή ως νέο πακέτο» sends the form filled from the
   # original plus `copy_of`; the settings the form does not carry (online
   # sale, tax category, who sees it) come from the original too. The copy is
   # a new, unrelated package: new id and code, no members, no history.
@@ -165,7 +165,7 @@ defmodule Palee.Infrastructure.Finance.EctoFinanceStore do
           {:error, reason} -> Repo.rollback(reason)
         end
 
-      # ADR-920: a package may change type while members hold it; they keep
+      # ADR-930: a package may change type while members hold it; they keep
       # the type they bought (ADR-770 holds it in their snapshot) unless
       # staff choose «Και για όσους το έχουν τώρα» (PackageTermsStore).
 
@@ -186,7 +186,7 @@ defmodule Palee.Infrastructure.Finance.EctoFinanceStore do
     end)
   end
 
-  # ── ADR-920: deleting a package for good ─────────────────────────────
+  # ── ADR-930: deleting a package for good ─────────────────────────────
 
   @impl true
   def package_usage(id) do

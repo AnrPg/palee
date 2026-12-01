@@ -390,7 +390,7 @@ export function BreakdownCard({ kpi, directory, headline = false, columns = fals
   const t = useTranslations("StaffAnalytics");
   const rowsOf = useBreakdownRows(directory);
   const label = t(`${metricPath(kpi.key)}.label`);
-  // ADR-920 (ANR 2026-12-01): retired packages are left out of the chart
+  // ADR-930 (ANR 2026-12-01): retired packages are left out of the chart
   // unless staff ask for them with «Δείξε και τα αποσυρμένα».
   const [showRetired, setShowRetired] = useState(false);
   const perPackage = kpi.key === "finance.revenue_per_package";

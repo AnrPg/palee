@@ -98,7 +98,7 @@ export function PackagePanel({
   const [attempted, setAttempted] = useState(false);
   // ADR-770: «Ισχύει και για τα ενεργά μέλη;» after «Αποθήκευση αλλαγών».
   const [termsPreview, setTermsPreview] = useState<PackageTermsPreview | null>(null);
-  // ADR-920: «Διαγραφή πακέτου…» and the type picker of «Επεξεργασία».
+  // ADR-930: «Διαγραφή πακέτου…» and the type picker of «Επεξεργασία».
   const [deleting, setDeleting] = useState(false);
   const [pickingType, setPickingType] = useState(false);
   const [typeChanged, setTypeChanged] = useState<{ from: string; count: number } | null>(null);
@@ -121,7 +121,7 @@ export function PackagePanel({
     setTypeChanged(null);
   }
 
-  // ADR-920 (pick ε): the new type's suggestion where it differs, the rest kept.
+  // ADR-930 (pick ε): the new type's suggestion where it differs, the rest kept.
   function pickType(typeKey: string) {
     if (!catalog || !draft || !pkg) return;
     setPickingType(false);
@@ -227,7 +227,7 @@ export function PackagePanel({
       ) : (
         <div className="space-y-6">
           {/* Mockup 1A + 2A (ANR 2026-11-28): the two things staff change most, first. */}
-          {/* ADR-920 (ANR 2026-12-01): one row of chips, then ✎ for edit, copy and delete. */}
+          {/* ADR-930 (ANR 2026-12-01): one row of chips, then ✎ for edit, copy and delete. */}
           <div className="flex flex-wrap items-center gap-2" data-testid="package-top-controls">
             <PackageAvailabilityRow token={token} pkg={pkg} packages={packages} canManage={canManage} />
             <PackageAudienceRow token={token} pkg={pkg} canManage={canManage} />

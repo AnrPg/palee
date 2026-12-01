@@ -114,7 +114,7 @@ export function PackageWizard({
   locations: FacilityLocation[];
   packages: FinanceRecord[];
   initialDraft?: PackageDraft;
-  /** ADR-920: the package this one copies; the settings the form does not carry come from it. */
+  /** ADR-930: the package this one copies; the settings the form does not carry come from it. */
   copyOf?: string;
   onClose: () => void;
   onCreated: (pkg: FinanceRecord) => void;

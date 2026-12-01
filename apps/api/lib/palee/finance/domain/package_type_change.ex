@@ -1,6 +1,6 @@
 defmodule Palee.Finance.Domain.PackageTypeChange do
   @moduledoc """
-  ADR-920: what a change of a package's type means for each member who
+  ADR-930: what a change of a package's type means for each member who
   holds it. Pure rules; `EctoPackageTermsStore` locks, reads and writes.
 
   A purchase keeps the type it was bought as (ADR-770 snapshot), so a type

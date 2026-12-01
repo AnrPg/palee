@@ -150,7 +150,7 @@ Emergent decisions:
   memberships; the public API accepts only the closed v2 contract.
 - Changing the type of a package that has effective subscribers is rejected
   (`package_type_change_requires_copy`); the editor offers Duplicate instead.
-  *Superseded by ADR-920 (2026-12-01): the type may change; holders keep what
+  *Superseded by ADR-930 (2026-12-01): the type may change; holders keep what
   they bought unless staff move them from their next period.*
 - Package modules are a presentation filter for the wizard and are not enforced
   on writes, so disabling a module never invalidates existing packages.
