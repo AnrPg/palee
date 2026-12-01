@@ -44,6 +44,7 @@ import { SPARK_ACTIVE_STYLE } from "@/lib/spark";
 import { ErrorNotice } from "@/components/ui/ErrorNotice";
 import { ClassStateNotice } from "@/components/schedule/ClassState";
 import { ClassWodChips } from "@/components/schedule/ClassWodChips";
+import { LinkedText } from "@/components/media/LinkedText";
 
 /**
  * The WOD as the sheet shows it (board 2, Q7): each part with all its
@@ -789,7 +790,7 @@ function WodOutline({ workout }: { workout: WorkoutPreview }) {
     const text = workout.free_text_body?.trim();
     return text ? (
       <p className="mt-2 whitespace-pre-line text-sm" style={{ color: "var(--text)" }}>
-        {text}
+        <LinkedText text={text} />
       </p>
     ) : null;
   }
@@ -809,7 +810,7 @@ function WodOutline({ workout }: { workout: WorkoutPreview }) {
           ) : null}
           {section.text ? (
             <p className="whitespace-pre-line text-sm" style={{ color: "var(--text-soft)" }}>
-              {section.text}
+              <LinkedText text={section.text} />
             </p>
           ) : null}
         </li>

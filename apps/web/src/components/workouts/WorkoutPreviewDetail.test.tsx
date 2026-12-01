@@ -127,6 +127,44 @@ describe("WorkoutPreviewDetail composition groups", () => {
     expect(screen.queryByText("freeTextPreviewEmpty")).not.toBeInTheDocument();
   });
 
+  it("shows the YouTube links in a section's text and in the coach's rich text as video thumbnails", () => {
+    render(
+      <WorkoutPreviewDetail
+        authoringMode="sectioned_text"
+        sections={[
+          {
+            id: "s1",
+            name: "Gymnastics Strength - Pull",
+            exercises: [],
+            free_text_body: "A2. 5 x 3-4 strict c2b\nhttps://www.youtube.com/shorts/efQNaLz43PM)\nA3. 1 x max",
+          },
+          {
+            id: "s2",
+            name: "Gymnastics Strength - Push",
+            exercises: [],
+            free_text_body: "B1. Z-press",
+            free_text_document: {
+              type: "doc",
+              content: [
+                { type: "paragraph", content: [{ type: "text", text: "B1. Z-press (https://www.youtube.com/shorts/AVoshHZVCAM)" }] },
+                {
+                  type: "paragraph",
+                  content: [{ type: "text", text: "demo", marks: [{ type: "link", attrs: { href: "https://youtu.be/gOK3XC8lins" } }] }],
+                },
+              ],
+            },
+          },
+        ]}
+      />,
+    );
+
+    const sections = within(screen.getByRole("list", { name: "textSectionsPreviewLabel" })).getAllByRole("listitem");
+    expect(within(sections[0]).getByRole("button", { name: "play" })).toBeInTheDocument();
+    expect(sections[0]).toHaveTextContent("A3. 1 x max");
+    expect(within(sections[1]).getAllByRole("button", { name: "play" })).toHaveLength(2);
+    expect(sections[1]).not.toHaveTextContent("https://");
+  });
+
   it("renders one group header with set count and child exercises without repeated group labels", () => {
     render(
       <WorkoutPreviewDetail

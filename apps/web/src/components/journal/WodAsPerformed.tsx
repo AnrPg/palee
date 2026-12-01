@@ -10,6 +10,7 @@ import { Dialog } from "@/components/ui/Dialog";
 import { useSelectedMembershipRole } from "@/lib/membership-role";
 import { journalEntryFocused, snapshotLines } from "@/lib/training-floor";
 import { formatInZone } from "@/lib/zoned-time";
+import { LinkedText } from "@/components/media/LinkedText";
 
 /**
  * ADR-357/389 (ANR mockup d3 A): under a run or a logged score, only when the
@@ -90,7 +91,7 @@ export function WodAsPerformed({
             <ul className="flex flex-col gap-1 text-sm" data-testid="wod-snapshot-lines">
               {lines.map((line, index) => (
                 <li key={index} className="whitespace-pre-wrap" style={{ color: "var(--text)" }}>
-                  {line}
+                  <LinkedText text={line} />
                 </li>
               ))}
             </ul>

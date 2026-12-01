@@ -33,6 +33,12 @@
     "cue": "Подсказка",
     "coachBrief": "Для тренера"
   },
+  "VideoLink": {
+    "play": "Воспроизвести видео",
+    "title": "Видео",
+    "openOnYouTube": "Открыть на YouTube",
+    "close": "Закрыть видео"
+  },
   "Common": {
     "save": "Сохранить",
     "saving": "Сохранение…",
