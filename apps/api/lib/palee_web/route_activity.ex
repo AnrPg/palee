@@ -436,6 +436,7 @@ defmodule PaleeWeb.RouteActivity do
     {W.AdminConfirmationSkipsController, :create} => :skip,
     {W.AdminFinanceController, :retire_package} => "package.retire",
     {W.AdminFinanceController, :delete_package} => "package.delete",
+    {W.AdminFinanceController, :copy_package} => "package.duplicate",
     {W.AdminFinanceController, :backfill_entitlements} => "package.entitlements_refresh",
     {W.AdminFinanceController, :update_member} => "member.update",
     {W.AdminFinanceController, :set_member_override} =>

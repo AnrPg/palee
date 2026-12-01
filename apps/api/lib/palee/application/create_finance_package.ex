@@ -34,7 +34,6 @@ defmodule Palee.Application.CreateFinancePackage do
         source_name = (source && source[:name]) || ""
 
         ActivityLog.note(%{
-          action: "package.duplicate",
           subject: %{"package_id" => package[:id], "copy_of" => id},
           subject_label: "#{source_name} → #{package[:name]}",
           details: %{

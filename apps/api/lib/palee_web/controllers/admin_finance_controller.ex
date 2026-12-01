@@ -233,14 +233,7 @@ defmodule PaleeWeb.AdminFinanceController do
       "application/json" => %MediaType{
         schema: %Schema{
           type: :object,
-          properties:
-            Map.put(@package_properties, :copy_of, %Schema{
-              type: :string,
-              format: :uuid,
-              description:
-                "ADR-920: the package this one copies; its online sale, tax category " <>
-                  "and audience are copied unless the request sets them"
-            }),
+          properties: @package_properties,
           required: [:name, :package_type],
           additionalProperties: false
         }
@@ -973,6 +966,26 @@ defmodule PaleeWeb.AdminFinanceController do
              body_params(conn, params)
            ) do
       json(conn, %{preview: preview})
+    end
+  end
+
+  operation(:copy_package,
+    summary: "Create a new package from the filled form of another (ADR-920)",
+    description:
+      "The new package is unrelated to the original (new id and code). Its online sale, " <>
+        "tax category and audience come from the original unless the request sets them.",
+    parameters: [@id_parameter],
+    request_body: @create_package_request_body,
+    responses: [created: {"Membership package", "application/json", @package_response}]
+  )
+
+  def copy_package(conn, params) do
+    body = conn |> body_params(params) |> Map.put("copy_of", param_id(params))
+
+    with {:ok, package} <- CreateFinancePackage.call(conn.assigns.tenant_context, body) do
+      conn
+      |> put_status(:created)
+      |> json(%{package: package})
     end
   end
 

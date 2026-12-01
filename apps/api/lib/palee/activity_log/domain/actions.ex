@@ -148,7 +148,6 @@ defmodule Palee.ActivityLog.Domain.Actions do
     "package.retire" => :packages,
     "package.delete" => :packages,
     "package.duplicate" => :packages,
-    "package.type_change" => :packages,
     "package.assign" => :packages,
     "package.remove" => {:packages, :sensitive},
     "package.removal_undo" => :packages,

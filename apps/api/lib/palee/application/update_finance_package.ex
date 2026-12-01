@@ -2,7 +2,7 @@ defmodule Palee.Application.UpdateFinancePackage do
   alias Palee.Application.Fiscal.SoldItemTax
   alias Palee.Application.PackageBranches
   alias Palee.Application.Payments.OnlineSales
-  alias Palee.{Finance, Identity, Notifications}
+  alias Palee.{ActivityLog, Finance, Identity, Notifications}
 
   def call(id, params), do: Finance.update_package(id, params)
 
@@ -17,6 +17,8 @@ defmodule Palee.Application.UpdateFinancePackage do
   def call(context, id, params, now \\ DateTime.utc_now()) do
     {choice, params} = split_choice(params)
 
+    type_before = context |> Finance.get_package(id) |> then(&(&1 && &1[:package_type]))
+
     with :ok <- SoldItemTax.check(context, params),
          :ok <- PackageBranches.authorize_change(context, id, params),
          {:ok, %{package: package, notices: notices}} <-
@@ -27,6 +29,7 @@ defmodule Palee.Application.UpdateFinancePackage do
              choice,
              Map.get(context, :user_id)
            ) do
+      note_type_change(type_before, package)
       notify_members(context, package, notices)
       {:ok, OnlineSales.with_visibility(context, package)}
     end
@@ -57,6 +60,17 @@ defmodule Palee.Application.UpdateFinancePackage do
       {:ok, %{preview | holders: holders}}
     end
   end
+
+  # ADR-920: «Άλλαξε πακέτο συνδρομής» says the type moved, from and to.
+  defp note_type_change(before, %{package_type: after_type} = package)
+       when is_binary(before) and before != after_type do
+    ActivityLog.note(%{
+      subject_label: package[:name],
+      details: %{changes: [%{field: "package_type", before: before, after: after_type}]}
+    })
+  end
+
+  defp note_type_change(_before, _package), do: :ok
 
   defp split_choice(params) when is_map(params) do
     raw = Map.get(params, "terms_choice") || Map.get(params, :terms_choice) || %{}
