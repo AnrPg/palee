@@ -36,7 +36,9 @@ defmodule Palee.Scheduling.Booking do
     field :workout_chosen_by_id, :binary_id
     field :workout_chosen_at, :utc_datetime_usec
 
-    timestamps()
+    # Microseconds: requests are answered in the order they were made, and two
+    # made in the same second must still have one (`id` breaks exact ties).
+    timestamps(type: :naive_datetime_usec)
   end
 
   def create_changeset(booking \\ %__MODULE__{}, params) do

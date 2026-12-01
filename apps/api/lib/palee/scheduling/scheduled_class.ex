@@ -35,7 +35,7 @@ defmodule Palee.Scheduling.ScheduledClass do
     belongs_to :class_type, ClassType
     belongs_to :class_series, ClassSeries
 
-    has_many :bookings, Booking, preload_order: [asc: :inserted_at]
+    has_many :bookings, Booking, preload_order: [asc: :inserted_at, asc: :id]
 
     # ADR-746: the class's WODs after its first one, in order.
     has_many :additional_workouts, ScheduledClassWorkout,

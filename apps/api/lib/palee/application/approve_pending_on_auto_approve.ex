@@ -21,7 +21,7 @@ defmodule Palee.Application.ApprovePendingOnAutoApprove do
       %{auto_approve: true, bookings: bookings} when is_list(bookings) ->
         bookings
         |> Enum.filter(&(&1.status == :pending))
-        |> Enum.sort_by(& &1.inserted_at, NaiveDateTime)
+        |> Enum.sort(&made_first?/2)
         |> Enum.reduce_while(:ok, fn booking, :ok -> approve(context, booking) end)
 
       _other ->
@@ -30,6 +30,16 @@ defmodule Palee.Application.ApprovePendingOnAutoApprove do
   end
 
   def call(_context, _slot), do: :ok
+
+  # Oldest request first; `id` gives requests made in the same instant (rows
+  # from before microsecond timestamps) one fixed order.
+  defp made_first?(a, b) do
+    case NaiveDateTime.compare(a.inserted_at, b.inserted_at) do
+      :lt -> true
+      :gt -> false
+      :eq -> a.id <= b.id
+    end
+  end
 
   defp approve(context, booking) do
     case ResolveBooking.call(context, booking.id, %{action: :approve}) do
