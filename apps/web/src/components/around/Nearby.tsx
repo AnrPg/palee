@@ -12,7 +12,7 @@ import { HubCard } from "@/components/member-app/HubParts";
 import { aroundKindHref, parseFilter } from "./around";
 import { useAroundError } from "./AreaPicker";
 import { useKm } from "./AroundFilters";
-import { nearbyEyebrow, type AroundReach } from "./nearby";
+import { nearbyEyebrow, type AroundReach } from "./nearby-eyebrow";
 import { needsOrigin, useAroundKind, useSavedAroundFilters } from "./use-around";
 
 /** The person's remembered Γύρω μου filter narrowed to one kind, once it is known. */

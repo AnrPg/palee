@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { nearbyEyebrow } from "./nearby";
+import { nearbyEyebrow } from "./nearby-eyebrow";
 
 describe("nearbyEyebrow (ADR-583)", () => {
   it("keeps «Κοντά μου» within the person's radius or without an answer", () => {
