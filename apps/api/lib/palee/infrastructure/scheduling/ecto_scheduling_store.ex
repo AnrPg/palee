@@ -894,7 +894,7 @@ defmodule Palee.Infrastructure.Scheduling.EctoSchedulingStore do
     Booking
     |> where([booking], booking.status == :pending)
     |> for_organization(organization_id)
-    |> order_by([booking], asc: booking.inserted_at)
+    |> order_by([booking], asc: booking.inserted_at, asc: booking.id)
     |> Repo.all()
     |> Repo.preload(:scheduled_class)
     |> Enum.map(&normalize_booking/1)
