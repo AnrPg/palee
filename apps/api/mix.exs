@@ -87,7 +87,7 @@ defmodule Palee.MixProject do
       {:bandit, "~> 1.15"},
       {:ex_aws, "~> 2.5"},
       {:ex_aws_s3, "~> 2.5"},
-      {:hackney, "~> 4.10"},
+      {:hackney, "~> 4.12"},
       # ADR-245: Swiss QR-bill and myDATA QR codes (pure Elixir, no NIFs).
       {:eqrcode, "~> 0.2.1"},
       # ADR-280: property tests of the suggestions engine.
