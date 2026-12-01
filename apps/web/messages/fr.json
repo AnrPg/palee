@@ -33,6 +33,12 @@
     "cue": "Cue",
     "coachBrief": "Pour le coach"
   },
+  "VideoLink": {
+    "play": "Lire la vidéo",
+    "title": "Vidéo",
+    "openOnYouTube": "Ouvrir sur YouTube",
+    "close": "Fermer la vidéo"
+  },
   "Common": {
     "save": "Enregistrer",
     "saving": "Enregistrement…",

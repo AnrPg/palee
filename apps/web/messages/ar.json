@@ -33,6 +33,12 @@
     "cue": "تلميح",
     "coachBrief": "للمدرب"
   },
+  "VideoLink": {
+    "play": "تشغيل الفيديو",
+    "title": "فيديو",
+    "openOnYouTube": "فتح على YouTube",
+    "close": "إغلاق الفيديو"
+  },
   "Common": {
     "save": "حفظ",
     "saving": "جارٍ الحفظ…",

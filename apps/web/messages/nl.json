@@ -33,6 +33,12 @@
     "cue": "Cue",
     "coachBrief": "Voor de coach"
   },
+  "VideoLink": {
+    "play": "Video afspelen",
+    "title": "Video",
+    "openOnYouTube": "Openen op YouTube",
+    "close": "Video sluiten"
+  },
   "Common": {
     "save": "Opslaan",
     "saving": "Opslaan…",

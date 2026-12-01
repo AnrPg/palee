@@ -94,6 +94,7 @@ export function Dialog({
   testId,
   guide,
   error,
+  backdrop = "scrim",
 }: {
   onClose: () => void;
   title?: ReactNode;
@@ -137,6 +138,8 @@ export function Dialog({
    * the body scrolls. Field-level reasons go under their own fields.
    */
   error?: ReactNode;
+  /** "media": the near-black stage behind photos and videos (var(--scrim-strong)). */
+  backdrop?: "scrim" | "media";
 }) {
   const generatedId = useId();
   const titleId = titleIdProp ?? `${generatedId}-title`;
@@ -287,7 +290,7 @@ export function Dialog({
       className={`fixed inset-0 flex ${rootLayout}`}
       style={{
         zIndex: LAYER[layer],
-        background: "var(--scrim)",
+        background: backdrop === "media" ? "var(--scrim-strong)" : "var(--scrim)",
       }}
       onPointerDown={(event) => {
         pressStartedOnBackdrop.current = event.target === event.currentTarget;

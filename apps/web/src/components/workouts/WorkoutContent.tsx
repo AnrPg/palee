@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { LinkedText } from "@/components/media/LinkedText";
 
 /** ADR-140 §4: what a coach writes into a workout besides the prescription. */
 export type WorkoutContentType = "instructions" | "scaling" | "safety" | "equipment" | "cue" | "coach-brief";
@@ -57,7 +58,7 @@ export function WorkoutContentBlock({
       ) : null}
       {instructions.map((body, index) => (
         <p key={`i-${index}`} className="whitespace-pre-wrap" style={{ color: "var(--text)" }}>
-          {body}
+          <LinkedText text={body} />
         </p>
       ))}
       {kinds.map((kind) => (
@@ -67,7 +68,7 @@ export function WorkoutContentBlock({
           </p>
           {kind.entries.map((entry, index) => (
             <p key={index} className="whitespace-pre-wrap" style={{ color: "var(--text-soft)" }}>
-              {entry.body}
+              <LinkedText text={entry.body} />
             </p>
           ))}
         </div>
@@ -90,12 +91,12 @@ export function ExerciseContent({ entries }: { entries: WorkoutContentEntry[] | 
       {cues.map((entry, index) => (
         <p key={`c-${index}`} className="whitespace-pre-wrap italic" style={{ color: "var(--muted)" }}>
           <span className="sr-only">{t("cue")}: </span>
-          {entry.body}
+          <LinkedText text={entry.body} />
         </p>
       ))}
       {kinds.map(({ key, entry }, index) => (
         <p key={`k-${index}`} className="whitespace-pre-wrap" style={{ color: "var(--muted)" }}>
-          <span className="font-bold">{t(key)}:</span> {entry.body}
+          <span className="font-bold">{t(key)}:</span> <LinkedText text={entry.body} />
         </p>
       ))}
       {briefs.length > 0 ? <CoachBrief entries={briefs} /> : null}
@@ -110,7 +111,7 @@ function CoachBrief({ entries }: { entries: WorkoutContentEntry[] }) {
       <p className="text-xs font-bold" style={{ color: "var(--dim)" }}>{t("coachBrief")}</p>
       {entries.map((entry, index) => (
         <p key={index} className="whitespace-pre-wrap text-xs" style={{ color: "var(--text-soft)" }}>
-          {entry.body}
+          <LinkedText text={entry.body} />
         </p>
       ))}
     </div>

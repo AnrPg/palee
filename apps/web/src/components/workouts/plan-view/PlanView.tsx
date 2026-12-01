@@ -6,6 +6,7 @@ import { useMemo } from "react";
 import type { PlanSection } from "@/lib/structured-plan/types";
 
 import { buildPlanView, type PlanViewRow, type PlanViewSection, type PlanViewUnit } from "./plan-model";
+import { LinkedText } from "@/components/media/LinkedText";
 
 export type PlanViewSource = { id?: string | null; name?: string | null; plan: PlanSection };
 
@@ -105,7 +106,7 @@ function PlanSectionCard({ name, view }: { name: string; view: PlanViewSection }
           {view.score ? <p className="font-semibold">{view.score}</p> : null}
           {view.note ? (
             <p className="whitespace-pre-wrap" aria-label={t("sectionNote")}>
-              {view.note}
+              <LinkedText text={view.note} />
             </p>
           ) : null}
           {view.levelNotes.length > 0 ? (
@@ -115,7 +116,7 @@ function PlanSectionCard({ name, view }: { name: string; view: PlanViewSection }
                   <dt className="shrink-0 font-bold" style={{ color: "var(--text-soft)" }}>
                     {level.label}
                   </dt>
-                  <dd className="min-w-0 whitespace-pre-wrap">{level.note}</dd>
+                  <dd className="min-w-0 whitespace-pre-wrap"><LinkedText text={level.note} /></dd>
                 </div>
               ))}
             </dl>
@@ -184,7 +185,7 @@ function RowItem({ row }: { row: PlanViewRow }) {
       ) : null}
       {row.note ? (
         <p className="whitespace-pre-wrap text-xs" style={{ color: "var(--muted)" }}>
-          {row.note}
+          <LinkedText text={row.note} />
         </p>
       ) : null}
     </li>

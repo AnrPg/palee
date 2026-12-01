@@ -33,6 +33,12 @@
     "cue": "רמז",
     "coachBrief": "למאמן"
   },
+  "VideoLink": {
+    "play": "הפעלת סרטון",
+    "title": "סרטון",
+    "openOnYouTube": "פתיחה ב-YouTube",
+    "close": "סגירת הסרטון"
+  },
   "Common": {
     "save": "שמירה",
     "saving": "שומר…",

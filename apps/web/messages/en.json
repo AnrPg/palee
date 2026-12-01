@@ -33,6 +33,12 @@
     "cue": "Cue",
     "coachBrief": "For the coach"
   },
+  "VideoLink": {
+    "play": "Play video",
+    "title": "Video",
+    "openOnYouTube": "Open on YouTube",
+    "close": "Close video"
+  },
   "Common": {
     "save": "Save",
     "saving": "Saving…",
