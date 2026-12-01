@@ -93,6 +93,13 @@ Implemented 2026-07-16.
 - CI now runs frontend unit tests and Playwright accessibility smoke before web
   builds and before Gitea image publication. Image publication remains gated on
   source verification.
+- 2026-12-01: on CI Playwright runs against a production build
+  (`PLAYWRIGHT_SERVER=production`, see `apps/web/playwright.config.ts`) in a
+  job of its own, and pull requests are verified. The dev server compiled each
+  route on its first request; the suite took about an hour there and timed
+  tests out while a route compiled. Local runs keep the dev server. The build
+  Playwright serves also has the dev-only anatomy preview page, which one spec
+  opens.
 - Verification performed after implementation: `npm run test`, `npm run
   type-check`, `npm run lint`, `npm run test:e2e`, `mix compile
   --warnings-as-errors`, `mix palee.architecture`, and `mix credo --strict
