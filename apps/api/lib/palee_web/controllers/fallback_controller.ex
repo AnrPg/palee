@@ -1907,6 +1907,32 @@ defmodule PaleeWeb.FallbackController do
     )
   end
 
+  # ADR-920: the package has history; the usage says who and how much.
+  def call(conn, {:error, {:package_in_use, usage}}) do
+    conn
+    |> put_status(:conflict)
+    |> json(%{
+      code: "package_in_use",
+      error: "This package has members, documents or requests and cannot be deleted",
+      usage: usage,
+      params: %{
+        current: usage.current_count,
+        past: usage.past_count,
+        invoices: usage.invoice_count
+      }
+    })
+  end
+
+  def call(conn, {:error, :package_copy_source_not_found}) do
+    conn
+    |> put_status(:not_found)
+    |> json(%{
+      code: "package_copy_source_not_found",
+      error: "The package being copied no longer exists",
+      params: %{}
+    })
+  end
+
   def call(conn, {:error, :package_type_change_requires_copy}) do
     package_contract_error(
       conn,

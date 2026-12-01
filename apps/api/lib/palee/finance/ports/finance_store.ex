@@ -2,6 +2,8 @@ defmodule Palee.Finance.Ports.FinanceStore do
   @callback create_package(map()) :: {:ok, map()} | {:error, Ecto.Changeset.t()}
   @callback update_package(Ecto.UUID.t(), map()) :: {:ok, map()} | {:error, term()}
   @callback retire_package(Ecto.UUID.t(), map()) :: {:ok, map()} | {:error, term()}
+  @callback package_usage(Ecto.UUID.t()) :: {:ok, map()} | {:error, term()}
+  @callback delete_package(Ecto.UUID.t()) :: {:ok, map()} | {:error, term()}
   @callback list_packages() :: [map()]
   @callback open_packages_online([Ecto.UUID.t()]) :: non_neg_integer()
   @callback get_package(Ecto.UUID.t()) :: map() | nil

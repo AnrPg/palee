@@ -80,19 +80,64 @@ defmodule Palee.Infrastructure.Finance.EctoFinanceStore do
   def create_package(params) do
     params = string_key_map(params)
 
-    with {:ok, attrs} <- package_contract_attrs(params, nil) do
+    with {:ok, attrs} <- package_contract_attrs(Map.delete(params, "copy_of"), nil) do
       Repo.transaction(fn ->
-        attrs = Map.put(attrs, "code", available_package_code(params["code"] || params["name"]))
+        source = copy_source(params["copy_of"])
+
+        attrs =
+          attrs
+          |> Map.put("code", available_package_code(params["code"] || params["name"]))
+          |> copied_settings(source, params)
 
         %MembershipPackage{}
         |> MembershipPackage.changeset(attrs)
         |> Repo.insert()
         |> case do
-          {:ok, package} -> normalize_package(package)
+          {:ok, package} -> package |> copy_audience!(source) |> normalize_package()
           {:error, reason} -> Repo.rollback(reason)
         end
       end)
     end
+  end
+
+  # ADR-920: «Αντιγραφή ως νέο πακέτο» sends the form filled from the
+  # original plus `copy_of`; the settings the form does not carry (online
+  # sale, tax category, who sees it) come from the original too. The copy is
+  # a new, unrelated package: new id and code, no members, no history.
+  defp copy_source(nil), do: nil
+  defp copy_source(""), do: nil
+
+  defp copy_source(id) do
+    with {:ok, id} <- Ecto.UUID.cast(id),
+         %MembershipPackage{} = source <-
+           MembershipPackage |> tenant_scope() |> where([p], p.id == ^id) |> Repo.one() do
+      source
+    else
+      _missing -> Repo.rollback(:package_copy_source_not_found)
+    end
+  end
+
+  defp copied_settings(attrs, nil, _params), do: attrs
+
+  defp copied_settings(attrs, %MembershipPackage{} = source, params) do
+    [
+      {"sold_online", source.sold_online},
+      {"sold_online_chosen_at", source.sold_online_chosen_at},
+      {"tax_category", source.tax_category},
+      {"exemption_reason", source.exemption_reason}
+    ]
+    |> Enum.reject(fn {key, _value} -> Map.has_key?(params, key) end)
+    |> Map.new()
+    |> Map.merge(attrs)
+  end
+
+  defp copy_audience!(package, nil), do: package
+  defp copy_audience!(package, %MembershipPackage{audience: nil}), do: package
+
+  defp copy_audience!(package, %MembershipPackage{audience: audience}) do
+    package
+    |> MembershipPackage.audience_changeset(%{audience: audience})
+    |> Repo.update!()
   end
 
   @impl true
@@ -120,9 +165,9 @@ defmodule Palee.Infrastructure.Finance.EctoFinanceStore do
           {:error, reason} -> Repo.rollback(reason)
         end
 
-      if Map.has_key?(attrs, "package_type") && package.package_type != attrs["package_type"] &&
-           effective_subscriptions_for_package(package.id) != [],
-         do: Repo.rollback(:package_type_change_requires_copy)
+      # ADR-920: a package may change type while members hold it; they keep
+      # the type they bought (ADR-770 holds it in their snapshot) unless
+      # staff choose «Και για όσους το έχουν τώρα» (PackageTermsStore).
 
       # ADR-096: codes are immutable once assigned; legacy packages without a
       # code receive one derived from their name on the next save.
@@ -137,6 +182,142 @@ defmodule Palee.Infrastructure.Finance.EctoFinanceStore do
       |> case do
         {:ok, updated} -> normalize_package(updated)
         {:error, reason} -> Repo.rollback(reason)
+      end
+    end)
+  end
+
+  # ── ADR-920: deleting a package for good ─────────────────────────────
+
+  @impl true
+  def package_usage(id) do
+    case tenant_scope(MembershipPackage) |> where([p], p.id == ^id) |> Repo.one() do
+      nil -> {:error, :not_found}
+      %MembershipPackage{} = package -> {:ok, package_usage_of(package)}
+    end
+  end
+
+  @impl true
+  def delete_package(id) do
+    Repo.transaction(fn ->
+      package =
+        MembershipPackage
+        |> tenant_scope()
+        |> where([p], p.id == ^id)
+        |> lock("FOR UPDATE")
+        |> Repo.one()
+
+      if is_nil(package), do: Repo.rollback(:not_found)
+
+      usage = package_usage_of(package)
+      unless usage.deletable, do: Repo.rollback({:package_in_use, usage})
+
+      forget_package_references!(package.id)
+      Repo.delete!(package)
+      %{id: package.id, name: package.name, code: package.code}
+    end)
+  end
+
+  # What keeps a package from being deleted: anyone who holds or ever held
+  # it (and so its charges and documents), a request for it, a company
+  # contract or a season that sells it. Each is history Palee must keep.
+  defp package_usage_of(%MembershipPackage{} = package) do
+    today = GymClock.today()
+
+    subscriptions =
+      MembershipPackageSubscription
+      |> tenant_scope()
+      |> join(:inner, [s], m in Membership, on: m.id == s.membership_id)
+      |> where([s], s.membership_package_id == ^package.id)
+      |> select([s, m], %{
+        id: s.id,
+        user_id: m.user_id,
+        current:
+          s.status in ["active", "paused"] and is_nil(s.removed_on) and
+            (is_nil(s.ends_on) or s.ends_on >= ^today)
+      })
+      |> Repo.all()
+
+    current_user_ids =
+      subscriptions |> Enum.filter(& &1.current) |> Enum.map(& &1.user_id) |> Enum.uniq()
+
+    past_user_ids =
+      subscriptions
+      |> Enum.map(& &1.user_id)
+      |> Enum.uniq()
+      |> Enum.reject(&(&1 in current_user_ids))
+
+    subscription_ids = Enum.map(subscriptions, & &1.id)
+
+    usage = %{
+      current_user_ids: current_user_ids,
+      current_count: length(current_user_ids),
+      past_count: length(past_user_ids),
+      invoice_count: invoice_count_for_subscriptions(subscription_ids),
+      request_count: count_rows(PackageRequest, :membership_package_id, package.id),
+      corporate_count: count_rows(FinanceCorporateClient, :membership_package_id, package.id),
+      season_count: count_table("season_offerings", :membership_package_id, package.id)
+    }
+
+    Map.put(
+      usage,
+      :deletable,
+      subscriptions == [] and usage.request_count == 0 and usage.corporate_count == 0 and
+        usage.season_count == 0
+    )
+  end
+
+  defp invoice_count_for_subscriptions([]), do: 0
+
+  defp invoice_count_for_subscriptions(ids) do
+    by_header =
+      FinanceInvoice
+      |> tenant_scope()
+      |> where([i], i.membership_package_subscription_id in ^ids)
+      |> select([i], i.id)
+
+    by_lines =
+      FinanceInvoiceLine
+      |> join(:inner, [l], i in FinanceInvoice, on: i.id == l.finance_invoice_id)
+      |> where([l], l.membership_package_subscription_id in ^ids)
+      |> select([_l, i], i.id)
+
+    (Repo.all(by_header) ++ Repo.all(by_lines)) |> Enum.uniq() |> length()
+  end
+
+  defp count_rows(schema, field, id) do
+    schema
+    |> tenant_scope()
+    |> where([row], field(row, ^field) == ^id)
+    |> select([row], count(row.id))
+    |> Repo.one()
+  end
+
+  defp count_table(table, field, id) do
+    from(row in table,
+      where: field(row, ^field) == type(^id, :binary_id),
+      where: field(row, :organization_id) == type(^organization_id!(), :binary_id),
+      select: count()
+    )
+    |> Repo.one()
+  end
+
+  defp organization_id! do
+    RepoContext.current_setting("app.organization_id") || raise "no tenant"
+  end
+
+  # Other packages name this one in their terms (combines with, needs
+  # first, becomes after the trial): the deleted id leaves those lists.
+  defp forget_package_references!(package_id) do
+    MembershipPackage
+    |> tenant_scope()
+    |> where([p], p.id != ^package_id)
+    |> Repo.all()
+    |> Enum.each(fn other ->
+      params = other.params || %{}
+      cleaned = PackageContract.forget_package(params, package_id)
+
+      if cleaned != params do
+        other |> Ecto.Changeset.change(params: cleaned) |> Repo.update!()
       end
     end)
   end

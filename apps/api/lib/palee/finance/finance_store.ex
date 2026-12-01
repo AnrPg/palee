@@ -17,6 +17,10 @@ defmodule Palee.Finance.FinanceStore do
   @impl true
   def retire_package(id, replacements), do: adapter().retire_package(id, replacements)
   @impl true
+  def package_usage(id), do: adapter().package_usage(id)
+  @impl true
+  def delete_package(id), do: adapter().delete_package(id)
+  @impl true
   def list_packages, do: adapter().list_packages()
   @impl true
   def open_packages_online(ids), do: adapter().open_packages_online(ids)

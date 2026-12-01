@@ -625,6 +625,8 @@ defmodule PaleeWeb.RouteCapabilities do
     {W.AdminFinanceController, :update_package} => [:manage_packages],
     {W.AdminFinanceController, :package_terms_preview} => [:manage_packages],
     {W.AdminFinanceController, :retire_package} => [:manage_packages],
+    {W.AdminFinanceController, :package_usage} => [:manage_packages],
+    {W.AdminFinanceController, :delete_package} => [:manage_packages],
     {W.AdminFinanceController, :backfill_entitlements} => [:manage_billing],
     {W.AdminFinanceController, :members} => [:manage_billing, :take_payments],
     {W.AdminFinanceController, :member} => [:manage_billing, :take_payments],

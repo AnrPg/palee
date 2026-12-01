@@ -44,6 +44,7 @@ defmodule PaleeWeb.AdminFinanceController do
     ReverseFinanceCreditLedgerEntry,
     ReverseFinancePayment,
     RetireFinancePackage,
+    DeleteFinancePackage,
     UpdateFinanceMember,
     UpdateFinancePackage,
     UpdateFinanceReferralProgram,
@@ -232,7 +233,14 @@ defmodule PaleeWeb.AdminFinanceController do
       "application/json" => %MediaType{
         schema: %Schema{
           type: :object,
-          properties: @package_properties,
+          properties:
+            Map.put(@package_properties, :copy_of, %Schema{
+              type: :string,
+              format: :uuid,
+              description:
+                "ADR-920: the package this one copies; its online sale, tax category " <>
+                  "and audience are copied unless the request sets them"
+            }),
           required: [:name, :package_type],
           additionalProperties: false
         }
@@ -965,6 +973,32 @@ defmodule PaleeWeb.AdminFinanceController do
              body_params(conn, params)
            ) do
       json(conn, %{preview: preview})
+    end
+  end
+
+  operation(:package_usage,
+    summary: "What keeps a package from being deleted: holders, history, requests (ADR-920)",
+    parameters: [@id_parameter],
+    responses: [ok: {"Package usage", "application/json", @open_object}]
+  )
+
+  def package_usage(conn, params) do
+    with {:ok, usage} <-
+           DeleteFinancePackage.usage(conn.assigns.tenant_context, param_id(params)) do
+      json(conn, %{usage: usage})
+    end
+  end
+
+  operation(:delete_package,
+    summary: "Delete a package that nobody ever held, requested or sold (ADR-920)",
+    parameters: [@id_parameter],
+    responses: [ok: {"Deleted package", "application/json", @open_object}]
+  )
+
+  def delete_package(conn, params) do
+    with {:ok, package} <-
+           DeleteFinancePackage.call(conn.assigns.tenant_context, param_id(params)) do
+      json(conn, %{deleted: package})
     end
   end
 

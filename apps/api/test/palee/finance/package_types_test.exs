@@ -112,7 +112,7 @@ defmodule Palee.Finance.PackageTypesTest do
                })
     end
 
-    test "records changed fields and blocks type changes once the package is sold" do
+    test "records changed fields and lets a sold package change type (ADR-920)" do
       {:ok, package} =
         Finance.create_package(%{
           name: "Eight a month",
@@ -125,8 +125,15 @@ defmodule Palee.Finance.PackageTypesTest do
       {_user, membership} = member()
       {:ok, _} = Finance.assign_package(membership.id, package.id, %{starts_on: gym_today()})
 
-      assert {:error, :package_type_change_requires_copy} =
-               Finance.update_package(package.id, %{package_type: "class_pack"})
+      # ADR-920: the holder keeps the type they bought.
+      assert {:ok, retyped} = Finance.update_package(package.id, %{package_type: "class_pack"})
+      assert retyped.package_type == "class_pack"
+
+      assert {:ok, _back} =
+               Finance.update_package(package.id, %{
+                 package_type: "membership",
+                 billing_period: "monthly"
+               })
 
       assert {:ok, updated} =
                Finance.update_package(package.id, %{

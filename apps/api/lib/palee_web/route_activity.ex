@@ -435,6 +435,7 @@ defmodule PaleeWeb.RouteActivity do
     # ADR-795: a staff member's own «don't ask again today»; changes nothing.
     {W.AdminConfirmationSkipsController, :create} => :skip,
     {W.AdminFinanceController, :retire_package} => "package.retire",
+    {W.AdminFinanceController, :delete_package} => "package.delete",
     {W.AdminFinanceController, :backfill_entitlements} => "package.entitlements_refresh",
     {W.AdminFinanceController, :update_member} => "member.update",
     {W.AdminFinanceController, :set_member_override} =>

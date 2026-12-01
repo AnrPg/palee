@@ -43,6 +43,44 @@ defmodule Palee.Finance.Domain.PackageContract do
     end
   end
 
+  @doc """
+  ADR-920: `params` without any mention of the package `package_id` (it
+  was deleted): it leaves «Συνδυάζεται με», «Χρειάζεται πρώτα» and
+  «Μετά γίνεται». Legacy documents without a field map stay as they are.
+  """
+  def forget_package(params, package_id) when is_map(params) and is_binary(package_id) do
+    case get(params, "fields") do
+      %{} = fields ->
+        cleaned =
+          fields
+          |> drop_id("terms.compatible_package_ids", package_id)
+          |> drop_id("terms.prerequisite_package_ids", package_id)
+          |> then(fn map ->
+            if map["terms.conversion_package_id"] == package_id,
+              do: Map.put(map, "terms.conversion_package_id", nil),
+              else: map
+          end)
+
+        if cleaned == fields, do: params, else: put_fields(params, cleaned)
+
+      _none ->
+        params
+    end
+  end
+
+  defp drop_id(fields, key, id) do
+    case fields[key] do
+      ids when is_list(ids) -> Map.put(fields, key, Enum.reject(ids, &(&1 == id)))
+      _other -> fields
+    end
+  end
+
+  defp put_fields(params, fields) do
+    if Map.has_key?(params, :fields),
+      do: Map.put(params, :fields, fields),
+      else: Map.put(params, "fields", fields)
+  end
+
   @doc "Params document stored on the package and snapshotted on subscriptions."
   def to_params(%{package_type: type, fields: fields}) do
     %{"entitlement_version" => @version, "package_type" => type, "fields" => fields}
