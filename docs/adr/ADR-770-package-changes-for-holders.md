@@ -1,6 +1,7 @@
 # ADR-770: Package changes for the members who already hold the package
 Date: 2026-11-28
 Status: Accepted
+Amended by: ADR-920 (a change of type goes through the same sheet)
 
 ## Context
 A purchase keeps a copy of the package's terms on the subscription (`price_cents_snapshot`,

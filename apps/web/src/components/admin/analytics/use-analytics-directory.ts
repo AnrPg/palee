@@ -15,6 +15,14 @@ export type AnalyticsDirectory = {
   classTypes: DirectoryOption[];
   coaches: DirectoryOption[];
   packages: DirectoryOption[];
+  /**
+   * ADR-920 (ANR 2026-12-01): retired packages are as if they did not
+   * exist; the filters and charts offer them only behind «Δείξε και τα
+   * αποσυρμένα».
+   */
+  retiredPackages: DirectoryOption[];
+  /** Codes of the retired packages (the revenue-per-package rows carry the code). */
+  retiredPackageCodes: Set<string>;
   /** Package name by code (the revenue-per-package rows carry the code). */
   packageNameByCode: Map<string, string>;
   /** Staff name by user id (coach rows, reset history). */
@@ -54,12 +62,17 @@ export function useAnalyticsDirectory(): AnalyticsDirectory {
 
   const packageNameByCode = new Map<string, string>();
   const packageOptions: DirectoryOption[] = [];
+  const retiredOptions: DirectoryOption[] = [];
+  const retiredCodes = new Set<string>();
   for (const row of packageRows) {
     const id = text(row?.id);
     const name = text(row?.name);
     const code = text(row?.code);
     if (code && name) packageNameByCode.set(code, name);
-    if (id && name && !row?.archived_at) packageOptions.push({ value: id, label: name });
+    if (row?.active === false) {
+      if (code) retiredCodes.add(code);
+      if (id && name && !row?.archived_at) retiredOptions.push({ value: id, label: name });
+    } else if (id && name && !row?.archived_at) packageOptions.push({ value: id, label: name });
   }
 
   return {
@@ -73,6 +86,8 @@ export function useAnalyticsDirectory(): AnalyticsDirectory {
       .filter((member) => member && (member.role === "coach" || (Array.isArray(member.roles) && member.roles.includes("coach"))))
       .map((member) => ({ value: member.user_id, label: text(member.nickname) ?? member.user_id })),
     packages: packageOptions,
+    retiredPackages: retiredOptions,
+    retiredPackageCodes: retiredCodes,
     packageNameByCode,
     staffName,
   };

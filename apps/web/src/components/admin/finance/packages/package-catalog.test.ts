@@ -6,6 +6,7 @@ import {
   applyLocks,
   changeBillingPeriod,
   changedFields,
+  changeType,
   draftFromPackage,
   draftIssues,
   fieldLabelKey,
@@ -46,6 +47,21 @@ describe("package catalog helpers", () => {
     expect(fields["group_classes.visits"]).toEqual({ limit: 20, period: "subscription_period" });
     expect(isPartLocked(type, "group_classes.visits", "period")).toBe(true);
     expect(isPartLocked(type, "group_classes.visits", "limit")).toBe(false);
+  });
+
+  it("changes the type of a saved package keeping what the new type does not suggest otherwise (ADR-920 ε)", () => {
+    const draft = { ...newDraft(catalog, "membership"), name: "Open gym", price: "30" };
+    draft.fields = { ...draft.fields, "booking.cancellation_cutoff_hours": 6 };
+    const { draft: changed, changed: keys } = changeType(catalog, draft, "add_on");
+    expect(changed.packageType).toBe("add_on");
+    expect(changed.billingPeriod).toBe("with_base");
+    expect(changed.name).toBe("Open gym");
+    // Both types suggest the same cutoff, so the staff's own value stays.
+    expect(changed.fields["booking.cancellation_cutoff_hours"]).toBe(6);
+    // The types suggest different renewal, so the add-on's suggestion is taken.
+    expect(changed.fields["terms.auto_renew"]).toBe(findType(catalog, "add_on")!.preset["terms.auto_renew"]);
+    expect(keys[0]).toBe("billing_period");
+    expect(changeType(catalog, draft, "membership").changed).toEqual([]);
   });
 
   it("keeps the basics when switching type", () => {

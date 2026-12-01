@@ -83,7 +83,8 @@ export function PackagesTab({ locationIds }: { locationIds?: string } = {}) {
   const activePackages = packages.filter((pkg) => pkg.active !== false);
   const inactivePackages = packages.filter((pkg) => pkg.active === false);
   const { catalog, classTypes, locations, error: catalogError } = usePackageAuthoring(token);
-  const [duplicateDraft, setDuplicateDraft] = useState<PackageDraft | null>(null);
+  // ADR-920: «Αντιγραφή ως νέο πακέτο» fills the new-package form from the original.
+  const [duplicate, setDuplicate] = useState<{ draft: PackageDraft; copyOf: string } | null>(null);
   const { membership } = useSelectedMembershipRole();
   const canManage = can(membership, "manage_packages");
   // Mockup 1A (ANR 2026-11-28): a package's eye opens its «Ποιος το βλέπει».
@@ -144,8 +145,8 @@ export function PackagesTab({ locationIds }: { locationIds?: string } = {}) {
           packageId={openPackageId}
           packages={packages}
           onClose={() => setParam("package", null)}
-          onDuplicate={(draft) => {
-            setDuplicateDraft(draft);
+          onDuplicate={(draft, copyOf) => {
+            setDuplicate({ draft, copyOf });
             const params = new URLSearchParams(searchParams.toString());
             params.delete("package");
             params.set("new", "true");
@@ -159,23 +160,24 @@ export function PackagesTab({ locationIds }: { locationIds?: string } = {}) {
         <SidePanel
           title={i18n("newMembershipPackagef93a8cb")}
           subtitle={i18n("packages0a99901")}
-          onClose={() => { setDuplicateDraft(null); setParam("new", null); }}
+          onClose={() => { setDuplicate(null); setParam("new", null); }}
           width="md:max-w-[680px]"
           bare
         >
           {catalog ? (
             <div className="flex min-h-0 flex-1 flex-col">
               <PackageWizard
-                key={duplicateDraft ? "duplicate" : "new"}
+                key={duplicate ? `duplicate-${duplicate.copyOf}` : "new"}
                 catalog={catalog}
                 token={token}
                 classTypes={classTypes}
                 locations={locations}
                 packages={packages}
-                initialDraft={duplicateDraft ?? undefined}
-                onClose={() => { setDuplicateDraft(null); setParam("new", null); }}
+                initialDraft={duplicate?.draft}
+                copyOf={duplicate?.copyOf}
+                onClose={() => { setDuplicate(null); setParam("new", null); }}
                 onCreated={(created) => {
-                  setDuplicateDraft(null);
+                  setDuplicate(null);
                   const params = new URLSearchParams(searchParams.toString());
                   params.delete("new");
                   params.set("package", String(created.id));

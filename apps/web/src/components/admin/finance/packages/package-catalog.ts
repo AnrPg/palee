@@ -141,6 +141,29 @@ export function switchType(catalog: PackageCatalog, draft: PackageDraft, typeKey
 }
 
 /**
+ * ADR-920 (pick ε): changing the type of a saved package. Where the new
+ * type suggests something other than the old one, its suggestion is taken;
+ * every other value staff set stays. The new type's locks then apply. The
+ * billing period stays when the new type allows it.
+ */
+export function changeType(catalog: PackageCatalog, draft: PackageDraft, typeKey: string): { draft: PackageDraft; changed: string[] } {
+  const from = findType(catalog, draft.packageType);
+  const to = findType(catalog, typeKey);
+  if (!to || !from || from.key === to.key) return { draft, changed: [] };
+  const billingPeriod = to.billing_periods.includes(draft.billingPeriod) ? draft.billingPeriod : to.default_billing_period;
+  const before = presetFor(from, draft.billingPeriod);
+  const after = presetFor(to, billingPeriod);
+  const fields: PackageFields = { ...draft.fields };
+  for (const key of new Set([...Object.keys(before), ...Object.keys(after)])) {
+    if (!equal(before[key], after[key])) fields[key] = after[key];
+  }
+  const locked = applyLocks(to, fields);
+  const changed = Object.keys(locked).filter((key) => !equal(locked[key], draft.fields[key]));
+  if (billingPeriod !== draft.billingPeriod) changed.unshift("billing_period");
+  return { draft: { ...draft, packageType: to.key, billingPeriod, fields: locked }, changed };
+}
+
+/**
  * Changing the billing period re-applies period-dependent preset values only
  * where the administrator kept the previous suggestion.
  */

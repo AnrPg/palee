@@ -1923,16 +1923,6 @@ defmodule PaleeWeb.FallbackController do
     })
   end
 
-  def call(conn, {:error, :package_copy_source_not_found}) do
-    conn
-    |> put_status(:not_found)
-    |> json(%{
-      code: "package_copy_source_not_found",
-      error: "The package being copied no longer exists",
-      params: %{}
-    })
-  end
-
   def call(conn, {:error, :package_type_change_requires_copy}) do
     package_contract_error(
       conn,
@@ -3873,6 +3863,10 @@ defmodule PaleeWeb.FallbackController do
     booking_has_attendance:
       {:conflict, "Attendance is recorded for this booking. Take it back first"},
     cancellation_deadline_passed: {:conflict, "The cancellation cutoff has passed"},
+    # ADR-920: `{:package_in_use, usage}` has its own clause (with the usage).
+    package_in_use:
+      {:conflict, "This package has members, documents or requests and cannot be deleted"},
+    package_copy_source_not_found: {:not_found, "The package being copied no longer exists"},
     not_a_client: {:unprocessable_entity, "That person is not a member or athlete here"},
     # ADR-660: «Αφαίρεση πακέτου».
     subscription_not_removable: {:conflict, "This package can no longer be removed"},

@@ -6,9 +6,15 @@
  * or «Μόνο στις νέες αγορές». Nothing is chosen in advance. Each change
  * says when it reaches a holder; the holders can be left out one by one.
  */
+import { useTranslations } from "next-intl";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 
-import type { PackageTermsPreview, TermChange, TermsChoice, TermTiming } from "@/api/finance";
+import type { FinanceRecord, PackageTermsPreview, TermChange, TermsChoice, TermTiming } from "@/api/finance";
+import { RemovePackageDialog } from "@/components/admin/finance/shared/RemovePackageDialog";
+import { Select } from "@/components/ui/Select";
+import { typeLabelKey } from "./package-catalog";
+import { replacementCandidates } from "./package-availability";
 import { formatDate } from "@/components/finance/MembershipEntitlement";
 import { termLabel, termValue } from "@/components/finance/package-terms";
 import { Dialog } from "@/components/ui/Dialog";
@@ -30,14 +36,46 @@ export function PackageTermsApplySheet({
   error,
   onCancel,
   onConfirm,
+  onMoved,
+  packages = [],
+  packageId = "",
 }: {
   preview: PackageTermsPreview;
+  /** ADR-920: after a member who cannot follow a type change was moved. */
+  onMoved?: () => Promise<unknown>;
+  packages?: FinanceRecord[];
+  packageId?: string;
   classTypeNames?: Map<string, string>;
   saving: boolean;
   error?: React.ReactNode;
   onCancel: () => void;
   onConfirm: (choice: TermsChoice) => void;
 }) {
+  const actions = useTranslations("PackageActions");
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const typeChange = preview.type_change ?? null;
+  const typeHolders = typeChange?.holders ?? [];
+  const switching = typeHolders.filter((holder) => holder.outcome === "switch").length;
+  const keeping = typeHolders.filter((holder) => holder.outcome === "keeps").length;
+  const [moved, setMoved] = useState<Set<string>>(new Set());
+  const stranded = typeHolders.filter((holder) => holder.outcome === "needs_base" && !moved.has(holder.subscription_id));
+  const candidates = replacementCandidates(packages, packageId);
+  const [moveTo, setMoveTo] = useState("");
+  const [queue, setQueue] = useState<string[]>([]);
+  const target = candidates.find((candidate) => String(candidate.id) === moveTo);
+  const nameOf = (subscriptionId: string) => preview.holders.find((holder) => holder.subscription_id === subscriptionId)?.nickname ?? "—";
+  const moving = queue[0] ? typeHolders.find((holder) => holder.subscription_id === queue[0]) : undefined;
+
+  function openMember(userId: string) {
+    const params = new URLSearchParams(searchParams.toString());
+    params.delete("package");
+    params.set("tab", "members");
+    params.set("member", userId);
+    setQueue([]);
+    router.replace(`?${params.toString()}`, { scroll: false });
+  }
+
   const t = useUiTranslations() as unknown as UiTranslator;
   const locale = useUiLocale();
   const [applyTo, setApplyTo] = useState<TermsChoice["apply_to"] | null>(null);
@@ -101,11 +139,22 @@ export function PackageTermsApplySheet({
             hint={t("pkgTermsApplyActiveHint")}
             testId="package-terms-active"
           />
-          <ul className="flex flex-col rounded-[1rem] px-3" style={{ background: "var(--panel)", border: "1px solid var(--border)" }}>
-            {preview.changes.map((change) => (
-              <ChangeRow key={change.key} t={t} locale={locale} change={change} names={classTypeNames} earliest={preview.earliest_next_on} />
-            ))}
-          </ul>
+          {preview.changes.length > 0 ? (
+            <ul className="flex flex-col rounded-[1rem] px-3" style={{ background: "var(--panel)", border: "1px solid var(--border)" }}>
+              {preview.changes.map((change) => (
+                <ChangeRow key={change.key} t={t} locale={locale} change={change} names={classTypeNames} earliest={preview.earliest_next_on} />
+              ))}
+            </ul>
+          ) : null}
+          {typeChange ? (
+            <div className="flex flex-col gap-1 rounded-[1rem] px-3 py-2 text-sm" style={{ background: "var(--panel)", border: "1px solid var(--border)" }} data-testid="package-type-change-summary">
+              <span className="font-semibold" style={{ color: "var(--text)" }}>
+                {actions("typeChangeLine", { from: t(typeLabelKey(typeChange.from)), to: t(typeLabelKey(typeChange.to)) })}
+              </span>
+              {switching > 0 ? <span style={{ color: "var(--text-soft)" }}>{actions("typeSwitch", { count: switching })}</span> : null}
+              {keeping > 0 ? <span style={{ color: "var(--dim)" }}>{actions("typeKeeps", { count: keeping })}</span> : null}
+            </div>
+          ) : null}
           <Option
             checked={applyTo === "new_only"}
             onSelect={() => setApplyTo("new_only")}
@@ -125,6 +174,58 @@ export function PackageTermsApplySheet({
           {t("pkgTermsMembersLink", { count })}
           {excluded.size > 0 ? ` · ${t("pkgTermsExcluded", { count: excluded.size })}` : ""}
         </button>
+
+        {applyTo === "active" && stranded.length > 0 ? (
+          <div className="flex flex-col gap-2 rounded-[1rem] px-3 py-3" style={{ border: "1px solid var(--warning)" }} data-testid="package-type-needs-base">
+            <p className="text-sm font-semibold" style={{ color: "var(--text)" }}>{actions("needsBaseTitle", { count: stranded.length })}</p>
+            <p className="text-xs" style={{ color: "var(--dim)" }}>{actions("needsBaseHint")}</p>
+            {candidates.length > 0 ? (
+              <label className="flex flex-col gap-1">
+                <span className="text-xs font-semibold" style={{ color: "var(--text-soft)" }}>{actions("moveTo")}</span>
+                <Select
+                  className="min-h-11 w-full rounded-xl px-3 text-sm"
+                  style={{ background: "var(--panel)", border: "1px solid var(--border)", color: "var(--text)" }}
+                  value={moveTo}
+                  onValueChange={setMoveTo}
+                >
+                  <option value="">{actions("pickPackage")}</option>
+                  {candidates.map((candidate) => (
+                    <option key={String(candidate.id)} value={String(candidate.id)}>{String(candidate.name ?? candidate.code ?? "")}</option>
+                  ))}
+                </Select>
+              </label>
+            ) : null}
+            <ul className="flex flex-col">
+              {stranded.map((holder) => (
+                <li key={holder.subscription_id} className="flex items-center gap-3 py-1.5 text-sm" style={{ borderBottom: "1px solid var(--border)" }}>
+                  <span className="min-w-0 flex-1 truncate font-semibold" style={{ color: "var(--text)" }}>{nameOf(holder.subscription_id)}</span>
+                  {target ? (
+                    <button
+                      type="button"
+                      className="min-h-10 shrink-0 rounded-full px-3 text-sm font-semibold"
+                      style={{ color: "var(--primary)" }}
+                      onClick={() => setQueue([holder.subscription_id])}
+                      data-testid="package-type-move-one"
+                    >
+                      {actions("moveOne")}
+                    </button>
+                  ) : null}
+                </li>
+              ))}
+            </ul>
+            {target && stranded.length > 1 ? (
+              <button
+                type="button"
+                className="min-h-10 self-start rounded-full px-4 text-sm font-semibold"
+                style={{ background: "var(--border)", color: "var(--text)" }}
+                onClick={() => setQueue(stranded.map((holder) => holder.subscription_id))}
+                data-testid="package-type-move-all"
+              >
+                {actions("moveAll", { count: stranded.length })}
+              </button>
+            ) : null}
+          </div>
+        ) : null}
 
         {showMembers ? (
           <div className="flex flex-col gap-1" data-testid="package-terms-members">
@@ -158,6 +259,21 @@ export function PackageTermsApplySheet({
 
         {error}
       </div>
+      {moving && target ? (
+        <RemovePackageDialog
+          userId={moving.user_id}
+          memberName={nameOf(moving.subscription_id)}
+          subscriptionId={moving.subscription_id}
+          replacement={{ id: String(target.id), name: String(target.name ?? target.code ?? "") }}
+          onClose={() => setQueue([])}
+          onOpenRefund={() => openMember(moving.user_id)}
+          onRemoved={() => {
+            setMoved((previous) => new Set(previous).add(moving.subscription_id));
+            setQueue((previous) => previous.slice(1));
+            void onMoved?.();
+          }}
+        />
+      ) : null}
     </Dialog>
   );
 }

@@ -93,7 +93,11 @@ defmodule PaleeWeb.PackageDeleteCopyControllerTest do
     assert is_nil(Finance.get_package(context, package.id))
 
     assert {:ok, %{entries: entries}} = ActivityLog.list(context, %{})
-    assert Enum.any?(entries, &(&1.action == "package.delete" and &1.subject_label == "Never sold"))
+
+    assert Enum.any?(
+             entries,
+             &(&1.action == "package.delete" and &1.subject_label == "Never sold")
+           )
   end
 
   test "a copy is a new package with its own code", %{conn: conn} do

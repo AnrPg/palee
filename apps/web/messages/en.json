@@ -4002,7 +4002,6 @@
     "pkgTermsUpdatedOn": "Terms updated on {date}",
     "pkgTermsHistory": "Changes to the terms",
     "apiErrorPackageTermsChoiceRequired": "Choose whether the changes also apply to members who already have this subscription package.",
-    "pkgTypeChangeHint": "To sell it as another type, duplicate it.",
     "pkgCatalogUnavailable": "Subscription package settings could not be loaded. Please try again.",
     "pkgAllowanceClassTypeVisits": "Class visits · {name}",
     "pkgUnknownClassType": "class type",
@@ -5716,7 +5715,9 @@
     "ntfWaitlistRemovedByStaffTitle": "You are off the waitlist",
     "ntfWaitlistRemovedByStaffBody": "{class}. The box took you off the waitlist.",
     "apiErrorCode_booking_has_attendance": "Attendance is already recorded for this booking. Take back «Here» first, then cancel it.",
-    "apiErrorCode_cancellation_deadline_passed": "The cancellation deadline for this booking has passed. Staff can cancel it by overriding the rule."
+    "apiErrorCode_cancellation_deadline_passed": "The cancellation deadline for this booking has passed. Staff can cancel it by overriding the rule.",
+    "apiErrorCode_package_in_use": "Someone holds or held this package, so it can't be deleted. You can retire it instead.",
+    "apiErrorCode_package_copy_source_not_found": "The package you're duplicating no longer exists. Reload the list."
   },
   "PrSharing": {
     "gymLabel": "Where did you set this PR?",
@@ -19856,7 +19857,8 @@
       "clear": "Clear filters",
       "done": "Done",
       "unknownValue": "Unknown",
-      "demographicsNote": "* Age and gender come only from people who chose to share them for the leaderboards. A figure that covers fewer than 5 people is hidden."
+      "demographicsNote": "* Age and gender come only from people who chose to share them for the leaderboards. A figure that covers fewer than 5 people is hidden.",
+      "showRetired": "Show retired too"
     },
     "groups": {
       "location_ids": "Branch",
@@ -20484,7 +20486,11 @@
     "openPackageAudience": "Who sees it: {label}",
     "settingsNote": "Each package can change it. This is the default for packages set to «Same as the box».",
     "saved": "Saved.",
-    "boxDefaultLink": "Box default in Settings"
+    "boxDefaultLink": "Box default in Settings",
+    "chip_all": "Everyone",
+    "chip_own": "Holders",
+    "chip_none": "Hidden",
+    "chip_retired": "No one"
   },
   "Landing": {
     "signIn": "Sign in",
@@ -22718,5 +22724,41 @@
     "showMemberCountHint": "The number shows on the box's public page and on its cards in search and Around me. Staff and guests are not counted.",
     "showClientCount": "Show the number of clients on the public page",
     "showClientCountHint": "The number shows on your public page and on your cards in search and Around me. Every client counts, in person and online."
+  },
+  "PackageActions": {
+    "menuLabel": "Edit, duplicate, delete",
+    "copyAsNew": "Duplicate as a new package",
+    "deleteMenu": "Delete package…",
+    "deleteTitle": "Delete “{name}”?",
+    "deleteBody": "Nobody holds it or ever held it. Deleting is permanent and cannot be undone. Where other packages mention it, the mention is removed.",
+    "deleteConfirm": "Delete “{name}”",
+    "deleting": "Deleting…",
+    "cancel": "Cancel",
+    "close": "Close",
+    "checking": "Checking whether anyone holds or held it…",
+    "blockedTitle": "“{name}” can't be deleted",
+    "blockedBody": "It has history that must stay as it is:",
+    "usageCurrent": "{count, plural, one {# member holds it now} other {# members hold it now}}",
+    "usagePast": "{count, plural, one {# member held it before} other {# members held it before}}",
+    "usageInvoices": "{count, plural, one {# invoice mentions it} other {# invoices mention it}}",
+    "usageRequests": "{count, plural, one {# payment request at the desk} other {# payment requests at the desk}}",
+    "usageCorporate": "{count, plural, one {# company contract} other {# company contracts}}",
+    "usageSeasons": "{count, plural, one {# season sells it} other {# seasons sell it}}",
+    "andMore": "{count, plural, one {and # more} other {and # more}}",
+    "retireAndMove": "Retire and move…",
+    "retire": "Retire",
+    "retireHint": "Once retired it isn't sold, isn't shown anywhere, and its history stays.",
+    "alreadyRetired": "It's already retired: not sold and not shown anywhere.",
+    "typeChange": "Change",
+    "typeChangedNote": "It was “{from}”. {count, plural, =0 {The settings stayed the same.} one {One setting took the new type's suggestion; the rest stayed.} other {# settings took the new type's suggestion; the rest stayed.}}",
+    "typeChangeLine": "Type: {from} → {to}",
+    "typeSwitch": "{count, plural, one {# member moves to the new type from their next period.} other {# members move to the new type from their next period.}}",
+    "typeKeeps": "{count, plural, one {# member keeps what they bought until it ends.} other {# members keep what they bought until it ends.}}",
+    "needsBaseTitle": "{count, plural, one {# member has no subscription for the add-on to stand on} other {# members have no subscription for the add-on to stand on}}",
+    "needsBaseHint": "They stay as they are. If you like, move them to another package.",
+    "moveTo": "Move to",
+    "pickPackage": "Pick a package",
+    "moveOne": "Move",
+    "moveAll": "{count, plural, one {Move #} other {Move all #}}"
   }
 }

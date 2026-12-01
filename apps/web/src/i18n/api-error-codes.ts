@@ -478,6 +478,8 @@ export const API_ERROR_CODES: ReadonlySet<string> = new Set([
   "override_not_allowed",
   "owner_required",
   "package_decline_reason_too_long",
+  "package_copy_source_not_found",
+  "package_in_use",
   "package_inactive",
   "package_not_for_sale",
   "package_not_found",

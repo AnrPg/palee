@@ -4002,7 +4002,6 @@
     "pkgTermsUpdatedOn": "התנאים עודכנו ב-{date}",
     "pkgTermsHistory": "שינויים בתנאים",
     "apiErrorPackageTermsChoiceRequired": "בחר אם השינויים חלים גם על מי שכבר יש לו את חבילת המנוי הזו.",
-    "pkgTypeChangeHint": "כדי למכור אותה כסוג אחר, אפשר לשכפל אותה.",
     "pkgCatalogUnavailable": "לא הצלחנו לטעון את הגדרות חבילות המנוי. נסה שוב.",
     "pkgAllowanceClassTypeVisits": "כניסות לשיעורים · {name}",
     "pkgUnknownClassType": "סוג שיעור",
@@ -5716,7 +5715,9 @@
     "ntfWaitlistRemovedByStaffTitle": "יצאת מרשימת ההמתנה",
     "ntfWaitlistRemovedByStaffBody": "{class}. הבוקס הוציא אותך מרשימת ההמתנה.",
     "apiErrorCode_booking_has_attendance": "להזמנה הזו כבר נרשמה נוכחות. בטל/י קודם את «הגיע/ה» ואז את ההזמנה.",
-    "apiErrorCode_cancellation_deadline_passed": "מועד הביטול של ההזמנה הזו עבר. הצוות יכול לבטל אותה בעקיפת הכלל."
+    "apiErrorCode_cancellation_deadline_passed": "מועד הביטול של ההזמנה הזו עבר. הצוות יכול לבטל אותה בעקיפת הכלל.",
+    "apiErrorCode_package_in_use": "למישהו יש או הייתה החבילה הזו, ולכן אי אפשר למחוק אותה. אפשר להוציא אותה משימוש.",
+    "apiErrorCode_package_copy_source_not_found": "החבילה שאתה משכפל כבר לא קיימת. טען מחדש את הרשימה."
   },
   "PrSharing": {
     "gymLabel": "איפה קבעת את השיא הזה?",
@@ -19856,7 +19857,8 @@
       "clear": "ניקוי הסינון",
       "done": "סיום",
       "unknownValue": "לא ידוע",
-      "demographicsNote": "* גיל ומגדר קיימים רק אצל מי שבחר להציג אותם בטבלאות הדירוג. מספר שמכסה פחות מ־5 אנשים מוסתר."
+      "demographicsNote": "* גיל ומגדר קיימים רק אצל מי שבחר להציג אותם בטבלאות הדירוג. מספר שמכסה פחות מ־5 אנשים מוסתר.",
+      "showRetired": "הצג גם את אלה שהוצאו משימוש"
     },
     "groups": {
       "location_ids": "סניף",
@@ -20484,7 +20486,11 @@
     "openPackageAudience": "מי רואה אותה: {label}",
     "settingsNote": "כל חבילה יכולה לשנות זאת. זו ברירת המחדל לחבילות שמוגדרות «כמו המכון».",
     "saved": "נשמר.",
-    "boxDefaultLink": "ברירת המחדל של המכון בהגדרות"
+    "boxDefaultLink": "ברירת המחדל של המכון בהגדרות",
+    "chip_all": "כולם",
+    "chip_own": "מחזיקים",
+    "chip_none": "מוסתר",
+    "chip_retired": "אף אחד"
   },
   "Landing": {
     "signIn": "התחברות",
@@ -22718,5 +22724,41 @@
     "showMemberCountHint": "המספר מופיע בדף הציבורי של ה-box ובכרטיסים שלו בחיפוש וב„סביבי”. צוות ואורחים לא נספרים.",
     "showClientCount": "הצגת מספר הלקוחות בדף הציבורי",
     "showClientCountHint": "המספר מופיע בדף הציבורי שלך ובכרטיסים שלך בחיפוש וב„סביבי”. כל הלקוחות נספרים, פנים אל פנים ואונליין."
+  },
+  "PackageActions": {
+    "menuLabel": "עריכה, שכפול, מחיקה",
+    "copyAsNew": "שכפול כחבילה חדשה",
+    "deleteMenu": "מחיקת החבילה…",
+    "deleteTitle": "למחוק את „{name}”?",
+    "deleteBody": "לאף אחד אין אותה ואף פעם לא הייתה. המחיקה סופית ואי אפשר לבטל אותה. במקומות שבהם חבילות אחרות מזכירות אותה, ההפניה תוסר.",
+    "deleteConfirm": "מחיקת „{name}”",
+    "deleting": "מוחק…",
+    "cancel": "ביטול",
+    "close": "סגירה",
+    "checking": "בודק אם למישהו יש או הייתה אותה…",
+    "blockedTitle": "אי אפשר למחוק את „{name}”",
+    "blockedBody": "יש לה היסטוריה שחייבת להישאר כפי שהיא:",
+    "usageCurrent": "{count, plural, one {לחבר אחד יש אותה עכשיו} other {ל־# חברים יש אותה עכשיו}}",
+    "usagePast": "{count, plural, one {לחבר אחד הייתה אותה בעבר} other {ל־# חברים הייתה אותה בעבר}}",
+    "usageInvoices": "{count, plural, one {חשבונית אחת מזכירה אותה} other {# חשבוניות מזכירות אותה}}",
+    "usageRequests": "{count, plural, one {בקשת תשלום אחת בדלפק} other {# בקשות תשלום בדלפק}}",
+    "usageCorporate": "{count, plural, one {חוזה חברה אחד} other {# חוזי חברה}}",
+    "usageSeasons": "{count, plural, one {עונה אחת מוכרת אותה} other {# עונות מוכרות אותה}}",
+    "andMore": "{count, plural, one {ועוד אחד} other {ועוד #}}",
+    "retireAndMove": "הוצאה משימוש והעברה…",
+    "retire": "הוצאה משימוש",
+    "retireHint": "חבילה שהוצאה משימוש לא נמכרת ולא מוצגת בשום מקום, וההיסטוריה נשארת.",
+    "alreadyRetired": "היא כבר הוצאה משימוש: לא נמכרת ולא מוצגת בשום מקום.",
+    "typeChange": "שינוי",
+    "typeChangedNote": "היא הייתה „{from}”. {count, plural, =0 {ההגדרות נשארו אותו דבר.} one {הגדרה אחת קיבלה את ההצעה של הסוג החדש, השאר נשארו.} other {# הגדרות קיבלו את ההצעה של הסוג החדש, השאר נשארו.}}",
+    "typeChangeLine": "סוג: {from} ← {to}",
+    "typeSwitch": "{count, plural, one {חבר אחד עובר לסוג החדש מהתקופה הבאה שלו.} other {# חברים עוברים לסוג החדש מהתקופה הבאה שלהם.}}",
+    "typeKeeps": "{count, plural, one {חבר אחד שומר את מה שקנה עד שיסתיים.} other {# חברים שומרים את מה שקנו עד שיסתיים.}}",
+    "needsBaseTitle": "{count, plural, one {לחבר אחד אין מנוי שהתוספת יכולה לעמוד עליו} other {ל־# חברים אין מנוי שהתוספת יכולה לעמוד עליו}}",
+    "needsBaseHint": "הם נשארים כפי שהם. אם תרצה, העבר אותם לחבילה אחרת.",
+    "moveTo": "העברה אל",
+    "pickPackage": "בחר חבילה",
+    "moveOne": "העברה",
+    "moveAll": "{count, plural, one {העברת אחד} other {העברת כל ה־#}}"
   }
 }

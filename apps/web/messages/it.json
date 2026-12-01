@@ -4002,7 +4002,6 @@
     "pkgTermsUpdatedOn": "Condizioni aggiornate il {date}",
     "pkgTermsHistory": "Modifiche alle condizioni",
     "apiErrorPackageTermsChoiceRequired": "Scegli se le modifiche valgono anche per chi ha già questo pacchetto di abbonamento.",
-    "pkgTypeChangeHint": "Per venderlo come un altro tipo, duplicalo.",
     "pkgCatalogUnavailable": "Impossibile caricare le impostazioni dei pacchetti di abbonamento. Riprova.",
     "pkgAllowanceClassTypeVisits": "Ingressi alle lezioni · {name}",
     "pkgUnknownClassType": "tipo di lezione",
@@ -5716,7 +5715,9 @@
     "ntfWaitlistRemovedByStaffTitle": "Non sei più in lista d'attesa",
     "ntfWaitlistRemovedByStaffBody": "{class}. Il box ti ha tolto dalla lista d'attesa.",
     "apiErrorCode_booking_has_attendance": "Per questa prenotazione è già registrata una presenza. Annulla prima «Presente», poi la prenotazione.",
-    "apiErrorCode_cancellation_deadline_passed": "Il termine di annullamento per questa prenotazione è passato. Lo staff può annullarla scavalcando la regola."
+    "apiErrorCode_cancellation_deadline_passed": "Il termine di annullamento per questa prenotazione è passato. Lo staff può annullarla scavalcando la regola.",
+    "apiErrorCode_package_in_use": "Qualcuno ha o ha avuto questo pacchetto, quindi non si può eliminare. Puoi ritirarlo.",
+    "apiErrorCode_package_copy_source_not_found": "Il pacchetto che stai duplicando non esiste più. Ricarica l'elenco."
   },
   "PrSharing": {
     "gymLabel": "Dove hai stabilito questo PR?",
@@ -19856,7 +19857,8 @@
       "clear": "Cancella filtri",
       "done": "Fatto",
       "unknownValue": "Sconosciuto",
-      "demographicsNote": "* Età e genere arrivano solo da chi ha scelto di mostrarli nelle classifiche. Un numero che riguarda meno di 5 persone viene nascosto."
+      "demographicsNote": "* Età e genere arrivano solo da chi ha scelto di mostrarli nelle classifiche. Un numero che riguarda meno di 5 persone viene nascosto.",
+      "showRetired": "Mostra anche i ritirati"
     },
     "groups": {
       "location_ids": "Sede",
@@ -20484,7 +20486,11 @@
     "openPackageAudience": "Chi lo vede: {label}",
     "settingsNote": "Ogni pacchetto può cambiarlo. È l’impostazione predefinita per i pacchetti con «Come il box».",
     "saved": "Salvato.",
-    "boxDefaultLink": "Predefinito del box nelle Impostazioni"
+    "boxDefaultLink": "Predefinito del box nelle Impostazioni",
+    "chip_all": "Tutti",
+    "chip_own": "Titolari",
+    "chip_none": "Nascosto",
+    "chip_retired": "Nessuno"
   },
   "Landing": {
     "signIn": "Accedi",
@@ -22718,5 +22724,41 @@
     "showMemberCountHint": "Il numero appare sulla pagina pubblica del box e sulle sue schede nella ricerca e in Intorno a me. Lo staff e gli ospiti non contano.",
     "showClientCount": "Mostra il numero di clienti sulla pagina pubblica",
     "showClientCountHint": "Il numero appare sulla tua pagina pubblica e sulle tue schede nella ricerca e in Intorno a me. Contano tutti i tuoi clienti, in presenza e online."
+  },
+  "PackageActions": {
+    "menuLabel": "Modifica, duplica, elimina",
+    "copyAsNew": "Duplica come nuovo pacchetto",
+    "deleteMenu": "Elimina pacchetto…",
+    "deleteTitle": "Eliminare «{name}»?",
+    "deleteBody": "Nessuno lo ha né lo ha mai avuto. L'eliminazione è definitiva e non si può annullare. Dove altri pacchetti lo citano, il riferimento viene tolto.",
+    "deleteConfirm": "Elimina «{name}»",
+    "deleting": "Eliminazione…",
+    "cancel": "Annulla",
+    "close": "Chiudi",
+    "checking": "Controllo se qualcuno lo ha o lo ha avuto…",
+    "blockedTitle": "«{name}» non si può eliminare",
+    "blockedBody": "Ha uno storico che deve restare com'è:",
+    "usageCurrent": "{count, plural, one {# membro lo ha ora} other {# membri lo hanno ora}}",
+    "usagePast": "{count, plural, one {# membro lo ha avuto in passato} other {# membri lo hanno avuto in passato}}",
+    "usageInvoices": "{count, plural, one {# fattura lo cita} other {# fatture lo citano}}",
+    "usageRequests": "{count, plural, one {# richiesta di pagamento alla reception} other {# richieste di pagamento alla reception}}",
+    "usageCorporate": "{count, plural, one {# contratto aziendale} other {# contratti aziendali}}",
+    "usageSeasons": "{count, plural, one {# stagione lo vende} other {# stagioni lo vendono}}",
+    "andMore": "{count, plural, one {e # altro} other {e altri #}}",
+    "retireAndMove": "Ritira e sposta…",
+    "retire": "Ritira",
+    "retireHint": "Ritirato, non è in vendita né visibile da nessuna parte, e lo storico resta.",
+    "alreadyRetired": "È già ritirato: non in vendita né visibile da nessuna parte.",
+    "typeChange": "Cambia",
+    "typeChangedNote": "Era «{from}». {count, plural, =0 {Le impostazioni sono rimaste uguali.} one {Un'impostazione ha preso il suggerimento del nuovo tipo, le altre sono rimaste.} other {# impostazioni hanno preso il suggerimento del nuovo tipo, le altre sono rimaste.}}",
+    "typeChangeLine": "Tipo: {from} → {to}",
+    "typeSwitch": "{count, plural, one {# membro passa al nuovo tipo dal suo prossimo periodo.} other {# membri passano al nuovo tipo dal loro prossimo periodo.}}",
+    "typeKeeps": "{count, plural, one {# membro tiene ciò che ha acquistato fino alla scadenza.} other {# membri tengono ciò che hanno acquistato fino alla scadenza.}}",
+    "needsBaseTitle": "{count, plural, one {# membro non ha un abbonamento su cui poggiare l'extra} other {# membri non hanno un abbonamento su cui poggiare l'extra}}",
+    "needsBaseHint": "Restano come sono. Se vuoi, spostali in un altro pacchetto.",
+    "moveTo": "Sposta in",
+    "pickPackage": "Scegli un pacchetto",
+    "moveOne": "Sposta",
+    "moveAll": "{count, plural, one {Sposta #} other {Sposta tutti i #}}"
   }
 }

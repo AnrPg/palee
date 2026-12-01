@@ -4002,7 +4002,6 @@
     "pkgTermsUpdatedOn": "Bedingungen aktualisiert am {date}",
     "pkgTermsHistory": "Änderungen der Bedingungen",
     "apiErrorPackageTermsChoiceRequired": "Wähle, ob die Änderungen auch für Mitglieder gelten, die dieses Abo-Paket schon haben.",
-    "pkgTypeChangeHint": "Um es als anderen Typ zu verkaufen, dupliziere es.",
     "pkgCatalogUnavailable": "Die Abo-Paket-Einstellungen konnten nicht geladen werden. Bitte versuch es noch einmal.",
     "pkgAllowanceClassTypeVisits": "Kursbesuche · {name}",
     "pkgUnknownClassType": "Kurstyp",
@@ -5716,7 +5715,9 @@
     "ntfWaitlistRemovedByStaffTitle": "Du bist nicht mehr auf der Warteliste",
     "ntfWaitlistRemovedByStaffBody": "{class}. Die Box hat dich von der Warteliste genommen.",
     "apiErrorCode_booking_has_attendance": "Für diese Buchung ist bereits eine Anwesenheit erfasst. Nimm zuerst «Da» zurück und storniere sie dann.",
-    "apiErrorCode_cancellation_deadline_passed": "Die Stornofrist für diese Buchung ist vorbei. Das Team kann sie stornieren, indem es die Regel übergeht."
+    "apiErrorCode_cancellation_deadline_passed": "Die Stornofrist für diese Buchung ist vorbei. Das Team kann sie stornieren, indem es die Regel übergeht.",
+    "apiErrorCode_package_in_use": "Jemand hat oder hatte dieses Paket, daher kann es nicht gelöscht werden. Du kannst es stattdessen zurückziehen.",
+    "apiErrorCode_package_copy_source_not_found": "Das Paket, das du duplizierst, gibt es nicht mehr. Lade die Liste neu."
   },
   "PrSharing": {
     "gymLabel": "Wo hast du diesen PR aufgestellt?",
@@ -19856,7 +19857,8 @@
       "clear": "Filter löschen",
       "done": "Fertig",
       "unknownValue": "Unbekannt",
-      "demographicsNote": "* Alter und Geschlecht gibt es nur von Personen, die sie für die Ranglisten freigegeben haben. Eine Zahl, die weniger als 5 Personen betrifft, wird ausgeblendet."
+      "demographicsNote": "* Alter und Geschlecht gibt es nur von Personen, die sie für die Ranglisten freigegeben haben. Eine Zahl, die weniger als 5 Personen betrifft, wird ausgeblendet.",
+      "showRetired": "Auch zurückgezogene zeigen"
     },
     "groups": {
       "location_ids": "Standort",
@@ -20484,7 +20486,11 @@
     "openPackageAudience": "Wer es sieht: {label}",
     "settingsNote": "Jedes Paket kann es ändern. Das ist die Voreinstellung für Pakete mit „Wie die Box“.",
     "saved": "Gespeichert.",
-    "boxDefaultLink": "Voreinstellung der Box in den Einstellungen"
+    "boxDefaultLink": "Voreinstellung der Box in den Einstellungen",
+    "chip_all": "Alle",
+    "chip_own": "Inhaber",
+    "chip_none": "Verborgen",
+    "chip_retired": "Niemand"
   },
   "Landing": {
     "signIn": "Anmelden",
@@ -22718,5 +22724,41 @@
     "showMemberCountHint": "Die Zahl erscheint auf der öffentlichen Seite der Box und auf ihren Karten in der Suche und in „In meiner Nähe“. Staff und Gäste zählen nicht.",
     "showClientCount": "Anzahl der Kund:innen auf der öffentlichen Seite zeigen",
     "showClientCountHint": "Die Zahl erscheint auf deiner öffentlichen Seite und auf deinen Karten in der Suche und in „In meiner Nähe“. Alle Kund:innen zählen, vor Ort und online."
+  },
+  "PackageActions": {
+    "menuLabel": "Bearbeiten, duplizieren, löschen",
+    "copyAsNew": "Als neues Paket duplizieren",
+    "deleteMenu": "Paket löschen…",
+    "deleteTitle": "„{name}“ löschen?",
+    "deleteBody": "Niemand hat es oder hatte es je. Das Löschen ist endgültig und kann nicht rückgängig gemacht werden. Wo andere Pakete es erwähnen, wird der Verweis entfernt.",
+    "deleteConfirm": "„{name}“ löschen",
+    "deleting": "Wird gelöscht…",
+    "cancel": "Abbrechen",
+    "close": "Schließen",
+    "checking": "Ich prüfe, ob es jemand hat oder hatte…",
+    "blockedTitle": "„{name}“ kann nicht gelöscht werden",
+    "blockedBody": "Es hat eine Historie, die erhalten bleiben muss:",
+    "usageCurrent": "{count, plural, one {# Mitglied hat es jetzt} other {# Mitglieder haben es jetzt}}",
+    "usagePast": "{count, plural, one {# Mitglied hatte es früher} other {# Mitglieder hatten es früher}}",
+    "usageInvoices": "{count, plural, one {# Rechnung erwähnt es} other {# Rechnungen erwähnen es}}",
+    "usageRequests": "{count, plural, one {# Zahlungsanfrage am Empfang} other {# Zahlungsanfragen am Empfang}}",
+    "usageCorporate": "{count, plural, one {# Firmenvertrag} other {# Firmenverträge}}",
+    "usageSeasons": "{count, plural, one {# Saison verkauft es} other {# Saisons verkaufen es}}",
+    "andMore": "{count, plural, one {und # weiteres} other {und # weitere}}",
+    "retireAndMove": "Zurückziehen und verschieben…",
+    "retire": "Zurückziehen",
+    "retireHint": "Zurückgezogen wird es nicht verkauft, nirgends angezeigt, und die Historie bleibt.",
+    "alreadyRetired": "Es ist bereits zurückgezogen: nicht im Verkauf und nirgends sichtbar.",
+    "typeChange": "Ändern",
+    "typeChangedNote": "Es war „{from}“. {count, plural, =0 {Die Einstellungen sind gleich geblieben.} one {Eine Einstellung hat den Vorschlag des neuen Typs übernommen, der Rest blieb.} other {# Einstellungen haben den Vorschlag des neuen Typs übernommen, der Rest blieb.}}",
+    "typeChangeLine": "Typ: {from} → {to}",
+    "typeSwitch": "{count, plural, one {# Mitglied wechselt ab seiner nächsten Periode zum neuen Typ.} other {# Mitglieder wechseln ab ihrer nächsten Periode zum neuen Typ.}}",
+    "typeKeeps": "{count, plural, one {# Mitglied behält, was es gekauft hat, bis es endet.} other {# Mitglieder behalten, was sie gekauft haben, bis es endet.}}",
+    "needsBaseTitle": "{count, plural, one {# Mitglied hat kein Abo, auf dem das Zusatzpaket stehen kann} other {# Mitglieder haben kein Abo, auf dem das Zusatzpaket stehen kann}}",
+    "needsBaseHint": "Sie bleiben, wie sie sind. Wenn du willst, verschiebe sie in ein anderes Paket.",
+    "moveTo": "Verschieben nach",
+    "pickPackage": "Paket wählen",
+    "moveOne": "Verschieben",
+    "moveAll": "{count, plural, one {# verschieben} other {Alle # verschieben}}"
   }
 }

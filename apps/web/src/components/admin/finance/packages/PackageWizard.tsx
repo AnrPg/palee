@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
-import { createFinancePackage, type FinanceRecord } from "@/api/finance";
+import { copyFinancePackage, createFinancePackage, type FinanceRecord } from "@/api/finance";
 import type { FacilityLocation } from "@/api/facility";
 import type { ClassTypeRecord } from "@/api/schedule";
 import { localizeError, type UiTranslator } from "@/i18n/presentation";
@@ -104,6 +104,7 @@ export function PackageWizard({
   locations,
   packages,
   initialDraft,
+  copyOf,
   onClose,
   onCreated,
 }: {
@@ -113,6 +114,8 @@ export function PackageWizard({
   locations: FacilityLocation[];
   packages: FinanceRecord[];
   initialDraft?: PackageDraft;
+  /** ADR-920: the package this one copies; the settings the form does not carry come from it. */
+  copyOf?: string;
   onClose: () => void;
   onCreated: (pkg: FinanceRecord) => void;
 }) {
@@ -152,7 +155,10 @@ export function PackageWizard({
   );
 
   const createMutation = useMutation({
-    mutationFn: () => createFinancePackage(token, toPackageRequest(catalog, draft as PackageDraft)),
+    mutationFn: () => {
+      const body = toPackageRequest(catalog, draft as PackageDraft);
+      return copyOf ? copyFinancePackage(token, copyOf, body) : createFinancePackage(token, body);
+    },
     onSuccess: async (response) => {
       writeStored(null);
       await queryClient.invalidateQueries({ queryKey: ["admin", "finance", "packages"] });

@@ -4002,7 +4002,6 @@
     "pkgTermsUpdatedOn": "Conditions mises à jour le {date}",
     "pkgTermsHistory": "Changements de conditions",
     "apiErrorPackageTermsChoiceRequired": "Choisis si les changements s'appliquent aussi à ceux qui ont déjà cette formule d'abonnement.",
-    "pkgTypeChangeHint": "Pour le vendre sous un autre type, duplique-le.",
     "pkgCatalogUnavailable": "Impossible de charger les réglages des forfaits d'abonnement. Réessaie.",
     "pkgAllowanceClassTypeVisits": "Participations aux cours · {name}",
     "pkgUnknownClassType": "type de cours",
@@ -5716,7 +5715,9 @@
     "ntfWaitlistRemovedByStaffTitle": "Tu n'es plus sur la liste d'attente",
     "ntfWaitlistRemovedByStaffBody": "{class}. La box t'a retiré de la liste d'attente.",
     "apiErrorCode_booking_has_attendance": "Une présence est déjà enregistrée pour cette réservation. Annule d'abord « Présent », puis la réservation.",
-    "apiErrorCode_cancellation_deadline_passed": "Le délai d'annulation de cette réservation est passé. Le staff peut l'annuler en passant outre la règle."
+    "apiErrorCode_cancellation_deadline_passed": "Le délai d'annulation de cette réservation est passé. Le staff peut l'annuler en passant outre la règle.",
+    "apiErrorCode_package_in_use": "Quelqu'un a ou a eu ce forfait, il ne peut donc pas être supprimé. Tu peux le retirer à la place.",
+    "apiErrorCode_package_copy_source_not_found": "Le forfait que tu duplices n'existe plus. Recharge la liste."
   },
   "PrSharing": {
     "gymLabel": "Où as-tu réalisé ce PR ?",
@@ -19856,7 +19857,8 @@
       "clear": "Effacer les filtres",
       "done": "Terminé",
       "unknownValue": "Inconnu",
-      "demographicsNote": "* L’âge et le genre viennent seulement des personnes qui ont choisi de les montrer dans les classements. Un chiffre qui concerne moins de 5 personnes est masqué."
+      "demographicsNote": "* L’âge et le genre viennent seulement des personnes qui ont choisi de les montrer dans les classements. Un chiffre qui concerne moins de 5 personnes est masqué.",
+      "showRetired": "Afficher aussi les retirés"
     },
     "groups": {
       "location_ids": "Site",
@@ -20484,7 +20486,11 @@
     "openPackageAudience": "Qui le voit : {label}",
     "settingsNote": "Chaque formule peut le changer. C’est la valeur par défaut des formules réglées sur « Comme la box ».",
     "saved": "Enregistré.",
-    "boxDefaultLink": "Valeur par défaut de la box dans les Réglages"
+    "boxDefaultLink": "Valeur par défaut de la box dans les Réglages",
+    "chip_all": "Tout le monde",
+    "chip_own": "Titulaires",
+    "chip_none": "Masqué",
+    "chip_retired": "Personne"
   },
   "Landing": {
     "signIn": "Se connecter",
@@ -22718,5 +22724,41 @@
     "showMemberCountHint": "Le nombre apparaît sur la page publique de la box et sur ses cartes dans la recherche et Autour de moi. Le staff et les invités ne comptent pas.",
     "showClientCount": "Afficher le nombre de clients sur la page publique",
     "showClientCountHint": "Le nombre apparaît sur ta page publique et sur tes cartes dans la recherche et Autour de moi. Tous tes clients comptent, en présentiel et en ligne."
+  },
+  "PackageActions": {
+    "menuLabel": "Modifier, dupliquer, supprimer",
+    "copyAsNew": "Dupliquer comme nouveau forfait",
+    "deleteMenu": "Supprimer le forfait…",
+    "deleteTitle": "Supprimer « {name} » ?",
+    "deleteBody": "Personne ne l'a ni ne l'a jamais eu. La suppression est définitive et irréversible. Là où d'autres forfaits le mentionnent, la mention disparaît.",
+    "deleteConfirm": "Supprimer « {name} »",
+    "deleting": "Suppression…",
+    "cancel": "Annuler",
+    "close": "Fermer",
+    "checking": "Je vérifie si quelqu'un l'a ou l'a eu…",
+    "blockedTitle": "« {name} » ne peut pas être supprimé",
+    "blockedBody": "Il a un historique qui doit rester tel quel :",
+    "usageCurrent": "{count, plural, one {# membre l'a maintenant} other {# membres l'ont maintenant}}",
+    "usagePast": "{count, plural, one {# membre l'a eu auparavant} other {# membres l'ont eu auparavant}}",
+    "usageInvoices": "{count, plural, one {# facture le mentionne} other {# factures le mentionnent}}",
+    "usageRequests": "{count, plural, one {# demande de paiement à l'accueil} other {# demandes de paiement à l'accueil}}",
+    "usageCorporate": "{count, plural, one {# contrat d'entreprise} other {# contrats d'entreprise}}",
+    "usageSeasons": "{count, plural, one {# saison le vend} other {# saisons le vendent}}",
+    "andMore": "{count, plural, one {et # autre} other {et # autres}}",
+    "retireAndMove": "Retirer et transférer…",
+    "retire": "Retirer",
+    "retireHint": "Retiré, il n'est plus vendu ni affiché nulle part, et son historique reste.",
+    "alreadyRetired": "Il est déjà retiré : ni vendu ni affiché nulle part.",
+    "typeChange": "Changer",
+    "typeChangedNote": "C'était « {from} ». {count, plural, =0 {Les réglages sont restés les mêmes.} one {Un réglage a pris la suggestion du nouveau type, les autres sont restés.} other {# réglages ont pris la suggestion du nouveau type, les autres sont restés.}}",
+    "typeChangeLine": "Type : {from} → {to}",
+    "typeSwitch": "{count, plural, one {# membre passe au nouveau type à partir de sa prochaine période.} other {# membres passent au nouveau type à partir de leur prochaine période.}}",
+    "typeKeeps": "{count, plural, one {# membre garde ce qu'il a acheté jusqu'à la fin.} other {# membres gardent ce qu'ils ont acheté jusqu'à la fin.}}",
+    "needsBaseTitle": "{count, plural, one {# membre n'a pas d'abonnement sur lequel l'option peut reposer} other {# membres n'ont pas d'abonnement sur lequel l'option peut reposer}}",
+    "needsBaseHint": "Ils restent tels quels. Si tu veux, transfère-les vers un autre forfait.",
+    "moveTo": "Transférer vers",
+    "pickPackage": "Choisis un forfait",
+    "moveOne": "Transférer",
+    "moveAll": "{count, plural, one {Transférer #} other {Transférer les #}}"
   }
 }

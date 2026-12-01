@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 
 import { SemanticLabel } from "@/components/semantic-label";
 import { useUiLocale } from "@/i18n/use-ui-locale";
@@ -390,9 +390,27 @@ export function BreakdownCard({ kpi, directory, headline = false, columns = fals
   const t = useTranslations("StaffAnalytics");
   const rowsOf = useBreakdownRows(directory);
   const label = t(`${metricPath(kpi.key)}.label`);
-  const rows = rowsOf(kpi);
+  // ADR-920 (ANR 2026-12-01): retired packages are left out of the chart
+  // unless staff ask for them with «Δείξε και τα αποσυρμένα».
+  const [showRetired, setShowRetired] = useState(false);
+  const perPackage = kpi.key === "finance.revenue_per_package";
+  const retiredRow = (row: KpiRow) => perPackage && typeof row.key === "string" && directory.retiredPackageCodes.has(row.key);
+  const hasRetired = perPackage && kpi.rows.some(retiredRow);
+  const rows = hasRetired && !showRetired ? rowsOf({ ...kpi, rows: kpi.rows.filter((row) => !retiredRow(row)) }) : rowsOf(kpi);
+  const aside = hasRetired ? (
+    <button
+      type="button"
+      aria-pressed={showRetired}
+      onClick={() => setShowRetired((value) => !value)}
+      className="min-h-9 shrink-0 rounded-full px-3 text-xs font-semibold"
+      style={showRetired ? { background: "var(--text)", color: "var(--bg)" } : { border: "1px solid var(--border)", color: "var(--text-soft)" }}
+      data-testid="kpi-show-retired-packages"
+    >
+      {t("filters.showRetired")}
+    </button>
+  ) : null;
   return (
-    <WidgetCard label={label} since={kpi.since} helpPath={metricPath(kpi.key)} metricKey={kpi.key} testId={`kpi-${kpi.key}`}>
+    <WidgetCard label={label} since={kpi.since} helpPath={metricPath(kpi.key)} metricKey={kpi.key} testId={`kpi-${kpi.key}`} aside={aside}>
       {headline ? (
         <div className="mb-4">
           <p className="text-2xl font-black tabular-nums" style={{ color: "var(--text)" }}>

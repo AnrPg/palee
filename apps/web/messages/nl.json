@@ -4002,7 +4002,6 @@
     "pkgTermsUpdatedOn": "Voorwaarden bijgewerkt op {date}",
     "pkgTermsHistory": "Wijzigingen in de voorwaarden",
     "apiErrorPackageTermsChoiceRequired": "Kies of de wijzigingen ook gelden voor wie dit abonnementspakket al heeft.",
-    "pkgTypeChangeHint": "Wil je het als ander type verkopen? Dupliceer het dan.",
     "pkgCatalogUnavailable": "De instellingen voor abonnementspakketten konden niet worden geladen. Probeer het opnieuw.",
     "pkgAllowanceClassTypeVisits": "Lesbezoeken · {name}",
     "pkgUnknownClassType": "lestype",
@@ -5716,7 +5715,9 @@
     "ntfWaitlistRemovedByStaffTitle": "Je staat niet meer op de wachtlijst",
     "ntfWaitlistRemovedByStaffBody": "{class}. De box heeft je van de wachtlijst gehaald.",
     "apiErrorCode_booking_has_attendance": "Voor deze boeking is al aanwezigheid geregistreerd. Maak eerst «Aanwezig» ongedaan en annuleer daarna.",
-    "apiErrorCode_cancellation_deadline_passed": "De annuleringstermijn voor deze boeking is voorbij. Het team kan hem annuleren door de regel te omzeilen."
+    "apiErrorCode_cancellation_deadline_passed": "De annuleringstermijn voor deze boeking is voorbij. Het team kan hem annuleren door de regel te omzeilen.",
+    "apiErrorCode_package_in_use": "Iemand heeft of had dit pakket, dus het kan niet worden verwijderd. Je kunt het in plaats daarvan intrekken.",
+    "apiErrorCode_package_copy_source_not_found": "Het pakket dat je dupliceert bestaat niet meer. Laad de lijst opnieuw."
   },
   "PrSharing": {
     "gymLabel": "Waar heb je dit PR neergezet?",
@@ -19856,7 +19857,8 @@
       "clear": "Filters wissen",
       "done": "Klaar",
       "unknownValue": "Onbekend",
-      "demographicsNote": "* Leeftijd en gender komen alleen van mensen die ervoor kozen ze in de ranglijsten te tonen. Een getal over minder dan 5 mensen wordt verborgen."
+      "demographicsNote": "* Leeftijd en gender komen alleen van mensen die ervoor kozen ze in de ranglijsten te tonen. Een getal over minder dan 5 mensen wordt verborgen.",
+      "showRetired": "Ook ingetrokken tonen"
     },
     "groups": {
       "location_ids": "Vestiging",
@@ -20484,7 +20486,11 @@
     "openPackageAudience": "Wie het ziet: {label}",
     "settingsNote": "Elk pakket kan het wijzigen. Dit is de standaard voor pakketten op „Zoals de box”.",
     "saved": "Opgeslagen.",
-    "boxDefaultLink": "Standaard van de box in Instellingen"
+    "boxDefaultLink": "Standaard van de box in Instellingen",
+    "chip_all": "Iedereen",
+    "chip_own": "Houders",
+    "chip_none": "Verborgen",
+    "chip_retired": "Niemand"
   },
   "Landing": {
     "signIn": "Inloggen",
@@ -22718,5 +22724,41 @@
     "showMemberCountHint": "Het aantal staat op de openbare pagina van de box en op haar kaarten in zoeken en In de buurt. Staff en gasten tellen niet mee.",
     "showClientCount": "Aantal klanten tonen op de openbare pagina",
     "showClientCountHint": "Het aantal staat op je openbare pagina en op je kaarten in zoeken en In de buurt. Al je klanten tellen mee, ter plaatse en online."
+  },
+  "PackageActions": {
+    "menuLabel": "Bewerken, dupliceren, verwijderen",
+    "copyAsNew": "Dupliceren als nieuw pakket",
+    "deleteMenu": "Pakket verwijderen…",
+    "deleteTitle": "“{name}” verwijderen?",
+    "deleteBody": "Niemand heeft het of had het ooit. Verwijderen is definitief en kan niet ongedaan worden gemaakt. Waar andere pakketten het noemen, verdwijnt die verwijzing.",
+    "deleteConfirm": "“{name}” verwijderen",
+    "deleting": "Verwijderen…",
+    "cancel": "Annuleren",
+    "close": "Sluiten",
+    "checking": "Ik controleer of iemand het heeft of had…",
+    "blockedTitle": "“{name}” kan niet worden verwijderd",
+    "blockedBody": "Het heeft een geschiedenis die moet blijven zoals ze is:",
+    "usageCurrent": "{count, plural, one {# lid heeft het nu} other {# leden hebben het nu}}",
+    "usagePast": "{count, plural, one {# lid had het eerder} other {# leden hadden het eerder}}",
+    "usageInvoices": "{count, plural, one {# factuur noemt het} other {# facturen noemen het}}",
+    "usageRequests": "{count, plural, one {# betaalverzoek aan de balie} other {# betaalverzoeken aan de balie}}",
+    "usageCorporate": "{count, plural, one {# bedrijfscontract} other {# bedrijfscontracten}}",
+    "usageSeasons": "{count, plural, one {# seizoen verkoopt het} other {# seizoenen verkopen het}}",
+    "andMore": "{count, plural, one {en # meer} other {en # meer}}",
+    "retireAndMove": "Intrekken en verplaatsen…",
+    "retire": "Intrekken",
+    "retireHint": "Ingetrokken wordt het niet verkocht, nergens getoond, en de geschiedenis blijft.",
+    "alreadyRetired": "Het is al ingetrokken: niet te koop en nergens zichtbaar.",
+    "typeChange": "Wijzigen",
+    "typeChangedNote": "Het was “{from}”. {count, plural, =0 {De instellingen bleven hetzelfde.} one {Eén instelling nam de suggestie van het nieuwe type over, de rest bleef.} other {# instellingen namen de suggestie van het nieuwe type over, de rest bleef.}}",
+    "typeChangeLine": "Type: {from} → {to}",
+    "typeSwitch": "{count, plural, one {# lid gaat vanaf de volgende periode over naar het nieuwe type.} other {# leden gaan vanaf hun volgende periode over naar het nieuwe type.}}",
+    "typeKeeps": "{count, plural, one {# lid houdt wat het kocht tot het afloopt.} other {# leden houden wat ze kochten tot het afloopt.}}",
+    "needsBaseTitle": "{count, plural, one {# lid heeft geen abonnement waarop de extra kan staan} other {# leden hebben geen abonnement waarop de extra kan staan}}",
+    "needsBaseHint": "Ze blijven zoals ze zijn. Verplaats ze als je wilt naar een ander pakket.",
+    "moveTo": "Verplaatsen naar",
+    "pickPackage": "Kies een pakket",
+    "moveOne": "Verplaatsen",
+    "moveAll": "{count, plural, one {# verplaatsen} other {Alle # verplaatsen}}"
   }
 }

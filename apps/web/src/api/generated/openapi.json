@@ -1410,6 +1410,8 @@
               "package.beneficiary_add",
               "package.beneficiary_remove",
               "package.create",
+              "package.delete",
+              "package.duplicate",
               "package.end_reset",
               "package.end_set",
               "package.entitlements_refresh",
@@ -2008,6 +2010,8 @@
                     "package.beneficiary_add",
                     "package.beneficiary_remove",
                     "package.create",
+                    "package.delete",
+                    "package.duplicate",
                     "package.end_reset",
                     "package.end_set",
                     "package.entitlements_refresh",
@@ -63702,6 +63706,8 @@
               "package.beneficiary_add",
               "package.beneficiary_remove",
               "package.create",
+              "package.delete",
+              "package.duplicate",
               "package.end_reset",
               "package.end_set",
               "package.entitlements_refresh",
@@ -64229,6 +64235,8 @@
                     "package.beneficiary_add",
                     "package.beneficiary_remove",
                     "package.create",
+                    "package.delete",
+                    "package.duplicate",
                     "package.end_reset",
                     "package.end_set",
                     "package.entitlements_refresh",
@@ -209815,6 +209823,8 @@
                               "package.beneficiary_add",
                               "package.beneficiary_remove",
                               "package.create",
+                              "package.delete",
+                              "package.duplicate",
                               "package.end_reset",
                               "package.end_set",
                               "package.entitlements_refresh",
@@ -260662,6 +260672,43 @@
       }
     },
     "/api/org/{organization_slug}/admin/finance/packages/{id}": {
+      "delete": {
+        "callbacks": {},
+        "operationId": "PaleeWeb.AdminFinanceController.delete_package",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Deleted package"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Delete a package that nobody ever held, requested or sold (ADR-920)",
+        "tags": [
+          "Admin Finance"
+        ]
+      },
       "get": {
         "callbacks": {},
         "operationId": "PaleeWeb.AdminFinanceController.package",
@@ -261447,6 +261494,700 @@
         ]
       }
     },
+    "/api/org/{organization_slug}/admin/finance/packages/{id}/copy": {
+      "post": {
+        "callbacks": {},
+        "description": "The new package is unrelated to the original (new id and code). Its online sale, tax category and audience come from the original unless the request sets them.",
+        "operationId": "PaleeWeb.AdminFinanceController.copy_package",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "active": {
+                    "type": "boolean"
+                  },
+                  "base_price_cents": {
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "billing_period": {
+                    "enum": [
+                      "monthly",
+                      "quarterly",
+                      "semiannual",
+                      "annual",
+                      "custom",
+                      "one_off",
+                      "with_base"
+                    ],
+                    "type": "string"
+                  },
+                  "code": {
+                    "nullable": true,
+                    "type": "string"
+                  },
+                  "currency": {
+                    "type": "string"
+                  },
+                  "description": {
+                    "nullable": true,
+                    "type": "string"
+                  },
+                  "exemption_reason": {
+                    "description": "Required with `exempt`: the article of the VAT law printed on the document.",
+                    "maxLength": 300,
+                    "nullable": true,
+                    "type": "string"
+                  },
+                  "fields": {
+                    "additionalProperties": false,
+                    "description": "Entitlement catalog v2 field values keyed by catalog field key (ADR-096)",
+                    "properties": {
+                      "booking.cancellation_cutoff_hours": {
+                        "nullable": true,
+                        "type": "integer"
+                      },
+                      "booking.daily_limit": {
+                        "nullable": true,
+                        "type": "integer"
+                      },
+                      "booking.no_show_penalty_waived": {
+                        "type": "boolean"
+                      },
+                      "booking.open_bookings_limit": {
+                        "nullable": true,
+                        "type": "integer"
+                      },
+                      "booking.waitlist_priority": {
+                        "type": "string"
+                      },
+                      "booking.window_days": {
+                        "nullable": true,
+                        "type": "integer"
+                      },
+                      "content.advanced_analytics": {
+                        "type": "boolean"
+                      },
+                      "content.on_demand_video": {
+                        "type": "boolean"
+                      },
+                      "content.workout_library": {
+                        "type": "boolean"
+                      },
+                      "facility.amenities": {
+                        "items": {
+                          "type": "string"
+                        },
+                        "type": "array"
+                      },
+                      "facility.amenities_note": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "facility.location_ids": {
+                        "oneOf": [
+                          {
+                            "enum": [
+                              "all"
+                            ],
+                            "type": "string"
+                          },
+                          {
+                            "items": {
+                              "format": "uuid",
+                              "type": "string"
+                            },
+                            "type": "array"
+                          }
+                        ]
+                      },
+                      "facility.open_gym": {
+                        "type": "boolean"
+                      },
+                      "facility.open_gym_visits": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "limit": {
+                            "oneOf": [
+                              {
+                                "minimum": 0,
+                                "type": "integer"
+                              },
+                              {
+                                "enum": [
+                                  "unlimited"
+                                ],
+                                "type": "string"
+                              }
+                            ]
+                          },
+                          "period": {
+                            "enum": [
+                              "calendar_week",
+                              "calendar_month",
+                              "subscription_period"
+                            ],
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "limit",
+                          "period"
+                        ],
+                        "type": "object"
+                      },
+                      "group_classes.class_type_limits": {
+                        "items": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "id": {
+                              "format": "uuid",
+                              "type": "string"
+                            },
+                            "limit": {
+                              "minimum": 0,
+                              "type": "integer"
+                            },
+                            "period": {
+                              "enum": [
+                                "calendar_week",
+                                "calendar_month",
+                                "subscription_period"
+                              ],
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "limit",
+                            "period"
+                          ],
+                          "type": "object"
+                        },
+                        "type": "array"
+                      },
+                      "group_classes.class_types": {
+                        "oneOf": [
+                          {
+                            "enum": [
+                              "all"
+                            ],
+                            "type": "string"
+                          },
+                          {
+                            "items": {
+                              "format": "uuid",
+                              "type": "string"
+                            },
+                            "type": "array"
+                          }
+                        ]
+                      },
+                      "group_classes.included": {
+                        "type": "boolean"
+                      },
+                      "group_classes.rollover_max": {
+                        "type": "integer"
+                      },
+                      "group_classes.time_windows": {
+                        "items": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "days": {
+                              "items": {
+                                "maximum": 7,
+                                "minimum": 1,
+                                "type": "integer"
+                              },
+                              "type": "array"
+                            },
+                            "from": {
+                              "type": "string"
+                            },
+                            "to": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "days",
+                            "from",
+                            "to"
+                          ],
+                          "type": "object"
+                        },
+                        "type": "array"
+                      },
+                      "group_classes.visits": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "limit": {
+                            "oneOf": [
+                              {
+                                "minimum": 0,
+                                "type": "integer"
+                              },
+                              {
+                                "enum": [
+                                  "unlimited"
+                                ],
+                                "type": "string"
+                              }
+                            ]
+                          },
+                          "period": {
+                            "enum": [
+                              "calendar_week",
+                              "calendar_month",
+                              "subscription_period"
+                            ],
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "limit",
+                          "period"
+                        ],
+                        "type": "object"
+                      },
+                      "online_coaching.assigned_programming": {
+                        "type": "boolean"
+                      },
+                      "online_coaching.form_reviews": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "limit": {
+                            "oneOf": [
+                              {
+                                "minimum": 0,
+                                "type": "integer"
+                              },
+                              {
+                                "enum": [
+                                  "unlimited"
+                                ],
+                                "type": "string"
+                              }
+                            ]
+                          },
+                          "period": {
+                            "enum": [
+                              "calendar_week",
+                              "calendar_month",
+                              "subscription_period"
+                            ],
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "limit",
+                          "period"
+                        ],
+                        "type": "object"
+                      },
+                      "online_coaching.included": {
+                        "type": "boolean"
+                      },
+                      "online_coaching.messaging": {
+                        "type": "boolean"
+                      },
+                      "online_coaching.nutrition_plan": {
+                        "type": "boolean"
+                      },
+                      "online_coaching.response_sla_hours": {
+                        "nullable": true,
+                        "type": "integer"
+                      },
+                      "online_coaching.touchpoints": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "limit": {
+                            "oneOf": [
+                              {
+                                "minimum": 0,
+                                "type": "integer"
+                              },
+                              {
+                                "enum": [
+                                  "unlimited"
+                                ],
+                                "type": "string"
+                              }
+                            ]
+                          },
+                          "period": {
+                            "enum": [
+                              "calendar_week",
+                              "calendar_month",
+                              "subscription_period"
+                            ],
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "limit",
+                          "period"
+                        ],
+                        "type": "object"
+                      },
+                      "perks.event_visits": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "limit": {
+                            "oneOf": [
+                              {
+                                "minimum": 0,
+                                "type": "integer"
+                              },
+                              {
+                                "enum": [
+                                  "unlimited"
+                                ],
+                                "type": "string"
+                              }
+                            ]
+                          },
+                          "period": {
+                            "enum": [
+                              "calendar_week",
+                              "calendar_month",
+                              "subscription_period"
+                            ],
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "limit",
+                          "period"
+                        ],
+                        "type": "object"
+                      },
+                      "perks.events": {
+                        "type": "boolean"
+                      },
+                      "perks.freeze_days_per_year": {
+                        "type": "integer"
+                      },
+                      "perks.guest_passes": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "limit": {
+                            "oneOf": [
+                              {
+                                "minimum": 0,
+                                "type": "integer"
+                              },
+                              {
+                                "enum": [
+                                  "unlimited"
+                                ],
+                                "type": "string"
+                              }
+                            ]
+                          },
+                          "period": {
+                            "enum": [
+                              "calendar_week",
+                              "calendar_month",
+                              "subscription_period"
+                            ],
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "limit",
+                          "period"
+                        ],
+                        "type": "object"
+                      },
+                      "perks.member_discount_percent": {
+                        "type": "integer"
+                      },
+                      "perks.member_discount_scope": {
+                        "items": {
+                          "type": "string"
+                        },
+                        "type": "array"
+                      },
+                      "personal_training.assessments": {
+                        "type": "integer"
+                      },
+                      "personal_training.coach_id": {
+                        "format": "uuid",
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "personal_training.format": {
+                        "type": "string"
+                      },
+                      "personal_training.group_size": {
+                        "type": "integer"
+                      },
+                      "personal_training.included": {
+                        "type": "boolean"
+                      },
+                      "personal_training.session_minutes": {
+                        "type": "integer"
+                      },
+                      "personal_training.sessions": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "limit": {
+                            "oneOf": [
+                              {
+                                "minimum": 0,
+                                "type": "integer"
+                              },
+                              {
+                                "enum": [
+                                  "unlimited"
+                                ],
+                                "type": "string"
+                              }
+                            ]
+                          },
+                          "period": {
+                            "enum": [
+                              "calendar_week",
+                              "calendar_month",
+                              "subscription_period"
+                            ],
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "limit",
+                          "period"
+                        ],
+                        "type": "object"
+                      },
+                      "terms.allow_minor_beneficiaries": {
+                        "type": "boolean"
+                      },
+                      "terms.auto_renew": {
+                        "type": "boolean"
+                      },
+                      "terms.beneficiaries": {
+                        "type": "integer"
+                      },
+                      "terms.buyers": {
+                        "type": "string"
+                      },
+                      "terms.compatible_package_ids": {
+                        "oneOf": [
+                          {
+                            "enum": [
+                              "all"
+                            ],
+                            "type": "string"
+                          },
+                          {
+                            "items": {
+                              "format": "uuid",
+                              "type": "string"
+                            },
+                            "type": "array"
+                          }
+                        ]
+                      },
+                      "terms.conversion_package_id": {
+                        "format": "uuid",
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "terms.enrollment": {
+                        "type": "string"
+                      },
+                      "terms.enrollment_domain": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "terms.expiry_reminder_days": {
+                        "type": "integer"
+                      },
+                      "terms.joining_fee_cents": {
+                        "type": "integer"
+                      },
+                      "terms.max_purchases_per_person": {
+                        "nullable": true,
+                        "type": "integer"
+                      },
+                      "terms.minimum_commitment_months": {
+                        "type": "integer"
+                      },
+                      "terms.new_members_only": {
+                        "type": "boolean"
+                      },
+                      "terms.once_per_person": {
+                        "type": "boolean"
+                      },
+                      "terms.prerequisite_package_ids": {
+                        "items": {
+                          "format": "uuid",
+                          "type": "string"
+                        },
+                        "type": "array"
+                      },
+                      "terms.quota_sharing": {
+                        "type": "string"
+                      },
+                      "terms.seat_billing": {
+                        "type": "string"
+                      },
+                      "terms.seats": {
+                        "type": "integer"
+                      },
+                      "terms.stacking": {
+                        "type": "boolean"
+                      },
+                      "terms.validity": {
+                        "additionalProperties": false,
+                        "nullable": true,
+                        "properties": {
+                          "amount": {
+                            "minimum": 1,
+                            "type": "integer"
+                          },
+                          "unit": {
+                            "enum": [
+                              "day",
+                              "week",
+                              "month"
+                            ],
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "amount",
+                          "unit"
+                        ],
+                        "type": "object"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "package_type": {
+                    "enum": [
+                      "membership",
+                      "class_pack",
+                      "drop_in",
+                      "trial",
+                      "pt_pack",
+                      "add_on",
+                      "shared",
+                      "corporate"
+                    ],
+                    "type": "string"
+                  },
+                  "sold_online": {
+                    "type": "boolean"
+                  },
+                  "tags": {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "tax_category": {
+                    "description": "ADR-244: the tax category printed on fiscal documents; one the business's country offers (`/admin/fiscal/countries`). Empty means `standard` (`sales_tax` in the US).",
+                    "enum": [
+                      "standard",
+                      "reduced",
+                      "second_reduced",
+                      "super_reduced",
+                      "special",
+                      "zero",
+                      "exempt",
+                      "sales_tax"
+                    ],
+                    "nullable": true,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "name",
+                  "package_type"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "package": {
+                      "additionalProperties": true,
+                      "properties": {
+                        "id": {
+                          "format": "uuid",
+                          "type": "string"
+                        },
+                        "online_visibility": {
+                          "description": "ADR-271: `visible` (listed and bought online); otherwise why not: `inactive`, `free` (price 0), `off` (front desk only), `purpose_off` (its purpose is off in «Τι πληρώνεται online»), `no_provider` (listed, bought once online payments connect)",
+                          "enum": [
+                            "visible",
+                            "free",
+                            "free_listed",
+                            "off",
+                            "purpose_off",
+                            "no_provider",
+                            "inactive"
+                          ],
+                          "type": "string"
+                        },
+                        "sold_online": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "online_visibility",
+                        "sold_online"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "package"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Membership package"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Create a new package from the filled form of another (ADR-920)",
+        "tags": [
+          "Admin Finance"
+        ]
+      }
+    },
     "/api/org/{organization_slug}/admin/finance/packages/{id}/retire": {
       "patch": {
         "callbacks": {},
@@ -262190,6 +262931,45 @@
           }
         ],
         "summary": "What saving a package change would do to the members who hold it (ADR-770)",
+        "tags": [
+          "Admin Finance"
+        ]
+      }
+    },
+    "/api/org/{organization_slug}/admin/finance/packages/{id}/usage": {
+      "get": {
+        "callbacks": {},
+        "operationId": "PaleeWeb.AdminFinanceController.package_usage",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Package usage"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "What keeps a package from being deleted: holders, history, requests (ADR-920)",
         "tags": [
           "Admin Finance"
         ]
@@ -380584,6 +381364,8 @@
                               "package.beneficiary_add",
                               "package.beneficiary_remove",
                               "package.create",
+                              "package.delete",
+                              "package.duplicate",
                               "package.end_reset",
                               "package.end_set",
                               "package.entitlements_refresh",
@@ -411690,6 +412472,8 @@
                             "package.beneficiary_add",
                             "package.beneficiary_remove",
                             "package.create",
+                            "package.delete",
+                            "package.duplicate",
                             "package.end_reset",
                             "package.end_set",
                             "package.entitlements_refresh",
@@ -412154,6 +412938,8 @@
                                 "package.beneficiary_add",
                                 "package.beneficiary_remove",
                                 "package.create",
+                                "package.delete",
+                                "package.duplicate",
                                 "package.end_reset",
                                 "package.end_set",
                                 "package.entitlements_refresh",
@@ -412616,6 +413402,8 @@
                                 "package.beneficiary_add",
                                 "package.beneficiary_remove",
                                 "package.create",
+                                "package.delete",
+                                "package.duplicate",
                                 "package.end_reset",
                                 "package.end_set",
                                 "package.entitlements_refresh",
@@ -413078,6 +413866,8 @@
                                 "package.beneficiary_add",
                                 "package.beneficiary_remove",
                                 "package.create",
+                                "package.delete",
+                                "package.duplicate",
                                 "package.end_reset",
                                 "package.end_set",
                                 "package.entitlements_refresh",
@@ -426771,6 +427561,8 @@
                                 "package.beneficiary_add",
                                 "package.beneficiary_remove",
                                 "package.create",
+                                "package.delete",
+                                "package.duplicate",
                                 "package.end_reset",
                                 "package.end_set",
                                 "package.entitlements_refresh",
@@ -427233,6 +428025,8 @@
                                 "package.beneficiary_add",
                                 "package.beneficiary_remove",
                                 "package.create",
+                                "package.delete",
+                                "package.duplicate",
                                 "package.end_reset",
                                 "package.end_set",
                                 "package.entitlements_refresh",
@@ -427695,6 +428489,8 @@
                                 "package.beneficiary_add",
                                 "package.beneficiary_remove",
                                 "package.create",
+                                "package.delete",
+                                "package.duplicate",
                                 "package.end_reset",
                                 "package.end_set",
                                 "package.entitlements_refresh",
@@ -428222,6 +429018,8 @@
                             "package.beneficiary_add",
                             "package.beneficiary_remove",
                             "package.create",
+                            "package.delete",
+                            "package.duplicate",
                             "package.end_reset",
                             "package.end_set",
                             "package.entitlements_refresh",
@@ -428686,6 +429484,8 @@
                                 "package.beneficiary_add",
                                 "package.beneficiary_remove",
                                 "package.create",
+                                "package.delete",
+                                "package.duplicate",
                                 "package.end_reset",
                                 "package.end_set",
                                 "package.entitlements_refresh",
@@ -429148,6 +429948,8 @@
                                 "package.beneficiary_add",
                                 "package.beneficiary_remove",
                                 "package.create",
+                                "package.delete",
+                                "package.duplicate",
                                 "package.end_reset",
                                 "package.end_set",
                                 "package.entitlements_refresh",
@@ -429610,6 +430412,8 @@
                                 "package.beneficiary_add",
                                 "package.beneficiary_remove",
                                 "package.create",
+                                "package.delete",
+                                "package.duplicate",
                                 "package.end_reset",
                                 "package.end_set",
                                 "package.entitlements_refresh",

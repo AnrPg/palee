@@ -191,29 +191,29 @@ export function PackageAudienceRow({ token, pkg, canManage }: { token: string; p
   const { audience, summary, loading } = usePackageAudienceSummary(token, pkg);
   const retired = pkg.active === false;
   const interactive = canManage && !retired;
+  // ADR-920 (ANR 2026-12-01): a compact chip in the package's top row; the
+  // full summary is its name and hint.
+  const full = retired ? t("retiredNoOne") : loading ? "…" : summary;
+  const short = retired ? t("chip_retired") : t(`chip_${audience}`);
   const body = (
     <>
       <AudienceIcon audience={retired ? RETIRED_AUDIENCE : audience} muted={retired} />
-      <span className="min-w-0 flex-1">
-        <span className="block text-sm font-semibold" style={{ color: "var(--text)" }}>{t("packageTitle")}</span>
-        <span className="block truncate text-xs" style={{ color: "var(--dim)" }} data-testid="package-audience-row-summary">
-          {retired ? t("retiredNoOne") : loading ? "…" : summary}
-        </span>
-      </span>
-      {interactive ? <span aria-hidden="true" style={{ color: "var(--dim)" }}>›</span> : null}
+      <span>{short}</span>
+      <span className="sr-only" data-testid="package-audience-row-summary">{full}</span>
     </>
   );
-  const style = { background: "var(--panel)", border: "1px solid var(--border)", opacity: retired ? 0.6 : 1 };
+  const className = "inline-flex min-h-10 items-center gap-2 whitespace-nowrap rounded-full px-3.5 text-sm font-semibold";
+  const style = { background: "var(--panel)", border: "1px solid var(--border)", color: "var(--text)", opacity: retired ? 0.6 : 1 };
   return (
     <>
       {interactive ? (
-        <button type="button" onClick={() => setOpen(true)} className="flex min-h-13 w-full items-center gap-3 rounded-2xl px-4 py-2 text-start" style={style} data-testid="package-audience-row-package">
+        <button type="button" onClick={() => setOpen(true)} className={className} style={style} title={full} aria-label={`${t("packageTitle")}: ${full}`} data-testid="package-audience-row-package">
           {body}
         </button>
       ) : (
-        <div className="flex min-h-13 w-full items-center gap-3 rounded-2xl px-4 py-2" style={style} data-testid="package-audience-row-package" aria-disabled="true">
+        <span className={className} style={style} title={full} data-testid="package-audience-row-package" aria-disabled="true">
           {body}
-        </div>
+        </span>
       )}
       {open ? <PackageAudienceSheet token={token} pkg={pkg} onClose={() => setOpen(false)} /> : null}
     </>

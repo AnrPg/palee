@@ -41,6 +41,13 @@ export function useDimensionOptions(directory: AnalyticsDirectory) {
   };
 }
 
+/** Every choice of a dimension, retired packages included: labels of chips already picked. */
+function useAllDimensionOptions(directory: AnalyticsDirectory) {
+  const options = useDimensionOptions(directory);
+  return (dimension: AnalyticsDimension): DirectoryOption[] =>
+    dimension === "package_ids" ? [...options(dimension), ...directory.retiredPackages] : options(dimension);
+}
+
 /**
  * ADR-462 (ANR, mockup 2026-11-04 tab 4 option A): the period bar that is
  * always in view, «σε σύγκριση με τις προηγούμενες N», one «Φίλτρα (N) ▾»
@@ -68,6 +75,7 @@ export function AnalyticsFilterBar({
   const t = useTranslations("StaffAnalytics");
   const directory = useAnalyticsDirectory();
   const options = useDimensionOptions(directory);
+  const allOptions = useAllDimensionOptions(directory);
   const [sheetOpen, setSheetOpen] = useState(false);
   const shown = dimensions.filter((dimension) => options(dimension).length > 0 || filter[dimension].length > 0);
   const count = activeFilterCount(filter, shown);
@@ -82,7 +90,7 @@ export function AnalyticsFilterBar({
   };
 
   const labelOf = (dimension: AnalyticsDimension, value: string) =>
-    options(dimension).find((option) => option.value === value)?.label ?? t("filters.unknownValue");
+    allOptions(dimension).find((option) => option.value === value)?.label ?? t("filters.unknownValue");
 
   const remove = (dimension: AnalyticsDimension, value: string) =>
     onChange({ ...filter, [dimension]: filter[dimension].filter((item) => item !== value) });
@@ -192,6 +200,7 @@ export function AnalyticsFilterBar({
           onChange={onChange}
           dimensions={shown}
           options={options}
+          retiredPackages={directory.retiredPackages}
           onClose={() => setSheetOpen(false)}
           count={count}
         />
@@ -205,6 +214,7 @@ function FilterSheet({
   onChange,
   dimensions,
   options,
+  retiredPackages = [],
   onClose,
   count,
 }: {
@@ -212,6 +222,7 @@ function FilterSheet({
   onChange: (filter: AnalyticsFilter) => void;
   dimensions: readonly AnalyticsDimension[];
   options: (dimension: AnalyticsDimension) => DirectoryOption[];
+  retiredPackages?: DirectoryOption[];
   onClose: () => void;
   count: number;
 }) {
@@ -221,6 +232,8 @@ function FilterSheet({
     onChange({ ...filter, [dimension]: current.includes(value) ? current.filter((item) => item !== value) : [...current, value] });
   };
   const hasDemographics = dimensions.some((dimension) => DEMOGRAPHIC.includes(dimension));
+  // ADR-920: retired packages only behind «Δείξε και τα αποσυρμένα» (off unless one is picked).
+  const [showRetired, setShowRetired] = useState(() => retiredPackages.some((option) => filter.package_ids.includes(option.value)));
 
   return (
     <Dialog
@@ -245,7 +258,8 @@ function FilterSheet({
       <div className="space-y-5">
         {dimensions.map((dimension) => {
           const selected = filter[dimension];
-          const choices = options(dimension);
+          const withRetired = dimension === "package_ids" && retiredPackages.length > 0;
+          const choices = withRetired && showRetired ? [...options(dimension), ...retiredPackages] : options(dimension);
           return (
             <fieldset key={dimension} className="min-w-0">
               <legend className="mb-2 text-sm font-bold" style={{ color: "var(--text)" }}>
@@ -277,6 +291,18 @@ function FilterSheet({
                     </button>
                   );
                 })}
+                {withRetired ? (
+                  <button
+                    type="button"
+                    aria-pressed={showRetired}
+                    onClick={() => setShowRetired((value) => !value)}
+                    className="min-h-9 rounded-full px-3.5 text-sm font-semibold"
+                    style={{ color: "var(--primary)" }}
+                    data-testid="analytics-show-retired-packages"
+                  >
+                    {t("filters.showRetired")}
+                  </button>
+                ) : null}
               </div>
             </fieldset>
           );

@@ -186,12 +186,28 @@ export type TermsHolder = {
   notes: Array<"custom_price" | "renewal_stopped" | "ends_before">;
 };
 
+/** ADR-920: what a new package type means for one holder. */
+export type TypeChangeOutcome = "switch" | "needs_base" | "keeps";
+
+export type PackageTypeChange = {
+  from: string;
+  to: string;
+  holders: Array<{
+    subscription_id: string;
+    membership_id: string;
+    user_id: string;
+    outcome: TypeChangeOutcome;
+    next_on: string | null;
+  }>;
+};
+
 export type PackageTermsPreview = {
   holders_count: number;
   needs_choice: boolean;
   changes: TermChange[];
   earliest_next_on: string | null;
   holders: TermsHolder[];
+  type_change?: PackageTypeChange | null;
 };
 
 export type TermsChoice = { apply_to: "active" | "new_only"; excluded_subscription_ids: string[] };
@@ -229,6 +245,39 @@ export async function retireFinancePackage(
       body: { replacement_package_by_role: replacementPackageByRole },
     },
   );
+}
+
+/** ADR-920: what keeps a package from being deleted. */
+export type PackageUsage = {
+  deletable: boolean;
+  current_count: number;
+  past_count: number;
+  invoice_count: number;
+  request_count: number;
+  corporate_count: number;
+  season_count: number;
+  current_people: Array<{ id: string; nickname: string | null; avatar_url: string | null }>;
+};
+
+export async function fetchFinancePackageUsage(token: string, packageId: string) {
+  return apiRequest<{ usage: PackageUsage }>(`/admin/finance/packages/${packageId}/usage`, { token });
+}
+
+/** ADR-920: deletes a package nobody ever held; a 409 `package_in_use` carries the usage. */
+export async function deleteFinancePackage(token: string, packageId: string) {
+  return apiRequest<{ deleted: { id: string; name: string; code: string | null } }>(
+    `/admin/finance/packages/${packageId}`,
+    { method: "DELETE", token },
+  );
+}
+
+/** ADR-920: a new, unrelated package from the filled form of another. */
+export async function copyFinancePackage(token: string, packageId: string, body: FinanceRecord) {
+  return apiRequest<{ package: FinanceRecord }>(`/admin/finance/packages/${packageId}/copy`, {
+    method: "POST",
+    token,
+    body,
+  });
 }
 
 export type EntitlementBackfillReport = {

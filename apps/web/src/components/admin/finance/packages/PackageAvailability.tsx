@@ -53,40 +53,40 @@ export function PackageAvailabilityRow({
   const pending = restore.isPending;
   const shown = pending ? true : available;
 
+  // ADR-920 (ANR 2026-12-01): a compact chip in the package's top row, not
+  // a block with a subtitle and a switch. Green while it sells.
+  const chipStyle = shown
+    ? { background: "color-mix(in srgb, var(--success) 14%, var(--panel))", border: "1px solid var(--success)", color: "var(--success)" }
+    : { background: "var(--panel)", border: "1px solid var(--border)", color: "var(--dim)" };
+  const label = shown ? t("available") : t("retired");
+  const dot = <span aria-hidden="true" className="size-2.5 shrink-0 rounded-full" style={{ background: shown ? "var(--success)" : "var(--dim)" }} />;
+
   return (
     <>
-      <div
-        className="flex min-h-13 items-center gap-3 rounded-2xl px-4 py-2"
-        style={{ background: "var(--panel)", border: "1px solid var(--border)" }}
-        data-testid="package-availability-row"
-        data-available={shown}
-      >
-        <span className="min-w-0 flex-1">
-          <span id={`availability-${packageId}`} className="block text-sm font-semibold" style={{ color: "var(--text)" }}>
-            {shown ? t("available") : t("retired")}
-          </span>
-          <span className="block text-xs" style={{ color: "var(--dim)" }}>{shown ? t("availableHint") : t("retiredHint")}</span>
-        </span>
+      <span className="inline-flex" data-testid="package-availability-row" data-available={shown}>
         {canManage ? (
           <button
             type="button"
             role="switch"
             aria-checked={shown}
-            aria-labelledby={`availability-${packageId}`}
+            aria-label={label}
+            title={shown ? t("availableHint") : t("retiredHint")}
             disabled={pending}
             onClick={() => (shown ? setConfirming(true) : restore.mutate())}
-            className="relative h-7 w-12 shrink-0 rounded-full transition-colors disabled:opacity-60"
-            style={{ background: shown ? "var(--success)" : "var(--control-bg)", border: `1px solid ${shown ? "var(--success)" : "var(--control-border)"}` }}
+            className="inline-flex min-h-10 items-center gap-2 whitespace-nowrap rounded-full px-3.5 text-sm font-semibold disabled:opacity-60"
+            style={chipStyle}
             data-testid="package-availability-switch"
           >
-            <span
-              aria-hidden="true"
-              className="absolute top-0.5 size-5.5 rounded-full shadow transition-[inset-inline-start]"
-              style={{ background: "var(--control-knob)", insetInlineStart: shown ? "1.375rem" : "0.125rem" }}
-            />
+            {dot}
+            {label}
           </button>
-        ) : null}
-      </div>
+        ) : (
+          <span className="inline-flex min-h-10 items-center gap-2 whitespace-nowrap rounded-full px-3.5 text-sm font-semibold" style={chipStyle} title={shown ? t("availableHint") : t("retiredHint")}>
+            {dot}
+            {label}
+          </span>
+        )}
+      </span>
       {restore.error ? <ErrorNotice>{localizeError(restore.error, ui)}</ErrorNotice> : null}
       {confirming ? (
         <RetireDialog token={token} pkg={pkg} packages={packages} onClose={() => setConfirming(false)} onRetired={refresh} />
@@ -95,7 +95,7 @@ export function PackageAvailabilityRow({
   );
 }
 
-function RetireDialog({
+export function RetireDialog({
   token,
   pkg,
   packages,

@@ -123,10 +123,20 @@ async function stub(page: Page, writes: Write[]) {
     }
     if (path === "/api/admin/finance/package-catalog") return json(route, { version: 2, implemented_phases: [], modules: [], sections: [], fields: [], types: [] });
     if (path === "/api/admin/finance/packages") return json(route, { packages });
+    const usage = path.match(/^\/api\/admin\/finance\/packages\/([^/]+)\/usage$/);
+    if (usage) {
+      return json(route, {
+        usage: { deletable: true, current_count: 0, past_count: 0, invoice_count: 0, request_count: 0, corporate_count: 0, season_count: 0, current_people: [] },
+      });
+    }
     const one = path.match(/^\/api\/admin\/finance\/packages\/([^/]+)$/);
     if (one) {
       const pkg = packages.find((candidate) => candidate.id === one[1]);
       if (!pkg) return json(route, { code: "not_found" }, 404);
+      if (method === "DELETE") {
+        packages.splice(packages.indexOf(pkg), 1);
+        return json(route, { deleted: { id: pkg.id, name: pkg.name, code: null } });
+      }
       if (method === "PATCH") {
         const patch = body as Record<string, unknown>;
         Object.assign(pkg, patch);
@@ -276,4 +286,28 @@ test("mockup 1A + 2A: «Διαθέσιμο» and «Ποιος το βλέπει�
   await retired.click();
   await expect.poll(() => writes.find((w) => w.method === "PATCH" && w.path === "/api/admin/finance/packages/p-w3")?.body).toEqual({ active: true });
   await expect(top.getByRole("switch", { name: "Διαθέσιμο" })).toHaveAttribute("aria-checked", "true");
+});
+
+test("ADR-920: the package's ✎ edits, duplicates and deletes; a package nobody held goes after one confirmation", async ({ page }) => {
+  const writes: Write[] = [];
+  await stub(page, writes);
+  await page.goto("/admin/finance?tab=packages&package=p-w3");
+
+  const menu = page.getByTestId("package-top-controls").getByRole("button", { name: "Επεξεργασία, αντιγραφή, διαγραφή" });
+  await expect(menu).toBeVisible();
+  await expect(menu).toBeEnabled();
+  await menu.click();
+  await expect(page.getByRole("menuitem", { name: "Επεξεργασία πακέτου" })).toBeVisible();
+  await expect(page.getByRole("menuitem", { name: "Αντιγραφή ως νέο πακέτο" })).toBeVisible();
+  const remove = page.getByRole("menuitem", { name: "Διαγραφή πακέτου…" });
+  await expect(remove).toBeVisible();
+  await remove.click();
+
+  const dialog = page.getByTestId("package-delete-dialog");
+  await expect(dialog).toContainText("Διαγραφή του «3 φορές την εβδομάδα»;");
+  const confirm = dialog.getByTestId("package-delete-confirm");
+  await expect(confirm).toBeEnabled();
+  await confirm.click();
+  await expect.poll(() => writes.some((w) => w.method === "DELETE" && w.path === "/api/admin/finance/packages/p-w3")).toBe(true);
+  await expect(page).not.toHaveURL(/package=p-w3/);
 });

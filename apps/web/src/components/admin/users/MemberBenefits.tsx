@@ -290,7 +290,7 @@ function GiveSheet({
     queryFn: () => fetchFinanceMember(token, userId),
     enabled: draft.kind === "debt_forgiven",
   });
-  const packages = (packagesQuery.data?.packages ?? []).filter((item) => item.status !== "archived");
+  const packages = (packagesQuery.data?.packages ?? []).filter((item) => item.status !== "archived" && item.active !== false);
   const invoices = openInvoices(memberQuery.data?.invoices ?? []);
 
   const give = useMutation({

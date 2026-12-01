@@ -3,6 +3,11 @@ import { NextIntlClientProvider } from "next-intl";
 import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
 
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ replace: vi.fn() }),
+  useSearchParams: () => new URLSearchParams(),
+}));
+
 import en from "../../../../../messages/en.json";
 import type { PackageTermsPreview } from "@/api/finance";
 import { termValue } from "@/components/finance/package-terms";
@@ -78,5 +83,38 @@ describe("termValue", () => {
     expect(termValue(t, "en", "group_classes.class_types", ["a"])).toBe('pkgTermsCount{"count":1}');
     expect(termValue(t, "en", "booking.daily_limit", null)).toBe("pkgNoLimit");
     expect(termValue(t, "en", "price", 6500)).toBe("€65.00");
+  });
+
+  it("names who cannot follow a change to add-on, only when it reaches holders (ADR-920)", () => {
+    const typed = preview({
+      changes: [],
+      type_change: {
+        from: "membership",
+        to: "add_on",
+        holders: [
+          { subscription_id: "s1", membership_id: "m1", user_id: "u1", outcome: "switch", next_on: "2026-12-05" },
+          { subscription_id: "s2", membership_id: "m2", user_id: "u2", outcome: "needs_base", next_on: "2026-12-07" },
+        ],
+      },
+    });
+    wrap(
+      <PackageTermsApplySheet
+        preview={typed}
+        saving={false}
+        onCancel={() => {}}
+        onConfirm={() => {}}
+        packages={[{ id: "p2", name: "Unlimited", active: true }]}
+        packageId="p1"
+      />,
+    );
+
+    expect(screen.getByText("Type: Membership → Add-on")).toBeTruthy();
+    expect(screen.getByText("1 member moves to the new type from their next period.")).toBeTruthy();
+    expect(screen.queryByTestId("package-type-needs-base")).toBeNull();
+
+    fireEvent.click(screen.getByTestId("package-terms-active"));
+    const stranded = screen.getByTestId("package-type-needs-base");
+    expect(stranded.textContent).toContain("Maria");
+    expect(stranded.textContent).not.toContain("Eleni");
   });
 });

@@ -67,6 +67,8 @@ vi.mock("./use-analytics-directory", () => ({
     classTypes: [],
     coaches: [{ value: COACH, label: "Maria" }],
     packages: [],
+    retiredPackages: [],
+    retiredPackageCodes: new Set(),
     packageNameByCode: new Map(),
     staffName: new Map([[COACH, "Maria"]]),
   }),

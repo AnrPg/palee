@@ -31,13 +31,18 @@ import { useSelectedMembershipRole } from "@/lib/membership-role";
 import { can } from "@/lib/role-navigation";
 import { SoldOnlineBadge } from "@/components/admin/finance/packages/SoldOnlineBadge";
 import { PackageTermsApplySheet } from "@/components/admin/finance/packages/PackageTermsApplySheet";
+import { PackageDeleteDialog } from "@/components/admin/finance/packages/PackageDeleteDialog";
+import { MoreMenu } from "@/components/ui/MoreMenu";
+import { useTranslations } from "next-intl";
 import {
   applyLocks,
   changedFields,
+  changeType,
   draftFromPackage,
   draftIssues,
   findType,
   resetAll,
+  selectableTypes,
   toPackageRequest,
   typeLabelKey,
   wizardSteps,
@@ -65,11 +70,12 @@ export function PackagePanel({
   packageId: string;
   packages: FinanceRecord[];
   onClose: () => void;
-  onDuplicate: (draft: PackageDraft) => void;
+  onDuplicate: (draft: PackageDraft, copyOf: string) => void;
 }) {
   const uiLocale = useUiLocale();
   const i18n = useUiTranslations();
   const t = useT();
+  const actions = useTranslations("PackageActions");
   const { tokens } = useSession();
   const token = tokens?.access_token ?? "";
   const queryClient = useQueryClient();
@@ -92,6 +98,10 @@ export function PackagePanel({
   const [attempted, setAttempted] = useState(false);
   // ADR-770: «Ισχύει και για τα ενεργά μέλη;» after «Αποθήκευση αλλαγών».
   const [termsPreview, setTermsPreview] = useState<PackageTermsPreview | null>(null);
+  // ADR-920: «Διαγραφή πακέτου…» and the type picker of «Επεξεργασία».
+  const [deleting, setDeleting] = useState(false);
+  const [pickingType, setPickingType] = useState(false);
+  const [typeChanged, setTypeChanged] = useState<{ from: string; count: number } | null>(null);
 
   const type = catalog && draft ? findType(catalog, draft.packageType) : undefined;
 
@@ -100,12 +110,39 @@ export function PackagePanel({
     setEditing(true);
     setDraft(draftFromPackage(catalog, pkg));
     setAttempted(false);
+    setPickingType(false);
+    setTypeChanged(null);
   }
 
   function cancelEdit() {
     setEditing(false);
     setDraft(null);
+    setPickingType(false);
+    setTypeChanged(null);
   }
+
+  // ADR-920 (pick ε): the new type's suggestion where it differs, the rest kept.
+  function pickType(typeKey: string) {
+    if (!catalog || !draft || !pkg) return;
+    setPickingType(false);
+    const original = field(pkg, "package_type", "membership");
+    const result = changeType(catalog, draft, typeKey);
+    setDraft(result.draft);
+    setTypeChanged(typeKey === original ? null : { from: original, count: result.changed.length });
+  }
+
+  function duplicate() {
+    if (!catalog || !pkg) return;
+    const copy = draftFromPackage(catalog, pkg);
+    onDuplicate({ ...copy, name: t("pkgCopyName", { name: copy.name }) }, String(pkg.id));
+  }
+
+  const refreshAfterChange = () =>
+    Promise.all([
+      queryClient.invalidateQueries({ queryKey: ["admin", "finance", "packages"] }),
+      queryClient.invalidateQueries({ queryKey: ["admin", "finance", "package", packageId] }),
+      queryClient.invalidateQueries({ queryKey: ["admin", "finance", "members"] }),
+    ]);
 
   function setField(key: string, value: unknown) {
     setDraft((previous) => {
@@ -180,32 +217,7 @@ export function PackagePanel({
               {i18n("cancel77dfd21")}
             </button>
           </div>
-        ) : (
-          <div className="flex flex-wrap gap-3">
-            <button
-              className="rounded-full px-5 py-2 text-sm font-semibold disabled:opacity-50"
-              style={{ background: "var(--border)", color: "var(--text-soft)" }}
-              disabled={!catalog}
-              onClick={startEdit}
-              type="button"
-            >
-              {i18n("editPackage77c0543")}
-            </button>
-            <button
-              className="rounded-full px-5 py-2 text-sm font-semibold disabled:opacity-50"
-              style={{ color: "var(--primary)" }}
-              disabled={!catalog || !pkg}
-              onClick={() => {
-                if (!catalog || !pkg) return;
-                const copy = draftFromPackage(catalog, pkg);
-                onDuplicate({ ...copy, name: t("pkgCopyName", { name: copy.name }) });
-              }}
-              type="button"
-            >
-              {t("pkgDuplicate")}
-            </button>
-          </div>
-        )
+        ) : null
       }
     >
       {packageQuery.isLoading ? (
@@ -215,18 +227,70 @@ export function PackagePanel({
       ) : (
         <div className="space-y-6">
           {/* Mockup 1A + 2A (ANR 2026-11-28): the two things staff change most, first. */}
-          <div className="space-y-2" data-testid="package-top-controls">
+          {/* ADR-920 (ANR 2026-12-01): one row of chips, then ✎ for edit, copy and delete. */}
+          <div className="flex flex-wrap items-center gap-2" data-testid="package-top-controls">
             <PackageAvailabilityRow token={token} pkg={pkg} packages={packages} canManage={canManage} />
             <PackageAudienceRow token={token} pkg={pkg} canManage={canManage} />
+            {canManage && !editing ? (
+              <MoreMenu
+                label={actions("menuLabel")}
+                variant="lux"
+                icon={<PencilIcon />}
+                testId="package-actions"
+                items={[
+                  { label: i18n("editPackage77c0543"), onSelect: startEdit, disabled: !catalog, testId: "package-action-edit" },
+                  { label: actions("copyAsNew"), onSelect: duplicate, disabled: !catalog, testId: "package-action-copy" },
+                  { label: actions("deleteMenu"), onSelect: () => setDeleting(true), tone: "danger", testId: "package-action-delete" },
+                ]}
+              />
+            ) : null}
           </div>
       {editing && draft && catalog && type ? (
         <div className="space-y-6">
           <p className="rounded-2xl px-4 py-3 text-sm" style={{ background: "color-mix(in srgb, var(--primary) 8%, transparent)", color: "var(--text-soft)" }}>
             {t("pkgEditSnapshotNotice")}
           </p>
-          <div className="flex items-center justify-between gap-3 rounded-2xl px-4 py-3" style={{ background: "var(--panel-muted)" }}>
-            <span className="text-sm font-semibold" style={{ color: "var(--text)" }}>{t("pkgStep_type")}: {t(typeLabelKey(draft.packageType))}</span>
-            <span className="text-xs" style={{ color: "var(--dim)" }}>{t("pkgTypeChangeHint")}</span>
+          <div className="flex flex-col gap-2 rounded-2xl px-4 py-3" style={{ background: "var(--panel-muted)" }} data-testid="package-type-strip">
+            <div className="flex items-center justify-between gap-3">
+              <span className="text-sm font-semibold" style={{ color: "var(--text)" }}>{t("pkgStep_type")}: {t(typeLabelKey(draft.packageType))}</span>
+              <button
+                type="button"
+                className="min-h-10 rounded-full px-3 text-sm font-semibold"
+                style={{ color: "var(--primary)" }}
+                aria-expanded={pickingType}
+                onClick={() => setPickingType((value) => !value)}
+                data-testid="package-type-change"
+              >
+                {actions("typeChange")}
+              </button>
+            </div>
+            {pickingType ? (
+              <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={t("pkgStep_type")}>
+                {selectableTypes(catalog).map((option) => (
+                  <button
+                    key={option.key}
+                    type="button"
+                    role="radio"
+                    aria-checked={option.key === draft.packageType}
+                    onClick={() => pickType(option.key)}
+                    className="min-h-10 rounded-full px-3.5 text-sm font-semibold"
+                    style={
+                      option.key === draft.packageType
+                        ? { background: "var(--text)", color: "var(--bg)" }
+                        : { background: "var(--panel)", border: "1px solid var(--border)", color: "var(--text)" }
+                    }
+                    data-testid={`package-type-option-${option.key}`}
+                  >
+                    {t(typeLabelKey(option.key))}
+                  </button>
+                ))}
+              </div>
+            ) : null}
+            {typeChanged ? (
+              <p className="text-xs leading-5" style={{ color: "var(--text-soft)" }} data-testid="package-type-changed">
+                {actions("typeChangedNote", { from: t(typeLabelKey(typeChanged.from)), count: typeChanged.count })}
+              </p>
+            ) : null}
           </div>
           <section className="space-y-4">
             <h3 className="text-base font-semibold" style={{ color: "var(--text)" }}>{t("pkgStep_basics")}</h3>
@@ -313,6 +377,23 @@ export function PackagePanel({
           error={updateMutation.error ? <ErrorNotice>{localizeError(updateMutation.error, i18n)}</ErrorNotice> : null}
           onCancel={() => setTermsPreview(null)}
           onConfirm={(choice) => updateMutation.mutate(choice)}
+          onMoved={refreshAfterChange}
+          packages={packages}
+          packageId={packageId}
+        />
+      ) : null}
+      {deleting && pkg ? (
+        <PackageDeleteDialog
+          token={token}
+          pkg={pkg}
+          packages={packages}
+          onClose={() => setDeleting(false)}
+          onRetired={refreshAfterChange}
+          onDeleted={async () => {
+            queryClient.removeQueries({ queryKey: ["admin", "finance", "package", packageId] });
+            await queryClient.invalidateQueries({ queryKey: ["admin", "finance", "packages"] });
+            onClose();
+          }}
         />
       ) : null}
     </SidePanel>
@@ -325,5 +406,15 @@ function Stat({ label, value }: { label: string; value: React.ReactNode }) {
       <p className="text-xs font-semibold uppercase tracking-[0.18em]" style={{ color: "var(--dim)" }}>{label}</p>
       <p className="mt-1 text-sm font-semibold" style={{ color: "var(--text)" }}>{value || "—"}</p>
     </div>
+  );
+}
+
+/** ANR pick 2026-12-01: a thin, delicate ✎ (1.7 stroke). */
+function PencilIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" className="block">
+      <path d="M4.5 19.5l.9-3.7L15.9 5.3a1.9 1.9 0 0 1 2.7 0l.1.1a1.9 1.9 0 0 1 0 2.7L8.2 18.6z" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" strokeLinecap="round" />
+      <path d="M14 7.2l2.8 2.8" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+    </svg>
   );
 }

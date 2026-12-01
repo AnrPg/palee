@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type CSSProperties } from "react";
+import { useRef, useState, type CSSProperties, type ReactNode } from "react";
 
 import { Popover } from "./Popover";
 
@@ -28,6 +28,7 @@ export function MoreMenu({
   variant = "plain",
   showHints = false,
   trigger,
+  icon,
 }: {
   /** Accessible name of the ⋯ button and of the menu. */
   label: string;
@@ -39,7 +40,9 @@ export function MoreMenu({
    * strongest contrast) for a page's own top bar, `outline` (ring, no fill)
    * for a card's ⋯, so the two menus never look like the same thing.
    */
-  variant?: "plain" | "pill" | "tile" | "solid" | "outline";
+  variant?: "plain" | "pill" | "tile" | "solid" | "outline" | "lux";
+  /** Drawn instead of ⋯ (ADR-920: the package's ✎ that edits, copies and deletes). */
+  icon?: ReactNode;
   /** Show each item's `hint` under its label (a screen's «?» help mode). */
   showHints?: boolean;
   /**
@@ -79,7 +82,7 @@ export function MoreMenu({
   );
 
   return (
-    <div className="relative shrink-0">
+    <div className={variant === "lux" ? "relative ms-auto shrink-0" : "relative shrink-0"}>
       <button
         ref={buttonRef}
         type="button"
@@ -91,6 +94,8 @@ export function MoreMenu({
         className={
           trigger
             ? trigger.className
+            : variant === "lux"
+            ? "flex h-9 w-9 items-center justify-center rounded-full"
             : variant === "pill" || variant === "solid" || variant === "outline"
             ? "flex h-10 min-w-10 items-center justify-center rounded-full px-3 text-lg font-bold leading-none"
             : variant === "tile"
@@ -100,6 +105,8 @@ export function MoreMenu({
         style={
           trigger
             ? trigger.style
+            : variant === "lux"
+            ? LUX_ICON_STYLE
             : variant === "pill"
             ? { background: "var(--card)", color: "var(--text-soft)" }
             : variant === "solid"
@@ -111,7 +118,7 @@ export function MoreMenu({
               : { color: "var(--dim)" }
         }
       >
-        {trigger ? trigger.text : <span aria-hidden="true">⋯</span>}
+        {trigger ? trigger.text : <span aria-hidden="true">{icon ?? "⋯"}</span>}
       </button>
       <Popover
         anchorRef={buttonRef}
@@ -142,4 +149,14 @@ export const OUTLINE_ICON_STYLE: CSSProperties = {
   background: "transparent",
   color: "var(--text)",
   border: "2px solid var(--text)",
+};
+
+/**
+ * ANR pick 2026-12-01: a delicate dark 36px circle with a soft shadow, for a
+ * thin ✎ (1.7 stroke) next to a row of chips.
+ */
+export const LUX_ICON_STYLE: CSSProperties = {
+  background: "var(--text)",
+  color: "var(--bg)",
+  boxShadow: "0 1px 2px color-mix(in srgb, #000 25%, transparent)",
 };

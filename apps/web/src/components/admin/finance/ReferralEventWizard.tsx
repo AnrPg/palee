@@ -276,15 +276,11 @@ export function ReferralEventWizard({
                       }}
                     >
                       <option value="">{i18n("selectPackage02bf832")}</option>
-                      {packages.map((pkg) => (
-                        <option
-                          key={String(pkg.id)}
-                          value={String(pkg.id)}
-                          disabled={pkg.active === false}
-                        >
+                      {/* ADR-920: a retired package is as if it did not exist. */}
+                      {packages.filter((pkg) => pkg.active !== false).map((pkg) => (
+                        <option key={String(pkg.id)} value={String(pkg.id)}>
                           {field(pkg, "name", field(pkg, "code"))}
                           {field(pkg, "code") ? "(" + (field(pkg, "code")) + ")" : ""}
-                          {pkg.active === false ? i18n("inactive0e9b582") : ""}
                         </option>
                       ))}
                     </Select>
