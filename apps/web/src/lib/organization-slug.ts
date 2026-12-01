@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect } from "react";
 import { usePathname } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 
@@ -64,6 +65,25 @@ function storedOrganizationSlug() {
 }
 
 /**
+ * The gym to use when the address names none: the remembered one while it is
+ * still one of the person's gyms, else their first. A remembered gym that is
+ * not among them (one they left, a slug from another account on this device,
+ * a retired slug) would select no membership at all, and a page waiting for
+ * one (AuthGuard) would wait forever; it is forgotten in favour of the first.
+ * Before the list has loaded, the remembered one is all there is.
+ */
+export function resolveOrganizationSlug(
+  pathOrganizationSlug: string | null,
+  storedSlug: string | null,
+  memberships: OrganizationMembership[] | null,
+): string | null {
+  if (pathOrganizationSlug) return pathOrganizationSlug;
+  if (!memberships) return storedSlug;
+  if (storedSlug && memberships.some((membership) => membership.organization.slug === storedSlug)) return storedSlug;
+  return memberships[0]?.organization.slug ?? null;
+}
+
+/**
  * Resolves the organization slug for the current admin session: URL path first
  * (so links stay consistent while browsing), then the last-selected slug in
  * localStorage, then the user's first membership as a final fallback.
@@ -71,10 +91,23 @@ function storedOrganizationSlug() {
 export function useOrganizationSlug(): string | null {
   const pathname = usePathname();
   const membershipsQuery = useOrganizationMemberships();
-  const memberships = Array.isArray(membershipsQuery.data) ? membershipsQuery.data : [];
+  const memberships = Array.isArray(membershipsQuery.data) ? membershipsQuery.data : null;
 
   const pathOrganizationSlug = pathname.match(/^\/org\/([^/]+)/)?.[1] ?? null;
-  return pathOrganizationSlug ?? storedOrganizationSlug() ?? memberships[0]?.organization.slug ?? null;
+  const storedSlug = storedOrganizationSlug();
+  const slug = resolveOrganizationSlug(pathOrganizationSlug, storedSlug, memberships);
+
+  // The API client reads the remembered gym too: keep it the one shown here.
+  const staleStoredSlug = !pathOrganizationSlug && memberships && storedSlug && slug !== storedSlug;
+  useEffect(() => {
+    if (!staleStoredSlug) return;
+    try {
+      if (slug) window.localStorage.setItem(SELECTED_ORGANIZATION_SLUG_KEY, slug);
+      else window.localStorage.removeItem(SELECTED_ORGANIZATION_SLUG_KEY);
+    } catch {}
+  }, [slug, staleStoredSlug]);
+
+  return slug;
 }
 
 /**

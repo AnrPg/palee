@@ -1,6 +1,13 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { apiRequest, REFRESH_LOCK_WAIT_MS, SELECTED_ORGANIZATION_SLUG_KEY, UNDO_OFFERED_EVENT } from "@/api/client";
+import {
+  apiRequest,
+  REFRESH_LOCK_WAIT_MS,
+  REQUEST_TIMEOUT_MS,
+  RequestTimeoutError,
+  SELECTED_ORGANIZATION_SLUG_KEY,
+  UNDO_OFFERED_EVENT,
+} from "@/api/client";
 
 describe("ADR-860 undo offers", () => {
   afterEach(() => {
@@ -344,5 +351,67 @@ describe("token refresh lock", () => {
     await expect(pending).resolves.toEqual({ ok: true });
     const authorization = (fetchMock.mock.calls.at(-1)![1] as RequestInit).headers as Record<string, string>;
     expect(authorization.Authorization).toBe("Bearer fresh");
+  });
+});
+
+describe("request time limit", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+  });
+
+  /** A fetch that never answers (iOS after resume), rejected only on abort. */
+  function hangingFetch() {
+    return vi.spyOn(window, "fetch").mockImplementation(
+      (_input, init) =>
+        new Promise((_resolve, reject) => {
+          init?.signal?.addEventListener("abort", () => reject(new DOMException("aborted", "AbortError")));
+        }),
+    );
+  }
+
+  it("gives up on a request the server never answers, as a network error", async () => {
+    vi.useFakeTimers();
+    hangingFetch();
+    const pending = apiRequest("/me/profile", { scope: "account" });
+    const outcome = expect(pending).rejects.toBeInstanceOf(RequestTimeoutError);
+    await vi.advanceTimersByTimeAsync(REQUEST_TIMEOUT_MS);
+    await outcome;
+    await expect(pending).rejects.toBeInstanceOf(TypeError);
+  });
+
+  it("keeps the caller's own cancel an AbortError", async () => {
+    hangingFetch();
+    const controller = new AbortController();
+    const pending = apiRequest("/me/profile", { scope: "account", signal: controller.signal });
+    controller.abort();
+    await expect(pending).rejects.toMatchObject({ name: "AbortError" });
+  });
+
+  it("puts no limit on uploads unless asked", async () => {
+    vi.useFakeTimers();
+    const fetchMock = hangingFetch();
+    const body = new FormData();
+    let settled = false;
+    void apiRequest("/media", { method: "POST", body, scope: "account" }).catch(() => undefined).finally(() => {
+      settled = true;
+    });
+    await vi.advanceTimersByTimeAsync(REQUEST_TIMEOUT_MS * 4);
+    expect(fetchMock).toHaveBeenCalled();
+    expect(settled).toBe(false);
+  });
+
+  it("fails a hanging token refresh instead of holding every request", async () => {
+    // A fresh module: no access token shared by an earlier test's refresh.
+    vi.resetModules();
+    const client = await import("@/api/client");
+    vi.useFakeTimers();
+    const fetchMock = hangingFetch();
+    const expiredToken = `x.${btoa(JSON.stringify({ exp: 1 }))}.y`;
+    const pending = client.apiRequest("/me/profile", { token: expiredToken, scope: "account" });
+    const outcome = expect(pending).rejects.toBeInstanceOf(client.RequestTimeoutError);
+    await vi.advanceTimersByTimeAsync(client.REFRESH_TIMEOUT_MS);
+    await outcome;
+    expect(String(fetchMock.mock.calls[0]?.[0])).toMatch(/\/auth\/refresh$/);
   });
 });

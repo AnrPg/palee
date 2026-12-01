@@ -46,8 +46,13 @@ export function AuthGuard({ children, roles, roleRedirects }: AuthGuardProps) {
   const accountRole = currentUser?.role;
   const redirectRole =
     membership || !isAllowedRole(accountRole ?? "") ? role : (accountRole as RedirectRole);
+  // Only while the gyms are still loading: once the list is in (or failed),
+  // an admin with no gym selected goes on rather than wait for one that will
+  // never come (the splash stayed up forever on a phone that remembered a
+  // gym the account is not in).
   const awaitingTenantAdminMembership =
     status === "authenticated" &&
+    membershipRoleLoading &&
     !currentUser?.vendor &&
     accountRole === "admin" &&
     roleRedirects?.admin === "/admin" &&

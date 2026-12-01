@@ -100,7 +100,70 @@ type ApiRequestOptions = {
   scope?: "tenant" | "account";
   /** Extra request headers (ADR-208: the sign-in device id). */
   headers?: Record<string, string>;
+  /**
+   * How long to wait for the server to start answering before giving up with
+   * a RequestTimeoutError. Defaults to REQUEST_TIMEOUT_MS; uploads (FormData)
+   * and keepalive sends default to no limit. 0 turns the limit off.
+   */
+  timeoutMs?: number;
 };
+
+/**
+ * How long a request may wait for the server to start answering. iOS WebKit
+ * can leave a fetch pending forever (a connection the phone dropped while the
+ * app was in the background, or a stalled HTTP/2 stream after resume); without
+ * a limit, anything waiting on it, such as the start-up splash, waits forever.
+ */
+export const REQUEST_TIMEOUT_MS = 30_000;
+/** The same limit for the refresh of the access token, which every request may wait on. */
+export const REFRESH_TIMEOUT_MS = 10_000;
+
+/**
+ * A request the server never started answering in time. A TypeError, like the
+ * browser's own network failures, so the offline handling treats it as one.
+ */
+export class RequestTimeoutError extends TypeError {
+  constructor(readonly path: string, readonly timeoutMs: number) {
+    super(`Request to ${path} timed out after ${timeoutMs} ms`);
+    this.name = "RequestTimeoutError";
+  }
+}
+
+/**
+ * fetch() that gives up when the response headers have not arrived within
+ * `timeoutMs` (0: never). The caller's own signal still cancels it as before
+ * (an AbortError); only the time limit turns into a RequestTimeoutError.
+ * Built by hand, not with AbortSignal.any/timeout: iOS before 17.4 has neither.
+ */
+async function fetchWithTimeout(
+  url: string,
+  init: RequestInit,
+  timeoutMs: number,
+  label: string,
+): Promise<Response> {
+  if (!timeoutMs || timeoutMs <= 0 || typeof AbortController === "undefined") return fetch(url, init);
+
+  const controller = new AbortController();
+  const callerSignal = init.signal ?? undefined;
+  let timedOut = false;
+  const abortFromCaller = () => controller.abort(callerSignal?.reason);
+  if (callerSignal?.aborted) controller.abort(callerSignal.reason);
+  else callerSignal?.addEventListener("abort", abortFromCaller, { once: true });
+  const timer = setTimeout(() => {
+    timedOut = true;
+    controller.abort();
+  }, timeoutMs);
+
+  try {
+    return await fetch(url, { ...init, signal: controller.signal });
+  } catch (error) {
+    if (timedOut) throw new RequestTimeoutError(label, timeoutMs);
+    throw error;
+  } finally {
+    clearTimeout(timer);
+    callerSignal?.removeEventListener("abort", abortFromCaller);
+  }
+}
 
 function organizationSlugFromPath() {
   if (typeof window === "undefined") return null;
@@ -241,14 +304,21 @@ let sessionChannel: BroadcastChannel | null = null;
 let membershipSlugPromise: Promise<string | null> | null = null;
 
 async function fetchMembershipOrganizationSlug(token: string) {
-  const response = await fetch(`${API_BASE_URL}/memberships`, {
-    method: "GET",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${token}`,
+  // Best effort: a request with no known gym goes without one rather than wait.
+  const response = await fetchWithTimeout(
+    `${API_BASE_URL}/memberships`,
+    {
+      method: "GET",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+      credentials: "same-origin",
     },
-    credentials: "same-origin",
-  });
+    REFRESH_TIMEOUT_MS,
+    "/memberships",
+  ).catch(() => null);
+  if (!response) return null;
 
   if (!response.ok) return null;
 
@@ -355,11 +425,19 @@ async function refreshAccessToken(): Promise<string | null> {
       return latestSharedAccessToken;
     }
 
-    const response = await fetch(`${API_BASE_URL}/auth/refresh`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      credentials: "same-origin",
-    });
+    // A refresh that hangs would hold every request of the tab (they all
+    // share refreshPromise): it fails as a network error instead, which does
+    // not sign the person out.
+    const response = await fetchWithTimeout(
+      `${API_BASE_URL}/auth/refresh`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "same-origin",
+      },
+      REFRESH_TIMEOUT_MS,
+      "/auth/refresh",
+    );
 
     if (!response.ok) {
       broadcastSessionExpired({ reason: "refresh_failed" });
@@ -429,7 +507,8 @@ export async function apiRequest<T>(
 
   // A FormData body (a file upload, ADR-254) goes as multipart: the browser sets its boundary.
   const multipart = typeof FormData !== "undefined" && options.body instanceof FormData;
-  const response = await fetch(`${API_BASE_URL}${requestPath}`, {
+  const timeoutMs = options.timeoutMs ?? (multipart || options.keepalive ? 0 : REQUEST_TIMEOUT_MS);
+  const response = await fetchWithTimeout(`${API_BASE_URL}${requestPath}`, {
     method: options.method ?? "GET",
     headers: {
       ...(multipart ? {} : { "Content-Type": "application/json" }),
@@ -441,7 +520,7 @@ export async function apiRequest<T>(
     credentials: "same-origin",
     signal: options.signal,
     ...(options.keepalive ? { keepalive: true } : {}),
-  });
+  }, timeoutMs, requestPath);
 
   rememberCanonicalOrganizationSlug(response, organizationSlug);
 
