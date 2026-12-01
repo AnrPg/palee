@@ -53,6 +53,7 @@ import { clockFormat } from "@/lib/clock";
 import { earliestDateKey, formatDateKey } from "@/lib/local-date";
 import { financeQueueHref } from "@/components/admin/finance/finance-queues";
 import { useBusinessFeatures } from "@/lib/use-business-features";
+import { FitFigure } from "@/components/ui/FitFigure";
 
 type AlertCategory = "finance" | "coaching" | "training";
 type AlertMessageKey =
@@ -108,7 +109,6 @@ function AdminMetricChip({ label, value, href, danger = false, loading = false }
   danger?: boolean;
   loading?: boolean;
 }) {
-  
   return (
     <Link
       href={href}
@@ -118,16 +118,21 @@ function AdminMetricChip({ label, value, href, danger = false, loading = false }
         border: `1px solid ${danger ? "color-mix(in srgb, var(--danger, var(--primary)) 30%, transparent)" : "var(--border)"}`,
       }}
     >
+      {/* The ring is the card's mark; the figure sits beside it, never inside,
+          so a long amount («1.420,00 €») shrinks to fit instead of spilling out. */}
       <span
-        className="grid h-14 w-14 shrink-0 place-items-center rounded-full p-[3px] sm:h-16 sm:w-16"
+        className="grid h-10 w-10 shrink-0 place-items-center rounded-full p-[3px] sm:h-12 sm:w-12"
         style={{ background: `conic-gradient(${danger ? "var(--danger, var(--primary))" : "var(--primary)"} 0 78%, var(--border) 78% 100%)` }}
         aria-hidden="true"
       >
-        <span className="grid h-full w-full place-items-center rounded-full text-sm font-bold sm:text-base" style={{ background: "var(--panel)", color: loading ? "var(--border)" : danger ? "var(--danger, var(--primary))" : "var(--text)" }}>
-          {loading ? "…" : value}
-        </span>
+        <span className="h-full w-full rounded-full" style={{ background: "var(--panel)" }} />
       </span>
-      <span className="min-w-0 text-[11px] font-semibold uppercase tracking-[0.16em] sm:text-xs sm:tracking-[0.18em]" style={{ color: "var(--dim)" }}>{label}</span>
+      <span className="flex w-full min-w-0 flex-col gap-1">
+        <FitFigure max="1.5rem" min="0.875rem" className="font-bold" style={{ color: loading ? "var(--border)" : danger ? "var(--danger, var(--primary))" : "var(--text)" }}>
+          {loading ? "…" : value}
+        </FitFigure>
+        <span className="min-w-0 text-[11px] font-semibold uppercase tracking-[0.16em] sm:text-xs sm:tracking-[0.18em]" style={{ color: "var(--dim)" }}>{label}</span>
+      </span>
     </Link>
   );
 }

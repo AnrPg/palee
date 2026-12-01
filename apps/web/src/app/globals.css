@@ -252,6 +252,29 @@ input[type="number"] {
   -moz-appearance: textfield;
 }
 
+/* FitFigure (components/ui/FitFigure.tsx): a stat figure shrinks to fit its
+   card instead of spilling out (ANR 2026-12-01, «1.420,00 €» left the
+   revenue card). The box is the size container; the figure's font is the
+   largest that fits its character count (~0.62em a tabular digit), between
+   --fit-min and --fit-max. Without container queries the first font-size
+   stays and the figure breaks onto a second line instead. */
+.fit-figure-box {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  container-type: inline-size;
+}
+
+.fit-figure {
+  display: block;
+  font-size: var(--fit-max);
+  font-size: min(var(--fit-max), max(var(--fit-min), calc(100cqi / (var(--fit-chars) * 0.62))));
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+
 /* Stable scrollbar gutter prevents layout shift when scrollbar appears */
 .scroll-area {
   overflow-y: auto;

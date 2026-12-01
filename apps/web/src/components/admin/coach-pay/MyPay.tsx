@@ -18,6 +18,7 @@ import { adminHref, useOrganizationSlug } from "@/lib/organization-slug";
 import { payFileName, payslipLanguage, periodLabel } from "./coach-pay";
 import { StatementLines } from "./PayPeriodsView";
 import { GrossNet, saveFile, useMoney } from "./pay-ui";
+import { FitFigure } from "@/components/ui/FitFigure";
 
 const periodOf = (statement: MyStatement) => statement.period as unknown as StatementPeriod;
 
@@ -96,7 +97,7 @@ function MyStatementCard({ statement }: { statement: MyStatement }) {
       <p className="text-xs font-semibold uppercase tracking-[0.16em]" style={{ color: "var(--dim)" }}>
         {t("myPayEyebrow", { period: periodLabel(period.starts_on, period.ends_on, locale), status: t(`status_${period.status}`) })}
       </p>
-      <p className="text-3xl font-semibold tabular-nums" style={{ color: "var(--text)" }} data-testid="my-pay-total">{money(statement.total_cents)}</p>
+      <FitFigure max="1.875rem" min="1rem" className="font-semibold" style={{ color: "var(--text)" }} testId="my-pay-total">{money(statement.total_cents)}</FitFigure>
       <StatementLines period={period} statement={statement} editable={false} />
       <p className="border-t pt-3 text-sm font-semibold" style={{ borderColor: "var(--border)", color: "var(--text)" }}>
         <GrossNet gross={statement.gross_cents} net={statement.net_cents} currency={period.currency} testId="my-pay-gross-net" />

@@ -43,6 +43,7 @@ import {
   type PaymentMovement,
 } from "./member-finance";
 import { NewChargeDialog } from "./NewChargeDialog";
+import { FitFigure } from "@/components/ui/FitFigure";
 
 /** Each kind keeps one theme colour: the row is tinted with it and its filter carries it (ANR, mockup v7). */
 const KIND_COLOUR: Record<MovementKind, string> = {
@@ -200,9 +201,9 @@ export function MemberFinance({
       <Card>
         <div className="grid gap-2" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 10rem), 1fr))" }}>
           <Figure label={t("owed")}>
-            <strong className="text-2xl tabular-nums" style={{ color: debt > 0 ? "var(--danger)" : "var(--text)" }} data-testid="member-finance-owed">
+            <FitFigure className="font-bold" style={{ color: debt > 0 ? "var(--danger)" : "var(--text)" }} testId="member-finance-owed">
               {money(debt)}
-            </strong>
+            </FitFigure>
           </Figure>
           <Figure label={t("status")}>
             {status ?? (profile.standing ? <StandingBadge standing={profile.standing} /> : <span style={{ color: "var(--dim)" }}>—</span>)}

@@ -30,6 +30,7 @@ import { PageHeader, pageHeaderActionClass } from "@/components/PageHeader";
 import { BranchFilterControl, BranchSplits, useBranchFilter, type BranchSplit } from "@/components/admin/BranchFilter";
 import { RevenueStreamsCard } from "@/components/admin/finance/RevenueStreamsCard";
 import { BackLink } from "@/components/ui/BackLink";
+import { FitFigure } from "@/components/ui/FitFigure";
 
 /** The filter groups of «Στατιστικά › Οικονομικά» (ADR-462 §1). */
 export const FINANCE_DIMENSIONS: readonly AnalyticsDimension[] = ["location_ids", "package_ids", "tenure_bands", "age_bands", "genders"];
@@ -155,16 +156,16 @@ export function FinanceDashboard({ analyticsMode = false }: { analyticsMode?: bo
                   <p className="min-w-0 truncate text-xs font-bold uppercase tracking-[0.14em]" style={{ color: "var(--muted)" }} title={label}>{label}</p>
                   {widgetHelp(help, label)}
                 </div>
-                <p className="mt-2 text-2xl font-black tabular-nums" style={{ color: "var(--text)" }}>
+                <FitFigure fitText={loading ? "…" : value} className="mt-2 font-black" style={{ color: "var(--text)" }}>
                   <Link href={href} className="underline-offset-4 hover:underline">{loading ? "…" : value}</Link>
-                </p>
+                </FitFigure>
               </article>
             ) : (
-              <Link key={label} href={href} className="rounded-[1.9rem] p-5 transition-transform hover:-translate-y-0.5" style={{ background: "var(--panel)", border: "1px solid var(--border)" }}>
+              <Link key={label} href={href} className="min-w-0 rounded-[1.9rem] p-5 transition-transform hover:-translate-y-0.5" style={{ background: "var(--panel)", border: "1px solid var(--border)" }}>
                 <p className="text-xs font-semibold uppercase tracking-[0.22em]" style={{ color: "var(--dim)" }}>{label}</p>
-                <p className="mt-3 text-2xl font-semibold tracking-tight" style={{ color: "var(--text)" }}>
+                <FitFigure className="mt-3 font-semibold tracking-tight" style={{ color: "var(--text)" }}>
                   {loading ? "…" : value}
-                </p>
+                </FitFigure>
               </Link>
             ),
           )}

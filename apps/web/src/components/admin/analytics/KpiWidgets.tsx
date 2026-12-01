@@ -12,6 +12,7 @@ import { dateKeyInZone } from "@/lib/zoned-time";
 
 import { MetricHelp, type HelpContent } from "./MetricHelp";
 import type { AnalyticsDirectory } from "./use-analytics-directory";
+import { FitFigure } from "@/components/ui/FitFigure";
 
 /** Midday of a gym-local day parsed as UTC midnight, so formatting never slips a day. */
 export const NOON_MS = 12 * 60 * 60 * 1000;
@@ -125,12 +126,20 @@ export function KpiDelta({ kpi }: { kpi: Kpi }) {
   );
 }
 
-export function KpiValue({ kpi }: { kpi: Kpi }) {
+/** The KPI's headline figure; a long one shrinks to fit its tile (FitFigure). */
+export function KpiValue({ kpi, className = "font-black" }: { kpi: Kpi; className?: string }) {
   const t = useTranslations("StaffAnalytics");
   const format = useKpiFormat();
-  if (kpi.suppressed) return <span aria-label={t("kpi.suppressedReason")}>{t("kpi.suppressed")}</span>;
-  if (kpi.value === null) return <span aria-label={t("kpi.noValue")}>{t("kpi.suppressed")}</span>;
-  return <>{format.value(kpi.unit, kpi.value)}</>;
+  const style = { color: "var(--text)" };
+  if (kpi.suppressed || kpi.value === null) {
+    const text = t("kpi.suppressed");
+    return (
+      <FitFigure fitText={text} className={className} style={style}>
+        <span aria-label={kpi.suppressed ? t("kpi.suppressedReason") : t("kpi.noValue")}>{text}</span>
+      </FitFigure>
+    );
+  }
+  return <FitFigure className={className} style={style}>{format.value(kpi.unit, kpi.value)}</FitFigure>;
 }
 
 /** One KPI: value, change against the previous period, and its own infobox. */
@@ -144,9 +153,7 @@ export function KpiTile({ kpi }: { kpi: Kpi }) {
       data-testid={`kpi-${kpi.key}`}
     >
       <WidgetLabel label={label} since={kpi.since} help={<MetricHelp label={label} path={metricPath(kpi.key)} metricKey={kpi.key} />} />
-      <p className="mt-2 text-2xl font-black tabular-nums" style={{ color: "var(--text)" }}>
-        <KpiValue kpi={kpi} />
-      </p>
+      <KpiValue kpi={kpi} className="mt-2 font-black" />
       <p className="mt-1 text-xs tabular-nums">
         <KpiDelta kpi={kpi} />
       </p>
@@ -174,7 +181,7 @@ export function PlainTile({
   return (
     <article className="min-w-0 rounded-2xl p-4" style={{ background: "var(--panel)", border: "1px solid var(--border)" }}>
       <WidgetLabel label={label} since={null} help={<MetricHelp label={label} path={helpPath} content={content} />} />
-      <p className="mt-2 text-2xl font-black tabular-nums" style={{ color: "var(--text)" }}>
+      <FitFigure fitText={value} className="mt-2 font-black" style={{ color: "var(--text)" }}>
         {href ? (
           <Link href={href} className="underline-offset-4 hover:underline">
             {value}
@@ -182,7 +189,7 @@ export function PlainTile({
         ) : (
           value
         )}
-      </p>
+      </FitFigure>
       {detail ? <p className="mt-1 text-xs" style={{ color: "var(--muted)" }}>{detail}</p> : null}
     </article>
   );
@@ -413,9 +420,7 @@ export function BreakdownCard({ kpi, directory, headline = false, columns = fals
     <WidgetCard label={label} since={kpi.since} helpPath={metricPath(kpi.key)} metricKey={kpi.key} testId={`kpi-${kpi.key}`} aside={aside}>
       {headline ? (
         <div className="mb-4">
-          <p className="text-2xl font-black tabular-nums" style={{ color: "var(--text)" }}>
-            <KpiValue kpi={kpi} />
-          </p>
+          <KpiValue kpi={kpi} />
           <p className="mt-1 text-xs tabular-nums">
             <KpiDelta kpi={kpi} />
           </p>

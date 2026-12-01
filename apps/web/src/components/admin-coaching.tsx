@@ -27,6 +27,7 @@ import { PageHeader, pageHeaderActionClass } from "@/components/PageHeader";
 import { BranchFilterControl, useBranchFilter } from "@/components/admin/BranchFilter";
 import { SegmentPicker } from "@/components/filters/SegmentPicker";
 import { ErrorNotice } from "@/components/ui/ErrorNotice";
+import { FitFigure } from "@/components/ui/FitFigure";
 
 function asRecord(v: unknown): Record<string, unknown> {
   return v && typeof v === "object" && !Array.isArray(v) ? (v as Record<string, unknown>) : {};
@@ -54,9 +55,9 @@ function DrillDownPanel({ drillDown }: { drillDown: AthleteDrillDown }) {
           [i18n("completions1edd778"), String(asRecord(scores).total_completions ?? "—")],
           [i18n("assignments057d58c"), String(assignments.length)],
         ].map(([label, value]) => (
-          <div key={label} className="rounded-[1.2rem] p-4" style={{ background: "var(--panel-muted)", border: "1px solid var(--border)" }}>
+          <div key={label} className="min-w-0 rounded-[1.2rem] p-4" style={{ background: "var(--panel-muted)", border: "1px solid var(--border)" }}>
             <p className="text-[10px] font-bold uppercase tracking-[0.18em]" style={{ color: "var(--dim)" }}>{label}</p>
-            <p className="mt-1.5 text-2xl font-black" style={{ color: "var(--text)" }}>{value}</p>
+            <FitFigure className="mt-1.5 font-black" style={{ color: "var(--text)" }}>{value}</FitFigure>
           </div>
         ))}
       </div>
