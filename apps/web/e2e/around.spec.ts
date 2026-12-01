@@ -363,6 +363,11 @@ test.describe("Γύρω μου", () => {
   test("the scope toggle opens Γύρω μου; «Δες όλα» narrows «what» in place with cursor paging", async ({ page }) => {
     const calls = await stub(page);
     await page.goto("/");
+    // A member of one box opens on the Box tab (W7 screen 12); Feed is a tap
+    // away. Pressing the toggle on "/" before that redirect only worked while
+    // the dev server was slow enough for the press to come first.
+    await expect(page).toHaveURL(/\/box$/);
+    await page.getByRole("link", { name: "Feed", exact: true }).first().click();
     await page.getByRole("navigation", { name: "Τι δείχνει το Feed" }).getByRole("link", { name: "Γύρω μου" }).click();
     await expect(page).toHaveURL(/\/around$/);
     await expect.poll(() => calls.scopes).toContainEqual({ scope: "around" });

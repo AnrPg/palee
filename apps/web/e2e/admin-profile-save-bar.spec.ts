@@ -205,6 +205,10 @@ test.describe("admin profile save bar", () => {
     await expect(coach).toHaveAttribute("aria-pressed", "true");
     expect(puts).toEqual([]);
 
+    // The bar counts the redone change a moment after the button shows it
+    // pressed; Ctrl+S before then finds nothing to save (seen once the suite
+    // ran against a production build, which answers faster than the dev server).
+    await expect(count).toHaveText("1 unsaved change");
     await page.keyboard.press("Control+s");
     await expect.poll(() => puts).toEqual([{ roles: ["coach", "member"] }]);
     await expect(page.getByTestId("profile-save-bar")).toContainText("Changes saved.");
