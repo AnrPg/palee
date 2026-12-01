@@ -24,7 +24,7 @@ ENV NEXT_PUBLIC_SUPPORT_EMAIL=${NEXT_PUBLIC_SUPPORT_EMAIL}
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 
-RUN npm run build
+RUN npm run build && npm run check:browsers
 
 FROM node:22-alpine AS runner
 

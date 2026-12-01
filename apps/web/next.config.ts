@@ -8,6 +8,31 @@ const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 
 const nextConfig: NextConfig = {
   output: "standalone",
+  // package.json "browserslist" reaches back to iOS 12, the oldest an iPhone
+  // XS Max runs: Next.js 16 alone targets Safari 16.4, and its scripts then
+  // fail to parse on older phones, so the page never starts and the start-up
+  // splash stays for good. Packages that ship syntax newer than the target
+  // (class fields and static blocks, `?.`, `??`) are compiled down with the
+  // app; scripts/check-browser-support.mjs fails the build when any page
+  // script would still not parse there, and names what to add here.
+  transpilePackages: [
+    "@formatjs/fast-memoize",
+    "@formatjs/icu-messageformat-parser",
+    "@formatjs/icu-skeleton-parser",
+    "@formatjs/intl-localematcher",
+    "@reduxjs/toolkit",
+    "@tanstack/query-core",
+    "@tanstack/react-query",
+    "fast-png",
+    "immer",
+    "intl-messageformat",
+    "iobuffer",
+    "next-intl",
+    "react-redux",
+    "recharts",
+    "reselect",
+    "use-intl",
+  ],
   distDir: process.env.NEXT_DIST_DIR ?? ".next",
   // Under Playwright the dev indicator (bottom-left) sits over buttons on a
   // phone-sized page and swallows taps; build errors still show.
