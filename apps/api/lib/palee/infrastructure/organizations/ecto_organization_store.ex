@@ -955,6 +955,19 @@ defmodule Palee.Infrastructure.Organizations.EctoOrganizationStore do
     |> flatten_transaction()
   end
 
+  @impl true
+  def put_show_member_count(organization_id, show) when is_boolean(show) do
+    case Repo.get_by(OrganizationSetting, organization_id: organization_id) do
+      nil ->
+        {:error, :not_found}
+
+      settings ->
+        settings
+        |> OrganizationSetting.public_page_changeset(%{show_member_count: show})
+        |> Repo.update()
+    end
+  end
+
   # ADR-176: a guess never replaces a confirmed zone (decided under the lock).
   @impl true
   def put_organization_timezone(organization_id, zone, source) do

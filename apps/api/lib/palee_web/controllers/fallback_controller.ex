@@ -975,6 +975,15 @@ defmodule PaleeWeb.FallbackController do
     |> json(%{code: "invalid_provider_kind", error: "Provider kind must be gym or coach"})
   end
 
+  def call(conn, {:error, :invalid_public_page_settings}) do
+    conn
+    |> put_status(:unprocessable_entity)
+    |> json(%{
+      code: "invalid_public_page_settings",
+      error: "show_member_count must be true or false"
+    })
+  end
+
   def call(conn, {:error, :invalid_timezone}) do
     conn
     |> put_status(:unprocessable_entity)

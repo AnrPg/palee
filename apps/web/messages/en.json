@@ -22706,5 +22706,17 @@
     "noscriptChrome": "Chrome: Settings → Privacy and security → Site settings → JavaScript.",
     "noscriptFirefox": "Firefox: type about:config in the address bar and set javascript.enabled to true.",
     "noscriptSafariMac": "Safari on a Mac: Safari → Settings → Security → Enable JavaScript."
+  },
+  "MemberCount": {
+    "gym": "{count, plural, one {# box member} other {# box members}}",
+    "coach": "{count, plural, one {# client} other {# clients}}"
+  },
+  "PublicPageSettings": {
+    "title": "Public page",
+    "description": "What visitors see on your public page and your cards",
+    "showMemberCount": "Show the number of box members on the public page",
+    "showMemberCountHint": "The number shows on the box's public page and on its cards in search and Around me. Staff and guests are not counted.",
+    "showClientCount": "Show the number of clients on the public page",
+    "showClientCountHint": "The number shows on your public page and on your cards in search and Around me. Every client counts, in person and online."
   }
 }

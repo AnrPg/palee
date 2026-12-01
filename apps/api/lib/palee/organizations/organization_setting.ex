@@ -21,6 +21,9 @@ defmodule Palee.Organizations.OrganizationSetting do
     field :brand_logo_object_key, :string
     field :brand_primary_color, :string
     field :settings, :map, default: %{}
+    # ADR-890: visitors see how many clients the business has (off by default).
+    # Only `public_page_changeset/2` writes it.
+    field :show_member_count, :boolean, default: false
 
     timestamps(type: :utc_datetime_usec)
   end
@@ -93,6 +96,13 @@ defmodule Palee.Organizations.OrganizationSetting do
     if get_change(changeset, :timezone) && is_nil(get_change(changeset, :timezone_source)),
       do: put_change(changeset, :timezone_source, "confirmed"),
       else: changeset
+  end
+
+  @doc "ADR-890: the only write path for what the public page shows of the business's size."
+  def public_page_changeset(%__MODULE__{} = setting, params) do
+    setting
+    |> cast(params, [:show_member_count])
+    |> validate_required([:show_member_count])
   end
 
   @doc """

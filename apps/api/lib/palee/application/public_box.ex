@@ -31,6 +31,8 @@ defmodule Palee.Application.PublicBox do
            |> Map.put(:coaches, coaches(context, snapshot["coach_ids"] || [])),
          published_at: profile && profile.published_at,
          followers_count: box_followers(box.organization_id),
+         # ADR-890: nil unless the business chose to show it.
+         member_count: Organizations.public_member_count(box.organization_id),
          joining: joining(box, context),
          time_zone: Organizations.organization_timezone(box.organization_id),
          open_clubs: OpenClubs.for_box(context),

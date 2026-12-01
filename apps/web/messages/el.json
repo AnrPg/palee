@@ -22706,5 +22706,17 @@
     "noscriptChrome": "Chrome: Ρυθμίσεις → Απόρρητο και ασφάλεια → Ρυθμίσεις ιστοτόπων → JavaScript.",
     "noscriptFirefox": "Firefox: γράψε about:config στη γραμμή διευθύνσεων και όρισε το javascript.enabled σε true.",
     "noscriptSafariMac": "Safari σε Mac: Safari → Ρυθμίσεις → Ασφάλεια → Ενεργοποίηση JavaScript."
+  },
+  "MemberCount": {
+    "gym": "{count, plural, one {# μέλος box} other {# μέλη box}}",
+    "coach": "{count, plural, one {# πελάτης} other {# πελάτες}}"
+  },
+  "PublicPageSettings": {
+    "title": "Δημόσια σελίδα",
+    "description": "Τι βλέπουν οι επισκέπτες στη δημόσια σελίδα και στις κάρτες σου",
+    "showMemberCount": "Εμφάνιση αριθμού μελών box στη δημόσια σελίδα",
+    "showMemberCountHint": "Ο αριθμός φαίνεται στη δημόσια σελίδα του box και στις κάρτες του στην αναζήτηση και στο «Γύρω μου». Το staff και οι επισκέπτες δεν μετράνε.",
+    "showClientCount": "Εμφάνιση αριθμού πελατών στη δημόσια σελίδα",
+    "showClientCountHint": "Ο αριθμός φαίνεται στη δημόσια σελίδα σου και στις κάρτες σου στην αναζήτηση και στο «Γύρω μου». Μετράνε όλοι οι πελάτες σου, από κοντά και online."
   }
 }

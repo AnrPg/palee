@@ -24,6 +24,7 @@ defmodule Palee.Application.UpdateAdminSettings do
     finance_params = finance_params(params)
     scheduling_params = scheduling_params(params)
     workout_params = section_params(params, "workouts")
+    public_page_params = section_params(params, "public_page")
     # ADR-860: the screen before the save, for its undo.
     {:ok, before} = GetAdminSettings.call(context)
 
@@ -31,7 +32,8 @@ defmodule Palee.Application.UpdateAdminSettings do
          {:ok, gamification_settings} <- maybe_update_gamification(context, gamification_params),
          {:ok, finance_settings} <- maybe_update_finance(context, finance_params),
          {:ok, scheduling_settings} <- maybe_update_scheduling(context, scheduling_params),
-         {:ok, workout_settings} <- maybe_update_workouts(context, workout_params) do
+         {:ok, workout_settings} <- maybe_update_workouts(context, workout_params),
+         {:ok, public_page_settings} <- maybe_update_public_page(context, public_page_params) do
       InvalidateLandingPages.for_all_users()
       admin_ids = TenantStaffRecipients.user_ids(context)
       BroadcastUserSync.for_users(admin_ids, ["admin_settings"], reason: "admin_settings_updated")
@@ -42,6 +44,7 @@ defmodule Palee.Application.UpdateAdminSettings do
         scheduling: scheduling_settings,
         workouts: workout_settings,
         provider: GetAdminSettings.provider(context),
+        public_page: public_page_settings,
         advanced_settings: Palee.Setup.advanced_settings()
       }
 
@@ -92,6 +95,13 @@ defmodule Palee.Application.UpdateAdminSettings do
 
   defp maybe_update_workouts(context, params),
     do: Organizations.update_workout_settings(context, params)
+
+  # ADR-890: whether visitors see how many clients the business has.
+  defp maybe_update_public_page(context, params) when map_size(params) == 0,
+    do: {:ok, Organizations.get_public_page_settings(context)}
+
+  defp maybe_update_public_page(context, params),
+    do: Organizations.update_public_page_settings(context, params)
 
   defp gamification_params(%{gamification: g}) when is_map(g), do: g
   defp gamification_params(%{"gamification" => g}) when is_map(g), do: g

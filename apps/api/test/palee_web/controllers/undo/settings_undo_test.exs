@@ -98,6 +98,22 @@ defmodule PaleeWeb.Undo.SettingsUndoTest do
       assert capacity(ctx) == 3
     end
 
+    test "ADR-890: showing the client count comes back off, and on again", ctx do
+      shown = fn ->
+        get_json(ctx.owner, "#{ctx.admin}/settings")["public_page"]["show_member_count"]
+      end
+
+      body = %{public_page: %{show_member_count: true}}
+      conn = send_json(ctx.owner, :patch, "#{ctx.admin}/settings", body)
+      assert json_response(conn, 200)
+      assert %{"action" => "settings.update", "kind" => "reversible"} = offered(conn)
+
+      undo(ctx)
+      refute shown.()
+      redo(ctx)
+      assert shown.()
+    end
+
     test "a confirmed time zone that replaced another goes back", ctx do
       zone = fn -> get_json(ctx.owner, "#{ctx.admin}/settings")["time_zone"]["timezone"] end
       path = "#{ctx.admin}/settings/time-zone"

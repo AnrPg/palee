@@ -22706,5 +22706,17 @@
     "noscriptChrome": "Chrome: الإعدادات ← الخصوصية والأمان ← إعدادات المواقع ← JavaScript.",
     "noscriptFirefox": "Firefox: اكتب about:config في شريط العنوان واضبط javascript.enabled على true.",
     "noscriptSafariMac": "Safari على Mac: Safari ← الإعدادات ← الأمان ← تمكين JavaScript."
+  },
+  "MemberCount": {
+    "gym": "{count, plural, zero {لا أعضاء في البوكس} one {عضو واحد في البوكس} two {عضوان في البوكس} few {# أعضاء في البوكس} many {# عضوًا في البوكس} other {# عضو في البوكس}}",
+    "coach": "{count, plural, zero {لا عملاء} one {عميل واحد} two {عميلان} few {# عملاء} many {# عميلًا} other {# عميل}}"
+  },
+  "PublicPageSettings": {
+    "title": "الصفحة العامة",
+    "description": "ما يراه الزوار في صفحتك العامة وبطاقاتك",
+    "showMemberCount": "إظهار عدد أعضاء البوكس في الصفحة العامة",
+    "showMemberCountHint": "يظهر العدد في الصفحة العامة للبوكس وفي بطاقاته في البحث و«حولي». لا يُحتسب الطاقم والضيوف.",
+    "showClientCount": "إظهار عدد العملاء في الصفحة العامة",
+    "showClientCountHint": "يظهر العدد في صفحتك العامة وفي بطاقاتك في البحث و«حولي». يُحتسب جميع عملائك، حضوريًا وعبر الإنترنت."
   }
 }

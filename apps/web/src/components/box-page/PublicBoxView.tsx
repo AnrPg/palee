@@ -113,6 +113,7 @@ export function PublicBoxView({
 
 function BoxView({ page, site, standalone, language }: { page: PublicBoxPage; site: PublicSite | null; standalone: boolean; language: SiteLanguage }) {
   const t = useTranslations("BoxPage");
+  const tCount = useTranslations("MemberCount");
   const router = useRouter();
   const { status, tokens } = useSession();
   const clubs = useMyClubs();
@@ -138,6 +139,8 @@ function BoxView({ page, site, standalone, language }: { page: PublicBoxPage; si
   const photos = [...(page.profile.cover ? [page.profile.cover] : []), ...page.profile.photos];
   const place = page.locations.find((location) => location.neighbourhood || location.city);
   const line = place?.neighbourhood ?? place?.city ?? null;
+  // ADR-890: only when the business chose to show it (the API sends null otherwise).
+  const memberCount = typeof page.member_count === "number" ? tCount(page.box.provider_kind === "coach" ? "coach" : "gym", { count: page.member_count }) : null;
   const firstHours = page.locations.find((location) => (location.opening_hours ?? []).length > 0);
   const apple = useSyncExternalStore(subscribeNever, readApple, serverApple);
   const pinned = page.locations.find((location) => location.latitude != null && location.longitude != null);
@@ -252,9 +255,10 @@ function BoxView({ page, site, standalone, language }: { page: PublicBoxPage; si
           <Logo page={page} className="-mt-10 lg:-mt-16" size={80} desktopSize={120} />
           <div className="min-w-0 lg:flex-1 lg:pb-2">
             <h1 className="mt-2 text-2xl font-extrabold lg:text-4xl lg:tracking-tight" style={{ color: "var(--text)" }}>{page.box.name}</h1>
-            {line || member || (site?.website_live && !standalone) ? (
+            {line || memberCount || member || (site?.website_live && !standalone) ? (
               <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm lg:mt-1 lg:text-base" style={{ color: "var(--text-soft)" }}>
                 {line ? <span>{line}</span> : null}
+                {memberCount ? <span data-testid="box-page-member-count">{memberCount}</span> : null}
                 {site ? <WebsiteLink site={site} slug={page.box.slug} standalone={standalone} /> : null}
                 {/* ADR-621: who you are here, once, quietly. Members have «Μέλος box ▾» beside «Μήνυμα» instead (ANR 2026-11-15). */}
                 {member && staff ? (

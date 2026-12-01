@@ -22706,5 +22706,17 @@
     "noscriptChrome": "‏Chrome: הגדרות ← פרטיות ואבטחה ← הגדרות אתר ← JavaScript.",
     "noscriptFirefox": "‏Firefox: הקלד/י about:config בשורת הכתובת והגדר/י את javascript.enabled ל-true.",
     "noscriptSafariMac": "‏Safari ב-Mac: ‏Safari ← הגדרות ← אבטחה ← הפעלת JavaScript."
+  },
+  "MemberCount": {
+    "gym": "{count, plural, one {חבר/ת box אחד/ת} other {# חברי box}}",
+    "coach": "{count, plural, one {לקוח/ה אחד/ת} other {# לקוחות}}"
+  },
+  "PublicPageSettings": {
+    "title": "דף ציבורי",
+    "description": "מה מבקרים רואים בדף הציבורי ובכרטיסים שלך",
+    "showMemberCount": "הצגת מספר חברי ה-box בדף הציבורי",
+    "showMemberCountHint": "המספר מופיע בדף הציבורי של ה-box ובכרטיסים שלו בחיפוש וב„סביבי”. צוות ואורחים לא נספרים.",
+    "showClientCount": "הצגת מספר הלקוחות בדף הציבורי",
+    "showClientCountHint": "המספר מופיע בדף הציבורי שלך ובכרטיסים שלך בחיפוש וב„סביבי”. כל הלקוחות נספרים, פנים אל פנים ואונליין."
   }
 }

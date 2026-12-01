@@ -205,6 +205,19 @@ defmodule PaleeWeb.AdminSettingsController do
     required: [:wod_assistant_enabled, :wod_goals_visible_by_default, :workout_types]
   }
 
+  @show_member_count_schema %Schema{
+    type: :boolean,
+    description:
+      "ADR-890: visitors see how many clients the business has (box members of a box; every client of an independent coach) on its public page and cards. Off by default."
+  }
+
+  @public_page_settings_schema %Schema{
+    type: :object,
+    description: "ADR-890: what the public page shows of the business itself",
+    properties: %{show_member_count: @show_member_count_schema},
+    required: [:show_member_count]
+  }
+
   @time_zone_schema %Schema{
     type: :object,
     description:
@@ -227,6 +240,7 @@ defmodule PaleeWeb.AdminSettingsController do
       scheduling: @scheduling_settings_schema,
       workouts: @workout_settings_schema,
       provider: @provider_settings_schema,
+      public_page: @public_page_settings_schema,
       advanced_settings: %Schema{
         type: :array,
         items: %Schema{type: :string},
@@ -235,7 +249,15 @@ defmodule PaleeWeb.AdminSettingsController do
             "of the settings the web keeps under «Προχωρημένα», closed by default"
       }
     },
-    required: [:advanced_settings, :finance, :gamification, :provider, :scheduling, :workouts]
+    required: [
+      :advanced_settings,
+      :finance,
+      :gamification,
+      :provider,
+      :public_page,
+      :scheduling,
+      :workouts
+    ]
   }
 
   @admin_settings_update_schema %Schema{
@@ -298,6 +320,11 @@ defmodule PaleeWeb.AdminSettingsController do
       provider: %Schema{
         type: :object,
         properties: %{kind: %Schema{type: :string, enum: ["gym", "coach"]}},
+        required: []
+      },
+      public_page: %Schema{
+        type: :object,
+        properties: %{show_member_count: @show_member_count_schema},
         required: []
       }
     },
