@@ -23,11 +23,24 @@ defmodule PaleeWeb.Schemas.Social do
         slug: %Schema{type: :string, description: "Canonical slug; redirect when it differs"},
         name: %Schema{type: :string},
         logo_url: %Schema{type: :string, nullable: true},
-        primary_color: %Schema{type: :string, nullable: true}
+        primary_color: %Schema{type: :string, nullable: true},
+        provider_kind: %Schema{
+          type: :string,
+          enum: ~w(gym coach),
+          description: "ADR-170: a box or an independent coach"
+        }
       },
       required: [:organization_id, :slug, :name]
     }
   end
+
+  @member_count %Schema{
+    type: :integer,
+    minimum: 0,
+    nullable: true,
+    description:
+      "ADR-890: how many clients the business has (box members of a box; every client of an independent coach). Null unless the business chose to show it."
+  }
 
   defp photo do
     %Schema{
@@ -117,6 +130,7 @@ defmodule PaleeWeb.Schemas.Social do
         profile: profile(),
         published_at: %Schema{type: :string, format: :"date-time", nullable: true},
         followers_count: %Schema{type: :integer},
+        member_count: @member_count,
         joining: %Schema{
           type: :object,
           description:
@@ -722,6 +736,7 @@ defmodule PaleeWeb.Schemas.Social do
         provider_kind: %Schema{type: :string, enum: ~w(gym coach)},
         neighbourhood: %Schema{type: :string, nullable: true},
         city: %Schema{type: :string, nullable: true},
+        member_count: @member_count,
         my_status: status(),
         my_join: join_status()
       },

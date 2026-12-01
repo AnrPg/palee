@@ -32,11 +32,11 @@ The setup recipes (CP-H2, same ADR) set most of the «Derive» rows in one step 
 
 | Verdict | Count | What it means for the screen |
 |---|---|---|
-| Basic | 18 | The main settings screen |
+| Basic | 19 | The main settings screen |
 | Advanced | 40 | One «Προχωρημένα» section per area, closed by default |
 | Derive | 9 | Set by the app or by a setup recipe |
 | Remove (UI) | 4 | Hidden from owners; kept for the Palee team or internal use |
-| **Total business settings** | **71** | including the 5 class-type fields (§J); plus ≈50 per-package fields (§K) |
+| **Total business settings** | **72** | including the 5 class-type fields (§J); plus ≈50 per-package fields (§K) |
 
 The counts are checked by `test/palee/setup/domain/settings_catalog_test.exs` against the catalog in
 code, so this table and the code cannot drift apart.
@@ -57,6 +57,7 @@ Table `organization_settings` (columns, and the `settings` JSON map for keys bel
 | `branding.logo` | `brand_logo_object_key`; logo upload (ADR-121) | none | Owner, once | **Basic** |
 | `branding.primary_color` | `brand_primary_color` | Palee palette | Owner, rarely | **Derive** (from the logo, `BrandPalette`), editable in «Προχωρημένα» |
 | `provider.kind` | `organizations.provider_kind`; `PATCH /admin/settings` `provider` (ADR-162) | `gym` | Owner, once | **Derive** (from the setup recipe; «Ανεξάρτητος coach» sets `coach`) |
+| `public_page.show_member_count` | `organization_settings.show_member_count`; `PATCH /admin/settings` `public_page` (ADR-890) | `false` | Owner or admin | **Basic** (visitors see the client count only when on) |
 | `access.role_grants` | `settings["role_grants"]`; `PUT /admin/role-access/:role` | none (role defaults, ADR-099) | Owner of a box with front desk staff | **Advanced** |
 | `join_link.member` | `settings["join_link"]`; `PUT /api/org/:slug/join-link` (ADR-216) | off | Owner, once | **Basic** |
 | `join_link.athlete` | `settings["join_link"]` | off | Coach with remote athletes | **Advanced** |

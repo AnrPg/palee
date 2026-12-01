@@ -22633,5 +22633,17 @@
     "staffDeclineNamed": "Refuser la demande de {name}",
     "chooseTitle": "Comment vas-tu t'entraîner ?",
     "allPackages": "Tous les forfaits"
+  },
+  "MemberCount": {
+    "gym": "{count, plural, one {# membre de la box} other {# membres de la box}}",
+    "coach": "{count, plural, one {# client} other {# clients}}"
+  },
+  "PublicPageSettings": {
+    "title": "Page publique",
+    "description": "Ce que les visiteurs voient sur ta page publique et tes cartes",
+    "showMemberCount": "Afficher le nombre de membres de la box sur la page publique",
+    "showMemberCountHint": "Le nombre apparaît sur la page publique de la box et sur ses cartes dans la recherche et Autour de moi. Le staff et les invités ne comptent pas.",
+    "showClientCount": "Afficher le nombre de clients sur la page publique",
+    "showClientCountHint": "Le nombre apparaît sur ta page publique et sur tes cartes dans la recherche et Autour de moi. Tous tes clients comptent, en présentiel et en ligne."
   }
 }

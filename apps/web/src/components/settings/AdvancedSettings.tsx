@@ -43,6 +43,7 @@ export const DEFAULT_VERDICTS: Record<string, SettingVerdict> = {
   "branding.logo": "basic",
   "branding.primary_color": "derive",
   "provider.kind": "derive",
+  "public_page.show_member_count": "basic",
   "access.role_grants": "advanced",
   "join_link.member": "basic",
   "join_link.athlete": "advanced",

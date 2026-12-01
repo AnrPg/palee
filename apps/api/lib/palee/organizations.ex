@@ -673,6 +673,24 @@ defmodule Palee.Organizations do
   def update_workout_settings(context, params),
     do: Palee.Organizations.Commands.UpdateWorkoutSettings.call(context, params)
 
+  @doc "ADR-890: what the public page shows of the business itself (`show_member_count`)."
+  def get_public_page_settings(context),
+    do: Palee.Organizations.Queries.GetPublicPageSettings.call(context)
+
+  def update_public_page_settings(context, params),
+    do: Palee.Organizations.Commands.UpdatePublicPageSettings.call(context, params)
+
+  @doc """
+  ADR-890: how many clients each published, live business has, for visitors.
+  Only businesses that chose to show it are in the map; the database decides.
+  """
+  def public_member_counts(organization_ids) when is_list(organization_ids),
+    do: Palee.Organizations.PublicProfileStore.public_member_counts(organization_ids)
+
+  @doc "ADR-890: one business's public client count, nil while it keeps it hidden."
+  def public_member_count(organization_id) when is_binary(organization_id),
+    do: [organization_id] |> public_member_counts() |> Map.get(organization_id)
+
   def get_onboarding_state(context),
     do: Palee.Organizations.Queries.GetOnboardingState.call(context)
 

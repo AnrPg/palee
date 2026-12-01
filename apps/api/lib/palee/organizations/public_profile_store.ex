@@ -34,4 +34,7 @@ defmodule Palee.Organizations.PublicProfileStore do
 
   @impl true
   def search_public_boxes(terms, limit), do: adapter().search_public_boxes(terms, limit)
+
+  @impl true
+  def public_member_counts(organization_ids), do: adapter().public_member_counts(organization_ids)
 end

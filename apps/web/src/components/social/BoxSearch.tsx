@@ -38,6 +38,7 @@ export function useBoxSearch(term: string) {
  */
 export function BoxResultRow({ box }: { box: BoxSearchResult }) {
   const tProviders = useTranslations("Providers");
+  const tCount = useTranslations("MemberCount");
   const place = box.neighbourhood || box.city;
   return (
     <li className={`${itemRow} rounded-3xl p-3`} style={{ background: "var(--panel)", border: "1px solid var(--border)" }}>
@@ -46,7 +47,16 @@ export function BoxResultRow({ box }: { box: BoxSearchResult }) {
         <span className="min-w-0">
           <span className="block truncate font-bold" style={{ color: "var(--text)" }}>{box.name}</span>
           <span className="flex min-w-0 items-center gap-1.5 text-xs" style={{ color: "var(--dim)" }}>
-            <span className="truncate">{[tProviders(`kind.${box.provider_kind}`), place].filter(Boolean).join(" · ")}</span>
+            <span className="truncate">
+              {[
+                tProviders(`kind.${box.provider_kind}`),
+                place,
+                // ADR-890: only when the business chose to show it.
+                typeof box.member_count === "number" ? tCount(box.provider_kind, { count: box.member_count }) : null,
+              ]
+                .filter(Boolean)
+                .join(" · ")}
+            </span>
             <BoxRelationChip status={box.my_join} kind={box.provider_kind} />
           </span>
         </span>

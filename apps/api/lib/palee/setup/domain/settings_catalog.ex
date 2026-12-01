@@ -26,6 +26,7 @@ defmodule Palee.Setup.Domain.SettingsCatalog do
     {"branding.logo", :basic, nil, false},
     {"branding.primary_color", :derive, nil, false},
     {"provider.kind", :derive, "gym", true},
+    {"public_page.show_member_count", :basic, false, false},
     {"access.role_grants", :advanced, %{}, true},
     {"join_link.member", :basic, false, false},
     {"join_link.athlete", :advanced, false, false},

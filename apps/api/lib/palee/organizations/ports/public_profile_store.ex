@@ -17,4 +17,9 @@ defmodule Palee.Organizations.Ports.PublicProfileStore do
   # ADR-221: published, live businesses whose name, brand name or slug holds
   # one of the folded `terms`, word starts first.
   @callback search_public_boxes(terms :: [String.t()], limit :: pos_integer()) :: [map()]
+  # ADR-890: how many clients each published, live business has, only for
+  # those that chose to show it (the others are absent from the map).
+  @callback public_member_counts(organization_ids :: [String.t()]) :: %{
+              String.t() => non_neg_integer()
+            }
 end

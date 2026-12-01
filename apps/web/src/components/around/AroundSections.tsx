@@ -100,8 +100,14 @@ export function AroundEventRow({ item }: { item: AroundEventItem }) {
 export function AroundBoxRow({ item }: { item: AroundBoxItem }) {
   const t = useTranslations("Around");
   const tags = useTranslations("BoxTags");
+  const tCount = useTranslations("MemberCount");
   const { box } = item;
-  const line = [box.neighbourhood ?? box.city, ...box.disciplines.slice(0, 2).map((key) => tags(["discipline", key].join(".")))]
+  const line = [
+    box.neighbourhood ?? box.city,
+    ...box.disciplines.slice(0, 2).map((key) => tags(["discipline", key].join("."))),
+    // ADR-890: only when the business chose to show it.
+    typeof box.member_count === "number" ? tCount(box.provider_kind === "coach" ? "coach" : "gym", { count: box.member_count }) : null,
+  ]
     .filter(Boolean)
     .join(" · ");
   return (

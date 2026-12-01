@@ -13,7 +13,7 @@ defmodule Palee.Application.Undo.Settings.Box do
   alias Palee.Application.Undo.Settings.Fields
   alias Palee.{Organizations, Undo}
 
-  @sections ~w(gamification finance scheduling workouts)
+  @sections ~w(gamification finance scheduling workouts public_page)
   @row_fields ~w(id inserted_at updated_at organization_id)
   @ai_fields ~w(scaling_enabled voice_enabled model)
 
@@ -30,7 +30,10 @@ defmodule Palee.Application.Undo.Settings.Box do
 
   @doc "The settings screen as plain maps per section (and the provider kind)."
   def snapshot(payload) do
-    plain = Fields.plain(Map.take(payload, [:gamification, :finance, :scheduling, :workouts]))
+    plain =
+      Fields.plain(
+        Map.take(payload, [:gamification, :finance, :scheduling, :workouts, :public_page])
+      )
 
     @sections
     |> Map.new(&{&1, Map.drop(Map.get(plain, &1) || %{}, @row_fields)})

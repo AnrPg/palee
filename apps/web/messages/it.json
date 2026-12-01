@@ -22633,5 +22633,17 @@
     "staffDeclineNamed": "Rifiuta la richiesta di {name}",
     "chooseTitle": "Come ti allenerai?",
     "allPackages": "Tutti i pacchetti"
+  },
+  "MemberCount": {
+    "gym": "{count, plural, one {# membro del box} other {# membri del box}}",
+    "coach": "{count, plural, one {# cliente} other {# clienti}}"
+  },
+  "PublicPageSettings": {
+    "title": "Pagina pubblica",
+    "description": "Cosa vedono i visitatori sulla tua pagina pubblica e sulle tue schede",
+    "showMemberCount": "Mostra il numero di membri del box sulla pagina pubblica",
+    "showMemberCountHint": "Il numero appare sulla pagina pubblica del box e sulle sue schede nella ricerca e in Intorno a me. Lo staff e gli ospiti non contano.",
+    "showClientCount": "Mostra il numero di clienti sulla pagina pubblica",
+    "showClientCountHint": "Il numero appare sulla tua pagina pubblica e sulle tue schede nella ricerca e in Intorno a me. Contano tutti i tuoi clienti, in presenza e online."
   }
 }

@@ -261,6 +261,16 @@ defmodule Palee.Application.AroundMe do
       |> Enum.map(&%{organization_id: &1.organization_id, cover_media_id: cover_id(&1)})
       |> BoxPhotoCovers.urls()
 
+    # ADR-890: a count only for businesses that chose to show it, with the
+    # kind that names it (box members of a box, clients of a coach).
+    counts = rows |> Enum.map(& &1.organization_id) |> Organizations.public_member_counts()
+
+    kinds =
+      counts
+      |> Map.keys()
+      |> Organizations.public_boxes()
+      |> Map.new(&{&1.organization_id, &1.provider_kind})
+
     Enum.map(rows, fn row ->
       snapshot = row.snapshot
       cover = cover_id(row)
@@ -282,7 +292,9 @@ defmodule Palee.Application.AroundMe do
           audiences: snapshot["audiences"] || [],
           languages: snapshot["languages"] || [],
           amenities: snapshot["amenities"] || [],
-          takes_trials: row.takes_trials
+          takes_trials: row.takes_trials,
+          member_count: Map.get(counts, row.organization_id),
+          provider_kind: Map.get(kinds, row.organization_id, "gym")
         }
       }
     end)

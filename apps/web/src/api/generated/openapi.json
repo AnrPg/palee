@@ -4312,6 +4312,12 @@
           "longitude": {
             "type": "number"
           },
+          "member_count": {
+            "description": "ADR-890: how many clients the business has; null unless it chose to show it",
+            "minimum": 0,
+            "nullable": true,
+            "type": "integer"
+          },
           "name": {
             "type": "string"
           },
@@ -4325,6 +4331,13 @@
           },
           "primary_color": {
             "nullable": true,
+            "type": "string"
+          },
+          "provider_kind": {
+            "enum": [
+              "gym",
+              "coach"
+            ],
             "type": "string"
           },
           "slug": {
@@ -4395,6 +4408,12 @@
               "longitude": {
                 "type": "number"
               },
+              "member_count": {
+                "description": "ADR-890: how many clients the business has; null unless it chose to show it",
+                "minimum": 0,
+                "nullable": true,
+                "type": "integer"
+              },
               "name": {
                 "type": "string"
               },
@@ -4408,6 +4427,13 @@
               },
               "primary_color": {
                 "nullable": true,
+                "type": "string"
+              },
+              "provider_kind": {
+                "enum": [
+                  "gym",
+                  "coach"
+                ],
                 "type": "string"
               },
               "slug": {
@@ -4495,6 +4521,12 @@
                     "longitude": {
                       "type": "number"
                     },
+                    "member_count": {
+                      "description": "ADR-890: how many clients the business has; null unless it chose to show it",
+                      "minimum": 0,
+                      "nullable": true,
+                      "type": "integer"
+                    },
                     "name": {
                       "type": "string"
                     },
@@ -4508,6 +4540,13 @@
                     },
                     "primary_color": {
                       "nullable": true,
+                      "type": "string"
+                    },
+                    "provider_kind": {
+                      "enum": [
+                        "gym",
+                        "coach"
+                      ],
                       "type": "string"
                     },
                     "slug": {
@@ -7134,6 +7173,12 @@
                         "longitude": {
                           "type": "number"
                         },
+                        "member_count": {
+                          "description": "ADR-890: how many clients the business has; null unless it chose to show it",
+                          "minimum": 0,
+                          "nullable": true,
+                          "type": "integer"
+                        },
                         "name": {
                           "type": "string"
                         },
@@ -7147,6 +7192,13 @@
                         },
                         "primary_color": {
                           "nullable": true,
+                          "type": "string"
+                        },
+                        "provider_kind": {
+                          "enum": [
+                            "gym",
+                            "coach"
+                          ],
                           "type": "string"
                         },
                         "slug": {
@@ -11364,6 +11416,12 @@
                             "longitude": {
                               "type": "number"
                             },
+                            "member_count": {
+                              "description": "ADR-890: how many clients the business has; null unless it chose to show it",
+                              "minimum": 0,
+                              "nullable": true,
+                              "type": "integer"
+                            },
                             "name": {
                               "type": "string"
                             },
@@ -11377,6 +11435,13 @@
                             },
                             "primary_color": {
                               "nullable": true,
+                              "type": "string"
+                            },
+                            "provider_kind": {
+                              "enum": [
+                                "gym",
+                                "coach"
+                              ],
                               "type": "string"
                             },
                             "slug": {
@@ -13361,6 +13426,12 @@
                         "longitude": {
                           "type": "number"
                         },
+                        "member_count": {
+                          "description": "ADR-890: how many clients the business has; null unless it chose to show it",
+                          "minimum": 0,
+                          "nullable": true,
+                          "type": "integer"
+                        },
                         "name": {
                           "type": "string"
                         },
@@ -13374,6 +13445,13 @@
                         },
                         "primary_color": {
                           "nullable": true,
+                          "type": "string"
+                        },
+                        "provider_kind": {
+                          "enum": [
+                            "gym",
+                            "coach"
+                          ],
                           "type": "string"
                         },
                         "slug": {
@@ -20208,6 +20286,14 @@
                 "nullable": true,
                 "type": "string"
               },
+              "provider_kind": {
+                "description": "ADR-170: a box or an independent coach",
+                "enum": [
+                  "gym",
+                  "coach"
+                ],
+                "type": "string"
+              },
               "slug": {
                 "description": "Canonical slug; redirect when it differs",
                 "type": "string"
@@ -20500,6 +20586,14 @@
                     "nullable": true,
                     "type": "string"
                   },
+                  "provider_kind": {
+                    "description": "ADR-170: a box or an independent coach",
+                    "enum": [
+                      "gym",
+                      "coach"
+                    ],
+                    "type": "string"
+                  },
                   "slug": {
                     "description": "Canonical slug; redirect when it differs",
                     "type": "string"
@@ -20702,6 +20796,14 @@
                     },
                     "primary_color": {
                       "nullable": true,
+                      "type": "string"
+                    },
+                    "provider_kind": {
+                      "description": "ADR-170: a box or an independent coach",
+                      "enum": [
+                        "gym",
+                        "coach"
+                      ],
                       "type": "string"
                     },
                     "slug": {
@@ -26976,6 +27078,12 @@
                   "nullable": true,
                   "type": "string"
                 },
+                "member_count": {
+                  "description": "ADR-890: how many clients the business has (box members of a box; every client of an independent coach). Null unless the business chose to show it.",
+                  "minimum": 0,
+                  "nullable": true,
+                  "type": "integer"
+                },
                 "my_join": {
                   "description": "none: may join; requested: their request waits; member or staff: no «Γίνε μέλος»",
                   "enum": [
@@ -27050,6 +27158,12 @@
           "logo_url": {
             "nullable": true,
             "type": "string"
+          },
+          "member_count": {
+            "description": "ADR-890: how many clients the business has (box members of a box; every client of an independent coach). Null unless the business chose to show it.",
+            "minimum": 0,
+            "nullable": true,
+            "type": "integer"
           },
           "my_join": {
             "description": "none: may join; requested: their request waits; member or staff: no «Γίνε μέλος»",
@@ -69062,6 +69176,14 @@
                     "nullable": true,
                     "type": "string"
                   },
+                  "provider_kind": {
+                    "description": "ADR-170: a box or an independent coach",
+                    "enum": [
+                      "gym",
+                      "coach"
+                    ],
+                    "type": "string"
+                  },
                   "slug": {
                     "description": "Canonical slug; redirect when it differs",
                     "type": "string"
@@ -69284,6 +69406,14 @@
                       },
                       "primary_color": {
                         "nullable": true,
+                        "type": "string"
+                      },
+                      "provider_kind": {
+                        "description": "ADR-170: a box or an independent coach",
+                        "enum": [
+                          "gym",
+                          "coach"
+                        ],
                         "type": "string"
                       },
                       "slug": {
@@ -69516,6 +69646,14 @@
                         },
                         "primary_color": {
                           "nullable": true,
+                          "type": "string"
+                        },
+                        "provider_kind": {
+                          "description": "ADR-170: a box or an independent coach",
+                          "enum": [
+                            "gym",
+                            "coach"
+                          ],
                           "type": "string"
                         },
                         "slug": {
@@ -92120,6 +92258,14 @@
             "nullable": true,
             "type": "string"
           },
+          "provider_kind": {
+            "description": "ADR-170: a box or an independent coach",
+            "enum": [
+              "gym",
+              "coach"
+            ],
+            "type": "string"
+          },
           "slug": {
             "description": "Canonical slug; redirect when it differs",
             "type": "string"
@@ -92373,6 +92519,14 @@
               },
               "primary_color": {
                 "nullable": true,
+                "type": "string"
+              },
+              "provider_kind": {
+                "description": "ADR-170: a box or an independent coach",
+                "enum": [
+                  "gym",
+                  "coach"
+                ],
                 "type": "string"
               },
               "slug": {
@@ -93506,6 +93660,14 @@
                 "nullable": true,
                 "type": "string"
               },
+              "provider_kind": {
+                "description": "ADR-170: a box or an independent coach",
+                "enum": [
+                  "gym",
+                  "coach"
+                ],
+                "type": "string"
+              },
               "slug": {
                 "description": "Canonical slug; redirect when it differs",
                 "type": "string"
@@ -93599,6 +93761,12 @@
               "type": "object"
             },
             "type": "array"
+          },
+          "member_count": {
+            "description": "ADR-890: how many clients the business has (box members of a box; every client of an independent coach). Null unless the business chose to show it.",
+            "minimum": 0,
+            "nullable": true,
+            "type": "integer"
           },
           "open_clubs": {
             "description": "The box's open clubs (ADR-143, board 7 Q6)",
@@ -94070,6 +94238,14 @@
               },
               "primary_color": {
                 "nullable": true,
+                "type": "string"
+              },
+              "provider_kind": {
+                "description": "ADR-170: a box or an independent coach",
+                "enum": [
+                  "gym",
+                  "coach"
+                ],
                 "type": "string"
               },
               "slug": {
@@ -126728,6 +126904,14 @@
                         "nullable": true,
                         "type": "string"
                       },
+                      "provider_kind": {
+                        "description": "ADR-170: a box or an independent coach",
+                        "enum": [
+                          "gym",
+                          "coach"
+                        ],
+                        "type": "string"
+                      },
                       "slug": {
                         "description": "Canonical slug; redirect when it differs",
                         "type": "string"
@@ -126905,6 +127089,14 @@
                       },
                       "primary_color": {
                         "nullable": true,
+                        "type": "string"
+                      },
+                      "provider_kind": {
+                        "description": "ADR-170: a box or an independent coach",
+                        "enum": [
+                          "gym",
+                          "coach"
+                        ],
                         "type": "string"
                       },
                       "slug": {
@@ -135400,6 +135592,12 @@
                                       "longitude": {
                                         "type": "number"
                                       },
+                                      "member_count": {
+                                        "description": "ADR-890: how many clients the business has; null unless it chose to show it",
+                                        "minimum": 0,
+                                        "nullable": true,
+                                        "type": "integer"
+                                      },
                                       "name": {
                                         "type": "string"
                                       },
@@ -135413,6 +135611,13 @@
                                       },
                                       "primary_color": {
                                         "nullable": true,
+                                        "type": "string"
+                                      },
+                                      "provider_kind": {
+                                        "enum": [
+                                          "gym",
+                                          "coach"
+                                        ],
                                         "type": "string"
                                       },
                                       "slug": {
@@ -138183,6 +138388,12 @@
                                   "longitude": {
                                     "type": "number"
                                   },
+                                  "member_count": {
+                                    "description": "ADR-890: how many clients the business has; null unless it chose to show it",
+                                    "minimum": 0,
+                                    "nullable": true,
+                                    "type": "integer"
+                                  },
                                   "name": {
                                     "type": "string"
                                   },
@@ -138196,6 +138407,13 @@
                                   },
                                   "primary_color": {
                                     "nullable": true,
+                                    "type": "string"
+                                  },
+                                  "provider_kind": {
+                                    "enum": [
+                                      "gym",
+                                      "coach"
+                                    ],
                                     "type": "string"
                                   },
                                   "slug": {
@@ -145401,6 +145619,12 @@
                             "nullable": true,
                             "type": "string"
                           },
+                          "member_count": {
+                            "description": "ADR-890: how many clients the business has (box members of a box; every client of an independent coach). Null unless the business chose to show it.",
+                            "minimum": 0,
+                            "nullable": true,
+                            "type": "integer"
+                          },
                           "my_join": {
                             "description": "none: may join; requested: their request waits; member or staff: no «Γίνε μέλος»",
                             "enum": [
@@ -145721,6 +145945,14 @@
                               "nullable": true,
                               "type": "string"
                             },
+                            "provider_kind": {
+                              "description": "ADR-170: a box or an independent coach",
+                              "enum": [
+                                "gym",
+                                "coach"
+                              ],
+                              "type": "string"
+                            },
                             "slug": {
                               "description": "Canonical slug; redirect when it differs",
                               "type": "string"
@@ -145940,6 +146172,14 @@
                             },
                             "primary_color": {
                               "nullable": true,
+                              "type": "string"
+                            },
+                            "provider_kind": {
+                              "description": "ADR-170: a box or an independent coach",
+                              "enum": [
+                                "gym",
+                                "coach"
+                              ],
                               "type": "string"
                             },
                             "slug": {
@@ -147789,6 +148029,14 @@
                           "nullable": true,
                           "type": "string"
                         },
+                        "provider_kind": {
+                          "description": "ADR-170: a box or an independent coach",
+                          "enum": [
+                            "gym",
+                            "coach"
+                          ],
+                          "type": "string"
+                        },
                         "slug": {
                           "description": "Canonical slug; redirect when it differs",
                           "type": "string"
@@ -148824,6 +149072,14 @@
                           "nullable": true,
                           "type": "string"
                         },
+                        "provider_kind": {
+                          "description": "ADR-170: a box or an independent coach",
+                          "enum": [
+                            "gym",
+                            "coach"
+                          ],
+                          "type": "string"
+                        },
                         "slug": {
                           "description": "Canonical slug; redirect when it differs",
                           "type": "string"
@@ -149359,6 +149615,14 @@
                                 },
                                 "primary_color": {
                                   "nullable": true,
+                                  "type": "string"
+                                },
+                                "provider_kind": {
+                                  "description": "ADR-170: a box or an independent coach",
+                                  "enum": [
+                                    "gym",
+                                    "coach"
+                                  ],
                                   "type": "string"
                                 },
                                 "slug": {
@@ -160962,6 +161226,14 @@
                               },
                               "primary_color": {
                                 "nullable": true,
+                                "type": "string"
+                              },
+                              "provider_kind": {
+                                "description": "ADR-170: a box or an independent coach",
+                                "enum": [
+                                  "gym",
+                                  "coach"
+                                ],
                                 "type": "string"
                               },
                               "slug": {
@@ -201231,6 +201503,14 @@
                                     "nullable": true,
                                     "type": "string"
                                   },
+                                  "provider_kind": {
+                                    "description": "ADR-170: a box or an independent coach",
+                                    "enum": [
+                                      "gym",
+                                      "coach"
+                                    ],
+                                    "type": "string"
+                                  },
                                   "slug": {
                                     "description": "Canonical slug; redirect when it differs",
                                     "type": "string"
@@ -201497,6 +201777,14 @@
                                 },
                                 "primary_color": {
                                   "nullable": true,
+                                  "type": "string"
+                                },
+                                "provider_kind": {
+                                  "description": "ADR-170: a box or an independent coach",
+                                  "enum": [
+                                    "gym",
+                                    "coach"
+                                  ],
                                   "type": "string"
                                 },
                                 "slug": {
@@ -201793,6 +202081,14 @@
                                 },
                                 "primary_color": {
                                   "nullable": true,
+                                  "type": "string"
+                                },
+                                "provider_kind": {
+                                  "description": "ADR-170: a box or an independent coach",
+                                  "enum": [
+                                    "gym",
+                                    "coach"
+                                  ],
                                   "type": "string"
                                 },
                                 "slug": {
@@ -202108,6 +202404,14 @@
                                   "nullable": true,
                                   "type": "string"
                                 },
+                                "provider_kind": {
+                                  "description": "ADR-170: a box or an independent coach",
+                                  "enum": [
+                                    "gym",
+                                    "coach"
+                                  ],
+                                  "type": "string"
+                                },
                                 "slug": {
                                   "description": "Canonical slug; redirect when it differs",
                                   "type": "string"
@@ -202285,6 +202589,14 @@
                                 },
                                 "primary_color": {
                                   "nullable": true,
+                                  "type": "string"
+                                },
+                                "provider_kind": {
+                                  "description": "ADR-170: a box or an independent coach",
+                                  "enum": [
+                                    "gym",
+                                    "coach"
+                                  ],
                                   "type": "string"
                                 },
                                 "slug": {
@@ -320629,6 +320941,19 @@
                       ],
                       "type": "object"
                     },
+                    "public_page": {
+                      "description": "ADR-890: what the public page shows of the business itself",
+                      "properties": {
+                        "show_member_count": {
+                          "description": "ADR-890: visitors see how many clients the business has (box members of a box; every client of an independent coach) on its public page and cards. Off by default.",
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "show_member_count"
+                      ],
+                      "type": "object"
+                    },
                     "scheduling": {
                       "properties": {
                         "default_auto_approve": {
@@ -320801,6 +321126,7 @@
                     "finance",
                     "gamification",
                     "provider",
+                    "public_page",
                     "scheduling",
                     "workouts"
                   ],
@@ -320925,6 +321251,15 @@
                           "coach"
                         ],
                         "type": "string"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "public_page": {
+                    "properties": {
+                      "show_member_count": {
+                        "description": "ADR-890: visitors see how many clients the business has (box members of a box; every client of an independent coach) on its public page and cards. Off by default.",
+                        "type": "boolean"
                       }
                     },
                     "type": "object"
@@ -321207,6 +321542,19 @@
                       ],
                       "type": "object"
                     },
+                    "public_page": {
+                      "description": "ADR-890: what the public page shows of the business itself",
+                      "properties": {
+                        "show_member_count": {
+                          "description": "ADR-890: visitors see how many clients the business has (box members of a box; every client of an independent coach) on its public page and cards. Off by default.",
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "show_member_count"
+                      ],
+                      "type": "object"
+                    },
                     "scheduling": {
                       "properties": {
                         "default_auto_approve": {
@@ -321379,6 +321727,7 @@
                     "finance",
                     "gamification",
                     "provider",
+                    "public_page",
                     "scheduling",
                     "workouts"
                   ],
@@ -464651,6 +465000,14 @@
                           "nullable": true,
                           "type": "string"
                         },
+                        "provider_kind": {
+                          "description": "ADR-170: a box or an independent coach",
+                          "enum": [
+                            "gym",
+                            "coach"
+                          ],
+                          "type": "string"
+                        },
                         "slug": {
                           "description": "Canonical slug; redirect when it differs",
                           "type": "string"
@@ -464744,6 +465101,12 @@
                         "type": "object"
                       },
                       "type": "array"
+                    },
+                    "member_count": {
+                      "description": "ADR-890: how many clients the business has (box members of a box; every client of an independent coach). Null unless the business chose to show it.",
+                      "minimum": 0,
+                      "nullable": true,
+                      "type": "integer"
                     },
                     "open_clubs": {
                       "description": "The box's open clubs (ADR-143, board 7 Q6)",

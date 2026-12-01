@@ -199,7 +199,15 @@ defmodule PaleeWeb.Schemas.Around do
         audiences: strings(),
         languages: strings(),
         amenities: strings(),
-        takes_trials: %Schema{type: :boolean}
+        takes_trials: %Schema{type: :boolean},
+        member_count: %Schema{
+          type: :integer,
+          minimum: 0,
+          nullable: true,
+          description:
+            "ADR-890: how many clients the business has; null unless it chose to show it"
+        },
+        provider_kind: %Schema{type: :string, enum: ~w(gym coach)}
       },
       [
         :organization_id,

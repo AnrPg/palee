@@ -23215,11 +23215,15 @@ export interface components {
             latitude: number;
             logo_url?: string | null;
             longitude: number;
+            /** @description ADR-890: how many clients the business has; null unless it chose to show it */
+            member_count?: number | null;
             name: string;
             neighbourhood?: string | null;
             /** Format: uuid */
             organization_id: string;
             primary_color?: string | null;
+            /** @enum {string} */
+            provider_kind?: "gym" | "coach";
             slug: string;
             takes_trials: boolean;
         };
@@ -23236,11 +23240,15 @@ export interface components {
                 latitude: number;
                 logo_url?: string | null;
                 longitude: number;
+                /** @description ADR-890: how many clients the business has; null unless it chose to show it */
+                member_count?: number | null;
                 name: string;
                 neighbourhood?: string | null;
                 /** Format: uuid */
                 organization_id: string;
                 primary_color?: string | null;
+                /** @enum {string} */
+                provider_kind?: "gym" | "coach";
                 slug: string;
                 takes_trials: boolean;
             };
@@ -23261,11 +23269,15 @@ export interface components {
                     latitude: number;
                     logo_url?: string | null;
                     longitude: number;
+                    /** @description ADR-890: how many clients the business has; null unless it chose to show it */
+                    member_count?: number | null;
                     name: string;
                     neighbourhood?: string | null;
                     /** Format: uuid */
                     organization_id: string;
                     primary_color?: string | null;
+                    /** @enum {string} */
+                    provider_kind?: "gym" | "coach";
                     slug: string;
                     takes_trials: boolean;
                 };
@@ -24118,11 +24130,15 @@ export interface components {
                     latitude: number;
                     logo_url?: string | null;
                     longitude: number;
+                    /** @description ADR-890: how many clients the business has; null unless it chose to show it */
+                    member_count?: number | null;
                     name: string;
                     neighbourhood?: string | null;
                     /** Format: uuid */
                     organization_id: string;
                     primary_color?: string | null;
+                    /** @enum {string} */
+                    provider_kind?: "gym" | "coach";
                     slug: string;
                     takes_trials: boolean;
                 };
@@ -25453,11 +25469,15 @@ export interface components {
                             latitude: number;
                             logo_url?: string | null;
                             longitude: number;
+                            /** @description ADR-890: how many clients the business has; null unless it chose to show it */
+                            member_count?: number | null;
                             name: string;
                             neighbourhood?: string | null;
                             /** Format: uuid */
                             organization_id: string;
                             primary_color?: string | null;
+                            /** @enum {string} */
+                            provider_kind?: "gym" | "coach";
                             slug: string;
                             takes_trials: boolean;
                         };
@@ -26102,11 +26122,15 @@ export interface components {
                         latitude: number;
                         logo_url?: string | null;
                         longitude: number;
+                        /** @description ADR-890: how many clients the business has; null unless it chose to show it */
+                        member_count?: number | null;
                         name: string;
                         neighbourhood?: string | null;
                         /** Format: uuid */
                         organization_id: string;
                         primary_color?: string | null;
+                        /** @enum {string} */
+                        provider_kind?: "gym" | "coach";
                         slug: string;
                         takes_trials: boolean;
                     };
@@ -28278,6 +28302,11 @@ export interface components {
                 /** Format: uuid */
                 organization_id: string;
                 primary_color?: string | null;
+                /**
+                 * @description ADR-170: a box or an independent coach
+                 * @enum {string}
+                 */
+                provider_kind?: "gym" | "coach";
                 /** @description Canonical slug; redirect when it differs */
                 slug: string;
             };
@@ -28374,6 +28403,11 @@ export interface components {
                     /** Format: uuid */
                     organization_id: string;
                     primary_color?: string | null;
+                    /**
+                     * @description ADR-170: a box or an independent coach
+                     * @enum {string}
+                     */
+                    provider_kind?: "gym" | "coach";
                     /** @description Canonical slug; redirect when it differs */
                     slug: string;
                 };
@@ -28437,6 +28471,11 @@ export interface components {
                     /** Format: uuid */
                     organization_id: string;
                     primary_color?: string | null;
+                    /**
+                     * @description ADR-170: a box or an independent coach
+                     * @enum {string}
+                     */
+                    provider_kind?: "gym" | "coach";
                     /** @description Canonical slug; redirect when it differs */
                     slug: string;
                 };
@@ -30097,6 +30136,8 @@ export interface components {
             boxes: {
                 city?: string | null;
                 logo_url?: string | null;
+                /** @description ADR-890: how many clients the business has (box members of a box; every client of an independent coach). Null unless the business chose to show it. */
+                member_count?: number | null;
                 /**
                  * @description none: may join; requested: their request waits; member or staff: no «Γίνε μέλος»
                  * @enum {string}
@@ -30121,6 +30162,8 @@ export interface components {
         BoxSearchResult: {
             city?: string | null;
             logo_url?: string | null;
+            /** @description ADR-890: how many clients the business has (box members of a box; every client of an independent coach). Null unless the business chose to show it. */
+            member_count?: number | null;
             /**
              * @description none: may join; requested: their request waits; member or staff: no «Γίνε μέλος»
              * @enum {string}
@@ -42993,6 +43036,11 @@ export interface components {
                 /** Format: uuid */
                 organization_id: string;
                 primary_color?: string | null;
+                /**
+                 * @description ADR-170: a box or an independent coach
+                 * @enum {string}
+                 */
+                provider_kind?: "gym" | "coach";
                 /** @description Canonical slug; redirect when it differs */
                 slug: string;
             } | null;
@@ -43067,6 +43115,11 @@ export interface components {
                     /** Format: uuid */
                     organization_id: string;
                     primary_color?: string | null;
+                    /**
+                     * @description ADR-170: a box or an independent coach
+                     * @enum {string}
+                     */
+                    provider_kind?: "gym" | "coach";
                     /** @description Canonical slug; redirect when it differs */
                     slug: string;
                 } | null;
@@ -43141,6 +43194,11 @@ export interface components {
                     /** Format: uuid */
                     organization_id: string;
                     primary_color?: string | null;
+                    /**
+                     * @description ADR-170: a box or an independent coach
+                     * @enum {string}
+                     */
+                    provider_kind?: "gym" | "coach";
                     /** @description Canonical slug; redirect when it differs */
                     slug: string;
                 } | null;
@@ -49721,6 +49779,11 @@ export interface components {
             /** Format: uuid */
             organization_id: string;
             primary_color?: string | null;
+            /**
+             * @description ADR-170: a box or an independent coach
+             * @enum {string}
+             */
+            provider_kind?: "gym" | "coach";
             /** @description Canonical slug; redirect when it differs */
             slug: string;
         };
@@ -49800,6 +49863,11 @@ export interface components {
                 /** Format: uuid */
                 organization_id: string;
                 primary_color?: string | null;
+                /**
+                 * @description ADR-170: a box or an independent coach
+                 * @enum {string}
+                 */
+                provider_kind?: "gym" | "coach";
                 /** @description Canonical slug; redirect when it differs */
                 slug: string;
             };
@@ -50161,6 +50229,11 @@ export interface components {
                 /** Format: uuid */
                 organization_id: string;
                 primary_color?: string | null;
+                /**
+                 * @description ADR-170: a box or an independent coach
+                 * @enum {string}
+                 */
+                provider_kind?: "gym" | "coach";
                 /** @description Canonical slug; redirect when it differs */
                 slug: string;
             };
@@ -50188,6 +50261,8 @@ export interface components {
                     [key: string]: unknown;
                 }[] | null;
             }[];
+            /** @description ADR-890: how many clients the business has (box members of a box; every client of an independent coach). Null unless the business chose to show it. */
+            member_count?: number | null;
             /** @description The box's open clubs (ADR-143, board 7 Q6) */
             open_clubs: {
                 box?: {
@@ -50319,6 +50394,11 @@ export interface components {
                 /** Format: uuid */
                 organization_id: string;
                 primary_color?: string | null;
+                /**
+                 * @description ADR-170: a box or an independent coach
+                 * @enum {string}
+                 */
+                provider_kind?: "gym" | "coach";
                 /** @description Canonical slug; redirect when it differs */
                 slug: string;
             };
@@ -60056,6 +60136,11 @@ export interface components {
                     /** Format: uuid */
                     organization_id: string;
                     primary_color?: string | null;
+                    /**
+                     * @description ADR-170: a box or an independent coach
+                     * @enum {string}
+                     */
+                    provider_kind?: "gym" | "coach";
                     /** @description Canonical slug; redirect when it differs */
                     slug: string;
                 };
@@ -60109,6 +60194,11 @@ export interface components {
                     /** Format: uuid */
                     organization_id: string;
                     primary_color?: string | null;
+                    /**
+                     * @description ADR-170: a box or an independent coach
+                     * @enum {string}
+                     */
+                    provider_kind?: "gym" | "coach";
                     /** @description Canonical slug; redirect when it differs */
                     slug: string;
                 } | null;
@@ -62670,11 +62760,15 @@ export interface operations {
                                         latitude: number;
                                         logo_url?: string | null;
                                         longitude: number;
+                                        /** @description ADR-890: how many clients the business has; null unless it chose to show it */
+                                        member_count?: number | null;
                                         name: string;
                                         neighbourhood?: string | null;
                                         /** Format: uuid */
                                         organization_id: string;
                                         primary_color?: string | null;
+                                        /** @enum {string} */
+                                        provider_kind?: "gym" | "coach";
                                         slug: string;
                                         takes_trials: boolean;
                                     };
@@ -63586,11 +63680,15 @@ export interface operations {
                                 latitude: number;
                                 logo_url?: string | null;
                                 longitude: number;
+                                /** @description ADR-890: how many clients the business has; null unless it chose to show it */
+                                member_count?: number | null;
                                 name: string;
                                 neighbourhood?: string | null;
                                 /** Format: uuid */
                                 organization_id: string;
                                 primary_color?: string | null;
+                                /** @enum {string} */
+                                provider_kind?: "gym" | "coach";
                                 slug: string;
                                 takes_trials: boolean;
                             };
@@ -66587,6 +66685,8 @@ export interface operations {
                         boxes: {
                             city?: string | null;
                             logo_url?: string | null;
+                            /** @description ADR-890: how many clients the business has (box members of a box; every client of an independent coach). Null unless the business chose to show it. */
+                            member_count?: number | null;
                             /**
                              * @description none: may join; requested: their request waits; member or staff: no «Γίνε μέλος»
                              * @enum {string}
@@ -66669,6 +66769,11 @@ export interface operations {
                                 /** Format: uuid */
                                 organization_id: string;
                                 primary_color?: string | null;
+                                /**
+                                 * @description ADR-170: a box or an independent coach
+                                 * @enum {string}
+                                 */
+                                provider_kind?: "gym" | "coach";
                                 /** @description Canonical slug; redirect when it differs */
                                 slug: string;
                             };
@@ -66754,6 +66859,11 @@ export interface operations {
                                 /** Format: uuid */
                                 organization_id: string;
                                 primary_color?: string | null;
+                                /**
+                                 * @description ADR-170: a box or an independent coach
+                                 * @enum {string}
+                                 */
+                                provider_kind?: "gym" | "coach";
                                 /** @description Canonical slug; redirect when it differs */
                                 slug: string;
                             };
@@ -67526,6 +67636,11 @@ export interface operations {
                             /** Format: uuid */
                             organization_id: string;
                             primary_color?: string | null;
+                            /**
+                             * @description ADR-170: a box or an independent coach
+                             * @enum {string}
+                             */
+                            provider_kind?: "gym" | "coach";
                             /** @description Canonical slug; redirect when it differs */
                             slug: string;
                         };
@@ -67876,6 +67991,11 @@ export interface operations {
                             /** Format: uuid */
                             organization_id: string;
                             primary_color?: string | null;
+                            /**
+                             * @description ADR-170: a box or an independent coach
+                             * @enum {string}
+                             */
+                            provider_kind?: "gym" | "coach";
                             /** @description Canonical slug; redirect when it differs */
                             slug: string;
                         };
@@ -68058,6 +68178,11 @@ export interface operations {
                                 /** Format: uuid */
                                 organization_id: string;
                                 primary_color?: string | null;
+                                /**
+                                 * @description ADR-170: a box or an independent coach
+                                 * @enum {string}
+                                 */
+                                provider_kind?: "gym" | "coach";
                                 /** @description Canonical slug; redirect when it differs */
                                 slug: string;
                             } | null;
@@ -72586,6 +72711,11 @@ export interface operations {
                                 /** Format: uuid */
                                 organization_id: string;
                                 primary_color?: string | null;
+                                /**
+                                 * @description ADR-170: a box or an independent coach
+                                 * @enum {string}
+                                 */
+                                provider_kind?: "gym" | "coach";
                                 /** @description Canonical slug; redirect when it differs */
                                 slug: string;
                             };
@@ -87790,6 +87920,11 @@ export interface operations {
                                 /** Format: uuid */
                                 organization_id: string;
                                 primary_color?: string | null;
+                                /**
+                                 * @description ADR-170: a box or an independent coach
+                                 * @enum {string}
+                                 */
+                                provider_kind?: "gym" | "coach";
                                 /** @description Canonical slug; redirect when it differs */
                                 slug: string;
                             } | null;
@@ -87885,6 +88020,11 @@ export interface operations {
                                 /** Format: uuid */
                                 organization_id: string;
                                 primary_color?: string | null;
+                                /**
+                                 * @description ADR-170: a box or an independent coach
+                                 * @enum {string}
+                                 */
+                                provider_kind?: "gym" | "coach";
                                 /** @description Canonical slug; redirect when it differs */
                                 slug: string;
                             } | null;
@@ -88007,6 +88147,11 @@ export interface operations {
                                 /** Format: uuid */
                                 organization_id: string;
                                 primary_color?: string | null;
+                                /**
+                                 * @description ADR-170: a box or an independent coach
+                                 * @enum {string}
+                                 */
+                                provider_kind?: "gym" | "coach";
                                 /** @description Canonical slug; redirect when it differs */
                                 slug: string;
                             } | null;
@@ -88134,6 +88279,11 @@ export interface operations {
                                 /** Format: uuid */
                                 organization_id: string;
                                 primary_color?: string | null;
+                                /**
+                                 * @description ADR-170: a box or an independent coach
+                                 * @enum {string}
+                                 */
+                                provider_kind?: "gym" | "coach";
                                 /** @description Canonical slug; redirect when it differs */
                                 slug: string;
                             };
@@ -88187,6 +88337,11 @@ export interface operations {
                                 /** Format: uuid */
                                 organization_id: string;
                                 primary_color?: string | null;
+                                /**
+                                 * @description ADR-170: a box or an independent coach
+                                 * @enum {string}
+                                 */
+                                provider_kind?: "gym" | "coach";
                                 /** @description Canonical slug; redirect when it differs */
                                 slug: string;
                             } | null;
@@ -130257,6 +130412,11 @@ export interface operations {
                             /** @enum {string} */
                             kind: "gym" | "coach" | "organiser";
                         };
+                        /** @description ADR-890: what the public page shows of the business itself */
+                        public_page: {
+                            /** @description ADR-890: visitors see how many clients the business has (box members of a box; every client of an independent coach) on its public page and cards. Off by default. */
+                            show_member_count: boolean;
+                        };
                         scheduling: {
                             default_auto_approve: boolean;
                             /** @description Minutes a pending booking request waits for staff approval before it is cancelled; null waits until the class starts */
@@ -130335,6 +130495,10 @@ export interface operations {
                         /** @enum {string} */
                         kind?: "gym" | "coach";
                     };
+                    public_page?: {
+                        /** @description ADR-890: visitors see how many clients the business has (box members of a box; every client of an independent coach) on its public page and cards. Off by default. */
+                        show_member_count?: boolean;
+                    };
                     scheduling?: {
                         default_auto_approve?: boolean;
                         /** @description Minutes a pending booking request waits for staff approval before it is cancelled; null waits until the class starts */
@@ -130411,6 +130575,11 @@ export interface operations {
                             editable: boolean;
                             /** @enum {string} */
                             kind: "gym" | "coach" | "organiser";
+                        };
+                        /** @description ADR-890: what the public page shows of the business itself */
+                        public_page: {
+                            /** @description ADR-890: visitors see how many clients the business has (box members of a box; every client of an independent coach) on its public page and cards. Off by default. */
+                            show_member_count: boolean;
                         };
                         scheduling: {
                             default_auto_approve: boolean;
@@ -178107,6 +178276,11 @@ export interface operations {
                             /** Format: uuid */
                             organization_id: string;
                             primary_color?: string | null;
+                            /**
+                             * @description ADR-170: a box or an independent coach
+                             * @enum {string}
+                             */
+                            provider_kind?: "gym" | "coach";
                             /** @description Canonical slug; redirect when it differs */
                             slug: string;
                         };
@@ -178134,6 +178308,8 @@ export interface operations {
                                 [key: string]: unknown;
                             }[] | null;
                         }[];
+                        /** @description ADR-890: how many clients the business has (box members of a box; every client of an independent coach). Null unless the business chose to show it. */
+                        member_count?: number | null;
                         /** @description The box's open clubs (ADR-143, board 7 Q6) */
                         open_clubs: {
                             box?: {

@@ -22633,5 +22633,17 @@
     "staffDeclineNamed": "Anfrage von {name} ablehnen",
     "chooseTitle": "Wie wirst du trainieren?",
     "allPackages": "Alle Pakete"
+  },
+  "MemberCount": {
+    "gym": "{count, plural, one {# Box-Mitglied} other {# Box-Mitglieder}}",
+    "coach": "{count, plural, one {# Kund:in} other {# Kund:innen}}"
+  },
+  "PublicPageSettings": {
+    "title": "Öffentliche Seite",
+    "description": "Was Besucher auf deiner öffentlichen Seite und deinen Karten sehen",
+    "showMemberCount": "Anzahl der Box-Mitglieder auf der öffentlichen Seite zeigen",
+    "showMemberCountHint": "Die Zahl erscheint auf der öffentlichen Seite der Box und auf ihren Karten in der Suche und in „In meiner Nähe“. Staff und Gäste zählen nicht.",
+    "showClientCount": "Anzahl der Kund:innen auf der öffentlichen Seite zeigen",
+    "showClientCountHint": "Die Zahl erscheint auf deiner öffentlichen Seite und auf deinen Karten in der Suche und in „In meiner Nähe“. Alle Kund:innen zählen, vor Ort und online."
   }
 }

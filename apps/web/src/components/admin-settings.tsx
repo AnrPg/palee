@@ -47,6 +47,7 @@ import { ClientAccessPanel } from "@/components/invites/InviteClients";
 import { AdminOnboardingPanel } from "@/components/onboarding/Onboarding";
 import { GymTimeZoneSetting } from "@/components/admin/GymTimeZoneSetting";
 import { ProviderKindSetting } from "@/components/providers/ProviderKindSetting";
+import { MemberCountSetting } from "@/components/settings/MemberCountSetting";
 import { WodGoalsDefaultSetting } from "@/components/wod-goals/WodGoalsDefaultSetting";
 import { WodAssistantSetting } from "@/components/workouts/creation/WodAssistantSetting";
 import { WorkoutTypesSetting } from "@/components/workouts/WorkoutTypesSetting";
@@ -1044,6 +1045,16 @@ function ProviderKindSection({ token }: { token: string }) {
   );
 }
 
+// ADR-890: what the public page shows of the business itself.
+function PublicPageSection({ token }: { token: string }) {
+  const t = useTranslations("PublicPageSettings");
+  return (
+    <CollapsibleSection id="public-page" title={t("title")} description={t("description")}>
+      <MemberCountSetting token={token} />
+    </CollapsibleSection>
+  );
+}
+
 // ADR-275: the workout kinds the gym's WOD editors offer.
 function WorkoutTypesSection({ token }: { token: string }) {
   const t = useTranslations("WorkoutTypes");
@@ -1141,6 +1152,8 @@ export function AdminSettingsHub() {
             </CollapsibleSection>
 
             {levels.basic("provider.kind") ? <ProviderKindSection token={token} /> : null}
+
+            {levels.basic("public_page.show_member_count") && can(membership, "manage_settings") ? <PublicPageSection token={token} /> : null}
 
             {levels.basic("gamification.leaderboard_enabled") ? (
               <CollapsibleSection

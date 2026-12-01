@@ -87,7 +87,12 @@ export type AdminSettingsPayload = {
   provider?: ProviderSettings;
   /** ADR-163: workout-authoring defaults. */
   workouts?: WorkoutAuthoringSettings;
+  /** ADR-890: what the public page shows of the business itself. */
+  public_page?: PublicPageSettings;
 };
+
+/** ADR-890: whether visitors see how many clients the business has (off by default). */
+export type PublicPageSettings = { show_member_count: boolean };
 
 export type WorkoutAuthoringSettings = {
   /** Starting value of «Εμφάνιση στόχων στα μέλη» on a workout without goals of its own. */
@@ -106,6 +111,7 @@ export type FinanceUpdate = Partial<Pick<FinanceSettings, "payment_reminder_inte
 
 export type AdminSettingsUpdate = {
   provider?: { kind: ProviderKind };
+  public_page?: Partial<PublicPageSettings>;
   gamification?: GamificationUpdate;
   finance?: FinanceUpdate;
   workouts?: Partial<WorkoutAuthoringSettings>;

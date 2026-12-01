@@ -27,6 +27,8 @@ defmodule Palee.Application.BoxSearch do
       ids = Enum.map(boxes, & &1.organization_id)
       mine = Community.follow_statuses(context, user_id, "organization", ids)
       joins = JoinBox.statuses(user_id, ids)
+      # ADR-890: only businesses that chose to show it have a count.
+      counts = Organizations.public_member_counts(ids)
 
       {:ok,
        %{
@@ -35,6 +37,7 @@ defmodule Palee.Application.BoxSearch do
              box
              |> Map.put(:my_status, Map.get(mine, box.organization_id, "none"))
              |> Map.put(:my_join, Map.get(joins, box.organization_id, "none"))
+             |> Map.put(:member_count, Map.get(counts, box.organization_id))
            end)
        }}
     end
