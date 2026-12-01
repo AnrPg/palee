@@ -467,9 +467,10 @@ export function buildSequence(section: PlanSection, words: ShowWords = SHOW_WORD
   switch (section.flow) {
     case "sets":
       return { flow: "sets", clock: "none", capSecs: null, phases: setsPhases(ctx), interrupt, open: false };
-    case "for_time": {
+    case "for_time":
+    case "for_kilos": {
       const capSecs = secsOf(section.params.cap, "min");
-      return { flow: "for_time", clock: "up", capSecs, phases: forTimePhases(ctx, capSecs), interrupt, open: false };
+      return { flow: section.flow, clock: "up", capSecs, phases: forTimePhases(ctx, capSecs), interrupt, open: false };
     }
     case "amrap":
       return { flow: "amrap", clock: "down", capSecs: null, phases: amrapPhases(ctx), interrupt, open: true };

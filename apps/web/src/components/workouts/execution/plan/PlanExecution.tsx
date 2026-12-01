@@ -96,7 +96,7 @@ function roundLabel(t: Translate, flow: PlanFlow, step: RunStep, seq: RunSequenc
   if (step.kind !== "work" || step.interrupt) return null;
   const total = step.rounds;
   const key = flow === "sets" ? "set" : flow === "emom" || flow === "intervals" ? "interval" : "round";
-  if (flow === "for_time" && total === 1) return null;
+  if (seq.clock === "up" && total === 1) return null;
   if (total == null || (flow === "amrap" && seq.open)) return t(`${key}Open`, { n: step.round });
   return t(key, { n: step.round, total });
 }
@@ -297,7 +297,7 @@ export function PlanExecution({
         ? t("hrReached")
         : step?.kind === "rest"
           ? t("skipRest")
-          : !upcoming && !(phase && phase.secs != null && seq.flow !== "for_time")
+          : !upcoming && !(phase && phase.secs != null && seq.clock !== "up")
             ? t("finish")
             : t("next");
   const waiting = state.status !== "ready" && !done && !step;

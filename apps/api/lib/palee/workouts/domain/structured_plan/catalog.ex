@@ -26,8 +26,19 @@ defmodule Palee.Workouts.Domain.StructuredPlan.Catalog do
     },
     "for_time" => %{
       layout: :loop,
+      clock: :up,
       params: [{"rounds", :count, :smart}, {"cap", :time, :min}],
       scores: ~w(time rounds_reps),
+      structs: ~w(single superset complex),
+      mods: ~w(interrupt)
+    },
+    # ADR-880: the For Time clock (counts up, optional cap), scored by the
+    # load lifted (kg, more is better) instead of the time.
+    "for_kilos" => %{
+      layout: :loop,
+      clock: :up,
+      params: [{"rounds", :count, :smart}, {"cap", :time, :min}],
+      scores: ~w(best_load reps),
       structs: ~w(single superset complex),
       mods: ~w(interrupt)
     },
@@ -91,7 +102,17 @@ defmodule Palee.Workouts.Domain.StructuredPlan.Catalog do
   # The score a preset adds to its flow's list.
   @preset_scores %{"billat" => "distance", "death_by" => "rounds_reps", "edt" => "reps"}
 
-  def flow_keys, do: ~w(sets for_time amrap emom intervals rest)
+  def flow_keys, do: ~w(sets for_time for_kilos amrap emom intervals rest)
+
+  @doc """
+  ADR-880: whether a flow's clock counts up to an optional cap (For Time,
+  For Kilos): the section ends when its work is done, not on the clock.
+  """
+  @spec count_up?(String.t() | nil) :: boolean()
+  def count_up?(flow) when is_binary(flow),
+    do: match?(%{clock: :up}, Map.get(@flows, flow))
+
+  def count_up?(_flow), do: false
   def flow?(flow), do: Map.has_key?(@flows, flow)
   def flow(flow), do: Map.fetch!(@flows, flow)
   def layout(flow), do: flow(flow).layout

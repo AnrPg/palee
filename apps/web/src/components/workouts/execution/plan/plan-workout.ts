@@ -3,6 +3,7 @@
  * sections. A workout written in the structured editor has authoring mode
  * `structured_plan` and one `plan` (a `PlanSection`) per section.
  */
+import { FLOW_KEYS } from "@/lib/structured-plan/catalog";
 import { PLAN_VERSION, type PlanSection } from "@/lib/structured-plan/types";
 
 export const STRUCTURED_PLAN_MODE = "structured_plan";
@@ -12,7 +13,7 @@ type WorkoutLike = {
   sections?: ReadonlyArray<{ id?: string | null; name?: string | null; order?: number | null; plan?: unknown }> | null;
 };
 
-const FLOWS = new Set(["sets", "for_time", "amrap", "emom", "intervals", "rest"]);
+const FLOWS = new Set<string>(FLOW_KEYS);
 
 /** A stored plan the runner can read (shape only: the API validated its values). */
 export function isPlanSection(value: unknown): value is PlanSection {

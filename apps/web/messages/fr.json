@@ -33,6 +33,12 @@
     "cue": "Cue",
     "coachBrief": "Pour le coach"
   },
+  "VideoLink": {
+    "play": "Lire la vidéo",
+    "title": "Vidéo",
+    "openOnYouTube": "Ouvrir sur YouTube",
+    "close": "Fermer la vidéo"
+  },
   "Common": {
     "save": "Enregistrer",
     "saving": "Enregistrement…",
@@ -1908,6 +1914,7 @@
     "formatGroupRest": "Repos",
     "formatLabel_untimed": "Sans chrono",
     "formatLabel_for_time": "For Time",
+    "formatLabel_for_kilos": "For Kilos",
     "formatLabel_train_to_exhaustion": "Jusqu’à l’épuisement",
     "formatLabel_kcal_target": "Objectif kcal",
     "formatLabel_emom": "EMOM",
@@ -1928,6 +1935,8 @@
     "minutesSecondsShort": "{minutes}:{seconds}",
     "instructionForTimeWithCap": "For Time · time cap {cap}",
     "instructionForTime": "For Time",
+    "instructionForKilos": "Pour les kilos : le plus de charge possible",
+    "instructionForKilosWithCap": "Pour les kilos · limite {cap}",
     "instructionFailureWithRest": "Séries jusqu’à l’échec · {rest} de repos entre les séries",
     "instructionFailure": "Séries jusqu’à l’échec",
     "instructionCaloriesWithCap": "Machine jusqu’à {calories} kcal · time cap {cap}",
@@ -1962,6 +1971,10 @@
     "formatTooltip_for_time_trains": "Vitesse, conditionnement",
     "formatTooltip_for_time_how": "Termine toutes les répétitions ou tous les tours le plus vite possible.",
     "formatTooltip_for_time_score": "Temps",
+    "formatTooltip_for_kilos_bestFor": "Force et WOD lourds",
+    "formatTooltip_for_kilos_trains": "Force, puissance",
+    "formatTooltip_for_kilos_how": "Termine le travail avec le plus de charge possible. Le chrono monte, avec une limite facultative.",
+    "formatTooltip_for_kilos_score": "Charge (kg)",
     "formatTooltip_train_to_exhaustion_bestFor": "Hypertrophie, endurance musculaire",
     "formatTooltip_train_to_exhaustion_trains": "Endurance musculaire",
     "formatTooltip_train_to_exhaustion_how": "Pousse chaque série jusqu’à l’échec technique.",
@@ -2164,6 +2177,7 @@
     "semanticEmom": "EMOM",
     "semanticAmrap": "AMRAP",
     "semanticForTime": "For Time",
+    "semanticForKilos": "Pour les kilos",
     "semanticTabata": "Tabata",
     "semanticFixedDuration": "Durée fixe",
     "semanticRest": "Repos",
@@ -15287,6 +15301,7 @@
     "flow": {
       "sets": "Séries",
       "for_time": "For Time",
+      "for_kilos": "For Kilos",
       "amrap": "AMRAP",
       "emom": "EMOM",
       "intervals": "Intervalles",
@@ -15725,6 +15740,7 @@
     "flow": {
       "sets": "Séries",
       "for_time": "For Time",
+      "for_kilos": "For Kilos",
       "amrap": "AMRAP",
       "emom": "EMOM",
       "intervals": "Intervalles",
@@ -15733,6 +15749,7 @@
     "flowHint": {
       "sets": "sans chrono : séries avec repos entre",
       "for_time": "termine le plus vite possible",
+      "for_kilos": "soulève le plus de charge possible",
       "amrap": "le plus de tours possible dans le temps",
       "emom": "tu repars toutes les X minutes",
       "intervals": "effort et repos à rythme fixe",
@@ -15902,6 +15919,8 @@
       "amrap": "Le plus de tours possible en {dur}.",
       "forTime": "{rounds, plural, one {Une fois} other {# tours}}, le plus vite possible.",
       "forTimeCap": "{rounds, plural, one {Une fois} other {# tours}}, le plus vite possible, limite {cap}.",
+      "forKilos": "{rounds, plural, one {Une fois} other {# tours}}, avec le plus de charge possible.",
+      "forKilosCap": "{rounds, plural, one {Une fois} other {# tours}}, avec le plus de charge possible, limite {cap}.",
       "intervals": "{rounds} tours : {work} d’effort, {off} de repos.",
       "intervalsHr": "{rounds} tours : {work} d’effort, repos jusqu’à ce que ton pouls descende à {hr}.",
       "sets": "{sets} séries.",
@@ -16037,6 +16056,7 @@
     "flow": {
       "sets": "Séries",
       "for_time": "For Time",
+      "for_kilos": "For Kilos",
       "amrap": "AMRAP",
       "emom": "EMOM",
       "intervals": "Intervalles",
@@ -21366,6 +21386,7 @@
       "every": "Toutes les 2 min x 5",
       "forTime": "Pour le temps",
       "cap": "Pour le temps, limite 15",
+      "forKilos": "Pour les kilos, limite 15",
       "tabata": "Tabata",
       "intervals": "40/20 x 8",
       "deathBy": "Death by burpees"
@@ -21376,6 +21397,8 @@
       "emomOpen": "Toutes les {every}, tu recommences.",
       "forTime": "Compte le temps qu’il te faut pour finir.",
       "forTimeCap": "Compte le temps qu’il te faut pour finir. S’arrête à {time}.",
+      "forKilos": "Compte pendant que tu soulèves le plus de charge possible.",
+      "forKilosCap": "Compte pendant que tu soulèves le plus de charge possible. S’arrête à {time}.",
       "intervals": "{work} d’effort, {rest} de repos, {rounds, plural, one {# fois} other {# fois}}.",
       "deathBy": "Toutes les {every}, tu fais une répétition de plus, jusqu’à ne plus suivre."
     },

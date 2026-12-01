@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   FLOWS,
+  countsUp,
   FLOW_KEYS,
   MEASURES,
   MEASURE_KEYS,
@@ -19,11 +20,12 @@ import {
 import { fuzzy, rankItems } from "./fuzzy";
 
 describe("catalog (ADR-270)", () => {
-  it("has the six flows with the agreed defaults", () => {
-    expect(FLOW_KEYS).toEqual(["sets", "for_time", "amrap", "emom", "intervals", "rest"]);
+  it("has the seven flows with the agreed defaults", () => {
+    expect(FLOW_KEYS).toEqual(["sets", "for_time", "for_kilos", "amrap", "emom", "intervals", "rest"]);
     const dflt = (f: keyof typeof FLOWS) => Object.fromEntries(FLOWS[f].params.map((p) => [p.key, p.dflt]));
     expect(dflt("sets")).toEqual({ sets: "4", rest: "90″" });
     expect(dflt("for_time")).toEqual({ rounds: "1", cap: "" });
+    expect(dflt("for_kilos")).toEqual({ rounds: "1", cap: "" });
     expect(dflt("amrap")).toEqual({ dur: "12", rest: "" });
     expect(dflt("emom")).toEqual({ every: "1:00", times: "10" });
     expect(dflt("intervals")).toEqual({ work: "20″", off: "10″", rounds: "8" });
@@ -103,5 +105,19 @@ describe("catalog (ADR-270)", () => {
     expect(top("θανατος")).toBe("death_by");
     expect(top("δυναμη")).toBe("sets");
     expect(fuzzy("πυραμιδα", PRESETS.find((p) => p.key === "ladder")!.aliases.join(" "))).not.toBeNull();
+  });
+});
+
+describe("For Kilos (ADR-880)", () => {
+  it("runs the For Time clock and is scored by load", () => {
+    expect(FLOWS.for_kilos.clock).toBe("up");
+    expect(FLOWS.for_kilos.layout).toBe(FLOWS.for_time.layout);
+    expect(FLOWS.for_kilos.params).toEqual(FLOWS.for_time.params);
+    expect(FLOWS.for_kilos.scores[0]).toBe("best_load");
+    expect(FLOWS.for_kilos.mods).toEqual(FLOWS.for_time.mods);
+  });
+
+  it("is the only other flow that counts up", () => {
+    expect(FLOW_KEYS.filter(countsUp)).toEqual(["for_time", "for_kilos"]);
   });
 });

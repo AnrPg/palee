@@ -70,7 +70,7 @@ defmodule Palee.Execution.Domain.ProgressSnapshotter do
 
     base =
       case format do
-        "for_time" ->
+        format when format in ["for_time", "for_kilos"] ->
           reps_progress_snapshot(section_segments, state)
 
         "kcal_target" ->
@@ -133,6 +133,8 @@ defmodule Palee.Execution.Domain.ProgressSnapshotter do
               "rounds+reps" -> rounds_reps_progress_snapshot(section_segments, state)
               "reps" -> reps_final_snapshot(section_segments, state, format)
               "rounds" -> rounds_progress_snapshot(section_segments, state, "rounds")
+              # The clock cannot tell the load lifted: the athlete types it (ADR-880).
+              "load" -> nil
               _other -> generic_progress_snapshot(section_segments, state)
             end
 
@@ -405,6 +407,7 @@ defmodule Palee.Execution.Domain.ProgressSnapshotter do
   defp final_score_type(format, score_config) do
     cond do
       format in ~w(for_time kcal_target ladder_descending pyramid hrr) -> "time"
+      format == "for_kilos" -> "load"
       format == "amrap" -> "rounds+reps"
       format in ~w(edt death_by ladder_ascending train_to_exhaustion) -> "reps"
       true -> score_config[:type] || score_config["type"]

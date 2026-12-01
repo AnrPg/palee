@@ -4,6 +4,7 @@ import { configuredMapOrigins } from "@/lib/map-style";
 import { movedAdminPageRedirect } from "@/lib/marketing-routes";
 import { retiredOrganizationSlugRedirect } from "@/lib/organization-slug-alias";
 import { statusHostRewrite } from "@/lib/service-status";
+import { YOUTUBE_EMBED_ORIGIN, YOUTUBE_IMAGE_ORIGIN } from "@/lib/youtube";
 import { appPageRedirect, isAppHost, isSitePath, lookupSiteHost, SITE_TAG_ORIGINS, siteRewritePath } from "@/lib/site-host";
 
 type MediaOriginEnv = Record<string, string | undefined>;
@@ -62,13 +63,14 @@ export async function proxy(request: NextRequest) {
     // 'wasm-unsafe-eval' allows compiling WebAssembly only, not JavaScript eval.
     `script-src 'self' 'nonce-${nonce}' 'strict-dynamic' 'wasm-unsafe-eval'${development ? " 'unsafe-eval'" : ""}`,
     "style-src 'self' 'unsafe-inline'",
-    `img-src 'self' data: blob: ${mediaOrigins} ${mapOrigins}${tags ? ` ${tags.img}` : ""}`,
+    `img-src 'self' data: blob: ${mediaOrigins} ${mapOrigins} ${YOUTUBE_IMAGE_ORIGIN}${tags ? ` ${tags.img}` : ""}`,
     // ADR-157: post videos play from the media origin; compose previews a picked file from a blob.
     `media-src 'self' blob: ${mediaOrigins}`,
     "font-src 'self' data:",
     `connect-src 'self' ${mediaOrigins} ${mapOrigins} ws: wss:${tags ? ` ${tags.connect}` : ""}`,
     "worker-src 'self' blob:",
-    ...(tags ? [`frame-src 'self' ${tags.frame}`] : []),
+    // YouTube links in a WOD show their thumbnail and play in the privacy-enhanced player.
+    `frame-src 'self' ${YOUTUBE_EMBED_ORIGIN}${tags ? ` ${tags.frame}` : ""}`,
     "manifest-src 'self'",
     "object-src 'none'",
     "base-uri 'self'",

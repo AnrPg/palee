@@ -392,4 +392,56 @@ defmodule Palee.Execution.Domain.ProgressSnapshotterTest do
                ProgressSnapshotter.final_snapshots(segments, state, [])
     end
   end
+
+  describe "for kilos (ADR-880)" do
+    defp for_kilos_segments do
+      [
+        %{
+          segment_key: "segment:0",
+          section_id: "section-1",
+          section_name: "Heavy",
+          format: "for_kilos",
+          kind: :countup,
+          scoreable: true,
+          score_config: %{type: "load", unit: "kg"},
+          timer_config: %{},
+          exercises: [
+            %{id: "exercise-1", name: "Clean & Jerk", sets: 2, prescription_value: 3}
+          ]
+        }
+      ]
+    end
+
+    @state %{
+      checked_exercise_ids: ["segment:0::exercise-1::set:1"],
+      section_elapsed_ms: %{"section-1" => 300_000},
+      segment_cycle_counts: %{}
+    }
+
+    test "shows the work done while it runs, like For Time" do
+      assert [%{value: 3, unit: "reps", score_type: "reps", kind: "progress"}] =
+               ProgressSnapshotter.progress_snapshots(for_kilos_segments(), @state)
+    end
+
+    test "never guesses the load from the clock: the final score is the athlete's" do
+      assert ProgressSnapshotter.final_snapshots(for_kilos_segments(), @state, []) == []
+
+      assert [%{value: 102.5, score_type: "load", source: "manual", kind: "final"}] =
+               ProgressSnapshotter.final_snapshots(for_kilos_segments(), @state, [
+                 %{section_id: "section-1", value: 102.5, unit: "kg", score_type: "load"}
+               ])
+    end
+
+    test "accepts a load score and refuses a time" do
+      assert :ok =
+               ProgressSnapshotter.validate_manual_scores(for_kilos_segments(), [
+                 %{section_id: "section-1", value: 100, score_type: "load"}
+               ])
+
+      assert {:error, :bad_request} =
+               ProgressSnapshotter.validate_manual_scores(for_kilos_segments(), [
+                 %{section_id: "section-1", value: "4:10", score_type: "time"}
+               ])
+    end
+  end
 end

@@ -801,6 +801,98 @@
       }
     },
     {
+      "id": "ref_for_kilos_interrupted",
+      "title": "5 rounds for kilos, cap 15: 3 clean & jerks; every 3:00 5 burpees (ADR-880)",
+      "section": {
+        "v": 1,
+        "flow": "for_kilos",
+        "preset": null,
+        "params": {
+          "rounds": "5",
+          "cap": "15",
+          "intEvery": "3:00"
+        },
+        "mods": {
+          "interrupt": true
+        },
+        "blocks": [
+          [
+            {
+              "id": "ref-fk-r1",
+              "kind": "ex",
+              "name": "Clean & Jerk",
+              "dose": "3",
+              "load": "70kg",
+              "group": null,
+              "cells": []
+            }
+          ]
+        ],
+        "interrupt": [
+          {
+            "id": "ref-fk-r2",
+            "kind": "ex",
+            "name": "Burpee",
+            "dose": "5",
+            "load": "",
+            "group": null,
+            "cells": []
+          }
+        ],
+        "structs": {},
+        "score": "best_load"
+      },
+      "expect": {
+        "issues": [],
+        "checks": [
+          {
+            "type": "rounds",
+            "expect": 5
+          },
+          {
+            "type": "timeline",
+            "expect": {
+              "open": false,
+              "total": 900,
+              "segments": 1,
+              "interrupts": [
+                180,
+                360,
+                540,
+                720
+              ]
+            }
+          },
+          {
+            "type": "describe",
+            "expect": [
+              "PlanCore.describe.forKilosCap",
+              "PlanCore.describe.interrupt"
+            ]
+          },
+          {
+            "type": "summary",
+            "expect": {
+              "params": [
+                {
+                  "key": "PlanCore.summary.rounds",
+                  "values": {
+                    "rounds": 5
+                  }
+                },
+                {
+                  "key": "PlanCore.summary.interrupt",
+                  "values": {
+                    "every": "3:00"
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
       "id": "ref_different_rounds",
       "title": "4 rounds, cap 20: rounds 1, 3 row + burpee; 2, 4 run + wall ball",
       "section": {

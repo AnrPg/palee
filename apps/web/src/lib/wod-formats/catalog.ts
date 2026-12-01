@@ -1,7 +1,7 @@
 /**
  * ADR-650: the canonical list of WOD formats a coach can write in a text
  * WOD («AMRAP 12», «E2MOM 20», «Tabata», «Για χρόνο, όριο 15'») and the
- * timer each one runs. It is built from the structured editor's six flows
+ * timer each one runs. It is built from the structured editor's seven flows
  * and seventeen presets (ADR-270, `structured-plan/catalog.ts`), so a new
  * flow or preset there appears here, with the same names and agreed values.
  *
@@ -28,6 +28,7 @@ export type WodFormatTimer =
   | { kind: "emom"; intervalSeconds: number | null }
   | { kind: "intervals"; format: "tabata" | "custom_hiit"; workSeconds: number | null; restSeconds: number | null; rounds: number | null }
   | { kind: "for_time" }
+  | { kind: "for_kilos" }
   | { kind: "death_by"; intervalSeconds: number };
 
 export type WodFormatKey = PlanFlow | PresetKey;
@@ -72,6 +73,7 @@ const TEXT_NAMES: Partial<Record<WodFormatKey, string[]>> = {
   amrap: ["AMRAP", "As many rounds as possible", "As many rounds", "As many reps", "Όσοι γύροι", "Όσους γύρους", "Όσο περισσότερους γύρους"],
   emom: ["EMOM", "E2MOM", "E3MOM", "E4MOM", "OTM", "Every minute on the minute", "Every minute", "Κάθε λεπτό", "Στο λεπτό"],
   for_time: ["For Time", "FT", "RFT", "Rounds for time", "Για χρόνο", "Γύροι για χρόνο", "Γύρους για χρόνο"],
+  for_kilos: ["For Kilos", "For kg", "For load", "Rounds for kilos", "Για κιλά", "Για φορτίο", "Γύροι για κιλά", "Γύρους για κιλά"],
   intervals: ["Intervals", "Interval", "HIIT", "Διαστήματα", "Διαλειμματική"],
   sets: ["Sets", "Strength", "Hypertrophy", "Σετ", "Δύναμη", "Υπερτροφία"],
   rest: ["Rest", "Ξεκούραση"],
@@ -88,13 +90,14 @@ const TEXT_NAMES: Partial<Record<WodFormatKey, string[]>> = {
 };
 
 /** Aliases of the structured catalog left out of text reading (they start ordinary lines). */
-const NOT_IN_TEXT = new Set(["target", "στόχος", "kcal", "calories", "θερμίδες", "failure", "custom", "break", "διάλειμμα", "χωρίς χρόνο", "παλμοί", "θάνατος", "couplet"]);
+const NOT_IN_TEXT = new Set(["target", "στόχος", "kcal", "calories", "θερμίδες", "failure", "custom", "break", "διάλειμμα", "χωρίς χρόνο", "παλμοί", "θάνατος", "couplet", "max load"]);
 
 /** What the suggestion inserts, where the name is the same in every language. */
 const WRITE: Partial<Record<WodFormatKey, string>> = {
   amrap: "AMRAP",
   emom: "EMOM",
   for_time: "For Time",
+  for_kilos: "For Kilos",
   intervals: "Intervals",
   tabata: "Tabata",
   billat: "Billat",
@@ -125,6 +128,8 @@ function flowTimer(flow: PlanFlow): WodFormatTimer {
       return { kind: "intervals", format: "custom_hiit", workSeconds: null, restSeconds: null, rounds: null };
     case "for_time":
       return { kind: "for_time" };
+    case "for_kilos":
+      return { kind: "for_kilos" };
     default:
       return { kind: "none" };
   }

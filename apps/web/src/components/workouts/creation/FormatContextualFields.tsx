@@ -27,6 +27,10 @@ export function formatFieldLabels(i18n: UiTranslate): Partial<Record<SectionForm
       { key: "time_cap_seconds", label: i18n("timeCap42f692a"), unit: "secs", optional: true },
       { key: "rounds", label: i18n("roundsceeac4a"), unit: "", optional: true },
     ],
+    for_kilos: [
+      { key: "time_cap_seconds", label: i18n("timeCap42f692a"), unit: "secs", optional: true },
+      { key: "rounds", label: i18n("roundsceeac4a"), unit: "", optional: true },
+    ],
     train_to_exhaustion: [{ key: "rest_seconds", label: i18n("restBetweenSets882ab69"), unit: "secs", optional: true }],
     kcal_target: [
       { key: "kcal_target", label: i18n("target61ad50a"), unit: "kcal" },

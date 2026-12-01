@@ -116,4 +116,36 @@ defmodule Palee.Execution.Domain.PlanTimerTest do
     assert ScoreRanking.sort_value(%{"value" => "5+3"}, "rounds_reps") >
              ScoreRanking.sort_value(%{"value" => "4+20"}, "rounds_reps")
   end
+
+  describe "For Kilos (ADR-880)" do
+    test "runs the For Time clock and carries a load score that ranks the most kilos first" do
+      plan =
+        section("for_kilos", %{"rounds" => "3", "cap" => "12"}, [
+          [ex("k", "Clean & Jerk", "3", "70kg")]
+        ])
+
+      [segment] = PlanTimer.build([%{id: "k", name: "Heavy", plan: plan, order: 1}])
+
+      assert %{
+               kind: :countup,
+               duration_seconds: 720,
+               scoreable: true,
+               score_config: %{type: "load", unit: "kg"},
+               timer_config: %{plan_flow: "for_kilos"}
+             } = segment
+
+      refute ScoreRanking.lower_is_better?(segment.score_config.type)
+
+      ranked =
+        ScoreRanking.rank(
+          [
+            %{user_id: "a", section_scores: [%{"section_id" => "k", "value" => "95"}]},
+            %{user_id: "b", section_scores: [%{"section_id" => "k", "value" => "110"}]}
+          ],
+          %{id: "k", score_type: "load"}
+        )
+
+      assert Enum.map(ranked, &{&1.user_id, &1.rank}) == [{"b", 1}, {"a", 2}]
+    end
+  end
 end

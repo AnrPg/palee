@@ -14,6 +14,9 @@ defmodule Palee.Workouts.Domain.StructuredPlan.Rounds do
 
   alias Palee.Workouts.Domain.StructuredPlan.{Catalog, Notation}
 
+  # ADR-880: flows whose clock counts up to an optional cap (For Time, For Kilos).
+  @count_up_flows Enum.filter(Catalog.flow_keys(), &Catalog.count_up?/1)
+
   @max_columns 12
   # Length shown for an uncapped For Time with interruptions (display only).
   @uncapped_display_secs 12 * 60
@@ -203,7 +206,7 @@ defmodule Palee.Workouts.Domain.StructuredPlan.Rounds do
         "intervals" ->
           interval_segments(section, k)
 
-        "for_time" ->
+        flow when flow in @count_up_flows ->
           if mod?(section, "interrupt"),
             do: [%{secs: param_secs(section, "cap") || @uncapped_display_secs, kind: "work"}],
             else: []
@@ -288,7 +291,10 @@ defmodule Palee.Workouts.Domain.StructuredPlan.Rounds do
           describe_amrap(p)
 
         "for_time" ->
-          describe_for_time(section, p)
+          describe_count_up(section, p, "forTime")
+
+        "for_kilos" ->
+          describe_count_up(section, p, "forKilos")
 
         "intervals" ->
           [describe_intervals(section, p)]
@@ -354,12 +360,13 @@ defmodule Palee.Workouts.Domain.StructuredPlan.Rounds do
     end
   end
 
-  defp describe_for_time(section, p) do
+  # For Time and For Kilos (ADR-880) read alike: rounds, then the cap if any.
+  defp describe_count_up(section, p, key) do
     rounds = param_count(section, "rounds") || 1
 
     if truthy(p["cap"]),
-      do: [%{key: "PlanCore.describe.forTimeCap", values: %{rounds: rounds, cap: p["cap"]}}],
-      else: [%{key: "PlanCore.describe.forTime", values: %{rounds: rounds}}]
+      do: [%{key: "PlanCore.describe.#{key}Cap", values: %{rounds: rounds, cap: p["cap"]}}],
+      else: [%{key: "PlanCore.describe.#{key}", values: %{rounds: rounds}}]
   end
 
   defp describe_intervals(section, p) do
@@ -412,7 +419,7 @@ defmodule Palee.Workouts.Domain.StructuredPlan.Rounds do
               []
           end
 
-        "for_time" ->
+        flow when flow in @count_up_flows ->
           n = param_count(section, "rounds")
           if n && n > 1, do: [%{key: "PlanCore.summary.rounds", values: %{rounds: n}}], else: []
 

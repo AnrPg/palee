@@ -216,6 +216,17 @@ defmodule Palee.Execution.Domain.TimerSequenceBuilderTest do
       assert %{kind: :countup, duration_seconds: 720, total_rounds: 5} = segment
     end
 
+    test "for kilos runs the For Time clock: one capped count-up with its round target (ADR-880)" do
+      assert [segment] =
+               %{type: "for_kilos", rounds: 5, time_cap_seconds: 900}
+               |> section()
+               |> then(&workout([&1]))
+               |> TimerSequenceBuilder.build()
+
+      assert %{format: "for_kilos", kind: :countup, duration_seconds: 900, total_rounds: 5} =
+               segment
+    end
+
     test "train to exhaustion emits timed sets with rest between them" do
       segments =
         %{type: "train_to_exhaustion", rounds: 3, rest_seconds: 90}

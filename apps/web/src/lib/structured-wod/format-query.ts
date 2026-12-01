@@ -13,6 +13,7 @@ export type FormatChoice = { format: SectionFormat; params: FormatParams };
 const ALIASES: Record<SectionFormat, string[]> = {
   untimed: ["untimed", "strength", "sets", "no timer", "δύναμη", "χωρίς χρόνο", "χωρίς χρονόμετρο"],
   for_time: ["for time", "ft", "rft", "rounds for time", "για χρόνο", "χρόνος"],
+  for_kilos: ["for kilos", "for kg", "for load", "max load", "για κιλά", "κιλά", "για φορτίο"],
   train_to_exhaustion: ["to failure", "max reps", "failure", "μέχρι αποτυχίας", "αποτυχία"],
   kcal_target: ["calories", "cal", "kcal", "θερμίδες"],
   emom: ["emom", "otm", "every minute", "κάθε λεπτό"],
@@ -33,7 +34,7 @@ const ALIASES: Record<SectionFormat, string[]> = {
 };
 
 const DURATION_FIRST: SectionFormat[] = ["amrap", "emom", "complex_emom", "even_odd", "edt", "rest"];
-const CAP_FIRST: SectionFormat[] = ["for_time", "kcal_target", "ladder_ascending", "ladder_descending", "pyramid"];
+const CAP_FIRST: SectionFormat[] = ["for_time", "for_kilos", "kcal_target", "ladder_ascending", "ladder_descending", "pyramid"];
 const COUNT_KEY: Partial<Record<SectionFormat, string>> = {
   tabata: "rounds",
   custom_hiit: "rounds",

@@ -9,12 +9,23 @@ import { readSegmentClock, segmentLimitMs, type SegmentClock } from "@/lib/timer
  * one elapsed total, so it survives reloads and background tabs.
  */
 
-export const FREE_TEXT_TIMER_FORMATS = ["untimed", "for_time", "amrap", "emom", "tabata", "custom_hiit", "death_by"] as const;
+export const FREE_TEXT_TIMER_FORMATS = ["untimed", "for_time", "for_kilos", "amrap", "emom", "tabata", "custom_hiit", "death_by"] as const;
 export type FreeTextTimerFormat = (typeof FREE_TEXT_TIMER_FORMATS)[number];
+
+/**
+ * ADR-880: formats whose clock counts up to an optional cap (For Time, For
+ * Kilos). They differ only in what they are scored by.
+ */
+export const COUNT_UP_TIMER_FORMATS = ["for_time", "for_kilos"] as const satisfies readonly FreeTextTimerFormat[];
+export type CountUpTimerFormat = (typeof COUNT_UP_TIMER_FORMATS)[number];
+
+export function isCountUpTimerFormat(format: string | null | undefined): format is CountUpTimerFormat {
+  return (COUNT_UP_TIMER_FORMATS as readonly string[]).includes(format ?? "");
+}
 
 export type FreeTextTimerPreset = {
   format: FreeTextTimerFormat;
-  /** AMRAP length or For Time cap. */
+  /** AMRAP length, or the cap of For Time / For Kilos. */
   duration_seconds?: number | null;
   rounds?: number | null;
   work_seconds?: number | null;
@@ -51,7 +62,8 @@ export function canonicalTimerPreset(value: unknown): FreeTextTimerPreset | null
     case "amrap":
       return { format: "amrap", duration_seconds: preset.duration_seconds ?? 720 };
     case "for_time":
-      return preset.duration_seconds ? { format: "for_time", duration_seconds: preset.duration_seconds } : { format: "for_time" };
+    case "for_kilos":
+      return preset.duration_seconds ? { format: preset.format, duration_seconds: preset.duration_seconds } : { format: preset.format };
     case "emom":
       return { format: "emom", interval_seconds: preset.interval_seconds ?? 60, rounds: preset.rounds ?? 10 };
     case "death_by":
@@ -99,6 +111,7 @@ export function timerChipLabel(preset: FreeTextTimerPreset, formatLabel: string)
     case "amrap":
       return `${formatLabel} ${minutes(timer.duration_seconds!)}`;
     case "for_time":
+    case "for_kilos":
       return timer.duration_seconds ? `${formatLabel} ${minutes(timer.duration_seconds)}′` : formatLabel;
     case "emom": {
       const interval = timer.interval_seconds!;
@@ -161,7 +174,8 @@ function base(index: number, extra: Partial<TimerSegment>): TimerSegment {
 export function buildFreeTextSegments(preset: FreeTextTimerPreset): TimerSegment[] {
   switch (preset.format) {
     case "for_time":
-      return [base(0, { format: "for_time", kind: "countup", duration_seconds: positive(preset.duration_seconds) })];
+    case "for_kilos":
+      return [base(0, { format: preset.format, kind: "countup", duration_seconds: positive(preset.duration_seconds) })];
     case "amrap":
       return [base(0, { format: "amrap", kind: "countdown", duration_seconds: positive(preset.duration_seconds, 720) })];
     case "emom":

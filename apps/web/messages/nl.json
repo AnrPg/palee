@@ -33,6 +33,12 @@
     "cue": "Cue",
     "coachBrief": "Voor de coach"
   },
+  "VideoLink": {
+    "play": "Video afspelen",
+    "title": "Video",
+    "openOnYouTube": "Openen op YouTube",
+    "close": "Video sluiten"
+  },
   "Common": {
     "save": "Opslaan",
     "saving": "Opslaan…",
@@ -1908,6 +1914,7 @@
     "formatGroupRest": "Rust",
     "formatLabel_untimed": "Ongetimed",
     "formatLabel_for_time": "Voor tijd",
+    "formatLabel_for_kilos": "For Kilos",
     "formatLabel_train_to_exhaustion": "Trein naar uitputting",
     "formatLabel_kcal_target": "Kcal-doel",
     "formatLabel_emom": "EMOM",
@@ -1928,6 +1935,8 @@
     "minutesSecondsShort": "{minutes}:{seconds}",
     "instructionForTimeWithCap": "Voltooid voor tijd · limiet {cap}",
     "instructionForTime": "Compleet voor de tijd",
+    "instructionForKilos": "Voor kilo's: zoveel mogelijk gewicht",
+    "instructionForKilosWithCap": "Voor kilo's · limiet {cap}",
     "instructionFailureWithRest": "Sets gaan mislukken · {rest} rust tussen sets",
     "instructionFailure": "Sets tot falen",
     "instructionCaloriesWithCap": "Machine naar {calories}kcal · cap {cap}",
@@ -1962,6 +1971,10 @@
     "formatTooltip_for_time_trains": "Snelheid, conditionering",
     "formatTooltip_for_time_how": "Voltooi alle herhalingen of rondes zo snel mogelijk.",
     "formatTooltip_for_time_score": "Tijd",
+    "formatTooltip_for_kilos_bestFor": "Kracht en zware WOD's",
+    "formatTooltip_for_kilos_trains": "Kracht, explosiviteit",
+    "formatTooltip_for_kilos_how": "Voltooi het werk met zoveel mogelijk gewicht. De klok telt op, met een optionele limiet.",
+    "formatTooltip_for_kilos_score": "Gewicht (kg)",
     "formatTooltip_train_to_exhaustion_bestFor": "Hypertrofie, spieruithoudingsvermogen",
     "formatTooltip_train_to_exhaustion_trains": "Gespierd uithoudingsvermogen",
     "formatTooltip_train_to_exhaustion_how": "Duw elke set naar een technische storing.",
@@ -2164,6 +2177,7 @@
     "semanticEmom": "EMOM",
     "semanticAmrap": "AMRAP",
     "semanticForTime": "Voor tijd",
+    "semanticForKilos": "Voor kilo's",
     "semanticTabata": "Tabata",
     "semanticFixedDuration": "Vaste duur",
     "semanticRest": "Rust",
@@ -15287,6 +15301,7 @@
     "flow": {
       "sets": "Sets",
       "for_time": "For Time",
+      "for_kilos": "For Kilos",
       "amrap": "AMRAP",
       "emom": "EMOM",
       "intervals": "Intervallen",
@@ -15725,6 +15740,7 @@
     "flow": {
       "sets": "Sets",
       "for_time": "For Time",
+      "for_kilos": "For Kilos",
       "amrap": "AMRAP",
       "emom": "EMOM",
       "intervals": "Intervallen",
@@ -15733,6 +15749,7 @@
     "flowHint": {
       "sets": "zonder klok: sets met rust ertussen",
       "for_time": "zo snel mogelijk klaar",
+      "for_kilos": "zoveel mogelijk gewicht tillen",
       "amrap": "zoveel mogelijk rondes binnen de tijd",
       "emom": "elke X minuten begin je opnieuw",
       "intervals": "inspanning en rust in een vast ritme",
@@ -15902,6 +15919,8 @@
       "amrap": "Zoveel mogelijk rondes in {dur}.",
       "forTime": "{rounds, plural, one {Eén keer} other {# rondes}}, zo snel mogelijk.",
       "forTimeCap": "{rounds, plural, one {Eén keer} other {# rondes}}, zo snel mogelijk, limiet {cap}.",
+      "forKilos": "{rounds, plural, one {Eén keer} other {# rondes}}, met zoveel mogelijk gewicht.",
+      "forKilosCap": "{rounds, plural, one {Eén keer} other {# rondes}}, met zoveel mogelijk gewicht, limiet {cap}.",
       "intervals": "{rounds} rondes: {work} inspanning, {off} rust.",
       "intervalsHr": "{rounds} rondes: {work} inspanning, rust tot je hartslag daalt naar {hr}.",
       "sets": "{sets} sets.",
@@ -16037,6 +16056,7 @@
     "flow": {
       "sets": "Sets",
       "for_time": "For Time",
+      "for_kilos": "For Kilos",
       "amrap": "AMRAP",
       "emom": "EMOM",
       "intervals": "Intervallen",
@@ -21366,6 +21386,7 @@
       "every": "Elke 2 min x 5",
       "forTime": "Voor tijd",
       "cap": "Voor tijd, limiet 15",
+      "forKilos": "Voor kilo's, limiet 15",
       "tabata": "Tabata",
       "intervals": "40/20 x 8",
       "deathBy": "Death by burpees"
@@ -21376,6 +21397,8 @@
       "emomOpen": "Elke {every} begin je opnieuw.",
       "forTime": "Telt hoe lang je nodig hebt om klaar te zijn.",
       "forTimeCap": "Telt hoe lang je nodig hebt om klaar te zijn. Stopt bij {time}.",
+      "forKilos": "Telt op terwijl je zoveel mogelijk gewicht tilt.",
+      "forKilosCap": "Telt op terwijl je zoveel mogelijk gewicht tilt. Stopt bij {time}.",
       "intervals": "{work} werk, {rest} rust, {rounds, plural, one {# keer} other {# keer}}.",
       "deathBy": "Elke {every} doe je één herhaling meer, tot je het niet meer bijhoudt."
     },

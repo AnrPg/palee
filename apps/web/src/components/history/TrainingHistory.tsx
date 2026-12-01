@@ -12,6 +12,7 @@ import { SemanticLabel } from "@/components/semantic-label";
 import { useUiLocale } from "@/i18n/use-ui-locale";
 import { useUiTranslations } from "@/i18n/ui";
 import { ErrorNotice } from "@/components/ui/ErrorNotice";
+import { LinkedText } from "@/components/media/LinkedText";
 
 type Fetcher = (kind: TrainingHistoryKind, offset: number) => Promise<TrainingHistoryPage>;
 
@@ -191,7 +192,7 @@ function LogEntry({ entry, kind }: { entry: TrainingHistoryEntry; kind: Training
 
       {!entry.workout?.sections?.length && entry.workout?.free_text_body?.trim() ? (
         <p className="mt-3 whitespace-pre-line text-xs leading-5" style={{ color: "var(--muted)" }}>
-          {entry.workout.free_text_body.trim()}
+          <LinkedText text={entry.workout.free_text_body.trim()} />
         </p>
       ) : null}
 
@@ -223,7 +224,7 @@ function LogEntry({ entry, kind }: { entry: TrainingHistoryEntry; kind: Training
                 ) : section.free_text_body?.trim() ? (
                   // ADR-180: a text section's exercises are its text.
                   <p className="whitespace-pre-line text-xs leading-5" style={{ color: "var(--muted)" }}>
-                    {section.free_text_body.trim()}
+                    <LinkedText text={section.free_text_body.trim()} />
                   </p>
                 ) : null}
               </li>

@@ -6,7 +6,7 @@ defmodule Palee.Execution.Domain.TimerPresets do
   every client agree on the same segments.
   """
 
-  @formats ~w(untimed for_time amrap emom tabata custom_hiit death_by)
+  @formats ~w(untimed for_time for_kilos amrap emom tabata custom_hiit death_by)
 
   def formats, do: @formats
 
@@ -29,10 +29,11 @@ defmodule Palee.Execution.Domain.TimerPresets do
   def parse(_raw), do: nil
 
   @doc "Builds the timer segments for a parsed preset."
-  def build(%{"format" => "for_time"} = preset),
+  # For Time and For Kilos (ADR-880) run the same clock: up, to an optional cap.
+  def build(%{"format" => format} = preset) when format in ["for_time", "for_kilos"],
     do: [
       segment(0, %{
-        format: "for_time",
+        format: format,
         kind: :countup,
         duration_seconds: preset["duration_seconds"]
       })

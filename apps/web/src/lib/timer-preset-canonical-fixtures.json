@@ -6,6 +6,8 @@
     { "preset": { "format": "amrap", "duration_seconds": 600, "rounds": 4 }, "canonical": { "format": "amrap", "duration_seconds": 600 } },
     { "preset": { "format": "for_time" }, "canonical": { "format": "for_time" } },
     { "preset": { "format": "for_time", "duration_seconds": 900 }, "canonical": { "format": "for_time", "duration_seconds": 900 } },
+    { "preset": { "format": "for_kilos", "rounds": 3 }, "canonical": { "format": "for_kilos" } },
+    { "preset": { "format": "for_kilos", "duration_seconds": 720 }, "canonical": { "format": "for_kilos", "duration_seconds": 720 } },
     { "preset": { "format": "emom", "rest_seconds": 20 }, "canonical": { "format": "emom", "interval_seconds": 60, "rounds": 10 } },
     { "preset": { "format": "emom", "interval_seconds": 120, "rounds": 10 }, "canonical": { "format": "emom", "interval_seconds": 120, "rounds": 10 } },
     { "preset": { "format": "death_by" }, "canonical": { "format": "death_by", "interval_seconds": 60 } },

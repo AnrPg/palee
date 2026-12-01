@@ -3,7 +3,7 @@
 import { useUiTranslations } from "@/i18n/ui";
 import React from "react";
 
-import { FREE_TEXT_TIMER_FORMATS, type FreeTextTimerFormat, type FreeTextTimerPreset } from "@/lib/free-text-timer";
+import { FREE_TEXT_TIMER_FORMATS, isCountUpTimerFormat, type FreeTextTimerFormat, type FreeTextTimerPreset } from "@/lib/free-text-timer";
 import type { SectionFormat } from "@/types/workout";
 
 import { LONG_DURATION_PRESETS, SHORT_DURATION_PRESETS, TimeInput } from "./TimeInput";
@@ -45,7 +45,7 @@ export function FreeTextTimerFields({ preset, formatLabels, onChange, showFormat
         </label>
       ) : null}
 
-      {format === "amrap" || format === "for_time" ? (
+      {format === "amrap" || isCountUpTimerFormat(format) ? (
         <Row label={format === "amrap" ? i18n("timerDurationLabel") : i18n("timeCap42f692a")}>
           <TimeInput
             value={preset.duration_seconds ?? null}

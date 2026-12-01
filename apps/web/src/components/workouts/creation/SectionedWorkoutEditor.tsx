@@ -35,6 +35,7 @@ import {
   describePreset,
   emptySection,
   withSectionTimer,
+  withTimerScore,
   SECTIONED_TEXT_MODE,
   sectionProblems,
   type EditorTextSection,
@@ -55,7 +56,7 @@ import { ExerciseCheckFailedNotice } from "./ExerciseCheckFailedNotice";
 import { ExerciseMatchesDialog } from "./ExerciseMatchesDialog";
 import { ExerciseSuggestKeys, type LinkSpan } from "./exercise-link";
 import { linkSectionDocument, sectionContentExtensions } from "./section-text-schema";
-import { SectionScoringField } from "./SectionScoringField";
+import { SectionScoringField, useScoreKindLabels } from "./SectionScoringField";
 import { TextTimerNote } from "./TextTimerNote";
 import { TimerChips } from "./TimerChips";
 import { useFrequentTimers } from "./useFrequentTimers";
@@ -95,6 +96,7 @@ export function SectionedWorkoutEditor({ draftId, folderId = null, onDraftReady,
   const { tokens } = useSession();
   const accessToken = tokens?.access_token;
   const formatLabels = useMemo(() => getFormatLabels(i18n), [i18n]);
+  const scoreKindLabels = useScoreKindLabels();
   const typesT = useTranslations("WorkoutTypes");
   const queryClient = useQueryClient();
   // ADR-571: the coach's three most used timers, as chips on every section.
@@ -221,7 +223,10 @@ export function SectionedWorkoutEditor({ draftId, folderId = null, onDraftReady,
   function updateSection(key: string, patch: Partial<EditorTextSection>) {
     setServerProblems(null);
     // ADR-650: a section whose timer follows its text gets the text's timer after every change.
-    setSections((current) => current.map((section) => (section.key === key ? withSectionTimer({ ...section, ...patch }) : section)));
+    // ADR-880: a timer that names its score («For Kilos») brings that score to an unscored section.
+    setSections((current) =>
+      current.map((section) => (section.key === key ? withTimerScore(section, withSectionTimer({ ...section, ...patch }), scoreKindLabels) : section)),
+    );
   }
 
   function addSection() {

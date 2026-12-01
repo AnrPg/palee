@@ -33,6 +33,12 @@
     "cue": "Подсказка",
     "coachBrief": "За треньора"
   },
+  "VideoLink": {
+    "play": "Пусни видеото",
+    "title": "Видео",
+    "openOnYouTube": "Отвори в YouTube",
+    "close": "Затвори видеото"
+  },
   "Common": {
     "save": "Запази",
     "saving": "Запазване…",
@@ -1908,6 +1914,7 @@
     "formatGroupRest": "Почивка",
     "formatLabel_untimed": "Без време",
     "formatLabel_for_time": "За времето",
+    "formatLabel_for_kilos": "For Kilos",
     "formatLabel_train_to_exhaustion": "Тренирайте до изтощение",
     "formatLabel_kcal_target": "Kcal Цел",
     "formatLabel_emom": "ЕМОМ",
@@ -1928,6 +1935,8 @@
     "minutesSecondsShort": "{minutes}:{seconds}",
     "instructionForTimeWithCap": "Завършено за време · ограничение {cap}",
     "instructionForTime": "Завършен за времето",
+    "instructionForKilos": "За килограми: възможно най-голяма тежест",
+    "instructionForKilosWithCap": "За килограми · лимит {cap}",
     "instructionFailureWithRest": "Неуспешни сетове · {rest} почивка между сетовете",
     "instructionFailure": "Серии до отказ",
     "instructionCaloriesWithCap": "Машина към {calories}kcal · ограничение {cap}",
@@ -1962,6 +1971,10 @@
     "formatTooltip_for_time_trains": "Скорост, кондициониране",
     "formatTooltip_for_time_how": "Завърши всички повторения или рундове възможно най-бързо.",
     "formatTooltip_for_time_score": "време",
+    "formatTooltip_for_kilos_bestFor": "Сила и тежки WOD",
+    "formatTooltip_for_kilos_trains": "Сила, мощност",
+    "formatTooltip_for_kilos_how": "Завърши работата с възможно най-голяма тежест. Часовникът брои нагоре, с лимит по избор.",
+    "formatTooltip_for_kilos_score": "Тежест (кг)",
     "formatTooltip_train_to_exhaustion_bestFor": "Хипертрофия, мускулна издръжливост",
     "formatTooltip_train_to_exhaustion_trains": "Мускулна издръжливост",
     "formatTooltip_train_to_exhaustion_how": "Натиснете всеки комплект до техническа повреда.",
@@ -2164,6 +2177,7 @@
     "semanticEmom": "ЕМОМ",
     "semanticAmrap": "AMRAP",
     "semanticForTime": "За времето",
+    "semanticForKilos": "За килограми",
     "semanticTabata": "Табата",
     "semanticFixedDuration": "Фиксирана продължителност",
     "semanticRest": "Почивка",
@@ -15287,6 +15301,7 @@
     "flow": {
       "sets": "Серии",
       "for_time": "For Time",
+      "for_kilos": "For Kilos",
       "amrap": "AMRAP",
       "emom": "EMOM",
       "intervals": "Интервали",
@@ -15725,6 +15740,7 @@
     "flow": {
       "sets": "Серии",
       "for_time": "For Time",
+      "for_kilos": "For Kilos",
       "amrap": "AMRAP",
       "emom": "EMOM",
       "intervals": "Интервали",
@@ -15733,6 +15749,7 @@
     "flowHint": {
       "sets": "без часовник: серии с почивка между тях",
       "for_time": "завърши възможно най-бързо",
+      "for_kilos": "вдигни възможно най-голяма тежест",
       "amrap": "колкото повече рундове за времето",
       "emom": "на всеки X минути започваш отново",
       "intervals": "работа и почивка в равен ритъм",
@@ -15902,6 +15919,8 @@
       "amrap": "Колкото повече рундове за {dur}.",
       "forTime": "{rounds, plural, one {Веднъж} other {# рунда}}, възможно най-бързо.",
       "forTimeCap": "{rounds, plural, one {Веднъж} other {# рунда}}, възможно най-бързо, лимит {cap}.",
+      "forKilos": "{rounds, plural, one {Веднъж} other {# рунда}}, с възможно най-голяма тежест.",
+      "forKilosCap": "{rounds, plural, one {Веднъж} other {# рунда}}, с възможно най-голяма тежест, лимит {cap}.",
       "intervals": "{rounds} рунда: {work} работа, {off} почивка.",
       "intervalsHr": "{rounds} рунда: {work} работа, почивка, докато пулсът падне до {hr}.",
       "sets": "{sets} серии.",
@@ -16037,6 +16056,7 @@
     "flow": {
       "sets": "Серии",
       "for_time": "For Time",
+      "for_kilos": "For Kilos",
       "amrap": "AMRAP",
       "emom": "EMOM",
       "intervals": "Интервали",
@@ -21366,6 +21386,7 @@
       "every": "На всеки 2 мин x 5",
       "forTime": "За време",
       "cap": "За време, лимит 15",
+      "forKilos": "За килограми, лимит 15",
       "tabata": "Tabata",
       "intervals": "40/20 x 8",
       "deathBy": "Death by burpees"
@@ -21376,6 +21397,8 @@
       "emomOpen": "На всеки {every} започваш отначало.",
       "forTime": "Отброява колко време ти трябва, за да завършиш.",
       "forTimeCap": "Отброява колко време ти трябва, за да завършиш. Спира на {time}.",
+      "forKilos": "Брои нагоре, докато вдигаш възможно най-голяма тежест.",
+      "forKilosCap": "Брои нагоре, докато вдигаш възможно най-голяма тежест. Спира на {time}.",
       "intervals": "{work} работа, {rest} почивка, {rounds, plural, one {# път} other {# пъти}}.",
       "deathBy": "На всеки {every} правиш едно повторение повече, докато не успяваш."
     },

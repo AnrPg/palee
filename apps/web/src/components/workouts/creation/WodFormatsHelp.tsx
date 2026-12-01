@@ -11,7 +11,7 @@ import { getFormatLabels } from "@/types/workout";
 import { useUiTranslations } from "@/i18n/ui";
 
 /** The examples of the help, in the order shown; each is a line of the screen's language. */
-export const HELP_EXAMPLES = ["amrap", "emom", "every", "forTime", "cap", "tabata", "intervals", "deathBy"] as const;
+export const HELP_EXAMPLES = ["amrap", "emom", "every", "forTime", "cap", "forKilos", "tabata", "intervals", "deathBy"] as const;
 
 type Translate = ReturnType<typeof useTranslations<"WodFormatsHelp">>;
 
@@ -36,6 +36,8 @@ export function explainTimer(t: Translate, preset: FreeTextTimerPreset): string 
     }
     case "for_time":
       return preset.duration_seconds ? t("explain.forTimeCap", { time: time(preset.duration_seconds) }) : t("explain.forTime");
+    case "for_kilos":
+      return preset.duration_seconds ? t("explain.forKilosCap", { time: time(preset.duration_seconds) }) : t("explain.forKilos");
     case "tabata":
     case "custom_hiit":
       return t("explain.intervals", { work: time(preset.work_seconds), rest: time(preset.rest_seconds), rounds: preset.rounds ?? 1 });

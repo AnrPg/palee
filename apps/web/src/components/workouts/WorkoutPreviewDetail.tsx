@@ -17,6 +17,7 @@ import { getFormatLabels } from "@/types/workout";
 import { ExerciseContent, WorkoutContentBlock, type WorkoutContentEntry } from "@/components/workouts/WorkoutContent";
 import { PlanView } from "@/components/workouts/plan-view/PlanView";
 import { readPlanSections } from "@/components/workouts/plan-view/read";
+import { LinkedText, RichTextLink } from "@/components/media/LinkedText";
 
 export type PreviewExercise = {
   id?: string;
@@ -201,7 +202,7 @@ function TextSectionPreview({
         {richContent ? (
           <div className="free-text-rich-content text-sm leading-6">{richContent}</div>
         ) : (
-          <p className="whitespace-pre-wrap text-sm leading-6" style={{ color: "var(--text)" }}>{section.body}</p>
+          <p className="whitespace-pre-wrap text-sm leading-6" style={{ color: "var(--text)" }}><LinkedText text={section.body} /></p>
         )}
       </div>
     </li>
@@ -223,8 +224,11 @@ function renderFreeTextNode(rawNode: unknown, key: string | number): ReactNode {
   const style = freeTextNodeStyle(attrs);
 
   switch (node.type) {
-    case "text":
-      return applyFreeTextMarks(String(node.text ?? ""), node.marks, key);
+    case "text": {
+      const text = String(node.text ?? "");
+      const linked = hasLinkMark(node.marks) ? text : <LinkedText key={`${key}-text`} text={text} />;
+      return applyFreeTextMarks(linked, node.marks, key);
+    }
     case "paragraph":
       return <p key={key} style={style}>{children}</p>;
     case "heading": {
@@ -255,7 +259,11 @@ function freeTextNodeStyle(attrs: Record<string, unknown>): CSSProperties | unde
   return typeof attrs.textAlign === "string" ? { textAlign: attrs.textAlign as CSSProperties["textAlign"] } : undefined;
 }
 
-function applyFreeTextMarks(text: string, rawMarks: unknown, key: string | number): ReactNode {
+function hasLinkMark(rawMarks: unknown) {
+  return Array.isArray(rawMarks) && rawMarks.some((mark) => Boolean(mark) && typeof mark === "object" && (mark as Record<string, unknown>).type === "link");
+}
+
+function applyFreeTextMarks(text: ReactNode, rawMarks: unknown, key: string | number): ReactNode {
   if (!Array.isArray(rawMarks)) return text;
 
   return rawMarks.reduce<ReactNode>((content, rawMark, index) => {
@@ -294,7 +302,7 @@ function applyFreeTextMarks(text: string, rawMarks: unknown, key: string | numbe
       case "link": {
         const attrs = (mark.attrs && typeof mark.attrs === "object" ? mark.attrs : {}) as Record<string, unknown>;
         const href = typeof attrs.href === "string" && /^(https?:|mailto:)/i.test(attrs.href) ? attrs.href : undefined;
-        return href ? <a key={markKey} href={href}>{content}</a> : content;
+        return href ? <RichTextLink key={markKey} href={href}>{content}</RichTextLink> : content;
       }
       case "code":
         return <code key={markKey}>{content}</code>;
@@ -620,7 +628,7 @@ export function WorkoutPreviewDetail({
             <div className="free-text-rich-content text-sm leading-6">{richContent}</div>
           ) : freeTextBody?.trim() ? (
             <pre className="whitespace-pre-wrap font-sans text-sm leading-6" style={{ color: "var(--text)" }}>
-              {freeTextBody}
+              <LinkedText text={freeTextBody} />
             </pre>
           ) : (
             <p className="text-sm" style={{ color: "var(--muted)" }}>{i18n("freeTextPreviewNoText")}</p>

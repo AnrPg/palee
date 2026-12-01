@@ -58,6 +58,7 @@ import { CastView } from "./CastView";
 import { FinishWizard } from "./FinishWizard";
 import { displaySeconds, type TimerPhase, TimerDisplay } from "./TimerDisplay";
 import { BackButton } from "@/components/ui/BackLink";
+import { LinkedText } from "@/components/media/LinkedText";
 
 type TimerStatus = "setup" | "running" | "paused" | "finished";
 
@@ -435,7 +436,7 @@ export function FreeTextExecutionMode() {
             <SectionList sections={sections} current={sectionIndex} formatLabels={formatLabels} />
           ) : (
             <pre className="whitespace-pre-wrap font-sans text-base leading-7" style={{ color: "var(--text)" }}>
-              {workout.body}
+              <LinkedText text={workout.body} />
             </pre>
           )}
         </section>
@@ -654,7 +655,7 @@ function SectionList({
               </span>
             </div>
             <p className="mt-2 whitespace-pre-wrap text-base leading-7" style={{ color: "var(--text)" }}>
-              {section.body}
+              <LinkedText text={section.body} />
             </p>
           </li>
         );

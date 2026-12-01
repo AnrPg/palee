@@ -19,6 +19,7 @@ import { formatCents } from "@/lib/solo-coach";
 
 import { useSiteConsent } from "./SiteConsent";
 import { SiteProgrammesSection } from "./SiteProgrammes";
+import { LinkedText } from "@/components/media/LinkedText";
 
 const ABOUT_PARTS: Partial<Record<SiteSection, AboutPart>> = { coaches: "coaches", location: "location" };
 /** Desktop (ANR 2026-11-09): these sit in the narrow right column; the rest are wide. */
@@ -258,7 +259,7 @@ function WodSection({ site }: { site: PublicSite }) {
         {site.wod.map((workout) => (
           <article key={workout.id} className="flex flex-col gap-1.5 rounded-2xl p-4" style={{ background: "var(--panel)", border: "1px solid var(--border)" }}>
             <b className="text-sm" style={{ color: "var(--text)" }}>{workout.title}</b>
-            {workout.body ? <p className="whitespace-pre-line font-mono text-sm" style={{ color: "var(--text)" }}>{workout.body}</p> : null}
+            {workout.body ? <p className="whitespace-pre-line font-mono text-sm" style={{ color: "var(--text)" }}><LinkedText text={workout.body} /></p> : null}
           </article>
         ))}
       </div>

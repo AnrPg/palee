@@ -64,7 +64,8 @@ defmodule Palee.Execution.Domain.PlanTimer do
     )
   end
 
-  defp timing(%{flow: "for_time"} = clock),
+  # For Time, For Kilos (ADR-880): one count-up, the cap its only limit.
+  defp timing(%{count_up: true} = clock),
     do: timer(:countup, clock.cap_secs, nil, clock)
 
   defp timing(%{flow: "amrap"} = clock) do
