@@ -3,17 +3,20 @@
 import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
+import { useEffect, useState } from "react";
 
 import { listAdminLocations } from "@/api/facility";
 import { useSession } from "@/components/session-provider";
 import { adminHref, useOrganizationSlug } from "@/lib/organization-slug";
 
 import { boxFindableByPlace } from "./box-on-map";
+import { BOX_ON_MAP_VISIBLE_MS } from "./setup-card";
 
 /**
  * Αρχική (staff admins): «Το box σου δεν φαίνεται στο Γύρω μου» while no
  * live branch has an address town or a map pin (ADR-583 Ε4 A). Hidden once
- * one has.
+ * one has. A reminder, not a to-do: it shows each time Αρχική opens and
+ * hides itself after a few seconds (ANR 2026-12-01).
  */
 export function BoxOnMapCard() {
   const t = useTranslations("BoxOnMap");
@@ -26,7 +29,18 @@ export function BoxOnMapCard() {
     enabled: Boolean(token),
   });
 
-  if (!locations.data || boxFindableByPlace(locations.data)) return null;
+  const due = locations.data !== undefined && !boxFindableByPlace(locations.data);
+  const [expired, setExpired] = useState(false);
+
+  // The clock starts when the card first shows, so a slow load still gets the
+  // full few seconds; a new visit mounts a new card and shows it again.
+  useEffect(() => {
+    if (!due) return;
+    const timer = window.setTimeout(() => setExpired(true), BOX_ON_MAP_VISIBLE_MS);
+    return () => window.clearTimeout(timer);
+  }, [due]);
+
+  if (!due || expired) return null;
 
   return (
     <section

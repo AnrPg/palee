@@ -4,10 +4,13 @@ import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 
+import { fetchAdminOnboarding } from "@/api/onboarding";
 import { fetchSetupRecipes } from "@/api/setup";
 import { useSession } from "@/components/session-provider";
 import { adminHref, useOrganizationSlug } from "@/lib/organization-slug";
 import { FRESHNESS } from "@/lib/query-policy";
+
+import { boxAlreadySetUp } from "./setup-card";
 
 import { RECIPES_KEY } from "./SetupRecipes";
 
@@ -17,7 +20,10 @@ const isOwner = (membership: Membership) => membership?.role === "owner" || Bool
 
 /**
  * Αρχική: «Τι είδους box έχεις;» for an owner whose box has applied no setup
- * recipe yet (ADR-255, mockup s10 A). Hidden once a recipe is applied.
+ * recipe yet (ADR-255, mockup s10 A). Hidden once a recipe is applied, and
+ * also once the box set itself up without one (class types and packages
+ * already there, or the first-run checklist finished): the card is an offer
+ * to start, so a box that has started never sees it.
  */
 export function SetupRecipeCard({ membership }: { membership: Membership }) {
   const t = useTranslations("SetupRecipes");
@@ -32,6 +38,21 @@ export function SetupRecipeCard({ membership }: { membership: Membership }) {
     staleTime: FRESHNESS.reference,
   });
 
+  // Same key and shape as the first-run checklist (Onboarding.tsx), so both
+  // read one cached answer.
+  const onboarding = useQuery({
+    queryKey: ["admin-onboarding", slug],
+    queryFn: async () => {
+      const checklist = await fetchAdminOnboarding(token!);
+      return Array.isArray(checklist?.steps) ? checklist : null;
+    },
+    enabled: Boolean(token && slug && owner),
+    staleTime: FRESHNESS.account,
+  });
+
+  // Wait for the checklist too, so a set-up box never flashes the card.
+  if (onboarding.isPending && onboarding.fetchStatus !== "idle") return null;
+  if (boxAlreadySetUp(onboarding.data)) return null;
   if (!owner || !recipes.data || !recipes.data.can_apply || recipes.data.applications.length > 0) return null;
 
   return (

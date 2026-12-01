@@ -17,9 +17,12 @@ const api = vi.hoisted(() => ({
   fetchSettingsCatalog: vi.fn(),
 }));
 
+const onboarding = vi.hoisted(() => ({ fetchAdminOnboarding: vi.fn() }));
+
 const payments = vi.hoisted(() => ({ fetchPaymentAccount: vi.fn() }));
 
 vi.mock("@/api/setup", () => api);
+vi.mock("@/api/onboarding", () => onboarding);
 vi.mock("@/api/online-payments", async (original) => ({ ...(await original<object>()), ...payments }));
 vi.mock("@/components/session-provider", () => ({ useSession: () => ({ tokens: { access_token: "token" } }) }));
 vi.mock("@/lib/organization-slug", () => ({ useOrganizationSlug: () => "kypseli", adminHref: (href: string) => href }));
@@ -38,6 +41,8 @@ function renderWith(node: React.ReactNode) {
 beforeEach(() => {
   Object.values(api).forEach((fn) => fn.mockReset());
   api.fetchSetupRecipes.mockResolvedValue(recipesPayload());
+  onboarding.fetchAdminOnboarding.mockReset();
+  onboarding.fetchAdminOnboarding.mockResolvedValue(checklist());
   api.previewSetupRecipe.mockResolvedValue(plan);
   api.applySetupRecipe.mockResolvedValue(applied);
   payments.fetchPaymentAccount.mockReset();
@@ -142,6 +147,19 @@ describe("SetupRecipes (s10 A)", () => {
   });
 });
 
+function checklist({ done = [] as string[], finished = false, audience = "gym" } = {}) {
+  const ids = audience === "coach" ? ["timezone", "profile", "sessions", "packages"] : ["timezone", "settings", "classes", "packages"];
+  return {
+    audience,
+    finished,
+    dismissed: false,
+    tour_completed: false,
+    total: ids.length,
+    completed_count: done.length,
+    steps: ids.map((id) => ({ id, done: done.includes(id), auto: done.includes(id), skipped: false })),
+  };
+}
+
 describe("SetupRecipeCard", () => {
   it("invites an owner whose box has no recipe yet", async () => {
     renderWith(<SetupRecipeCard membership={{ role: "owner" }} />);
@@ -160,5 +178,32 @@ describe("SetupRecipeCard", () => {
     renderWith(<SetupRecipeCard membership={{ role: "admin" }} />);
     expect(screen.queryByTestId("setup-recipe-card")).not.toBeInTheDocument();
     expect(api.fetchSetupRecipes).not.toHaveBeenCalled();
+  });
+
+  it("stays away from a box that set up its classes and packages by hand", async () => {
+    onboarding.fetchAdminOnboarding.mockResolvedValue(checklist({ done: ["classes", "packages"] }));
+    renderWith(<SetupRecipeCard membership={{ role: "owner" }} />);
+    await waitFor(() => expect(onboarding.fetchAdminOnboarding).toHaveBeenCalled());
+    await waitFor(() => expect(api.fetchSetupRecipes).toHaveBeenCalled());
+    expect(screen.queryByTestId("setup-recipe-card")).not.toBeInTheDocument();
+  });
+
+  it("stays away once the first-run checklist is finished, and for a coach with sessions and packages", async () => {
+    onboarding.fetchAdminOnboarding.mockResolvedValue(checklist({ finished: true }));
+    const { unmount } = renderWith(<SetupRecipeCard membership={{ role: "owner" }} />);
+    await waitFor(() => expect(onboarding.fetchAdminOnboarding).toHaveBeenCalled());
+    expect(screen.queryByTestId("setup-recipe-card")).not.toBeInTheDocument();
+    unmount();
+
+    onboarding.fetchAdminOnboarding.mockResolvedValue(checklist({ audience: "coach", done: ["sessions", "packages"] }));
+    renderWith(<SetupRecipeCard membership={{ role: "owner" }} />);
+    await waitFor(() => expect(onboarding.fetchAdminOnboarding).toHaveBeenCalledTimes(2));
+    expect(screen.queryByTestId("setup-recipe-card")).not.toBeInTheDocument();
+  });
+
+  it("still invites a box that has only one of the two", async () => {
+    onboarding.fetchAdminOnboarding.mockResolvedValue(checklist({ done: ["packages"] }));
+    renderWith(<SetupRecipeCard membership={{ role: "owner" }} />);
+    expect(await screen.findByTestId("setup-recipe-card")).toBeInTheDocument();
   });
 });
