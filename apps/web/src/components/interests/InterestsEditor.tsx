@@ -398,7 +398,7 @@ function DisciplineSearch({
       </div>
       {open ? (
         <div
-          className="absolute inset-x-0 top-full z-20 mt-1 max-h-80 overflow-auto rounded-2xl p-1 shadow-lg"
+          className="absolute inset-x-0 top-full z-(--z-popover) mt-1 max-h-80 overflow-auto rounded-2xl p-1 shadow-lg"
           style={{ background: "var(--panel)", border: "1px solid var(--border)" }}
         >
           <ul id={`${id}-list`} role="listbox" aria-label={t("searchLabel")} aria-multiselectable="true">
