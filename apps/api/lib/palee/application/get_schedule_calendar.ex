@@ -1,8 +1,16 @@
 defmodule Palee.Application.GetScheduleCalendar do
   alias Palee.{Community, Facility, Finance, Identity, Organizations, Scheduling, Workouts}
-  alias Palee.Application.{AuthorizeWodAccess, BookingTerms, ClassSpace, DayWorkouts}
+
+  alias Palee.Application.{
+    AuthorizeWodAccess,
+    BookingTerms,
+    ClassSpace,
+    ClassWodReveal,
+    DayWorkouts
+  }
+
   alias Palee.Scheduling.Domain.{BookingPolicy, ClassWorkouts}
-  alias Palee.Workouts.Domain.ClassVariant
+  alias Palee.Workouts.Domain.{ClassVariant, WodReveal}
   alias Palee.TimeZones.ZonedTime
 
   def call(%{organization_id: organization_id} = context, actor, params)
@@ -401,9 +409,13 @@ defmodule Palee.Application.GetScheduleCalendar do
     locked? =
       not admin_role?(context, actor) and not AuthorizeWodAccess.allowed?(context, actor.id)
 
-    Enum.map(slots, fn slot ->
-      if locked?,
-        do:
+    reveals = reveal_states(slots, context, actor, locked?)
+
+    slots
+    |> Enum.zip(reveals)
+    |> Enum.map(fn {slot, reveal} ->
+      cond do
+        locked? ->
           Map.merge(slot, %{
             workout: nil,
             workouts: [],
@@ -411,10 +423,59 @@ defmodule Palee.Application.GetScheduleCalendar do
             workout_count: length(Map.get(slot, :workouts) || []),
             my_version: nil,
             wod_locked: true
-          }),
-        else: Map.put(slot, :wod_locked, false)
+          })
+
+        WodReveal.open?(reveal) ->
+          slot
+          |> Map.put(:wod_locked, false)
+          |> Map.put(:wod_reveal, ClassWodReveal.payload(reveal))
+
+        # ADR-920: the WOD's name and type stay (to choose a WOD in a class
+        # with several); its content opens when free cancellation ends.
+        true ->
+          Map.merge(slot, %{
+            workout: title_only(Map.get(slot, :workout)),
+            workouts: Enum.map(Map.get(slot, :workouts) || [], &title_only/1),
+            my_version: nil,
+            wod_locked: false,
+            wod_reveal: ClassWodReveal.payload(reveal)
+          })
+      end
     end)
   end
+
+  # ADR-920: when this member sees each class's WOD content.
+  defp reveal_states(slots, context, actor, locked?) do
+    if locked? or admin_role?(context, actor) do
+      Enum.map(slots, fn _slot -> :open end)
+    else
+      released =
+        slots
+        |> Enum.filter(&Map.get(&1, :cancelled_at))
+        |> Enum.map(& &1.id)
+        |> then(&Scheduling.class_cancel_releases(context, actor.id, &1))
+        |> MapSet.new()
+
+      classes =
+        Enum.map(slots, fn slot ->
+          booking = Map.get(slot, :current_user_booking)
+
+          %{
+            scheduled_at: slot.scheduled_at,
+            booking_status: booking && String.to_existing_atom(booking.status),
+            attendance: booking && Map.get(booking, :attendance_status),
+            released_by_class_cancel: MapSet.member?(released, slot.id)
+          }
+        end)
+
+      ClassWodReveal.states(context, actor.id, classes)
+    end
+  end
+
+  defp title_only(nil), do: nil
+
+  defp title_only(workout),
+    do: Map.take(workout, [:id, :title, :type, :types, :families, :focus])
 
   # The day's WOD is shown whole (its sections with all their exercises or
   # text), like a class's, never by its title alone.

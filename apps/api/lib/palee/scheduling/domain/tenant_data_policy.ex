@@ -16,6 +16,8 @@ defmodule Palee.Scheduling.Domain.TenantDataPolicy do
               "Class schedules, bookings and attendance are operational data with no retention obligation; purged before Workouts because classes reference workouts.",
             tables: [
               %{table: "class_attendance_records"},
+              # ADR-920: who held a place when the box cancelled a class.
+              %{table: "class_cancel_releases"},
               %{table: "bookings"},
               # ADR-746: the extra WODs of a class (before the classes).
               %{table: "scheduled_class_workouts"},

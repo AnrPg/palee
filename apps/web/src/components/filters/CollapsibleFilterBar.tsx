@@ -2,6 +2,7 @@
 
 import { useId, useState, type ReactNode, type Ref } from "react";
 import { useTranslations } from "next-intl";
+import { FunnelIcon } from "@/components/ui/FunnelIcon";
 
 // The list-screen search pattern for every console screen: only the search
 // field and a filter button show; the filter form opens under them when the
@@ -18,16 +19,6 @@ export type FilterBarSearch = {
   shortcut?: string;
   maxLength?: number;
 };
-
-function SlidersIcon() {
-  return (
-    <svg aria-hidden="true" viewBox="0 0 20 20" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
-      <path d="M3 5.5h8M15 5.5h2M3 14.5h2M9 14.5h8" />
-      <circle cx="13" cy="5.5" r="2" />
-      <circle cx="7" cy="14.5" r="2" />
-    </svg>
-  );
-}
 
 export function CollapsibleFilterBar({
   ariaLabel,
@@ -110,7 +101,7 @@ export function CollapsibleFilterBar({
               : { background: "var(--panel-muted)", border: "1px solid var(--border)", color: "var(--text-soft)" }
           }
         >
-          <SlidersIcon />
+          <FunnelIcon />
           <span className={search ? "hidden sm:inline" : ""}>{t("filtersCount", { count: activeCount })}</span>
           {search && activeCount > 0 ? (
             <span

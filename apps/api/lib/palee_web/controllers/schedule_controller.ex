@@ -210,6 +210,16 @@ defmodule PaleeWeb.ScheduleController do
                      description:
                        "ADR-746: how many WODs a class holds while its WODs are locked (ADR-551)."
                    },
+                   wod_reveal: %Schema{
+                     type: :object,
+                     description:
+                       "ADR-920, members only: whether the class's WOD content is open to this member (locked: only its name and type come, and `opens_at` says when free cancellation ends and it opens; null when they hold no place).",
+                     properties: %{
+                       state: %Schema{type: :string, enum: ["open", "locked", "revoked"]},
+                       opens_at: %Schema{type: :string, format: :"date-time", nullable: true}
+                     },
+                     required: [:state, :opens_at]
+                   },
                    wod_locked: %Schema{
                      type: :boolean,
                      description:

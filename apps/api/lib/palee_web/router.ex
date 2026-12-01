@@ -2792,6 +2792,14 @@ defmodule PaleeWeb.Router do
     post("/me/insights/restore", InsightsController, :restore)
     post("/me/insights/:rule/dismiss", InsightsController, :dismiss)
     get("/me/vault", AccountTrainingController, :vault)
+    # ADR-920: the «Αρχείο WOD» and the person's own folders in it.
+    get("/me/wod-archive", WodArchiveController, :index)
+    post("/me/wod-archive/folders", WodArchiveController, :create_folder)
+    patch("/me/wod-archive/folders/:id", WodArchiveController, :update_folder)
+    delete("/me/wod-archive/folders/:id", WodArchiveController, :delete_folder)
+    post("/me/wod-archive/place", WodArchiveController, :place)
+    post("/me/wod-archive/unplace", WodArchiveController, :unplace)
+    post("/me/wod-archive/hide", WodArchiveController, :hide)
     # ADR-164: the anatomy atlas, the member's coverage across providers.
     get("/me/atlas", AnatomyAtlasController, :show)
     # ADR-193: in-app walkthrough progress.

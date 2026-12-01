@@ -2846,7 +2846,8 @@ defmodule Palee.Infrastructure.Finance.EctoFinanceStore do
            effective_subscription(membership.id, occurred_on) do
       terms = package_terms(subscription.params_snapshot)
 
-      Map.take(terms, [
+      terms
+      |> Map.take([
         :booking_window_days,
         :cancellation_cutoff_hours,
         :waitlist_priority,
@@ -2855,6 +2856,12 @@ defmodule Palee.Infrastructure.Finance.EctoFinanceStore do
         :weekly_booking_limit,
         :open_bookings_limit
       ])
+      # ADR-920: what decides when the member sees a class's WOD.
+      |> Map.merge(%{
+        has_package: true,
+        wod_visibility: Map.get(terms, :wod_visibility) || "auto",
+        class_visits_limit: class_visits_limit(subscription.params_snapshot)
+      })
     else
       _ ->
         %{
@@ -2864,8 +2871,20 @@ defmodule Palee.Infrastructure.Finance.EctoFinanceStore do
           no_show_penalty_waived: false,
           daily_booking_limit: nil,
           weekly_booking_limit: nil,
-          open_bookings_limit: nil
+          open_bookings_limit: nil,
+          has_package: false,
+          wod_visibility: nil,
+          class_visits_limit: nil
         }
+    end
+  end
+
+  # ADR-920: the package's general class-visit limit (`:unlimited`, a
+  # number, or nil when it has no class visits).
+  defp class_visits_limit(params) do
+    case EntitlementPlan.parse(params || %{}) do
+      {:ok, %{allowances: %{class_visits: %{limit: limit}}}} -> limit
+      _other -> nil
     end
   end
 

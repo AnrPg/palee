@@ -315,6 +315,25 @@ defmodule Palee.Infrastructure.Workouts.EctoWorkoutStore do
   end
 
   @impl true
+  def workout_summaries_by_ids([]), do: []
+
+  def workout_summaries_by_ids(ids) do
+    MasterWorkout
+    |> scoped_to_tenant()
+    |> where([workout], workout.id in ^Enum.uniq(ids))
+    |> select([workout], %{
+      id: workout.id,
+      title: workout.title,
+      type: workout.type,
+      types: workout.types,
+      families: workout.families,
+      icon: workout.icon,
+      tags: workout.tags
+    })
+    |> Repo.all()
+  end
+
+  @impl true
   def timer_preset_usage(author_id) do
     workouts =
       MasterWorkout

@@ -25,6 +25,7 @@ import { productCard } from "@/lib/shop/variants";
 
 import { CartButton, ErrorNotice, FlagPill, LoadingLine, Money, ProductPhoto, ShopHeader } from "./ShopParts";
 import { shopHref, useCart, useShopBox, useShopProducts, useStorefront } from "./use-shop";
+import { FunnelIcon } from "@/components/ui/FunnelIcon";
 
 const ALL = "__all";
 const scrollKey = (slug: string) => `palee:shop-scroll:${slug}`;
@@ -139,6 +140,7 @@ export function ShopPage() {
               style={{ background: "var(--panel)", border: `1px solid ${extraFilters > 0 ? "var(--text)" : "var(--border)"}`, color: "var(--text)" }}
               aria-haspopup="dialog"
             >
+              <FunnelIcon />
               {t("filters", { count: extraFilters })}
             </button>
             {categories.length > 0 ? (

@@ -36,6 +36,8 @@ defmodule Palee.Workouts.Ports.WorkoutStore do
   @callback list_folders() :: [map()]
   @callback search_workout_choices(keyword()) :: %{workouts: [map()], has_more: boolean()}
   @callback workout_choices_by_ids([Ecto.UUID.t()]) :: [map()]
+  @doc "ADR-920: the name, type and families of any of the tenant's WODs, by id."
+  @callback workout_summaries_by_ids([Ecto.UUID.t()]) :: [map()]
   @doc """
   ADR-571: how often each timer preset appears in the tenant's published
   workouts (a text section's timer or a free-text workout's attached one),

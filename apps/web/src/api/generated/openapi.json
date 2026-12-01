@@ -205741,6 +205741,721 @@
         ]
       }
     },
+    "/api/me/wod-archive": {
+      "get": {
+        "callbacks": {},
+        "operationId": "PaleeWeb.WodArchiveController.index",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "folders": {
+                      "items": {
+                        "properties": {
+                          "icon": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "id": {
+                            "format": "uuid",
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "parent_id": {
+                            "format": "uuid",
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "position": {
+                            "type": "integer"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "parent_id",
+                          "name",
+                          "icon",
+                          "position"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "hidden": {
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
+                    },
+                    "items": {
+                      "description": "Programme WODs (`assigned`, at once) and the WODs of classes the person held a place in (`class`). `reveal.state` locked: only the name and type, `opens_at` when free cancellation ends (null: access closed or no place yet).",
+                      "items": {
+                        "additionalProperties": true,
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "placements": {
+                      "items": {
+                        "additionalProperties": true,
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "providers": {
+                      "items": {
+                        "additionalProperties": true,
+                        "type": "object"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "items",
+                    "providers",
+                    "folders",
+                    "placements",
+                    "hidden"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "WOD archive"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Your «Αρχείο WOD»: every WOD your coaches gave you and your classes held",
+        "tags": [
+          "Me"
+        ]
+      }
+    },
+    "/api/me/wod-archive/folders": {
+      "post": {
+        "callbacks": {},
+        "operationId": "PaleeWeb.WodArchiveController.create_folder",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "icon": {
+                    "maxLength": 16,
+                    "nullable": true,
+                    "type": "string"
+                  },
+                  "name": {
+                    "maxLength": 80,
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "parent_id": {
+                    "format": "uuid",
+                    "nullable": true,
+                    "type": "string"
+                  },
+                  "position": {
+                    "type": "integer"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "icon": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "id": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "parent_id": {
+                      "format": "uuid",
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "position": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "parent_id",
+                    "name",
+                    "icon",
+                    "position"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Folder"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "A new folder of your own in the WOD archive",
+        "tags": [
+          "Me"
+        ]
+      }
+    },
+    "/api/me/wod-archive/folders/{id}": {
+      "delete": {
+        "callbacks": {},
+        "operationId": "PaleeWeb.WodArchiveController.delete_folder",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Deleted"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Delete a folder: its items go back to their automatic folders",
+        "tags": [
+          "Me"
+        ]
+      },
+      "patch": {
+        "callbacks": {},
+        "operationId": "PaleeWeb.WodArchiveController.update_folder",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "icon": {
+                    "maxLength": 16,
+                    "nullable": true,
+                    "type": "string"
+                  },
+                  "name": {
+                    "maxLength": 80,
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "parent_id": {
+                    "format": "uuid",
+                    "nullable": true,
+                    "type": "string"
+                  },
+                  "position": {
+                    "type": "integer"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "icon": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "id": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "parent_id": {
+                      "format": "uuid",
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "position": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "parent_id",
+                    "name",
+                    "icon",
+                    "position"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Folder"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Rename a folder, change its icon or move it",
+        "tags": [
+          "Me"
+        ]
+      }
+    },
+    "/api/me/wod-archive/hide": {
+      "post": {
+        "callbacks": {},
+        "operationId": "PaleeWeb.WodArchiveController.hide",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "folder_id": {
+                    "format": "uuid",
+                    "nullable": true,
+                    "type": "string"
+                  },
+                  "hidden": {
+                    "type": "boolean"
+                  },
+                  "keys": {
+                    "items": {
+                      "type": "string"
+                    },
+                    "maxItems": 500,
+                    "minItems": 1,
+                    "type": "array"
+                  },
+                  "mode": {
+                    "enum": [
+                      "move",
+                      "copy"
+                    ],
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "keys"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "folders": {
+                      "items": {
+                        "properties": {
+                          "icon": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "id": {
+                            "format": "uuid",
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "parent_id": {
+                            "format": "uuid",
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "position": {
+                            "type": "integer"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "parent_id",
+                          "name",
+                          "icon",
+                          "position"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "hidden": {
+                      "items": {
+                        "additionalProperties": true,
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "placements": {
+                      "description": "Where the person put items: `folder_id` null = also in its automatic folder (kept by a copy).",
+                      "items": {
+                        "properties": {
+                          "folder_id": {
+                            "format": "uuid",
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "item_key": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "item_key",
+                          "folder_id"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "folders",
+                    "placements",
+                    "hidden"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Arrangement"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Hide items from the archive, or bring them back",
+        "tags": [
+          "Me"
+        ]
+      }
+    },
+    "/api/me/wod-archive/place": {
+      "post": {
+        "callbacks": {},
+        "operationId": "PaleeWeb.WodArchiveController.place",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "folder_id": {
+                    "format": "uuid",
+                    "nullable": true,
+                    "type": "string"
+                  },
+                  "hidden": {
+                    "type": "boolean"
+                  },
+                  "keys": {
+                    "items": {
+                      "type": "string"
+                    },
+                    "maxItems": 500,
+                    "minItems": 1,
+                    "type": "array"
+                  },
+                  "mode": {
+                    "enum": [
+                      "move",
+                      "copy"
+                    ],
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "keys"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "folders": {
+                      "items": {
+                        "properties": {
+                          "icon": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "id": {
+                            "format": "uuid",
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "parent_id": {
+                            "format": "uuid",
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "position": {
+                            "type": "integer"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "parent_id",
+                          "name",
+                          "icon",
+                          "position"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "hidden": {
+                      "items": {
+                        "additionalProperties": true,
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "placements": {
+                      "description": "Where the person put items: `folder_id` null = also in its automatic folder (kept by a copy).",
+                      "items": {
+                        "properties": {
+                          "folder_id": {
+                            "format": "uuid",
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "item_key": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "item_key",
+                          "folder_id"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "folders",
+                    "placements",
+                    "hidden"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Arrangement"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Move or copy items into a folder (null: back to the automatic folder)",
+        "tags": [
+          "Me"
+        ]
+      }
+    },
+    "/api/me/wod-archive/unplace": {
+      "post": {
+        "callbacks": {},
+        "operationId": "PaleeWeb.WodArchiveController.unplace",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "folder_id": {
+                    "format": "uuid",
+                    "nullable": true,
+                    "type": "string"
+                  },
+                  "hidden": {
+                    "type": "boolean"
+                  },
+                  "keys": {
+                    "items": {
+                      "type": "string"
+                    },
+                    "maxItems": 500,
+                    "minItems": 1,
+                    "type": "array"
+                  },
+                  "mode": {
+                    "enum": [
+                      "move",
+                      "copy"
+                    ],
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "keys"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "folders": {
+                      "items": {
+                        "properties": {
+                          "icon": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "id": {
+                            "format": "uuid",
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "parent_id": {
+                            "format": "uuid",
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "position": {
+                            "type": "integer"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "parent_id",
+                          "name",
+                          "icon",
+                          "position"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "hidden": {
+                      "items": {
+                        "additionalProperties": true,
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "placements": {
+                      "description": "Where the person put items: `folder_id` null = also in its automatic folder (kept by a copy).",
+                      "items": {
+                        "properties": {
+                          "folder_id": {
+                            "format": "uuid",
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "item_key": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "item_key",
+                          "folder_id"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "folders",
+                    "placements",
+                    "hidden"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Arrangement"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Take copies of items out of one folder",
+        "tags": [
+          "Me"
+        ]
+      }
+    },
     "/api/me/workout-kinds": {
       "get": {
         "callbacks": {},
@@ -260051,6 +260766,9 @@
                         "nullable": true,
                         "type": "integer"
                       },
+                      "booking.wod_visibility": {
+                        "type": "string"
+                      },
                       "content.advanced_analytics": {
                         "type": "boolean"
                       },
@@ -260815,6 +261533,9 @@
                       "booking.window_days": {
                         "nullable": true,
                         "type": "integer"
+                      },
+                      "booking.wod_visibility": {
+                        "type": "string"
                       },
                       "content.advanced_analytics": {
                         "type": "boolean"
@@ -261598,6 +262319,9 @@
                       "booking.window_days": {
                         "nullable": true,
                         "type": "integer"
+                      },
+                      "booking.wod_visibility": {
+                        "type": "string"
                       },
                       "content.advanced_analytics": {
                         "type": "boolean"
@@ -397041,6 +397765,29 @@
                           "wod_locked": {
                             "description": "ADR-551: the member's access has closed, so the class comes without its WOD.",
                             "type": "boolean"
+                          },
+                          "wod_reveal": {
+                            "description": "ADR-920, members only: whether the class's WOD content is open to this member (locked: only its name and type come, and `opens_at` says when free cancellation ends and it opens; null when they hold no place).",
+                            "properties": {
+                              "opens_at": {
+                                "format": "date-time",
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "state": {
+                                "enum": [
+                                  "open",
+                                  "locked",
+                                  "revoked"
+                                ],
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "state",
+                              "opens_at"
+                            ],
+                            "type": "object"
                           },
                           "workout": {
                             "additionalProperties": true,

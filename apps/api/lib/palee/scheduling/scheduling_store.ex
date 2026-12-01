@@ -21,6 +21,22 @@ defmodule Palee.Scheduling.SchedulingStore do
     do: tenant_call(context, :member_booking_times, [user_id, from])
 
   @impl true
+  def record_class_cancel_releases(context, slot_id, user_ids),
+    do: tenant_call(context, :record_class_cancel_releases, [slot_id, user_ids])
+
+  @impl true
+  def class_cancel_releases(context, user_id, slot_ids),
+    do: tenant_call(context, :class_cancel_releases, [user_id, slot_ids])
+
+  @impl true
+  def member_wod_classes(context, user_id, workout_id),
+    do: tenant_call(context, :member_wod_classes, [user_id, workout_id])
+
+  @impl true
+  def workout_class_slots(context, workout_id, limit),
+    do: tenant_call(context, :workout_class_slots, [workout_id, limit])
+
+  @impl true
   def coach_classes(context, from, to), do: tenant_call(context, :coach_classes, [from, to])
 
   @impl true

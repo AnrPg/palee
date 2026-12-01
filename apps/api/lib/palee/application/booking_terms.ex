@@ -6,6 +6,7 @@ defmodule Palee.Application.BookingTerms do
 
   alias Palee.{Finance, Organizations, Scheduling}
   alias Palee.Scheduling.Domain.{BookingLimits, BookingPolicy}
+  alias Palee.Workouts.Domain.WodReveal
 
   def for_slot(context, user_id, slot) do
     date = Organizations.local_date(context, slot.scheduled_at)
@@ -40,6 +41,36 @@ defmodule Palee.Application.BookingTerms do
       end
     end)
   end
+
+  @doc """
+  ADR-920: for each slot, when this member sees its WOD's content: the mode
+  their package gives on the class's day (`WodReveal.mode/2`) and the moment
+  free cancellation ends for them (`WodReveal.opens_at/2`). Terms are read
+  once per gym-local class date.
+  """
+  def wod_reveal(context, user_id, slots) do
+    settings = settings(context)
+    date_of = fn slot -> Organizations.local_date(context, slot.scheduled_at) end
+
+    by_date =
+      slots
+      |> Enum.map(date_of)
+      |> Enum.uniq()
+      |> Map.new(fn date ->
+        terms = finance_terms(context, user_id, date)
+        {date, {reveal_mode(terms), resolve(terms, settings).cancellation_cutoff_minutes}}
+      end)
+
+    Enum.map(slots, fn slot ->
+      {mode, cutoff} = by_date[date_of.(slot)]
+      %{mode: mode, opens_at: WodReveal.opens_at(slot.scheduled_at, cutoff)}
+    end)
+  end
+
+  defp reveal_mode(%{has_package: true} = terms),
+    do: WodReveal.mode(terms[:wod_visibility], terms[:class_visits_limit])
+
+  defp reveal_mode(_no_package), do: WodReveal.no_package_mode()
 
   defp resolve(terms, settings) do
     %{

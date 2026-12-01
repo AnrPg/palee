@@ -184,6 +184,12 @@ export type ScheduleSlot = {
   workout_source?: "day" | "class" | null;
   /** ADR-551: the member's access has closed, so the class comes without its WOD. */
   wod_locked?: boolean;
+  /**
+   * ADR-920, members only: whether the class's WOD content is open to this
+   * member. Locked: only the WODs' names and types come; `opens_at` is when
+   * free cancellation ends (null without a place).
+   */
+  wod_reveal?: { state: "open" | "locked" | "revoked"; opens_at: string | null };
   /** ADR-230: the day WOD the class's WOD comes from. */
   day_workout_id?: string | null;
   class_series_id?: string | null;

@@ -5368,6 +5368,109 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/me/wod-archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Your «Αρχείο WOD»: every WOD your coaches gave you and your classes held */
+        get: operations["PaleeWeb.WodArchiveController.index"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/me/wod-archive/folders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** A new folder of your own in the WOD archive */
+        post: operations["PaleeWeb.WodArchiveController.create_folder"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/me/wod-archive/folders/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete a folder: its items go back to their automatic folders */
+        delete: operations["PaleeWeb.WodArchiveController.delete_folder"];
+        options?: never;
+        head?: never;
+        /** Rename a folder, change its icon or move it */
+        patch: operations["PaleeWeb.WodArchiveController.update_folder"];
+        trace?: never;
+    };
+    "/api/me/wod-archive/hide": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Hide items from the archive, or bring them back */
+        post: operations["PaleeWeb.WodArchiveController.hide"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/me/wod-archive/place": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Move or copy items into a folder (null: back to the automatic folder) */
+        post: operations["PaleeWeb.WodArchiveController.place"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/me/wod-archive/unplace": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Take copies of items out of one folder */
+        post: operations["PaleeWeb.WodArchiveController.unplace"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/me/workout-kinds": {
         parameters: {
             query?: never;
@@ -89646,6 +89749,295 @@ export interface operations {
             };
         };
     };
+    "PaleeWeb.WodArchiveController.index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description WOD archive */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        folders: {
+                            icon: string | null;
+                            /** Format: uuid */
+                            id: string;
+                            name: string;
+                            /** Format: uuid */
+                            parent_id: string | null;
+                            position: number;
+                        }[];
+                        hidden: string[];
+                        /** @description Programme WODs (`assigned`, at once) and the WODs of classes the person held a place in (`class`). `reveal.state` locked: only the name and type, `opens_at` when free cancellation ends (null: access closed or no place yet). */
+                        items: {
+                            [key: string]: unknown;
+                        }[];
+                        placements: {
+                            [key: string]: unknown;
+                        }[];
+                        providers: {
+                            [key: string]: unknown;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    "PaleeWeb.WodArchiveController.create_folder": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    icon?: string | null;
+                    name?: string;
+                    /** Format: uuid */
+                    parent_id?: string | null;
+                    position?: number;
+                };
+            };
+        };
+        responses: {
+            /** @description Folder */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        icon: string | null;
+                        /** Format: uuid */
+                        id: string;
+                        name: string;
+                        /** Format: uuid */
+                        parent_id: string | null;
+                        position: number;
+                    };
+                };
+            };
+        };
+    };
+    "PaleeWeb.WodArchiveController.delete_folder": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    "PaleeWeb.WodArchiveController.update_folder": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    icon?: string | null;
+                    name?: string;
+                    /** Format: uuid */
+                    parent_id?: string | null;
+                    position?: number;
+                };
+            };
+        };
+        responses: {
+            /** @description Folder */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        icon: string | null;
+                        /** Format: uuid */
+                        id: string;
+                        name: string;
+                        /** Format: uuid */
+                        parent_id: string | null;
+                        position: number;
+                    };
+                };
+            };
+        };
+    };
+    "PaleeWeb.WodArchiveController.hide": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    folder_id?: string | null;
+                    hidden?: boolean;
+                    keys: string[];
+                    /** @enum {string} */
+                    mode?: "move" | "copy";
+                };
+            };
+        };
+        responses: {
+            /** @description Arrangement */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        folders: {
+                            icon: string | null;
+                            /** Format: uuid */
+                            id: string;
+                            name: string;
+                            /** Format: uuid */
+                            parent_id: string | null;
+                            position: number;
+                        }[];
+                        hidden: {
+                            [key: string]: unknown;
+                        }[];
+                        /** @description Where the person put items: `folder_id` null = also in its automatic folder (kept by a copy). */
+                        placements: {
+                            /** Format: uuid */
+                            folder_id: string | null;
+                            item_key: string;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    "PaleeWeb.WodArchiveController.place": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    folder_id?: string | null;
+                    hidden?: boolean;
+                    keys: string[];
+                    /** @enum {string} */
+                    mode?: "move" | "copy";
+                };
+            };
+        };
+        responses: {
+            /** @description Arrangement */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        folders: {
+                            icon: string | null;
+                            /** Format: uuid */
+                            id: string;
+                            name: string;
+                            /** Format: uuid */
+                            parent_id: string | null;
+                            position: number;
+                        }[];
+                        hidden: {
+                            [key: string]: unknown;
+                        }[];
+                        /** @description Where the person put items: `folder_id` null = also in its automatic folder (kept by a copy). */
+                        placements: {
+                            /** Format: uuid */
+                            folder_id: string | null;
+                            item_key: string;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    "PaleeWeb.WodArchiveController.unplace": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    folder_id?: string | null;
+                    hidden?: boolean;
+                    keys: string[];
+                    /** @enum {string} */
+                    mode?: "move" | "copy";
+                };
+            };
+        };
+        responses: {
+            /** @description Arrangement */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        folders: {
+                            icon: string | null;
+                            /** Format: uuid */
+                            id: string;
+                            name: string;
+                            /** Format: uuid */
+                            parent_id: string | null;
+                            position: number;
+                        }[];
+                        hidden: {
+                            [key: string]: unknown;
+                        }[];
+                        /** @description Where the person put items: `folder_id` null = also in its automatic folder (kept by a copy). */
+                        placements: {
+                            /** Format: uuid */
+                            folder_id: string | null;
+                            item_key: string;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
     "PaleeWeb.WorkoutKindLookupController.index": {
         parameters: {
             query?: {
@@ -109695,6 +110087,7 @@ export interface operations {
                         "booking.open_bookings_limit"?: number | null;
                         "booking.waitlist_priority"?: string;
                         "booking.window_days"?: number | null;
+                        "booking.wod_visibility"?: string;
                         "content.advanced_analytics"?: boolean;
                         "content.on_demand_video"?: boolean;
                         "content.workout_library"?: boolean;
@@ -109896,6 +110289,7 @@ export interface operations {
                         "booking.open_bookings_limit"?: number | null;
                         "booking.waitlist_priority"?: string;
                         "booking.window_days"?: number | null;
+                        "booking.wod_visibility"?: string;
                         "content.advanced_analytics"?: boolean;
                         "content.on_demand_video"?: boolean;
                         "content.workout_library"?: boolean;
@@ -110103,6 +110497,7 @@ export interface operations {
                         "booking.open_bookings_limit"?: number | null;
                         "booking.waitlist_priority"?: string;
                         "booking.window_days"?: number | null;
+                        "booking.wod_visibility"?: string;
                         "content.advanced_analytics"?: boolean;
                         "content.on_demand_video"?: boolean;
                         "content.workout_library"?: boolean;
@@ -157105,6 +157500,13 @@ export interface operations {
                             space_unavailable?: boolean;
                             /** @description ADR-551: the member's access has closed, so the class comes without its WOD. */
                             wod_locked?: boolean;
+                            /** @description ADR-920, members only: whether the class's WOD content is open to this member (locked: only its name and type come, and `opens_at` says when free cancellation ends and it opens; null when they hold no place). */
+                            wod_reveal?: {
+                                /** Format: date-time */
+                                opens_at: string | null;
+                                /** @enum {string} */
+                                state: "open" | "locked" | "revoked";
+                            };
                             /** @description The class's whole WOD: every section with its exercises, or (free-text and sectioned WODs) its text. */
                             workout?: ({
                                 /** @description What the workout trains, read from its movements. */

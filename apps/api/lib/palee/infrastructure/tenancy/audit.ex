@@ -5,7 +5,7 @@ defmodule Palee.Infrastructure.Tenancy.Audit do
     activity_log_entries activity_log_backfills undo_entries
     class_types scheduling_settings class_series scheduled_classes bookings day_workouts
     day_workout_workouts
-    scheduled_class_workouts
+    scheduled_class_workouts class_cancel_releases
     scheduling_trial_policies scheduling_trial_requests
     organization_join_requests box_relation_requests organization_follower_invites
     season_offerings season_enrollments
@@ -172,6 +172,7 @@ defmodule Palee.Infrastructure.Tenancy.Audit do
     execution_splits watch_links execution_heart_rate_batches custom_foods watch_offers
     fitness_profile_settings
     diploma_signatures diploma_signature_events
+    wod_archive_folders wod_archive_placements wod_archive_hidden
   )
 
   # ADR-462: tables holding both a box's rows (organization_id) and a
