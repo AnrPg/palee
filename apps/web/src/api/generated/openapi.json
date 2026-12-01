@@ -262322,6 +262322,9 @@
                         "nullable": true,
                         "type": "integer"
                       },
+                      "booking.wod_visibility": {
+                        "type": "string"
+                      },
                       "content.advanced_analytics": {
                         "type": "boolean"
                       },

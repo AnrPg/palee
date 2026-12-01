@@ -110524,6 +110524,7 @@ export interface operations {
                         "booking.open_bookings_limit"?: number | null;
                         "booking.waitlist_priority"?: string;
                         "booking.window_days"?: number | null;
+                        "booking.wod_visibility"?: string;
                         "content.advanced_analytics"?: boolean;
                         "content.on_demand_video"?: boolean;
                         "content.workout_library"?: boolean;
