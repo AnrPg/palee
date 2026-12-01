@@ -21950,6 +21950,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/startup-reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Report a failed start of the web app
+         * @description Sent by the web app's start-up guard when the app could not start in this browser: the cause it found, the browser and system, and the first error. Unknown values are dropped.
+         */
+        post: operations["PaleeWeb.StartupReportController.create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/wallet/passes/{token}": {
         parameters: {
             query?: never;
@@ -179948,6 +179968,47 @@ export interface operations {
                 content: {
                     "application/json": Record<string, never>;
                 };
+            };
+        };
+    };
+    "PaleeWeb.StartupReportController.create": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Startup failure */
+        requestBody?: {
+            content: {
+                "application/json": {
+                    browser?: string | null;
+                    browser_version?: number | null;
+                    /** @enum {string} */
+                    cause: "browser-old" | "browser-unknown" | "offline" | "network" | "server" | "slow" | "updated" | "bug";
+                    /** @description Shown to the person, to quote */
+                    code?: string;
+                    error_count?: number | null;
+                    error_kind?: string | null;
+                    error_message?: string | null;
+                    error_source?: string | null;
+                    locale?: string | null;
+                    missing?: string[];
+                    online?: boolean | null;
+                    os?: string | null;
+                    os_version?: string | null;
+                    path?: string | null;
+                    user_agent?: string | null;
+                };
+            };
+        };
+        responses: {
+            /** @description Received */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
