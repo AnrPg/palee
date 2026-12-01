@@ -338,7 +338,7 @@ test.describe("Γύρω μου", () => {
     await expect.poll(() => lastSearch(calls)?.origin).toEqual({ type: "point", latitude: 37.988, longitude: 23.727 });
     expect(lastSearch(calls).remember).toBe(false);
     expect(calls.areaSaves).toEqual([]);
-    await expect(page.getByText("Αναζήτηση από: την τοποθεσία σου τώρα")).toBeVisible();
+    await expect(page.getByRole("button", { name: /^Αναζήτηση από: την τοποθεσία σου τώρα/ })).toBeVisible();
     await page.getByRole("button", { name: "Πίσω στην περιοχή μου" }).click();
     await expect(page.getByRole("heading", { name: "Πού να ψάξουμε;" })).toBeVisible();
   });
@@ -372,7 +372,7 @@ test.describe("Γύρω μου", () => {
     await expect(page).toHaveURL(/\/around$/);
     await expect.poll(() => calls.scopes).toContainEqual({ scope: "around" });
 
-    await expect(page.getByText("Από: Κυψέλη")).toBeVisible();
+    await expect(page.getByRole("button", { name: /^Από: Κυψέλη\. 3 km\. Ψάξε αλλού$/ })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Box κοντά σου" })).toBeVisible();
     await expect(page.getByRole("link", { name: /Athens Barbell/ })).toHaveAttribute("href", "/b/athens-barbell");
     await expect(page.getByRole("link", { name: /Athens Barbell/ })).toContainText("Δοκιμαστικό");
@@ -429,9 +429,10 @@ test.describe("Γύρω μου", () => {
     await expect(page.getByRole("button", { name: "Φίλτρα (3)" })).toBeVisible();
     // Posts are searched but none came back, so their section stays hidden (vision §4.2).
     await expect(page.getByRole("heading", { name: "Αναρτήσεις" })).toHaveCount(0);
-    // Saved combinations live in the sheet, so the chip row fits a phone.
-    const row = page.getByRole("toolbar", { name: "Φίλτρα Γύρω μου" });
-    await expect(row.getByRole("button", { name: "ΣΚ κοντά", exact: true })).toHaveCount(0);
+    // Saved combinations live in the sheet; the bar says what narrows the search in one quiet line.
+    await expect(page.getByRole("button", { name: "ΣΚ κοντά", exact: true })).toHaveCount(0);
+    await expect(page.locator("[data-filter-summary]")).toContainText("Αναρτήσεις");
+    await expect(page.locator("[data-filter-summary]")).toContainText("Σαββατοκύριακο · Δωρεάν");
 
     await page.getByRole("button", { name: "Φίλτρα (3)" }).click();
     const saved = sheet.getByRole("group", { name: "Αποθηκευμένα" });
@@ -446,12 +447,14 @@ test.describe("Γύρω μου", () => {
     await page.keyboard.press("Escape");
     await expect(manage).toHaveCount(0);
 
-    // Clearing everything and tapping the saved chip brings the combination back.
-    // (The row's ✕, not the sheet's footer: the dev-mode indicator covers the footer on a phone.)
+    // Clearing and tapping the saved chip brings the combination back.
+    // (The summary's «Καθαρισμός», not the sheet's footer: the dev-mode indicator covers the footer on a phone.
+    // It keeps where you search and posts, like «Καθάρισε φίλτρα» on thin results.)
     await page.keyboard.press("Escape");
     await expect(sheet).toHaveCount(0);
-    await page.getByRole("button", { name: "Καθαρισμός όλων των φίλτρων" }).click();
-    await page.getByRole("button", { name: "Φίλτρα", exact: true }).click();
+    await page.locator("[data-filter-summary]").getByRole("button", { name: "Καθαρισμός" }).click();
+    await expect.poll(() => lastSearch(calls).filter).toMatchObject({ cost: [], when: null });
+    await page.getByRole("button", { name: "Φίλτρα (1)" }).click();
     // With the alert on, the chip says so to screen readers too.
     const chip = saved.getByRole("button", { name: "ΣΚ κοντά (ειδοποιήσεις ενεργές)" });
     await expect(chip).toHaveAttribute("aria-pressed", "false");
@@ -525,7 +528,7 @@ test.describe("Γύρω μου", () => {
     await expect.poll(() => lastSearch(calls).filter.radius_km).toBe(10);
     expect(lastSearch(calls).remember).toBe(true);
     await expect(page.getByRole("heading", { name: "Τίποτα έως 3 km" })).toHaveCount(0);
-    await expect(page.getByRole("button", { name: "≤ 10 km" })).toBeVisible();
+    await expect(page.locator("[data-origin-bar]").getByRole("button", { name: /\. 10 km\. Ψάξε αλλού$/ })).toBeVisible();
   });
 
   test("«Πότε» opens with date pickers and «Κόστος» with a price range, above their shortcuts, on a 320 px phone", async ({ page }) => {
@@ -559,23 +562,26 @@ test.describe("Γύρω μου", () => {
     await page.screenshot({ path: test.info().outputPath("around-when-cost-pickers-320.png") });
   });
 
-  test("the chip row fits a 320 px phone without scrolling sideways, in the longest languages", async ({ page }) => {
+  test("the bar is one search field, a funnel and a quiet gear, and fits a 320 px phone in the longest languages", async ({ page }) => {
     await stub(page);
-    // «Τα αθλήματά μου» shows only for someone with interests (ADR-183): the widest row.
+    // «Τα αθλήματά μου» used to widen the row (ADR-183): it now lives in the sheet, not the bar.
     await page.route("**/api/me/interests", (route) => route.fulfill(json({ interests: { disciplines: [{ key: "hyrox", level: null }, { key: "running", level: null }], others: [] } })));
 
     await page.setViewportSize({ width: 320, height: 800 });
     await page.goto("/around");
-    const row = page.getByRole("toolbar", { name: "Φίλτρα Γύρω μου" });
-    await expect(row.getByRole("button")).toHaveCount(4);
-    for (const name of ["Φίλτρα", "Τα αθλήματά μου", "Πότε", "Δωρεάν"]) {
-      await expect(row.getByRole("button", { name, exact: true })).toBeVisible();
-    }
-    // «≤ 3 km» moved next to «Αλλαγή περιοχής», on its left.
-    const radius = page.getByRole("button", { name: "≤ 3 km" });
-    const changeArea = page.getByRole("button", { name: "Αλλαγή περιοχής" });
-    const [radiusBox, changeBox] = [await radius.boundingBox(), await changeArea.boundingBox()];
-    expect(radiusBox && changeBox && radiusBox.x < changeBox.x && Math.abs(radiusBox.y - changeBox.y) < 8).toBe(true);
+    const bar = page.locator("[data-origin-bar]");
+    await expect(bar.getByRole("button")).toHaveCount(3);
+    await expect(page.getByRole("toolbar", { name: "Φίλτρα Γύρω μου" })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Τα αθλήματά μου" })).toHaveCount(0);
+    await expect(page.locator("[data-filter-summary]")).toHaveCount(0);
+
+    // The gear opens «Η περιοχή μου»; the field opens «Ψάξε αλλού».
+    await bar.getByRole("button", { name: "Η περιοχή μου" }).click();
+    await expect(page.getByRole("dialog", { name: "Η περιοχή μου" })).toBeVisible();
+    await page.keyboard.press("Escape");
+    await bar.getByRole("button", { name: /Ψάξε αλλού$/ }).click();
+    await expect(page.getByRole("dialog", { name: "Ψάξε αλλού" })).toBeVisible();
+    await page.keyboard.press("Escape");
 
     for (const locale of ["el", "de", "ru", "bg"]) {
       await page.context().addCookies([{ name: "palee_locale", value: locale, url: "http://127.0.0.1" }]);
@@ -583,23 +589,17 @@ test.describe("Γύρω μου", () => {
       for (const width of [320, 390]) {
         await page.setViewportSize({ width, height: 800 });
         await page.goto("/around");
-        const chips = page.locator("[data-chip-row]");
-        await expect(chips.getByRole("button")).toHaveCount(4);
-        await expect(page.locator("[data-origin-actions]")).toBeVisible();
+        await expect(bar.getByRole("button")).toHaveCount(3);
         const fit = await page.evaluate(() => {
-          const rowEl = document.querySelector<HTMLElement>("[data-chip-row]")!;
-          const truncated = Array.from(rowEl.querySelectorAll<HTMLElement>("button > span")).filter(
-            (span) => span.scrollWidth > span.clientWidth + 1,
-          );
+          const barEl = document.querySelector<HTMLElement>("[data-origin-bar]")!;
+          const tops = Array.from(barEl.children).map((child) => Math.round(child.getBoundingClientRect().top));
           return {
             page: document.documentElement.scrollWidth <= window.innerWidth,
-            row: rowEl.scrollWidth <= rowEl.clientWidth,
-            lines: rowEl.children.length,
-            truncated: truncated.map((span) => span.textContent),
+            bar: barEl.scrollWidth <= barEl.clientWidth,
+            oneLine: new Set(tops).size === 1,
           };
         });
-        expect(fit, `${locale} at ${width}px`).toMatchObject({ page: true, row: true, truncated: [] });
-        expect(fit.lines, `${locale} at ${width}px`).toBeLessThanOrEqual(2);
+        expect(fit, `${locale} at ${width}px`).toEqual({ page: true, bar: true, oneLine: true });
         if (locale === "el" || locale === "ru") {
           await page.screenshot({ path: test.info().outputPath(`around-${locale}-${width}.png`) });
         }

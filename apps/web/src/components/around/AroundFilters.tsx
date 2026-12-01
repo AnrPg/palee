@@ -10,9 +10,9 @@ import { getBoxVocabulary } from "@/api/public-profile";
 import type { SavedFilter } from "@/api/saved-filters";
 import { COMMON_LANGUAGES, languageNames } from "@/components/admin/public-page/languages";
 import { ErrorLine, Sheet, SheetButton } from "@/components/community/Sheet";
-import { FilterChipRow, FilterMenuChip, type FilterChip } from "@/components/filters/FilterChipRow";
 import { ChoiceChips, FilterPage, FilterSection, RangeSlider } from "@/components/filters/FilterPage";
 import { DateInput } from "@/components/ui/DateInput";
+import { FunnelIcon } from "@/components/ui/FunnelIcon";
 import { isoDay, todayYmd } from "@/lib/calendar-grid";
 import { useDebounced } from "@/hooks/useDebounced";
 
@@ -21,7 +21,6 @@ import {
   CHIP_DISCIPLINES,
   DAY_TIMES,
   DEFAULT_FILTER,
-  DEFAULT_RADIUS_KM,
   KIND_ORDER,
   LEVELS,
   MAX_NEIGHBOURHOODS,
@@ -29,14 +28,13 @@ import {
   PRICE_SLIDER,
   RADIUS_STEPS,
   WHENS,
+  activeFacets,
   activeFilterCount,
-  applyChip,
-  chipModel,
+  clearNarrowing,
   isMine,
   isPriceCap,
   lastRangeDay,
   priceSliderValue,
-  radiusChip,
   sameFilter,
   toggleKind,
   toggleFree,
@@ -47,6 +45,7 @@ import {
   withPriceRange,
   withWhen,
   parseFilter,
+  type ActiveFacet,
   type AroundFilter,
   type DayTime,
   type When,
@@ -65,68 +64,48 @@ export function useKm() {
   return (km: number) => t("km", { km: new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(km) });
 }
 
+/** The person's disciplines (ADR-183), unless they said they only work, not train (ADR-463). */
+function useMine() {
+  const interests = useMyDisciplineKeys();
+  return usesAppAsAthlete(useSession().currentUser) ? interests : [];
+}
+
 /**
- * The Γύρω μου chip row (vision §7.2, mockup `near`): «Φίλτρα (n)», «Τα
- * αθλήματά μου», «Πότε» and «Δωρεάν», and nothing else, so it fits a 320 px
- * phone in every language without scrolling sideways (two balanced lines when
- * one is too narrow). Everything else, saved combinations included, is in the
- * sheet «Φίλτρα (n)» opens, and counts in its (n).
+ * The funnel at the end of the Γύρω μου bar (ANR 2026-12-01: no chip tokens,
+ * the calm bar of a maps app): a count badge when something narrows the
+ * search, and the full filter sheet, saved combinations included, on tap.
  */
-export function AroundChipRow({ resultCount, onShowMap }: { resultCount: number; onShowMap?: () => void }) {
-  const t = useTranslations("Around");
+export function AroundFilterButton({ resultCount, onShowMap }: { resultCount: number; onShowMap?: () => void }) {
+  const tFilters = useTranslations("Filters");
   const { filter, setFilter, saved } = useAround();
   const [sheet, setSheet] = useState(false);
   const [saving, setSaving] = useState(false);
   const [managing, setManaging] = useState<SavedFilter | null>(null);
   const count = activeFilterCount(filter);
-  // ADR-183: what the person does is one tap away, never applied on its own.
-  // ADR-463: not for someone who said they only work, not train.
-  const interests = useMyDisciplineKeys();
-  const mine = usesAppAsAthlete(useSession().currentUser) ? interests : [];
-
-  const modelChips: FilterChip[] = chipModel(filter).map((chip) =>
-    chip.kind === "toggle"
-      ? {
-          key: chip.key,
-          kind: "toggle",
-          label: t("costFree"),
-          active: chip.active,
-          onToggle: () => setFilter(applyChip(filter, chip.key)),
-        }
-      : {
-          key: chip.key,
-          kind: "menu",
-          label: t("chipWhen"),
-          options: chip.options.map((value) => ({ value, label: t(["when", value].join("_")) })),
-          selected: chip.selected,
-          multiple: chip.multiple,
-          onChange: (values: string[]) => setFilter(applyChip(filter, chip.key, values)),
-        },
-  );
-  const chips: FilterChip[] =
-    mine.length > 0
-      ? [
-          {
-            key: "mine",
-            kind: "toggle",
-            label: t("myDisciplines"),
-            active: isMine(filter, mine),
-            onToggle: () => setFilter(toggleMine(filter, mine)),
-          },
-          ...modelChips,
-        ]
-      : modelChips;
+  const mine = useMine();
 
   return (
     <>
-      <FilterChipRow
-        fit
-        ariaLabel={t("filtersLabel")}
-        activeCount={count}
-        onOpenFilters={() => setSheet(true)}
-        onClear={() => setFilter(DEFAULT_FILTER)}
-        chips={chips}
-      />
+      <button
+        type="button"
+        aria-label={tFilters("filtersCount", { count })}
+        aria-haspopup="dialog"
+        onClick={() => setSheet(true)}
+        className="relative grid size-11 shrink-0 place-items-center rounded-xl"
+        style={{ color: count > 0 ? "var(--primary)" : "var(--text)" }}
+      >
+        <FunnelIcon size={20} />
+        {count > 0 ? (
+          <span
+            aria-hidden="true"
+            data-filter-count=""
+            className="absolute right-0.5 top-1 grid h-[17px] min-w-[17px] place-items-center rounded-full px-1 text-[11px] font-extrabold"
+            style={{ background: "var(--primary)", color: "var(--primary-contrast)" }}
+          >
+            {count}
+          </span>
+        ) : null}
+      </button>
       {sheet
         ? createPortal(
             <AroundFilterSheet
@@ -166,26 +145,70 @@ export function AroundChipRow({ resultCount, onShowMap }: { resultCount: number;
   );
 }
 
-/** «≤ 3 km ▾», on the line of «Αλλαγή περιοχής» (and «Δες όλα»'s back link); also in the sheet as the slider. */
-export function RadiusChip() {
+/** «Yoga +2»: the first value and how many more. */
+const firstAndMore = (labels: string[]) => (labels.length > 1 ? `${labels[0]} +${labels.length - 1}` : (labels[0] ?? ""));
+
+/**
+ * One quiet line under the bar while something narrows the search
+ * («Σήμερα · Δωρεάν · Καθαρισμός»; Baymard: applied filters stay visible).
+ * Nothing at all otherwise.
+ */
+export function AroundFilterSummary() {
   const t = useTranslations("Around");
-  const km = useKm();
+  const tFilters = useTranslations("Filters");
+  const tags = useTranslations("BoxTags");
+  const levels = useTranslations("BoxSchedule");
+  const locale = useLocale();
+  const languages = useMemo(() => languageNames(locale), [locale]);
   const { filter, setFilter } = useAround();
-  const chip = radiusChip(filter);
+  const mine = useMine();
+  const facets = activeFacets(filter);
+  if (facets.length === 0) return null;
+
+  const euros = (cents: number) =>
+    new Intl.NumberFormat(locale, { style: "currency", currency: "EUR", maximumFractionDigits: 0 }).format(cents / 100);
+  const label = (facet: ActiveFacet): string => {
+    switch (facet.facet) {
+      case "kinds":
+        return facet.values.map((kind) => t(["kind", kind].join("_"))).join(", ");
+      case "disciplines":
+        return isMine(filter, mine)
+          ? t("myDisciplines")
+          : firstAndMore(facet.values.map((key) => tags(["discipline", key].join("."))));
+      case "when":
+        return [
+          ...(facet.when ? [t(["when", facet.when].join("_"))] : []),
+          ...facet.times.map((time) => t(["time", time].join("_"))),
+        ].join(", ");
+      case "cost":
+        return [
+          ...facet.cost.map((cost) => (cost === "free" ? t("costFree") : t("costTrial"))),
+          ...(facet.priceCap ? [t("priceCap", { price: euros(PRICE_CAP_CENTS) })] : []),
+          ...(facet.priceRange ? [t("sectionCost")] : []),
+        ].join(", ");
+      case "audiences":
+        return firstAndMore(facet.values.map((key) => tags(["audience", key].join("."))));
+      case "languages":
+        return firstAndMore(facet.values.map((code) => languages(code).own));
+      case "amenities":
+        return t("accessible");
+      case "levels":
+        return firstAndMore(facet.values.map((level) => levels(`level_${level}`)));
+    }
+  };
+
   return (
-    <FilterMenuChip
-      // The radius always has a value: it reads as a filter in use only when it is not the default.
-      active={filter.radius_km !== DEFAULT_RADIUS_KM}
-      chip={{
-        key: chip.key,
-        kind: "menu",
-        label: t("chipRadius"),
-        options: chip.options.map((value) => ({ value, label: t("radiusChip", { distance: km(Number(value)) }) })),
-        selected: chip.selected,
-        multiple: false,
-        onChange: (values) => setFilter(applyChip(filter, "radius", values)),
-      }}
-    />
+    <p data-filter-summary="" className="-mt-1 flex min-w-0 items-baseline gap-2 text-[13px]" style={{ color: "var(--text-soft)" }}>
+      <span className="min-w-0 truncate">{facets.map(label).join(" · ")}</span>
+      <button
+        type="button"
+        onClick={() => setFilter(clearNarrowing(filter))}
+        className="shrink-0 font-bold"
+        style={{ color: "var(--primary)" }}
+      >
+        {tFilters("clear")}
+      </button>
+    </p>
   );
 }
 
@@ -457,6 +480,92 @@ function AroundFilterSheet({
         </FilterSection>
       ) : null}
 
+      <FilterSection label={t("sectionDiscipline")}>
+        {mine.length > 0 ? (
+          <ToggleChip on={isMine(filter, mine)} onClick={() => setFilter(toggleMine(filter, mine))}>
+            {t("myDisciplines")}
+          </ToggleChip>
+        ) : null}
+        <ChoiceChips
+          ariaLabel={t("sectionDiscipline")}
+          multiple
+          options={disciplineKeys.map((key) => ({ value: key, label: tags(["discipline", key].join(".")) }))}
+          selected={filter.disciplines}
+          onChange={(disciplines) => update({ disciplines })}
+        />
+        {vocabulary.data ? (
+          <button
+            type="button"
+            aria-expanded={allDisciplines}
+            onClick={() => setAllDisciplines((value) => !value)}
+            className="self-start text-sm font-semibold underline"
+            style={{ color: "var(--text)" }}
+          >
+            {allDisciplines ? t("fewerDisciplines") : t("allDisciplines")}
+          </button>
+        ) : null}
+      </FilterSection>
+
+      <FilterSection label={t("sectionWhen")} hint={t("whenHint")}>
+        <div role="group" aria-label={t("dates")} className="grid grid-cols-2 gap-2">
+          <DateInput
+            aria-label={t("dateFrom")}
+            placeholder={t("dateFrom")}
+            value={dateFrom ?? ""}
+            min={today}
+            onValueChange={(value) => setFilter(withDates(filter, value || null, value ? dateTo : null))}
+            className="min-h-11 w-full rounded-2xl px-3 text-sm"
+          />
+          <DateInput
+            aria-label={t("dateTo")}
+            placeholder={t("dateTo")}
+            value={dateTo && dateTo !== dateFrom ? dateTo : ""}
+            min={dateFrom ?? today}
+            max={dateFrom ? lastRangeDay(dateFrom) : undefined}
+            onValueChange={(value) => setFilter(withDates(filter, dateFrom, value || dateFrom))}
+            className="min-h-11 w-full rounded-2xl px-3 text-sm"
+          />
+        </div>
+        <ChoiceChips<When>
+          ariaLabel={t("sectionWhen")}
+          multiple
+          options={WHENS.map((when) => ({ value: when, label: t(["when", when].join("_")) }))}
+          selected={filter.when && filter.when !== "range" ? [filter.when] : []}
+          onChange={(values) => setFilter(withWhen(filter, values.find((value) => value !== filter.when) ?? null))}
+        />
+        <ChoiceChips<DayTime>
+          ariaLabel={t("dayTimes")}
+          multiple
+          options={DAY_TIMES.map((time) => ({ value: time, label: t(["time", time].join("_")) }))}
+          selected={filter.times}
+          onChange={(times) => update({ times })}
+        />
+      </FilterSection>
+
+      <FilterSection label={t("sectionCost")}>
+        <RangeSlider
+          min={PRICE_SLIDER.min}
+          max={PRICE_SLIDER.max}
+          step={PRICE_SLIDER.step}
+          value={priceSliderValue(filter)}
+          format={(cents) => (cents >= PRICE_SLIDER.max ? t("priceOpenEnd", { price: euros(cents) }) : euros(cents))}
+          fromLabel={t("priceFrom")}
+          toLabel={t("priceTo")}
+          onChange={(range) => setFilter(withPriceRange(filter, range))}
+        />
+        <div role="group" aria-label={t("sectionCost")} className="flex flex-wrap gap-2">
+          <ToggleChip on={filter.cost.includes("free")} onClick={() => setFilter(toggleFree(filter))}>
+            {t("costFree")}
+          </ToggleChip>
+          <ToggleChip on={isPriceCap(filter)} onClick={() => setFilter(togglePriceCap(filter))}>
+            {t("priceCap", { price: euros(PRICE_CAP_CENTS) })}
+          </ToggleChip>
+          <ToggleChip on={filter.cost.includes("trial")} onClick={() => update({ cost: toggleValue(filter.cost, "trial") })}>
+            {t("costTrial")}
+          </ToggleChip>
+        </div>
+      </FilterSection>
+
       <FilterSection label={t("sectionWhere")} hint={filter.neighbourhood_ids.length > 0 ? t("whereFromPlaces") : km(filter.radius_km)}>
         <label className="flex flex-col gap-2">
           <span className="text-sm font-semibold" style={{ color: "var(--text)" }}>{t("radius")}</span>
@@ -561,87 +670,6 @@ function AroundFilterSheet({
           ))}
         </div>
         {!filter.kinds.includes("posts") ? <p className="text-xs" style={{ color: "var(--dim)" }}>{t("postsOffHint")}</p> : null}
-      </FilterSection>
-
-      <FilterSection label={t("sectionDiscipline")}>
-        <ChoiceChips
-          ariaLabel={t("sectionDiscipline")}
-          multiple
-          options={disciplineKeys.map((key) => ({ value: key, label: tags(["discipline", key].join(".")) }))}
-          selected={filter.disciplines}
-          onChange={(disciplines) => update({ disciplines })}
-        />
-        {vocabulary.data ? (
-          <button
-            type="button"
-            aria-expanded={allDisciplines}
-            onClick={() => setAllDisciplines((value) => !value)}
-            className="self-start text-sm font-semibold underline"
-            style={{ color: "var(--text)" }}
-          >
-            {allDisciplines ? t("fewerDisciplines") : t("allDisciplines")}
-          </button>
-        ) : null}
-      </FilterSection>
-
-      <FilterSection label={t("sectionWhen")} hint={t("whenHint")}>
-        <div role="group" aria-label={t("dates")} className="grid grid-cols-2 gap-2">
-          <DateInput
-            aria-label={t("dateFrom")}
-            placeholder={t("dateFrom")}
-            value={dateFrom ?? ""}
-            min={today}
-            onValueChange={(value) => setFilter(withDates(filter, value || null, value ? dateTo : null))}
-            className="min-h-11 w-full rounded-2xl px-3 text-sm"
-          />
-          <DateInput
-            aria-label={t("dateTo")}
-            placeholder={t("dateTo")}
-            value={dateTo && dateTo !== dateFrom ? dateTo : ""}
-            min={dateFrom ?? today}
-            max={dateFrom ? lastRangeDay(dateFrom) : undefined}
-            onValueChange={(value) => setFilter(withDates(filter, dateFrom, value || dateFrom))}
-            className="min-h-11 w-full rounded-2xl px-3 text-sm"
-          />
-        </div>
-        <ChoiceChips<When>
-          ariaLabel={t("sectionWhen")}
-          multiple
-          options={WHENS.map((when) => ({ value: when, label: t(["when", when].join("_")) }))}
-          selected={filter.when && filter.when !== "range" ? [filter.when] : []}
-          onChange={(values) => setFilter(withWhen(filter, values.find((value) => value !== filter.when) ?? null))}
-        />
-        <ChoiceChips<DayTime>
-          ariaLabel={t("dayTimes")}
-          multiple
-          options={DAY_TIMES.map((time) => ({ value: time, label: t(["time", time].join("_")) }))}
-          selected={filter.times}
-          onChange={(times) => update({ times })}
-        />
-      </FilterSection>
-
-      <FilterSection label={t("sectionCost")}>
-        <RangeSlider
-          min={PRICE_SLIDER.min}
-          max={PRICE_SLIDER.max}
-          step={PRICE_SLIDER.step}
-          value={priceSliderValue(filter)}
-          format={(cents) => (cents >= PRICE_SLIDER.max ? t("priceOpenEnd", { price: euros(cents) }) : euros(cents))}
-          fromLabel={t("priceFrom")}
-          toLabel={t("priceTo")}
-          onChange={(range) => setFilter(withPriceRange(filter, range))}
-        />
-        <div role="group" aria-label={t("sectionCost")} className="flex flex-wrap gap-2">
-          <ToggleChip on={filter.cost.includes("free")} onClick={() => setFilter(toggleFree(filter))}>
-            {t("costFree")}
-          </ToggleChip>
-          <ToggleChip on={isPriceCap(filter)} onClick={() => setFilter(togglePriceCap(filter))}>
-            {t("priceCap", { price: euros(PRICE_CAP_CENTS) })}
-          </ToggleChip>
-          <ToggleChip on={filter.cost.includes("trial")} onClick={() => update({ cost: toggleValue(filter.cost, "trial") })}>
-            {t("costTrial")}
-          </ToggleChip>
-        </div>
       </FilterSection>
 
       <FilterSection label={t("sectionAudience")}>

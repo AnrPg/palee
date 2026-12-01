@@ -10,7 +10,7 @@ import { CLASS_LEVELS } from "../../lib/class-levels";
 
 // Γύρω μου (ADR-154, vision §7.2): the pure parts of the screen. The filter
 // mirrors the API's AroundFilter v1 so saved filters, the last-used filter and
-// the chip row all speak one shape.
+// the Γύρω μου bar all speak one shape.
 
 export type AroundFilter = AroundNormalizedFilter;
 export type When = NonNullable<AroundFilter["when"]>;
@@ -42,9 +42,7 @@ export const MAX_RANGE_DAYS = 62;
 export const ACCESSIBLE_AMENITY = "wheelchair_accessible";
 /** The radius slider's stops (km). */
 export const RADIUS_STEPS = [0.5, 1, 2, 3, 5, 10, 15, 25, 50];
-/** The radius chip's menu. */
-export const RADIUS_CHIP_OPTIONS = [1, 3, 5, 10, 25];
-/** Disciplines offered straight from the chip row (the rest are in the sheet). */
+/** Disciplines the filter sheet offers before «Όλα τα είδη» (after the person's own). */
 export const CHIP_DISCIPLINES = ["crossfit", "hyrox", "running", "powerlifting", "yoga", "martial_arts"];
 /** Fewer results than this and the API sends wider counts (ADR-154 §8). */
 export const THIN_THRESHOLD = 5;
@@ -289,37 +287,33 @@ export function togglePriceCap(filter: AroundFilter): AroundFilter {
     : withPriceRange(filter, { from: PRICE_SLIDER.min, to: PRICE_CAP_CENTS });
 }
 
-// ------------------------------------------------------------------ chips
-
-export type ChipKey = "radius" | "when" | "free" | "trial" | "discipline" | "posts";
-
-export type ChipModel =
-  | { key: ChipKey; kind: "menu"; options: string[]; selected: string[]; multiple: boolean }
-  | { key: ChipKey; kind: "toggle"; active: boolean };
+// ------------------------------------------------------------------ summary
 
 /**
- * The shortcut chips after «Φίλτρα (n)» and «Τα αθλήματά μου» (mockup `near`).
- * Only «Πότε» and «Δωρεάν»: the row must fit a 320 px phone without scrolling
- * sideways, so every other facet (discipline, trial, posts…) lives in the
- * filter sheet only, and «≤ X km» sits next to «Αλλαγή περιοχής» (`radiusChip`).
+ * What narrows the search, one entry per facet, in the order of the filter
+ * sheet: the quiet line under the Γύρω μου bar («Σήμερα · Δωρεάν»; ANR
+ * 2026-12-01). Where you search is left out: the bar itself shows it.
  */
-export function chipModel(filter: AroundFilter): ChipModel[] {
-  return [
-    {
-      key: "when",
-      kind: "menu",
-      options: filter.when === "range" ? [...WHENS, "range"] : WHENS,
-      selected: filter.when ? [filter.when] : [],
-      multiple: false,
-    },
-    { key: "free", kind: "toggle", active: filter.cost.includes("free") },
-  ];
-}
+export type ActiveFacet =
+  | { facet: "kinds"; values: AroundKind[] }
+  | { facet: "disciplines"; values: string[] }
+  | { facet: "when"; when: When | null; times: DayTime[] }
+  | { facet: "cost"; cost: Cost[]; priceCap: boolean; priceRange: boolean }
+  | { facet: "audiences" | "languages" | "amenities" | "levels"; values: string[] };
 
-/** «≤ 3 km ▾», shown beside «Αλλαγή περιοχής»: the usual radii plus the current one. */
-export function radiusChip(filter: AroundFilter): Extract<ChipModel, { kind: "menu" }> {
-  const options = Array.from(new Set([...RADIUS_CHIP_OPTIONS, filter.radius_km])).sort((a, b) => a - b);
-  return { key: "radius", kind: "menu", options: options.map(String), selected: [String(filter.radius_km)], multiple: false };
+export function activeFacets(filter: AroundFilter): ActiveFacet[] {
+  const facets: ActiveFacet[] = [];
+  if (!sameSet(filter.kinds, DEFAULT_KINDS)) facets.push({ facet: "kinds", values: filter.kinds });
+  if (filter.disciplines.length > 0) facets.push({ facet: "disciplines", values: filter.disciplines });
+  if (filter.when !== null || filter.times.length > 0) facets.push({ facet: "when", when: filter.when, times: filter.times });
+  if (filter.cost.length > 0 || hasPriceRange(filter)) {
+    const priceCap = isPriceCap(filter);
+    facets.push({ facet: "cost", cost: filter.cost, priceCap, priceRange: hasPriceRange(filter) && !priceCap });
+  }
+  for (const facet of ["audiences", "languages", "amenities", "levels"] as const) {
+    if (filter[facet].length > 0) facets.push({ facet, values: [...filter[facet]] });
+  }
+  return facets;
 }
 
 /** «Τα αθλήματά μου» is on when the filter's disciplines are exactly the person's (ADR-183). */
@@ -330,28 +324,6 @@ export function isMine(filter: AroundFilter, mine: readonly string[]) {
 /** «Τα αθλήματά μου» tapped: their disciplines, or none again. */
 export function toggleMine(filter: AroundFilter, mine: readonly string[]): AroundFilter {
   return { ...filter, disciplines: isMine(filter, mine) ? [] : [...mine] };
-}
-
-/** What a chip does to the filter: a menu chip's new values, or a toggle (values omitted). */
-export function applyChip(filter: AroundFilter, key: ChipKey, values?: string[]): AroundFilter {
-  switch (key) {
-    case "radius": {
-      const km = Number(values?.[0]);
-      return Number.isFinite(km) && km > 0 ? { ...filter, radius_km: km } : { ...filter, radius_km: DEFAULT_RADIUS_KM };
-    }
-    case "when": {
-      const when = values?.[0];
-      return withWhen(filter, when && (WHENS as string[]).includes(when) ? (when as When) : null);
-    }
-    case "free":
-      return toggleFree(filter);
-    case "trial":
-      return { ...filter, cost: toggleValue(filter.cost, "trial") };
-    case "discipline":
-      return { ...filter, disciplines: values ?? [] };
-    case "posts":
-      return toggleKind(filter, "posts");
-  }
 }
 
 // ------------------------------------------------------------------ origin

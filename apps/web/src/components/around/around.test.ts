@@ -7,10 +7,9 @@ import {
   parseKind,
   singleKind,
   activeFilterCount,
-  applyChip,
   bboxAround,
   buildOrigin,
-  chipModel,
+  activeFacets,
   clearNarrowing,
   filterKey,
   initialViewport,
@@ -19,7 +18,6 @@ import {
   originKey,
   parseFilter,
   pointOrigin,
-  radiusChip,
   roundCoordinate,
   sameFilter,
   scopeFromParams,
@@ -109,49 +107,30 @@ describe("activeFilterCount", () => {
   });
 });
 
-describe("chips", () => {
-  it("keeps only «Πότε» and «Δωρεάν» as shortcut chips, so the row fits a phone", () => {
-    const chips = chipModel({ ...DEFAULT_FILTER, when: "weekend", cost: ["free"], disciplines: ["boxing"] });
-    expect(chips.map((chip) => chip.key)).toEqual(["when", "free"]);
-    expect(chips[0]).toMatchObject({ kind: "menu", selected: ["weekend"], options: ["today", "tomorrow", "weekend", "week"] });
-    expect(chips[1]).toMatchObject({ kind: "toggle", active: true });
-    expect(chipModel({ ...DEFAULT_FILTER, when: "range", date_from: "2026-10-24", date_to: "2026-10-25" })[0]).toMatchObject({
-      options: ["today", "tomorrow", "weekend", "week", "range"],
-      selected: ["range"],
-    });
+describe("activeFacets", () => {
+  it("lists what narrows the search in the sheet's order, leaving where to the bar", () => {
+    expect(activeFacets({ ...DEFAULT_FILTER, radius_km: 10, neighbourhood_ids: ["n-1"] })).toEqual([]);
+    expect(
+      activeFacets({ ...DEFAULT_FILTER, when: "weekend", times: ["evening"], cost: ["free"], disciplines: ["boxing"], levels: ["beginner"] }).map(
+        (facet) => facet.facet,
+      ),
+    ).toEqual(["disciplines", "when", "cost", "levels"]);
   });
 
-  it("still counts every facet that left the row in «Φίλτρα (n)»", () => {
-    // Radius (beside «Αλλαγή περιοχής»), discipline, trial and posts are in the sheet only.
+  it("tells the price shortcut from a custom range", () => {
+    expect(activeFacets({ ...DEFAULT_FILTER, max_price_cents: 1500 })).toEqual([
+      { facet: "cost", cost: [], priceCap: true, priceRange: false },
+    ]);
+    expect(activeFacets({ ...DEFAULT_FILTER, min_price_cents: 500, max_price_cents: null })).toEqual([
+      { facet: "cost", cost: [], priceCap: false, priceRange: true },
+    ]);
+  });
+
+  it("still counts every facet in «Φίλτρα (n)»", () => {
     expect(activeFilterCount({ ...DEFAULT_FILTER, radius_km: 10 })).toBe(1);
     expect(activeFilterCount({ ...DEFAULT_FILTER, disciplines: ["boxing"] })).toBe(1);
     expect(activeFilterCount({ ...DEFAULT_FILTER, cost: ["trial"] })).toBe(1);
     expect(activeFilterCount(toggleKind(DEFAULT_FILTER, "posts"))).toBe(1);
-  });
-
-  it("offers the usual radii plus the current one beside «Αλλαγή περιοχής»", () => {
-    expect(radiusChip({ ...DEFAULT_FILTER, radius_km: 2 })).toMatchObject({
-      key: "radius",
-      kind: "menu",
-      selected: ["2"],
-      options: ["1", "2", "3", "5", "10", "25"],
-    });
-    expect(radiusChip(DEFAULT_FILTER).options).toEqual(["1", "3", "5", "10", "25"]);
-  });
-
-  it("maps chips back to the filter", () => {
-    expect(applyChip(DEFAULT_FILTER, "radius", ["10"]).radius_km).toBe(10);
-    expect(applyChip(DEFAULT_FILTER, "radius", []).radius_km).toBe(3);
-    expect(applyChip({ ...DEFAULT_FILTER, when: "range", date_from: "2026-10-24", date_to: "2026-10-25" }, "when", ["today"])).toMatchObject({
-      when: "today",
-      date_from: null,
-      date_to: null,
-    });
-    expect(applyChip({ ...DEFAULT_FILTER, when: "today" }, "when", []).when).toBeNull();
-    expect(applyChip(DEFAULT_FILTER, "free").cost).toEqual(["free"]);
-    expect(applyChip({ ...DEFAULT_FILTER, cost: ["free"] }, "free").cost).toEqual([]);
-    expect(applyChip(DEFAULT_FILTER, "posts").kinds).toEqual(["events", "boxes", "clubs", "posts"]);
-    expect(applyChip(DEFAULT_FILTER, "discipline", ["hyrox", "running"]).disciplines).toEqual(["hyrox", "running"]);
   });
 
   it("never leaves no kind at all", () => {
