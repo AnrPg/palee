@@ -89,7 +89,7 @@ defmodule PaleeWeb.AdminWorkoutDslControllerTest do
       |> json_response(200)
 
     assert response["version"] == 1
-    assert map_size(response["templates"]["sections"]) == 19
+    assert map_size(response["templates"]["sections"]) == 20
     assert length(response["vocabulary"]["exercise_catalog"]) > 100
     assert response["markdown"] =~ "Quick Text"
   end

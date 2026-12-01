@@ -600,7 +600,7 @@ test.describe("member app shell", () => {
     await expect(tree.getByRole("button", { name: /November 2026/ })).toBeVisible();
 
     await page.getByRole("button", { name: /Filters/ }).first().click();
-    await expect(page.getByRole("checkbox", { name: "Done" })).toBeVisible();
+    await expect(page.getByRole("checkbox", { name: "Done", exact: true })).toBeVisible();
     await page.screenshot({ path: "test-results/member-app/wod-archive.png", fullPage: true });
   });
 
