@@ -121,6 +121,36 @@ defmodule PaleeWeb.ShowMemberCountTest do
              public_page(organization)
   end
 
+  test "inside the app too: the box club's «Μέλη» count follows the setting", ctx do
+    %{organization: organization, owner: owner} =
+      business("Club Κάουντ #{System.unique_integer([:positive])}")
+
+    member = user_fixture()
+    join(organization, member, :member)
+    join(organization, user_fixture(), :member)
+
+    club_members = fn ->
+      club =
+        ctx.as.(member)
+        |> get("/api/me/clubs")
+        |> json_response(200)
+        |> Map.fetch!("clubs")
+        |> Enum.find(&(&1["kind"] == "gym" and &1["organization_id"] == organization.id))
+
+      ctx.as.(member) |> get("/api/me/clubs/#{club["id"]}/members") |> json_response(200)
+    end
+
+    # Off: the list is there, the number is not.
+    assert %{"count" => nil, "members" => [_ | _]} = club_members.()
+
+    ctx.as.(owner)
+    |> patch(settings_path(organization), %{public_page: %{show_member_count: true}})
+    |> json_response(200)
+
+    assert %{"count" => count} = club_members.()
+    assert is_integer(count) and count >= 1
+  end
+
   test "only staff who manage settings change it", ctx do
     %{organization: organization} = business("Άδεια Box #{System.unique_integer([:positive])}")
     member = user_fixture()

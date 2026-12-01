@@ -298,7 +298,7 @@ defmodule PaleeWeb.Schemas.CommunityGroups do
       "CommunityMembersResponse",
       %{
         club_id: @uuid,
-        count: %Schema{type: :integer},
+        count: %Schema{type: :integer, nullable: true},
         members:
           list(
             object(

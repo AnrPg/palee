@@ -22767,10 +22767,10 @@
   "PublicPageSettings": {
     "title": "Public page",
     "description": "What visitors see on your public page and your cards",
-    "showMemberCount": "Show the number of box members on the public page",
-    "showMemberCountHint": "The number shows on the box's public page and on its cards in search and Around me. Staff and guests are not counted.",
-    "showClientCount": "Show the number of clients on the public page",
-    "showClientCountHint": "The number shows on your public page and on your cards in search and Around me. Every client counts, in person and online."
+    "showMemberCount": "Show the number of box members",
+    "showMemberCountHint": "The number shows on the box's public page, on its cards in search and Around me, and inside the app under the club's Members. Off, it shows nowhere. Staff and guests are not counted.",
+    "showClientCount": "Show the number of clients",
+    "showClientCountHint": "The number shows on your public page, on your cards in search and Around me, and inside the app under your club's Members. Off, it shows nowhere. Every client counts, in person and online."
   },
   "WodArchive": {
     "title": "WOD archive",

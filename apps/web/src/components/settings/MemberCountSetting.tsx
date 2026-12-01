@@ -11,8 +11,9 @@ import { ErrorNotice } from "@/components/ui/ErrorNotice";
 const SETTINGS_KEY = ["admin", "settings"] as const;
 
 /**
- * ADR-890: whether visitors see how many clients the business has, on its
- * public page and its cards («Βρες», «Γύρω μου»). Off by default. A box
+ * ADR-890: whether anyone sees how many clients the business has: its
+ * public page, its cards («Βρες», «Γύρω μου») and its club «Μέλη» inside
+ * the app. Off by default, and then it shows nowhere. A box
  * counts its box members; an independent coach counts every client, so the
  * words follow the business's kind. It saves as soon as it is switched.
  */

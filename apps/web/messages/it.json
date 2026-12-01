@@ -22767,10 +22767,10 @@
   "PublicPageSettings": {
     "title": "Pagina pubblica",
     "description": "Cosa vedono i visitatori sulla tua pagina pubblica e sulle tue schede",
-    "showMemberCount": "Mostra il numero di membri del box sulla pagina pubblica",
-    "showMemberCountHint": "Il numero appare sulla pagina pubblica del box e sulle sue schede nella ricerca e in Intorno a me. Lo staff e gli ospiti non contano.",
-    "showClientCount": "Mostra il numero di clienti sulla pagina pubblica",
-    "showClientCountHint": "Il numero appare sulla tua pagina pubblica e sulle tue schede nella ricerca e in Intorno a me. Contano tutti i tuoi clienti, in presenza e online."
+    "showMemberCount": "Mostra il numero di membri del box",
+    "showMemberCountHint": "Il numero appare sulla pagina pubblica del box, sulle sue schede nella ricerca e in Intorno a me, e nell'app in Membri del club. Spento, non appare da nessuna parte. Lo staff e gli ospiti non contano.",
+    "showClientCount": "Mostra il numero di clienti",
+    "showClientCountHint": "Il numero appare sulla tua pagina pubblica, sulle tue schede nella ricerca e in Intorno a me, e nell'app in Membri del tuo club. Spento, non appare da nessuna parte. Contano tutti i tuoi clienti, in presenza e online."
   },
   "WodArchive": {
     "title": "Archivio WOD",

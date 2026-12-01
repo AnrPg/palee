@@ -22767,10 +22767,10 @@
   "PublicPageSettings": {
     "title": "Openbare pagina",
     "description": "Wat bezoekers zien op je openbare pagina en je kaarten",
-    "showMemberCount": "Aantal boxleden tonen op de openbare pagina",
-    "showMemberCountHint": "Het aantal staat op de openbare pagina van de box en op haar kaarten in zoeken en In de buurt. Staff en gasten tellen niet mee.",
-    "showClientCount": "Aantal klanten tonen op de openbare pagina",
-    "showClientCountHint": "Het aantal staat op je openbare pagina en op je kaarten in zoeken en In de buurt. Al je klanten tellen mee, ter plaatse en online."
+    "showMemberCount": "Aantal boxleden tonen",
+    "showMemberCountHint": "Het aantal staat op de openbare pagina van de box, op haar kaarten in zoeken en In de buurt, en in de app bij Leden van de club. Uit, staat het nergens. Staff en gasten tellen niet mee.",
+    "showClientCount": "Aantal klanten tonen",
+    "showClientCountHint": "Het aantal staat op je openbare pagina, op je kaarten in zoeken en In de buurt, en in de app bij Leden van je club. Uit, staat het nergens. Al je klanten tellen mee, ter plaatse en online."
   },
   "WodArchive": {
     "title": "WOD-archief",

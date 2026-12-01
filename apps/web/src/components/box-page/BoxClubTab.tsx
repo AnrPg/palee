@@ -179,7 +179,7 @@ function SideColumn({
           </ul>
         </SideCard>
       ) : null}
-      {members.data && members.data.count > 0 ? (
+      {members.data && (members.data.members ?? []).length > 0 ? (
         <SideCard title={t("tabMembers")} more={tBox("seeAll")} onMore={() => onShowView("members")} testId="box-club-side-members">
           <div className="flex items-center justify-between gap-3">
             <span className="flex">
@@ -189,7 +189,10 @@ function SideColumn({
                 </span>
               ))}
             </span>
-            <span className="text-sm" style={{ color: "var(--dim)" }}>{t("membersCount", { count: members.data.count })}</span>
+            {/* ADR-890: the number only while the business shows its member count. */}
+            {typeof members.data.count === "number" ? (
+              <span className="text-sm" style={{ color: "var(--dim)" }} data-testid="box-club-members-count">{t("membersCount", { count: members.data.count })}</span>
+            ) : null}
           </div>
         </SideCard>
       ) : null}

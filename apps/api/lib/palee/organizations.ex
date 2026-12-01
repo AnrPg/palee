@@ -677,6 +677,14 @@ defmodule Palee.Organizations do
   def get_public_page_settings(context),
     do: Palee.Organizations.Queries.GetPublicPageSettings.call(context)
 
+  @doc """
+  ADR-890: whether the business in `context` lets people see how many clients
+  it has. Every place inside the app that shows that count asks this; the
+  public surfaces go through `public_member_counts/1`.
+  """
+  def member_count_shown?(context),
+    do: get_public_page_settings(context).show_member_count
+
   def update_public_page_settings(context, params),
     do: Palee.Organizations.Commands.UpdatePublicPageSettings.call(context, params)
 

@@ -45,7 +45,7 @@ describe("MemberCountSetting", () => {
   it("is off by default for a box and saves as soon as it is switched on", async () => {
     renderSetting();
 
-    const toggle = await screen.findByRole("switch", { name: /Εμφάνιση αριθμού μελών box στη δημόσια σελίδα/ });
+    const toggle = await screen.findByRole("switch", { name: /Εμφάνιση αριθμού μελών box/ });
     expect(toggle).not.toBeChecked();
 
     fireEvent.click(toggle);
@@ -60,6 +60,6 @@ describe("MemberCountSetting", () => {
     state.kind = "coach";
     renderSetting();
 
-    expect(await screen.findByRole("switch", { name: /Εμφάνιση αριθμού πελατών στη δημόσια σελίδα/ })).not.toBeChecked();
+    expect(await screen.findByRole("switch", { name: /Εμφάνιση αριθμού πελατών/ })).not.toBeChecked();
   });
 });

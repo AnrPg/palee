@@ -31,7 +31,7 @@ export function MembersTab({ club }: { club: Pick<CommunityClub, "id"> }) {
 
   return (
     <div className="flex flex-col gap-4">
-      <HubCard eyebrow={members.data ? t("membersCount", { count: members.data.count }) : t("membersTitle")}>
+      <HubCard eyebrow={typeof members.data?.count === "number" ? t("membersCount", { count: members.data.count }) : t("membersTitle")}>
         <label className="sr-only" htmlFor={`members-${club.id}`}>{t("membersSearch")}</label>
         <input
           id={`members-${club.id}`}

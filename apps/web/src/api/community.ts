@@ -270,7 +270,7 @@ export async function setOpenClubJoined(token: string, clubId: string, joined: b
 export function fetchClubMembers(token: string, clubId: string, q: string) {
   const query = new URLSearchParams();
   if (q.trim()) query.set("q", q.trim());
-  return apiRequest<{ club_id: string; count: number; members: CommunityMember[] }>(
+  return apiRequest<{ club_id: string; count: number | null; members: CommunityMember[] }>(
     `/me/clubs/${id(clubId)}/members?${query.toString()}`,
     { token },
   );
