@@ -191,7 +191,7 @@ defmodule PaleeWeb.AdminWorkoutFreeTextController do
     properties: %{
       format: %Schema{
         type: :string,
-        enum: Palee.Execution.Domain.TimerPresets.formats()
+        enum: Palee.Execution.timer_preset_formats()
       },
       duration_seconds: %Schema{type: :integer},
       rounds: %Schema{type: :integer},

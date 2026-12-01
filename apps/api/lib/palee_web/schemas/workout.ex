@@ -189,7 +189,7 @@ defmodule PaleeWeb.Schemas.Workout do
       properties: %{
         format: %Schema{
           type: :string,
-          enum: Palee.Execution.Domain.TimerPresets.formats()
+          enum: Palee.Execution.timer_preset_formats()
         },
         duration_seconds: @nullable_integer,
         rounds: @nullable_integer,

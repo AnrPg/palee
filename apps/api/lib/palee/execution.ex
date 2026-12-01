@@ -83,6 +83,13 @@ defmodule Palee.Execution do
       )
 
   @doc """
+  Every timer preset format the clock runs (`untimed`, `for_time`, `amrap`…),
+  the one list API contracts (OpenAPI enums) read instead of the domain.
+  """
+  @spec timer_preset_formats() :: [String.t()]
+  defdelegate timer_preset_formats(), to: TimerPresets, as: :formats
+
+  @doc """
   The segments an execution of this workout runs. ADR-180: a workout written
   in text sections runs each section's own timer preset.
   """
