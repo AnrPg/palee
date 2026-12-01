@@ -1125,6 +1125,12 @@ function EyeClosedIcon() {
  * they never open the notification itself. Fine pointers: an overlay on the
  * card's top end corner, shown on hover and focus-within. Coarse pointers:
  * behind the card, at its end, uncovered by the swipe.
+ *
+ * The swipe is always to the left, so on touch the tray is pinned to the
+ * physical right with `left-auto! right-0!`. They must stay `!important`:
+ * for older Safari (browserslist down to iOS 12) the base `end-2` is lowered
+ * to `right`/`left` behind `:lang(...)` selectors, which out-rank a plain
+ * `right-0` and would leave the tray on the left, under the moved card.
  */
 function NotificationActions({
   read,
@@ -1143,7 +1149,7 @@ function NotificationActions({
 
   return (
     <div
-      className="absolute end-2 top-2 z-10 flex items-center gap-1 rounded-full p-0.5 shadow-md motion-safe:transition-opacity opacity-0 pointer-events-none group-hover/card:opacity-100 group-hover/card:pointer-events-auto group-focus-within/card:opacity-100 group-focus-within/card:pointer-events-auto pointer-coarse:inset-y-0 pointer-coarse:end-auto pointer-coarse:right-0 pointer-coarse:top-0 pointer-coarse:z-0 pointer-coarse:rounded-none pointer-coarse:px-2 pointer-coarse:opacity-100 pointer-coarse:pointer-events-auto pointer-coarse:shadow-none group-data-[touch=true]/card:inset-y-0 group-data-[touch=true]/card:end-auto group-data-[touch=true]/card:right-0 group-data-[touch=true]/card:top-0 group-data-[touch=true]/card:z-0 group-data-[touch=true]/card:rounded-none group-data-[touch=true]/card:px-2 group-data-[touch=true]/card:opacity-100 group-data-[touch=true]/card:pointer-events-auto group-data-[touch=true]/card:shadow-none"
+      className="absolute end-2 top-2 z-10 flex items-center gap-1 rounded-full p-0.5 shadow-md motion-safe:transition-opacity opacity-0 pointer-events-none group-hover/card:opacity-100 group-hover/card:pointer-events-auto group-focus-within/card:opacity-100 group-focus-within/card:pointer-events-auto pointer-coarse:inset-y-0 pointer-coarse:left-auto! pointer-coarse:right-0! pointer-coarse:top-0 pointer-coarse:z-0 pointer-coarse:rounded-none pointer-coarse:px-2 pointer-coarse:opacity-100 pointer-coarse:pointer-events-auto pointer-coarse:shadow-none group-data-[touch=true]/card:inset-y-0 group-data-[touch=true]/card:left-auto! group-data-[touch=true]/card:right-0! group-data-[touch=true]/card:top-0 group-data-[touch=true]/card:z-0 group-data-[touch=true]/card:rounded-none group-data-[touch=true]/card:px-2 group-data-[touch=true]/card:opacity-100 group-data-[touch=true]/card:pointer-events-auto group-data-[touch=true]/card:shadow-none"
       style={{ background: "var(--panel-raised)", border: "1px solid var(--border)" }}
       onFocus={onFocusWithin}
       data-testid="notification-actions"
