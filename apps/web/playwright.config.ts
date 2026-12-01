@@ -23,10 +23,19 @@ const launchOptions = executablePath ? { executablePath, args: chromeArgs } : { 
 // server (and an already running one) unless they ask for the build.
 const production = process.env.PLAYWRIGHT_SERVER === "production";
 const distDir = ".next-playwright";
-const serve = `-- -H 127.0.0.1 -p ${port}`;
+// The build is `output: "standalone"` (next.config.ts), which `next start`
+// refuses to serve properly: it is served the way the Dockerfile serves it,
+// by the standalone server.js, with the static files copied next to it.
+const standaloneDir = `${distDir}/standalone`;
 const serverCommand = production
-  ? `NEXT_DIST_DIR=${distDir} npm run build && NEXT_DIST_DIR=${distDir} npm run start ${serve}`
-  : `NEXT_DIST_DIR=${distDir} npm run dev ${serve}`;
+  ? [
+      `NEXT_DIST_DIR=${distDir} npm run build`,
+      `rm -rf ${standaloneDir}/${distDir}/static ${standaloneDir}/public`,
+      `cp -R ${distDir}/static ${standaloneDir}/${distDir}/static`,
+      `cp -R public ${standaloneDir}/public`,
+      `HOSTNAME=127.0.0.1 PORT=${port} node ${standaloneDir}/server.js`,
+    ].join(" && ")
+  : `NEXT_DIST_DIR=${distDir} npm run dev -- -H 127.0.0.1 -p ${port}`;
 
 export default defineConfig({
   testDir: "./e2e",
