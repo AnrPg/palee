@@ -4,8 +4,11 @@ import { apiRequest } from "@/api/client";
 export type OrganizationMembership =
   paths["/api/memberships"]["get"]["responses"]["200"]["content"]["application/json"][number];
 
+/** Opening the app waits on this list (AuthGuard), so it gives up sooner than other requests. */
+export const MEMBERSHIPS_TIMEOUT_MS = 10_000;
+
 export function fetchOrganizationMemberships(token: string) {
-  return apiRequest<OrganizationMembership[]>("/memberships", { token });
+  return apiRequest<OrganizationMembership[]>("/memberships", { token, timeoutMs: MEMBERSHIPS_TIMEOUT_MS });
 }
 
 type OrgPaths = paths;

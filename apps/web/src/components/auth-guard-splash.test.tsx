@@ -5,7 +5,12 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import en from "../../messages/en.json";
 
 const replace = vi.fn();
-const session = { status: "loading", currentUser: null, restoreFailed: false };
+const session: { status: string; currentUser: unknown; restoreFailed: boolean } = {
+  status: "loading",
+  currentUser: null,
+  restoreFailed: false,
+};
+const memberships = { isLoading: false, membership: null as unknown, role: "member" };
 
 vi.mock("next/navigation", () => ({
   usePathname: () => "/org/milos/home",
@@ -13,15 +18,15 @@ vi.mock("next/navigation", () => ({
 }));
 vi.mock("@/components/session-provider", () => ({ useSession: () => session }));
 vi.mock("@/lib/membership-role", () => ({
-  useSelectedMembershipRole: () => ({ isLoading: false, membership: null, role: "member" }),
+  useSelectedMembershipRole: () => memberships,
 }));
 
 import { AuthGuard } from "./auth-guard";
 
-function renderGuard() {
+function renderGuard(props: Partial<React.ComponentProps<typeof AuthGuard>> = {}) {
   return render(
     <NextIntlClientProvider locale="en" messages={en}>
-      <AuthGuard>
+      <AuthGuard {...props}>
         <p>app</p>
       </AuthGuard>
     </NextIntlClientProvider>,
@@ -30,7 +35,8 @@ function renderGuard() {
 
 beforeEach(() => {
   replace.mockReset();
-  Object.assign(session, { status: "loading", restoreFailed: false });
+  Object.assign(session, { status: "loading", currentUser: null, restoreFailed: false });
+  Object.assign(memberships, { isLoading: false, membership: null, role: "member" });
 });
 
 describe("AuthGuard splash", () => {
@@ -54,5 +60,24 @@ describe("AuthGuard splash", () => {
     Object.assign(session, { status: "guest", restoreFailed: false });
     renderGuard();
     expect(replace).toHaveBeenCalledWith("/login?next=%2Forg%2Fmilos%2Fhome");
+  });
+
+  describe("a signed-in admin opening the app", () => {
+    const admin = { id: "u1", role: "admin", vendor: false };
+
+    it("waits on the splash while the gyms load", () => {
+      Object.assign(session, { status: "authenticated", currentUser: admin });
+      Object.assign(memberships, { isLoading: true });
+      renderGuard({ roleRedirects: { admin: "/admin" } });
+      expect(screen.getByTestId("splash-fallback")).toBeTruthy();
+    });
+
+    it("leaves the splash once the gyms are in, even with none selected", () => {
+      Object.assign(session, { status: "authenticated", currentUser: admin });
+      Object.assign(memberships, { isLoading: false, membership: null, role: "member" });
+      renderGuard({ roleRedirects: { admin: "/admin" } });
+      expect(screen.queryByTestId("splash-fallback")).toBeNull();
+      expect(replace).toHaveBeenCalledWith("/admin");
+    });
   });
 });
