@@ -10,6 +10,7 @@ import { formatClock } from "@/components/workouts/execution/TimerDisplay";
 import { useUiTranslations } from "@/i18n/ui";
 import { useUiLocale } from "@/i18n/use-ui-locale";
 import { getFormatLabels, type SectionFormat } from "@/types/workout";
+import { FitFigure } from "@/components/ui/FitFigure";
 
 /** Shape of the `execution` block of the admin analytics summary. */
 export type ExecutionKpiReport = {
@@ -331,7 +332,7 @@ function StatTile({ label, value, detail, help }: { label: string; value: string
         <p className="min-w-0 truncate text-xs font-bold uppercase tracking-[0.14em] text-[var(--muted)]" title={label}>{label}</p>
         {help ? <MetricHelp label={label} content={help} /> : null}
       </div>
-      <p className="mt-2 text-2xl font-black tabular-nums">{value}</p>
+      <FitFigure className="mt-2 font-black">{value}</FitFigure>
       {detail ? <p className="mt-1 text-xs text-[var(--muted)]">{detail}</p> : null}
     </div>
   );

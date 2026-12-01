@@ -3,6 +3,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { PersonAvatar } from "@/components/social/PersonAvatar";
+import { FitFigure } from "@/components/ui/FitFigure";
 
 // Building blocks of the staff dashboard (ADR-135): one card style, a class
 // timeline, avatar chips, action tiles, status dots and icon tiles. Every
@@ -433,9 +434,9 @@ export function StatPill({ label, value, href, warn = false, loading = false }: 
         border: `1px solid ${warn ? "color-mix(in srgb, var(--danger, var(--primary)) 30%, transparent)" : "var(--border)"}`,
       }}
     >
-      <span className="text-lg font-bold tabular-nums" style={{ color: loading ? "var(--border)" : warn ? "var(--danger, var(--primary))" : "var(--text)" }}>
+      <FitFigure max="1.125rem" min="0.8125rem" className="font-bold" style={{ color: loading ? "var(--border)" : warn ? "var(--danger, var(--primary))" : "var(--text)" }}>
         {loading ? "…" : value}
-      </span>
+      </FitFigure>
       <span className="truncate text-[11px] font-semibold uppercase tracking-[0.16em]" style={{ color: "var(--dim)" }}>
         {label}
       </span>

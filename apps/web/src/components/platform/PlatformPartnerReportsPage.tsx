@@ -23,6 +23,7 @@ import { PersonAvatar } from "@/components/social/PersonAvatar";
 import { BackLink } from "@/components/ui/BackLink";
 import { ErrorNotice } from "@/components/ui/ErrorNotice";
 import { withClock } from "@/lib/clock";
+import { FitFigure } from "@/components/ui/FitFigure";
 
 const buttonClass = "min-h-10 px-4 text-sm font-semibold disabled:opacity-50";
 
@@ -182,7 +183,7 @@ function SuggestionStatsCard({ token }: { token: string }) {
         {tiles.map((tile) => (
           <div key={tile.key} className="min-w-0">
             <dt className="text-xs text-[var(--text-soft)]">{t(`stats.${tile.key}`)}</dt>
-            <dd className="text-2xl font-semibold tabular-nums text-[var(--text)]">{tile.value}</dd>
+            <dd className="text-[var(--text)]"><FitFigure className="font-semibold">{tile.value}</FitFigure></dd>
           </div>
         ))}
       </dl>

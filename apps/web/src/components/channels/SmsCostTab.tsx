@@ -12,6 +12,7 @@ import { useOrganizationTimeZone } from "@/lib/organization-slug";
 
 import { useSmsError } from "./SmsConnectionSettings";
 import { budgetState, deliveryCounts, formatCents, monthLabel, recentMonths, spendParts, type SpendSource } from "./sms";
+import { FitFigure } from "@/components/ui/FitFigure";
 
 const SOURCE_COLOR: Record<SpendSource, string> = {
   automation: "var(--series-1)",
@@ -97,8 +98,8 @@ export function SmsCostTab({ token }: { token: string }) {
 
 function Kpi({ value, label, warn = false }: { value: string; label: string; warn?: boolean }) {
   return (
-    <div className="rounded-[1.5rem] p-5" style={{ background: "var(--panel)", border: `1px solid ${warn ? "var(--warning)" : "var(--border)"}` }}>
-      <p className="font-mono text-2xl font-bold tabular-nums" style={{ color: warn ? "var(--warning)" : "var(--text)" }}>{value}</p>
+    <div className="min-w-0 rounded-[1.5rem] p-5" style={{ background: "var(--panel)", border: `1px solid ${warn ? "var(--warning)" : "var(--border)"}` }}>
+      <FitFigure className="font-mono font-bold" style={{ color: warn ? "var(--warning)" : "var(--text)" }}>{value}</FitFigure>
       <p className="mt-1 text-sm" style={{ color: "var(--dim)" }}>{label}</p>
     </div>
   );

@@ -26,6 +26,7 @@ import {
 } from "@/lib/shop/console";
 import { guideAnchor } from "@/lib/guides/anchors";
 import { CHART_FIRST_SIZE } from "@/lib/chart-size";
+import { FitFigure } from "@/components/ui/FitFigure";
 
 type Range = "28" | "84" | "365";
 const RANGES: Range[] = ["28", "84", "365"];
@@ -43,17 +44,17 @@ function Card({ title, hint, children, testId }: { title: string; hint?: ReactNo
 function Kpi({ value, label, href }: { value: string; label: string; href?: string }) {
   const body = (
     <>
-      <b className="block text-2xl font-semibold tracking-tight tabular-nums" style={{ color: "var(--text)" }}>{value}</b>
+      <FitFigure className="font-semibold tracking-tight" style={{ color: "var(--text)" }}>{value}</FitFigure>
       <span className="mt-1 block text-xs" style={{ color: "var(--muted)" }}>{label}</span>
     </>
   );
   const style = { background: "var(--panel)", border: "1px solid var(--border)" };
   return href ? (
-    <Link href={href} className="rounded-[1.6rem] p-4" style={style}>
+    <Link href={href} className="block min-w-0 rounded-[1.6rem] p-4" style={style}>
       {body}
     </Link>
   ) : (
-    <div className="rounded-[1.6rem] p-4" style={style}>{body}</div>
+    <div className="min-w-0 rounded-[1.6rem] p-4" style={style}>{body}</div>
   );
 }
 

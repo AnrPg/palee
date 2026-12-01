@@ -10,6 +10,7 @@ import { useLanding } from "@/components/member-app/progress/use-landing";
 import type { LevelSummary, NextMilestone } from "@/api/landing";
 import { useUiLocale } from "@/i18n/use-ui-locale";
 import { useUiTranslations } from "@/i18n/ui";
+import { FitFigure } from "@/components/ui/FitFigure";
 
 /**
  * Πρόοδος's gym slots (ADR-137): rest-day banner, badges, then the scores:
@@ -235,16 +236,16 @@ function ScoreCard({ label, help, value, color, caption, meter, wide, children }
   const share = meter && meter.max > 0 ? Math.min(100, Math.max(0, (meter.value / meter.max) * 100)) : null;
   return (
     <article
-      className={`rounded-[1.9rem] p-5 ${wide ? "sm:col-span-2" : ""}`}
+      className={`min-w-0 rounded-[1.9rem] p-5 ${wide ? "sm:col-span-2" : ""}`}
       style={{ background: "var(--panel)", border: "1px solid var(--border)" }}
     >
       <div className="flex items-center gap-2">
         <p className="text-xs font-semibold uppercase tracking-[0.22em]" style={{ color: "var(--dim)" }}>{label}</p>
         {help}
       </div>
-      <p className="mt-3 text-3xl font-semibold tracking-tight tabular-nums" style={{ color }}>
+      <FitFigure max="1.875rem" min="1rem" className="mt-3 font-semibold tracking-tight" style={{ color }}>
         {value}
-      </p>
+      </FitFigure>
       {share !== null ? (
         <div
           role="progressbar"

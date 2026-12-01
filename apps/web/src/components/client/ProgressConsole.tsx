@@ -46,6 +46,7 @@ import { useUiTranslations } from "@/i18n/ui";
 import { DEFAULT_PROGRESS_FILTER, parseProgressFilter } from "@/lib/account-filters";
 import { sourceColor, sourceOptions, sourceToken } from "@/lib/provider-sources";
 import { useTranslations } from "next-intl";
+import { FitFigure } from "@/components/ui/FitFigure";
 
 /**
  * Ημερολόγιο › Πρόοδος (ADR-137, ADR-194; vision §7.7: «fixed section order
@@ -197,12 +198,12 @@ function ProgressFilters({
 
 function Stat({ label, value, aside }: { label: string; value: string; aside?: React.ReactNode }) {
   return (
-    <div className="rounded-2xl px-4 py-3" style={{ background: "var(--panel)", border: "1px solid var(--border)" }}>
+    <div className="min-w-0 rounded-2xl px-4 py-3" style={{ background: "var(--panel)", border: "1px solid var(--border)" }}>
       <div className="flex min-h-5 min-w-0 items-center gap-1.5">
         <p className="text-xs uppercase tracking-[0.18em]" style={{ color: "var(--dim)" }}>{label}</p>
         {aside}
       </div>
-      <p className="mt-1 text-2xl font-semibold tabular-nums" style={{ color: "var(--text)" }}>{value}</p>
+      <FitFigure className="mt-1 font-semibold" style={{ color: "var(--text)" }}>{value}</FitFigure>
     </div>
   );
 }
