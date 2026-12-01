@@ -134141,6 +134141,17 @@
           "label": {
             "type": "string"
           },
+          "people": {
+            "description": "People who typed it as «Άλλο» in «Τι κάνεις» (ADR-950); never who",
+            "type": "integer"
+          },
+          "people_group_votes": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "description": "Discipline group => people who chose it",
+            "type": "object"
+          },
           "profile_suggestions": {
             "description": "Public page «Πρότεινέ το» discipline suggestions with this name",
             "type": "integer"
@@ -134162,6 +134173,8 @@
           "boxes",
           "family_votes",
           "profile_suggestions",
+          "people",
+          "people_group_votes",
           "first_seen_at"
         ],
         "title": "WorkoutKindCandidate",
@@ -463297,6 +463310,17 @@
                           "label": {
                             "type": "string"
                           },
+                          "people": {
+                            "description": "People who typed it as «Άλλο» in «Τι κάνεις» (ADR-950); never who",
+                            "type": "integer"
+                          },
+                          "people_group_votes": {
+                            "additionalProperties": {
+                              "type": "integer"
+                            },
+                            "description": "Discipline group => people who chose it",
+                            "type": "object"
+                          },
                           "profile_suggestions": {
                             "description": "Public page «Πρότεινέ το» discipline suggestions with this name",
                             "type": "integer"
@@ -463318,6 +463342,8 @@
                           "boxes",
                           "family_votes",
                           "profile_suggestions",
+                          "people",
+                          "people_group_votes",
                           "first_seen_at"
                         ],
                         "title": "WorkoutKindCandidate",
@@ -463360,6 +463386,17 @@
                           "label": {
                             "type": "string"
                           },
+                          "people": {
+                            "description": "People who typed it as «Άλλο» in «Τι κάνεις» (ADR-950); never who",
+                            "type": "integer"
+                          },
+                          "people_group_votes": {
+                            "additionalProperties": {
+                              "type": "integer"
+                            },
+                            "description": "Discipline group => people who chose it",
+                            "type": "object"
+                          },
                           "profile_suggestions": {
                             "description": "Public page «Πρότεινέ το» discipline suggestions with this name",
                             "type": "integer"
@@ -463381,6 +463418,8 @@
                           "boxes",
                           "family_votes",
                           "profile_suggestions",
+                          "people",
+                          "people_group_votes",
                           "first_seen_at"
                         ],
                         "title": "WorkoutKindCandidate",
@@ -463565,6 +463604,17 @@
                     "label": {
                       "type": "string"
                     },
+                    "people": {
+                      "description": "People who typed it as «Άλλο» in «Τι κάνεις» (ADR-950); never who",
+                      "type": "integer"
+                    },
+                    "people_group_votes": {
+                      "additionalProperties": {
+                        "type": "integer"
+                      },
+                      "description": "Discipline group => people who chose it",
+                      "type": "object"
+                    },
                     "profile_suggestions": {
                       "description": "Public page «Πρότεινέ το» discipline suggestions with this name",
                       "type": "integer"
@@ -463586,6 +463636,8 @@
                     "boxes",
                     "family_votes",
                     "profile_suggestions",
+                    "people",
+                    "people_group_votes",
                     "first_seen_at"
                   ],
                   "title": "WorkoutKindCandidate",
