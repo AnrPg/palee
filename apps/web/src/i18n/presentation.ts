@@ -195,6 +195,7 @@ const SEMANTIC_KEYS: Record<string, string> = {
   emom: "semanticEmom",
   amrap: "semanticAmrap",
   for_time: "semanticForTime",
+  for_kilos: "semanticForKilos",
   tabata: "semanticTabata",
   fixed_duration: "semanticFixedDuration",
   rest: "semanticRest",

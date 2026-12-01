@@ -29502,7 +29502,7 @@ export interface components {
                         timer: {
                             duration_seconds?: number | null;
                             /** @enum {string} */
-                            format: "untimed" | "for_time" | "amrap" | "emom" | "tabata" | "custom_hiit" | "death_by";
+                            format: "untimed" | "for_time" | "for_kilos" | "amrap" | "emom" | "tabata" | "custom_hiit" | "death_by";
                             interval_seconds?: number | null;
                             rest_seconds?: number | null;
                             rounds?: number | null;
@@ -29576,7 +29576,7 @@ export interface components {
                                 };
                             }[][];
                             /** @enum {string} */
-                            flow: "sets" | "for_time" | "amrap" | "emom" | "intervals" | "rest";
+                            flow: "sets" | "for_time" | "for_kilos" | "amrap" | "emom" | "intervals" | "rest";
                             interrupt?: {
                                 cells: ({
                                     d?: string;
@@ -29667,7 +29667,7 @@ export interface components {
                                 dur_secs: number | null;
                                 every_secs: number | null;
                                 /** @enum {string} */
-                                flow: "sets" | "for_time" | "amrap" | "emom" | "intervals" | "rest";
+                                flow: "sets" | "for_time" | "for_kilos" | "amrap" | "emom" | "intervals" | "rest";
                                 hr_target_bpm: number | null;
                                 interrupt_every_secs: number | null;
                                 off_secs: number | null;
@@ -29818,7 +29818,7 @@ export interface components {
                     timer: {
                         duration_seconds?: number | null;
                         /** @enum {string} */
-                        format: "untimed" | "for_time" | "amrap" | "emom" | "tabata" | "custom_hiit" | "death_by";
+                        format: "untimed" | "for_time" | "for_kilos" | "amrap" | "emom" | "tabata" | "custom_hiit" | "death_by";
                         interval_seconds?: number | null;
                         rest_seconds?: number | null;
                         rounds?: number | null;
@@ -29892,7 +29892,7 @@ export interface components {
                             };
                         }[][];
                         /** @enum {string} */
-                        flow: "sets" | "for_time" | "amrap" | "emom" | "intervals" | "rest";
+                        flow: "sets" | "for_time" | "for_kilos" | "amrap" | "emom" | "intervals" | "rest";
                         interrupt?: {
                             cells: ({
                                 d?: string;
@@ -29983,7 +29983,7 @@ export interface components {
                             dur_secs: number | null;
                             every_secs: number | null;
                             /** @enum {string} */
-                            flow: "sets" | "for_time" | "amrap" | "emom" | "intervals" | "rest";
+                            flow: "sets" | "for_time" | "for_kilos" | "amrap" | "emom" | "intervals" | "rest";
                             hr_target_bpm: number | null;
                             interrupt_every_secs: number | null;
                             off_secs: number | null;
@@ -40040,7 +40040,7 @@ export interface components {
                 preset: {
                     duration_seconds?: number;
                     /** @enum {string} */
-                    format: "untimed" | "for_time" | "amrap" | "emom" | "tabata" | "custom_hiit" | "death_by";
+                    format: "untimed" | "for_time" | "for_kilos" | "amrap" | "emom" | "tabata" | "custom_hiit" | "death_by";
                     interval_seconds?: number;
                     rest_seconds?: number;
                     rounds?: number;
@@ -46631,7 +46631,7 @@ export interface components {
                     };
                 }[][];
                 /** @enum {string} */
-                flow: "sets" | "for_time" | "amrap" | "emom" | "intervals" | "rest";
+                flow: "sets" | "for_time" | "for_kilos" | "amrap" | "emom" | "intervals" | "rest";
                 interrupt?: {
                     cells: ({
                         d?: string;
@@ -46722,7 +46722,7 @@ export interface components {
                     dur_secs: number | null;
                     every_secs: number | null;
                     /** @enum {string} */
-                    flow: "sets" | "for_time" | "amrap" | "emom" | "intervals" | "rest";
+                    flow: "sets" | "for_time" | "for_kilos" | "amrap" | "emom" | "intervals" | "rest";
                     hr_target_bpm: number | null;
                     interrupt_every_secs: number | null;
                     off_secs: number | null;
@@ -46848,7 +46848,7 @@ export interface components {
             dur_secs: number | null;
             every_secs: number | null;
             /** @enum {string} */
-            flow: "sets" | "for_time" | "amrap" | "emom" | "intervals" | "rest";
+            flow: "sets" | "for_time" | "for_kilos" | "amrap" | "emom" | "intervals" | "rest";
             hr_target_bpm: number | null;
             interrupt_every_secs: number | null;
             off_secs: number | null;
@@ -46930,7 +46930,7 @@ export interface components {
                 dur_secs: number | null;
                 every_secs: number | null;
                 /** @enum {string} */
-                flow: "sets" | "for_time" | "amrap" | "emom" | "intervals" | "rest";
+                flow: "sets" | "for_time" | "for_kilos" | "amrap" | "emom" | "intervals" | "rest";
                 hr_target_bpm: number | null;
                 interrupt_every_secs: number | null;
                 off_secs: number | null;
@@ -47202,7 +47202,7 @@ export interface components {
                 };
             }[][];
             /** @enum {string} */
-            flow: "sets" | "for_time" | "amrap" | "emom" | "intervals" | "rest";
+            flow: "sets" | "for_time" | "for_kilos" | "amrap" | "emom" | "intervals" | "rest";
             interrupt?: {
                 cells: ({
                     d?: string;
@@ -47511,7 +47511,7 @@ export interface components {
                         };
                     }[][];
                     /** @enum {string} */
-                    flow: "sets" | "for_time" | "amrap" | "emom" | "intervals" | "rest";
+                    flow: "sets" | "for_time" | "for_kilos" | "amrap" | "emom" | "intervals" | "rest";
                     interrupt?: {
                         cells: ({
                             d?: string;
@@ -47602,7 +47602,7 @@ export interface components {
                         dur_secs: number | null;
                         every_secs: number | null;
                         /** @enum {string} */
-                        flow: "sets" | "for_time" | "amrap" | "emom" | "intervals" | "rest";
+                        flow: "sets" | "for_time" | "for_kilos" | "amrap" | "emom" | "intervals" | "rest";
                         hr_target_bpm: number | null;
                         interrupt_every_secs: number | null;
                         off_secs: number | null;
@@ -52728,7 +52728,7 @@ export interface components {
         SectionTimerPreset: {
             duration_seconds?: number | null;
             /** @enum {string} */
-            format: "untimed" | "for_time" | "amrap" | "emom" | "tabata" | "custom_hiit" | "death_by";
+            format: "untimed" | "for_time" | "for_kilos" | "amrap" | "emom" | "tabata" | "custom_hiit" | "death_by";
             interval_seconds?: number | null;
             rest_seconds?: number | null;
             rounds?: number | null;
@@ -59609,7 +59609,7 @@ export interface components {
             timer: {
                 duration_seconds?: number | null;
                 /** @enum {string} */
-                format: "untimed" | "for_time" | "amrap" | "emom" | "tabata" | "custom_hiit" | "death_by";
+                format: "untimed" | "for_time" | "for_kilos" | "amrap" | "emom" | "tabata" | "custom_hiit" | "death_by";
                 interval_seconds?: number | null;
                 rest_seconds?: number | null;
                 rounds?: number | null;
@@ -59641,7 +59641,7 @@ export interface components {
                 timer: {
                     duration_seconds?: number | null;
                     /** @enum {string} */
-                    format: "untimed" | "for_time" | "amrap" | "emom" | "tabata" | "custom_hiit" | "death_by";
+                    format: "untimed" | "for_time" | "for_kilos" | "amrap" | "emom" | "tabata" | "custom_hiit" | "death_by";
                     interval_seconds?: number | null;
                     rest_seconds?: number | null;
                     rounds?: number | null;
@@ -61523,7 +61523,7 @@ export interface components {
                 timer: {
                     duration_seconds?: number | null;
                     /** @enum {string} */
-                    format: "untimed" | "for_time" | "amrap" | "emom" | "tabata" | "custom_hiit" | "death_by";
+                    format: "untimed" | "for_time" | "for_kilos" | "amrap" | "emom" | "tabata" | "custom_hiit" | "death_by";
                     interval_seconds?: number | null;
                     rest_seconds?: number | null;
                     rounds?: number | null;
@@ -61597,7 +61597,7 @@ export interface components {
                         };
                     }[][];
                     /** @enum {string} */
-                    flow: "sets" | "for_time" | "amrap" | "emom" | "intervals" | "rest";
+                    flow: "sets" | "for_time" | "for_kilos" | "amrap" | "emom" | "intervals" | "rest";
                     interrupt?: {
                         cells: ({
                             d?: string;
@@ -61688,7 +61688,7 @@ export interface components {
                         dur_secs: number | null;
                         every_secs: number | null;
                         /** @enum {string} */
-                        flow: "sets" | "for_time" | "amrap" | "emom" | "intervals" | "rest";
+                        flow: "sets" | "for_time" | "for_kilos" | "amrap" | "emom" | "intervals" | "rest";
                         hr_target_bpm: number | null;
                         interrupt_every_secs: number | null;
                         off_secs: number | null;
@@ -66239,7 +66239,7 @@ export interface operations {
                                     timer: {
                                         duration_seconds?: number | null;
                                         /** @enum {string} */
-                                        format: "untimed" | "for_time" | "amrap" | "emom" | "tabata" | "custom_hiit" | "death_by";
+                                        format: "untimed" | "for_time" | "for_kilos" | "amrap" | "emom" | "tabata" | "custom_hiit" | "death_by";
                                         interval_seconds?: number | null;
                                         rest_seconds?: number | null;
                                         rounds?: number | null;
@@ -66313,7 +66313,7 @@ export interface operations {
                                             };
                                         }[][];
                                         /** @enum {string} */
-                                        flow: "sets" | "for_time" | "amrap" | "emom" | "intervals" | "rest";
+                                        flow: "sets" | "for_time" | "for_kilos" | "amrap" | "emom" | "intervals" | "rest";
                                         interrupt?: {
                                             cells: ({
                                                 d?: string;
@@ -66404,7 +66404,7 @@ export interface operations {
                                             dur_secs: number | null;
                                             every_secs: number | null;
                                             /** @enum {string} */
-                                            flow: "sets" | "for_time" | "amrap" | "emom" | "intervals" | "rest";
+                                            flow: "sets" | "for_time" | "for_kilos" | "amrap" | "emom" | "intervals" | "rest";
                                             hr_target_bpm: number | null;
                                             interrupt_every_secs: number | null;
                                             off_secs: number | null;
@@ -137089,7 +137089,7 @@ export interface operations {
                             preset: {
                                 duration_seconds?: number;
                                 /** @enum {string} */
-                                format: "untimed" | "for_time" | "amrap" | "emom" | "tabata" | "custom_hiit" | "death_by";
+                                format: "untimed" | "for_time" | "for_kilos" | "amrap" | "emom" | "tabata" | "custom_hiit" | "death_by";
                                 interval_seconds?: number;
                                 rest_seconds?: number;
                                 rounds?: number;
@@ -137249,7 +137249,7 @@ export interface operations {
                                     timer: {
                                         duration_seconds?: number | null;
                                         /** @enum {string} */
-                                        format: "untimed" | "for_time" | "amrap" | "emom" | "tabata" | "custom_hiit" | "death_by";
+                                        format: "untimed" | "for_time" | "for_kilos" | "amrap" | "emom" | "tabata" | "custom_hiit" | "death_by";
                                         interval_seconds?: number | null;
                                         rest_seconds?: number | null;
                                         rounds?: number | null;
@@ -137323,7 +137323,7 @@ export interface operations {
                                             };
                                         }[][];
                                         /** @enum {string} */
-                                        flow: "sets" | "for_time" | "amrap" | "emom" | "intervals" | "rest";
+                                        flow: "sets" | "for_time" | "for_kilos" | "amrap" | "emom" | "intervals" | "rest";
                                         interrupt?: {
                                             cells: ({
                                                 d?: string;
@@ -137414,7 +137414,7 @@ export interface operations {
                                             dur_secs: number | null;
                                             every_secs: number | null;
                                             /** @enum {string} */
-                                            flow: "sets" | "for_time" | "amrap" | "emom" | "intervals" | "rest";
+                                            flow: "sets" | "for_time" | "for_kilos" | "amrap" | "emom" | "intervals" | "rest";
                                             hr_target_bpm: number | null;
                                             interrupt_every_secs: number | null;
                                             off_secs: number | null;
@@ -137823,7 +137823,7 @@ export interface operations {
                                         };
                                     }[][];
                                     /** @enum {string} */
-                                    flow: "sets" | "for_time" | "amrap" | "emom" | "intervals" | "rest";
+                                    flow: "sets" | "for_time" | "for_kilos" | "amrap" | "emom" | "intervals" | "rest";
                                     interrupt?: {
                                         cells: ({
                                             d?: string;
@@ -137914,7 +137914,7 @@ export interface operations {
                                         dur_secs: number | null;
                                         every_secs: number | null;
                                         /** @enum {string} */
-                                        flow: "sets" | "for_time" | "amrap" | "emom" | "intervals" | "rest";
+                                        flow: "sets" | "for_time" | "for_kilos" | "amrap" | "emom" | "intervals" | "rest";
                                         hr_target_bpm: number | null;
                                         interrupt_every_secs: number | null;
                                         off_secs: number | null;
@@ -138277,7 +138277,7 @@ export interface operations {
                                             };
                                         }[][];
                                         /** @enum {string} */
-                                        flow: "sets" | "for_time" | "amrap" | "emom" | "intervals" | "rest";
+                                        flow: "sets" | "for_time" | "for_kilos" | "amrap" | "emom" | "intervals" | "rest";
                                         interrupt?: {
                                             cells: ({
                                                 d?: string;
@@ -138368,7 +138368,7 @@ export interface operations {
                                             dur_secs: number | null;
                                             every_secs: number | null;
                                             /** @enum {string} */
-                                            flow: "sets" | "for_time" | "amrap" | "emom" | "intervals" | "rest";
+                                            flow: "sets" | "for_time" | "for_kilos" | "amrap" | "emom" | "intervals" | "rest";
                                             hr_target_bpm: number | null;
                                             interrupt_every_secs: number | null;
                                             off_secs: number | null;
@@ -138490,7 +138490,7 @@ export interface operations {
                                     timer_preset?: {
                                         duration_seconds?: number | null;
                                         /** @enum {string} */
-                                        format: "untimed" | "for_time" | "amrap" | "emom" | "tabata" | "custom_hiit" | "death_by";
+                                        format: "untimed" | "for_time" | "for_kilos" | "amrap" | "emom" | "tabata" | "custom_hiit" | "death_by";
                                         interval_seconds?: number | null;
                                         rest_seconds?: number | null;
                                         rounds?: number | null;
@@ -138507,7 +138507,7 @@ export interface operations {
                                 timer_preset?: {
                                     duration_seconds?: number | null;
                                     /** @enum {string} */
-                                    format: "untimed" | "for_time" | "amrap" | "emom" | "tabata" | "custom_hiit" | "death_by";
+                                    format: "untimed" | "for_time" | "for_kilos" | "amrap" | "emom" | "tabata" | "custom_hiit" | "death_by";
                                     interval_seconds?: number | null;
                                     rest_seconds?: number | null;
                                     rounds?: number | null;
@@ -138978,7 +138978,7 @@ export interface operations {
                                 };
                             }[][];
                             /** @enum {string} */
-                            flow: "sets" | "for_time" | "amrap" | "emom" | "intervals" | "rest";
+                            flow: "sets" | "for_time" | "for_kilos" | "amrap" | "emom" | "intervals" | "rest";
                             interrupt?: {
                                 cells: ({
                                     d?: string;
@@ -139069,7 +139069,7 @@ export interface operations {
                                 dur_secs: number | null;
                                 every_secs: number | null;
                                 /** @enum {string} */
-                                flow: "sets" | "for_time" | "amrap" | "emom" | "intervals" | "rest";
+                                flow: "sets" | "for_time" | "for_kilos" | "amrap" | "emom" | "intervals" | "rest";
                                 hr_target_bpm: number | null;
                                 interrupt_every_secs: number | null;
                                 off_secs: number | null;
@@ -139432,7 +139432,7 @@ export interface operations {
                                     };
                                 }[][];
                                 /** @enum {string} */
-                                flow: "sets" | "for_time" | "amrap" | "emom" | "intervals" | "rest";
+                                flow: "sets" | "for_time" | "for_kilos" | "amrap" | "emom" | "intervals" | "rest";
                                 interrupt?: {
                                     cells: ({
                                         d?: string;
@@ -139523,7 +139523,7 @@ export interface operations {
                                     dur_secs: number | null;
                                     every_secs: number | null;
                                     /** @enum {string} */
-                                    flow: "sets" | "for_time" | "amrap" | "emom" | "intervals" | "rest";
+                                    flow: "sets" | "for_time" | "for_kilos" | "amrap" | "emom" | "intervals" | "rest";
                                     hr_target_bpm: number | null;
                                     interrupt_every_secs: number | null;
                                     off_secs: number | null;
@@ -139645,7 +139645,7 @@ export interface operations {
                             timer_preset?: {
                                 duration_seconds?: number | null;
                                 /** @enum {string} */
-                                format: "untimed" | "for_time" | "amrap" | "emom" | "tabata" | "custom_hiit" | "death_by";
+                                format: "untimed" | "for_time" | "for_kilos" | "amrap" | "emom" | "tabata" | "custom_hiit" | "death_by";
                                 interval_seconds?: number | null;
                                 rest_seconds?: number | null;
                                 rounds?: number | null;
@@ -139662,7 +139662,7 @@ export interface operations {
                         timer_preset?: {
                             duration_seconds?: number | null;
                             /** @enum {string} */
-                            format: "untimed" | "for_time" | "amrap" | "emom" | "tabata" | "custom_hiit" | "death_by";
+                            format: "untimed" | "for_time" | "for_kilos" | "amrap" | "emom" | "tabata" | "custom_hiit" | "death_by";
                             interval_seconds?: number | null;
                             rest_seconds?: number | null;
                             rounds?: number | null;
@@ -140633,7 +140633,7 @@ export interface operations {
                                 };
                             }[][];
                             /** @enum {string} */
-                            flow: "sets" | "for_time" | "amrap" | "emom" | "intervals" | "rest";
+                            flow: "sets" | "for_time" | "for_kilos" | "amrap" | "emom" | "intervals" | "rest";
                             interrupt?: {
                                 cells: ({
                                     d?: string;
@@ -140724,7 +140724,7 @@ export interface operations {
                                 dur_secs: number | null;
                                 every_secs: number | null;
                                 /** @enum {string} */
-                                flow: "sets" | "for_time" | "amrap" | "emom" | "intervals" | "rest";
+                                flow: "sets" | "for_time" | "for_kilos" | "amrap" | "emom" | "intervals" | "rest";
                                 hr_target_bpm: number | null;
                                 interrupt_every_secs: number | null;
                                 off_secs: number | null;
@@ -141087,7 +141087,7 @@ export interface operations {
                                     };
                                 }[][];
                                 /** @enum {string} */
-                                flow: "sets" | "for_time" | "amrap" | "emom" | "intervals" | "rest";
+                                flow: "sets" | "for_time" | "for_kilos" | "amrap" | "emom" | "intervals" | "rest";
                                 interrupt?: {
                                     cells: ({
                                         d?: string;
@@ -141178,7 +141178,7 @@ export interface operations {
                                     dur_secs: number | null;
                                     every_secs: number | null;
                                     /** @enum {string} */
-                                    flow: "sets" | "for_time" | "amrap" | "emom" | "intervals" | "rest";
+                                    flow: "sets" | "for_time" | "for_kilos" | "amrap" | "emom" | "intervals" | "rest";
                                     hr_target_bpm: number | null;
                                     interrupt_every_secs: number | null;
                                     off_secs: number | null;
@@ -141300,7 +141300,7 @@ export interface operations {
                             timer_preset?: {
                                 duration_seconds?: number | null;
                                 /** @enum {string} */
-                                format: "untimed" | "for_time" | "amrap" | "emom" | "tabata" | "custom_hiit" | "death_by";
+                                format: "untimed" | "for_time" | "for_kilos" | "amrap" | "emom" | "tabata" | "custom_hiit" | "death_by";
                                 interval_seconds?: number | null;
                                 rest_seconds?: number | null;
                                 rounds?: number | null;
@@ -141317,7 +141317,7 @@ export interface operations {
                         timer_preset?: {
                             duration_seconds?: number | null;
                             /** @enum {string} */
-                            format: "untimed" | "for_time" | "amrap" | "emom" | "tabata" | "custom_hiit" | "death_by";
+                            format: "untimed" | "for_time" | "for_kilos" | "amrap" | "emom" | "tabata" | "custom_hiit" | "death_by";
                             interval_seconds?: number | null;
                             rest_seconds?: number | null;
                             rounds?: number | null;
@@ -141395,7 +141395,7 @@ export interface operations {
                                     timer: {
                                         duration_seconds?: number | null;
                                         /** @enum {string} */
-                                        format: "untimed" | "for_time" | "amrap" | "emom" | "tabata" | "custom_hiit" | "death_by";
+                                        format: "untimed" | "for_time" | "for_kilos" | "amrap" | "emom" | "tabata" | "custom_hiit" | "death_by";
                                         interval_seconds?: number | null;
                                         rest_seconds?: number | null;
                                         rounds?: number | null;
@@ -141469,7 +141469,7 @@ export interface operations {
                                             };
                                         }[][];
                                         /** @enum {string} */
-                                        flow: "sets" | "for_time" | "amrap" | "emom" | "intervals" | "rest";
+                                        flow: "sets" | "for_time" | "for_kilos" | "amrap" | "emom" | "intervals" | "rest";
                                         interrupt?: {
                                             cells: ({
                                                 d?: string;
@@ -141560,7 +141560,7 @@ export interface operations {
                                             dur_secs: number | null;
                                             every_secs: number | null;
                                             /** @enum {string} */
-                                            flow: "sets" | "for_time" | "amrap" | "emom" | "intervals" | "rest";
+                                            flow: "sets" | "for_time" | "for_kilos" | "amrap" | "emom" | "intervals" | "rest";
                                             hr_target_bpm: number | null;
                                             interrupt_every_secs: number | null;
                                             off_secs: number | null;
@@ -141969,7 +141969,7 @@ export interface operations {
                                         };
                                     }[][];
                                     /** @enum {string} */
-                                    flow: "sets" | "for_time" | "amrap" | "emom" | "intervals" | "rest";
+                                    flow: "sets" | "for_time" | "for_kilos" | "amrap" | "emom" | "intervals" | "rest";
                                     interrupt?: {
                                         cells: ({
                                             d?: string;
@@ -142060,7 +142060,7 @@ export interface operations {
                                         dur_secs: number | null;
                                         every_secs: number | null;
                                         /** @enum {string} */
-                                        flow: "sets" | "for_time" | "amrap" | "emom" | "intervals" | "rest";
+                                        flow: "sets" | "for_time" | "for_kilos" | "amrap" | "emom" | "intervals" | "rest";
                                         hr_target_bpm: number | null;
                                         interrupt_every_secs: number | null;
                                         off_secs: number | null;
@@ -142423,7 +142423,7 @@ export interface operations {
                                             };
                                         }[][];
                                         /** @enum {string} */
-                                        flow: "sets" | "for_time" | "amrap" | "emom" | "intervals" | "rest";
+                                        flow: "sets" | "for_time" | "for_kilos" | "amrap" | "emom" | "intervals" | "rest";
                                         interrupt?: {
                                             cells: ({
                                                 d?: string;
@@ -142514,7 +142514,7 @@ export interface operations {
                                             dur_secs: number | null;
                                             every_secs: number | null;
                                             /** @enum {string} */
-                                            flow: "sets" | "for_time" | "amrap" | "emom" | "intervals" | "rest";
+                                            flow: "sets" | "for_time" | "for_kilos" | "amrap" | "emom" | "intervals" | "rest";
                                             hr_target_bpm: number | null;
                                             interrupt_every_secs: number | null;
                                             off_secs: number | null;
@@ -142636,7 +142636,7 @@ export interface operations {
                                     timer_preset?: {
                                         duration_seconds?: number | null;
                                         /** @enum {string} */
-                                        format: "untimed" | "for_time" | "amrap" | "emom" | "tabata" | "custom_hiit" | "death_by";
+                                        format: "untimed" | "for_time" | "for_kilos" | "amrap" | "emom" | "tabata" | "custom_hiit" | "death_by";
                                         interval_seconds?: number | null;
                                         rest_seconds?: number | null;
                                         rounds?: number | null;
@@ -142653,7 +142653,7 @@ export interface operations {
                                 timer_preset?: {
                                     duration_seconds?: number | null;
                                     /** @enum {string} */
-                                    format: "untimed" | "for_time" | "amrap" | "emom" | "tabata" | "custom_hiit" | "death_by";
+                                    format: "untimed" | "for_time" | "for_kilos" | "amrap" | "emom" | "tabata" | "custom_hiit" | "death_by";
                                     interval_seconds?: number | null;
                                     rest_seconds?: number | null;
                                     rounds?: number | null;
@@ -166822,7 +166822,7 @@ export interface operations {
                                     timer: {
                                         duration_seconds?: number | null;
                                         /** @enum {string} */
-                                        format: "untimed" | "for_time" | "amrap" | "emom" | "tabata" | "custom_hiit" | "death_by";
+                                        format: "untimed" | "for_time" | "for_kilos" | "amrap" | "emom" | "tabata" | "custom_hiit" | "death_by";
                                         interval_seconds?: number | null;
                                         rest_seconds?: number | null;
                                         rounds?: number | null;
@@ -166896,7 +166896,7 @@ export interface operations {
                                             };
                                         }[][];
                                         /** @enum {string} */
-                                        flow: "sets" | "for_time" | "amrap" | "emom" | "intervals" | "rest";
+                                        flow: "sets" | "for_time" | "for_kilos" | "amrap" | "emom" | "intervals" | "rest";
                                         interrupt?: {
                                             cells: ({
                                                 d?: string;
@@ -166987,7 +166987,7 @@ export interface operations {
                                             dur_secs: number | null;
                                             every_secs: number | null;
                                             /** @enum {string} */
-                                            flow: "sets" | "for_time" | "amrap" | "emom" | "intervals" | "rest";
+                                            flow: "sets" | "for_time" | "for_kilos" | "amrap" | "emom" | "intervals" | "rest";
                                             hr_target_bpm: number | null;
                                             interrupt_every_secs: number | null;
                                             off_secs: number | null;
@@ -167396,7 +167396,7 @@ export interface operations {
                                         };
                                     }[][];
                                     /** @enum {string} */
-                                    flow: "sets" | "for_time" | "amrap" | "emom" | "intervals" | "rest";
+                                    flow: "sets" | "for_time" | "for_kilos" | "amrap" | "emom" | "intervals" | "rest";
                                     interrupt?: {
                                         cells: ({
                                             d?: string;
@@ -167487,7 +167487,7 @@ export interface operations {
                                         dur_secs: number | null;
                                         every_secs: number | null;
                                         /** @enum {string} */
-                                        flow: "sets" | "for_time" | "amrap" | "emom" | "intervals" | "rest";
+                                        flow: "sets" | "for_time" | "for_kilos" | "amrap" | "emom" | "intervals" | "rest";
                                         hr_target_bpm: number | null;
                                         interrupt_every_secs: number | null;
                                         off_secs: number | null;
@@ -167850,7 +167850,7 @@ export interface operations {
                                             };
                                         }[][];
                                         /** @enum {string} */
-                                        flow: "sets" | "for_time" | "amrap" | "emom" | "intervals" | "rest";
+                                        flow: "sets" | "for_time" | "for_kilos" | "amrap" | "emom" | "intervals" | "rest";
                                         interrupt?: {
                                             cells: ({
                                                 d?: string;
@@ -167941,7 +167941,7 @@ export interface operations {
                                             dur_secs: number | null;
                                             every_secs: number | null;
                                             /** @enum {string} */
-                                            flow: "sets" | "for_time" | "amrap" | "emom" | "intervals" | "rest";
+                                            flow: "sets" | "for_time" | "for_kilos" | "amrap" | "emom" | "intervals" | "rest";
                                             hr_target_bpm: number | null;
                                             interrupt_every_secs: number | null;
                                             off_secs: number | null;
@@ -168063,7 +168063,7 @@ export interface operations {
                                     timer_preset?: {
                                         duration_seconds?: number | null;
                                         /** @enum {string} */
-                                        format: "untimed" | "for_time" | "amrap" | "emom" | "tabata" | "custom_hiit" | "death_by";
+                                        format: "untimed" | "for_time" | "for_kilos" | "amrap" | "emom" | "tabata" | "custom_hiit" | "death_by";
                                         interval_seconds?: number | null;
                                         rest_seconds?: number | null;
                                         rounds?: number | null;
@@ -168080,7 +168080,7 @@ export interface operations {
                                 timer_preset?: {
                                     duration_seconds?: number | null;
                                     /** @enum {string} */
-                                    format: "untimed" | "for_time" | "amrap" | "emom" | "tabata" | "custom_hiit" | "death_by";
+                                    format: "untimed" | "for_time" | "for_kilos" | "amrap" | "emom" | "tabata" | "custom_hiit" | "death_by";
                                     interval_seconds?: number | null;
                                     rest_seconds?: number | null;
                                     rounds?: number | null;
@@ -168412,7 +168412,7 @@ export interface operations {
                                     timer: {
                                         duration_seconds?: number | null;
                                         /** @enum {string} */
-                                        format: "untimed" | "for_time" | "amrap" | "emom" | "tabata" | "custom_hiit" | "death_by";
+                                        format: "untimed" | "for_time" | "for_kilos" | "amrap" | "emom" | "tabata" | "custom_hiit" | "death_by";
                                         interval_seconds?: number | null;
                                         rest_seconds?: number | null;
                                         rounds?: number | null;
@@ -168486,7 +168486,7 @@ export interface operations {
                                             };
                                         }[][];
                                         /** @enum {string} */
-                                        flow: "sets" | "for_time" | "amrap" | "emom" | "intervals" | "rest";
+                                        flow: "sets" | "for_time" | "for_kilos" | "amrap" | "emom" | "intervals" | "rest";
                                         interrupt?: {
                                             cells: ({
                                                 d?: string;
@@ -168577,7 +168577,7 @@ export interface operations {
                                             dur_secs: number | null;
                                             every_secs: number | null;
                                             /** @enum {string} */
-                                            flow: "sets" | "for_time" | "amrap" | "emom" | "intervals" | "rest";
+                                            flow: "sets" | "for_time" | "for_kilos" | "amrap" | "emom" | "intervals" | "rest";
                                             hr_target_bpm: number | null;
                                             interrupt_every_secs: number | null;
                                             off_secs: number | null;
@@ -168986,7 +168986,7 @@ export interface operations {
                                         };
                                     }[][];
                                     /** @enum {string} */
-                                    flow: "sets" | "for_time" | "amrap" | "emom" | "intervals" | "rest";
+                                    flow: "sets" | "for_time" | "for_kilos" | "amrap" | "emom" | "intervals" | "rest";
                                     interrupt?: {
                                         cells: ({
                                             d?: string;
@@ -169077,7 +169077,7 @@ export interface operations {
                                         dur_secs: number | null;
                                         every_secs: number | null;
                                         /** @enum {string} */
-                                        flow: "sets" | "for_time" | "amrap" | "emom" | "intervals" | "rest";
+                                        flow: "sets" | "for_time" | "for_kilos" | "amrap" | "emom" | "intervals" | "rest";
                                         hr_target_bpm: number | null;
                                         interrupt_every_secs: number | null;
                                         off_secs: number | null;
@@ -169440,7 +169440,7 @@ export interface operations {
                                             };
                                         }[][];
                                         /** @enum {string} */
-                                        flow: "sets" | "for_time" | "amrap" | "emom" | "intervals" | "rest";
+                                        flow: "sets" | "for_time" | "for_kilos" | "amrap" | "emom" | "intervals" | "rest";
                                         interrupt?: {
                                             cells: ({
                                                 d?: string;
@@ -169531,7 +169531,7 @@ export interface operations {
                                             dur_secs: number | null;
                                             every_secs: number | null;
                                             /** @enum {string} */
-                                            flow: "sets" | "for_time" | "amrap" | "emom" | "intervals" | "rest";
+                                            flow: "sets" | "for_time" | "for_kilos" | "amrap" | "emom" | "intervals" | "rest";
                                             hr_target_bpm: number | null;
                                             interrupt_every_secs: number | null;
                                             off_secs: number | null;
@@ -169653,7 +169653,7 @@ export interface operations {
                                     timer_preset?: {
                                         duration_seconds?: number | null;
                                         /** @enum {string} */
-                                        format: "untimed" | "for_time" | "amrap" | "emom" | "tabata" | "custom_hiit" | "death_by";
+                                        format: "untimed" | "for_time" | "for_kilos" | "amrap" | "emom" | "tabata" | "custom_hiit" | "death_by";
                                         interval_seconds?: number | null;
                                         rest_seconds?: number | null;
                                         rounds?: number | null;
@@ -169670,7 +169670,7 @@ export interface operations {
                                 timer_preset?: {
                                     duration_seconds?: number | null;
                                     /** @enum {string} */
-                                    format: "untimed" | "for_time" | "amrap" | "emom" | "tabata" | "custom_hiit" | "death_by";
+                                    format: "untimed" | "for_time" | "for_kilos" | "amrap" | "emom" | "tabata" | "custom_hiit" | "death_by";
                                     interval_seconds?: number | null;
                                     rest_seconds?: number | null;
                                     rounds?: number | null;
@@ -169739,7 +169739,7 @@ export interface operations {
                                     timer: {
                                         duration_seconds?: number | null;
                                         /** @enum {string} */
-                                        format: "untimed" | "for_time" | "amrap" | "emom" | "tabata" | "custom_hiit" | "death_by";
+                                        format: "untimed" | "for_time" | "for_kilos" | "amrap" | "emom" | "tabata" | "custom_hiit" | "death_by";
                                         interval_seconds?: number | null;
                                         rest_seconds?: number | null;
                                         rounds?: number | null;
@@ -169813,7 +169813,7 @@ export interface operations {
                                             };
                                         }[][];
                                         /** @enum {string} */
-                                        flow: "sets" | "for_time" | "amrap" | "emom" | "intervals" | "rest";
+                                        flow: "sets" | "for_time" | "for_kilos" | "amrap" | "emom" | "intervals" | "rest";
                                         interrupt?: {
                                             cells: ({
                                                 d?: string;
@@ -169904,7 +169904,7 @@ export interface operations {
                                             dur_secs: number | null;
                                             every_secs: number | null;
                                             /** @enum {string} */
-                                            flow: "sets" | "for_time" | "amrap" | "emom" | "intervals" | "rest";
+                                            flow: "sets" | "for_time" | "for_kilos" | "amrap" | "emom" | "intervals" | "rest";
                                             hr_target_bpm: number | null;
                                             interrupt_every_secs: number | null;
                                             off_secs: number | null;
@@ -170313,7 +170313,7 @@ export interface operations {
                                         };
                                     }[][];
                                     /** @enum {string} */
-                                    flow: "sets" | "for_time" | "amrap" | "emom" | "intervals" | "rest";
+                                    flow: "sets" | "for_time" | "for_kilos" | "amrap" | "emom" | "intervals" | "rest";
                                     interrupt?: {
                                         cells: ({
                                             d?: string;
@@ -170404,7 +170404,7 @@ export interface operations {
                                         dur_secs: number | null;
                                         every_secs: number | null;
                                         /** @enum {string} */
-                                        flow: "sets" | "for_time" | "amrap" | "emom" | "intervals" | "rest";
+                                        flow: "sets" | "for_time" | "for_kilos" | "amrap" | "emom" | "intervals" | "rest";
                                         hr_target_bpm: number | null;
                                         interrupt_every_secs: number | null;
                                         off_secs: number | null;
@@ -170767,7 +170767,7 @@ export interface operations {
                                             };
                                         }[][];
                                         /** @enum {string} */
-                                        flow: "sets" | "for_time" | "amrap" | "emom" | "intervals" | "rest";
+                                        flow: "sets" | "for_time" | "for_kilos" | "amrap" | "emom" | "intervals" | "rest";
                                         interrupt?: {
                                             cells: ({
                                                 d?: string;
@@ -170858,7 +170858,7 @@ export interface operations {
                                             dur_secs: number | null;
                                             every_secs: number | null;
                                             /** @enum {string} */
-                                            flow: "sets" | "for_time" | "amrap" | "emom" | "intervals" | "rest";
+                                            flow: "sets" | "for_time" | "for_kilos" | "amrap" | "emom" | "intervals" | "rest";
                                             hr_target_bpm: number | null;
                                             interrupt_every_secs: number | null;
                                             off_secs: number | null;
@@ -170980,7 +170980,7 @@ export interface operations {
                                     timer_preset?: {
                                         duration_seconds?: number | null;
                                         /** @enum {string} */
-                                        format: "untimed" | "for_time" | "amrap" | "emom" | "tabata" | "custom_hiit" | "death_by";
+                                        format: "untimed" | "for_time" | "for_kilos" | "amrap" | "emom" | "tabata" | "custom_hiit" | "death_by";
                                         interval_seconds?: number | null;
                                         rest_seconds?: number | null;
                                         rounds?: number | null;
@@ -170997,7 +170997,7 @@ export interface operations {
                                 timer_preset?: {
                                     duration_seconds?: number | null;
                                     /** @enum {string} */
-                                    format: "untimed" | "for_time" | "amrap" | "emom" | "tabata" | "custom_hiit" | "death_by";
+                                    format: "untimed" | "for_time" | "for_kilos" | "amrap" | "emom" | "tabata" | "custom_hiit" | "death_by";
                                     interval_seconds?: number | null;
                                     rest_seconds?: number | null;
                                     rounds?: number | null;

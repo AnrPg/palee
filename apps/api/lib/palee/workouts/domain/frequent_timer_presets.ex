@@ -93,8 +93,8 @@ defmodule Palee.Workouts.Domain.FrequentTimerPresets do
   defp reduce(%{"format" => "amrap"} = preset),
     do: %{"format" => "amrap", "duration_seconds" => preset["duration_seconds"] || 720}
 
-  defp reduce(%{"format" => "for_time"} = preset),
-    do: compact(%{"format" => "for_time", "duration_seconds" => preset["duration_seconds"]})
+  defp reduce(%{"format" => format} = preset) when format in ["for_time", "for_kilos"],
+    do: compact(%{"format" => format, "duration_seconds" => preset["duration_seconds"]})
 
   defp reduce(%{"format" => "emom"} = preset),
     do: %{

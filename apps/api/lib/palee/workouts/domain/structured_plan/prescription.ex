@@ -91,12 +91,15 @@ defmodule Palee.Workouts.Domain.StructuredPlan.Prescription do
 
     %{
       flow: flow,
+      # ADR-880: counts up to an optional cap (For Time, For Kilos).
+      count_up: Catalog.count_up?(flow),
       preset: string(plan["preset"]),
       score: string(plan["score"]),
       sets: if(flow == "sets", do: sets_range(params["sets"])),
       rest_secs: if(flow in ["sets", "amrap"], do: time_range(params["rest"], :smart)),
-      rounds: if(flow in ["for_time", "intervals"], do: count(params["rounds"]) || 1),
-      cap_secs: if(flow == "for_time", do: seconds(params["cap"], :min)),
+      rounds:
+        if(Catalog.count_up?(flow) or flow == "intervals", do: count(params["rounds"]) || 1),
+      cap_secs: if(Catalog.count_up?(flow), do: seconds(params["cap"], :min)),
       windows_secs: if(flow == "amrap", do: windows(params["dur"])),
       every_secs: if(flow == "emom", do: seconds(params["every"], :smart)),
       times: if(flow == "emom", do: times),

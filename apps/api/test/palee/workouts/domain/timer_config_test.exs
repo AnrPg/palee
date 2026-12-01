@@ -22,10 +22,11 @@ defmodule Palee.Workouts.Domain.TimerConfigTest do
              })
   end
 
-  test "accepts all 19 format types" do
+  test "accepts all 20 format types" do
     types_with_params = [
       {"untimed", %{}},
       {"for_time", %{}},
+      {"for_kilos", %{}},
       {"train_to_exhaustion", %{}},
       {"kcal_target", %{"kcal_target" => 100}},
       {"emom", %{"duration_seconds" => 600, "interval_seconds" => 60}},
@@ -168,6 +169,30 @@ defmodule Palee.Workouts.Domain.TimerConfigTest do
                })
 
       assert reason =~ "scoring_mode"
+    end
+  end
+
+  describe "for_kilos (ADR-880)" do
+    test "takes the For Time fields: rounds, a time cap and a transition" do
+      assert {:ok, %{type: "for_kilos", rounds: 5, time_cap_seconds: 900}} =
+               TimerConfig.normalize(%{
+                 "type" => "for_kilos",
+                 "rounds" => 5,
+                 "time_cap_seconds" => 900
+               })
+    end
+
+    test "refuses fields of other formats and non-positive values" do
+      assert {:error, _} =
+               TimerConfig.normalize(%{"type" => "for_kilos", "duration_seconds" => 600})
+
+      assert {:error, _} =
+               TimerConfig.normalize(%{"type" => "for_kilos", "time_cap_seconds" => 0})
+    end
+
+    test "is scored by load" do
+      assert Palee.Workouts.Domain.WorkoutDsl.Vocabulary.allowed_score_types("for_kilos") ==
+               ~w(load weight)
     end
   end
 end

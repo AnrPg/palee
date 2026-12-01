@@ -1,6 +1,6 @@
 import type { JSONContent } from "@tiptap/react";
 
-import { type FreeTextTimerPreset, NO_TIME_PRESET, parseFreeTextTimerPreset } from "@/lib/free-text-timer";
+import { type FreeTextTimerFormat, type FreeTextTimerPreset, NO_TIME_PRESET, parseFreeTextTimerPreset } from "@/lib/free-text-timer";
 import { findTextTimers } from "@/lib/wod-formats/parse";
 import { effectiveTimer, FOLLOW_TEXT, loadTimerFrom, type TimerFrom } from "@/lib/wod-formats/text-timer";
 
@@ -174,6 +174,7 @@ export function describePreset(preset: FreeTextTimerPreset, formatLabel: string)
       case "amrap":
         return [clock(preset.duration_seconds ?? 720)];
       case "for_time":
+      case "for_kilos":
         return [preset.duration_seconds ? `≤ ${clock(preset.duration_seconds)}` : null];
       case "emom":
         return [`${preset.rounds ?? 10} × ${clock(preset.interval_seconds ?? 60)}`];
@@ -250,6 +251,28 @@ export function withSectionTimer(section: EditorTextSection): EditorTextSection 
   const source = section.timerFrom ?? FOLLOW_TEXT;
   if (source.from === "hand") return section;
   return { ...section, preset: effectiveTimer(findTextTimers(section.body), source, section.preset, NO_TIME_PRESET) };
+}
+
+/**
+ * ADR-880: timers whose name already says what the section is scored by
+ * («For Kilos»: the load lifted, in kg).
+ */
+export const TIMER_SCORE_KIND: Partial<Record<FreeTextTimerFormat, ScoreKind>> = { for_kilos: "load" };
+
+/**
+ * A section whose timer just became one that names its score, and that has
+ * no score yet, gets that score, so athletes are asked for it (kg for For
+ * Kilos) after the workout. Scores the coach set are never touched.
+ */
+export function withTimerScore(
+  before: Pick<EditorTextSection, "preset">,
+  after: EditorTextSection,
+  kindLabels: Record<ScoreKind, string>,
+): EditorTextSection {
+  const kind = TIMER_SCORE_KIND[after.preset.format];
+  if (!kind || before.preset.format === after.preset.format || after.metrics.length > 0) return after;
+  const label = kindLabels[kind].trim().slice(0, MAX_METRIC_LABEL_LENGTH) || kind;
+  return { ...after, metrics: [{ key: metricKey(label, kind), label, kind }] };
 }
 
 /** Why a section cannot be published yet (same codes the API answers with). */

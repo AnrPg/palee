@@ -12,7 +12,7 @@ const expectTimer = (line: string, preset: FreeTextTimerPreset) => expect(timer(
 describe("the canonical WOD format list (ADR-650)", () => {
   it("holds every flow and every preset of the structured editor", () => {
     expect(WOD_FORMATS.map((format) => format.key)).toEqual([
-      "sets", "for_time", "amrap", "emom", "intervals", "rest",
+      "sets", "for_time", "for_kilos", "amrap", "emom", "intervals", "rest",
       "tabata", "billat", "hrr", "death_by", "even_odd", "complex_emom", "edt", "chipper", "21_15_9", "ladder",
       "calorie_target", "to_failure", "superset", "cluster", "drop_set", "rest_pause", "interrupt",
     ]);
@@ -196,6 +196,11 @@ describe("formats in every language Palee speaks (ADR-650)", () => {
     expectTimer(line, { format: "for_time" }),
   );
 
+  it.each([
+    "For Kilos", "Για κιλά", "Auf Kilo", "Pour les kilos", "Por kilos", "Per chili", "Voor kilo's", "Por quilos",
+    "На килограммы", "За килограми", "לקילוגרמים", "للكيلوغرامات",
+  ])("%s is For Kilos (ADR-880)", (line) => expectTimer(line, { format: "for_kilos" }));
+
   it("keeps the labels equal to the structured editor's translated names", async () => {
     const { readFileSync } = await import("node:fs");
     const { resolve } = await import("node:path");
@@ -207,5 +212,27 @@ describe("formats in every language Palee speaks (ADR-650)", () => {
         expect([locale, format.key, words.labels[format.key]]).toEqual([locale, format.key, core[group][key]]);
       }
     }
+  });
+});
+
+describe("For Kilos (ADR-880)", () => {
+  it.each<[string, FreeTextTimerPreset]>([
+    ["For Kilos", { format: "for_kilos" }],
+    ["For kilos, cap 15", { format: "for_kilos", duration_seconds: 900 }],
+    ["For load 20'", { format: "for_kilos", duration_seconds: 1200 }],
+    ["5 rounds for kilos", { format: "for_kilos" }],
+    ["Για κιλά, όριο 12", { format: "for_kilos", duration_seconds: 720 }],
+    ["Γύροι για κιλά", { format: "for_kilos" }],
+  ])("%s", (line, preset) => expectTimer(line, preset));
+
+  it("never mistakes For Time for For Kilos, nor a max-load line for a timer", () => {
+    expect(timer("For Time")).toEqual({ format: "for_time" });
+    expect(timer("Max load clean, 10 minutes")).toBeNull();
+  });
+
+  it("writes a For Kilos timer back as text the parser reads", () => {
+    const preset: FreeTextTimerPreset = { format: "for_kilos", duration_seconds: 900 };
+    expect(timerText(preset)).toBe("For Kilos 15′");
+    expect(timer(timerText(preset)!)).toEqual(preset);
   });
 });

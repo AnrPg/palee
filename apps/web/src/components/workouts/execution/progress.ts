@@ -1,6 +1,7 @@
 "use client";
 
 import type { SectionScore, TimerSegment } from "@/api/executions";
+import { isCountUpTimerFormat } from "@/lib/free-text-timer";
 
 type ProgressState = {
   checkedExerciseIds: string[];
@@ -131,9 +132,9 @@ export function isRepeatableSegment(segment: TimerSegment) {
   );
 }
 
-/** Rounds to complete before the segment is done ("5 rounds for time"). */
+/** Rounds to complete before the segment is done ("5 rounds for time", or for kilos). */
 export function roundTarget(segment: TimerSegment) {
-  return segment.format === "for_time" && segment.total_rounds && segment.total_rounds > 1
+  return isCountUpTimerFormat(segment.format) && segment.total_rounds && segment.total_rounds > 1
     ? segment.total_rounds
     : null;
 }
@@ -254,6 +255,10 @@ export function computeMeasuredScore(
             source: "auto",
           }
         : null;
+
+    // ADR-880: the clock cannot tell the load lifted; the athlete types it.
+    case "for_kilos":
+      return null;
 
     case "amrap": {
       const cycles = segmentCycleCounts[segment.segment_key] ?? 0;

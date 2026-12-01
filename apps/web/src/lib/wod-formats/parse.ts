@@ -172,9 +172,11 @@ function presetFor(format: WodFormat, prefix: string, rest: string, line: string
       const tabata = timer.format === "tabata" || (work === 20 && restSeconds === 10);
       return done({ format: tabata ? "tabata" : "custom_hiit", work_seconds: work, rest_seconds: restSeconds, rounds });
     }
-    case "for_time": {
+    case "for_time":
+    case "for_kilos": {
+      // ADR-880: For Kilos runs the For Time clock, cap included.
       const cap = capIn(line) ?? onlyTime(rest, "min");
-      return done(cap ? { format: "for_time", duration_seconds: cap } : { format: "for_time" });
+      return done(cap ? { format: timer.kind, duration_seconds: cap } : { format: timer.kind });
     }
     case "death_by": {
       const said = new RegExp(String.raw`(?:${EVERY})\s*${TIME}`, "u").exec(rest);
@@ -218,7 +220,7 @@ function readAt(folded: string, at: number, labels: FormatLabels | undefined): F
       const next = words[alias.length];
       if (next !== undefined && /[\p{L}\d]/u.test(next)) continue;
       // A number before the name is a count of rounds or the minutes of the clock.
-      if (prefix && !["amrap", "for_time", "emom"].includes(format.timer.kind)) continue;
+      if (prefix && !["amrap", "for_time", "for_kilos", "emom"].includes(format.timer.kind)) continue;
       return presetFor(format, prefix, words.slice(alias.length), folded, null);
     }
   }

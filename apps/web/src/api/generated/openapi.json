@@ -24514,6 +24514,7 @@
                                     "enum": [
                                       "untimed",
                                       "for_time",
+                                      "for_kilos",
                                       "amrap",
                                       "emom",
                                       "tabata",
@@ -24816,6 +24817,7 @@
                                     "enum": [
                                       "sets",
                                       "for_time",
+                                      "for_kilos",
                                       "amrap",
                                       "emom",
                                       "intervals",
@@ -25135,6 +25137,7 @@
                                         "enum": [
                                           "sets",
                                           "for_time",
+                                          "for_kilos",
                                           "amrap",
                                           "emom",
                                           "intervals",
@@ -25802,6 +25805,7 @@
                               "enum": [
                                 "untimed",
                                 "for_time",
+                                "for_kilos",
                                 "amrap",
                                 "emom",
                                 "tabata",
@@ -26104,6 +26108,7 @@
                               "enum": [
                                 "sets",
                                 "for_time",
+                                "for_kilos",
                                 "amrap",
                                 "emom",
                                 "intervals",
@@ -26423,6 +26428,7 @@
                                   "enum": [
                                     "sets",
                                     "for_time",
+                                    "for_kilos",
                                     "amrap",
                                     "emom",
                                     "intervals",
@@ -58363,6 +58369,7 @@
                       "enum": [
                         "untimed",
                         "for_time",
+                        "for_kilos",
                         "amrap",
                         "emom",
                         "tabata",
@@ -81103,6 +81110,7 @@
                 "enum": [
                   "sets",
                   "for_time",
+                  "for_kilos",
                   "amrap",
                   "emom",
                   "intervals",
@@ -81422,6 +81430,7 @@
                     "enum": [
                       "sets",
                       "for_time",
+                      "for_kilos",
                       "amrap",
                       "emom",
                       "intervals",
@@ -81987,6 +81996,7 @@
             "enum": [
               "sets",
               "for_time",
+              "for_kilos",
               "amrap",
               "emom",
               "intervals",
@@ -82324,6 +82334,7 @@
                 "enum": [
                   "sets",
                   "for_time",
+                  "for_kilos",
                   "amrap",
                   "emom",
                   "intervals",
@@ -83552,6 +83563,7 @@
             "enum": [
               "sets",
               "for_time",
+              "for_kilos",
               "amrap",
               "emom",
               "intervals",
@@ -84706,6 +84718,7 @@
                       "enum": [
                         "sets",
                         "for_time",
+                        "for_kilos",
                         "amrap",
                         "emom",
                         "intervals",
@@ -85025,6 +85038,7 @@
                           "enum": [
                             "sets",
                             "for_time",
+                            "for_kilos",
                             "amrap",
                             "emom",
                             "intervals",
@@ -102458,6 +102472,7 @@
             "enum": [
               "untimed",
               "for_time",
+              "for_kilos",
               "amrap",
               "emom",
               "tabata",
@@ -125124,6 +125139,7 @@
                 "enum": [
                   "untimed",
                   "for_time",
+                  "for_kilos",
                   "amrap",
                   "emom",
                   "tabata",
@@ -125219,6 +125235,7 @@
                       "enum": [
                         "untimed",
                         "for_time",
+                        "for_kilos",
                         "amrap",
                         "emom",
                         "tabata",
@@ -131514,6 +131531,7 @@
                           "enum": [
                             "untimed",
                             "for_time",
+                            "for_kilos",
                             "amrap",
                             "emom",
                             "tabata",
@@ -131816,6 +131834,7 @@
                           "enum": [
                             "sets",
                             "for_time",
+                            "for_kilos",
                             "amrap",
                             "emom",
                             "intervals",
@@ -132135,6 +132154,7 @@
                               "enum": [
                                 "sets",
                                 "for_time",
+                                "for_kilos",
                                 "amrap",
                                 "emom",
                                 "intervals",
@@ -144088,6 +144108,7 @@
                                               "enum": [
                                                 "untimed",
                                                 "for_time",
+                                                "for_kilos",
                                                 "amrap",
                                                 "emom",
                                                 "tabata",
@@ -144390,6 +144411,7 @@
                                               "enum": [
                                                 "sets",
                                                 "for_time",
+                                                "for_kilos",
                                                 "amrap",
                                                 "emom",
                                                 "intervals",
@@ -144709,6 +144731,7 @@
                                                   "enum": [
                                                     "sets",
                                                     "for_time",
+                                                    "for_kilos",
                                                     "amrap",
                                                     "emom",
                                                     "intervals",
@@ -339128,6 +339151,7 @@
                                 "enum": [
                                   "untimed",
                                   "for_time",
+                                  "for_kilos",
                                   "amrap",
                                   "emom",
                                   "tabata",
@@ -339604,6 +339628,7 @@
                                             "enum": [
                                               "untimed",
                                               "for_time",
+                                              "for_kilos",
                                               "amrap",
                                               "emom",
                                               "tabata",
@@ -339906,6 +339931,7 @@
                                             "enum": [
                                               "sets",
                                               "for_time",
+                                              "for_kilos",
                                               "amrap",
                                               "emom",
                                               "intervals",
@@ -340225,6 +340251,7 @@
                                                 "enum": [
                                                   "sets",
                                                   "for_time",
+                                                  "for_kilos",
                                                   "amrap",
                                                   "emom",
                                                   "intervals",
@@ -341880,6 +341907,7 @@
                                     "enum": [
                                       "sets",
                                       "for_time",
+                                      "for_kilos",
                                       "amrap",
                                       "emom",
                                       "intervals",
@@ -342199,6 +342227,7 @@
                                         "enum": [
                                           "sets",
                                           "for_time",
+                                          "for_kilos",
                                           "amrap",
                                           "emom",
                                           "intervals",
@@ -343668,6 +343697,7 @@
                                           "enum": [
                                             "sets",
                                             "for_time",
+                                            "for_kilos",
                                             "amrap",
                                             "emom",
                                             "intervals",
@@ -343987,6 +344017,7 @@
                                               "enum": [
                                                 "sets",
                                                 "for_time",
+                                                "for_kilos",
                                                 "amrap",
                                                 "emom",
                                                 "intervals",
@@ -344528,6 +344559,7 @@
                                           "enum": [
                                             "untimed",
                                             "for_time",
+                                            "for_kilos",
                                             "amrap",
                                             "emom",
                                             "tabata",
@@ -344596,6 +344628,7 @@
                                     "enum": [
                                       "untimed",
                                       "for_time",
+                                      "for_kilos",
                                       "amrap",
                                       "emom",
                                       "tabata",
@@ -346055,6 +346088,7 @@
                               "enum": [
                                 "sets",
                                 "for_time",
+                                "for_kilos",
                                 "amrap",
                                 "emom",
                                 "intervals",
@@ -346374,6 +346408,7 @@
                                   "enum": [
                                     "sets",
                                     "for_time",
+                                    "for_kilos",
                                     "amrap",
                                     "emom",
                                     "intervals",
@@ -347843,6 +347878,7 @@
                                     "enum": [
                                       "sets",
                                       "for_time",
+                                      "for_kilos",
                                       "amrap",
                                       "emom",
                                       "intervals",
@@ -348162,6 +348198,7 @@
                                         "enum": [
                                           "sets",
                                           "for_time",
+                                          "for_kilos",
                                           "amrap",
                                           "emom",
                                           "intervals",
@@ -348703,6 +348740,7 @@
                                     "enum": [
                                       "untimed",
                                       "for_time",
+                                      "for_kilos",
                                       "amrap",
                                       "emom",
                                       "tabata",
@@ -348771,6 +348809,7 @@
                               "enum": [
                                 "untimed",
                                 "for_time",
+                                "for_kilos",
                                 "amrap",
                                 "emom",
                                 "tabata",
@@ -351670,6 +351709,7 @@
                               "enum": [
                                 "sets",
                                 "for_time",
+                                "for_kilos",
                                 "amrap",
                                 "emom",
                                 "intervals",
@@ -351989,6 +352029,7 @@
                                   "enum": [
                                     "sets",
                                     "for_time",
+                                    "for_kilos",
                                     "amrap",
                                     "emom",
                                     "intervals",
@@ -353458,6 +353499,7 @@
                                     "enum": [
                                       "sets",
                                       "for_time",
+                                      "for_kilos",
                                       "amrap",
                                       "emom",
                                       "intervals",
@@ -353777,6 +353819,7 @@
                                         "enum": [
                                           "sets",
                                           "for_time",
+                                          "for_kilos",
                                           "amrap",
                                           "emom",
                                           "intervals",
@@ -354318,6 +354361,7 @@
                                     "enum": [
                                       "untimed",
                                       "for_time",
+                                      "for_kilos",
                                       "amrap",
                                       "emom",
                                       "tabata",
@@ -354386,6 +354430,7 @@
                               "enum": [
                                 "untimed",
                                 "for_time",
+                                "for_kilos",
                                 "amrap",
                                 "emom",
                                 "tabata",
@@ -354675,6 +354720,7 @@
                                             "enum": [
                                               "untimed",
                                               "for_time",
+                                              "for_kilos",
                                               "amrap",
                                               "emom",
                                               "tabata",
@@ -354977,6 +355023,7 @@
                                             "enum": [
                                               "sets",
                                               "for_time",
+                                              "for_kilos",
                                               "amrap",
                                               "emom",
                                               "intervals",
@@ -355296,6 +355343,7 @@
                                                 "enum": [
                                                   "sets",
                                                   "for_time",
+                                                  "for_kilos",
                                                   "amrap",
                                                   "emom",
                                                   "intervals",
@@ -356951,6 +356999,7 @@
                                     "enum": [
                                       "sets",
                                       "for_time",
+                                      "for_kilos",
                                       "amrap",
                                       "emom",
                                       "intervals",
@@ -357270,6 +357319,7 @@
                                         "enum": [
                                           "sets",
                                           "for_time",
+                                          "for_kilos",
                                           "amrap",
                                           "emom",
                                           "intervals",
@@ -358739,6 +358789,7 @@
                                           "enum": [
                                             "sets",
                                             "for_time",
+                                            "for_kilos",
                                             "amrap",
                                             "emom",
                                             "intervals",
@@ -359058,6 +359109,7 @@
                                               "enum": [
                                                 "sets",
                                                 "for_time",
+                                                "for_kilos",
                                                 "amrap",
                                                 "emom",
                                                 "intervals",
@@ -359599,6 +359651,7 @@
                                           "enum": [
                                             "untimed",
                                             "for_time",
+                                            "for_kilos",
                                             "amrap",
                                             "emom",
                                             "tabata",
@@ -359667,6 +359720,7 @@
                                     "enum": [
                                       "untimed",
                                       "for_time",
+                                      "for_kilos",
                                       "amrap",
                                       "emom",
                                       "tabata",
@@ -429593,6 +429647,7 @@
                                             "enum": [
                                               "untimed",
                                               "for_time",
+                                              "for_kilos",
                                               "amrap",
                                               "emom",
                                               "tabata",
@@ -429895,6 +429950,7 @@
                                             "enum": [
                                               "sets",
                                               "for_time",
+                                              "for_kilos",
                                               "amrap",
                                               "emom",
                                               "intervals",
@@ -430214,6 +430270,7 @@
                                                 "enum": [
                                                   "sets",
                                                   "for_time",
+                                                  "for_kilos",
                                                   "amrap",
                                                   "emom",
                                                   "intervals",
@@ -431869,6 +431926,7 @@
                                     "enum": [
                                       "sets",
                                       "for_time",
+                                      "for_kilos",
                                       "amrap",
                                       "emom",
                                       "intervals",
@@ -432188,6 +432246,7 @@
                                         "enum": [
                                           "sets",
                                           "for_time",
+                                          "for_kilos",
                                           "amrap",
                                           "emom",
                                           "intervals",
@@ -433657,6 +433716,7 @@
                                           "enum": [
                                             "sets",
                                             "for_time",
+                                            "for_kilos",
                                             "amrap",
                                             "emom",
                                             "intervals",
@@ -433976,6 +434036,7 @@
                                               "enum": [
                                                 "sets",
                                                 "for_time",
+                                                "for_kilos",
                                                 "amrap",
                                                 "emom",
                                                 "intervals",
@@ -434517,6 +434578,7 @@
                                           "enum": [
                                             "untimed",
                                             "for_time",
+                                            "for_kilos",
                                             "amrap",
                                             "emom",
                                             "tabata",
@@ -434585,6 +434647,7 @@
                                     "enum": [
                                       "untimed",
                                       "for_time",
+                                      "for_kilos",
                                       "amrap",
                                       "emom",
                                       "tabata",
@@ -435556,6 +435619,7 @@
                                               "enum": [
                                                 "untimed",
                                                 "for_time",
+                                                "for_kilos",
                                                 "amrap",
                                                 "emom",
                                                 "tabata",
@@ -435858,6 +435922,7 @@
                                               "enum": [
                                                 "sets",
                                                 "for_time",
+                                                "for_kilos",
                                                 "amrap",
                                                 "emom",
                                                 "intervals",
@@ -436177,6 +436242,7 @@
                                                   "enum": [
                                                     "sets",
                                                     "for_time",
+                                                    "for_kilos",
                                                     "amrap",
                                                     "emom",
                                                     "intervals",
@@ -437832,6 +437898,7 @@
                                       "enum": [
                                         "sets",
                                         "for_time",
+                                        "for_kilos",
                                         "amrap",
                                         "emom",
                                         "intervals",
@@ -438151,6 +438218,7 @@
                                           "enum": [
                                             "sets",
                                             "for_time",
+                                            "for_kilos",
                                             "amrap",
                                             "emom",
                                             "intervals",
@@ -439620,6 +439688,7 @@
                                             "enum": [
                                               "sets",
                                               "for_time",
+                                              "for_kilos",
                                               "amrap",
                                               "emom",
                                               "intervals",
@@ -439939,6 +440008,7 @@
                                                 "enum": [
                                                   "sets",
                                                   "for_time",
+                                                  "for_kilos",
                                                   "amrap",
                                                   "emom",
                                                   "intervals",
@@ -440480,6 +440550,7 @@
                                             "enum": [
                                               "untimed",
                                               "for_time",
+                                              "for_kilos",
                                               "amrap",
                                               "emom",
                                               "tabata",
@@ -440548,6 +440619,7 @@
                                       "enum": [
                                         "untimed",
                                         "for_time",
+                                        "for_kilos",
                                         "amrap",
                                         "emom",
                                         "tabata",
@@ -440785,6 +440857,7 @@
                                             "enum": [
                                               "untimed",
                                               "for_time",
+                                              "for_kilos",
                                               "amrap",
                                               "emom",
                                               "tabata",
@@ -441087,6 +441160,7 @@
                                             "enum": [
                                               "sets",
                                               "for_time",
+                                              "for_kilos",
                                               "amrap",
                                               "emom",
                                               "intervals",
@@ -441406,6 +441480,7 @@
                                                 "enum": [
                                                   "sets",
                                                   "for_time",
+                                                  "for_kilos",
                                                   "amrap",
                                                   "emom",
                                                   "intervals",
@@ -443061,6 +443136,7 @@
                                     "enum": [
                                       "sets",
                                       "for_time",
+                                      "for_kilos",
                                       "amrap",
                                       "emom",
                                       "intervals",
@@ -443380,6 +443456,7 @@
                                         "enum": [
                                           "sets",
                                           "for_time",
+                                          "for_kilos",
                                           "amrap",
                                           "emom",
                                           "intervals",
@@ -444849,6 +444926,7 @@
                                           "enum": [
                                             "sets",
                                             "for_time",
+                                            "for_kilos",
                                             "amrap",
                                             "emom",
                                             "intervals",
@@ -445168,6 +445246,7 @@
                                               "enum": [
                                                 "sets",
                                                 "for_time",
+                                                "for_kilos",
                                                 "amrap",
                                                 "emom",
                                                 "intervals",
@@ -445709,6 +445788,7 @@
                                           "enum": [
                                             "untimed",
                                             "for_time",
+                                            "for_kilos",
                                             "amrap",
                                             "emom",
                                             "tabata",
@@ -445777,6 +445857,7 @@
                                     "enum": [
                                       "untimed",
                                       "for_time",
+                                      "for_kilos",
                                       "amrap",
                                       "emom",
                                       "tabata",

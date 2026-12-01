@@ -27,6 +27,7 @@ const TIMER_NAMES: Record<FreeTextTimerPreset["format"], string> = {
   amrap: "AMRAP",
   emom: "EMOM",
   for_time: "For Time",
+  for_kilos: "For Kilos",
   tabata: "Tabata",
   custom_hiit: "Intervals",
   death_by: "Death by",

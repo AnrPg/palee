@@ -90,8 +90,8 @@ export function upcomingStep(seq: RunSequence, state: RunState): RunStep | null 
   return null;
 }
 
-/** A phase ends when its steps are done (untimed phases, and For Time whose only limit is the cap). */
-const endsOnCompletion = (seq: RunSequence, phase: RunPhase) => phase.secs == null || seq.flow === "for_time";
+/** A phase ends when its steps are done (untimed phases, and count-ups — For Time, For Kilos — whose only limit is the cap). */
+const endsOnCompletion = (seq: RunSequence, phase: RunPhase) => phase.secs == null || seq.clock === "up";
 
 /** Seconds left in the current phase, or null when it has no length. */
 export function phaseRemainingMs(seq: RunSequence, state: RunState): number | null {
@@ -129,7 +129,7 @@ function onClock(seq: RunSequence, state: RunState): RunState {
     const phase = seq.phases[s.phase];
     if (!phase) return done(s);
     // Timed phases end on the clock, whatever is left.
-    if (phase.secs != null && seq.flow !== "for_time" && s.elapsedMs - s.phaseStartMs >= phase.secs * 1000) {
+    if (phase.secs != null && seq.clock !== "up" && s.elapsedMs - s.phaseStartMs >= phase.secs * 1000) {
       s = toPhase(seq, s, s.phase + 1, s.phaseStartMs + phase.secs * 1000);
       continue;
     }

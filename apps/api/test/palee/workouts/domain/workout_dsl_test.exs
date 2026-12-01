@@ -6,10 +6,11 @@ defmodule Palee.Workouts.Domain.WorkoutDslTest do
   alias Palee.Workouts.Domain.WorkoutDsl.Vocabulary
 
   describe "canonical vocabulary" do
-    test "owns the same nineteen section formats used by timer validation" do
+    test "owns the same twenty section formats used by timer validation" do
       assert Vocabulary.section_formats() == [
                "untimed",
                "for_time",
+               "for_kilos",
                "train_to_exhaustion",
                "kcal_target",
                "emom",

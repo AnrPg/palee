@@ -176,7 +176,7 @@ defmodule Palee.Execution.Domain.TimerSequenceBuilder do
           []
         end
 
-      "for_time" ->
+      format when format in ["for_time", "for_kilos"] ->
         cap = get_timer_field(section, :time_cap_seconds)
         rounds = positive(get_timer_field(section, :rounds))
         total_rounds = if rounds && rounds > 1, do: rounds

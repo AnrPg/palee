@@ -57,6 +57,18 @@ describe("runReducer", () => {
     expect(measuredScore(seq, s, "rounds_reps")).toBe("1+15");
   });
 
+  it("runs For Kilos on the For Time clock: ends when the work is done, or at the cap (ADR-880)", () => {
+    const seq = buildSequence(section("for_kilos", { rounds: "2", cap: "10" }, [[ex("Clean & Jerk", "3"), ex("Burpee", "5")]]));
+    expect(seq).toMatchObject({ flow: "for_kilos", clock: "up", capSecs: 600 });
+    let s = run(seq, { type: "start" }, at(30), NEXT, NEXT, NEXT, at(200), NEXT);
+    expect(s.status).toBe("done");
+    expect(s.finishedAtMs).toBe(200_000);
+    expect(s.timeUp).toBe(false);
+    s = run(seq, { type: "start" }, NEXT, at(600));
+    expect(s.status).toBe("done");
+    expect(s.timeUp).toBe(true);
+  });
+
   it("interrupts every 2 minutes and resumes the main work where it was", () => {
     const seq = buildSequence(
       section("for_time", { rounds: "1", intEvery: "2:00" }, [[ex("Thruster", "75")]], { mods: { interrupt: true }, interrupt: [ex("Burpee over Bar", "10")] }),

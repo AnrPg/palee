@@ -22,7 +22,7 @@
 export const PLAN_VERSION = 1 as const;
 
 /** Level 1: how the clock runs for a whole section. */
-export type PlanFlow = "sets" | "for_time" | "amrap" | "emom" | "intervals" | "rest";
+export type PlanFlow = "sets" | "for_time" | "for_kilos" | "amrap" | "emom" | "intervals" | "rest";
 
 /** Level 2: what happens inside one set or round. `superset` and `complex` hold 2+ rows. */
 export type PlanStructureKind = "single" | "cluster" | "drop" | "restpause" | "superset" | "complex";
@@ -42,6 +42,7 @@ export type PlanMods = {
  * Flow parameters, as typed. Keys per flow:
  *  sets:      sets ("4" or "3-4"), rest ("90″", "2:00", "90-120″")
  *  for_time:  rounds ("1"), cap ("20" = minutes, or "20:00")
+ *  for_kilos: rounds ("1"), cap (as For Time; ADR-880, scored by load)
  *  amrap:     dur ("12" or windows "3-3-3-4"), rest (between windows)
  *  emom:      every ("1:00", "2:30"), times ("10"; empty = until failure)
  *  intervals: work ("20″"), off ("10″"), rounds ("8")

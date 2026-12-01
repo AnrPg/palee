@@ -12,6 +12,7 @@ import {
   sectionsPayload,
   sectionsToFreeText,
   suggestScoreKinds,
+  withTimerScore,
 } from "./text-sections";
 
 describe("text sections (ADR-180)", () => {
@@ -112,3 +113,21 @@ describe("section scoring (ADR-180)", () => {
   });
 });
 
+describe("timers that name their score (ADR-880)", () => {
+  const labels = { rounds: "Rounds", reps: "Reps", time: "Time", load: "Load (kg)", calories: "Calories", distance: "Distance", custom: "Custom" };
+
+  it("gives an unscored section the load when its timer becomes For Kilos", () => {
+    const before = emptySection();
+    const after = withTimerScore(before, { ...before, preset: { format: "for_kilos" } }, labels);
+    expect(after.metrics).toEqual([{ key: metricKey("Load (kg)", "load"), label: "Load (kg)", kind: "load" }]);
+  });
+
+  it("never touches the coach's own scores, an unchanged timer, or other timers", () => {
+    const before = emptySection();
+    const scored = { ...before, preset: { format: "for_kilos" as const }, metrics: [{ key: "reps", label: "Reps", kind: "reps" as const }] };
+    expect(withTimerScore(before, scored, labels).metrics).toEqual(scored.metrics);
+    const kilos = { ...before, preset: { format: "for_kilos" as const } };
+    expect(withTimerScore(kilos, { ...kilos }, labels).metrics).toEqual([]);
+    expect(withTimerScore(before, { ...before, preset: { format: "for_time" as const } }, labels).metrics).toEqual([]);
+  });
+});
