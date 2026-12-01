@@ -280,6 +280,22 @@ defmodule PaleeWeb.RouteCapabilities do
     {W.AdminClassWorkoutsController, :put_booking_workout} => [:manage_schedule, :run_classes],
     # ADR-785: «Κράτησέ τη» on a member's variant, for whoever makes variants.
     {W.ClassVariantController, :keep} => [:manage_coaching],
+    # ADR-904: whoever may put the member in the class (ClassPlacementAccess decides).
+    {W.AdminScheduleController, :cancellation_preview} => [
+      :book_for_clients,
+      :manage_schedule,
+      :run_classes
+    ],
+    {W.AdminScheduleController, :cancel_booking} => [
+      :book_for_clients,
+      :manage_schedule,
+      :run_classes
+    ],
+    {W.AdminScheduleController, :cancel_booking_override} => [
+      :book_for_clients,
+      :manage_schedule,
+      :run_classes
+    ],
     {W.AdminScheduleController, :approve_booking} => [:run_classes],
     {W.AdminScheduleController, :reject_booking} => [:run_classes],
     {W.AdminScheduleController, :record_attendance} => [:run_classes],

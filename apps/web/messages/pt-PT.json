@@ -5709,7 +5709,14 @@
     "apiErrorCode_box_relation_request_closed": "This request was already answered or withdrawn. Refresh to see the current ones.",
     "apiErrorCode_invalid_box_relation_decision": "A request can only be accepted or declined.",
     "apiErrorCode_invalid_box_relation_start": "This start date cannot be used. Pick a day from today on.",
-    "apiErrorCode_not_a_box_client": "You train at this box as staff only, so there is no box member or online athlete relation to change."
+    "apiErrorCode_not_a_box_client": "You train at this box as staff only, so there is no box member or online athlete relation to change.",
+    "mbCancelLateConfirm": "O prazo de cancelamento gratuito já passou: se cancelares agora, a visita é cobrada como habitualmente. Cancelar a reserva?",
+    "ntfCancelledByStaffTitle": "A tua reserva foi cancelada",
+    "ntfCancelledByStaffBody": "{class}. O box cancelou-a e não é cobrada.",
+    "ntfWaitlistRemovedByStaffTitle": "Já não estás na lista de espera",
+    "ntfWaitlistRemovedByStaffBody": "{class}. O box tirou-te da lista de espera.",
+    "apiErrorCode_booking_has_attendance": "Já há presença registada para esta reserva. Desfaz primeiro «Veio» e depois cancela-a.",
+    "apiErrorCode_cancellation_deadline_passed": "O prazo de cancelamento desta reserva já passou. O staff pode cancelá-la ignorando a regra."
   },
   "PrSharing": {
     "gymLabel": "Onde fizeste este PR?",
@@ -21450,7 +21457,23 @@
     "noWodBody": "Os participantes veem-no assim que o definires.",
     "startClass": "Começar a aula",
     "wallScreen": "Ecrã de parede",
-    "barLabel": "Ações da aula"
+    "barLabel": "Ações da aula",
+    "cancelBooking": "Cancelar reserva",
+    "cancelTitle": "Cancelar reserva",
+    "cancelOverrideTitle": "Ignorar o prazo de cancelamento",
+    "cancelKeep": "Não",
+    "cancelConfirm": "Cancelar reserva",
+    "cancelOverrideConfirm": "Ignorar e cancelar",
+    "cancelChecking": "A verificar o prazo de cancelamento…",
+    "cancelCutoffHours": "{count, plural, one {# hora} other {# horas}}",
+    "cancelCutoffMinutes": "{count, plural, one {# minuto} other {# minutos}}",
+    "cancelOverrideRuleAt": "Não são permitidos cancelamentos {cutoff} antes do início (o prazo terminou às {time}).",
+    "cancelOverrideRule": "Não são permitidos cancelamentos {cutoff} antes do início.",
+    "cancelOverrideRulePlain": "O prazo de cancelamento desta aula já passou.",
+    "cancelQuestion": "Cancelar a reserva: {name}?",
+    "cancelOverrideQuestion": "Queres ignorar a regra e cancelar a reserva: {name}?",
+    "cancelNote": "A visita volta ao pacote e o membro é avisado.",
+    "cancelOverrideNote": "A visita volta ao pacote, o membro é avisado e a exceção fica no registo de atividade."
   },
   "ClassWods": {
     "addWod": "Adicionar um WOD à aula",
@@ -21632,7 +21655,9 @@
       },
       "booking": {
         "approve": "Aprovou uma reserva",
-        "reject": "Rejeitou uma reserva"
+        "reject": "Rejeitou uma reserva",
+        "cancel": "Cancelou uma reserva",
+        "cancel_deadline_override": "Cancelou uma reserva fora do prazo de cancelamento"
       },
       "box_review": {
         "reply": "Respondeu a uma avaliação da box",

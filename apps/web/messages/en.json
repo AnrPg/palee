@@ -5709,7 +5709,14 @@
     "apiErrorCode_box_relation_request_closed": "This request was already answered or withdrawn. Refresh to see the current ones.",
     "apiErrorCode_invalid_box_relation_decision": "A request can only be accepted or declined.",
     "apiErrorCode_invalid_box_relation_start": "This start date cannot be used. Pick a day from today on.",
-    "apiErrorCode_not_a_box_client": "You train at this box as staff only, so there is no box member or online athlete relation to change."
+    "apiErrorCode_not_a_box_client": "You train at this box as staff only, so there is no box member or online athlete relation to change.",
+    "mbCancelLateConfirm": "The free cancellation deadline has passed: if you cancel now, the visit is charged as usual. Cancel the booking?",
+    "ntfCancelledByStaffTitle": "Your booking was cancelled",
+    "ntfCancelledByStaffBody": "{class}. The box cancelled it and it is not charged.",
+    "ntfWaitlistRemovedByStaffTitle": "You are off the waitlist",
+    "ntfWaitlistRemovedByStaffBody": "{class}. The box took you off the waitlist.",
+    "apiErrorCode_booking_has_attendance": "Attendance is already recorded for this booking. Take back «Here» first, then cancel it.",
+    "apiErrorCode_cancellation_deadline_passed": "The cancellation deadline for this booking has passed. Staff can cancel it by overriding the rule."
   },
   "PrSharing": {
     "gymLabel": "Where did you set this PR?",
@@ -21450,7 +21457,23 @@
     "noWodBody": "Participants see it as soon as you set it.",
     "startClass": "Start class",
     "wallScreen": "Wall screen",
-    "barLabel": "Class actions"
+    "barLabel": "Class actions",
+    "cancelBooking": "Cancel booking",
+    "cancelTitle": "Cancel booking",
+    "cancelOverrideTitle": "Override the cancellation cutoff",
+    "cancelKeep": "No",
+    "cancelConfirm": "Cancel booking",
+    "cancelOverrideConfirm": "Override and cancel",
+    "cancelChecking": "Checking the cancellation deadline…",
+    "cancelCutoffHours": "{count, plural, one {# hour} other {# hours}}",
+    "cancelCutoffMinutes": "{count, plural, one {# minute} other {# minutes}}",
+    "cancelOverrideRuleAt": "Cancellations are not allowed {cutoff} before the start (the deadline was {time}).",
+    "cancelOverrideRule": "Cancellations are not allowed {cutoff} before the start.",
+    "cancelOverrideRulePlain": "The cancellation deadline for this class has passed.",
+    "cancelQuestion": "Cancel the booking: {name}?",
+    "cancelOverrideQuestion": "Do you want to override the rule and cancel the booking: {name}?",
+    "cancelNote": "The visit goes back to the package and the member is told.",
+    "cancelOverrideNote": "The visit goes back to the package, the member is told and the override is recorded in the activity log."
   },
   "ClassWods": {
     "addWod": "Add a WOD to the class",
@@ -21632,7 +21655,9 @@
       },
       "booking": {
         "approve": "Approved a booking",
-        "reject": "Rejected a booking"
+        "reject": "Rejected a booking",
+        "cancel": "Cancelled a booking",
+        "cancel_deadline_override": "Cancelled a booking past the cancellation cutoff"
       },
       "box_review": {
         "reply": "Replied to a box review",

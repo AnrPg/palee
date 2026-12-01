@@ -244,7 +244,9 @@ export function ClassSheet({
 
   function withdraw() {
     const booking = slot.current_user_booking;
-    if (!booking || !window.confirm(i18n("cancelYourBookingForThisClass0c2112f"))) return;
+    // ADR-904: past the free-cancellation moment the member is told the visit is used.
+    const late = pastFreeCancellation(cancelUntil);
+    if (!booking || !window.confirm(i18n(late ? "mbCancelLateConfirm" : "cancelYourBookingForThisClass0c2112f"))) return;
     void run(async () => {
       onCancelled(await cancelBooking(accessToken, booking.id));
     }, "withdraw");
@@ -816,4 +818,9 @@ function WodOutline({ workout }: { workout: WorkoutPreview }) {
       ))}
     </ol>
   );
+}
+
+/** ADR-904: whether withdrawing now is past the free-cancellation moment (read at tap time). */
+function pastFreeCancellation(until: Date | null) {
+  return until !== null && Date.now() >= until.getTime();
 }

@@ -11,8 +11,11 @@ defmodule PaleeWeb.AdminScheduleController do
     DeleteScheduledSlot,
     LinkClassWorkout,
     ResolveBooking,
+    StaffCancelBooking,
     UpdateScheduledSlot
   }
+
+  alias Palee.ActivityLog
 
   alias OpenApiSpex.{MediaType, Parameter, RequestBody, Schema}
 
@@ -31,7 +34,10 @@ defmodule PaleeWeb.AdminScheduleController do
               :link_workout,
               :approve_booking,
               :reject_booking,
-              :remove_attendance
+              :remove_attendance,
+              :cancellation_preview,
+              :cancel_booking,
+              :cancel_booking_override
             ]
 
   @slot_body_schema %Schema{
@@ -512,6 +518,149 @@ defmodule PaleeWeb.AdminScheduleController do
            }) do
       json(conn, %{booking: booking})
     end
+  end
+
+  @cancellation_window_schema %Schema{
+    type: :object,
+    properties: %{
+      late: %Schema{
+        type: :boolean,
+        description: "Past the member's cancellation cutoff: cancelling now overrides it"
+      },
+      cutoff_minutes: %Schema{type: :integer, nullable: true},
+      deadline: %Schema{type: :string, format: :"date-time", nullable: true}
+    },
+    required: [:late, :cutoff_minutes, :deadline]
+  }
+
+  @booking_id_parameter %Parameter{
+    name: :id,
+    in: :path,
+    required: true,
+    schema: %Schema{type: :string, format: :uuid}
+  }
+
+  operation(:cancellation_preview,
+    summary: "What cancelling a member's booking now means (ADR-904)",
+    description:
+      "The member's cancellation window: whether the cutoff has passed, so the screen asks " <>
+        "staff to override it before cancelling.",
+    parameters: [@booking_id_parameter],
+    responses: [
+      ok:
+        {"Cancellation window", "application/json",
+         %Schema{
+           type: :object,
+           properties: %{window: @cancellation_window_schema},
+           required: [:window]
+         }},
+      not_found: {"Not found", "application/json", %Schema{type: :object}},
+      forbidden:
+        {"Not allowed for this member or class", "application/json", %Schema{type: :object}}
+    ]
+  )
+
+  def cancellation_preview(conn, params) do
+    with {:ok, %{window: window}} <-
+           StaffCancelBooking.preview(conn.assigns.tenant_context, params[:id] || params["id"]) do
+      json(conn, %{window: window})
+    end
+  end
+
+  @cancel_responses [
+    ok:
+      {"Cancelled", "application/json",
+       %Schema{
+         type: :object,
+         properties: %{
+           ok: %Schema{type: :boolean},
+           deadline_overridden: %Schema{type: :boolean}
+         },
+         required: [:ok, :deadline_overridden]
+       }},
+    not_found: {"Not found", "application/json", %Schema{type: :object}},
+    forbidden:
+      {"Not allowed for this member or class", "application/json", %Schema{type: :object}},
+    conflict:
+      {"Past the cutoff, or attendance recorded", "application/json", %Schema{type: :object}}
+  ]
+
+  operation(:cancel_booking,
+    summary: "Cancel a member's booking for them (ADR-904)",
+    description:
+      "The seat (or waitlist place) goes and its visit always goes back to the package. Past " <>
+        "the member's cancellation cutoff it is refused with `cancellation_deadline_passed` " <>
+        "(409, the window in `details`): staff then use `/override-deadline`. A seat with " <>
+        "recorded attendance is refused (`booking_has_attendance`).",
+    parameters: [@booking_id_parameter],
+    responses: @cancel_responses
+  )
+
+  def cancel_booking(conn, params), do: cancel(conn, params, false)
+
+  operation(:cancel_booking_override,
+    summary: "Cancel a member's booking past their cancellation cutoff (ADR-904)",
+    description:
+      "As cancelling, but staff chose to override the member's cutoff; the visit still goes " <>
+        "back and the override is its own action in the activity log.",
+    parameters: [@booking_id_parameter],
+    responses: @cancel_responses
+  )
+
+  def cancel_booking_override(conn, params), do: cancel(conn, params, true)
+
+  defp cancel(conn, params, override?) do
+    case StaffCancelBooking.call(
+           conn.assigns.tenant_context,
+           params[:id] || params["id"],
+           override_deadline: override?
+         ) do
+      {:ok, %{booking: booking, window: window, overridden: overridden?}} ->
+        note_activity(booking, window, overridden?)
+        json(conn, %{ok: true, deadline_overridden: overridden?})
+
+      {:error, {:cancellation_deadline_passed, window}} ->
+        conn
+        |> put_status(:conflict)
+        |> json(%{
+          code: "cancellation_deadline_passed",
+          error: "The member's cancellation cutoff has passed",
+          details: window
+        })
+
+      {:error, _reason} = error ->
+        error
+    end
+  end
+
+  # ADR-904 (ANR): an override of the cutoff is its own action in the log.
+  defp note_activity(booking, window, overridden?) do
+    slot = Map.get(booking, :scheduled_class) || %{}
+
+    ActivityLog.note(%{
+      action: if(overridden?, do: "booking.cancel_deadline_override", else: "booking.cancel"),
+      person_user_id: booking.user_id,
+      subject: %{
+        "booking_id" => booking.id,
+        "scheduled_class_id" => booking.scheduled_class_id
+      },
+      subject_label: Map.get(slot, :name),
+      details:
+        %{
+          "class_starts_at" => Map.get(slot, :scheduled_at),
+          "previous_status" => to_string(booking.status),
+          "guest_name" => Map.get(booking, :guest_name)
+        }
+        |> Map.merge(
+          if overridden?,
+            do: %{
+              "cutoff_minutes" => window.cutoff_minutes,
+              "deadline" => window.deadline
+            },
+            else: %{}
+        )
+        |> Map.reject(fn {_key, value} -> is_nil(value) end)
+    })
   end
 
   operation(:record_attendance,

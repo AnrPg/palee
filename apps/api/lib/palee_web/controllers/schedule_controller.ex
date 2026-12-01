@@ -414,7 +414,8 @@ defmodule PaleeWeb.ScheduleController do
     responses: [
       ok: {"Withdrawal result", "application/json", %Schema{type: :object}},
       not_found: {"Not found", "application/json", %Schema{type: :object}},
-      forbidden: {"Not the owner", "application/json", %Schema{type: :object}}
+      forbidden: {"Not the owner", "application/json", %Schema{type: :object}},
+      conflict: {"Attendance is recorded for it", "application/json", %Schema{type: :object}}
     ]
   )
 
@@ -430,6 +431,9 @@ defmodule PaleeWeb.ScheduleController do
 
       {:error, :forbidden} ->
         {:error, :forbidden}
+
+      {:error, :booking_has_attendance} ->
+        {:error, :booking_has_attendance}
 
       {:error, _} ->
         {:error, :unprocessable_entity}

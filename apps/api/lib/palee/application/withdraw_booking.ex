@@ -21,17 +21,29 @@ defmodule Palee.Application.WithdrawBooking do
   inside its own transaction and `announce/5` after it commits.
 
   `late_cancellation: false` is for staff moving a member to another class
-  (`PlaceMemberInClass`): the member did not cancel, so the visit always
-  goes back.
+  (`PlaceMemberInClass`) or cancelling the seat for them
+  (`StaffCancelBooking`): the member did not cancel, so the visit always
+  goes back. `reason` names the ledger's release (default: withdrawn, or
+  late cancellation).
+
+  ADR-904: a seat whose attendance is recorded («Ήρθε», or a no-show) is
+  not withdrawn: the visit is already settled by it, so the attendance is
+  taken back first (`booking_has_attendance`).
   """
   def write(context, user_id, booking_id, opts \\ []) do
     with booking when not is_nil(booking) <- Scheduling.get_booking(context, booking_id),
          :ok <- verify_ownership(booking, user_id),
+         :ok <- verify_no_attendance(context, booking),
          late? =
            Keyword.get(opts, :late_cancellation, true) and late_cancellation?(context, booking),
+         reason = Keyword.get(opts, :reason),
          {:ok, withdrawn_booking} <-
-           Scheduling.withdraw_booking(context, booking_id, reconciliation(booking, late?)) do
-      reconcile_now(context, booking, late?)
+           Scheduling.withdraw_booking(
+             context,
+             booking_id,
+             reconciliation(booking, late?, reason)
+           ) do
+      reconcile_now(context, booking, late?, reason)
       {:ok, booking, withdrawn_booking, late?}
     else
       nil -> {:error, :not_found}
@@ -71,23 +83,52 @@ defmodule Palee.Application.WithdrawBooking do
   defp verify_ownership(%{user_id: uid}, user_id) when uid == user_id, do: :ok
   defp verify_ownership(_, _), do: {:error, :not_owner}
 
-  # ADR-097: withdrawing an approved booking inside the cancellation cutoff
-  # consumes the visit instead of returning it.
-  defp late_cancellation?(
-         context,
-         %{scheduled_class: %{scheduled_at: scheduled_at} = slot} = booking
-       ) do
-    terms = BookingTerms.for_slot(context, booking.user_id, slot)
+  # A guest seat is the host's booking for someone else: the host's own
+  # attendance says nothing about it. A waitlist place holds no visit.
+  defp verify_no_attendance(_context, %{guest_name: guest}) when is_binary(guest), do: :ok
+  defp verify_no_attendance(_context, %{status: :waitlisted}), do: :ok
 
-    BookingPolicy.late_cancellation?(
-      booking.status,
-      scheduled_at,
-      DateTime.utc_now(),
-      terms.cancellation_cutoff_minutes
-    )
+  defp verify_no_attendance(context, %{user_id: user_id, scheduled_class_id: slot_id})
+       when is_binary(user_id) and is_binary(slot_id) do
+    if Map.has_key?(Scheduling.list_user_attendance(context, user_id, [slot_id]), slot_id),
+      do: {:error, :booking_has_attendance},
+      else: :ok
   end
 
-  defp late_cancellation?(_context, _booking), do: false
+  defp verify_no_attendance(_context, _booking), do: :ok
+
+  # ADR-097: withdrawing an approved booking inside the cancellation cutoff
+  # consumes the visit instead of returning it.
+  defp late_cancellation?(context, booking), do: cancellation_window(context, booking).late
+
+  @doc """
+  ADR-904: the booking's free-cancellation window as the member's terms set
+  it: `late` (withdrawing now is past the cutoff and would use the visit),
+  `cutoff_minutes` (nil when the box sets none) and `deadline` (the last
+  moment a withdrawal is free, nil without a cutoff). Only an approved seat
+  can be late; a request or a waitlist place holds no visit to use.
+  """
+  def cancellation_window(
+        context,
+        %{scheduled_class: %{scheduled_at: %DateTime{} = scheduled_at} = slot} = booking
+      ) do
+    minutes = BookingTerms.for_slot(context, booking.user_id, slot).cancellation_cutoff_minutes
+
+    %{
+      late:
+        BookingPolicy.late_cancellation?(
+          booking.status,
+          scheduled_at,
+          DateTime.utc_now(),
+          minutes
+        ),
+      cutoff_minutes: minutes,
+      deadline: if(is_integer(minutes), do: DateTime.add(scheduled_at, -minutes * 60, :second))
+    }
+  end
+
+  def cancellation_window(_context, _booking),
+    do: %{late: false, cutoff_minutes: nil, deadline: nil}
 
   @doc """
   The durable release of a withdrawn booking's visit, written with the

@@ -203,7 +203,10 @@ function MemberClassPage({
 
   async function handleCancelBooking() {
     if (!slot.current_user_booking) return;
-    if (!window.confirm(i18n("cancelYourBookingForThisClass0c2112f"))) return;
+    // ADR-904: past the free-cancellation moment the member is told the visit is used.
+    const freeUntil = slot.cancel_free_until ? new Date(slot.cancel_free_until).getTime() : null;
+    const late = freeUntil !== null && Date.now() >= freeUntil;
+    if (!window.confirm(i18n(late ? "mbCancelLateConfirm" : "cancelYourBookingForThisClass0c2112f"))) return;
     setCancelling(true);
     setCancelError(null);
     try {

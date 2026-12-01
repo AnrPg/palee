@@ -46,6 +46,10 @@ msgstr "Handmatig ingestelde statussen"
 msgid "Statuses back to automatic"
 msgstr "Statussen terug naar automatisch"
 
+# Kind `booking.cancel_deadline_override`.
+msgid "Bookings cancelled past the cancellation cutoff"
+msgstr "Boekingen geannuleerd na de annuleringstermijn"
+
 # Kind `role_access.change`.
 msgid "Role permission changes"
 msgstr "Wijzigingen in rolrechten"

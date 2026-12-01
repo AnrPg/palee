@@ -29,6 +29,7 @@ import { SPARK_ACTIVE_STYLE, SPARK_CREATE_STYLE } from "@/lib/spark";
 import { newcomers, visitFor } from "@/lib/training-floor";
 
 import { AddToClassDialog } from "./AddToClassDialog";
+import { CancelBookingDialog } from "./CancelBookingDialog";
 
 /** The person a booking is for: the guest with their host, else the member. */
 export function useBookingLabel() {
@@ -62,6 +63,10 @@ export function useBookingLabel() {
  * class WOD it came from changed or left the class, the row says so with
  * «Κράτησέ τη» and «Φτιάξ' τη ξανά». Variants of members who have not booked
  * are listed under the roster.
+ *
+ * ADR-904 (ANR, 2026-12-01): each row's menu also holds «Ακύρωση κράτησης»
+ * (`canCancel`), for a seat without a recorded attendance: the visit goes
+ * back, and past the member's cutoff the dialog asks to override it.
  */
 export function StaffClassRoster({
   slot,
@@ -72,6 +77,7 @@ export function StaffClassRoster({
   onChanged,
   workouts = [],
   canAdd = false,
+  canCancel = false,
   onVariation,
   timeZone = null,
 }: {
@@ -85,6 +91,8 @@ export function StaffClassRoster({
   workouts?: WorkoutPreview[];
   /** ADR-790: «+ Προσθήκη» (book, or the waitlist when full), before the class starts. */
   canAdd?: boolean;
+  /** ADR-904: «Ακύρωση κράτησης» in each row's menu, until the class ends. */
+  canCancel?: boolean;
   /** ADR-785: staff who manage coaching open a person's variation form (absent = no variations). */
   onVariation?: (person: VariationPerson) => void;
   /** The box's clock, for the time of a check-in (ADR-179). */
@@ -96,6 +104,7 @@ export function StaffClassRoster({
   const tTrials = useTranslations("Trials");
   const tWait = useTranslations("StaffWaitlist");
   const [adding, setAdding] = useState(false);
+  const [cancelling, setCancelling] = useState<ScheduleBooking | null>(null);
   const personLabel = useBookingLabel();
   const { booked, waitlist } = splitRoster(slot.bookings);
   const coming = booked.filter((booking) => booking.status !== "pending");
@@ -235,6 +244,20 @@ export function StaffClassRoster({
     );
   }
 
+  // ADR-904: a seat whose attendance is recorded is not cancelled; «Ήρθε» goes first.
+  function cancelItems(booking: ScheduleBooking) {
+    if (!canCancel || attendanceOf(booking)) return [];
+    return [
+      {
+        label: t("cancelBooking"),
+        tone: "danger" as const,
+        disabled: busy === booking.id,
+        onSelect: () => setCancelling(booking),
+        testId: "class-roster-cancel",
+      },
+    ];
+  }
+
   async function setArrived(booking: ScheduleBooking, here: boolean) {
     setBusy(booking.id);
     setError(null);
@@ -299,6 +322,10 @@ export function StaffClassRoster({
               // A guest seat has no attendance of its own.
               const canMark = checkInOpen && booking.status === "approved" && !booking.guest_name;
               const version = booking.guest_name ? undefined : versionOf(booking.user_id);
+              const personItems = [
+                ...(booking.guest_name ? [] : variantItems(booking.user_id, label, version)),
+                ...cancelItems(booking),
+              ];
               return (
                 <li key={booking.id} className="flex items-center gap-3 py-2.5" style={{ borderColor: "var(--border)" }}>
                   {/* A guest seat shows its own name, never the host's photo. */}
@@ -374,13 +401,14 @@ export function StaffClassRoster({
                           onSelect: () => void chooseWorkout(booking, null),
                         },
                         ...variantItems(booking.user_id, label, version),
+                        ...cancelItems(booking),
                       ]}
                     />
-                  ) : !booking.guest_name && onVariation ? (
+                  ) : personItems.length > 0 ? (
                     <MoreMenu
                       label={tWods("personMenu", { name: label })}
                       testId="class-roster-person-menu"
-                      items={variantItems(booking.user_id, label, version)}
+                      items={personItems}
                     />
                   ) : null}
                   {attendance === "attended" ? (
@@ -451,6 +479,17 @@ export function StaffClassRoster({
           accessToken={accessToken}
           onClose={() => setAdding(false)}
           onAdded={() => onChanged?.()}
+        />
+      ) : null}
+
+      {cancelling ? (
+        <CancelBookingDialog
+          booking={cancelling}
+          name={personLabel(cancelling)}
+          accessToken={accessToken}
+          timeZone={timeZone}
+          onClose={() => setCancelling(null)}
+          onCancelled={() => onChanged?.()}
         />
       ) : null}
 

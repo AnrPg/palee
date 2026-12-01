@@ -5709,7 +5709,14 @@
     "apiErrorCode_box_relation_request_closed": "This request was already answered or withdrawn. Refresh to see the current ones.",
     "apiErrorCode_invalid_box_relation_decision": "A request can only be accepted or declined.",
     "apiErrorCode_invalid_box_relation_start": "This start date cannot be used. Pick a day from today on.",
-    "apiErrorCode_not_a_box_client": "You train at this box as staff only, so there is no box member or online athlete relation to change."
+    "apiErrorCode_not_a_box_client": "You train at this box as staff only, so there is no box member or online athlete relation to change.",
+    "mbCancelLateConfirm": "Die Frist für kostenloses Stornieren ist vorbei: Wenn du jetzt stornierst, wird der Besuch wie gewohnt berechnet. Buchung stornieren?",
+    "ntfCancelledByStaffTitle": "Deine Buchung wurde storniert",
+    "ntfCancelledByStaffBody": "{class}. Die Box hat sie storniert, es wird nichts berechnet.",
+    "ntfWaitlistRemovedByStaffTitle": "Du bist nicht mehr auf der Warteliste",
+    "ntfWaitlistRemovedByStaffBody": "{class}. Die Box hat dich von der Warteliste genommen.",
+    "apiErrorCode_booking_has_attendance": "Für diese Buchung ist bereits eine Anwesenheit erfasst. Nimm zuerst «Da» zurück und storniere sie dann.",
+    "apiErrorCode_cancellation_deadline_passed": "Die Stornofrist für diese Buchung ist vorbei. Das Team kann sie stornieren, indem es die Regel übergeht."
   },
   "PrSharing": {
     "gymLabel": "Wo hast du diesen PR aufgestellt?",
@@ -21450,7 +21457,23 @@
     "noWodBody": "Die Teilnehmenden sehen es, sobald du es festlegst.",
     "startClass": "Kurs starten",
     "wallScreen": "Wandbildschirm",
-    "barLabel": "Kursaktionen"
+    "barLabel": "Kursaktionen",
+    "cancelBooking": "Buchung stornieren",
+    "cancelTitle": "Buchung stornieren",
+    "cancelOverrideTitle": "Stornofrist übergehen",
+    "cancelKeep": "Nein",
+    "cancelConfirm": "Buchung stornieren",
+    "cancelOverrideConfirm": "Übergehen und stornieren",
+    "cancelChecking": "Stornofrist wird geprüft…",
+    "cancelCutoffHours": "{count, plural, one {# Stunde} other {# Stunden}}",
+    "cancelCutoffMinutes": "{count, plural, one {# Minute} other {# Minuten}}",
+    "cancelOverrideRuleAt": "Stornierungen sind {cutoff} vor Beginn nicht erlaubt (die Frist endete um {time}).",
+    "cancelOverrideRule": "Stornierungen sind {cutoff} vor Beginn nicht erlaubt.",
+    "cancelOverrideRulePlain": "Die Stornofrist für diese Stunde ist vorbei.",
+    "cancelQuestion": "Buchung stornieren: {name}?",
+    "cancelOverrideQuestion": "Willst du die Regel übergehen und die Buchung stornieren: {name}?",
+    "cancelNote": "Der Besuch geht zurück ins Paket und das Mitglied wird informiert.",
+    "cancelOverrideNote": "Der Besuch geht zurück ins Paket, das Mitglied wird informiert und das Übergehen wird im Aktivitätsprotokoll festgehalten."
   },
   "ClassWods": {
     "addWod": "WOD zum Kurs hinzufügen",
@@ -21632,7 +21655,9 @@
       },
       "booking": {
         "approve": "Buchung bestätigt",
-        "reject": "Buchung abgelehnt"
+        "reject": "Buchung abgelehnt",
+        "cancel": "Buchung storniert",
+        "cancel_deadline_override": "Buchung nach Ablauf der Stornofrist storniert"
       },
       "box_review": {
         "reply": "Auf eine Box-Bewertung geantwortet",

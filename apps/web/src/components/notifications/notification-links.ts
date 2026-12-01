@@ -20,7 +20,9 @@ function payloadUrl(notification: LinkableNotification) {
 function preferredUrl(notification: LinkableNotification) {
   const slotId = notification.payload.scheduled_class_id;
   if (
-    (notification.type === "booking_waitlist_promoted" || notification.type === "booking_waitlisted_by_staff") &&
+    (notification.type === "booking_waitlist_promoted" ||
+      notification.type === "booking_waitlisted_by_staff" ||
+      notification.type === "booking_cancelled_by_staff") &&
     typeof slotId === "string" &&
     slotId
   ) {
@@ -121,6 +123,7 @@ function fallbackUrl(notification: LinkableNotification) {
   if (
     notification.type === "booking_waitlist_promoted" ||
     notification.type === "booking_waitlisted_by_staff" ||
+    notification.type === "booking_cancelled_by_staff" ||
     notification.type === "class_cancelled" ||
     notification.type === "class_restored"
   )

@@ -1,6 +1,6 @@
 import type { AssignedWorkoutPreview } from "@/api/assigned-workouts";
 import type { WorkoutContentEntry } from "@/components/workouts/WorkoutContent";
-import { apiRequest } from "@/api/client";
+import { ApiError, apiRequest } from "@/api/client";
 import type { DayWorkout } from "@/api/day-workouts";
 import type { operations, paths } from "@/api/generated/schema";
 import type { ClassLevel } from "@/lib/class-levels";
@@ -683,6 +683,49 @@ export async function cancelBooking(token: string, bookingId: string) {
   );
 
   return { lateCancellation: response?.late_cancellation === true };
+}
+
+/** ADR-904: the member's free-cancellation window, as staff cancelling the seat see it. */
+export type CancellationWindow = {
+  /** Past the cutoff: cancelling now overrides it (recorded in the activity log). */
+  late: boolean;
+  cutoff_minutes: number | null;
+  deadline: string | null;
+};
+
+/** ADR-904: what cancelling a member's seat now means, before staff confirm. */
+export async function staffCancellationWindow(token: string, bookingId: string) {
+  const response = await apiRequest<{ window: CancellationWindow }>(
+    `/admin/bookings/${encodeURIComponent(bookingId)}/cancellation`,
+    { token },
+  );
+  return response.window;
+}
+
+/**
+ * ADR-904: staff cancel a member's seat; the visit always goes back. Past the
+ * cutoff the API refuses (`cancellation_deadline_passed`, the window in
+ * `details`); `overrideDeadline` (staff chose to override it) uses the
+ * override route, which the activity log records as its own action.
+ */
+export async function staffCancelBooking(token: string, bookingId: string, overrideDeadline = false) {
+  const override = overrideDeadline ? "/override-deadline" : "";
+  const response = await apiRequest<{ ok: boolean; deadline_overridden: boolean }>(
+    `/admin/bookings/${encodeURIComponent(bookingId)}${override}`,
+    { method: "DELETE", token },
+  );
+  return { deadlineOverridden: response.deadline_overridden === true };
+}
+
+/** The window a `cancellation_deadline_passed` refusal carries, else null. */
+export function cancellationWindowOf(error: unknown): CancellationWindow | null {
+  if (!(error instanceof ApiError) || error.payload?.code !== "cancellation_deadline_passed") return null;
+  const details = error.payload.details ?? {};
+  return {
+    late: true,
+    cutoff_minutes: typeof details.cutoff_minutes === "number" ? details.cutoff_minutes : null,
+    deadline: typeof details.deadline === "string" ? details.deadline : null,
+  };
 }
 
 export async function sendSlotMessage(token: string, slotId: string, body: string) {

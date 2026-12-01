@@ -25,6 +25,7 @@ defmodule Palee.ActivityLog.Domain.OwnerDigest do
     "member.role_change" => "Role changes",
     "member.status_set" => "Statuses set by hand",
     "member.status_reset" => "Statuses back to automatic",
+    "booking.cancel_deadline_override" => "Bookings cancelled past the cancellation cutoff",
     "role_access.change" => "Role permission changes",
     "import.apply" => "Imports applied",
     "import.undo" => "Imports undone",

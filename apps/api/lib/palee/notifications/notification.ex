@@ -27,6 +27,8 @@ defmodule Palee.Notifications.Notification do
     :payment_reminder,
     :booking_waitlist_promoted,
     :booking_waitlisted_by_staff,
+    # ADR-904: staff cancelled the member's seat (or waitlist place).
+    :booking_cancelled_by_staff,
     :package_expiring,
     :form_review_submitted,
     :form_review_completed,

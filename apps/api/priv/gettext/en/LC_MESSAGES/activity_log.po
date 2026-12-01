@@ -46,6 +46,10 @@ msgstr "Statuses set by hand"
 msgid "Statuses back to automatic"
 msgstr "Statuses back to automatic"
 
+# Kind `booking.cancel_deadline_override`.
+msgid "Bookings cancelled past the cancellation cutoff"
+msgstr "Bookings cancelled past the cancellation cutoff"
+
 # Kind `role_access.change`.
 msgid "Role permission changes"
 msgstr "Role permission changes"

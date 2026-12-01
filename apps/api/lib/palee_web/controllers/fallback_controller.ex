@@ -3834,6 +3834,10 @@ defmodule PaleeWeb.FallbackController do
     class_cancelled: {:conflict, "This class is cancelled"},
     class_paused: {:conflict, "Booking for this class is paused"},
     class_has_bookings: {:conflict, "This class has bookings. Cancel it instead"},
+    # ADR-904: cancelling a seat whose attendance is recorded, or past the cutoff.
+    booking_has_attendance:
+      {:conflict, "Attendance is recorded for this booking. Take it back first"},
+    cancellation_deadline_passed: {:conflict, "The cancellation cutoff has passed"},
     not_a_client: {:unprocessable_entity, "That person is not a member or athlete here"},
     # ADR-660: «Αφαίρεση πακέτου».
     subscription_not_removable: {:conflict, "This package can no longer be removed"},

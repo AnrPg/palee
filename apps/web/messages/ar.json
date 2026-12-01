@@ -5709,7 +5709,14 @@
     "apiErrorCode_box_relation_request_closed": "This request was already answered or withdrawn. Refresh to see the current ones.",
     "apiErrorCode_invalid_box_relation_decision": "A request can only be accepted or declined.",
     "apiErrorCode_invalid_box_relation_start": "This start date cannot be used. Pick a day from today on.",
-    "apiErrorCode_not_a_box_client": "You train at this box as staff only, so there is no box member or online athlete relation to change."
+    "apiErrorCode_not_a_box_client": "You train at this box as staff only, so there is no box member or online athlete relation to change.",
+    "mbCancelLateConfirm": "انتهت مهلة الإلغاء المجاني: إذا ألغيت الآن تُحتسب الزيارة كالمعتاد. هل تريد إلغاء الحجز؟",
+    "ntfCancelledByStaffTitle": "أُلغي حجزك",
+    "ntfCancelledByStaffBody": "{class}. ألغاه البوكس ولن يُحتسب عليك.",
+    "ntfWaitlistRemovedByStaffTitle": "لم تعد على قائمة الانتظار",
+    "ntfWaitlistRemovedByStaffBody": "{class}. أزالك البوكس من قائمة الانتظار.",
+    "apiErrorCode_booking_has_attendance": "سُجّل حضور لهذا الحجز. ألغِ «حضر» أولاً ثم ألغِ الحجز.",
+    "apiErrorCode_cancellation_deadline_passed": "انتهت مهلة إلغاء هذا الحجز. يمكن للفريق إلغاؤه بتجاوز القاعدة."
   },
   "PrSharing": {
     "gymLabel": "أين حققت هذا الرقم القياسي؟",
@@ -21450,7 +21457,23 @@
     "noWodBody": "سيراه المشاركون بمجرد أن تحدده.",
     "startClass": "ابدأ الحصة",
     "wallScreen": "شاشة الحائط",
-    "barLabel": "إجراءات الحصة"
+    "barLabel": "إجراءات الحصة",
+    "cancelBooking": "إلغاء الحجز",
+    "cancelTitle": "إلغاء الحجز",
+    "cancelOverrideTitle": "تجاوز مهلة الإلغاء",
+    "cancelKeep": "لا",
+    "cancelConfirm": "إلغاء الحجز",
+    "cancelOverrideConfirm": "تجاوز وإلغاء",
+    "cancelChecking": "جارٍ التحقق من مهلة الإلغاء…",
+    "cancelCutoffHours": "{count, plural, one {ساعة واحدة} other {# ساعات}}",
+    "cancelCutoffMinutes": "{count, plural, one {دقيقة واحدة} other {# دقائق}}",
+    "cancelOverrideRuleAt": "لا يُسمح بالإلغاء قبل البدء بـ{cutoff} (انتهت المهلة الساعة {time}).",
+    "cancelOverrideRule": "لا يُسمح بالإلغاء قبل البدء بـ{cutoff}.",
+    "cancelOverrideRulePlain": "انتهت مهلة الإلغاء لهذه الحصة.",
+    "cancelQuestion": "إلغاء الحجز: {name}؟",
+    "cancelOverrideQuestion": "هل تريد تجاوز القاعدة وإلغاء الحجز: {name}؟",
+    "cancelNote": "تعود الزيارة إلى الباقة ويُبلَّغ العضو.",
+    "cancelOverrideNote": "تعود الزيارة إلى الباقة ويُبلَّغ العضو ويُسجَّل التجاوز في سجل الإجراءات."
   },
   "ClassWods": {
     "addWod": "إضافة WOD إلى الحصة",
@@ -21632,7 +21655,9 @@
       },
       "booking": {
         "approve": "وافق على حجز",
-        "reject": "رفض حجزًا"
+        "reject": "رفض حجزًا",
+        "cancel": "ألغى حجزًا",
+        "cancel_deadline_override": "ألغى حجزًا بعد مهلة الإلغاء"
       },
       "box_review": {
         "reply": "ردّ على تقييم للبوكس",

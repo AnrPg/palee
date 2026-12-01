@@ -1471,6 +1471,28 @@ defmodule Palee.Notifications.Domain.PushMessageBuilder do
     }
   end
 
+  # ADR-904: staff cancelled the member's seat, never charged.
+  def build("booking_cancelled_by_staff", payload, localize) do
+    values = %{
+      class: payload["class_name"] || "",
+      time: payload["class_when"] || payload["class_starts_at"] || ""
+    }
+
+    {title, body} =
+      if payload["waitlisted"] == true,
+        do:
+          {localize.("You are off the waitlist", %{}),
+           localize.("The box took you off the waitlist for %{class} (%{time}).", values)},
+        else:
+          {localize.("Your booking was cancelled", %{}),
+           localize.(
+             "The box cancelled your booking for %{class} (%{time}). It is not charged.",
+             values
+           )}
+
+    %{title: title, body: body, url: payload["url"] || "/box/schedule"}
+  end
+
   # ADR-252: neutral wording; the document's title, never its text.
   def build("document_signature_requested", payload, localize) do
     %{

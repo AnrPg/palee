@@ -1165,3 +1165,15 @@ msgstr "запазваш сесии и получаваш лична прогр�
 
 msgid "you book classes at the box and get a personal programme"
 msgstr "запазваш тренировки в бокса и получаваш лична програма"
+
+msgid "Your booking was cancelled"
+msgstr "Резервацията ти е отменена"
+
+msgid "The box cancelled your booking for %{class} (%{time}). It is not charged."
+msgstr "Боксът отмени резервацията ти за %{class} (%{time}). Не се таксува."
+
+msgid "You are off the waitlist"
+msgstr "Вече не си в листата на чакащите"
+
+msgid "The box took you off the waitlist for %{class} (%{time})."
+msgstr "Боксът те извади от листата на чакащите за %{class} (%{time})."

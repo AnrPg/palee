@@ -1165,3 +1165,15 @@ msgstr "את/ה קובע/ת מפגשים ומקבל/ת תוכנית אישית"
 
 msgid "you book classes at the box and get a personal programme"
 msgstr "את/ה קובע/ת שיעורים בבוקס ומקבל/ת תוכנית אישית"
+
+msgid "Your booking was cancelled"
+msgstr "ההזמנה שלך בוטלה"
+
+msgid "The box cancelled your booking for %{class} (%{time}). It is not charged."
+msgstr "הבוקס ביטל את ההזמנה שלך ל-%{class} (%{time}). לא יחויב דבר."
+
+msgid "You are off the waitlist"
+msgstr "יצאת מרשימת ההמתנה"
+
+msgid "The box took you off the waitlist for %{class} (%{time})."
+msgstr "הבוקס הוציא אותך מרשימת ההמתנה ל-%{class} (%{time})."

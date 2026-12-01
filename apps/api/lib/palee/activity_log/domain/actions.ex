@@ -182,6 +182,9 @@ defmodule Palee.ActivityLog.Domain.Actions do
     "class.live_workout" => :classes,
     "class.booking_workout" => :classes,
     "class.day_workout_follow" => :classes,
+    # ADR-904: staff cancelled a member's seat; past the cutoff it is its own key.
+    "booking.cancel" => :classes,
+    "booking.cancel_deadline_override" => {:classes, :sensitive},
     "booking.approve" => :classes,
     "booking.reject" => :classes,
     "attendance.record" => :classes,

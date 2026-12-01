@@ -1194,6 +1194,8 @@
               "benefit.give",
               "benefit.revoke",
               "booking.approve",
+              "booking.cancel",
+              "booking.cancel_deadline_override",
               "booking.reject",
               "box_review.reply",
               "box_review.report",
@@ -1790,6 +1792,8 @@
                     "benefit.give",
                     "benefit.revoke",
                     "booking.approve",
+                    "booking.cancel",
+                    "booking.cancel_deadline_override",
                     "booking.reject",
                     "box_review.reply",
                     "box_review.report",
@@ -63368,6 +63372,8 @@
               "benefit.give",
               "benefit.revoke",
               "booking.approve",
+              "booking.cancel",
+              "booking.cancel_deadline_override",
               "booking.reject",
               "box_review.reply",
               "box_review.report",
@@ -63893,6 +63899,8 @@
                     "benefit.give",
                     "benefit.revoke",
                     "booking.approve",
+                    "booking.cancel",
+                    "booking.cancel_deadline_override",
                     "booking.reject",
                     "box_review.reply",
                     "box_review.report",
@@ -209279,6 +209287,8 @@
                               "benefit.give",
                               "benefit.revoke",
                               "booking.approve",
+                              "booking.cancel",
+                              "booking.cancel_deadline_override",
                               "booking.reject",
                               "box_review.reply",
                               "box_review.report",
@@ -212327,6 +212337,87 @@
         ]
       }
     },
+    "/api/org/{organization_slug}/admin/bookings/{id}": {
+      "delete": {
+        "callbacks": {},
+        "description": "The seat (or waitlist place) goes and its visit always goes back to the package. Past the member's cancellation cutoff it is refused with `cancellation_deadline_passed` (409, the window in `details`): staff then use `/override-deadline`. A seat with recorded attendance is refused (`booking_has_attendance`).",
+        "operationId": "PaleeWeb.AdminScheduleController.cancel_booking",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "deadline_overridden": {
+                      "type": "boolean"
+                    },
+                    "ok": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "ok",
+                    "deadline_overridden"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Cancelled"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Not allowed for this member or class"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Past the cutoff, or attendance recorded"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Cancel a member's booking for them (ADR-904)",
+        "tags": [
+          "Admin Schedule"
+        ]
+      }
+    },
     "/api/org/{organization_slug}/admin/bookings/{id}/approve": {
       "patch": {
         "callbacks": {},
@@ -212445,6 +212536,174 @@
           }
         ],
         "summary": "Approve a booking",
+        "tags": [
+          "Admin Schedule"
+        ]
+      }
+    },
+    "/api/org/{organization_slug}/admin/bookings/{id}/cancellation": {
+      "get": {
+        "callbacks": {},
+        "description": "The member's cancellation window: whether the cutoff has passed, so the screen asks staff to override it before cancelling.",
+        "operationId": "PaleeWeb.AdminScheduleController.cancellation_preview",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "window": {
+                      "properties": {
+                        "cutoff_minutes": {
+                          "nullable": true,
+                          "type": "integer"
+                        },
+                        "deadline": {
+                          "format": "date-time",
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "late": {
+                          "description": "Past the member's cancellation cutoff: cancelling now overrides it",
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "late",
+                        "cutoff_minutes",
+                        "deadline"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "window"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Cancellation window"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Not allowed for this member or class"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Not found"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "What cancelling a member's booking now means (ADR-904)",
+        "tags": [
+          "Admin Schedule"
+        ]
+      }
+    },
+    "/api/org/{organization_slug}/admin/bookings/{id}/override-deadline": {
+      "delete": {
+        "callbacks": {},
+        "description": "As cancelling, but staff chose to override the member's cutoff; the visit still goes back and the override is its own action in the activity log.",
+        "operationId": "PaleeWeb.AdminScheduleController.cancel_booking_override",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "deadline_overridden": {
+                      "type": "boolean"
+                    },
+                    "ok": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "ok",
+                    "deadline_overridden"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Cancelled"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Not allowed for this member or class"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Past the cutoff, or attendance recorded"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Cancel a member's booking past their cancellation cutoff (ADR-904)",
         "tags": [
           "Admin Schedule"
         ]
@@ -360351,6 +360610,16 @@
               }
             },
             "description": "Not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Attendance is recorded for it"
           }
         },
         "security": [
@@ -379750,6 +380019,8 @@
                               "benefit.give",
                               "benefit.revoke",
                               "booking.approve",
+                              "booking.cancel",
+                              "booking.cancel_deadline_override",
                               "booking.reject",
                               "box_review.reply",
                               "box_review.report",
@@ -410854,6 +411125,8 @@
                             "benefit.give",
                             "benefit.revoke",
                             "booking.approve",
+                            "booking.cancel",
+                            "booking.cancel_deadline_override",
                             "booking.reject",
                             "box_review.reply",
                             "box_review.report",
@@ -411316,6 +411589,8 @@
                                 "benefit.give",
                                 "benefit.revoke",
                                 "booking.approve",
+                                "booking.cancel",
+                                "booking.cancel_deadline_override",
                                 "booking.reject",
                                 "box_review.reply",
                                 "box_review.report",
@@ -411776,6 +412051,8 @@
                                 "benefit.give",
                                 "benefit.revoke",
                                 "booking.approve",
+                                "booking.cancel",
+                                "booking.cancel_deadline_override",
                                 "booking.reject",
                                 "box_review.reply",
                                 "box_review.report",
@@ -412236,6 +412513,8 @@
                                 "benefit.give",
                                 "benefit.revoke",
                                 "booking.approve",
+                                "booking.cancel",
+                                "booking.cancel_deadline_override",
                                 "booking.reject",
                                 "box_review.reply",
                                 "box_review.report",
@@ -425927,6 +426206,8 @@
                                 "benefit.give",
                                 "benefit.revoke",
                                 "booking.approve",
+                                "booking.cancel",
+                                "booking.cancel_deadline_override",
                                 "booking.reject",
                                 "box_review.reply",
                                 "box_review.report",
@@ -426387,6 +426668,8 @@
                                 "benefit.give",
                                 "benefit.revoke",
                                 "booking.approve",
+                                "booking.cancel",
+                                "booking.cancel_deadline_override",
                                 "booking.reject",
                                 "box_review.reply",
                                 "box_review.report",
@@ -426847,6 +427130,8 @@
                                 "benefit.give",
                                 "benefit.revoke",
                                 "booking.approve",
+                                "booking.cancel",
+                                "booking.cancel_deadline_override",
                                 "booking.reject",
                                 "box_review.reply",
                                 "box_review.report",
@@ -427372,6 +427657,8 @@
                             "benefit.give",
                             "benefit.revoke",
                             "booking.approve",
+                            "booking.cancel",
+                            "booking.cancel_deadline_override",
                             "booking.reject",
                             "box_review.reply",
                             "box_review.report",
@@ -427834,6 +428121,8 @@
                                 "benefit.give",
                                 "benefit.revoke",
                                 "booking.approve",
+                                "booking.cancel",
+                                "booking.cancel_deadline_override",
                                 "booking.reject",
                                 "box_review.reply",
                                 "box_review.report",
@@ -428294,6 +428583,8 @@
                                 "benefit.give",
                                 "benefit.revoke",
                                 "booking.approve",
+                                "booking.cancel",
+                                "booking.cancel_deadline_override",
                                 "booking.reject",
                                 "box_review.reply",
                                 "box_review.report",
@@ -428754,6 +429045,8 @@
                                 "benefit.give",
                                 "benefit.revoke",
                                 "booking.approve",
+                                "booking.cancel",
+                                "booking.cancel_deadline_override",
                                 "booking.reject",
                                 "box_review.reply",
                                 "box_review.report",

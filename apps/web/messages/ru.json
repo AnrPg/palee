@@ -5709,7 +5709,14 @@
     "apiErrorCode_box_relation_request_closed": "This request was already answered or withdrawn. Refresh to see the current ones.",
     "apiErrorCode_invalid_box_relation_decision": "A request can only be accepted or declined.",
     "apiErrorCode_invalid_box_relation_start": "This start date cannot be used. Pick a day from today on.",
-    "apiErrorCode_not_a_box_client": "You train at this box as staff only, so there is no box member or online athlete relation to change."
+    "apiErrorCode_not_a_box_client": "You train at this box as staff only, so there is no box member or online athlete relation to change.",
+    "mbCancelLateConfirm": "Срок бесплатной отмены прошёл: если отменить сейчас, занятие спишется как обычно. Отменить запись?",
+    "ntfCancelledByStaffTitle": "Твоя запись отменена",
+    "ntfCancelledByStaffBody": "{class}. Бокс отменил её, занятие не списывается.",
+    "ntfWaitlistRemovedByStaffTitle": "Тебя убрали из листа ожидания",
+    "ntfWaitlistRemovedByStaffBody": "{class}. Бокс убрал тебя из листа ожидания.",
+    "apiErrorCode_booking_has_attendance": "Для этой записи уже отмечено посещение. Сначала сними отметку «Пришёл», затем отмени запись.",
+    "apiErrorCode_cancellation_deadline_passed": "Срок отмены этой записи прошёл. Персонал может отменить её в обход правила."
   },
   "PrSharing": {
     "gymLabel": "Где ты установил этот PR?",
@@ -21450,7 +21457,23 @@
     "noWodBody": "Участники увидят его, как только вы его выберете.",
     "startClass": "Начать занятие",
     "wallScreen": "Экран на стене",
-    "barLabel": "Действия с занятием"
+    "barLabel": "Действия с занятием",
+    "cancelBooking": "Отменить запись",
+    "cancelTitle": "Отменить запись",
+    "cancelOverrideTitle": "Обойти срок отмены",
+    "cancelKeep": "Нет",
+    "cancelConfirm": "Отменить запись",
+    "cancelOverrideConfirm": "Обойти и отменить",
+    "cancelChecking": "Проверяем срок отмены…",
+    "cancelCutoffHours": "{count, plural, one {# час} few {# часа} many {# часов} other {# часа}}",
+    "cancelCutoffMinutes": "{count, plural, one {# минуту} few {# минуты} many {# минут} other {# минуты}}",
+    "cancelOverrideRuleAt": "Отмена не допускается за {cutoff} до начала (срок истёк в {time}).",
+    "cancelOverrideRule": "Отмена не допускается за {cutoff} до начала.",
+    "cancelOverrideRulePlain": "Срок отмены для этого занятия прошёл.",
+    "cancelQuestion": "Отменить запись: {name}?",
+    "cancelOverrideQuestion": "Обойти правило и отменить запись: {name}?",
+    "cancelNote": "Занятие вернётся в пакет, участник получит уведомление.",
+    "cancelOverrideNote": "Занятие вернётся в пакет, участник получит уведомление, а обход правила попадёт в журнал действий."
   },
   "ClassWods": {
     "addWod": "Добавить WOD в занятие",
@@ -21632,7 +21655,9 @@
       },
       "booking": {
         "approve": "Бронирование одобрено",
-        "reject": "Бронирование отклонено"
+        "reject": "Бронирование отклонено",
+        "cancel": "Отменил запись",
+        "cancel_deadline_override": "Отменил запись после срока отмены"
       },
       "box_review": {
         "reply": "Ответ на отзыв о боксе",

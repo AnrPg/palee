@@ -46,6 +46,10 @@ msgstr "Manuell gesetzte Status"
 msgid "Statuses back to automatic"
 msgstr "Status zurück auf automatisch"
 
+# Kind `booking.cancel_deadline_override`.
+msgid "Bookings cancelled past the cancellation cutoff"
+msgstr "Buchungen nach Ablauf der Stornofrist storniert"
+
 # Kind `role_access.change`.
 msgid "Role permission changes"
 msgstr "Änderungen an Rollenrechten"

@@ -1788,6 +1788,10 @@ defmodule PaleeWeb.Router do
       :class_programme_load
     )
 
+    # ADR-904: staff cancel a member's seat (the cutoff is overridden on purpose).
+    get("/bookings/:id/cancellation", AdminScheduleController, :cancellation_preview)
+    delete("/bookings/:id", AdminScheduleController, :cancel_booking)
+    delete("/bookings/:id/override-deadline", AdminScheduleController, :cancel_booking_override)
     patch("/bookings/:id/approve", AdminScheduleController, :approve_booking)
     patch("/bookings/:id/reject", AdminScheduleController, :reject_booking)
 

@@ -88,6 +88,11 @@ defmodule PaleeWeb.RouteUndo do
   # the person's own no to marketing, which staff never take back.
   @never @never ++ ~w(import.create import.delete lead.delete lead.opt_out)
 
+  # ADR-904: a cancelled seat has told the member (notice, calendar email)
+  # and may have gone to the next on the waitlist; staff book them again
+  # with «+ Προσθήκη» instead.
+  @never @never ++ ~w(booking.cancel booking.cancel_deadline_override)
+
   # Pending by case (ADR-860): member.role_change is reversible, but a role
   # change that adds or drops «Μέλος box» or «Αθλητής», or changes the role
   # the person buys as, offers no undo: leaving a client role cancels future

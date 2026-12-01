@@ -45,6 +45,7 @@ defmodule Palee.Notifications.Domain.NotificationCategories do
       audience: "everyone",
       types: ~w(
         booking_approved booking_rejected booking_waitlist_promoted booking_waitlisted_by_staff
+        booking_cancelled_by_staff
         trial_accepted trial_declined trial_reminder trial_follow_up trial_class_cancelled
         appointment_booked appointment_cancelled class_cancelled class_restored
         season_confirmed season_declined season_cancelled

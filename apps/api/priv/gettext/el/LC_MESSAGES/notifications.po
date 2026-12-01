@@ -1165,3 +1165,15 @@ msgstr "κλείνεις ραντεβού και παίρνεις προσωπι
 
 msgid "you book classes at the box and get a personal programme"
 msgstr "κλείνεις θέση σε τμήματα του box και παίρνεις προσωπικό πρόγραμμα"
+
+msgid "Your booking was cancelled"
+msgstr "Η κράτησή σου ακυρώθηκε"
+
+msgid "The box cancelled your booking for %{class} (%{time}). It is not charged."
+msgstr "Το box ακύρωσε την κράτησή σου για το %{class} (%{time}). Δεν χρεώνεται."
+
+msgid "You are off the waitlist"
+msgstr "Βγήκες από τη λίστα αναμονής"
+
+msgid "The box took you off the waitlist for %{class} (%{time})."
+msgstr "Το box σε έβγαλε από τη λίστα αναμονής για το %{class} (%{time})."

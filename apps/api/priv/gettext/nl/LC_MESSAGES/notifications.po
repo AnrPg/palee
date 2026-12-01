@@ -1165,3 +1165,15 @@ msgstr "je boekt sessies en krijgt een persoonlijk schema"
 
 msgid "you book classes at the box and get a personal programme"
 msgstr "je boekt lessen in de box en krijgt een persoonlijk schema"
+
+msgid "Your booking was cancelled"
+msgstr "Je boeking is geannuleerd"
+
+msgid "The box cancelled your booking for %{class} (%{time}). It is not charged."
+msgstr "De box heeft je boeking voor %{class} (%{time}) geannuleerd. Er wordt niets aangerekend."
+
+msgid "You are off the waitlist"
+msgstr "Je staat niet meer op de wachtlijst"
+
+msgid "The box took you off the waitlist for %{class} (%{time})."
+msgstr "De box heeft je van de wachtlijst voor %{class} (%{time}) gehaald."

@@ -474,6 +474,24 @@ export function useNotificationText() {
         : i18n("ntfWaitlistedByStaffBodyPlain", { class: detail });
     }
 
+    // ADR-904: staff cancelled the member's seat (or took them off the waitlist).
+    if (notification.type === "booking_cancelled_by_staff") {
+      const className =
+        typeof notification.payload.class_name === "string" ? notification.payload.class_name : "";
+      const startsAt =
+        typeof notification.payload.class_starts_at === "string" ? notification.payload.class_starts_at : null;
+      const when =
+        typeof notification.payload.class_when === "string" && notification.payload.class_when
+          ? notification.payload.class_when
+          : startsAt && !Number.isNaN(new Date(startsAt).getTime())
+            ? formatTimestamp(uiLocale, startsAt)
+            : "";
+      const detail = [className, when].filter(Boolean).join(" · ");
+      return notification.payload.waitlisted === true
+        ? i18n("ntfWaitlistRemovedByStaffBody", { class: detail })
+        : i18n("ntfCancelledByStaffBody", { class: detail });
+    }
+
     if (notification.type === "booking_waitlist_promoted") {
       const className =
         typeof notification.payload.class_name === "string" ? notification.payload.class_name : "";
@@ -750,6 +768,10 @@ export function useNotificationText() {
         return i18n("mbNotifWaitlistPromotedTitle");
       case "booking_waitlisted_by_staff":
         return i18n("ntfWaitlistedByStaffTitle");
+      case "booking_cancelled_by_staff":
+        return payload.waitlisted === true
+          ? i18n("ntfWaitlistRemovedByStaffTitle")
+          : i18n("ntfCancelledByStaffTitle");
       case "package_expiring":
         return i18n("mbNotifPackageExpiringTitle");
       case "form_review_submitted":
@@ -1195,6 +1217,8 @@ const FILTER_TYPES: Record<FilterTab, string[] | null> = {
     "booking_waitlist_promoted",
     // ADR-790
     "booking_waitlisted_by_staff",
+    // ADR-904
+    "booking_cancelled_by_staff",
     // ADR-098 appointments
     "appointment_booked",
     "appointment_cancelled",

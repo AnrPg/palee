@@ -46,6 +46,10 @@ msgstr "Estados definidos à mão"
 msgid "Statuses back to automatic"
 msgstr "Estados repostos em automático"
 
+# Kind `booking.cancel_deadline_override`.
+msgid "Bookings cancelled past the cancellation cutoff"
+msgstr "Reservas canceladas fora do prazo de cancelamento"
+
 # Kind `role_access.change`.
 msgid "Role permission changes"
 msgstr "Alterações às permissões das funções"

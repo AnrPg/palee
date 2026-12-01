@@ -299,6 +299,9 @@ defmodule PaleeWeb.RouteActivity do
     {W.AdminDayWorkoutController, :delete} => "day_workout.delete",
     {W.AdminScheduleController, :change_state} => "class.state_change",
     {W.AdminScheduleController, :delete_slot} => "class.delete",
+    # ADR-904: cancelling past the member's cutoff is its own route and key.
+    {W.AdminScheduleController, :cancel_booking} => "booking.cancel",
+    {W.AdminScheduleController, :cancel_booking_override} => "booking.cancel_deadline_override",
     {W.AdminScheduleController, :approve_booking} => "booking.approve",
     {W.AdminScheduleController, :reject_booking} => "booking.reject",
     {W.AdminScheduleController, :record_attendance} => "attendance.record",

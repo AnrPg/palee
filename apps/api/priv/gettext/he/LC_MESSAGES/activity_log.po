@@ -46,6 +46,10 @@ msgstr "סטטוסים שנקבעו ידנית"
 msgid "Statuses back to automatic"
 msgstr "סטטוסים שחזרו לאוטומטי"
 
+# Kind `booking.cancel_deadline_override`.
+msgid "Bookings cancelled past the cancellation cutoff"
+msgstr "הזמנות שבוטלו אחרי מועד הביטול"
+
 # Kind `role_access.change`.
 msgid "Role permission changes"
 msgstr "שינויי הרשאות תפקידים"

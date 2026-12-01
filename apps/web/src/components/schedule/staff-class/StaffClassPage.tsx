@@ -497,6 +497,7 @@ export function StaffClassPage({
                     !slot.paused_at &&
                     mayAddToClass(membership, slot, currentUser?.id)
                   }
+                  canCancel={phase !== "ended" && !slot.cancelled_at && mayAddToClass(membership, slot, currentUser?.id)}
                 />
                 {/* What members felt in this class (WOD goals, ADR-163). */}
                 {slot.workout && phase === "ended" ? <FeltSummaryCard source={{ kind: "slot", id: slot.id }} /> : null}

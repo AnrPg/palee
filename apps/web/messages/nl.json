@@ -5709,7 +5709,14 @@
     "apiErrorCode_box_relation_request_closed": "This request was already answered or withdrawn. Refresh to see the current ones.",
     "apiErrorCode_invalid_box_relation_decision": "A request can only be accepted or declined.",
     "apiErrorCode_invalid_box_relation_start": "This start date cannot be used. Pick a day from today on.",
-    "apiErrorCode_not_a_box_client": "You train at this box as staff only, so there is no box member or online athlete relation to change."
+    "apiErrorCode_not_a_box_client": "You train at this box as staff only, so there is no box member or online athlete relation to change.",
+    "mbCancelLateConfirm": "De termijn voor gratis annuleren is voorbij: als je nu annuleert, wordt het bezoek gewoon aangerekend. Boeking annuleren?",
+    "ntfCancelledByStaffTitle": "Je boeking is geannuleerd",
+    "ntfCancelledByStaffBody": "{class}. De box heeft hem geannuleerd, er wordt niets aangerekend.",
+    "ntfWaitlistRemovedByStaffTitle": "Je staat niet meer op de wachtlijst",
+    "ntfWaitlistRemovedByStaffBody": "{class}. De box heeft je van de wachtlijst gehaald.",
+    "apiErrorCode_booking_has_attendance": "Voor deze boeking is al aanwezigheid geregistreerd. Maak eerst «Aanwezig» ongedaan en annuleer daarna.",
+    "apiErrorCode_cancellation_deadline_passed": "De annuleringstermijn voor deze boeking is voorbij. Het team kan hem annuleren door de regel te omzeilen."
   },
   "PrSharing": {
     "gymLabel": "Waar heb je dit PR neergezet?",
@@ -21450,7 +21457,23 @@
     "noWodBody": "Deelnemers zien het zodra je het instelt.",
     "startClass": "Les starten",
     "wallScreen": "Wandscherm",
-    "barLabel": "Lesacties"
+    "barLabel": "Lesacties",
+    "cancelBooking": "Boeking annuleren",
+    "cancelTitle": "Boeking annuleren",
+    "cancelOverrideTitle": "Annuleringstermijn omzeilen",
+    "cancelKeep": "Nee",
+    "cancelConfirm": "Boeking annuleren",
+    "cancelOverrideConfirm": "Omzeilen en annuleren",
+    "cancelChecking": "Annuleringstermijn controleren…",
+    "cancelCutoffHours": "{count, plural, one {# uur} other {# uur}}",
+    "cancelCutoffMinutes": "{count, plural, one {# minuut} other {# minuten}}",
+    "cancelOverrideRuleAt": "Annuleren mag niet {cutoff} voor de start (de termijn liep af om {time}).",
+    "cancelOverrideRule": "Annuleren mag niet {cutoff} voor de start.",
+    "cancelOverrideRulePlain": "De annuleringstermijn voor deze les is voorbij.",
+    "cancelQuestion": "Boeking annuleren: {name}?",
+    "cancelOverrideQuestion": "Wil je de regel omzeilen en de boeking annuleren: {name}?",
+    "cancelNote": "Het bezoek gaat terug naar het pakket en het lid krijgt bericht.",
+    "cancelOverrideNote": "Het bezoek gaat terug naar het pakket, het lid krijgt bericht en het omzeilen wordt in het activiteitenlogboek vastgelegd."
   },
   "ClassWods": {
     "addWod": "WOD aan de les toevoegen",
@@ -21632,7 +21655,9 @@
       },
       "booking": {
         "approve": "Boeking goedgekeurd",
-        "reject": "Boeking afgewezen"
+        "reject": "Boeking afgewezen",
+        "cancel": "Annuleerde een boeking",
+        "cancel_deadline_override": "Annuleerde een boeking na de annuleringstermijn"
       },
       "box_review": {
         "reply": "Op een boxrecensie gereageerd",

@@ -46,6 +46,10 @@ msgstr "Καταστάσεις ορισμένες με το χέρι"
 msgid "Statuses back to automatic"
 msgstr "Καταστάσεις που γύρισαν σε αυτόματες"
 
+# Kind `booking.cancel_deadline_override`.
+msgid "Bookings cancelled past the cancellation cutoff"
+msgstr "Ακυρώσεις κρατήσεων μετά το όριο ακύρωσης"
+
 # Kind `role_access.change`.
 msgid "Role permission changes"
 msgstr "Αλλαγές δικαιωμάτων ρόλων"

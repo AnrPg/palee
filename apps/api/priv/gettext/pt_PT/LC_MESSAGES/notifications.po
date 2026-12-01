@@ -1165,3 +1165,15 @@ msgstr "marcas sessões e recebes um plano pessoal"
 
 msgid "you book classes at the box and get a personal programme"
 msgstr "marcas aulas na box e recebes um plano pessoal"
+
+msgid "Your booking was cancelled"
+msgstr "A tua reserva foi cancelada"
+
+msgid "The box cancelled your booking for %{class} (%{time}). It is not charged."
+msgstr "O box cancelou a tua reserva para %{class} (%{time}). Não é cobrada."
+
+msgid "You are off the waitlist"
+msgstr "Já não estás na lista de espera"
+
+msgid "The box took you off the waitlist for %{class} (%{time})."
+msgstr "O box tirou-te da lista de espera de %{class} (%{time})."

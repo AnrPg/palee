@@ -5709,7 +5709,14 @@
     "apiErrorCode_box_relation_request_closed": "This request was already answered or withdrawn. Refresh to see the current ones.",
     "apiErrorCode_invalid_box_relation_decision": "A request can only be accepted or declined.",
     "apiErrorCode_invalid_box_relation_start": "This start date cannot be used. Pick a day from today on.",
-    "apiErrorCode_not_a_box_client": "You train at this box as staff only, so there is no box member or online athlete relation to change."
+    "apiErrorCode_not_a_box_client": "You train at this box as staff only, so there is no box member or online athlete relation to change.",
+    "mbCancelLateConfirm": "מועד הביטול ללא חיוב עבר: אם תבטל/י עכשיו, הביקור יחויב כרגיל. לבטל את ההזמנה?",
+    "ntfCancelledByStaffTitle": "ההזמנה שלך בוטלה",
+    "ntfCancelledByStaffBody": "{class}. הבוקס ביטל אותה ולא יחויב דבר.",
+    "ntfWaitlistRemovedByStaffTitle": "יצאת מרשימת ההמתנה",
+    "ntfWaitlistRemovedByStaffBody": "{class}. הבוקס הוציא אותך מרשימת ההמתנה.",
+    "apiErrorCode_booking_has_attendance": "להזמנה הזו כבר נרשמה נוכחות. בטל/י קודם את «הגיע/ה» ואז את ההזמנה.",
+    "apiErrorCode_cancellation_deadline_passed": "מועד הביטול של ההזמנה הזו עבר. הצוות יכול לבטל אותה בעקיפת הכלל."
   },
   "PrSharing": {
     "gymLabel": "איפה קבעת את השיא הזה?",
@@ -21450,7 +21457,23 @@
     "noWodBody": "המשתתפים יראו אותו ברגע שתגדיר אותו.",
     "startClass": "התחלת השיעור",
     "wallScreen": "מסך קיר",
-    "barLabel": "פעולות השיעור"
+    "barLabel": "פעולות השיעור",
+    "cancelBooking": "ביטול הזמנה",
+    "cancelTitle": "ביטול הזמנה",
+    "cancelOverrideTitle": "עקיפת מועד הביטול",
+    "cancelKeep": "לא",
+    "cancelConfirm": "ביטול הזמנה",
+    "cancelOverrideConfirm": "לעקוף ולבטל",
+    "cancelChecking": "בודקים את מועד הביטול…",
+    "cancelCutoffHours": "{count, plural, one {שעה אחת} other {# שעות}}",
+    "cancelCutoffMinutes": "{count, plural, one {דקה אחת} other {# דקות}}",
+    "cancelOverrideRuleAt": "אין לבטל {cutoff} לפני תחילת השיעור (המועד הסתיים ב-{time}).",
+    "cancelOverrideRule": "אין לבטל {cutoff} לפני תחילת השיעור.",
+    "cancelOverrideRulePlain": "מועד הביטול לשיעור הזה עבר.",
+    "cancelQuestion": "לבטל את ההזמנה: {name}?",
+    "cancelOverrideQuestion": "לעקוף את הכלל ולבטל את ההזמנה: {name}?",
+    "cancelNote": "הביקור חוזר לחבילה והמנוי/ה מקבל/ת הודעה.",
+    "cancelOverrideNote": "הביקור חוזר לחבילה, המנוי/ה מקבל/ת הודעה והעקיפה נרשמת ביומן הפעולות."
   },
   "ClassWods": {
     "addWod": "הוספת WOD לשיעור",
@@ -21632,7 +21655,9 @@
       },
       "booking": {
         "approve": "אישר הזמנה",
-        "reject": "דחה הזמנה"
+        "reject": "דחה הזמנה",
+        "cancel": "ביטל/ה הזמנה",
+        "cancel_deadline_override": "ביטל/ה הזמנה אחרי מועד הביטול"
       },
       "box_review": {
         "reply": "הגיב לביקורת על הבוקס",

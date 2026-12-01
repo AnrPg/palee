@@ -46,6 +46,10 @@ msgstr "Статуси, зададени ръчно"
 msgid "Statuses back to automatic"
 msgstr "Статуси, върнати на автоматични"
 
+# Kind `booking.cancel_deadline_override`.
+msgid "Bookings cancelled past the cancellation cutoff"
+msgstr "Резервации, отменени след срока за отмяна"
+
 # Kind `role_access.change`.
 msgid "Role permission changes"
 msgstr "Промени в правата на ролите"

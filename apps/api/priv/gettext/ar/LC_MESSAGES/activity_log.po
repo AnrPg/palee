@@ -50,6 +50,10 @@ msgstr "حالات عُيّنت يدويًا"
 msgid "Statuses back to automatic"
 msgstr "حالات أُعيدت إلى الوضع التلقائي"
 
+# Kind `booking.cancel_deadline_override`.
+msgid "Bookings cancelled past the cancellation cutoff"
+msgstr "حجوزات أُلغيت بعد مهلة الإلغاء"
+
 # Kind `role_access.change`.
 msgid "Role permission changes"
 msgstr "تغييرات صلاحيات الأدوار"

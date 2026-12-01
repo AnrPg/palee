@@ -5709,7 +5709,14 @@
     "apiErrorCode_box_relation_request_closed": "This request was already answered or withdrawn. Refresh to see the current ones.",
     "apiErrorCode_invalid_box_relation_decision": "A request can only be accepted or declined.",
     "apiErrorCode_invalid_box_relation_start": "This start date cannot be used. Pick a day from today on.",
-    "apiErrorCode_not_a_box_client": "You train at this box as staff only, so there is no box member or online athlete relation to change."
+    "apiErrorCode_not_a_box_client": "You train at this box as staff only, so there is no box member or online athlete relation to change.",
+    "mbCancelLateConfirm": "Срокът за безплатна отмяна изтече: ако отмениш сега, посещението се таксува както обикновено. Да се отмени ли резервацията?",
+    "ntfCancelledByStaffTitle": "Резервацията ти е отменена",
+    "ntfCancelledByStaffBody": "{class}. Боксът я отмени и не се таксува.",
+    "ntfWaitlistRemovedByStaffTitle": "Вече не си в листата на чакащите",
+    "ntfWaitlistRemovedByStaffBody": "{class}. Боксът те извади от листата на чакащите.",
+    "apiErrorCode_booking_has_attendance": "За тази резервация вече е отбелязано присъствие. Първо махни «Дойде», после я отмени.",
+    "apiErrorCode_cancellation_deadline_passed": "Срокът за отмяна на тази резервация изтече. Персоналът може да я отмени, като заобиколи правилото."
   },
   "PrSharing": {
     "gymLabel": "Къде постигна този рекорд?",
@@ -21450,7 +21457,23 @@
     "noWodBody": "Участниците ще го видят, щом го зададеш.",
     "startClass": "Започни часа",
     "wallScreen": "Стенен екран",
-    "barLabel": "Действия с часа"
+    "barLabel": "Действия с часа",
+    "cancelBooking": "Отмяна на резервация",
+    "cancelTitle": "Отмяна на резервация",
+    "cancelOverrideTitle": "Заобикаляне на срока за отмяна",
+    "cancelKeep": "Не",
+    "cancelConfirm": "Отмяна на резервация",
+    "cancelOverrideConfirm": "Заобиколи и отмени",
+    "cancelChecking": "Проверка на срока за отмяна…",
+    "cancelCutoffHours": "{count, plural, one {# час} other {# часа}}",
+    "cancelCutoffMinutes": "{count, plural, one {# минута} other {# минути}}",
+    "cancelOverrideRuleAt": "Отмените не са разрешени {cutoff} преди началото (срокът изтече в {time}).",
+    "cancelOverrideRule": "Отмените не са разрешени {cutoff} преди началото.",
+    "cancelOverrideRulePlain": "Срокът за отмяна за този час изтече.",
+    "cancelQuestion": "Да се отмени ли резервацията: {name}?",
+    "cancelOverrideQuestion": "Искаш ли да заобиколиш правилото и да отмениш резервацията: {name}?",
+    "cancelNote": "Посещението се връща в пакета и членът е уведомен.",
+    "cancelOverrideNote": "Посещението се връща в пакета, членът е уведомен, а заобикалянето се записва в дневника на действията."
   },
   "ClassWods": {
     "addWod": "Добави WOD към занятието",
@@ -21632,7 +21655,9 @@
       },
       "booking": {
         "approve": "Резервацията е одобрена",
-        "reject": "Резервацията е отхвърлена"
+        "reject": "Резервацията е отхвърлена",
+        "cancel": "Отмени резервация",
+        "cancel_deadline_override": "Отмени резервация след срока за отмяна"
       },
       "box_review": {
         "reply": "Отговорено е на отзив за бокса",

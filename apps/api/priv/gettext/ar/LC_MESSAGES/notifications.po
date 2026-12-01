@@ -1169,3 +1169,15 @@ msgstr "تحجز جلسات وتحصل على برنامج شخصي"
 
 msgid "you book classes at the box and get a personal programme"
 msgstr "تحجز حصصًا في النادي وتحصل على برنامج شخصي"
+
+msgid "Your booking was cancelled"
+msgstr "أُلغي حجزك"
+
+msgid "The box cancelled your booking for %{class} (%{time}). It is not charged."
+msgstr "ألغى البوكس حجزك في %{class} (%{time}). لن يُحتسب عليك."
+
+msgid "You are off the waitlist"
+msgstr "لم تعد على قائمة الانتظار"
+
+msgid "The box took you off the waitlist for %{class} (%{time})."
+msgstr "أزالك البوكس من قائمة الانتظار في %{class} (%{time})."

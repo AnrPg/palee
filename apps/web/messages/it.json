@@ -5709,7 +5709,14 @@
     "apiErrorCode_box_relation_request_closed": "This request was already answered or withdrawn. Refresh to see the current ones.",
     "apiErrorCode_invalid_box_relation_decision": "A request can only be accepted or declined.",
     "apiErrorCode_invalid_box_relation_start": "This start date cannot be used. Pick a day from today on.",
-    "apiErrorCode_not_a_box_client": "You train at this box as staff only, so there is no box member or online athlete relation to change."
+    "apiErrorCode_not_a_box_client": "You train at this box as staff only, so there is no box member or online athlete relation to change.",
+    "mbCancelLateConfirm": "Il termine per annullare gratis è passato: se annulli ora, l'ingresso viene scalato come sempre. Annullare la prenotazione?",
+    "ntfCancelledByStaffTitle": "La tua prenotazione è stata annullata",
+    "ntfCancelledByStaffBody": "{class}. L'ha annullata il box e non viene addebitata.",
+    "ntfWaitlistRemovedByStaffTitle": "Non sei più in lista d'attesa",
+    "ntfWaitlistRemovedByStaffBody": "{class}. Il box ti ha tolto dalla lista d'attesa.",
+    "apiErrorCode_booking_has_attendance": "Per questa prenotazione è già registrata una presenza. Annulla prima «Presente», poi la prenotazione.",
+    "apiErrorCode_cancellation_deadline_passed": "Il termine di annullamento per questa prenotazione è passato. Lo staff può annullarla scavalcando la regola."
   },
   "PrSharing": {
     "gymLabel": "Dove hai stabilito questo PR?",
@@ -21450,7 +21457,23 @@
     "noWodBody": "I partecipanti lo vedranno appena lo imposti.",
     "startClass": "Inizia la lezione",
     "wallScreen": "Schermo a parete",
-    "barLabel": "Azioni della lezione"
+    "barLabel": "Azioni della lezione",
+    "cancelBooking": "Annulla prenotazione",
+    "cancelTitle": "Annulla prenotazione",
+    "cancelOverrideTitle": "Scavalca il termine di annullamento",
+    "cancelKeep": "No",
+    "cancelConfirm": "Annulla prenotazione",
+    "cancelOverrideConfirm": "Scavalca e annulla",
+    "cancelChecking": "Controllo del termine di annullamento…",
+    "cancelCutoffHours": "{count, plural, one {# ora} other {# ore}}",
+    "cancelCutoffMinutes": "{count, plural, one {# minuto} other {# minuti}}",
+    "cancelOverrideRuleAt": "Gli annullamenti non sono consentiti {cutoff} prima dell'inizio (il termine è scaduto alle {time}).",
+    "cancelOverrideRule": "Gli annullamenti non sono consentiti {cutoff} prima dell'inizio.",
+    "cancelOverrideRulePlain": "Il termine di annullamento per questa lezione è passato.",
+    "cancelQuestion": "Annullare la prenotazione: {name}?",
+    "cancelOverrideQuestion": "Vuoi scavalcare la regola e annullare la prenotazione: {name}?",
+    "cancelNote": "L'ingresso torna nel pacchetto e il membro viene avvisato.",
+    "cancelOverrideNote": "L'ingresso torna nel pacchetto, il membro viene avvisato e l'eccezione viene registrata nel registro attività."
   },
   "ClassWods": {
     "addWod": "Aggiungi un WOD alla lezione",
@@ -21632,7 +21655,9 @@
       },
       "booking": {
         "approve": "Prenotazione approvata",
-        "reject": "Prenotazione rifiutata"
+        "reject": "Prenotazione rifiutata",
+        "cancel": "Ha annullato una prenotazione",
+        "cancel_deadline_override": "Ha annullato una prenotazione oltre il termine di annullamento"
       },
       "box_review": {
         "reply": "Risposta a una recensione del box",
