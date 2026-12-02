@@ -1,32 +1,21 @@
 "use client";
 
 import { useState } from "react";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 
 import {
-  CRAVING_OUTCOMES,
-  CRAVING_TRIGGERS,
-  deleteCraving,
   deleteWellnessEntry,
-  logCraving,
   logWellnessEntry,
   PORTION_KEYS,
   requestMealPhotoUpload,
-  updateCraving,
   updateWellnessEntry,
-  type Craving,
-  type CravingOutcome,
-  type CravingTrigger,
   type MealPhoto,
   type MealSlot,
   type PortionKey,
   type WellnessEntry,
   type WellnessPlan,
 } from "@/api/wellness";
-import { SUPPORT_REQUESTS_KEY } from "@/api/buddies";
-import { activeBuddies, recipientNames } from "@/components/buddy/buddy-model";
-import { useBuddies } from "@/components/buddy/use-buddies";
 import { VisibilityBadge } from "@/components/journal/VisibilityBadge";
 import { useSession } from "@/components/session-provider";
 import { useUiTranslations } from "@/i18n/ui";
@@ -445,214 +434,6 @@ function Stepper({ label, value, onChange }: { label: string; value: number; onC
         >
           +
         </button>
-      </div>
-    </div>
-  );
-}
-
-/**
- * Λιγούρα (board 14, Q6 B): support on top, how strong, what caused it, what
- * happened (starts on «Ακόμα την έχω», answered later), an optional line,
- * and three things to try now. Private; details never go to a buddy.
- */
-export function CravingSheet({
-  craving,
-  onClose,
-  onSaved,
-  onWater,
-}: {
-  craving: Craving | null;
-  onClose: () => void;
-  onSaved: () => void;
-  onWater: (() => void) | null;
-}) {
-  const t = useTranslations("MemberApp.wellness");
-  const errorText = useErrorText();
-  const { tokens } = useSession();
-  const queryClient = useQueryClient();
-  const buddies = useBuddies();
-  const recipients = activeBuddies(buddies.data);
-  const tBuddy = useTranslations("Buddy");
-  const [support, setSupport] = useState(Boolean(craving?.support_requested_at));
-  const [intensity, setIntensity] = useState(craving?.intensity ?? 6);
-  const [triggers, setTriggers] = useState<CravingTrigger[]>(craving?.triggers ?? []);
-  const [outcome, setOutcome] = useState<CravingOutcome>(craving?.outcome ?? "ongoing");
-  const [note, setNote] = useState(craving?.note ?? "");
-  const [watered, setWatered] = useState(false);
-
-  const save = useMutation({
-    mutationFn: async () => {
-      const body = {
-        intensity,
-        triggers,
-        outcome,
-        note: note.trim() || null,
-        ...(support ? { support_requested: true } : {}),
-      };
-      return craving ? updateCraving(tokens!.access_token, craving.id, body) : logCraving(tokens!.access_token, body);
-    },
-    onSuccess: () => {
-      // ADR-160: the request the server sent shows on Ευεξία with its status.
-      if (support) void queryClient.invalidateQueries({ queryKey: SUPPORT_REQUESTS_KEY });
-      onSaved();
-    },
-  });
-
-  const remove = useMutation({
-    mutationFn: async () => deleteCraving(tokens!.access_token, craving!.id),
-    onSuccess: onSaved,
-  });
-
-  return (
-    <WellnessSheet title={t("craving.title")} onClose={onClose}>
-      <div
-        className="flex items-center justify-between gap-3 rounded-2xl p-4"
-        style={{ background: "color-mix(in srgb, var(--primary) 8%, var(--panel))", border: "1px solid var(--border)" }}
-      >
-        <span className="min-w-0">
-          <span className="block text-sm font-bold" style={{ color: "var(--text)" }}>{t("craving.support")}</span>
-          <span className="block text-xs" style={{ color: "var(--dim)" }} data-testid="craving-support-recipients">
-            {craving?.support_requested_at
-              ? tBuddy("cravingSupportSent")
-              : recipients.length > 0
-                ? tBuddy("cravingGoesTo", { names: recipientNames(recipients, tBuddy("someone")) })
-                : t("craving.supportNoBuddy")}
-          </span>
-        </span>
-        <button
-          type="button"
-          role="switch"
-          aria-checked={support}
-          aria-label={t("craving.support")}
-          disabled={Boolean(craving?.support_requested_at)}
-          onClick={() => setSupport(!support)}
-          className="hit-area relative h-7 w-12 shrink-0 rounded-full disabled:opacity-60"
-          style={{ background: support ? "var(--primary)" : "var(--panel-raised)", border: "1px solid var(--border)" }}
-        >
-          <span
-            className="absolute top-0.5 h-5 w-5 rounded-full transition-all"
-            style={{ background: "var(--bg)", insetInlineStart: support ? "1.5rem" : "0.2rem" }}
-          />
-        </button>
-      </div>
-      <SheetSection label={t("craving.intensity")}>
-        <Pills
-          options={[1, 2, 3, 4, 5, 6, 7, 8, 9, 10]}
-          selected={[intensity]}
-          label={String}
-          onToggle={setIntensity}
-        />
-      </SheetSection>
-      <SheetSection label={t("craving.trigger")}>
-        <Pills
-          options={CRAVING_TRIGGERS}
-          selected={triggers}
-          label={(value) => t(`trigger.${value}`)}
-          onToggle={(value) =>
-            setTriggers((current) => (current.includes(value) ? current.filter((item) => item !== value) : [...current, value]))
-          }
-        />
-      </SheetSection>
-      <SheetSection label={t("craving.outcome")}>
-        <div className="flex flex-col gap-2" role="radiogroup" aria-label={t("craving.outcome")}>
-          {CRAVING_OUTCOMES.map((value) => (
-            <button
-              key={value}
-              type="button"
-              role="radio"
-              aria-checked={outcome === value}
-              onClick={() => setOutcome(value)}
-              className="flex min-h-11 items-center gap-3 rounded-2xl px-4 text-start text-sm font-semibold"
-              style={{
-                border: `1px solid ${outcome === value ? "var(--primary)" : "var(--border)"}`,
-                color: "var(--text)",
-              }}
-            >
-              <span
-                aria-hidden="true"
-                className="h-4 w-4 rounded-full"
-                style={{ border: "2px solid var(--primary)", background: outcome === value ? "var(--primary)" : "transparent" }}
-              />
-              {t(`outcome.${value}`)}
-            </button>
-          ))}
-        </div>
-      </SheetSection>
-      <label className="flex flex-col gap-1 text-sm font-semibold" style={{ color: "var(--text)" }}>
-        {t("craving.note")}
-        <input
-          value={note}
-          maxLength={500}
-          placeholder={t("craving.notePlaceholder")}
-          onChange={(event) => setNote(event.target.value)}
-          className="min-h-11 rounded-2xl px-4"
-          style={{ background: "var(--panel-muted)", border: "1px solid var(--border)", color: "var(--text)" }}
-        />
-      </label>
-      <div className="rounded-2xl p-4" style={{ background: "var(--panel-raised)" }}>
-        <p className="mb-2 text-xs font-semibold uppercase tracking-[0.18em]" style={{ color: "var(--dim)" }}>
-          {t("craving.tryNow")}
-        </p>
-        <ul className="flex flex-col gap-2 text-sm" style={{ color: "var(--text)" }}>
-          <li className="flex items-center justify-between gap-2">
-            {t("craving.tryWater")}
-            {onWater ? (
-              <button
-                type="button"
-                disabled={watered}
-                onClick={() => {
-                  onWater();
-                  setWatered(true);
-                }}
-                className="rounded-full px-3 py-1 text-xs font-bold disabled:opacity-60"
-                style={{ background: "var(--primary)", color: "var(--primary-contrast)" }}
-              >
-                {watered ? t("craving.waterCounted") : t("water.add")}
-              </button>
-            ) : null}
-          </li>
-          <li>{t("craving.tryWalk")}</li>
-          <li>{t("craving.tryWait")}</li>
-        </ul>
-      </div>
-      <p className="text-xs" style={{ color: "var(--dim)" }}>{t("craving.private")}</p>
-      <ErrorLine message={errorText(save.error ?? remove.error)} />
-      <PrimaryButton disabled={save.isPending} onClick={() => save.mutate()}>
-        {save.isPending ? t("saving") : t("save")}
-      </PrimaryButton>
-      {craving ? (
-        <QuietButton danger disabled={remove.isPending} onClick={() => remove.mutate()}>
-          {t("delete")}
-        </QuietButton>
-      ) : null}
-    </WellnessSheet>
-  );
-}
-
-/** «Πώς πήγε;»: the three answers for a craving left open. */
-export function HowDidItGo({ craving, onSaved }: { craving: Craving; onSaved: () => void }) {
-  const t = useTranslations("MemberApp.wellness");
-  const { tokens } = useSession();
-  const answer = useMutation({
-    mutationFn: async (outcome: CravingOutcome) => updateCraving(tokens!.access_token, craving.id, { outcome }),
-    onSuccess: onSaved,
-  });
-  return (
-    <div className="flex flex-col gap-2 rounded-2xl p-3" style={{ background: "var(--panel-raised)" }}>
-      <p className="text-sm font-bold" style={{ color: "var(--text)" }}>{t("craving.howDidItGo")}</p>
-      <div className="flex flex-wrap gap-2">
-        {(["resisted", "ate_off_plan"] as CravingOutcome[]).map((outcome) => (
-          <button
-            key={outcome}
-            type="button"
-            disabled={answer.isPending}
-            onClick={() => answer.mutate(outcome)}
-            className="min-h-11 rounded-full px-3 text-sm font-semibold"
-            style={{ border: "1px solid var(--border)", color: "var(--text)" }}
-          >
-            {t(`outcome.${outcome}`)}
-          </button>
-        ))}
       </div>
     </div>
   );

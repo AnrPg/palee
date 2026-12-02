@@ -35,7 +35,17 @@ defmodule Palee.Wellness.WellnessStore do
   @impl true
   def get_craving(id, user_id), do: adapter().get_craving(id, user_id)
   @impl true
-  def change_craving(craving, attrs), do: adapter().change_craving(craving, attrs)
+  def change_craving(craving, attrs, updates),
+    do: adapter().change_craving(craving, attrs, updates)
+
+  @impl true
+  def record_craving_update(craving, changes, updates),
+    do: adapter().record_craving_update(craving, changes, updates)
+
+  @impl true
+  def list_craving_history(user_id, bound, limit, filter),
+    do: adapter().list_craving_history(user_id, bound, limit, filter)
+
   @impl true
   def set_craving_visibility(craving, rung), do: adapter().set_craving_visibility(craving, rung)
   @impl true

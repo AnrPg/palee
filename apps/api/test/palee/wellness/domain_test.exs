@@ -104,6 +104,76 @@ defmodule Palee.Wellness.DomainTest do
     assert {:error, :invalid_craving_trigger} = CravingPolicy.normalize_triggers(["sadness"])
   end
 
+  describe "craving updates (ADR-970)" do
+    @at ~U[2026-10-20 18:30:00.000000Z]
+    @pending %{
+      outcome: nil,
+      outcome_at: nil,
+      updates: [],
+      follow_up_at: ~U[2026-10-20 18:20:00.000000Z],
+      followed_up_at: nil,
+      follow_ups_sent: 0
+    }
+
+    test "settling cancels the follow-up and appends the update with a trimmed note" do
+      assert {:ok, %{outcome: "resisted", outcome_at: @at, follow_up_at: nil}, [update]} =
+               CravingPolicy.give_update(@pending, "resisted", "  tea ", @at)
+
+      assert %{outcome: "resisted", note: "tea", at: @at} = update
+
+      assert {:ok, _changes, [%{note: nil}]} =
+               CravingPolicy.give_update(@pending, "resisted", " ", @at)
+    end
+
+    test "still having it keeps a pending ask, re-asks once after one went out, then stops" do
+      assert {:ok, changes, _updates} = CravingPolicy.give_update(@pending, "ongoing", nil, @at)
+      refute Map.has_key?(changes, :follow_up_at)
+
+      sent_once = %{@pending | followed_up_at: @pending.follow_up_at, follow_ups_sent: 1}
+
+      assert {:ok, %{follow_up_at: ~U[2026-10-20 18:50:00.000000Z], followed_up_at: nil}, _} =
+               CravingPolicy.give_update(sent_once, "ongoing", nil, @at)
+
+      sent_twice = %{sent_once | follow_ups_sent: 2}
+      assert {:ok, changes, _updates} = CravingPolicy.give_update(sent_twice, "ongoing", nil, @at)
+      refute Map.has_key?(changes, :follow_up_at)
+    end
+
+    test "refuses an unknown outcome, a long note and a full timeline" do
+      assert {:error, :invalid_craving_outcome} =
+               CravingPolicy.give_update(@pending, "x", nil, @at)
+
+      assert {:error, :craving_note_too_long} =
+               CravingPolicy.give_update(@pending, "resisted", String.duplicate("a", 501), @at)
+
+      full = %{@pending | updates: List.duplicate(%{id: "u", at: @at, outcome: "ongoing"}, 50)}
+
+      assert {:error, :craving_updates_full} =
+               CravingPolicy.give_update(full, "resisted", nil, @at)
+    end
+
+    test "annotates one update by id; history filters, page size and summary" do
+      craving = %{updates: [%{id: "a", at: @at, outcome: "ongoing", note: nil}]}
+      assert {:ok, [%{id: "a", note: "x"}]} = CravingPolicy.annotate_update(craving, "a", "x")
+      assert {:error, :not_found} = CravingPolicy.annotate_update(craving, "b", "x")
+
+      assert {:ok, "all"} = CravingPolicy.history_filter(nil)
+      assert {:error, :invalid_craving_filter} = CravingPolicy.history_filter("x")
+      assert CravingPolicy.history_limit(nil) == 30
+      assert CravingPolicy.history_limit("500") == 100
+      assert {:error, :invalid_craving_page_size} = CravingPolicy.history_limit("-1")
+
+      assert %{count: 0, top_trigger: nil} = CravingPolicy.summary([])
+
+      # Ties go to catalogue order: stress before boredom.
+      assert %{count: 2, resisted: 1, open: 1, top_trigger: "stress"} =
+               CravingPolicy.summary([
+                 %{outcome: "resisted", triggers: ["boredom"]},
+                 %{outcome: nil, triggers: ["stress"]}
+               ])
+    end
+  end
+
   describe "day summary" do
     @prefs %Preferences{water_goal_ml: 2_000, glass_ml: 250, sleep_goal_minutes: 420}
 

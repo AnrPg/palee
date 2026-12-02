@@ -10,6 +10,11 @@ export const WELLNESS_ERROR_CODES = [
   "occurred_too_long_ago",
   "invalid_wellness_value",
   "invalid_media",
+  "invalid_craving_outcome",
+  "craving_updates_full",
+  "craving_note_too_long",
+  "invalid_craving_filter",
+  "invalid_craving_page_size",
 ] as const;
 
 export function wellnessErrorMessage(error: unknown, t: (key: string) => string, ui: Translate): string | null {

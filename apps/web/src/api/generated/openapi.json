@@ -49890,6 +49890,212 @@
         "title": "CorporateSeat",
         "type": "object"
       },
+      "CravingHistory": {
+        "additionalProperties": false,
+        "properties": {
+          "cravings": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "follow_up_at": {
+                  "format": "date-time",
+                  "nullable": true,
+                  "type": "string"
+                },
+                "id": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "inserted_at": {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                "intensity": {
+                  "maximum": 10,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                "journal_visibility": {
+                  "enum": [
+                    "private",
+                    "coach_can_view",
+                    "coach_reply_requested",
+                    "posted"
+                  ],
+                  "type": "string"
+                },
+                "note": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "occurred_at": {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                "occurred_on": {
+                  "format": "date",
+                  "type": "string"
+                },
+                "occurred_tz": {
+                  "type": "string"
+                },
+                "organization_id": {
+                  "format": "uuid",
+                  "nullable": true,
+                  "type": "string"
+                },
+                "outcome": {
+                  "enum": [
+                    "ongoing",
+                    "resisted",
+                    "ate_off_plan"
+                  ],
+                  "nullable": true,
+                  "type": "string"
+                },
+                "outcome_at": {
+                  "format": "date-time",
+                  "nullable": true,
+                  "type": "string"
+                },
+                "support_requested_at": {
+                  "format": "date-time",
+                  "nullable": true,
+                  "type": "string"
+                },
+                "triggers": {
+                  "items": {
+                    "enum": [
+                      "stress",
+                      "fatigue",
+                      "boredom",
+                      "social",
+                      "hunger",
+                      "other"
+                    ],
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "updated_at": {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                "updates": {
+                  "description": "How it went, oldest first (ADR-970)",
+                  "items": {
+                    "additionalProperties": false,
+                    "description": "One «Δώσε ενημέρωση» answer (ADR-970)",
+                    "properties": {
+                      "at": {
+                        "format": "date-time",
+                        "type": "string"
+                      },
+                      "id": {
+                        "format": "uuid",
+                        "type": "string"
+                      },
+                      "note": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "outcome": {
+                        "enum": [
+                          "ongoing",
+                          "resisted",
+                          "ate_off_plan"
+                        ],
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "at",
+                      "outcome"
+                    ],
+                    "title": "CravingUpdate",
+                    "type": "object"
+                  },
+                  "type": "array"
+                }
+              },
+              "required": [
+                "id",
+                "occurred_at",
+                "occurred_tz",
+                "occurred_on",
+                "intensity",
+                "triggers",
+                "updates",
+                "journal_visibility"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "next_cursor": {
+            "nullable": true,
+            "type": "string"
+          },
+          "summary": {
+            "additionalProperties": false,
+            "description": "Only on the first page, when summary_from and summary_to are given",
+            "nullable": true,
+            "properties": {
+              "ate_off_plan": {
+                "type": "integer"
+              },
+              "count": {
+                "type": "integer"
+              },
+              "from": {
+                "format": "date",
+                "type": "string"
+              },
+              "open": {
+                "type": "integer"
+              },
+              "resisted": {
+                "type": "integer"
+              },
+              "to": {
+                "format": "date",
+                "type": "string"
+              },
+              "top_trigger": {
+                "enum": [
+                  "stress",
+                  "fatigue",
+                  "boredom",
+                  "social",
+                  "hunger",
+                  "other"
+                ],
+                "nullable": true,
+                "type": "string"
+              }
+            },
+            "required": [
+              "from",
+              "to",
+              "count",
+              "resisted",
+              "ate_off_plan",
+              "open",
+              "top_trigger"
+            ],
+            "title": "CravingSummary",
+            "type": "object"
+          }
+        },
+        "required": [
+          "cravings",
+          "next_cursor",
+          "summary"
+        ],
+        "title": "CravingHistory",
+        "type": "object"
+      },
       "CravingRequest": {
         "properties": {
           "intensity": {
@@ -50033,6 +50239,43 @@
               "updated_at": {
                 "format": "date-time",
                 "type": "string"
+              },
+              "updates": {
+                "description": "How it went, oldest first (ADR-970)",
+                "items": {
+                  "additionalProperties": false,
+                  "description": "One «Δώσε ενημέρωση» answer (ADR-970)",
+                  "properties": {
+                    "at": {
+                      "format": "date-time",
+                      "type": "string"
+                    },
+                    "id": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "note": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "outcome": {
+                      "enum": [
+                        "ongoing",
+                        "resisted",
+                        "ate_off_plan"
+                      ],
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "at",
+                    "outcome"
+                  ],
+                  "title": "CravingUpdate",
+                  "type": "object"
+                },
+                "type": "array"
               }
             },
             "required": [
@@ -50042,6 +50285,7 @@
               "occurred_on",
               "intensity",
               "triggers",
+              "updates",
               "journal_visibility"
             ],
             "type": "object"
@@ -50051,6 +50295,127 @@
           "craving"
         ],
         "title": "CravingResponse",
+        "type": "object"
+      },
+      "CravingSummary": {
+        "additionalProperties": false,
+        "description": "Only on the first page, when summary_from and summary_to are given",
+        "nullable": true,
+        "properties": {
+          "ate_off_plan": {
+            "type": "integer"
+          },
+          "count": {
+            "type": "integer"
+          },
+          "from": {
+            "format": "date",
+            "type": "string"
+          },
+          "open": {
+            "type": "integer"
+          },
+          "resisted": {
+            "type": "integer"
+          },
+          "to": {
+            "format": "date",
+            "type": "string"
+          },
+          "top_trigger": {
+            "enum": [
+              "stress",
+              "fatigue",
+              "boredom",
+              "social",
+              "hunger",
+              "other"
+            ],
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "from",
+          "to",
+          "count",
+          "resisted",
+          "ate_off_plan",
+          "open",
+          "top_trigger"
+        ],
+        "title": "CravingSummary",
+        "type": "object"
+      },
+      "CravingUpdate": {
+        "additionalProperties": false,
+        "description": "One «Δώσε ενημέρωση» answer (ADR-970)",
+        "properties": {
+          "at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "note": {
+            "nullable": true,
+            "type": "string"
+          },
+          "outcome": {
+            "enum": [
+              "ongoing",
+              "resisted",
+              "ate_off_plan"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "at",
+          "outcome"
+        ],
+        "title": "CravingUpdate",
+        "type": "object"
+      },
+      "CravingUpdateNoteRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "note": {
+            "maxLength": 500,
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "note"
+        ],
+        "title": "CravingUpdateNoteRequest",
+        "type": "object"
+      },
+      "CravingUpdateRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "note": {
+            "maxLength": 500,
+            "nullable": true,
+            "type": "string"
+          },
+          "outcome": {
+            "enum": [
+              "ongoing",
+              "resisted",
+              "ate_off_plan"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "outcome"
+        ],
+        "title": "CravingUpdateRequest",
         "type": "object"
       },
       "CurrentReviewText": {
@@ -130200,6 +130565,43 @@
                         "updated_at": {
                           "format": "date-time",
                           "type": "string"
+                        },
+                        "updates": {
+                          "description": "How it went, oldest first (ADR-970)",
+                          "items": {
+                            "additionalProperties": false,
+                            "description": "One «Δώσε ενημέρωση» answer (ADR-970)",
+                            "properties": {
+                              "at": {
+                                "format": "date-time",
+                                "type": "string"
+                              },
+                              "id": {
+                                "format": "uuid",
+                                "type": "string"
+                              },
+                              "note": {
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "outcome": {
+                                "enum": [
+                                  "ongoing",
+                                  "resisted",
+                                  "ate_off_plan"
+                                ],
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "at",
+                              "outcome"
+                            ],
+                            "title": "CravingUpdate",
+                            "type": "object"
+                          },
+                          "type": "array"
                         }
                       },
                       "required": [
@@ -130209,6 +130611,7 @@
                         "occurred_on",
                         "intensity",
                         "triggers",
+                        "updates",
                         "journal_visibility"
                       ],
                       "type": "object"
@@ -130414,6 +130817,43 @@
                 "updated_at": {
                   "format": "date-time",
                   "type": "string"
+                },
+                "updates": {
+                  "description": "How it went, oldest first (ADR-970)",
+                  "items": {
+                    "additionalProperties": false,
+                    "description": "One «Δώσε ενημέρωση» answer (ADR-970)",
+                    "properties": {
+                      "at": {
+                        "format": "date-time",
+                        "type": "string"
+                      },
+                      "id": {
+                        "format": "uuid",
+                        "type": "string"
+                      },
+                      "note": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "outcome": {
+                        "enum": [
+                          "ongoing",
+                          "resisted",
+                          "ate_off_plan"
+                        ],
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "at",
+                      "outcome"
+                    ],
+                    "title": "CravingUpdate",
+                    "type": "object"
+                  },
+                  "type": "array"
                 }
               },
               "required": [
@@ -130423,6 +130863,7 @@
                 "occurred_on",
                 "intensity",
                 "triggers",
+                "updates",
                 "journal_visibility"
               ],
               "type": "object"
@@ -203953,6 +204394,43 @@
                           "updated_at": {
                             "format": "date-time",
                             "type": "string"
+                          },
+                          "updates": {
+                            "description": "How it went, oldest first (ADR-970)",
+                            "items": {
+                              "additionalProperties": false,
+                              "description": "One «Δώσε ενημέρωση» answer (ADR-970)",
+                              "properties": {
+                                "at": {
+                                  "format": "date-time",
+                                  "type": "string"
+                                },
+                                "id": {
+                                  "format": "uuid",
+                                  "type": "string"
+                                },
+                                "note": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "outcome": {
+                                  "enum": [
+                                    "ongoing",
+                                    "resisted",
+                                    "ate_off_plan"
+                                  ],
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "at",
+                                "outcome"
+                              ],
+                              "title": "CravingUpdate",
+                              "type": "object"
+                            },
+                            "type": "array"
                           }
                         },
                         "required": [
@@ -203962,6 +204440,7 @@
                           "occurred_on",
                           "intensity",
                           "triggers",
+                          "updates",
                           "journal_visibility"
                         ],
                         "type": "object"
@@ -204731,6 +205210,288 @@
       }
     },
     "/api/me/wellness/cravings": {
+      "get": {
+        "callbacks": {},
+        "operationId": "PaleeWeb.WellnessController.craving_history",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "filter",
+            "required": false,
+            "schema": {
+              "enum": [
+                "all",
+                "open",
+                "resisted",
+                "ate_off_plan"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "maximum": 100,
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          {
+            "description": "First local date of the summary line (first page only)",
+            "in": "query",
+            "name": "summary_from",
+            "required": false,
+            "schema": {
+              "format": "date",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Last local date of the summary line",
+            "in": "query",
+            "name": "summary_to",
+            "required": false,
+            "schema": {
+              "format": "date",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "cravings": {
+                      "items": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "follow_up_at": {
+                            "format": "date-time",
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "id": {
+                            "format": "uuid",
+                            "type": "string"
+                          },
+                          "inserted_at": {
+                            "format": "date-time",
+                            "type": "string"
+                          },
+                          "intensity": {
+                            "maximum": 10,
+                            "minimum": 1,
+                            "type": "integer"
+                          },
+                          "journal_visibility": {
+                            "enum": [
+                              "private",
+                              "coach_can_view",
+                              "coach_reply_requested",
+                              "posted"
+                            ],
+                            "type": "string"
+                          },
+                          "note": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "occurred_at": {
+                            "format": "date-time",
+                            "type": "string"
+                          },
+                          "occurred_on": {
+                            "format": "date",
+                            "type": "string"
+                          },
+                          "occurred_tz": {
+                            "type": "string"
+                          },
+                          "organization_id": {
+                            "format": "uuid",
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "outcome": {
+                            "enum": [
+                              "ongoing",
+                              "resisted",
+                              "ate_off_plan"
+                            ],
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "outcome_at": {
+                            "format": "date-time",
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "support_requested_at": {
+                            "format": "date-time",
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "triggers": {
+                            "items": {
+                              "enum": [
+                                "stress",
+                                "fatigue",
+                                "boredom",
+                                "social",
+                                "hunger",
+                                "other"
+                              ],
+                              "type": "string"
+                            },
+                            "type": "array"
+                          },
+                          "updated_at": {
+                            "format": "date-time",
+                            "type": "string"
+                          },
+                          "updates": {
+                            "description": "How it went, oldest first (ADR-970)",
+                            "items": {
+                              "additionalProperties": false,
+                              "description": "One «Δώσε ενημέρωση» answer (ADR-970)",
+                              "properties": {
+                                "at": {
+                                  "format": "date-time",
+                                  "type": "string"
+                                },
+                                "id": {
+                                  "format": "uuid",
+                                  "type": "string"
+                                },
+                                "note": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "outcome": {
+                                  "enum": [
+                                    "ongoing",
+                                    "resisted",
+                                    "ate_off_plan"
+                                  ],
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "at",
+                                "outcome"
+                              ],
+                              "title": "CravingUpdate",
+                              "type": "object"
+                            },
+                            "type": "array"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "occurred_at",
+                          "occurred_tz",
+                          "occurred_on",
+                          "intensity",
+                          "triggers",
+                          "updates",
+                          "journal_visibility"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "next_cursor": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "summary": {
+                      "additionalProperties": false,
+                      "description": "Only on the first page, when summary_from and summary_to are given",
+                      "nullable": true,
+                      "properties": {
+                        "ate_off_plan": {
+                          "type": "integer"
+                        },
+                        "count": {
+                          "type": "integer"
+                        },
+                        "from": {
+                          "format": "date",
+                          "type": "string"
+                        },
+                        "open": {
+                          "type": "integer"
+                        },
+                        "resisted": {
+                          "type": "integer"
+                        },
+                        "to": {
+                          "format": "date",
+                          "type": "string"
+                        },
+                        "top_trigger": {
+                          "enum": [
+                            "stress",
+                            "fatigue",
+                            "boredom",
+                            "social",
+                            "hunger",
+                            "other"
+                          ],
+                          "nullable": true,
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "from",
+                        "to",
+                        "count",
+                        "resisted",
+                        "ate_off_plan",
+                        "open",
+                        "top_trigger"
+                      ],
+                      "title": "CravingSummary",
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "cravings",
+                    "next_cursor",
+                    "summary"
+                  ],
+                  "title": "CravingHistory",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Cravings"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "«Ιστορικό λιγούρας»: your cravings, newest first, a page at a time (ADR-970)",
+        "tags": [
+          "Wellness"
+        ]
+      },
       "post": {
         "callbacks": {},
         "operationId": "PaleeWeb.WellnessController.create_craving",
@@ -204889,6 +205650,43 @@
                         "updated_at": {
                           "format": "date-time",
                           "type": "string"
+                        },
+                        "updates": {
+                          "description": "How it went, oldest first (ADR-970)",
+                          "items": {
+                            "additionalProperties": false,
+                            "description": "One «Δώσε ενημέρωση» answer (ADR-970)",
+                            "properties": {
+                              "at": {
+                                "format": "date-time",
+                                "type": "string"
+                              },
+                              "id": {
+                                "format": "uuid",
+                                "type": "string"
+                              },
+                              "note": {
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "outcome": {
+                                "enum": [
+                                  "ongoing",
+                                  "resisted",
+                                  "ate_off_plan"
+                                ],
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "at",
+                              "outcome"
+                            ],
+                            "title": "CravingUpdate",
+                            "type": "object"
+                          },
+                          "type": "array"
                         }
                       },
                       "required": [
@@ -204898,6 +205696,7 @@
                         "occurred_on",
                         "intensity",
                         "triggers",
+                        "updates",
                         "journal_visibility"
                       ],
                       "type": "object"
@@ -204951,6 +205750,185 @@
           }
         ],
         "summary": "Remove one of your Λιγούρες",
+        "tags": [
+          "Wellness"
+        ]
+      },
+      "get": {
+        "callbacks": {},
+        "operationId": "PaleeWeb.WellnessController.show_craving",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "craving": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "follow_up_at": {
+                          "format": "date-time",
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "id": {
+                          "format": "uuid",
+                          "type": "string"
+                        },
+                        "inserted_at": {
+                          "format": "date-time",
+                          "type": "string"
+                        },
+                        "intensity": {
+                          "maximum": 10,
+                          "minimum": 1,
+                          "type": "integer"
+                        },
+                        "journal_visibility": {
+                          "enum": [
+                            "private",
+                            "coach_can_view",
+                            "coach_reply_requested",
+                            "posted"
+                          ],
+                          "type": "string"
+                        },
+                        "note": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "occurred_at": {
+                          "format": "date-time",
+                          "type": "string"
+                        },
+                        "occurred_on": {
+                          "format": "date",
+                          "type": "string"
+                        },
+                        "occurred_tz": {
+                          "type": "string"
+                        },
+                        "organization_id": {
+                          "format": "uuid",
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "outcome": {
+                          "enum": [
+                            "ongoing",
+                            "resisted",
+                            "ate_off_plan"
+                          ],
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "outcome_at": {
+                          "format": "date-time",
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "support_requested_at": {
+                          "format": "date-time",
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "triggers": {
+                          "items": {
+                            "enum": [
+                              "stress",
+                              "fatigue",
+                              "boredom",
+                              "social",
+                              "hunger",
+                              "other"
+                            ],
+                            "type": "string"
+                          },
+                          "type": "array"
+                        },
+                        "updated_at": {
+                          "format": "date-time",
+                          "type": "string"
+                        },
+                        "updates": {
+                          "description": "How it went, oldest first (ADR-970)",
+                          "items": {
+                            "additionalProperties": false,
+                            "description": "One «Δώσε ενημέρωση» answer (ADR-970)",
+                            "properties": {
+                              "at": {
+                                "format": "date-time",
+                                "type": "string"
+                              },
+                              "id": {
+                                "format": "uuid",
+                                "type": "string"
+                              },
+                              "note": {
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "outcome": {
+                                "enum": [
+                                  "ongoing",
+                                  "resisted",
+                                  "ate_off_plan"
+                                ],
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "at",
+                              "outcome"
+                            ],
+                            "title": "CravingUpdate",
+                            "type": "object"
+                          },
+                          "type": "array"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "occurred_at",
+                        "occurred_tz",
+                        "occurred_on",
+                        "intensity",
+                        "triggers",
+                        "updates",
+                        "journal_visibility"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "craving"
+                  ],
+                  "title": "CravingResponse",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Craving"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "One of your Λιγούρες, with its updates",
         "tags": [
           "Wellness"
         ]
@@ -205123,6 +206101,43 @@
                         "updated_at": {
                           "format": "date-time",
                           "type": "string"
+                        },
+                        "updates": {
+                          "description": "How it went, oldest first (ADR-970)",
+                          "items": {
+                            "additionalProperties": false,
+                            "description": "One «Δώσε ενημέρωση» answer (ADR-970)",
+                            "properties": {
+                              "at": {
+                                "format": "date-time",
+                                "type": "string"
+                              },
+                              "id": {
+                                "format": "uuid",
+                                "type": "string"
+                              },
+                              "note": {
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "outcome": {
+                                "enum": [
+                                  "ongoing",
+                                  "resisted",
+                                  "ate_off_plan"
+                                ],
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "at",
+                              "outcome"
+                            ],
+                            "title": "CravingUpdate",
+                            "type": "object"
+                          },
+                          "type": "array"
                         }
                       },
                       "required": [
@@ -205132,6 +206147,7 @@
                         "occurred_on",
                         "intensity",
                         "triggers",
+                        "updates",
                         "journal_visibility"
                       ],
                       "type": "object"
@@ -205153,7 +206169,430 @@
             "bearerAuth": []
           }
         ],
-        "summary": "Update a Λιγούρα (e.g. how it went)",
+        "summary": "Correct a Λιγούρα; an outcome changed here joins its updates",
+        "tags": [
+          "Wellness"
+        ]
+      }
+    },
+    "/api/me/wellness/cravings/{id}/updates": {
+      "post": {
+        "callbacks": {},
+        "operationId": "PaleeWeb.WellnessController.give_craving_update",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "note": {
+                    "maxLength": 500,
+                    "nullable": true,
+                    "type": "string"
+                  },
+                  "outcome": {
+                    "enum": [
+                      "ongoing",
+                      "resisted",
+                      "ate_off_plan"
+                    ],
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "outcome"
+                ],
+                "title": "CravingUpdateRequest",
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "craving": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "follow_up_at": {
+                          "format": "date-time",
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "id": {
+                          "format": "uuid",
+                          "type": "string"
+                        },
+                        "inserted_at": {
+                          "format": "date-time",
+                          "type": "string"
+                        },
+                        "intensity": {
+                          "maximum": 10,
+                          "minimum": 1,
+                          "type": "integer"
+                        },
+                        "journal_visibility": {
+                          "enum": [
+                            "private",
+                            "coach_can_view",
+                            "coach_reply_requested",
+                            "posted"
+                          ],
+                          "type": "string"
+                        },
+                        "note": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "occurred_at": {
+                          "format": "date-time",
+                          "type": "string"
+                        },
+                        "occurred_on": {
+                          "format": "date",
+                          "type": "string"
+                        },
+                        "occurred_tz": {
+                          "type": "string"
+                        },
+                        "organization_id": {
+                          "format": "uuid",
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "outcome": {
+                          "enum": [
+                            "ongoing",
+                            "resisted",
+                            "ate_off_plan"
+                          ],
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "outcome_at": {
+                          "format": "date-time",
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "support_requested_at": {
+                          "format": "date-time",
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "triggers": {
+                          "items": {
+                            "enum": [
+                              "stress",
+                              "fatigue",
+                              "boredom",
+                              "social",
+                              "hunger",
+                              "other"
+                            ],
+                            "type": "string"
+                          },
+                          "type": "array"
+                        },
+                        "updated_at": {
+                          "format": "date-time",
+                          "type": "string"
+                        },
+                        "updates": {
+                          "description": "How it went, oldest first (ADR-970)",
+                          "items": {
+                            "additionalProperties": false,
+                            "description": "One «Δώσε ενημέρωση» answer (ADR-970)",
+                            "properties": {
+                              "at": {
+                                "format": "date-time",
+                                "type": "string"
+                              },
+                              "id": {
+                                "format": "uuid",
+                                "type": "string"
+                              },
+                              "note": {
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "outcome": {
+                                "enum": [
+                                  "ongoing",
+                                  "resisted",
+                                  "ate_off_plan"
+                                ],
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "at",
+                              "outcome"
+                            ],
+                            "title": "CravingUpdate",
+                            "type": "object"
+                          },
+                          "type": "array"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "occurred_at",
+                        "occurred_tz",
+                        "occurred_on",
+                        "intensity",
+                        "triggers",
+                        "updates",
+                        "journal_visibility"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "craving"
+                  ],
+                  "title": "CravingResponse",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Craving"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "«Δώσε ενημέρωση»: how a Λιγούρα went (ADR-970)",
+        "tags": [
+          "Wellness"
+        ]
+      }
+    },
+    "/api/me/wellness/cravings/{id}/updates/{update_id}": {
+      "patch": {
+        "callbacks": {},
+        "operationId": "PaleeWeb.WellnessController.annotate_craving_update",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "update_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "note": {
+                    "maxLength": 500,
+                    "nullable": true,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "note"
+                ],
+                "title": "CravingUpdateNoteRequest",
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "craving": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "follow_up_at": {
+                          "format": "date-time",
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "id": {
+                          "format": "uuid",
+                          "type": "string"
+                        },
+                        "inserted_at": {
+                          "format": "date-time",
+                          "type": "string"
+                        },
+                        "intensity": {
+                          "maximum": 10,
+                          "minimum": 1,
+                          "type": "integer"
+                        },
+                        "journal_visibility": {
+                          "enum": [
+                            "private",
+                            "coach_can_view",
+                            "coach_reply_requested",
+                            "posted"
+                          ],
+                          "type": "string"
+                        },
+                        "note": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "occurred_at": {
+                          "format": "date-time",
+                          "type": "string"
+                        },
+                        "occurred_on": {
+                          "format": "date",
+                          "type": "string"
+                        },
+                        "occurred_tz": {
+                          "type": "string"
+                        },
+                        "organization_id": {
+                          "format": "uuid",
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "outcome": {
+                          "enum": [
+                            "ongoing",
+                            "resisted",
+                            "ate_off_plan"
+                          ],
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "outcome_at": {
+                          "format": "date-time",
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "support_requested_at": {
+                          "format": "date-time",
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "triggers": {
+                          "items": {
+                            "enum": [
+                              "stress",
+                              "fatigue",
+                              "boredom",
+                              "social",
+                              "hunger",
+                              "other"
+                            ],
+                            "type": "string"
+                          },
+                          "type": "array"
+                        },
+                        "updated_at": {
+                          "format": "date-time",
+                          "type": "string"
+                        },
+                        "updates": {
+                          "description": "How it went, oldest first (ADR-970)",
+                          "items": {
+                            "additionalProperties": false,
+                            "description": "One «Δώσε ενημέρωση» answer (ADR-970)",
+                            "properties": {
+                              "at": {
+                                "format": "date-time",
+                                "type": "string"
+                              },
+                              "id": {
+                                "format": "uuid",
+                                "type": "string"
+                              },
+                              "note": {
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "outcome": {
+                                "enum": [
+                                  "ongoing",
+                                  "resisted",
+                                  "ate_off_plan"
+                                ],
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "at",
+                              "outcome"
+                            ],
+                            "title": "CravingUpdate",
+                            "type": "object"
+                          },
+                          "type": "array"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "occurred_at",
+                        "occurred_tz",
+                        "occurred_on",
+                        "intensity",
+                        "triggers",
+                        "updates",
+                        "journal_visibility"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "craving"
+                  ],
+                  "title": "CravingResponse",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Craving"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Add or change the line of one update of a Λιγούρα",
         "tags": [
           "Wellness"
         ]
@@ -205653,6 +207092,43 @@
                                   "updated_at": {
                                     "format": "date-time",
                                     "type": "string"
+                                  },
+                                  "updates": {
+                                    "description": "How it went, oldest first (ADR-970)",
+                                    "items": {
+                                      "additionalProperties": false,
+                                      "description": "One «Δώσε ενημέρωση» answer (ADR-970)",
+                                      "properties": {
+                                        "at": {
+                                          "format": "date-time",
+                                          "type": "string"
+                                        },
+                                        "id": {
+                                          "format": "uuid",
+                                          "type": "string"
+                                        },
+                                        "note": {
+                                          "nullable": true,
+                                          "type": "string"
+                                        },
+                                        "outcome": {
+                                          "enum": [
+                                            "ongoing",
+                                            "resisted",
+                                            "ate_off_plan"
+                                          ],
+                                          "type": "string"
+                                        }
+                                      },
+                                      "required": [
+                                        "id",
+                                        "at",
+                                        "outcome"
+                                      ],
+                                      "title": "CravingUpdate",
+                                      "type": "object"
+                                    },
+                                    "type": "array"
                                   }
                                 },
                                 "required": [
@@ -205662,6 +207138,7 @@
                                   "occurred_on",
                                   "intensity",
                                   "triggers",
+                                  "updates",
                                   "journal_visibility"
                                 ],
                                 "type": "object"

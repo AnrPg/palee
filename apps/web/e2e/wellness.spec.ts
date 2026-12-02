@@ -58,6 +58,7 @@ const craving = {
   occurred_on: today,
   occurred_tz: "UTC",
   journal_visibility: "private",
+  updates: [],
 };
 
 function overview(options: { consented?: boolean; waterMl?: number; withPlan?: boolean } = {}) {
@@ -246,18 +247,18 @@ test.describe("Ευεξία", () => {
     await expect(page.getByText("2 of 8 glasses")).toBeVisible();
   });
 
-  test("Νέα καταχώρηση › Λιγούρα opens the sheet and saves without an outcome", async ({ page }) => {
+  test("Νέα καταχώρηση › Λιγούρα opens «New craving» and logs it without an outcome", async ({ page }) => {
     await common(page, () => overview());
     const logged = page.waitForRequest((request) => request.url().endsWith("/me/wellness/cravings") && request.method() === "POST");
     await page.route("**/api/me/wellness/cravings", (route) => route.fulfill(json({ craving })));
 
     await page.goto("/journal/wellbeing?craving=new");
-    const sheet = page.getByRole("dialog", { name: "Craving" });
+    const sheet = page.getByRole("dialog", { name: "New craving" });
     await expect(sheet).toBeVisible();
     await expect(sheet.getByText("Only you see this.", { exact: false })).toBeVisible();
     await sheet.getByRole("button", { name: "8", exact: true }).click();
     await sheet.getByRole("button", { name: "Boredom" }).click();
-    await sheet.getByRole("button", { name: "Save" }).click();
+    await sheet.getByRole("button", { name: "Log it" }).click();
 
     const body = bodyOf(await logged);
     expect(body).toMatchObject({ intensity: 8, triggers: ["boredom"] });
@@ -265,18 +266,77 @@ test.describe("Ευεξία", () => {
     await expect(sheet).toBeHidden();
   });
 
-  test("«How did it go?» opens the open craving and records the outcome", async ({ page }) => {
+  test("the «How did it go?» push opens the update screen; one tap records it and a line can follow", async ({ page }) => {
     await common(page, () => overview());
-    const updated = page.waitForRequest((request) => request.url().endsWith("/me/wellness/cravings/craving-1") && request.method() === "PATCH");
-    await page.route("**/api/me/wellness/cravings/craving-1", (route) => route.fulfill(json({ craving: { ...craving, outcome: "resisted" } })));
+    const update = { id: "update-1", at: new Date().toISOString(), outcome: "resisted", note: null };
+    await page.route("**/api/me/wellness/cravings/craving-1", (route) => route.fulfill(json({ craving })));
+    const given = page.waitForRequest((request) => request.url().endsWith("/me/wellness/cravings/craving-1/updates") && request.method() === "POST");
+    await page.route("**/api/me/wellness/cravings/craving-1/updates", (route) =>
+      route.fulfill(json({ craving: { ...craving, outcome: "resisted", updates: [update] } })),
+    );
+    const noted = page.waitForRequest((request) => request.url().endsWith("/updates/update-1") && request.method() === "PATCH");
+    await page.route("**/api/me/wellness/cravings/craving-1/updates/update-1", (route) =>
+      route.fulfill(json({ craving: { ...craving, outcome: "resisted", updates: [{ ...update, note: "a tea" }] } })),
+    );
 
     await page.goto("/journal/wellbeing?craving=craving-1");
-    const sheet = page.getByRole("dialog");
+    const sheet = page.getByRole("dialog", { name: "How did it go?" });
     await expect(sheet).toBeVisible();
-    await sheet.getByRole("radio", { name: "I got past it" }).click();
-    await sheet.getByRole("button", { name: "Save" }).click();
+    await expect(sheet.getByTestId("craving-summary")).toContainText("Intensity 7/10");
+    await expect(sheet.getByRole("button", { name: "Save" })).toHaveCount(0);
+    await sheet.getByRole("button", { name: "I got past it" }).click();
+    expect(bodyOf(await given)).toEqual({ outcome: "resisted" });
 
-    expect(bodyOf(await updated)).toMatchObject({ outcome: "resisted" });
+    const done = page.getByRole("dialog", { name: "Update saved" });
+    await expect(done).toBeVisible();
+    await done.getByLabel("Anything to add? (optional)").fill("a tea");
+    await done.getByRole("button", { name: "Add", exact: true }).click();
+    expect(bodyOf(await noted)).toEqual({ note: "a tea" });
+    await expect(done.getByText("Note saved.")).toBeVisible();
+  });
+
+  test("Craving history lists every craving; one opens its card with the timeline, then «Correct details»", async ({ page }) => {
+    await common(page, () => overview());
+    const settled = {
+      ...craving,
+      id: "craving-2",
+      outcome: "resisted",
+      note: "chocolate",
+      updates: [{ id: "u-2", at: new Date().toISOString(), outcome: "resisted", note: "a walk" }],
+    };
+    const asked = page.waitForRequest((request) => request.url().includes("/me/wellness/cravings?") && request.method() === "GET");
+    await page.route("**/api/me/wellness/cravings?**", (route) =>
+      route.fulfill(
+        json({
+          cravings: [craving, settled],
+          next_cursor: null,
+          summary: { from: today, to: today, count: 2, resisted: 1, ate_off_plan: 0, open: 1, top_trigger: "stress" },
+        }),
+      ),
+    );
+
+    await page.goto("/journal/wellbeing");
+    await page.getByTestId("craving-history-open").click();
+    const history = page.getByRole("dialog", { name: "Craving history" });
+    await expect(history).toBeVisible();
+    const query = new URL((await asked).url()).searchParams;
+    expect(query.get("filter")).toBe("all");
+    expect(query.get("summary_to")).toBe(today);
+    await expect(history.getByTestId("craving-summary-line")).toHaveText("30 days: 2 cravings · got past 1 · most often: Stress");
+    await expect(history.getByTestId("craving-row")).toHaveCount(2);
+    await expect(history.getByRole("button", { name: "Give an update" })).toHaveCount(1);
+
+    await history.getByTestId("craving-row").nth(1).getByRole("button").first().click();
+    const card = page.getByRole("dialog", { name: "Craving" });
+    await expect(card).toBeVisible();
+    await expect(card.getByTestId("craving-timeline")).toContainText("I got past it · «a walk»");
+    await expect(card.getByRole("button", { name: "Give an update" })).toHaveCount(0);
+    await card.getByRole("button", { name: "Correct details" }).click();
+
+    const fix = page.getByRole("dialog", { name: "Correct craving" });
+    await expect(fix).toBeVisible();
+    await expect(fix.getByRole("radiogroup")).toHaveCount(0);
+    await expect(fix.getByRole("button", { name: "Save changes" })).toBeVisible();
   });
 
   test("the coach's plan shows hand portions and never calories", async ({ page }) => {

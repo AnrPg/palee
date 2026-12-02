@@ -48,12 +48,12 @@ defmodule Palee.Application.WellnessNudges do
           :ok
 
         true ->
-          {:ok, _craving} = Wellness.mark_followed_up(craving, now)
+          {:ok, marked} = Wellness.mark_followed_up(craving, now)
 
           Notifications.dispatch_event(:craving_follow_up, %{
             user_id: user_id,
             craving_id: craving.id,
-            dedupe_key: NudgePolicy.follow_up_dedupe_key(craving.id)
+            dedupe_key: NudgePolicy.follow_up_dedupe_key(craving.id, marked.follow_ups_sent)
           })
       end
     end)

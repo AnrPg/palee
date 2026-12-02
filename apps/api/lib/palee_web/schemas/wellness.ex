@@ -52,6 +52,22 @@ defmodule PaleeWeb.Schemas.Wellness do
     additionalProperties: false
   }
 
+  @outcome %Schema{type: :string, enum: ["ongoing", "resisted", "ate_off_plan"]}
+
+  @craving_update %Schema{
+    title: "CravingUpdate",
+    type: :object,
+    description: "One «Δώσε ενημέρωση» answer (ADR-970)",
+    properties: %{
+      id: @uuid,
+      at: @datetime,
+      outcome: @outcome,
+      note: %Schema{type: :string, nullable: true}
+    },
+    required: [:id, :at, :outcome],
+    additionalProperties: false
+  }
+
   @craving %Schema{
     type: :object,
     properties: %{
@@ -76,6 +92,11 @@ defmodule PaleeWeb.Schemas.Wellness do
       note: %Schema{type: :string, nullable: true},
       support_requested_at: %Schema{type: :string, format: :"date-time", nullable: true},
       follow_up_at: %Schema{type: :string, format: :"date-time", nullable: true},
+      updates: %Schema{
+        type: :array,
+        items: @craving_update,
+        description: "How it went, oldest first (ADR-970)"
+      },
       organization_id: %Schema{type: :string, format: :uuid, nullable: true},
       journal_visibility: %Schema{type: :string, enum: @rungs},
       inserted_at: @datetime,
@@ -88,6 +109,7 @@ defmodule PaleeWeb.Schemas.Wellness do
       :occurred_on,
       :intensity,
       :triggers,
+      :updates,
       :journal_visibility
     ],
     additionalProperties: false
@@ -342,6 +364,63 @@ defmodule PaleeWeb.Schemas.Wellness do
           note: %Schema{type: :string, maxLength: 500, nullable: true},
           support_requested: %Schema{type: :boolean}
         })
+    }
+  end
+
+  def craving_update_request do
+    %Schema{
+      title: "CravingUpdateRequest",
+      type: :object,
+      properties: %{
+        outcome: @outcome,
+        note: %Schema{type: :string, maxLength: 500, nullable: true}
+      },
+      required: [:outcome],
+      additionalProperties: false
+    }
+  end
+
+  def craving_update_note_request do
+    %Schema{
+      title: "CravingUpdateNoteRequest",
+      type: :object,
+      properties: %{note: %Schema{type: :string, maxLength: 500, nullable: true}},
+      required: [:note],
+      additionalProperties: false
+    }
+  end
+
+  def craving_history do
+    %Schema{
+      title: "CravingHistory",
+      type: :object,
+      properties: %{
+        cravings: %Schema{type: :array, items: @craving},
+        next_cursor: %Schema{type: :string, nullable: true},
+        summary: %Schema{
+          title: "CravingSummary",
+          type: :object,
+          nullable: true,
+          description: "Only on the first page, when summary_from and summary_to are given",
+          properties: %{
+            from: @date,
+            to: @date,
+            count: %Schema{type: :integer},
+            resisted: %Schema{type: :integer},
+            ate_off_plan: %Schema{type: :integer},
+            open: %Schema{type: :integer},
+            top_trigger: %Schema{
+              type: :string,
+              nullable: true,
+              enum: ["stress", "fatigue", "boredom", "social", "hunger", "other"]
+            }
+          },
+          required: [:from, :to, :count, :resisted, :ate_off_plan, :open, :top_trigger],
+          additionalProperties: false
+        }
+      },
+      required: [:cravings, :next_cursor, :summary],
+      additionalProperties: false
     }
   end
 

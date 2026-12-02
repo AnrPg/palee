@@ -1,7 +1,9 @@
 defmodule Palee.Application.ChangeCraving do
   @moduledoc """
-  The member updates a craving (most often its outcome, after «Πώς πήγε;») or
-  removes it (ADR-159 §3). Settling the outcome cancels a pending follow-up.
+  The member corrects a craving («Διόρθωσε στοιχεία») or removes it (ADR-159
+  §3). «Δώσε ενημέρωση» is `Palee.Application.GiveCravingUpdate`; an outcome
+  changed here still joins the craving's timeline the same way (ADR-970), so
+  older clients and the timeline never disagree.
   """
 
   alias Palee.Application.{BroadcastUserSync, LogCraving, WellnessConsent, WellnessInput}
@@ -22,14 +24,19 @@ defmodule Palee.Application.ChangeCraving do
     with %{} = craving <- Wellness.get_craving(id, user_id) || {:error, :not_found},
          {:ok, fields} <- LogCraving.fields(params, now, craving),
          {:ok, occurrence} <- occurrence(craving, params, now),
-         attrs =
-           fields
-           |> Map.merge(occurrence)
-           |> Map.put(:follow_up_at, follow_up(craving, fields.outcome, now)),
-         {:ok, changed} <- Wellness.change_craving(craving, attrs) do
+         {:ok, outcome_fields, updates} <- outcome(craving, fields.outcome, now),
+         attrs = fields |> Map.merge(occurrence) |> Map.merge(outcome_fields),
+         {:ok, changed} <- Wellness.change_craving(craving, attrs, updates) do
       {:ok, changed, craving.support_requested_at}
     end
   end
+
+  # An unchanged outcome keeps the timeline and the follow-up as they are.
+  defp outcome(%{outcome: outcome}, outcome, _now), do: {:ok, %{}, nil}
+  defp outcome(_craving, nil, _now), do: {:ok, %{}, nil}
+
+  defp outcome(craving, outcome, now),
+    do: Wellness.give_craving_update(craving, outcome, nil, now)
 
   def delete(%{user_id: user_id} = context, id, now \\ DateTime.utc_now()) do
     now = WellnessInput.usec(now)
@@ -52,13 +59,6 @@ defmodule Palee.Application.ChangeCraving do
       now
     )
   end
-
-  # The follow-up stays as first planned while the craving is ongoing, and
-  # is dropped once the member says how it went.
-  defp follow_up(craving, outcome, now) when outcome in [nil, "ongoing"],
-    do: craving.follow_up_at || Wellness.craving_follow_up_at(outcome, now)
-
-  defp follow_up(_craving, _outcome, _now), do: nil
 
   defp broadcast({:ok, craving} = result, user_id, reason) do
     BroadcastUserSync.for_user(user_id, ["my_wellbeing"],

@@ -21,6 +21,10 @@ export type MealPhoto = WellnessOverview["photos"][string];
 export type WellnessEntryRequest = components["schemas"]["WellnessEntryRequest"];
 export type WellnessEntryChange = components["schemas"]["WellnessEntryChangeRequest"];
 export type CravingRequest = components["schemas"]["CravingRequest"];
+export type CravingUpdate = components["schemas"]["CravingUpdate"];
+export type CravingHistory = components["schemas"]["CravingHistory"];
+export type CravingSummary = NonNullable<CravingHistory["summary"]>;
+export type CravingHistoryFilter = "all" | "open" | "resisted" | "ate_off_plan";
 export type WellnessPreferencesRequest = components["schemas"]["WellnessPreferencesRequest"];
 export type WellnessExport = components["schemas"]["WellnessExport"];
 export type MediaUpload = components["schemas"]["MediaUpload"];
@@ -31,6 +35,9 @@ export const WELLNESS_KEY = ["my", "wellness"] as const;
 export const WELLNESS_ITEMS: WellnessItem[] = ["water", "sleep", "meals", "plan", "mood"];
 export const CRAVING_TRIGGERS: CravingTrigger[] = ["stress", "fatigue", "boredom", "social", "hunger", "other"];
 export const CRAVING_OUTCOMES: CravingOutcome[] = ["resisted", "ate_off_plan", "ongoing"];
+export const CRAVING_HISTORY_FILTERS: CravingHistoryFilter[] = ["all", "open", "resisted", "ate_off_plan"];
+/** «Ιστορικό λιγούρας» and one craving live under the wellness key, so a refresh covers them. */
+export const CRAVINGS_KEY = [...WELLNESS_KEY, "cravings"] as const;
 export const PORTION_KEYS = ["protein", "carbs", "veg", "fat"] as const;
 export type PortionKey = (typeof PORTION_KEYS)[number];
 
@@ -85,6 +92,44 @@ export async function updateCraving(token: string, id: string, body: CravingRequ
     body,
   });
   return data.craving;
+}
+
+/** «Ιστορικό λιγούρας» (ADR-970): newest first; the first page can carry a summary of a period. */
+export function fetchCravingHistory(
+  token: string,
+  options: { filter: CravingHistoryFilter; cursor?: string | null; summary?: { from: string; to: string } | null },
+) {
+  const params = new URLSearchParams({ filter: options.filter });
+  if (options.cursor) params.set("cursor", options.cursor);
+  if (options.summary) {
+    params.set("summary_from", options.summary.from);
+    params.set("summary_to", options.summary.to);
+  }
+  return apiRequest<CravingHistory>(`/me/wellness/cravings?${params.toString()}`, { token });
+}
+
+export async function fetchCraving(token: string, id: string) {
+  const data = await apiRequest<{ craving: Craving }>(`/me/wellness/cravings/${encodeURIComponent(id)}`, { token });
+  return requiredField(data.craving, "craving");
+}
+
+/** «Δώσε ενημέρωση» (ADR-970): how it went, kept on the craving's timeline. */
+export async function giveCravingUpdate(token: string, id: string, body: { outcome: CravingOutcome; note?: string | null }) {
+  const data = await apiRequest<{ craving: Craving }>(`/me/wellness/cravings/${id}/updates`, {
+    method: "POST",
+    token,
+    body,
+  });
+  return requiredField(data.craving, "craving");
+}
+
+export async function annotateCravingUpdate(token: string, id: string, updateId: string, note: string | null) {
+  const data = await apiRequest<{ craving: Craving }>(`/me/wellness/cravings/${id}/updates/${updateId}`, {
+    method: "PATCH",
+    token,
+    body: { note },
+  });
+  return requiredField(data.craving, "craving");
 }
 
 export function deleteCraving(token: string, id: string) {

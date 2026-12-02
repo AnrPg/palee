@@ -5,7 +5,9 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useFormatter, useTranslations } from "next-intl";
 
 import {
+  CRAVINGS_KEY,
   deleteWellnessEntry,
+  fetchCraving,
   fetchWellness,
   logWellnessEntry,
   WELLNESS_KEY,
@@ -23,7 +25,14 @@ import { useSession } from "@/components/session-provider";
 import { useUiTranslations } from "@/i18n/ui";
 
 import { WellnessConsentCard, WellnessCustomizeSheet } from "./WellnessSettings";
-import { CravingSheet, HowDidItGo, MealSheet, SleepSheet } from "./WellnessForms";
+import { MealSheet, SleepSheet } from "./WellnessForms";
+import {
+  CravingDetailSheet,
+  CravingFormSheet,
+  CravingHistorySheet,
+  CravingRow,
+  CravingUpdateSheet,
+} from "./CravingSheets";
 import { wellnessErrorMessage } from "./wellness-errors";
 import {
   addDays,
@@ -60,7 +69,11 @@ function slotFit(meal: WellnessEntry | null | undefined, slot: MealSlot | null):
 type Sheet =
   | { kind: "sleep" }
   | { kind: "meal"; slot: MealSlot | null; meal: WellnessEntry | null }
-  | { kind: "craving"; craving: Craving | null }
+  | { kind: "craving-new" }
+  | { kind: "craving"; craving: Craving }
+  | { kind: "craving-fix"; craving: Craving }
+  | { kind: "craving-update"; craving: Craving }
+  | { kind: "craving-history" }
   | { kind: "customize" };
 
 /** The window one request covers: the shown week and the last 7 days. */
@@ -137,12 +150,21 @@ export function WellnessPanel({ initialCraving }: { initialCraving?: string | nu
     return () => clearTimeout(timer);
   }, [undo]);
 
-  // A «Πώς πήγε;» notification or Νέα καταχώρηση › Λιγούρα opens the sheet once.
+  // Νέα καταχώρηση › Λιγούρα opens «Νέα λιγούρα» once. A «Πώς πήγε;»
+  // notification names a craving, read on its own (it may be older than the
+  // shown week): still open, it opens «Πώς πήγε;»; settled, its card (ADR-970).
+  const linkedId = initialCraving && initialCraving !== "new" && !initialSeen ? initialCraving : null;
+  const linked = useQuery({
+    queryKey: [...CRAVINGS_KEY, "one", linkedId],
+    enabled: Boolean(tokens?.access_token && linkedId),
+    queryFn: () => fetchCraving(tokens!.access_token, linkedId!),
+  });
   const initialSheet: Sheet | null = (() => {
     if (initialSeen || !data || !initialCraving) return null;
-    if (initialCraving === "new") return { kind: "craving", craving: null };
-    const craving = data.cravings.find((entry) => entry.id === initialCraving);
-    return craving ? { kind: "craving", craving } : null;
+    if (initialCraving === "new") return { kind: "craving-new" };
+    const craving = linked.data;
+    if (!craving) return null;
+    return openCraving(craving) ? { kind: "craving-update", craving } : { kind: "craving", craving };
   })();
   const sheet = chosen ?? initialSheet;
   const setSheet = (next: Sheet | null) => {
@@ -161,6 +183,7 @@ export function WellnessPanel({ initialCraving }: { initialCraving?: string | nu
   if (!data.consented) return <WellnessConsentCard preferences={data.preferences} onDone={refresh} />;
 
   const summary = data.days.find((entry) => entry.date === day);
+  const water = data.preferences.hidden_items.includes("water") ? null : () => addGlass.mutate();
   const plan = data.plans[0] ?? null;
   const items = visibleItems(data.preferences).filter((item) => item !== "plan" || plan);
   const dayCravings = cravingsOn(data.cravings, day);
@@ -239,9 +262,10 @@ export function WellnessPanel({ initialCraving }: { initialCraving?: string | nu
           <li className="col-span-2">
             <CravingTile
               cravings={dayCravings}
-              onNew={() => setSheet({ kind: "craving", craving: null })}
+              onNew={() => setSheet({ kind: "craving-new" })}
               onOpen={(craving) => setSheet({ kind: "craving", craving })}
-              onAnswered={refresh}
+              onUpdate={(craving) => setSheet({ kind: "craving-update", craving })}
+              onHistory={() => setSheet({ kind: "craving-history" })}
             />
           </li>
         </ul>
@@ -304,15 +328,45 @@ export function WellnessPanel({ initialCraving }: { initialCraving?: string | nu
           }}
         />
       ) : null}
+      {sheet?.kind === "craving-new" || sheet?.kind === "craving-fix" ? (
+        <CravingFormSheet
+          craving={sheet.kind === "craving-fix" ? sheet.craving : null}
+          onClose={() => setSheet(sheet.kind === "craving-fix" ? { kind: "craving", craving: sheet.craving } : null)}
+          onSaved={(saved) => {
+            setSheet(sheet.kind === "craving-fix" ? { kind: "craving", craving: saved } : null);
+            refresh();
+          }}
+          onWater={water}
+        />
+      ) : null}
       {sheet?.kind === "craving" ? (
-        <CravingSheet
+        <CravingDetailSheet
+          key={sheet.craving.id}
           craving={sheet.craving}
           onClose={() => setSheet(null)}
-          onSaved={() => {
+          onUpdate={() => setSheet({ kind: "craving-update", craving: sheet.craving })}
+          onFix={() => setSheet({ kind: "craving-fix", craving: sheet.craving })}
+          onDeleted={() => {
             setSheet(null);
             refresh();
           }}
-          onWater={data.preferences.hidden_items.includes("water") ? null : () => addGlass.mutate()}
+        />
+      ) : null}
+      {sheet?.kind === "craving-update" ? (
+        <CravingUpdateSheet
+          key={sheet.craving.id}
+          craving={sheet.craving}
+          onClose={() => setSheet(null)}
+          onChanged={refresh}
+          onHistory={() => setSheet({ kind: "craving-history" })}
+          onWater={water}
+        />
+      ) : null}
+      {sheet?.kind === "craving-history" ? (
+        <CravingHistorySheet
+          onClose={() => setSheet(null)}
+          onOpen={(craving) => setSheet({ kind: "craving", craving })}
+          onUpdate={(craving) => setSheet({ kind: "craving-update", craving })}
         />
       ) : null}
       {sheet?.kind === "customize" ? (
@@ -714,39 +768,56 @@ function MoodTile({ mood, isToday }: { mood: WellnessDay["mood"] | null; isToday
   );
 }
 
+/**
+ * The Λιγούρα tile: a new one on top, then every craving of the day (open
+ * ones with «Δώσε ενημέρωση», settled ones with how they went), and
+ * «Ιστορικό» for all of them (ADR-970).
+ */
 function CravingTile({
   cravings,
   onNew,
   onOpen,
-  onAnswered,
+  onUpdate,
+  onHistory,
 }: {
   cravings: Craving[];
   onNew: () => void;
   onOpen: (craving: Craving) => void;
-  onAnswered: () => void;
+  onUpdate: (craving: Craving) => void;
+  onHistory: () => void;
 }) {
   const t = useTranslations("MemberApp.wellness");
-  const open = cravings.filter(openCraving);
+  const newestFirst = [...cravings].sort((a, b) => b.occurred_at.localeCompare(a.occurred_at));
   return (
     <div className="flex flex-col gap-3 rounded-2xl p-4" style={{ background: "var(--panel-raised)", border: "1px solid var(--border)" }}>
-      <button type="button" onClick={onNew} className="flex items-center justify-between gap-3 text-start" data-testid="craving-open">
-        <span>
-          <span className="block text-xs font-bold uppercase tracking-[0.14em]" style={{ color: "var(--series-5)" }}>{t("item.cravings")}</span>
-          <span className="block text-base font-extrabold" style={{ color: "var(--text)" }}>{t("craving.tileTitle")}</span>
-          <span className="block text-xs" style={{ color: "var(--dim)" }}>
-            {cravings.length ? t("craving.count", { count: cravings.length }) : t("craving.tileHint")}
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <button type="button" onClick={onNew} className="flex min-w-0 flex-1 items-center justify-between gap-3 text-start" data-testid="craving-open">
+          <span>
+            <span className="block text-xs font-bold uppercase tracking-[0.14em]" style={{ color: "var(--series-5)" }}>{t("item.cravings")}</span>
+            <span className="block text-base font-extrabold" style={{ color: "var(--text)" }}>{t("craving.tileTitle")}</span>
+            <span className="block text-xs" style={{ color: "var(--dim)" }}>
+              {cravings.length ? t("craving.count", { count: cravings.length }) : t("craving.tileHint")}
+            </span>
           </span>
-        </span>
-        <span aria-hidden="true" style={{ color: "var(--dim)" }}>›</span>
-      </button>
-      {open.map((craving) => (
-        <div key={craving.id} className="flex flex-col gap-2">
-          <HowDidItGo craving={craving} onSaved={onAnswered} />
-          <button type="button" onClick={() => onOpen(craving)} className="min-h-11 self-start text-xs font-semibold" style={{ color: "var(--primary)" }}>
-            {t("craving.edit")}
-          </button>
-        </div>
-      ))}
+          <span aria-hidden="true" style={{ color: "var(--dim)" }}>+</span>
+        </button>
+        <button
+          type="button"
+          onClick={onHistory}
+          className="min-h-11 shrink-0 text-xs font-semibold"
+          style={{ color: "var(--primary)" }}
+          data-testid="craving-history-open"
+        >
+          {t("craving.history")} ›
+        </button>
+      </div>
+      {newestFirst.length ? (
+        <ul className="flex flex-col gap-1.5">
+          {newestFirst.map((craving) => (
+            <CravingRow key={craving.id} craving={craving} onOpen={onOpen} onUpdate={onUpdate} />
+          ))}
+        </ul>
+      ) : null}
     </div>
   );
 }

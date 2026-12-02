@@ -118,8 +118,33 @@ defmodule Palee.Infrastructure.Wellness.EctoWellnessStore do
   end
 
   @impl true
-  def change_craving(%Craving{} = craving, attrs),
-    do: craving |> Craving.change_changeset(attrs) |> Repo.update()
+  def change_craving(%Craving{} = craving, attrs, updates),
+    do: craving |> Craving.change_changeset(attrs, updates) |> Repo.update()
+
+  @impl true
+  def record_craving_update(%Craving{} = craving, changes, updates),
+    do: craving |> Craving.update_changeset(changes, updates) |> Repo.update()
+
+  # ADR-970: the member's own cravings, newest first, keyset-paged on
+  # (occurred_at, id) with the journal's cursor; served by the
+  # (user_id, occurred_at) index.
+  @impl true
+  def list_craving_history(user_id, bound, limit, filter) do
+    Craving
+    |> where([c], c.user_id == ^user_id and is_nil(c.deleted_at))
+    |> history_filter(filter)
+    |> FeedBound.apply(:occurred_at, bound)
+    |> order_by([c], desc: c.occurred_at, desc: c.id)
+    |> limit(^limit)
+    |> Repo.all()
+  end
+
+  defp history_filter(query, "all"), do: query
+
+  defp history_filter(query, "open"),
+    do: where(query, [c], is_nil(c.outcome) or c.outcome == "ongoing")
+
+  defp history_filter(query, outcome), do: where(query, [c], c.outcome == ^outcome)
 
   @impl true
   def set_craving_visibility(%Craving{} = craving, rung),

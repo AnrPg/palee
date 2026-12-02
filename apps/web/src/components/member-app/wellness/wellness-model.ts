@@ -230,3 +230,26 @@ export function portionsFromGrams(grams: Partial<Record<"protein_grams" | "carbs
     }),
   ) as Partial<Record<PortionKey, number>>;
 }
+
+/** «Ιστορικό λιγούρας» (ADR-970): the cravings of a page by local day, in the order given (newest first). */
+export function cravingsByDay(cravings: Craving[]): { date: string; cravings: Craving[] }[] {
+  const days: { date: string; cravings: Craving[] }[] = [];
+  for (const craving of cravings) {
+    const last = days[days.length - 1];
+    if (last && last.date === craving.occurred_on) last.cravings.push(craving);
+    else days.push({ date: craving.occurred_on, cravings: [craving] });
+  }
+  return days;
+}
+
+/** The history's summary period: the last 30 local days, today included. */
+export const CRAVING_SUMMARY_DAYS = 30;
+export function cravingSummaryWindow(today: string) {
+  return { from: addDays(today, -(CRAVING_SUMMARY_DAYS - 1)), to: today };
+}
+
+/** The «Πώς πήγε;» still to come for an open craving, if any (ADR-970). */
+export function pendingFollowUp(craving: Craving, now: Date): string | null {
+  if (!openCraving(craving) || !craving.follow_up_at) return null;
+  return new Date(craving.follow_up_at).getTime() > now.getTime() ? craving.follow_up_at : null;
+}

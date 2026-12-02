@@ -35,6 +35,16 @@ defmodule Palee.Wellness do
   defdelegate craving_outcomes(), to: CravingPolicy, as: :outcomes
   defdelegate normalize_craving_triggers(triggers), to: CravingPolicy, as: :normalize_triggers
   defdelegate craving_follow_up_at(outcome, now), to: CravingPolicy, as: :follow_up_at
+  defdelegate craving_follow_up(craving, outcome, now), to: CravingPolicy, as: :follow_up
+
+  defdelegate give_craving_update(craving, outcome, note, now),
+    to: CravingPolicy,
+    as: :give_update
+
+  defdelegate annotate_craving_update(craving, id, note), to: CravingPolicy, as: :annotate_update
+  defdelegate craving_history_filter(filter), to: CravingPolicy, as: :history_filter
+  defdelegate craving_history_limit(limit), to: CravingPolicy, as: :history_limit
+  defdelegate craving_summary(cravings), to: CravingPolicy, as: :summary
   defdelegate meal_slots(), to: Meal, as: :slots
   defdelegate meal_plan_fits(), to: Meal, as: :plan_fits
   defdelegate meal_portions(), to: Meal, as: :portion_keys
@@ -58,7 +68,12 @@ defmodule Palee.Wellness do
   defdelegate list_craving_items(user_id, bound, limit, scope), to: WellnessStore
   defdelegate insert_craving(attrs), to: WellnessStore
   defdelegate get_craving(id, user_id), to: WellnessStore
-  defdelegate change_craving(craving, attrs), to: WellnessStore
+
+  def change_craving(craving, attrs, updates \\ nil),
+    do: WellnessStore.change_craving(craving, attrs, updates)
+
+  defdelegate record_craving_update(craving, changes, updates), to: WellnessStore
+  defdelegate list_craving_history(user_id, bound, limit, filter), to: WellnessStore
   defdelegate set_craving_visibility(craving, rung), to: WellnessStore
   defdelegate delete_craving(craving, now), to: WellnessStore
   defdelegate list_cravings(user_id, from, to), to: WellnessStore

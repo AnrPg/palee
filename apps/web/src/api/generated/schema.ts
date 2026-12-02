@@ -5236,7 +5236,8 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /** «Ιστορικό λιγούρας»: your cravings, newest first, a page at a time (ADR-970) */
+        get: operations["PaleeWeb.WellnessController.craving_history"];
         put?: never;
         /** Log a Λιγούρα */
         post: operations["PaleeWeb.WellnessController.create_craving"];
@@ -5253,15 +5254,50 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /** One of your Λιγούρες, with its updates */
+        get: operations["PaleeWeb.WellnessController.show_craving"];
         put?: never;
         post?: never;
         /** Remove one of your Λιγούρες */
         delete: operations["PaleeWeb.WellnessController.delete_craving"];
         options?: never;
         head?: never;
-        /** Update a Λιγούρα (e.g. how it went) */
+        /** Correct a Λιγούρα; an outcome changed here joins its updates */
         patch: operations["PaleeWeb.WellnessController.update_craving"];
+        trace?: never;
+    };
+    "/api/me/wellness/cravings/{id}/updates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** «Δώσε ενημέρωση»: how a Λιγούρα went (ADR-970) */
+        post: operations["PaleeWeb.WellnessController.give_craving_update"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/me/wellness/cravings/{id}/updates/{update_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Add or change the line of one update of a Λιγούρα */
+        patch: operations["PaleeWeb.WellnessController.annotate_craving_update"];
         trace?: never;
     };
     "/api/me/wellness/entries": {
@@ -37660,6 +37696,64 @@ export interface components {
         } & {
             [key: string]: unknown;
         };
+        /** CravingHistory */
+        CravingHistory: {
+            cravings: {
+                /** Format: date-time */
+                follow_up_at?: string | null;
+                /** Format: uuid */
+                id: string;
+                /** Format: date-time */
+                inserted_at?: string;
+                intensity: number;
+                /** @enum {string} */
+                journal_visibility: "private" | "coach_can_view" | "coach_reply_requested" | "posted";
+                note?: string | null;
+                /** Format: date-time */
+                occurred_at: string;
+                /** Format: date */
+                occurred_on: string;
+                occurred_tz: string;
+                /** Format: uuid */
+                organization_id?: string | null;
+                /** @enum {string|null} */
+                outcome?: "ongoing" | "resisted" | "ate_off_plan" | null;
+                /** Format: date-time */
+                outcome_at?: string | null;
+                /** Format: date-time */
+                support_requested_at?: string | null;
+                triggers: ("stress" | "fatigue" | "boredom" | "social" | "hunger" | "other")[];
+                /** Format: date-time */
+                updated_at?: string;
+                /** @description How it went, oldest first (ADR-970) */
+                updates: {
+                    /** Format: date-time */
+                    at: string;
+                    /** Format: uuid */
+                    id: string;
+                    note?: string | null;
+                    /** @enum {string} */
+                    outcome: "ongoing" | "resisted" | "ate_off_plan";
+                }[];
+            }[];
+            next_cursor: string | null;
+            /**
+             * CravingSummary
+             * @description Only on the first page, when summary_from and summary_to are given
+             */
+            summary: {
+                ate_off_plan: number;
+                count: number;
+                /** Format: date */
+                from: string;
+                open: number;
+                resisted: number;
+                /** Format: date */
+                to: string;
+                /** @enum {string|null} */
+                top_trigger: "stress" | "fatigue" | "boredom" | "social" | "hunger" | "other" | null;
+            } | null;
+        };
         /** CravingRequest */
         CravingRequest: {
             intensity?: number;
@@ -37707,7 +37801,56 @@ export interface components {
                 triggers: ("stress" | "fatigue" | "boredom" | "social" | "hunger" | "other")[];
                 /** Format: date-time */
                 updated_at?: string;
+                /** @description How it went, oldest first (ADR-970) */
+                updates: {
+                    /** Format: date-time */
+                    at: string;
+                    /** Format: uuid */
+                    id: string;
+                    note?: string | null;
+                    /** @enum {string} */
+                    outcome: "ongoing" | "resisted" | "ate_off_plan";
+                }[];
             };
+        };
+        /**
+         * CravingSummary
+         * @description Only on the first page, when summary_from and summary_to are given
+         */
+        CravingSummary: {
+            ate_off_plan: number;
+            count: number;
+            /** Format: date */
+            from: string;
+            open: number;
+            resisted: number;
+            /** Format: date */
+            to: string;
+            /** @enum {string|null} */
+            top_trigger: "stress" | "fatigue" | "boredom" | "social" | "hunger" | "other" | null;
+        } | null;
+        /**
+         * CravingUpdate
+         * @description One «Δώσε ενημέρωση» answer (ADR-970)
+         */
+        CravingUpdate: {
+            /** Format: date-time */
+            at: string;
+            /** Format: uuid */
+            id: string;
+            note?: string | null;
+            /** @enum {string} */
+            outcome: "ongoing" | "resisted" | "ate_off_plan";
+        };
+        /** CravingUpdateNoteRequest */
+        CravingUpdateNoteRequest: {
+            note: string | null;
+        };
+        /** CravingUpdateRequest */
+        CravingUpdateRequest: {
+            note?: string | null;
+            /** @enum {string} */
+            outcome: "ongoing" | "resisted" | "ate_off_plan";
         };
         /** CurrentReviewText */
         CurrentReviewText: {
@@ -61397,6 +61540,16 @@ export interface components {
                         triggers: ("stress" | "fatigue" | "boredom" | "social" | "hunger" | "other")[];
                         /** Format: date-time */
                         updated_at?: string;
+                        /** @description How it went, oldest first (ADR-970) */
+                        updates: {
+                            /** Format: date-time */
+                            at: string;
+                            /** Format: uuid */
+                            id: string;
+                            note?: string | null;
+                            /** @enum {string} */
+                            outcome: "ongoing" | "resisted" | "ate_off_plan";
+                        }[];
                     }[];
                 };
                 wellness?: {
@@ -61470,6 +61623,16 @@ export interface components {
                 triggers: ("stress" | "fatigue" | "boredom" | "social" | "hunger" | "other")[];
                 /** Format: date-time */
                 updated_at?: string;
+                /** @description How it went, oldest first (ADR-970) */
+                updates: {
+                    /** Format: date-time */
+                    at: string;
+                    /** Format: uuid */
+                    id: string;
+                    note?: string | null;
+                    /** @enum {string} */
+                    outcome: "ongoing" | "resisted" | "ate_off_plan";
+                }[];
             }[];
             days: {
                 cravings: {
@@ -89038,6 +89201,16 @@ export interface operations {
                             triggers: ("stress" | "fatigue" | "boredom" | "social" | "hunger" | "other")[];
                             /** Format: date-time */
                             updated_at?: string;
+                            /** @description How it went, oldest first (ADR-970) */
+                            updates: {
+                                /** Format: date-time */
+                                at: string;
+                                /** Format: uuid */
+                                id: string;
+                                note?: string | null;
+                                /** @enum {string} */
+                                outcome: "ongoing" | "resisted" | "ate_off_plan";
+                            }[];
                         }[];
                         days: {
                             cravings: {
@@ -89323,6 +89496,90 @@ export interface operations {
             };
         };
     };
+    "PaleeWeb.WellnessController.craving_history": {
+        parameters: {
+            query?: {
+                filter?: "all" | "open" | "resisted" | "ate_off_plan";
+                cursor?: string;
+                limit?: number;
+                /** @description First local date of the summary line (first page only) */
+                summary_from?: string;
+                /** @description Last local date of the summary line */
+                summary_to?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Cravings */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        cravings: {
+                            /** Format: date-time */
+                            follow_up_at?: string | null;
+                            /** Format: uuid */
+                            id: string;
+                            /** Format: date-time */
+                            inserted_at?: string;
+                            intensity: number;
+                            /** @enum {string} */
+                            journal_visibility: "private" | "coach_can_view" | "coach_reply_requested" | "posted";
+                            note?: string | null;
+                            /** Format: date-time */
+                            occurred_at: string;
+                            /** Format: date */
+                            occurred_on: string;
+                            occurred_tz: string;
+                            /** Format: uuid */
+                            organization_id?: string | null;
+                            /** @enum {string|null} */
+                            outcome?: "ongoing" | "resisted" | "ate_off_plan" | null;
+                            /** Format: date-time */
+                            outcome_at?: string | null;
+                            /** Format: date-time */
+                            support_requested_at?: string | null;
+                            triggers: ("stress" | "fatigue" | "boredom" | "social" | "hunger" | "other")[];
+                            /** Format: date-time */
+                            updated_at?: string;
+                            /** @description How it went, oldest first (ADR-970) */
+                            updates: {
+                                /** Format: date-time */
+                                at: string;
+                                /** Format: uuid */
+                                id: string;
+                                note?: string | null;
+                                /** @enum {string} */
+                                outcome: "ongoing" | "resisted" | "ate_off_plan";
+                            }[];
+                        }[];
+                        next_cursor: string | null;
+                        /**
+                         * CravingSummary
+                         * @description Only on the first page, when summary_from and summary_to are given
+                         */
+                        summary: {
+                            ate_off_plan: number;
+                            count: number;
+                            /** Format: date */
+                            from: string;
+                            open: number;
+                            resisted: number;
+                            /** Format: date */
+                            to: string;
+                            /** @enum {string|null} */
+                            top_trigger: "stress" | "fatigue" | "boredom" | "social" | "hunger" | "other" | null;
+                        } | null;
+                    };
+                };
+            };
+        };
+    };
     "PaleeWeb.WellnessController.create_craving": {
         parameters: {
             query?: never;
@@ -89386,6 +89643,77 @@ export interface operations {
                             triggers: ("stress" | "fatigue" | "boredom" | "social" | "hunger" | "other")[];
                             /** Format: date-time */
                             updated_at?: string;
+                            /** @description How it went, oldest first (ADR-970) */
+                            updates: {
+                                /** Format: date-time */
+                                at: string;
+                                /** Format: uuid */
+                                id: string;
+                                note?: string | null;
+                                /** @enum {string} */
+                                outcome: "ongoing" | "resisted" | "ate_off_plan";
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+    };
+    "PaleeWeb.WellnessController.show_craving": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Craving */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        craving: {
+                            /** Format: date-time */
+                            follow_up_at?: string | null;
+                            /** Format: uuid */
+                            id: string;
+                            /** Format: date-time */
+                            inserted_at?: string;
+                            intensity: number;
+                            /** @enum {string} */
+                            journal_visibility: "private" | "coach_can_view" | "coach_reply_requested" | "posted";
+                            note?: string | null;
+                            /** Format: date-time */
+                            occurred_at: string;
+                            /** Format: date */
+                            occurred_on: string;
+                            occurred_tz: string;
+                            /** Format: uuid */
+                            organization_id?: string | null;
+                            /** @enum {string|null} */
+                            outcome?: "ongoing" | "resisted" | "ate_off_plan" | null;
+                            /** Format: date-time */
+                            outcome_at?: string | null;
+                            /** Format: date-time */
+                            support_requested_at?: string | null;
+                            triggers: ("stress" | "fatigue" | "boredom" | "social" | "hunger" | "other")[];
+                            /** Format: date-time */
+                            updated_at?: string;
+                            /** @description How it went, oldest first (ADR-970) */
+                            updates: {
+                                /** Format: date-time */
+                                at: string;
+                                /** Format: uuid */
+                                id: string;
+                                note?: string | null;
+                                /** @enum {string} */
+                                outcome: "ongoing" | "resisted" | "ate_off_plan";
+                            }[];
                         };
                     };
                 };
@@ -89477,6 +89805,153 @@ export interface operations {
                             triggers: ("stress" | "fatigue" | "boredom" | "social" | "hunger" | "other")[];
                             /** Format: date-time */
                             updated_at?: string;
+                            /** @description How it went, oldest first (ADR-970) */
+                            updates: {
+                                /** Format: date-time */
+                                at: string;
+                                /** Format: uuid */
+                                id: string;
+                                note?: string | null;
+                                /** @enum {string} */
+                                outcome: "ongoing" | "resisted" | "ate_off_plan";
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+    };
+    "PaleeWeb.WellnessController.give_craving_update": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    note?: string | null;
+                    /** @enum {string} */
+                    outcome: "ongoing" | "resisted" | "ate_off_plan";
+                };
+            };
+        };
+        responses: {
+            /** @description Craving */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        craving: {
+                            /** Format: date-time */
+                            follow_up_at?: string | null;
+                            /** Format: uuid */
+                            id: string;
+                            /** Format: date-time */
+                            inserted_at?: string;
+                            intensity: number;
+                            /** @enum {string} */
+                            journal_visibility: "private" | "coach_can_view" | "coach_reply_requested" | "posted";
+                            note?: string | null;
+                            /** Format: date-time */
+                            occurred_at: string;
+                            /** Format: date */
+                            occurred_on: string;
+                            occurred_tz: string;
+                            /** Format: uuid */
+                            organization_id?: string | null;
+                            /** @enum {string|null} */
+                            outcome?: "ongoing" | "resisted" | "ate_off_plan" | null;
+                            /** Format: date-time */
+                            outcome_at?: string | null;
+                            /** Format: date-time */
+                            support_requested_at?: string | null;
+                            triggers: ("stress" | "fatigue" | "boredom" | "social" | "hunger" | "other")[];
+                            /** Format: date-time */
+                            updated_at?: string;
+                            /** @description How it went, oldest first (ADR-970) */
+                            updates: {
+                                /** Format: date-time */
+                                at: string;
+                                /** Format: uuid */
+                                id: string;
+                                note?: string | null;
+                                /** @enum {string} */
+                                outcome: "ongoing" | "resisted" | "ate_off_plan";
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+    };
+    "PaleeWeb.WellnessController.annotate_craving_update": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                update_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    note: string | null;
+                };
+            };
+        };
+        responses: {
+            /** @description Craving */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        craving: {
+                            /** Format: date-time */
+                            follow_up_at?: string | null;
+                            /** Format: uuid */
+                            id: string;
+                            /** Format: date-time */
+                            inserted_at?: string;
+                            intensity: number;
+                            /** @enum {string} */
+                            journal_visibility: "private" | "coach_can_view" | "coach_reply_requested" | "posted";
+                            note?: string | null;
+                            /** Format: date-time */
+                            occurred_at: string;
+                            /** Format: date */
+                            occurred_on: string;
+                            occurred_tz: string;
+                            /** Format: uuid */
+                            organization_id?: string | null;
+                            /** @enum {string|null} */
+                            outcome?: "ongoing" | "resisted" | "ate_off_plan" | null;
+                            /** Format: date-time */
+                            outcome_at?: string | null;
+                            /** Format: date-time */
+                            support_requested_at?: string | null;
+                            triggers: ("stress" | "fatigue" | "boredom" | "social" | "hunger" | "other")[];
+                            /** Format: date-time */
+                            updated_at?: string;
+                            /** @description How it went, oldest first (ADR-970) */
+                            updates: {
+                                /** Format: date-time */
+                                at: string;
+                                /** Format: uuid */
+                                id: string;
+                                note?: string | null;
+                                /** @enum {string} */
+                                outcome: "ongoing" | "resisted" | "ate_off_plan";
+                            }[];
                         };
                     };
                 };
@@ -89725,6 +90200,16 @@ export interface operations {
                                     triggers: ("stress" | "fatigue" | "boredom" | "social" | "hunger" | "other")[];
                                     /** Format: date-time */
                                     updated_at?: string;
+                                    /** @description How it went, oldest first (ADR-970) */
+                                    updates: {
+                                        /** Format: date-time */
+                                        at: string;
+                                        /** Format: uuid */
+                                        id: string;
+                                        note?: string | null;
+                                        /** @enum {string} */
+                                        outcome: "ongoing" | "resisted" | "ate_off_plan";
+                                    }[];
                                 }[];
                             };
                             wellness?: {

@@ -3512,7 +3512,12 @@ defmodule PaleeWeb.FallbackController do
     invalid_craving_trigger: "Use stress, fatigue, boredom, social, hunger or other",
     invalid_date: "Dates must be ISO-8601 (YYYY-MM-DD), from before to",
     date_window_too_long: "Ask for at most 92 days at a time",
-    unknown_wellness_section: "Use the sections wellness and cravings"
+    unknown_wellness_section: "Use the sections wellness and cravings",
+    invalid_craving_outcome: "Use resisted, ate_off_plan or ongoing",
+    craving_updates_full: "This craving already has the most updates it can keep",
+    craving_note_too_long: "Keep the note to 500 characters",
+    invalid_craving_filter: "Use all, open, resisted or ate_off_plan",
+    invalid_craving_page_size: "limit must be a whole number from 1"
   }
 
   def call(conn, {:error, :health_data_consent_required}) do

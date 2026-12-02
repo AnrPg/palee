@@ -107,6 +107,54 @@ defmodule PaleeWeb.WellnessControllerTest do
              |> json_response(200)
   end
 
+  test "«Δώσε ενημέρωση», a note after it, one craving and the history (ADR-970)", %{
+    conn: conn,
+    user: user
+  } do
+    %{"craving" => %{"id" => id, "updates" => []}} =
+      conn
+      |> post("/api/me/wellness/cravings", %{intensity: 6, triggers: ["stress"]})
+      |> json_response(201)
+
+    authed = fn -> conn |> recycle() |> put_bearer_token(user) end
+
+    assert %{
+             "craving" => %{"outcome" => "resisted", "updates" => [%{"id" => update_id} = update]}
+           } =
+             authed.()
+             |> post("/api/me/wellness/cravings/#{id}/updates", %{outcome: "resisted"})
+             |> json_response(201)
+
+    assert %{"outcome" => "resisted", "note" => nil, "at" => _at} = update
+
+    assert %{"craving" => %{"updates" => [%{"note" => "a walk"}]}} =
+             authed.()
+             |> patch("/api/me/wellness/cravings/#{id}/updates/#{update_id}", %{note: "a walk"})
+             |> json_response(200)
+
+    assert %{"craving" => %{"id" => ^id}} =
+             authed.() |> get("/api/me/wellness/cravings/#{id}") |> json_response(200)
+
+    today = Date.utc_today()
+
+    assert %{
+             "cravings" => [%{"id" => ^id}],
+             "next_cursor" => nil,
+             "summary" => %{"count" => 1, "resisted" => 1, "top_trigger" => "stress"}
+           } =
+             authed.()
+             |> get("/api/me/wellness/cravings", %{
+               summary_from: Date.add(today, -29) |> Date.to_iso8601(),
+               summary_to: Date.to_iso8601(today)
+             })
+             |> json_response(200)
+
+    assert %{"cravings" => []} =
+             authed.()
+             |> get("/api/me/wellness/cravings", %{filter: "open"})
+             |> json_response(200)
+  end
+
   test "invalid values explain which field is wrong", %{conn: conn} do
     assert %{"code" => "invalid_wellness_value", "errors" => %{"quality" => _}} =
              conn

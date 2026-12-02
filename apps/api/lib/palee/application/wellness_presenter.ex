@@ -23,6 +23,10 @@ defmodule Palee.Application.WellnessPresenter do
     }
   end
 
+  # ADR-970: the craving's timeline, oldest first.
+  defp craving_update(update),
+    do: %{id: update.id, at: update.at, outcome: update.outcome, note: update.note}
+
   def craving(%Craving{} = craving) do
     %{
       id: craving.id,
@@ -36,6 +40,7 @@ defmodule Palee.Application.WellnessPresenter do
       note: craving.note,
       support_requested_at: craving.support_requested_at,
       follow_up_at: craving.follow_up_at,
+      updates: Enum.map(craving.updates || [], &craving_update/1),
       organization_id: craving.organization_id,
       journal_visibility: craving.journal_visibility,
       inserted_at: craving.inserted_at,

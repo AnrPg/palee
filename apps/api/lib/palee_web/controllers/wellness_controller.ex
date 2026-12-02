@@ -8,6 +8,8 @@ defmodule PaleeWeb.WellnessController do
     ChangeCraving,
     ChangeWellnessEntry,
     EraseMyWellness,
+    GetCravingHistory,
+    GiveCravingUpdate,
     ExportMyWellness,
     GetMyWellness,
     LogCraving,
@@ -108,6 +110,108 @@ defmodule PaleeWeb.WellnessController do
     end
   end
 
+  operation(:craving_history,
+    summary: "«Ιστορικό λιγούρας»: your cravings, newest first, a page at a time (ADR-970)",
+    parameters: [
+      %Parameter{
+        name: :filter,
+        in: :query,
+        required: false,
+        schema: %Schema{type: :string, enum: ["all", "open", "resisted", "ate_off_plan"]}
+      },
+      %Parameter{
+        name: :cursor,
+        in: :query,
+        required: false,
+        schema: %Schema{type: :string}
+      },
+      %Parameter{
+        name: :limit,
+        in: :query,
+        required: false,
+        schema: %Schema{type: :integer, minimum: 1, maximum: 100}
+      },
+      %Parameter{
+        name: :summary_from,
+        in: :query,
+        required: false,
+        description: "First local date of the summary line (first page only)",
+        schema: %Schema{type: :string, format: :date}
+      },
+      %Parameter{
+        name: :summary_to,
+        in: :query,
+        required: false,
+        description: "Last local date of the summary line",
+        schema: %Schema{type: :string, format: :date}
+      }
+    ],
+    responses: [ok: {"Cravings", "application/json", Schemas.craving_history()}]
+  )
+
+  def craving_history(conn, params) do
+    with {:ok, page} <- GetCravingHistory.call(conn.assigns.user_context, params) do
+      json(conn, %{
+        cravings: Enum.map(page.cravings, &WellnessJSON.craving/1),
+        next_cursor: page.next_cursor,
+        summary: page.summary
+      })
+    end
+  end
+
+  operation(:show_craving,
+    summary: "One of your Λιγούρες, with its updates",
+    parameters: [@id],
+    responses: [ok: {"Craving", "application/json", Schemas.craving_response()}]
+  )
+
+  def show_craving(conn, %{"id" => id}) do
+    with {:ok, craving} <- GetCravingHistory.get(conn.assigns.user_context, id) do
+      json(conn, %{craving: WellnessJSON.craving(craving)})
+    end
+  end
+
+  operation(:give_craving_update,
+    summary: "«Δώσε ενημέρωση»: how a Λιγούρα went (ADR-970)",
+    parameters: [@id],
+    request_body: Schemas.body(Schemas.craving_update_request()),
+    responses: [created: {"Craving", "application/json", Schemas.craving_response()}]
+  )
+
+  def give_craving_update(conn, %{"id" => id} = params) do
+    with {:ok, craving} <-
+           GiveCravingUpdate.call(conn.assigns.user_context, id, body_params(conn, params)) do
+      conn |> put_status(:created) |> json(%{craving: WellnessJSON.craving(craving)})
+    end
+  end
+
+  operation(:annotate_craving_update,
+    summary: "Add or change the line of one update of a Λιγούρα",
+    parameters: [
+      @id,
+      %Parameter{
+        name: :update_id,
+        in: :path,
+        required: true,
+        schema: %Schema{type: :string, format: :uuid}
+      }
+    ],
+    request_body: Schemas.body(Schemas.craving_update_note_request()),
+    responses: [ok: {"Craving", "application/json", Schemas.craving_response()}]
+  )
+
+  def annotate_craving_update(conn, %{"id" => id, "update_id" => update_id} = params) do
+    with {:ok, craving} <-
+           GiveCravingUpdate.annotate(
+             conn.assigns.user_context,
+             id,
+             update_id,
+             body_params(conn, params)
+           ) do
+      json(conn, %{craving: WellnessJSON.craving(craving)})
+    end
+  end
+
   operation(:create_craving,
     summary: "Log a Λιγούρα",
     request_body: Schemas.body(Schemas.craving_request()),
@@ -121,7 +225,7 @@ defmodule PaleeWeb.WellnessController do
   end
 
   operation(:update_craving,
-    summary: "Update a Λιγούρα (e.g. how it went)",
+    summary: "Correct a Λιγούρα; an outcome changed here joins its updates",
     parameters: [@id],
     request_body: Schemas.body(Schemas.craving_request()),
     responses: [ok: {"Craving", "application/json", Schemas.craving_response()}]

@@ -23,7 +23,9 @@ defmodule Palee.Wellness.Ports.WellnessStore do
 
   @callback insert_craving(map()) :: result(Craving.t())
   @callback get_craving(id(), id()) :: Craving.t() | nil
-  @callback change_craving(Craving.t(), map()) :: result(Craving.t())
+  @callback change_craving(Craving.t(), map(), [map()] | nil) :: result(Craving.t())
+  @callback record_craving_update(Craving.t(), map(), [map()]) :: result(Craving.t())
+  @callback list_craving_history(id(), term(), pos_integer(), String.t()) :: [Craving.t()]
   @callback set_craving_visibility(Craving.t(), String.t()) :: result(Craving.t())
   @callback delete_craving(Craving.t(), DateTime.t()) :: result(Craving.t())
   @callback list_cravings(id(), Date.t(), Date.t()) :: [Craving.t()]

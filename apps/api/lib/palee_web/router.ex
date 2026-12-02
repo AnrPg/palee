@@ -2744,6 +2744,16 @@ defmodule PaleeWeb.Router do
     post("/me/wellness/entries", WellnessController, :create_entry)
     patch("/me/wellness/entries/:id", WellnessController, :update_entry)
     delete("/me/wellness/entries/:id", WellnessController, :delete_entry)
+    get("/me/wellness/cravings", WellnessController, :craving_history)
+    get("/me/wellness/cravings/:id", WellnessController, :show_craving)
+    post("/me/wellness/cravings/:id/updates", WellnessController, :give_craving_update)
+
+    patch(
+      "/me/wellness/cravings/:id/updates/:update_id",
+      WellnessController,
+      :annotate_craving_update
+    )
+
     post("/me/wellness/cravings", WellnessController, :create_craving)
     patch("/me/wellness/cravings/:id", WellnessController, :update_craving)
     delete("/me/wellness/cravings/:id", WellnessController, :delete_craving)
