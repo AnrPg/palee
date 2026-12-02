@@ -1,6 +1,6 @@
 import { connect } from "node:net";
 
-import { test as base, type Page, type Request } from "@playwright/test";
+import { errors, test as base, type Page, type Request } from "@playwright/test";
 
 import { stubApiPort, webOrigin } from "../../playwright.config";
 
@@ -13,6 +13,13 @@ const TEARDOWN_NAVIGATION_TIMEOUT_MS = 10_000;
 // The dev server compiles a route on its first request, prefetches included, which can take
 // several seconds on a loaded runner; a stream still open after this is left to be cut.
 const SERVER_RENDER_SETTLE_TIMEOUT_MS = 20_000;
+// The production build answers a page in about a second, so a `goto` or `reload` still short
+// of "load" after this has stalled (Gitea CI, 2026-12-02, three workers each with a server and
+// a software-rendered Chrome on one runner: `goto("/register")` waited out the whole 60 s test
+// while the same page loaded at once in the next test). It is retried once, which still fits
+// in the test timeout; a page that really never loads fails the retry too. The dev server is
+// left unbounded: it compiles a route on its first request, which can take this long.
+const STALLED_NAVIGATION_TIMEOUT_MS = process.env.PLAYWRIGHT_SERVER === "production" ? 25_000 : null;
 
 /**
  * The page's server renders still streaming: documents and React Server Component
@@ -39,6 +46,49 @@ function trackServerRenders(page: Page) {
   };
 }
 
+/** Every request of the page still waiting for its answer, to say what a stalled navigation waits on. */
+function trackPendingRequests(page: Page) {
+  const pending = new Set<Request>();
+  page.on("request", (request) => pending.add(request));
+  page.on("requestfinished", (request) => pending.delete(request));
+  page.on("requestfailed", (request) => pending.delete(request));
+  return () =>
+    [...pending].map((request) => {
+      const url = new URL(request.url());
+      return `${request.resourceType()} ${url.pathname}${url.search}`;
+    });
+}
+
+type NavigationOptions = { timeout?: number };
+
+/**
+ * Runs a navigation; on a production server one that stalls past
+ * STALLED_NAVIGATION_TIMEOUT_MS is reported (with what it still waited on)
+ * and run once more. A navigation given its own timeout is left as asked.
+ */
+async function navigateOrRetryStall<Options extends NavigationOptions, Result>(
+  page: Page,
+  label: string,
+  options: Options | undefined,
+  navigate: (options: Options) => Promise<Result>,
+  pendingRequests: () => string[],
+): Promise<Result> {
+  if (STALLED_NAVIGATION_TIMEOUT_MS === null || options?.timeout !== undefined) return navigate(options as Options);
+  const bounded = { ...options, timeout: STALLED_NAVIGATION_TIMEOUT_MS } as Options;
+  try {
+    return await navigate(bounded);
+  } catch (error) {
+    if (!(error instanceof errors.TimeoutError) || page.isClosed()) throw error;
+    const waitingOn = pendingRequests();
+    console.warn(
+      `[e2e] ${label} stalled for ${STALLED_NAVIGATION_TIMEOUT_MS / 1000} s, retrying once; still loading: ${
+        waitingOn.length > 0 ? waitingOn.join(", ") : "nothing (the load event never fired)"
+      }`,
+    );
+    return navigate(bounded);
+  }
+}
+
 type InstrumentedPage = { goto: Page["goto"]; settleServerRenders: () => Promise<void> };
 const instrumented = new WeakMap<Page, InstrumentedPage>();
 
@@ -57,15 +107,22 @@ function instrumentPage(page: Page): InstrumentedPage {
   const reload = page.reload.bind(page);
   const close = page.close.bind(page);
   const settleServerRenders = trackServerRenders(page);
-  page.goto = async (...args: Parameters<Page["goto"]>) => {
+  const pendingRequests = trackPendingRequests(page);
+  page.goto = async (...[url, options]: Parameters<Page["goto"]>) => {
     await settleServerRenders();
-    const response = await goto(...args);
+    const response = await navigateOrRetryStall(
+      page,
+      `goto(${url})`,
+      options,
+      (bounded) => goto(url, bounded),
+      pendingRequests,
+    );
     await waitForHydration(page);
     return response;
   };
-  page.reload = async (...args: Parameters<Page["reload"]>) => {
+  page.reload = async (...[options]: Parameters<Page["reload"]>) => {
     await settleServerRenders();
-    const response = await reload(...args);
+    const response = await navigateOrRetryStall(page, "reload()", options, (bounded) => reload(bounded), pendingRequests);
     await waitForHydration(page);
     return response;
   };
