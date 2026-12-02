@@ -103,12 +103,28 @@ const nextConfig: NextConfig = {
   },
   async rewrites() {
     const proxyTarget = process.env.API_PROXY_TARGET ?? "http://127.0.0.1:4000";
+    // Playwright with several workers (playwright.config.ts) serves this one
+    // build once per worker, each with its own stub API. A rewrite is fixed
+    // when the app is built, so the build lists every worker's
+    // `host:port=stub API` and the Host a request came to picks the stub.
+    const e2eApiProxies = (process.env.PALEE_E2E === "1" ? (process.env.PALEE_E2E_API_PROXIES ?? "") : "")
+      .split(",")
+      .filter(Boolean)
+      .map((pair) => {
+        const [host, target] = pair.split("=");
+        return {
+          source: "/api/:path*",
+          has: [{ type: "header" as const, key: "host", value: host.replaceAll(".", "\\.") }],
+          destination: `${target}/api/:path*`,
+        };
+      });
 
     return [
       {
         source: "/org/:organization_slug/:path*",
         destination: "/:path*",
       },
+      ...e2eApiProxies,
       {
         source: "/api/:path*",
         destination: `${proxyTarget}/api/:path*`,
