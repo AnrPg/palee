@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, type ReactNode } from "react";
+import { useId, useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
@@ -23,6 +23,7 @@ import {
   logSourceFor,
   type TodayTrainingItem,
 } from "@/components/member-app/box/today-training";
+import { readTodayOpen, writeTodayOpen } from "@/components/member-app/box/today-reveal";
 import { useSession } from "@/components/session-provider";
 import {
   TRAINING_LOG_SOURCES_KEY,
@@ -99,6 +100,16 @@ export function BoxToday({
   const [logDialog, setLogDialog] = useState<TrainingLogDialogState>({ mode: "closed" });
   const launcher = useWorkoutLauncher();
   const { entitlement } = useClientEntitlement(!nextSession);
+  // ANR 2026-12-02: the WOD starts closed behind one button; opened, it stays open for the day.
+  const todayKey = localIsoDate(now);
+  const [open, setOpen] = useState(() => readTodayOpen(todayKey));
+  const panelId = useId();
+  function toggleOpen() {
+    setOpen((current) => {
+      writeTodayOpen(todayKey, !current);
+      return !current;
+    });
+  }
 
   const schedule = useBoxSchedule(token, now);
   const assignments = useQuery({
@@ -186,6 +197,10 @@ export function BoxToday({
         </div>
       ) : null}
       {showToday && !lockedToday ? (
+        <TodayRevealButton open={open} controls={panelId} onToggle={toggleOpen} label={open ? t("hideWorkout") : t("revealWorkout")} />
+      ) : null}
+      {showToday && !lockedToday && open ? (
+        <div id={panelId}>
         <HubCard eyebrow={t("todayWorkout")} highlighted>
           {loading ? (
             <p className="text-sm" style={{ color: "var(--dim)" }}>{t("loading")}</p>
@@ -270,6 +285,7 @@ export function BoxToday({
             </div>
           )}
         </HubCard>
+        </div>
       ) : null}
 
       {/* ADR-371 (mockup W8 s6 A): where the member is in each programme they bought. */}
@@ -318,6 +334,39 @@ export function BoxToday({
         />
       ) : null}
     </>
+  );
+}
+
+/**
+ * The one button the closed «WOD σήμερα» is (ANR 2026-12-02, mockup A): Deep
+ * on Frost, Dojo on Graphite (`.today-reveal` in globals.css), full width.
+ */
+function TodayRevealButton({ open, controls, onToggle, label }: { open: boolean; controls: string; onToggle: () => void; label: string }) {
+  return (
+    <button
+      type="button"
+      data-testid="box-today-reveal"
+      aria-expanded={open}
+      aria-controls={controls}
+      onClick={onToggle}
+      className="today-reveal flex min-h-12 w-full items-center justify-between gap-3 rounded-2xl px-4 text-start text-base font-extrabold"
+    >
+      <span className="min-w-0 truncate">{label}</span>
+      <svg
+        width="18"
+        height="18"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+        className={`shrink-0 transition-transform ${open ? "rotate-180" : ""}`}
+      >
+        <path d="m6 9 6 6 6-6" />
+      </svg>
+    </button>
   );
 }
 

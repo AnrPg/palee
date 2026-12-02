@@ -13,6 +13,7 @@ import {
   typeParam,
   type EditorServer,
 } from "./support/structured-wod";
+import { openTodayWorkout } from "./support/box-today";
 
 // ADR-270 end to end: the editor saves `authoring_mode: "structured_plan"`
 // with one `sections[].plan` per section, the WOD view renders the plan
@@ -87,6 +88,7 @@ test("saving sends authoring_mode structured_plan with sections[].plan", async (
 test("the WOD view renders the plan: superset, tempo ↓3 ·1 ↑X ·1 and «ανά πλευρά»", async ({ page }) => {
   await stubMember(page);
   await page.goto("/box");
+  await openTodayWorkout(page);
   await expect(page.getByRole("heading", { name: "Upper" })).toBeVisible({ timeout: 15_000 });
 
   const view = page.getByTestId("plan-view").first();

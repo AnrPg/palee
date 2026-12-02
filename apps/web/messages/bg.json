@@ -6400,6 +6400,8 @@
     "cancel": "Отказ",
     "signOut": "Изход",
     "todayWorkout": "Тренировка за деня",
+    "revealWorkout": "Да тръгваме? Виж своя WOD",
+    "hideWorkout": "Скрий",
     "lockedUntilActive": "Отваря се, щом членството ти е активно",
     "todaySources": "Днешните тренировки по източник",
     "classChip": "Занятие {time}",

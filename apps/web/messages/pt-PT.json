@@ -6400,6 +6400,8 @@
     "cancel": "Cancelar",
     "signOut": "Terminar sessão",
     "todayWorkout": "Treino de hoje",
+    "revealWorkout": "Vamos? Vê o teu WOD",
+    "hideWorkout": "Fechar",
     "lockedUntilActive": "Abre quando a tua inscrição estiver ativa",
     "todaySources": "Treinos de hoje por origem",
     "classChip": "Aula {time}",

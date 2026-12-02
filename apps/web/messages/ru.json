@@ -6400,6 +6400,8 @@
     "cancel": "Отмена",
     "signOut": "Выйти",
     "todayWorkout": "Тренировка дня",
+    "revealWorkout": "Поехали? Смотри свой WOD",
+    "hideWorkout": "Свернуть",
     "lockedUntilActive": "Откроется, когда абонемент станет активным",
     "todaySources": "Тренировки на сегодня по источнику",
     "classChip": "Занятие {time}",

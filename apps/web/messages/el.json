@@ -6400,6 +6400,8 @@
     "cancel": "Άκυρο",
     "signOut": "Αποσύνδεση",
     "todayWorkout": "Η προπόνηση της ημέρας",
+    "revealWorkout": "Πάμε; Δες το WOD σου",
+    "hideWorkout": "Κλείσε",
     "lockedUntilActive": "Ανοίγει μόλις ενεργοποιηθεί η συνδρομή",
     "todaySources": "Οι σημερινές προπονήσεις ανά πηγή",
     "classChip": "Τμήμα {time}",

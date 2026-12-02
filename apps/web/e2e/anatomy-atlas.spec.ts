@@ -2,6 +2,7 @@ import { expect, test, type Page, type Route } from "./support/test";
 
 import { chromeArgs } from "../playwright.config";
 import { requireWebgl, waitForFigure } from "./support/webgl";
+import { openTodayWorkout } from "./support/box-today";
 
 // P3-M2 anatomy atlas (ADR-164): a member opens the atlas from the WOD goals
 // sheet on a muscle, reads what it does, their own sets and the gym's
@@ -197,6 +198,7 @@ const ATLAS_URL = "/journal/atlas?primary=quadriceps,latissimus-dorsi&secondary=
 test("the goals sheet opens the atlas with every muscle of the WOD and leads to the full atlas", async ({ page }) => {
   await stubMember(page);
   await page.goto("/box");
+  await openTodayWorkout(page);
   await page.getByTestId("wod-goals-open").click();
   const sheet = page.getByRole("dialog", { name: "Workout goals" });
   await sheet.getByTestId("wod-goals-atlas-link").click();

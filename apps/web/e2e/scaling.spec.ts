@@ -1,4 +1,5 @@
 import { expect, test, type Page, type Route } from "./support/test";
+import { openTodayWorkout } from "./support/box-today";
 
 // P3-M12 AI scaling suggestions (ADR-174): the owner switches the feature on
 // with the gym's own key, a coach approves a suggestion with an edit, and a
@@ -259,6 +260,7 @@ test.describe("member", () => {
       items: [{ exercise_id: "m1", section_id: "s1", exercise_name: "Thrusters", change: "substitute", suggested: "Strict press", reason: "Less knee flexion" }],
     });
     await page.goto("/box");
+    await openTodayWorkout(page);
     await expect(page.getByRole("heading", { name: "Fran" })).toBeVisible();
     const panel = page.getByTestId("my-workout-scaling");
     await expect(panel.getByRole("heading", { name: "Adjusted by your coach" })).toBeVisible();
@@ -271,6 +273,7 @@ test.describe("member", () => {
   test("sees nothing when no adaptation was approved", async ({ page }) => {
     await stubMember(page, null);
     await page.goto("/box");
+    await openTodayWorkout(page);
     await expect(page.getByRole("heading", { name: "Fran" })).toBeVisible();
     await expect(page.getByTestId("my-workout-scaling")).toHaveCount(0);
   });

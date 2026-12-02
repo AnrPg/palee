@@ -6400,6 +6400,8 @@
     "cancel": "Annuleren",
     "signOut": "Afmelden",
     "todayWorkout": "Training van vandaag",
+    "revealWorkout": "Klaar? Bekijk je WOD",
+    "hideWorkout": "Sluiten",
     "lockedUntilActive": "Opent zodra je lidmaatschap actief is",
     "todaySources": "Trainingen van vandaag per bron",
     "classChip": "Les {time}",

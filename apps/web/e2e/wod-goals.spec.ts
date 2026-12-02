@@ -1,6 +1,7 @@
 import { expect, test, type Page, type Route } from "./support/test";
 
 import { chooseOption } from "./support/select";
+import { openTodayWorkout } from "./support/box-today";
 
 // P3-M1 WOD goals (ADR-163): the coach sets goals in the free-text editor,
 // a member sees the goals strip on Box and opens its sheet, and the finish
@@ -296,6 +297,7 @@ test.describe("member", () => {
   test("sees the goals strip in today's workout card and opens the goals sheet", async ({ page }) => {
     await stubMember(page);
     await page.goto("/box");
+    await openTodayWorkout(page);
     await expect(page.getByRole("heading", { name: "Fran" })).toBeVisible();
 
     const strip = page.getByTestId("wod-goals-strip");
