@@ -438,7 +438,7 @@ export function ClassSheet({
           {/* The class at a glance (ANR 2026-12-02): one status chip per fact, an
               icon and the value; its name and what it means show on hover, focus
               or a tap (phones have no hover). */}
-          <ul className="flex flex-wrap gap-2" aria-label={t("factsLabel")} data-testid="class-sheet-facts">
+          <ul className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap" aria-label={t("factsLabel")} data-testid="class-sheet-facts">
             {slot.friends_going && slot.friends_going.length > 0 ? (
               <StatusChip icon="friends" label={t("friendsLabel")} help={t("factFriendsHelp")}>
                 {slot.friends_going.map((friend) => friend.nickname ?? "?").join(", ")}
@@ -810,7 +810,7 @@ function StatusChip({
         aria-describedby={tip ? tipId : undefined}
         aria-expanded={expanded}
         data-testid={testId}
-        className="inline-flex min-h-10 max-w-full items-center gap-2 rounded-full py-1.5 ps-1.5 pe-3.5 text-start text-sm font-semibold transition-colors"
+        className="flex h-full min-h-11 w-full items-center gap-2 rounded-full py-1.5 ps-1.5 pe-3.5 text-start text-sm font-semibold leading-tight transition-colors sm:inline-flex sm:h-auto sm:w-auto"
         style={{
           background: `color-mix(in srgb, ${tone} 9%, var(--panel))`,
           border: `1px solid color-mix(in srgb, ${tone} 26%, var(--border))`,
