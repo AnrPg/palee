@@ -47,7 +47,7 @@ defmodule Palee.MixProject do
 
   def cli do
     [
-      preferred_envs: [precommit: :test]
+      preferred_envs: [precommit: :test, "precommit.static": :test]
     ]
   end
 
@@ -103,16 +103,18 @@ defmodule Palee.MixProject do
       "ecto.setup": ["ecto.create", "ecto.migrate", "run priv/repo/seeds.exs"],
       "ecto.reset": ["ecto.drop", "ecto.setup"],
       test: ["palee.test.migrate --quiet", "test"],
-      precommit: [
+      # precommit without the tests: nothing here needs a database. CI runs
+      # it, then the tests split over several databases (build.yml).
+      "precommit.static": [
         "cmd node scripts/validate_gettext_catalogs.mjs",
         "compile --warning-as-errors",
         "palee.architecture",
         "credo --strict",
         "dialyzer --list-unused-filters",
         "deps.unlock --check-unused",
-        "format --check-formatted",
-        "test"
-      ]
+        "format --check-formatted"
+      ],
+      precommit: ["precommit.static", "test"]
     ]
   end
 end
