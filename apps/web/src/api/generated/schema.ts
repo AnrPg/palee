@@ -62484,6 +62484,12 @@ export interface components {
             /** Format: uuid */
             id: string;
             label: string;
+            /** @description People who typed it as «Άλλο» in «Τι κάνεις» (ADR-950); never who */
+            people: number;
+            /** @description Discipline group => people who chose it */
+            people_group_votes: {
+                [key: string]: number;
+            };
             /** @description Public page «Πρότεινέ το» discipline suggestions with this name */
             profile_suggestions: number;
             /** @enum {string} */
@@ -177651,6 +177657,12 @@ export interface operations {
                             /** Format: uuid */
                             id: string;
                             label: string;
+                            /** @description People who typed it as «Άλλο» in «Τι κάνεις» (ADR-950); never who */
+                            people: number;
+                            /** @description Discipline group => people who chose it */
+                            people_group_votes: {
+                                [key: string]: number;
+                            };
                             /** @description Public page «Πρότεινέ το» discipline suggestions with this name */
                             profile_suggestions: number;
                             /** @enum {string} */
@@ -177673,6 +177685,12 @@ export interface operations {
                             /** Format: uuid */
                             id: string;
                             label: string;
+                            /** @description People who typed it as «Άλλο» in «Τι κάνεις» (ADR-950); never who */
+                            people: number;
+                            /** @description Discipline group => people who chose it */
+                            people_group_votes: {
+                                [key: string]: number;
+                            };
                             /** @description Public page «Πρότεινέ το» discipline suggestions with this name */
                             profile_suggestions: number;
                             /** @enum {string} */
@@ -177742,6 +177760,12 @@ export interface operations {
                         /** Format: uuid */
                         id: string;
                         label: string;
+                        /** @description People who typed it as «Άλλο» in «Τι κάνεις» (ADR-950); never who */
+                        people: number;
+                        /** @description Discipline group => people who chose it */
+                        people_group_votes: {
+                            [key: string]: number;
+                        };
                         /** @description Public page «Πρότεινέ το» discipline suggestions with this name */
                         profile_suggestions: number;
                         /** @enum {string} */
