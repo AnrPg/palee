@@ -446,6 +446,48 @@ test.describe("Staff class page", () => {
     await expect(sheet).toBeHidden();
   });
 
+  test("«+ Add» still books a member after the class ended, and says it is logged as important (ANR 2026-12-02)", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await asOwner(page, classAt(inMinutes(-75)));
+    const placed: unknown[] = [];
+    await page.route("**/api/org/box1/admin/athletes?**", (route) =>
+      route.fulfill(json({ athletes: [{ id: "u-dimitra", nickname: "Dimitra A.", role: "member" }] })),
+    );
+    await page.route("**/api/org/box1/admin/users/u-dimitra/class-placement?**", (route) =>
+      route.fulfill(
+        json({
+          timezone: "UTC",
+          lookahead_days: 30,
+          bookings: [],
+          classes: [{ slot_id: "slot-1", name: "Bodybuilding", blocked_reason: null, waitlist: false, waitlist_place: null }],
+        }),
+      ),
+    );
+    await page.route("**/api/org/box1/admin/users/u-dimitra/class-placement", (route) => {
+      placed.push(JSON.parse(route.request().postData() ?? "{}"));
+      return route.fulfill(json({ booking: { id: "b-6", status: "approved" }, previous_booking_id: null }, 201));
+    });
+    await openClass(page);
+
+    const add = page.getByRole("dialog", { name: "Bodybuilding" }).getByTestId("class-roster-add");
+    await add.scrollIntoViewIfNeeded();
+    await expect(add).toBeVisible();
+    await add.click();
+
+    const sheet = page.getByTestId("add-to-class-dialog");
+    await expect(sheet).toBeVisible();
+    await sheet.getByTestId("add-to-class-search").fill("D");
+    await expect(sheet.getByRole("button", { name: "Dimitra A." })).toBeVisible();
+    await sheet.getByRole("button", { name: "Dimitra A." }).click();
+    await expect(sheet.getByTestId("add-to-class-ended")).toContainText("already ended");
+
+    const confirm = sheet.getByTestId("add-to-class-confirm");
+    await expect(confirm).toBeEnabled();
+    await confirm.click();
+    await expect.poll(() => placed).toEqual([{ slot_id: "slot-1", from_booking_id: null }]);
+    await expect(sheet).toBeHidden();
+  });
+
   test("people show their photos; a photo opens full size with «Profile» to their console profile (ANR 2026-11-28)", async ({ page }) => {
     await asOwner(
       page,

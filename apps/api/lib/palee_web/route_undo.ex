@@ -113,7 +113,7 @@ defmodule PaleeWeb.RouteUndo do
     integration.webhook_delete inventory.machine_event inventory.supply_low
     inventory.supply_movement join_request.accept join_request.decline lead.contacted lead.convert
     lead.create lead.move lead.note lead.task_add lead.task_done logo.remove logo.set
-    member.class_placement member.guest_create member.leave_record member.programming
+    member.class_placement member.class_placement_after_end member.guest_create member.leave_record member.programming
     member.remove member.risk_contacted member.status_reset member.status_set member.update
     nutrition_plan.save perk.delete programme.cover_remove programme.cover_set programme.create
     rank.award rank.revoke rank.skill_check rank.skills_batch rank_ladder.update

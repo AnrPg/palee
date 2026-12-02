@@ -18,7 +18,9 @@ defmodule Palee.Application.GetClassPlacementOptions do
   then put them on its waitlist (`PlaceMemberOnWaitlist`). A move never goes
   to a waitlist, so the dialog keeps those classes closed while moving.
   `slot_id:` limits the answer to that one class (the class page's «+
-  Προσθήκη»), however far away it is.
+  Προσθήκη»), however far away it is, and also when it has started or
+  already ended: staff add a member at any time (ANR 2026-12-02). A class
+  that has started has no waitlist any more, so a full one is just full.
   """
 
   alias Palee.{Finance, Identity, Organizations, Scheduling}
@@ -35,21 +37,18 @@ defmodule Palee.Application.GetClassPlacementOptions do
     with %{} = user <- Identity.find_by_id(user_id) || {:error, :not_found},
          :ok <- ClassPlacementAccess.authorize(context, user.id, Keyword.get(opts, :slot_id)),
          :ok <- PlaceMemberInClass.require_member(context, user.id),
-         {:ok, window_end, only} <- window(context, Keyword.get(opts, :slot_id)) do
-      now = DateTime.utc_now()
-
+         now = DateTime.utc_now(),
+         {:ok, window_start, window_end, only} <-
+           window(context, Keyword.get(opts, :slot_id), now) do
       slots =
         context
         |> Scheduling.get_calendar_week(%{
-          start_at: now,
+          start_at: window_start,
           end_at: window_end,
           class_type_ids: [],
           include_drafts: true
         })
-        |> Enum.filter(
-          &(DateTime.compare(&1.scheduled_at, now) == :gt and is_nil(Map.get(&1, :cancelled_at)) and
-              (is_nil(only) or &1.id == only))
-        )
+        |> Enum.filter(&(is_nil(Map.get(&1, :cancelled_at)) and listed?(&1, only, now)))
         |> then(&Organizations.filter_by_location_scope(context, &1))
         |> Enum.sort_by(& &1.scheduled_at, DateTime)
 
@@ -68,23 +67,28 @@ defmodule Palee.Application.GetClassPlacementOptions do
   def call(_context, _user_id, _opts), do: {:error, :organization_context_required}
 
   # ADR-790: the class page asks about one class, which may be further away
-  # than the profile's 30 days.
-  defp window(_context, nil), do: {:ok, lookahead_end(), nil}
+  # than the profile's 30 days, or already in the past.
+  defp window(_context, nil, now), do: {:ok, now, lookahead_end(now), nil}
 
-  defp window(context, slot_id) when is_binary(slot_id) do
+  defp window(context, slot_id, now) when is_binary(slot_id) do
     case Scheduling.get_slot(context, slot_id) do
       nil ->
         {:error, :not_found}
 
       slot ->
+        earlier = DateTime.add(slot.scheduled_at, -60, :second)
         later = DateTime.add(slot.scheduled_at, 60, :second)
-        default = lookahead_end()
+        default = lookahead_end(now)
 
-        {:ok, if(DateTime.compare(later, default) == :gt, do: later, else: default), slot.id}
+        {:ok, Enum.min([earlier, now], DateTime), Enum.max([later, default], DateTime), slot.id}
     end
   end
 
-  defp lookahead_end, do: DateTime.add(DateTime.utc_now(), @lookahead_days * 86_400, :second)
+  defp lookahead_end(now), do: DateTime.add(now, @lookahead_days * 86_400, :second)
+
+  # The profile lists upcoming classes; the class page's one class at any time.
+  defp listed?(slot, nil, now), do: DateTime.compare(slot.scheduled_at, now) == :gt
+  defp listed?(slot, only, _now), do: slot.id == only
 
   defp movable_booking(slot, user_id) do
     Enum.find(slot.bookings, fn booking ->
@@ -154,15 +158,17 @@ defmodule Palee.Application.GetClassPlacementOptions do
     end)
   end
 
-  # ADR-790: a full class takes the member on its waitlist instead.
+  # ADR-790: a full class takes the member on its waitlist instead; one that
+  # has started has no waitlist, so it is simply full.
   defp policy(slot, user_id, now) do
-    case BookingPolicy.can_book?(slot, user_id: user_id, now: now) do
+    case BookingPolicy.can_book?(slot, user_id: user_id, now: now, any_time: true) do
       :ok ->
         {slot, nil, :book}
 
       {:error, :slot_full} ->
         case BookingPolicy.can_join_waitlist?(slot, user_id: user_id, now: now) do
           :ok -> {slot, nil, :waitlist}
+          {:error, :slot_in_past} -> {slot, "slot_full", :book}
           {:error, reason} -> {slot, Atom.to_string(reason), :book}
         end
 

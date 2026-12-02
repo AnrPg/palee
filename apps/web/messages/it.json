@@ -22046,6 +22046,7 @@
       "member": {
         "branches_change": "Sedi modificate",
         "class_placement": "Spostato in un'altra lezione",
+        "class_placement_after_end": "Ha aggiunto a una lezione già finita",
         "coach_scope_change": "Cambiati i clienti visibili al coach",
         "guest_create": "Aggiunto come ospite del box",
         "home_branch_change": "Sede principale modificata",
@@ -22532,6 +22533,7 @@
     "checking": "Verifica…",
     "change": "Cambia",
     "bookHint": "C'è un posto libero. La prenotazione è approvata subito.",
+    "endedHint": "Questa lezione è già finita. La prenotazione viene approvata subito e il registro attività la segna come azione importante.",
     "book": "Prenota",
     "fullHint": "La lezione è piena. Entra in lista d'attesa e, appena qualcuno disdice, ottiene il posto automaticamente e riceve un avviso.",
     "position": "Posto in lista",

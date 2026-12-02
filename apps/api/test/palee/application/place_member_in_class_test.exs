@@ -3,7 +3,7 @@ defmodule Palee.Application.PlaceMemberInClassTest do
   use Palee.DataCase, async: false
 
   alias Palee.Application.{GetClassPlacementOptions, PlaceMemberInClass, SubmitBooking}
-  alias Palee.{Finance, Organizations, Scheduling}
+  alias Palee.{ActivityLog, Finance, Organizations, Scheduling}
 
   import Palee.TestFixtures
 
@@ -144,6 +144,93 @@ defmodule Palee.Application.PlaceMemberInClassTest do
 
     assert {:ok, %{booking: %{status: :approved}, previous_booking_id: nil}} =
              PlaceMemberInClass.call(admin_context, member.id, %{slot_id: far.id})
+  end
+
+  describe "at any time (ANR 2026-12-02)" do
+    # The schedule refuses a new class in the past: make one, then move it back.
+    defp past_slot(workout, hours_ago, attrs) do
+      created = slot(workout, Map.merge(%{scheduled_at: hours_from_now(48)}, attrs))
+      at = hours_from_now(-hours_ago)
+
+      Palee.Scheduling.ScheduledClass
+      |> Ecto.Query.where([s], s.id == ^created.id)
+      |> Repo.update_all(set: [scheduled_at: at])
+
+      %{created | scheduled_at: at}
+    end
+
+    setup do
+      ActivityLog.clear_notes()
+      on_exit(&ActivityLog.clear_notes/0)
+      :ok
+    end
+
+    test "staff add a member to a class that already ended, noted as a sensitive action", %{
+      admin_context: admin_context,
+      workout: workout
+    } do
+      {member, context} = member_with_one_visit()
+      ended = past_slot(workout, 3, %{duration_minutes: 60})
+
+      # The member cannot book a past class themselves.
+      assert {:error, :slot_in_past} = SubmitBooking.call(context, member, ended.id)
+
+      assert {:ok, options} =
+               GetClassPlacementOptions.call(admin_context, member.id, slot_id: ended.id)
+
+      assert [%{slot_id: slot_id, blocked_reason: nil, waitlist: false}] = options.classes
+      assert slot_id == ended.id
+
+      assert {:ok, %{booking: %{status: :approved} = booking}} =
+               PlaceMemberInClass.call(admin_context, member.id, %{slot_id: ended.id})
+
+      assert booking.scheduled_class_id == ended.id
+
+      notes = ActivityLog.take_notes()
+      action = PlaceMemberInClass.after_end_action()
+      assert notes.action == action
+      assert notes.subject == %{"scheduled_class_id" => ended.id}
+      assert notes.details["class_ended"] == true
+      assert Palee.ActivityLog.Domain.Actions.sensitive?(action)
+
+      # The visit was taken as for any booking.
+      later = slot(workout, %{scheduled_at: hours_from_now(30)})
+
+      assert {:error, :finance_allowance_exhausted, %{limit: 1, committed: 1}} =
+               SubmitBooking.call(context, member, later.id)
+    end
+
+    test "a class that has started but not ended takes the member under the usual key", %{
+      admin_context: admin_context,
+      workout: workout
+    } do
+      {member, _context} = member_with_one_visit()
+      live = past_slot(workout, 1, %{duration_minutes: 120})
+
+      assert {:ok, %{booking: %{status: :approved}}} =
+               PlaceMemberInClass.call(admin_context, member.id, %{slot_id: live.id})
+
+      notes = ActivityLog.take_notes()
+      refute Map.has_key?(notes, :action)
+      assert notes.details["class_ended"] == false
+    end
+
+    test "a full class that has ended is full: no waitlist after the start", %{
+      admin_context: admin_context,
+      workout: workout
+    } do
+      {member, _context} = member_with_one_visit()
+      {other, _other_context} = member_with_one_visit()
+      ended = past_slot(workout, 3, %{capacity: 1})
+
+      assert {:ok, _seat} = PlaceMemberInClass.call(admin_context, other.id, %{slot_id: ended.id})
+
+      assert {:ok, %{classes: [%{blocked_reason: "slot_full", waitlist: false}]}} =
+               GetClassPlacementOptions.call(admin_context, member.id, slot_id: ended.id)
+
+      assert {:error, :slot_full} =
+               PlaceMemberInClass.call(admin_context, member.id, %{slot_id: ended.id})
+    end
   end
 
   test "the options list the member's bookings and say why a class cannot take them", %{

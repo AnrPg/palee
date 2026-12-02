@@ -10,6 +10,10 @@ defmodule PaleeWeb.RouteActivity do
   `/api/org/:slug/staff` must be listed: `RouteActivityTest` fails on a
   route without an entry, so a new staff action can never go unrecorded.
   `{:by_param, name, keys}` picks the key by a path parameter.
+  `{:noted, key, others}` records `key` unless the use case named one of
+  `others` with `Palee.ActivityLog.note(%{action: ...})`, for a case the
+  request alone cannot tell (a member added to a class that had already
+  ended, ANR 2026-12-02).
   """
 
   alias PaleeWeb, as: W
@@ -123,7 +127,8 @@ defmodule PaleeWeb.RouteActivity do
     {W.AdminBoxScreenController, :delete_override} => "box_screen.override_end",
     {W.AdminUserController, :program_workout_for_users} => "member.programming",
     {W.AdminUserController, :program_workout} => "member.programming",
-    {W.AdminUserController, :place_in_class} => "member.class_placement",
+    {W.AdminUserController, :place_in_class} =>
+      {:noted, "member.class_placement", ["member.class_placement_after_end"]},
     # ADR-785: «Κράτησέ τη»: a member's variant kept after the class WOD changed.
     {W.ClassVariantController, :keep} => "class.booking_workout",
     # ADR-790: staff put a member on a full class's waitlist.
@@ -496,7 +501,7 @@ defmodule PaleeWeb.RouteActivity do
     {W.AdminBoxReviewsController, :report} => "box_review.report"
   }
 
-  @doc "The entry for a controller action: a key, `{:by_param, ...}`, `:skip` or nil."
+  @doc "The entry for a controller action: a key, `{:by_param, ...}`, `{:noted, ...}`, `:skip` or nil."
   def for_action(controller, action), do: Map.get(@routes, {controller, action})
 
   @doc "The key a request records, or nil (skipped, unknown, or a parameter with no key)."
@@ -504,6 +509,7 @@ defmodule PaleeWeb.RouteActivity do
     case for_action(controller, action) do
       key when is_binary(key) -> key
       {:by_param, name, keys} -> Map.get(keys, path_params[name])
+      {:noted, key, _others} -> key
       _skip_or_unknown -> nil
     end
   end
@@ -515,6 +521,7 @@ defmodule PaleeWeb.RouteActivity do
     |> Enum.flat_map(fn
       key when is_binary(key) -> [key]
       {:by_param, _name, keys} -> Map.values(keys)
+      {:noted, key, others} -> [key | others]
       :skip -> []
     end)
     |> Enum.uniq()

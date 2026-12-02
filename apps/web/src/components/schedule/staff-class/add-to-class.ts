@@ -17,3 +17,13 @@ export function mayAddToClass(
   if (runs === "all") return true;
   return Boolean(runs && userId && slot.coach_user_id === userId);
 }
+
+/**
+ * Whether a class can take someone from «+ Προσθήκη» at all: any class that
+ * is not cancelled or paused, at any time. Staff may add a member even after
+ * the class has ended (ANR 2026-12-02), which the activity log records as an
+ * important action.
+ */
+export function classTakesAdditions(slot: { cancelled_at?: string | null; paused_at?: string | null }): boolean {
+  return !slot.cancelled_at && !slot.paused_at;
+}

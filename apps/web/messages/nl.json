@@ -22046,6 +22046,7 @@
       "member": {
         "branches_change": "Vestigingen gewijzigd",
         "class_placement": "Naar een andere les verplaatst",
+        "class_placement_after_end": "Toegevoegd aan een les die al voorbij was",
         "coach_scope_change": "Gewijzigd welke klanten de coach ziet",
         "guest_create": "Als gast van de box toegevoegd",
         "home_branch_change": "Hoofdvestiging gewijzigd",
@@ -22532,6 +22533,7 @@
     "checking": "Controleren…",
     "change": "Wijzigen",
     "bookHint": "Er is een plek vrij. De boeking wordt meteen goedgekeurd.",
+    "endedHint": "Deze les is al afgelopen. De boeking wordt meteen goedgekeurd en het activiteitenlog noteert het als belangrijke actie.",
     "book": "Boeken",
     "fullHint": "De les is vol. Het lid komt op de wachtlijst, krijgt de plek automatisch zodra iemand annuleert en krijgt een melding.",
     "position": "Plaats op de lijst",

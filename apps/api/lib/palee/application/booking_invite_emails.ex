@@ -99,9 +99,15 @@ defmodule Palee.Application.BookingInviteEmails do
       status: booking.status,
       previous_status: Map.get(payload, :previous_status),
       class_cancelled?: not is_nil(Map.get(slot, :cancelled_at)),
+      class_ended?: class_ended?(slot, Map.get(payload, :at)),
       sent_before?: sent_keys != []
     })
   end
+
+  defp class_ended?(%{scheduled_at: %DateTime{}} = slot, at),
+    do: Palee.Scheduling.Domain.BookingPolicy.ended?(slot, at || DateTime.utc_now())
+
+  defp class_ended?(_slot, _at), do: false
 
   # The idempotency keys of the invites of this booking already emailed.
   defp sent_keys(booking_id) do

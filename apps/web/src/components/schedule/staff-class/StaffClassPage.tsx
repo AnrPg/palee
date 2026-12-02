@@ -33,7 +33,7 @@ import { adminHref, useOrganizationMemberships, useOrganizationSlug } from "@/li
 import { SPARK_ACTIVE_STYLE, SPARK_GO_STYLE } from "@/lib/spark";
 import { workoutTypeColor } from "@/lib/workout-colors";
 import { zonedText } from "@/lib/zoned-time";
-import { mayAddToClass } from "./add-to-class";
+import { classTakesAdditions, mayAddToClass } from "./add-to-class";
 import { classPhase, minutesUntilStart, nextPhaseChange, staffCheckInOpen, type ClassPhase } from "./class-phase";
 import { StaffClassRoster, useBookingLabel } from "./StaffClassRoster";
 import { StaffClassWod } from "./StaffClassWod";
@@ -491,12 +491,7 @@ export function StaffClassPage({
                   onChanged={onSlotChanged}
                   workouts={workouts}
                   timeZone={timeZone}
-                  canAdd={
-                    (phase === "upcoming" || phase === "soon") &&
-                    !slot.cancelled_at &&
-                    !slot.paused_at &&
-                    mayAddToClass(membership, slot, currentUser?.id)
-                  }
+                  canAdd={classTakesAdditions(slot) && mayAddToClass(membership, slot, currentUser?.id)}
                   canCancel={phase !== "ended" && !slot.cancelled_at && mayAddToClass(membership, slot, currentUser?.id)}
                 />
                 {/* What members felt in this class (WOD goals, ADR-163). */}

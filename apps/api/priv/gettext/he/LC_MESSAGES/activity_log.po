@@ -50,6 +50,10 @@ msgstr "סטטוסים שחזרו לאוטומטי"
 msgid "Bookings cancelled past the cancellation cutoff"
 msgstr "הזמנות שבוטלו אחרי מועד הביטול"
 
+# Kind `member.class_placement_after_end`.
+msgid "Members added to a class that had already ended"
+msgstr "חברים שנוספו לשיעור שכבר הסתיים"
+
 # Kind `role_access.change`.
 msgid "Role permission changes"
 msgstr "שינויי הרשאות תפקידים"

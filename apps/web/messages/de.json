@@ -22046,6 +22046,7 @@
       "member": {
         "branches_change": "Filialen geändert",
         "class_placement": "In einen anderen Kurs verschoben",
+        "class_placement_after_end": "Zu einer bereits beendeten Stunde hinzugefügt",
         "coach_scope_change": "Geändert, welche Kunden der Coach sieht",
         "guest_create": "Als Gast der Box angelegt",
         "home_branch_change": "Stammfiliale geändert",
@@ -22532,6 +22533,7 @@
     "checking": "Wird geprüft…",
     "change": "Ändern",
     "bookHint": "Es ist ein Platz frei. Die Buchung wird sofort bestätigt.",
+    "endedHint": "Diese Stunde ist bereits vorbei. Die Buchung wird sofort bestätigt und im Aktivitätsprotokoll als wichtige Aktion vermerkt.",
     "book": "Buchen",
     "fullHint": "Die Stunde ist voll. Das Mitglied kommt auf die Warteliste, bekommt den Platz automatisch, sobald jemand absagt, und wird benachrichtigt.",
     "position": "Platz in der Warteliste",

@@ -27,6 +27,7 @@ defmodule PaleeWeb.RouteActivityTest do
         :skip -> :ok
         key when is_binary(key) -> assert Actions.known?(key), "unknown key #{key}"
         {:by_param, _name, keys} -> for key <- Map.values(keys), do: assert(Actions.known?(key))
+        {:noted, key, others} -> for key <- [key | others], do: assert(Actions.known?(key))
       end
     end
   end

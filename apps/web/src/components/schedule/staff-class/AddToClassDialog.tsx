@@ -15,6 +15,7 @@ import { ApiError } from "@/api/client";
 import type { ScheduleSlot } from "@/api/schedule";
 import { placementReasonKey } from "@/components/admin/users/class-placement";
 import { WaitlistPositionPicker } from "@/components/schedule/WaitlistPositionPicker";
+import { classPhase } from "@/components/schedule/staff-class/class-phase";
 import { Dialog, DialogButton } from "@/components/ui/Dialog";
 import { ErrorNotice } from "@/components/ui/ErrorNotice";
 import { localizeAdminAssignmentError } from "@/i18n/presentation";
@@ -37,6 +38,10 @@ export function addableMembers(people: AthleteOption[], slot: Pick<ScheduleSlot,
  * (approved at once, as «Κράτηση ή μετακίνηση» does), or put them on its
  * waitlist when it is full, at the end or first in line (pick 2B). The
  * server says which, and why someone cannot join, for that one class.
+ *
+ * Staff may add a member at any time, even after the class ended (ANR
+ * 2026-12-02): the dialog then says so, and that the activity log keeps it
+ * as an important action. A class that has started has no waitlist.
  */
 export function AddToClassDialog({
   slot,
@@ -58,6 +63,7 @@ export function AddToClassDialog({
   const [position, setPosition] = useState<WaitlistPosition>("end");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [openedAt] = useState(() => Date.now());
 
   useEffect(() => {
     if (picked || !query.trim()) return;
@@ -111,6 +117,7 @@ export function AddToClassDialog({
   const waitlist = option?.waitlist === true && !blocked;
   const canSubmit = Boolean(picked && option && !blocked) && !saving;
   const matches = query.trim() ? addableMembers(people, slot) : [];
+  const ended = classPhase(slot, openedAt) === "ended";
 
   async function submit() {
     if (!picked || !option || blocked) return;
@@ -195,6 +202,10 @@ export function AddToClassDialog({
                 disabled={saving}
               />
             </>
+          ) : ended ? (
+            <p className="text-sm" style={{ color: "var(--muted)" }} data-testid="add-to-class-ended">
+              {t("endedHint")}
+            </p>
           ) : (
             <p className="text-sm" style={{ color: "var(--muted)" }}>{t("bookHint")}</p>
           )}

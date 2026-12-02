@@ -4,9 +4,15 @@ defmodule Palee.Application.PlaceMemberInClass do
   optionally moving them out of one of their upcoming bookings (ADR-232).
 
   The new booking passes the regular checks (class open and published, a free
-  place, not in the past, the member's package covers it and has a visit
-  left) but is approved at once and ignores the member's booking window,
-  because staff place the member themselves.
+  place, the member's package covers it and has a visit left) but is
+  approved at once and ignores the member's booking window, because staff
+  place the member themselves.
+
+  Staff may place a member at any time, also in a class that has started or
+  already ended (ANR 2026-12-02), for instance someone who trained without a
+  booking. A class that had ended is recorded in the «Αρχείο ενεργειών» under
+  its own sensitive key, `member.class_placement_after_end`, so the owner
+  sees it in the daily summary; every placement names the class it went to.
 
   A move is one transaction: the old booking is withdrawn and its visit
   returned first, so a member with one visit left can still be moved, and
@@ -17,7 +23,13 @@ defmodule Palee.Application.PlaceMemberInClass do
   """
 
   alias Palee.Application.{ClassPlacementAccess, SubmitBooking, WithdrawBooking}
-  alias Palee.{Identity, Organizations, Scheduling}
+  alias Palee.{ActivityLog, Identity, Organizations, Scheduling}
+  alias Palee.Scheduling.Domain.BookingPolicy
+
+  @after_end_action "member.class_placement_after_end"
+
+  @doc "The «Αρχείο ενεργειών» key of a placement in a class that had already ended."
+  def after_end_action, do: @after_end_action
 
   def call(context, user_id, params) do
     slot_id = value(params, :slot_id)
@@ -31,6 +43,7 @@ defmodule Palee.Application.PlaceMemberInClass do
          {:ok, previous} <- previous_booking(context, user.id, from_booking_id),
          :ok <- authorize_previous(context, user.id, previous),
          {:ok, written} <- write(context, user, slot_id, previous) do
+      note_activity(written)
       announce(context, written)
       {:ok, %{booking: written.booking, previous_booking_id: previous && previous.id}}
     end
@@ -61,12 +74,30 @@ defmodule Palee.Application.PlaceMemberInClass do
            documents_gate: false,
            # ADR-633: staff may place someone whose package is not set up yet.
            package_rule: false,
+           # ANR 2026-12-02: staff add a member at any time, even after the class.
+           any_time: true,
            now: now
          ) do
       {:ok, slot, booking} -> {:ok, slot, booking}
       {:error, reason, details} -> {:error, {:with_details, reason, details}}
       {:error, reason} -> {:error, reason}
     end
+  end
+
+  # What the activity row says about the class; an ended one gets its own key.
+  defp note_activity(%{slot: slot, now: now}) do
+    ended? = BookingPolicy.ended?(slot, now)
+
+    note = %{
+      subject: %{"scheduled_class_id" => slot.id},
+      subject_label: Map.get(slot, :name),
+      details: %{
+        "scheduled_at" => DateTime.to_iso8601(slot.scheduled_at),
+        "class_ended" => ended?
+      }
+    }
+
+    ActivityLog.note(if ended?, do: Map.put(note, :action, @after_end_action), else: note)
   end
 
   defp withdraw_previous(_context, _user_id, nil), do: {:ok, nil}

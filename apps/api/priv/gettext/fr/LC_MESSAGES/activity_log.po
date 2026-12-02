@@ -50,6 +50,10 @@ msgstr "Statuts remis en automatique"
 msgid "Bookings cancelled past the cancellation cutoff"
 msgstr "Réservations annulées après le délai d'annulation"
 
+# Kind `member.class_placement_after_end`.
+msgid "Members added to a class that had already ended"
+msgstr "Membres ajoutés à un cours déjà terminé"
+
 # Kind `role_access.change`.
 msgid "Role permission changes"
 msgstr "Changements des droits des rôles"

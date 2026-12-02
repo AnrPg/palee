@@ -22046,6 +22046,7 @@
       "member": {
         "branches_change": "Changed the branches",
         "class_placement": "Moved to another class",
+        "class_placement_after_end": "Added to a class that had already ended",
         "coach_scope_change": "Changed which clients the coach sees",
         "guest_create": "Made a guest of the box",
         "home_branch_change": "Changed the home branch",
@@ -22532,6 +22533,7 @@
     "checking": "Checking…",
     "change": "Change",
     "bookHint": "There is a free spot. The booking is approved at once.",
+    "endedHint": "This class has already ended. The booking is approved at once and the activity log records it as an important action.",
     "book": "Book",
     "fullHint": "The class is full. They join the waitlist and, as soon as someone cancels, get the spot automatically and are notified.",
     "position": "Place in line",

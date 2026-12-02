@@ -22046,6 +22046,7 @@
       "member": {
         "branches_change": "Filiais alteradas",
         "class_placement": "Movido para outra aula",
+        "class_placement_after_end": "Adicionou a uma aula já terminada",
         "coach_scope_change": "Alterou os clientes que o coach vê",
         "guest_create": "Adicionado como convidado da box",
         "home_branch_change": "Filial principal alterada",
@@ -22532,6 +22533,7 @@
     "checking": "A verificar…",
     "change": "Alterar",
     "bookHint": "Há um lugar livre. A reserva é aprovada de imediato.",
+    "endedHint": "Esta aula já terminou. A reserva é aprovada de imediato e o registo de atividade guarda-a como ação importante.",
     "book": "Reservar",
     "fullHint": "A aula está cheia. Entra na lista de espera e, assim que alguém cancelar, fica com o lugar automaticamente e recebe um aviso.",
     "position": "Lugar na lista",

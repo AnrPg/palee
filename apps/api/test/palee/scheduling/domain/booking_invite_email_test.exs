@@ -12,6 +12,9 @@ defmodule Palee.Scheduling.Domain.BookingInviteEmailTest do
       assert :skip =
                BookingInviteEmail.decide(:booked, %{status: :approved, class_cancelled?: true})
 
+      # Staff added the person after the class ended: nothing to put in a calendar.
+      assert :skip = BookingInviteEmail.decide(:booked, %{status: :approved, class_ended?: true})
+
       # Confirmed again after an invite went out: an update, not a second booking.
       assert {:send, :changed} =
                BookingInviteEmail.decide(:booked, %{status: :approved, sent_before?: true})

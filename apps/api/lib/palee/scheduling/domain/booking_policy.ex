@@ -1,14 +1,21 @@
 defmodule Palee.Scheduling.Domain.BookingPolicy do
-  alias Palee.Scheduling.Domain.ClassWorkoutReadiness
+  alias Palee.Scheduling.Domain.{ClassMoments, ClassWorkoutReadiness}
 
   def slot_full?(%{capacity: capacity, approved_booking_count: approved_booking_count})
       when is_integer(capacity) and is_integer(approved_booking_count) do
     approved_booking_count >= capacity
   end
 
+  @doc """
+  Whether `user_id` can take a seat in `slot` at `now`. A class that has
+  already started takes no bookings, unless `any_time: true`: staff placing
+  a member may do so at any time, even after the class ended (ANR
+  2026-12-02); `ended?/2` tells the caller when that happened.
+  """
   def can_book?(slot, opts) do
     user_id = Keyword.fetch!(opts, :user_id)
     now = Keyword.fetch!(opts, :now)
+    any_time? = Keyword.get(opts, :any_time, false)
 
     cond do
       # ADR-200 §2: a cancelled or paused class takes no bookings.
@@ -22,7 +29,7 @@ defmodule Palee.Scheduling.Domain.BookingPolicy do
       slot_full?(slot) ->
         {:error, :slot_full}
 
-      DateTime.compare(slot.scheduled_at, now) != :gt ->
+      not any_time? and DateTime.compare(slot.scheduled_at, now) != :gt ->
         {:error, :slot_in_past}
 
       already_has_booking?(slot, user_id) ->
@@ -32,6 +39,10 @@ defmodule Palee.Scheduling.Domain.BookingPolicy do
         :ok
     end
   end
+
+  @doc "Whether the class is over at `now` (its start plus its length)."
+  def ended?(%{scheduled_at: %DateTime{}} = slot, %DateTime{} = now),
+    do: DateTime.compare(ClassMoments.ends_at(slot), now) != :gt
 
   @doc "Why a class takes no bookings now: cancelled or paused (ADR-200 §2), or nil."
   def closed_reason(slot) do

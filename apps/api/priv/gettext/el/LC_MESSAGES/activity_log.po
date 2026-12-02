@@ -50,6 +50,10 @@ msgstr "Καταστάσεις που γύρισαν σε αυτόματες"
 msgid "Bookings cancelled past the cancellation cutoff"
 msgstr "Ακυρώσεις κρατήσεων μετά το όριο ακύρωσης"
 
+# Kind `member.class_placement_after_end`.
+msgid "Members added to a class that had already ended"
+msgstr "Μέλη που μπήκαν σε τμήμα που είχε ήδη τελειώσει"
+
 # Kind `role_access.change`.
 msgid "Role permission changes"
 msgstr "Αλλαγές δικαιωμάτων ρόλων"

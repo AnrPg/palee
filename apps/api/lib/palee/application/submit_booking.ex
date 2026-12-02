@@ -62,9 +62,10 @@ defmodule Palee.Application.SubmitBooking do
   (`announce/4`). `PlaceMemberInClass` books for staff with `approved: true`
   (no approval step), `booking_window: false` (staff may place a member
   before the member's own booking window opens) and `documents_gate: false`
-  (ADR-252: staff decide); capacity, timing and the
-  member's package still apply. `package_rule: false` (ADR-633) lets staff
-  place someone who has no package yet.
+  (ADR-252: staff decide); capacity and the member's package still apply.
+  `package_rule: false` (ADR-633) lets staff place someone who has no
+  package yet, and `any_time: true` (ANR 2026-12-02) lets them place a
+  member in a class that has started or even ended.
 
   Returns `{:ok, slot, booking}`, `{:replayed, booking}` for a replayed
   `client_operation_id`, or an error.
@@ -76,7 +77,12 @@ defmodule Palee.Application.SubmitBooking do
     with {:ok, slot} <- fetch_slot(context, slot_id),
          # ADR-184: a business in demo mode takes no bookings from real people.
          :ok <- GoLive.check_booking(context, user_id),
-         :ok <- BookingPolicy.can_book?(slot, user_id: user_id, now: now),
+         :ok <-
+           BookingPolicy.can_book?(slot,
+             user_id: user_id,
+             now: now,
+             any_time: Keyword.get(opts, :any_time, false)
+           ),
          # ADR-871: an online athlete only books no classes, whoever places them.
          :ok <- check_relation(context, user_id),
          :ok <- documents_gate(Keyword.get(opts, :documents_gate, true), context, user_id, now),

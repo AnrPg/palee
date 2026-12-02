@@ -24,6 +24,24 @@ defmodule Palee.Scheduling.Domain.BookingPolicyTest do
     assert {:error, :slot_in_past} = BookingPolicy.can_book?(slot, user_id: "u1", now: @now)
   end
 
+  test "can_book?/2 lets staff (any_time: true) book a class that started or ended" do
+    slot = %{capacity: 10, approved_booking_count: 0, scheduled_at: past(), bookings: []}
+    assert :ok = BookingPolicy.can_book?(slot, user_id: "u1", now: @now, any_time: true)
+
+    # Capacity and an existing seat still count at any time.
+    full = %{slot | approved_booking_count: 10}
+
+    assert {:error, :slot_full} =
+             BookingPolicy.can_book?(full, user_id: "u1", now: @now, any_time: true)
+  end
+
+  test "ended?/2 is true from the class's start plus its length" do
+    slot = %{scheduled_at: ~U[2026-07-15 11:00:00Z], duration_minutes: 60}
+    assert BookingPolicy.ended?(slot, @now)
+    refute BookingPolicy.ended?(slot, ~U[2026-07-15 11:59:59Z])
+    refute BookingPolicy.ended?(%{slot | duration_minutes: 90}, @now)
+  end
+
   test "can_book?/2 returns false when user already has a booking" do
     slot = %{
       capacity: 10,

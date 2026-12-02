@@ -22046,6 +22046,7 @@
       "member": {
         "branches_change": "Établissements modifiés",
         "class_placement": "Déplacé vers un autre cours",
+        "class_placement_after_end": "A ajouté à un cours déjà terminé",
         "coach_scope_change": "Clients visibles par le coach modifiés",
         "guest_create": "Ajouté comme invité de la box",
         "home_branch_change": "Établissement principal modifié",
@@ -22532,6 +22533,7 @@
     "checking": "Vérification…",
     "change": "Changer",
     "bookHint": "Il reste une place. La réservation est validée tout de suite.",
+    "endedHint": "Ce cours est déjà terminé. La réservation est validée tout de suite et le journal d’activité l’enregistre comme action importante.",
     "book": "Réserver",
     "fullHint": "Le cours est complet. Le membre rejoint la liste d'attente, obtient la place automatiquement dès qu'une personne annule et en est averti.",
     "position": "Place dans la file",

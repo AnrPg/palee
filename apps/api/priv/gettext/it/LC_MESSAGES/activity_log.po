@@ -50,6 +50,10 @@ msgstr "Stati tornati automatici"
 msgid "Bookings cancelled past the cancellation cutoff"
 msgstr "Prenotazioni annullate oltre il termine di annullamento"
 
+# Kind `member.class_placement_after_end`.
+msgid "Members added to a class that had already ended"
+msgstr "Membri aggiunti a una lezione già finita"
+
 # Kind `role_access.change`.
 msgid "Role permission changes"
 msgstr "Modifiche ai permessi dei ruoli"

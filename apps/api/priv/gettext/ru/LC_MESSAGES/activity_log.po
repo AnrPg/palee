@@ -51,6 +51,10 @@ msgstr "Статусы, возвращённые в автоматический
 msgid "Bookings cancelled past the cancellation cutoff"
 msgstr "Записи, отменённые после срока отмены"
 
+# Kind `member.class_placement_after_end`.
+msgid "Members added to a class that had already ended"
+msgstr "Участники, добавленные на уже закончившееся занятие"
+
 # Kind `role_access.change`.
 msgid "Role permission changes"
 msgstr "Изменения прав ролей"

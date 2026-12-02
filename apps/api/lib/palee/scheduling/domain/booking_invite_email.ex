@@ -24,7 +24,9 @@ defmodule Palee.Scheduling.Domain.BookingInviteEmail do
 
   @doc """
   What to send for a `trigger`. Facts: `status` (the booking's status now),
-  `previous_status` (before a cancellation), `class_cancelled?`, and
+  `previous_status` (before a cancellation), `class_cancelled?`,
+  `class_ended?` (a seat added after the class was over, by staff, gets no
+  invite: there is nothing left to put in a calendar), and
   `sent_before?` (an invite of this booking was already emailed).
   """
   @spec decide(trigger(), map()) :: {:send, kind()} | :skip
@@ -103,7 +105,8 @@ defmodule Palee.Scheduling.Domain.BookingInviteEmail do
   defp confirmed_live?(facts),
     do:
       status_name(Map.get(facts, :status)) == "approved" and
-        not Map.get(facts, :class_cancelled?, false)
+        not Map.get(facts, :class_cancelled?, false) and
+        not Map.get(facts, :class_ended?, false)
 
   defp status_name(nil), do: nil
   defp status_name(status), do: to_string(status)

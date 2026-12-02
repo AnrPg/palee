@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { mayAddToClass } from "./add-to-class";
+import { classTakesAdditions, mayAddToClass } from "./add-to-class";
 
 describe("mayAddToClass (ADR-790)", () => {
   const slot = { coach_user_id: "coach-1" };
@@ -19,5 +19,17 @@ describe("mayAddToClass (ADR-790)", () => {
   it("hides it from everyone else and while the membership loads", () => {
     expect(mayAddToClass({ role: "coach", capabilities: { check_in: "all" } }, slot, "coach-1")).toBe(false);
     expect(mayAddToClass(null, slot, "coach-1")).toBe(false);
+  });
+});
+
+describe("classTakesAdditions", () => {
+  it("opens «+ Προσθήκη» at any time, even after the class ended", () => {
+    expect(classTakesAdditions({ cancelled_at: null, paused_at: null })).toBe(true);
+    expect(classTakesAdditions({})).toBe(true);
+  });
+
+  it("keeps it closed for a cancelled or paused class", () => {
+    expect(classTakesAdditions({ cancelled_at: "2026-12-01T10:00:00Z" })).toBe(false);
+    expect(classTakesAdditions({ paused_at: "2026-12-01T10:00:00Z" })).toBe(false);
   });
 });

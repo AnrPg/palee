@@ -50,6 +50,10 @@ msgstr "Status zurück auf automatisch"
 msgid "Bookings cancelled past the cancellation cutoff"
 msgstr "Buchungen nach Ablauf der Stornofrist storniert"
 
+# Kind `member.class_placement_after_end`.
+msgid "Members added to a class that had already ended"
+msgstr "Mitglieder, die zu einer bereits beendeten Stunde hinzugefügt wurden"
+
 # Kind `role_access.change`.
 msgid "Role permission changes"
 msgstr "Änderungen an Rollenrechten"

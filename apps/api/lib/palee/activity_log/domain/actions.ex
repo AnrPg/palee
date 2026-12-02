@@ -27,6 +27,8 @@ defmodule Palee.ActivityLog.Domain.Actions do
     "member.leave_record" => :members,
     "member.leave_undo" => :members,
     "member.class_placement" => :members,
+    # ANR 2026-12-02: staff added a member to a class that had already ended.
+    "member.class_placement_after_end" => {:members, :sensitive},
     "member.programming" => :members,
     "member.risk_contacted" => :members,
     "member.risk_snooze" => :members,

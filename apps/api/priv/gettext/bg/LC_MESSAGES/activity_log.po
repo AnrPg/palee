@@ -50,6 +50,10 @@ msgstr "Статуси, върнати на автоматични"
 msgid "Bookings cancelled past the cancellation cutoff"
 msgstr "Резервации, отменени след срока за отмяна"
 
+# Kind `member.class_placement_after_end`.
+msgid "Members added to a class that had already ended"
+msgstr "Членове, добавени към вече приключил час"
+
 # Kind `role_access.change`.
 msgid "Role permission changes"
 msgstr "Промени в правата на ролите"

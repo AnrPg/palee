@@ -22046,6 +22046,7 @@
       "member": {
         "branches_change": "Sedes cambiadas",
         "class_placement": "Movido a otra clase",
+        "class_placement_after_end": "Añadió a una clase ya terminada",
         "coach_scope_change": "Cambió qué clientes ve el coach",
         "guest_create": "Añadido como invitado de la box",
         "home_branch_change": "Sede principal cambiada",
@@ -22532,6 +22533,7 @@
     "checking": "Comprobando…",
     "change": "Cambiar",
     "bookHint": "Queda una plaza libre. La reserva se aprueba al momento.",
+    "endedHint": "Esta clase ya terminó. La reserva se aprueba al momento y el registro de actividad la guarda como acción importante.",
     "book": "Reservar",
     "fullHint": "La clase está llena. Entra en la lista de espera y, en cuanto alguien cancele, obtiene la plaza automáticamente y recibe un aviso.",
     "position": "Puesto en la lista",
