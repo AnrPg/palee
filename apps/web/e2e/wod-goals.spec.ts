@@ -189,7 +189,8 @@ test("the library preview shows the WOD's goals, the suggestion while none are s
   const preview = page.getByRole("dialog", { name: "Hybrid" });
   await expect(preview.getByText("30 dual db hang clean")).toBeVisible();
   const strip = preview.getByTestId("wod-goals-strip");
-  await expect(strip).toContainText("Quadriceps");
+  // The muscles sit in one dropdown chip per role under the atlas.
+  await expect(strip.getByTestId("wod-goals-roles")).toContainText("Primary");
   await expect(strip).toContainText("Stamina");
   await expect(strip.getByTestId("wod-goals-open")).toBeVisible();
 
@@ -298,11 +299,23 @@ test.describe("member", () => {
     await expect(page.getByRole("heading", { name: "Fran" })).toBeVisible();
 
     const strip = page.getByTestId("wod-goals-strip");
-    // ADR-551 (mockup 4 A): one quiet row per kind, the figure opens the sheet.
-    // ADR-731: every muscle is named, one row per role.
-    await expect(strip).toContainText("Quadriceps and Latissimus dorsi");
-    await expect(strip).toContainText("Glutes");
-    await expect(strip).toContainText("Erector spinae");
+    // The atlas leads, centred; under it one chip per role opens that role's
+    // muscles (ADR-731: every muscle is still named) and turns them green.
+    await expect(strip.getByTestId("wod-goals-roles")).toContainText("Primary");
+    await expect(strip).not.toContainText("Quadriceps");
+    const primary = strip.getByTestId("wod-goals-role-primary");
+    await expect(primary).toBeVisible();
+    await primary.click();
+    const primaryList = page.getByRole("dialog", { name: "Primary" });
+    await expect(primaryList).toContainText("Quadriceps");
+    await expect(primaryList).toContainText("Latissimus dorsi");
+    await primary.click();
+    await expect(primaryList).toBeHidden();
+    const stabilizing = strip.getByTestId("wod-goals-role-stabilizer");
+    await expect(stabilizing).toBeVisible();
+    await stabilizing.click();
+    await expect(page.getByRole("dialog", { name: "Stabilizing" })).toContainText("Erector spinae");
+    await stabilizing.click();
     await expect(strip).toContainText("Stamina");
     await expect(strip).toContainText("fast, 3–7′, unbroken thrusters");
     await shot(page, "box-strip");
