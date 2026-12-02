@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   activeItemId,
+  hasProgramme,
   clientExtraLinks,
   clientNavItems,
   likelyScreens,
@@ -160,6 +161,13 @@ describe("sectionGroupFor", () => {
     expect(online?.tabs.map((tab) => tab.id)).toEqual(["boxToday", "myWorkouts", "coaching"]);
     const hybrid = sectionGroupFor("/box/workouts", { surface: "athlete", staffItems: [], features: [], inPerson: true });
     expect(hybrid?.tabs.map((tab) => tab.id)).toContain("classes");
+  });
+
+  it("drops «Τα workouts μου» for a box member, keeps it for athletes (ANR 2026-12-02)", () => {
+    expect(hasProgramme({ role: "member", roles: ["member"] })).toBe(false);
+    expect(hasProgramme({ role: "member", roles: ["member", "athlete"] })).toBe(true);
+    const member = sectionGroupFor("/box/schedule", { surface: "member", staffItems: [], features: [], myWorkouts: false });
+    expect(member?.tabs.map((tab) => tab.id)).toEqual(["boxToday", "classes"]);
   });
 
   it("drops Σώμα and Ευεξία when switched off in Ρυθμίσεις › Σώμα (ADR-158)", () => {

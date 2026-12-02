@@ -30,6 +30,8 @@ import { useUiLocale } from "@/i18n/use-ui-locale";
 import { useUiTranslations } from "@/i18n/ui";
 import { ErrorNotice } from "@/components/ui/ErrorNotice";
 import { inboxHref } from "@/components/chat/inbox/inbox-model";
+import { useSelectedMembershipRole } from "@/lib/membership-role";
+import { hasProgramme } from "@/lib/role-navigation";
 
 export const FORM_REVIEWS_KEY = ["me", "form-reviews"] as const;
 
@@ -52,6 +54,7 @@ function CoachingContent() {
   const showReviews = isError || hasCapability(entitlement, "request_form_reviews");
   const showNutrition = isError || hasCapability(entitlement, "receive_nutrition_plan");
   const slaHours = responseSlaHours(entitlement);
+  const { membership } = useSelectedMembershipRole();
 
   return (
     <div className="flex flex-col gap-4">
@@ -68,7 +71,8 @@ function CoachingContent() {
         </p>
       ) : null}
       <LatestFromCoach />
-      <ProgrammeLink />
+      {/* ANR 2026-12-02 (B): the coach's programme is for athletes; a box member has none. */}
+      {hasProgramme(membership) ? <ProgrammeLink /> : null}
       {showReviews ? <FormReviews /> : null}
       {showNutrition ? <NutritionPlanCard /> : null}
     </div>

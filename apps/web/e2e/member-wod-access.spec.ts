@@ -64,7 +64,8 @@ async function stubMember(page: Page, open: boolean) {
       return json(route, [
         {
           role: "member",
-          roles: ["member"],
+          // «Από κοντά και online»: an athlete too, so «My workouts» belongs in Box (ANR 2026-12-02).
+          roles: ["member", "athlete"],
           capabilities: {},
           organization: { id: "org-1", slug: "kypseli", name: "Kypseli" },
           settings: { brand_name: "Box Kypseli", brand_logo_url: null, brand_primary_color: null },

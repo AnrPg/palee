@@ -28,7 +28,7 @@ import { TodayAcrossCard } from "@/components/providers/TodayAcrossCard";
 import { SeasonsEntry } from "@/components/seasons/MySeasons";
 import { useHasBillingProviders } from "@/lib/billing-providers";
 import { useSelectedMembershipRole } from "@/lib/membership-role";
-import { onlineOnly } from "@/lib/role-navigation";
+import { hasProgramme, onlineOnly } from "@/lib/role-navigation";
 import { boxLayoutFor, boxTitle, type BoxLayout } from "@/lib/solo-coach";
 import { boxChatHref } from "@/components/trials/box-chat-links";
 import { useUiLocale } from "@/i18n/use-ui-locale";
@@ -84,7 +84,7 @@ export function BoxHub() {
       ) : (
         <>
           <BoxToday inPerson={inPerson} />
-          <GymActions entitlement={entitlement} inPerson={inPerson} />
+          <GymActions entitlement={entitlement} inPerson={inPerson} athlete={hasProgramme(membership)} />
         </>
       )}
 
@@ -177,9 +177,11 @@ function FindABox() {
 function GymActions({
   entitlement,
   inPerson,
+  athlete,
 }: {
   entitlement: ReturnType<typeof useClientEntitlement>["entitlement"];
   inPerson: boolean;
+  athlete: boolean;
 }) {
   const t = useTranslations("MemberApp");
   const tNav = useTranslations("Navigation");
@@ -190,7 +192,8 @@ function GymActions({
   const actions = [
     { href: "/box/schedule", label: t("actionSchedule"), hint: t("actionScheduleHint"), icon: HubIcons.calendar, shown: inPerson, locked: false },
     // ADR-551 (mockups 2 A, 3 B): the programme one tap from Box; locked while access is closed.
-    { href: "/box/workouts", label: tNav("myWorkouts"), hint: t("actionWorkoutsHint"), icon: HubIcons.dumbbell, shown: true, locked: closed },
+    // ANR 2026-12-02: athletes only; a box member sees their WODs in Σήμερα, the class and «Αρχείο WOD».
+    { href: "/box/workouts", label: tNav("myWorkouts"), hint: t("actionWorkoutsHint"), icon: HubIcons.dumbbell, shown: athlete, locked: closed },
     { href: "/box/appointments", label: t("actionAppointments"), hint: t("actionAppointmentsHint"), icon: HubIcons.clock, shown: features.includes("appointments"), locked: false },
     { href: "/box/videos", label: t("actionVideos"), hint: t("actionVideosHint"), icon: HubIcons.video, shown: features.includes("videos"), locked: false },
     { href: "/box/coach", label: t("actionCoach"), hint: t("actionCoachHint"), icon: HubIcons.chat, shown: features.includes("coaching"), locked: false },

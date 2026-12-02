@@ -47,6 +47,15 @@ export function clientRole(membership: MembershipLike | null | undefined): "memb
 }
 
 /**
+ * «Τα workouts μου» (the coach's programme) is for athletes only (ANR
+ * 2026-12-02): a box member trains in classes, sees their «Παραλλαγή» in the
+ * class's WOD, a personal WOD in Σήμερα, and past ones in «Αρχείο WOD».
+ */
+export function hasProgramme(membership: MembershipLike | null | undefined) {
+  return membershipRoles(membership).includes("athlete");
+}
+
+/**
  * ADR-871: «Online αθλητής» only (athlete without member, no staff role):
  * they train on their own programme and see no classes, bookings or
  * check-in at this box.
@@ -232,6 +241,8 @@ export function sectionGroupFor(
     workoutsOpen?: boolean;
     /** ADR-871: an «Online αθλητής» has no classes here, so no «Πρόγραμμα» tab (as on the Box hub). */
     inPerson?: boolean;
+    /** ANR 2026-12-02: «Τα workouts μου» only for athletes (`hasProgramme`), never for a box member alone. */
+    myWorkouts?: boolean;
   },
 ): SectionGroup | null {
   const path = relativePath(pathname);
@@ -263,7 +274,9 @@ export function sectionGroupFor(
         { id: "boxToday", href: "/box", labelKey: "today", match: [] },
         // ADR-125: members receive personal workouts and class versions too;
         // ADR-551 (mockup 3 B): locked once their access has closed.
-        { id: "myWorkouts", href: "/box/workouts", labelKey: "myWorkouts", match: ["/box/workouts"], locked: context.workoutsOpen === false },
+        ...(context.myWorkouts === false
+          ? []
+          : [{ id: "myWorkouts", href: "/box/workouts", labelKey: "myWorkouts", match: ["/box/workouts"], locked: context.workoutsOpen === false }]),
         ...(context.inPerson === false ? [] : [{ id: "classes", href: "/box/schedule", labelKey: "schedule", match: ["/box/schedule"] }]),
         ...(feature("appointments") ? [{ id: "appointments", href: "/box/appointments", labelKey: "appointments", match: ["/box/appointments"] }] : []),
         ...(feature("videos") ? [{ id: "videos", href: "/box/videos", labelKey: "videos", match: ["/box/videos"] }] : []),

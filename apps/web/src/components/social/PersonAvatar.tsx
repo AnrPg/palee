@@ -66,7 +66,8 @@ function Avatar({
     <span
       aria-hidden="true"
       className={`flex shrink-0 items-center justify-center rounded-full font-extrabold ${size === "fill" ? "text-[clamp(1.25rem,8cqi,1.9rem)]" : ""}`}
-      style={{ width: box, height: box, fontSize: size === "fill" ? undefined : size * 0.36, background: "var(--panel-raised)", color: "var(--text)" }}
+      // A hairline ring, so the initials read as an avatar on a panel of the same colour (a sheet, a card).
+      style={{ width: box, height: box, fontSize: size === "fill" ? undefined : size * 0.36, background: "var(--panel-raised)", color: "var(--text)", boxShadow: "inset 0 0 0 1px var(--border)" }}
     >
       {clubInitials(name ?? "?")}
     </span>
