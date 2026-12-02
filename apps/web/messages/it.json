@@ -7086,7 +7086,17 @@
     "today": "Oggi",
     "weekGridAria": "Le lezioni della settimana",
     "wodOpensAt": "Il WOD si apre alle {time}, quando finisce la cancellazione gratuita.",
-    "wodOpensWithPlace": "Il WOD si apre per chi ha un posto nella lezione, quando finisce la cancellazione gratuita."
+    "wodOpensWithPlace": "Il WOD si apre per chi ha un posto nella lezione, quando finisce la cancellazione gratuita.",
+    "factsLabel": "La lezione in breve",
+    "factSpotsHelp": "Quanti posti sono ancora liberi.",
+    "factLevelHelp": "Per quale livello è la lezione.",
+    "factFocusHelp": "Su cosa lavora il WOD della lezione.",
+    "factWaitlistHelp": "Quante persone aspettano un posto.",
+    "factCancelHelp": "Fino a quando puoi annullare senza usare l'ingresso.",
+    "factPackageHelp": "Se il tuo pacchetto copre questa lezione.",
+    "factCostHelp": "Quanti ingressi usa una prenotazione.",
+    "factLocationHelp": "In quale sede si tiene la lezione.",
+    "factFriendsHelp": "Persone che segui che hanno prenotato."
   },
   "LocationPicker": {
     "title": "Sede",
@@ -21620,7 +21630,8 @@
     "notifVariationBody": "{title}: apri la tua lezione per vederla.",
     "listWodNumber": "WOD {number}",
     "listCancelAdd": "Annulla",
-    "addWodToDay": "Aggiungi un WOD alla giornata"
+    "addWodToDay": "Aggiungi un WOD alla giornata",
+    "variationHelp": "Il tuo coach ha adattato questo WOD per te."
   },
   "ActivityLog": {
     "title": "Registro attività",

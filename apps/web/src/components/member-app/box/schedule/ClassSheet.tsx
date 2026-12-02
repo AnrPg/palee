@@ -1,11 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState, type ReactNode } from "react";
+import { useId, useMemo, useRef, useState, type ReactNode } from "react";
 import { useLocale, useTranslations } from "next-intl";
 
 import { ApiError } from "@/api/client";
 import type { DocumentsRequired } from "@/api/documents";
+import type { AssignedWorkoutPreview } from "@/api/assigned-workouts";
 import { DocumentsGate } from "@/components/documents/DocumentsGate";
 import { gateReady, gateSteps } from "@/components/documents/documents-model";
 import {
@@ -41,6 +42,7 @@ import { adminHref, useOrganizationSlug } from "@/lib/organization-slug";
 import { dateKeyInZone, formatInZone, zonedText } from "@/lib/zoned-time";
 import { YourTime } from "@/components/zoned-time";
 import { Dialog } from "@/components/ui/Dialog";
+import { Popover } from "@/components/ui/Popover";
 import { SPARK_ACTIVE_STYLE } from "@/lib/spark";
 import { ErrorNotice } from "@/components/ui/ErrorNotice";
 import { ClassStateNotice } from "@/components/schedule/ClassState";
@@ -177,6 +179,7 @@ export function ClassSheet({
   // ADR-785 (4A): the coach's variant for me; I can do a class WOD instead and come back.
   const variant = slot.my_version ?? null;
   const variantActive = Boolean(variant) && variant?.active !== false;
+  const shown = variantActive && variant ? variantPreview(variant.workout) : viewed;
 
   async function chooseVariant(active: boolean, workoutId?: string) {
     if (choiceBusy) return;
@@ -432,55 +435,71 @@ export function ClassSheet({
       ) : (
         <>
           <ClassStateNotice slot={slot} className="mb-4" />
-          <dl
-            className="grid grid-cols-2 gap-x-4 gap-y-3.5 rounded-2xl p-4 text-sm"
-            style={{ background: "var(--panel-muted)", border: "1px solid var(--border)" }}
-            data-testid="class-sheet-facts"
-          >
+          {/* The class at a glance (ANR 2026-12-02): one status chip per fact, an
+              icon and the value; its name and what it means show on hover, focus
+              or a tap (phones have no hover). */}
+          <ul className="flex flex-wrap gap-2" aria-label={t("factsLabel")} data-testid="class-sheet-facts">
             {slot.friends_going && slot.friends_going.length > 0 ? (
-              <Fact label={t("friendsLabel")}>{slot.friends_going.map((friend) => friend.nickname ?? "?").join(", ")}</Fact>
+              <StatusChip icon="friends" label={t("friendsLabel")} help={t("factFriendsHelp")}>
+                {slot.friends_going.map((friend) => friend.nickname ?? "?").join(", ")}
+              </StatusChip>
             ) : null}
-            <Fact label={t("chipSpots")}>
-              {several && counts ? (
-                // ADR-746 (2A): the seats are shared by every WOD; ▾ shows who does which.
-                <button
-                  type="button"
-                  aria-expanded={seatsOpen}
-                  data-testid="class-seats-toggle"
-                  className="inline-flex items-center gap-1 font-semibold underline-offset-4 hover:underline"
-                  onClick={() => setSeatsOpen((open) => !open)}
-                >
-                  {tWods("seatsFree", { free: Math.max(slot.spots_remaining, 0), capacity: slot.capacity })}
-                  <span aria-hidden="true">{seatsOpen ? "▴" : "▾"}</span>
-                </button>
-              ) : slot.spots_remaining > 0 ? (
-                t("spotsLeft", { count: slot.spots_remaining })
-              ) : (
-                t("statusFull")
-              )}
-            </Fact>
-            <Fact label={t("chipLevel")}>
+            <StatusChip
+              icon="seats"
+              label={t("chipSpots")}
+              help={t("factSpotsHelp")}
+              tone={slot.spots_remaining > 0 ? "var(--success)" : "var(--warning)"}
+              // ADR-746 (2A): the seats are shared by every WOD; a tap shows who does which.
+              onPress={several && counts ? () => setSeatsOpen((open) => !open) : undefined}
+              expanded={several && counts ? seatsOpen : undefined}
+              testId={several && counts ? "class-seats-toggle" : undefined}
+            >
+              {several && counts
+                ? tWods("seatsFree", { free: Math.max(slot.spots_remaining, 0), capacity: slot.capacity })
+                : slot.spots_remaining > 0
+                  ? t("spotsLeft", { count: slot.spots_remaining })
+                  : t("statusFull")}
+              {several && counts ? <span aria-hidden="true">{seatsOpen ? " ▴" : " ▾"}</span> : null}
+            </StatusChip>
+            <StatusChip icon="level" label={t("chipLevel")} help={t("factLevelHelp")}>
               {levels.length === 0 ? t("level_all_levels") : levels.map((value) => t(`level_${value}`)).join(", ")}
-            </Fact>
+            </StatusChip>
             {focus.length > 0 ? (
-              <Fact label={t("focus")}>{focus.map((value) => t(`focus_${value}`)).join(" · ")}</Fact>
+              <StatusChip icon="focus" label={t("focus")} help={t("factFocusHelp")}>
+                {focus.map((value) => t(`focus_${value}`)).join(" · ")}
+              </StatusChip>
             ) : null}
             {slot.waitlist_count ? (
-              <Fact label={t("waitlist")}>{i18n("mbWaitlistCount", { count: slot.waitlist_count })}</Fact>
+              <StatusChip icon="waitlist" label={t("waitlist")} help={t("factWaitlistHelp")}>
+                {i18n("mbWaitlistCount", { count: slot.waitlist_count })}
+              </StatusChip>
             ) : null}
             {state.kind !== "past" ? (
-              <Fact label={t("cancelTitle")}>
+              <StatusChip icon="cancel" label={t("cancelTitle")} help={t("factCancelHelp")}>
                 {cancelUntilText ? t("cancelFreeUntil", { when: cancelUntilText }) : t("cancelAnytime")}
-              </Fact>
+              </StatusChip>
             ) : null}
             {slot.covered_by_package !== undefined ? (
-              <Fact label={t("package")} tone={slot.covered_by_package ? undefined : "var(--warning)"}>
+              <StatusChip
+                icon="package"
+                label={t("package")}
+                help={t("factPackageHelp")}
+                tone={slot.covered_by_package ? "var(--success)" : "var(--warning)"}
+              >
                 {slot.covered_by_package ? t("inPackage") : t("outsidePackage")}
-              </Fact>
+              </StatusChip>
             ) : null}
-            {credits ? <Fact label={t("cost")}>{i18n("mbUsesVisits", { count: credits })}</Fact> : null}
-            {location ? <Fact label={t("location")}>{location}</Fact> : null}
-          </dl>
+            {credits ? (
+              <StatusChip icon="cost" label={t("cost")} help={t("factCostHelp")}>
+                {i18n("mbUsesVisits", { count: credits })}
+              </StatusChip>
+            ) : null}
+            {location ? (
+              <StatusChip icon="location" label={t("location")} help={t("factLocationHelp")}>
+                {location}
+              </StatusChip>
+            ) : null}
+          </ul>
 
           {several && counts && seatsOpen ? (
             <SeatsByWod
@@ -530,81 +549,46 @@ export function ClassSheet({
             </Banner>
           ) : null}
 
+          {/* The WOD as the class's hero (ANR 2026-12-02): the same Deep surface
+              as the staff class page's WOD card, its name large, each part
+              numbered in Spark. */}
           <section
-            className="mt-4 rounded-2xl p-4"
-            style={{ background: "var(--panel)", border: "1px solid var(--border)" }}
+            data-surface="deep"
+            className="mt-4 overflow-hidden rounded-[1.6rem] p-4 sm:p-5"
+            style={{
+              background: "radial-gradient(120% 90% at 100% 0%, color-mix(in srgb, var(--spark) 14%, transparent), transparent 55%), var(--bg)",
+              color: "var(--text)",
+              border: "1px solid var(--border)",
+            }}
             data-testid="class-sheet-wod"
           >
-            <h3 className="text-[11px] font-semibold uppercase tracking-[0.14em]" style={{ color: "var(--dim)" }}>
-              {t("wod")}
-            </h3>
-            {variant ? (
-              <div
-                className="mt-2 rounded-2xl p-3 text-sm"
-                style={
-                  variantActive
-                    ? { background: "color-mix(in srgb, var(--spark) 22%, var(--panel))", border: "1px solid color-mix(in srgb, var(--spark) 70%, var(--border))" }
-                    : { background: "var(--panel-muted)", border: "1px solid var(--border)" }
-                }
-                data-testid="class-sheet-variation"
-              >
-                <p className="flex flex-wrap items-center gap-2">
-                  <span className="rounded-full px-2 py-0.5 text-[11px] font-bold" style={SPARK_ACTIVE_STYLE}>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.2em]" style={{ color: "var(--spark)" }}>
+                <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full" style={{ background: "var(--spark)" }} />
+                {t("wod")}
+              </h3>
+              {variant && variantActive ? (
+                <ul className="flex">
+                  <StatusChip
+                    icon="variation"
+                    tone="var(--spark)"
+                    label={variant.assigned_by_nickname ? tWods("variationBy", { name: variant.assigned_by_nickname }) : tWods("yourVariation")}
+                    help={variant.instructions ? `«${variant.instructions}»` : tWods("variationHelp")}
+                    testId="class-sheet-variation"
+                  >
                     {tWods("yourVariation")}
-                  </span>
-                  {variant.assigned_by_nickname ? (
-                    <span className="text-xs" style={{ color: "var(--muted)" }}>
-                      {tWods("variationBy", { name: variant.assigned_by_nickname })}
-                    </span>
-                  ) : null}
-                </p>
-                <p className="mt-1.5 font-semibold" style={{ color: "var(--text)" }}>
-                  {variant.workout.title}
-                </p>
-                {variant.instructions ? (
-                  <p className="mt-1 text-xs" style={{ color: "var(--text-soft)" }}>
-                    «{variant.instructions}»
-                  </p>
-                ) : null}
-                {ownBooking && workouts.length ? (
-                  variantActive ? (
-                    <div className="mt-2.5">
-                      <p className="text-xs" style={{ color: "var(--muted)" }}>
-                        {tWods("variationOrClass")}
-                      </p>
-                      <div className="mt-1.5 flex flex-wrap gap-1.5">
-                        {workouts.map((item) => (
-                          <button
-                            key={item.id}
-                            type="button"
-                            disabled={choiceBusy}
-                            data-testid="class-sheet-variation-class-wod"
-                            className="min-h-10 max-w-[14rem] truncate rounded-full px-3.5 text-sm font-semibold disabled:opacity-60"
-                            style={{ border: "1px solid var(--border)", color: "var(--text-soft)", background: "var(--panel)" }}
-                            onClick={() => void chooseVariant(false, item.id)}
-                          >
-                            {item.title}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                  ) : (
-                    <button
-                      type="button"
-                      disabled={choiceBusy}
-                      data-testid="class-sheet-variation-back"
-                      className="mt-2.5 min-h-10 rounded-full px-3.5 text-sm font-semibold disabled:opacity-60"
-                      style={{ background: "var(--primary)", color: "var(--primary-contrast)" }}
-                      onClick={() => void chooseVariant(true)}
-                    >
-                      {tWods("variationBackToMine")}
-                    </button>
-                  )
-                ) : null}
-                {choiceError && variantActive ? <ErrorNotice variant="field" className="mt-2">{choiceError}</ErrorNotice> : null}
-              </div>
+                  </StatusChip>
+                </ul>
+              ) : null}
+            </div>
+            {/* ANR 2026-12-02: the coach's variation IS the WOD the member sees,
+                marked only by a chip; who made it and why sit in its tooltip. */}
+            {shown && (!revealLocked || variantActive) ? (
+              <p className="mt-1.5 text-2xl font-extrabold leading-tight tracking-tight" style={{ color: "var(--text)" }}>
+                {shown.title}
+              </p>
             ) : null}
-            {several ? (
+            {several && !variantActive ? (
               <div className="mt-2">
                 <ClassWodChips
                   workouts={workouts}
@@ -615,7 +599,9 @@ export function ClassSheet({
                 />
               </div>
             ) : null}
-            {viewed && revealLocked ? (
+            {variantActive && shown ? (
+              <WodOutline workout={shown} />
+            ) : viewed && revealLocked ? (
               // ADR-920: the WOD's name and type show; its content opens when free cancellation ends.
               <p className="mt-2 text-sm" style={{ color: "var(--dim)" }} data-testid="class-sheet-wod-locked">
                 <span aria-hidden="true">🔒 </span>
@@ -633,7 +619,43 @@ export function ClassSheet({
                   : t("wodNotPosted")}
               </p>
             )}
-            {viewed && !revealLocked ? <WodGoalsStrip workoutId={viewed.id} className="mt-3" /> : null}
+            {viewed && !revealLocked && !variantActive ? <WodGoalsStrip workoutId={viewed.id} className="mt-3" /> : null}
+            {variant && ownBooking && workouts.length ? (
+              <div className="mt-4 flex flex-wrap items-center gap-1.5 border-t pt-3" style={{ borderColor: "var(--border)" }}>
+                {variantActive ? (
+                  <>
+                    <span className="me-1 text-xs" style={{ color: "var(--muted)" }}>
+                      {tWods("variationOrClass")}
+                    </span>
+                    {workouts.map((item) => (
+                      <button
+                        key={item.id}
+                        type="button"
+                        disabled={choiceBusy}
+                        data-testid="class-sheet-variation-class-wod"
+                        className="min-h-9 max-w-[14rem] truncate rounded-full px-3 text-xs font-semibold disabled:opacity-60"
+                        style={{ border: "1px solid var(--border)", color: "var(--text-soft)", background: "transparent" }}
+                        onClick={() => void chooseVariant(false, item.id)}
+                      >
+                        {item.title}
+                      </button>
+                    ))}
+                  </>
+                ) : (
+                  <button
+                    type="button"
+                    disabled={choiceBusy}
+                    data-testid="class-sheet-variation-back"
+                    className="min-h-9 rounded-full px-3.5 text-xs font-semibold disabled:opacity-60"
+                    style={SPARK_ACTIVE_STYLE}
+                    onClick={() => void chooseVariant(true)}
+                  >
+                    {tWods("variationBackToMine")}
+                  </button>
+                )}
+                {choiceError && variantActive ? <ErrorNotice variant="field" className="mt-2 w-full">{choiceError}</ErrorNotice> : null}
+              </div>
+            ) : null}
           </section>
 
           {several && ownBooking && !variantActive ? (
@@ -739,16 +761,100 @@ export function ClassSheet({
   );
 }
 
-function Fact({ label, tone, children }: { label: string; tone?: string; children: ReactNode }) {
+const CHIP_ICONS = {
+  variation: <path d="M12 3l1.9 4.6L18.5 9l-4.6 1.9L12 15.5l-1.9-4.6L5.5 9l4.6-1.4ZM18.5 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8Z" />,
+  seats: <path d="M16 19v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 17.5V19M10 10.5a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM20 19v-1.5a3.5 3.5 0 0 0-2.6-3.4M15.5 4.6a3 3 0 0 1 0 5.8" />,
+  level: <path d="M5 19v-4M10 19v-8M15 19v-11M20 19V4" />,
+  focus: <path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM12 16.5a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9ZM12 12h.01" />,
+  waitlist: <path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01" />,
+  cancel: <path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM12 7.5V12l3 2" />,
+  package: <path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h13A1.5 1.5 0 0 1 20 8.5V10a2 2 0 0 0 0 4v1.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 15.5V14a2 2 0 0 0 0-4ZM14 7v10" />,
+  cost: <path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM15 9.5c-.6-.9-1.7-1.5-3-1.5-1.9 0-3 1-3 2.2 0 3 6 1.6 6 4.6 0 1.2-1.1 2.2-3 2.2-1.3 0-2.4-.6-3-1.5M12 6.5v11" />,
+  location: <path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11ZM12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z" />,
+  friends: <path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z" />,
+} as const;
+
+/**
+ * One fact of the class as a status chip (ANR 2026-12-02): an icon and the
+ * value, tinted by `tone`. Its name and a line on what it means open in a
+ * small box on hover (mouse), keyboard focus or a tap; `onPress` gives the
+ * tap its own job instead (the seats of a multi-WOD class).
+ */
+function StatusChip({
+  icon,
+  label,
+  help,
+  tone = "var(--primary-strong)",
+  onPress,
+  expanded,
+  testId,
+  children,
+}: {
+  icon: keyof typeof CHIP_ICONS;
+  label: string;
+  help: string;
+  tone?: string;
+  onPress?: () => void;
+  expanded?: boolean;
+  testId?: string;
+  children: ReactNode;
+}) {
+  const anchorRef = useRef<HTMLButtonElement>(null);
+  const tipId = useId();
+  const [tip, setTip] = useState(false);
   return (
-    <div className="min-w-0">
-      <dt className="text-[11px] font-semibold uppercase tracking-[0.14em]" style={{ color: "var(--dim)" }}>
-        {label}
-      </dt>
-      <dd className="mt-0.5 font-semibold" style={{ color: tone ?? "var(--text)" }}>
-        {children}
-      </dd>
-    </div>
+    <li>
+      <button
+        ref={anchorRef}
+        type="button"
+        aria-describedby={tip ? tipId : undefined}
+        aria-expanded={expanded}
+        data-testid={testId}
+        className="inline-flex min-h-10 max-w-full items-center gap-2 rounded-full py-1.5 ps-1.5 pe-3.5 text-start text-sm font-semibold transition-colors"
+        style={{
+          background: `color-mix(in srgb, ${tone} 9%, var(--panel))`,
+          border: `1px solid color-mix(in srgb, ${tone} 26%, var(--border))`,
+          color: "var(--text)",
+        }}
+        onPointerEnter={(event) => {
+          if (event.pointerType === "mouse") setTip(true);
+        }}
+        onPointerLeave={(event) => {
+          if (event.pointerType === "mouse") setTip(false);
+        }}
+        onFocus={() => setTip(true)}
+        onBlur={() => setTip(false)}
+        onClick={() => (onPress ? onPress() : setTip((open) => !open))}
+      >
+        <span
+          aria-hidden="true"
+          className="grid h-7 w-7 shrink-0 place-items-center rounded-full"
+          style={{ background: `color-mix(in srgb, ${tone} 16%, var(--panel))`, color: tone }}
+        >
+          <svg width={16} height={16} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.9} strokeLinecap="round" strokeLinejoin="round">
+            {CHIP_ICONS[icon]}
+          </svg>
+        </span>
+        <span className="sr-only">{label}: </span>
+        <span className="min-w-0">{children}</span>
+      </button>
+      <Popover
+        anchorRef={anchorRef}
+        open={tip}
+        onClose={() => setTip(false)}
+        width={240}
+        restoreFocus={false}
+        className="pointer-events-none rounded-xl text-start text-xs leading-5 shadow-xl"
+        style={{ background: "var(--panel-raised)", border: "1px solid var(--border-strong)", color: "var(--text-soft)" }}
+      >
+        <div id={tipId} role="tooltip" className="px-3 py-2">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.14em]" style={{ color: "var(--dim)" }}>
+            {label}
+          </p>
+          <p className="mt-0.5">{help}</p>
+        </div>
+      </Popover>
+    </li>
   );
 }
 
@@ -823,6 +929,15 @@ function SeatsByWod({
   );
 }
 
+/** The coach's variation in the shape the class WOD outline reads. */
+function variantPreview(workout: AssignedWorkoutPreview): WorkoutPreview {
+  return {
+    ...workout,
+    type: workout.type ?? "",
+    sections: workout.sections.map((section, index) => ({ ...section, id: section.id ?? `variation-${index}` })),
+  } as WorkoutPreview;
+}
+
 function WodOutline({ workout }: { workout: WorkoutPreview }) {
   const outline = wodOutline(workout);
   if (outline.length === 0) {
@@ -834,9 +949,17 @@ function WodOutline({ workout }: { workout: WorkoutPreview }) {
     ) : null;
   }
   return (
-    <ol className="mt-2 flex flex-col gap-3 leading-6">
-      {outline.map((section) => (
-        <li key={section.id}>
+    <ol className="mt-3 flex flex-col gap-3.5 leading-6">
+      {outline.map((section, index) => (
+        <li key={section.id} className="flex gap-3">
+          <span
+            aria-hidden="true"
+            className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full text-[11px] font-extrabold tabular-nums"
+            style={{ background: "color-mix(in srgb, var(--spark) 18%, transparent)", color: "var(--spark)" }}
+          >
+            {index + 1}
+          </span>
+          <div className="min-w-0 flex-1">
           {section.name ? (
             <p className="text-sm font-bold" style={{ color: "var(--text)" }}>
               {section.name}
@@ -852,6 +975,7 @@ function WodOutline({ workout }: { workout: WorkoutPreview }) {
               <LinkedText text={section.text} />
             </p>
           ) : null}
+          </div>
         </li>
       ))}
     </ol>

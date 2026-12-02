@@ -7086,7 +7086,17 @@
     "today": "Aujourd’hui",
     "weekGridAria": "Les cours de la semaine",
     "wodOpensAt": "Le WOD s'ouvre à {time}, à la fin de l'annulation gratuite.",
-    "wodOpensWithPlace": "Le WOD s'ouvre pour les personnes qui ont une place dans le cours, à la fin de l'annulation gratuite."
+    "wodOpensWithPlace": "Le WOD s'ouvre pour les personnes qui ont une place dans le cours, à la fin de l'annulation gratuite.",
+    "factsLabel": "Le cours en un coup d'œil",
+    "factSpotsHelp": "Combien de places sont encore libres.",
+    "factLevelHelp": "À quel niveau s'adresse le cours.",
+    "factFocusHelp": "Ce que travaille le WOD du cours.",
+    "factWaitlistHelp": "Combien de personnes attendent une place.",
+    "factCancelHelp": "Jusqu'à quand tu peux annuler sans utiliser la visite.",
+    "factPackageHelp": "Si ton forfait couvre ce cours.",
+    "factCostHelp": "Combien de visites utilise une réservation.",
+    "factLocationHelp": "Dans quelle antenne a lieu le cours.",
+    "factFriendsHelp": "Les personnes que tu suis qui ont réservé."
   },
   "LocationPicker": {
     "title": "Lieu",
@@ -21620,7 +21630,8 @@
     "notifVariationBody": "{title} : ouvre ton cours pour la voir.",
     "listWodNumber": "WOD {number}",
     "listCancelAdd": "Annuler",
-    "addWodToDay": "Ajouter un WOD à la journée"
+    "addWodToDay": "Ajouter un WOD à la journée",
+    "variationHelp": "Ton coach a adapté ce WOD pour toi."
   },
   "ActivityLog": {
     "title": "Journal d'activité",

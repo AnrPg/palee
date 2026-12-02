@@ -7086,7 +7086,17 @@
     "today": "Today",
     "weekGridAria": "The week's classes",
     "wodOpensAt": "The WOD opens at {time}, when free cancellation ends.",
-    "wodOpensWithPlace": "The WOD opens for people with a place in the class, when free cancellation ends."
+    "wodOpensWithPlace": "The WOD opens for people with a place in the class, when free cancellation ends.",
+    "factsLabel": "The class at a glance",
+    "factSpotsHelp": "How many places are still free.",
+    "factLevelHelp": "Which level the class is for.",
+    "factFocusHelp": "What the class's WOD works on.",
+    "factWaitlistHelp": "How many people are waiting for a place.",
+    "factCancelHelp": "Until when you can cancel without using the visit.",
+    "factPackageHelp": "Whether your subscription package covers this class.",
+    "factCostHelp": "How many visits one booking uses.",
+    "factLocationHelp": "Which branch the class is at.",
+    "factFriendsHelp": "People you follow who have booked a place."
   },
   "LocationPicker": {
     "title": "Location",
@@ -21620,7 +21630,8 @@
     "notifVariationBody": "{title}: open your class to see it.",
     "listWodNumber": "WOD {number}",
     "listCancelAdd": "Cancel",
-    "addWodToDay": "Add a WOD to the day"
+    "addWodToDay": "Add a WOD to the day",
+    "variationHelp": "Your coach adapted this WOD for you."
   },
   "ActivityLog": {
     "title": "Activity log",

@@ -7086,7 +7086,17 @@
     "today": "היום",
     "weekGridAria": "השיעורים של השבוע",
     "wodOpensAt": "ה-WOD נפתח ב-{time}, כשהביטול החינמי מסתיים.",
-    "wodOpensWithPlace": "ה-WOD נפתח למי שיש לו מקום בשיעור, כשהביטול החינמי מסתיים."
+    "wodOpensWithPlace": "ה-WOD נפתח למי שיש לו מקום בשיעור, כשהביטול החינמי מסתיים.",
+    "factsLabel": "השיעור במבט אחד",
+    "factSpotsHelp": "כמה מקומות עוד פנויים.",
+    "factLevelHelp": "לאיזו רמה מיועד השיעור.",
+    "factFocusHelp": "על מה עובד ה-WOD של השיעור.",
+    "factWaitlistHelp": "כמה אנשים מחכים למקום.",
+    "factCancelHelp": "עד מתי אפשר לבטל בלי שהביקור ייספר.",
+    "factPackageHelp": "האם חבילת המנוי שלך מכסה את השיעור.",
+    "factCostHelp": "כמה ביקורים מנצלת הזמנה אחת.",
+    "factLocationHelp": "באיזה סניף מתקיים השיעור.",
+    "factFriendsHelp": "אנשים שאתה עוקב אחריהם שהזמינו מקום."
   },
   "LocationPicker": {
     "title": "מיקום",
@@ -21620,7 +21630,8 @@
     "notifVariationBody": "{title}: פתח את השיעור שלך כדי לראות אותה.",
     "listWodNumber": "WOD {number}",
     "listCancelAdd": "ביטול",
-    "addWodToDay": "הוספת WOD ליום"
+    "addWodToDay": "הוספת WOD ליום",
+    "variationHelp": "המאמן שלך התאים את ה-WOD הזה בשבילך."
   },
   "ActivityLog": {
     "title": "יומן פעולות",

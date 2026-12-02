@@ -7086,7 +7086,17 @@
     "today": "Vandaag",
     "weekGridAria": "De lessen van de week",
     "wodOpensAt": "De WOD opent om {time}, als gratis annuleren voorbij is.",
-    "wodOpensWithPlace": "De WOD opent voor wie een plek in de les heeft, als gratis annuleren voorbij is."
+    "wodOpensWithPlace": "De WOD opent voor wie een plek in de les heeft, als gratis annuleren voorbij is.",
+    "factsLabel": "De les in één oogopslag",
+    "factSpotsHelp": "Hoeveel plekken nog vrij zijn.",
+    "factLevelHelp": "Voor welk niveau de les is.",
+    "factFocusHelp": "Waar de WOD van de les aan werkt.",
+    "factWaitlistHelp": "Hoeveel mensen op een plek wachten.",
+    "factCancelHelp": "Tot wanneer je kunt annuleren zonder dat het bezoek telt.",
+    "factPackageHelp": "Of je abonnementspakket deze les dekt.",
+    "factCostHelp": "Hoeveel bezoeken één boeking gebruikt.",
+    "factLocationHelp": "In welke vestiging de les is.",
+    "factFriendsHelp": "Mensen die je volgt en die geboekt hebben."
   },
   "LocationPicker": {
     "title": "Locatie",
@@ -21620,7 +21630,8 @@
     "notifVariationBody": "{title}: open je les om hem te zien.",
     "listWodNumber": "WOD {number}",
     "listCancelAdd": "Annuleren",
-    "addWodToDay": "Een WOD aan de dag toevoegen"
+    "addWodToDay": "Een WOD aan de dag toevoegen",
+    "variationHelp": "Je coach heeft deze WOD voor jou aangepast."
   },
   "ActivityLog": {
     "title": "Activiteitenlogboek",

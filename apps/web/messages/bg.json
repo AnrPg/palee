@@ -7086,7 +7086,17 @@
     "today": "Днес",
     "weekGridAria": "Часовете за седмицата",
     "wodOpensAt": "WOD-ът се отваря в {time}, когато изтече безплатната отмяна.",
-    "wodOpensWithPlace": "WOD-ът се отваря за тези с място в занятието, когато изтече безплатната отмяна."
+    "wodOpensWithPlace": "WOD-ът се отваря за тези с място в занятието, когато изтече безплатната отмяна.",
+    "factsLabel": "Часът накратко",
+    "factSpotsHelp": "Колко места са още свободни.",
+    "factLevelHelp": "За какво ниво е часът.",
+    "factFocusHelp": "Върху какво работи WOD-ът на часа.",
+    "factWaitlistHelp": "Колко души чакат за място.",
+    "factCancelHelp": "До кога можеш да откажеш, без да се отчете посещение.",
+    "factPackageHelp": "Дали пакетът ти покрива този час.",
+    "factCostHelp": "Колко посещения използва една резервация.",
+    "factLocationHelp": "В кой клон е часът.",
+    "factFriendsHelp": "Хора, които следваш и са запазили място."
   },
   "LocationPicker": {
     "title": "Локация",
@@ -21620,7 +21630,8 @@
     "notifVariationBody": "{title}: отвори часа си, за да я видиш.",
     "listWodNumber": "WOD {number}",
     "listCancelAdd": "Отказ",
-    "addWodToDay": "Добави WOD към деня"
+    "addWodToDay": "Добави WOD към деня",
+    "variationHelp": "Треньорът ти адаптира този WOD за теб."
   },
   "ActivityLog": {
     "title": "Дневник на действията",

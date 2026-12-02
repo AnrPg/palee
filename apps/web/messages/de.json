@@ -7086,7 +7086,17 @@
     "today": "Heute",
     "weekGridAria": "Die Stunden der Woche",
     "wodOpensAt": "Das WOD öffnet um {time}, wenn die kostenlose Stornierung endet.",
-    "wodOpensWithPlace": "Das WOD öffnet sich für alle mit einem Platz im Kurs, wenn die kostenlose Stornierung endet."
+    "wodOpensWithPlace": "Das WOD öffnet sich für alle mit einem Platz im Kurs, wenn die kostenlose Stornierung endet.",
+    "factsLabel": "Der Kurs auf einen Blick",
+    "factSpotsHelp": "Wie viele Plätze noch frei sind.",
+    "factLevelHelp": "Für welches Level der Kurs ist.",
+    "factFocusHelp": "Woran das WOD des Kurses arbeitet.",
+    "factWaitlistHelp": "Wie viele auf einen Platz warten.",
+    "factCancelHelp": "Bis wann du stornieren kannst, ohne dass der Besuch zählt.",
+    "factPackageHelp": "Ob dein Abo-Paket diesen Kurs abdeckt.",
+    "factCostHelp": "Wie viele Besuche eine Buchung verbraucht.",
+    "factLocationHelp": "In welcher Filiale der Kurs stattfindet.",
+    "factFriendsHelp": "Personen, denen du folgst und die gebucht haben."
   },
   "LocationPicker": {
     "title": "Standort",
@@ -21620,7 +21630,8 @@
     "notifVariationBody": "{title}: öffne deinen Kurs, um sie zu sehen.",
     "listWodNumber": "WOD {number}",
     "listCancelAdd": "Abbrechen",
-    "addWodToDay": "Dem Tag ein WOD hinzufügen"
+    "addWodToDay": "Dem Tag ein WOD hinzufügen",
+    "variationHelp": "Dein Coach hat dieses WOD für dich angepasst."
   },
   "ActivityLog": {
     "title": "Aktivitätsprotokoll",

@@ -7086,7 +7086,17 @@
     "today": "اليوم",
     "weekGridAria": "حصص الأسبوع",
     "wodOpensAt": "يُفتح WOD في {time} عند انتهاء الإلغاء المجاني.",
-    "wodOpensWithPlace": "يُفتح WOD لمن لديه مكان في الحصة عند انتهاء الإلغاء المجاني."
+    "wodOpensWithPlace": "يُفتح WOD لمن لديه مكان في الحصة عند انتهاء الإلغاء المجاني.",
+    "factsLabel": "الحصة بلمحة",
+    "factSpotsHelp": "كم مكانًا ما زال متاحًا.",
+    "factLevelHelp": "لأي مستوى هذه الحصة.",
+    "factFocusHelp": "على ماذا يعمل تمرين الحصة.",
+    "factWaitlistHelp": "كم شخصًا ينتظر مكانًا.",
+    "factCancelHelp": "حتى متى يمكنك الإلغاء دون احتساب الزيارة.",
+    "factPackageHelp": "هل تغطي باقة اشتراكك هذه الحصة.",
+    "factCostHelp": "كم زيارة يستخدم الحجز الواحد.",
+    "factLocationHelp": "في أي فرع تقام الحصة.",
+    "factFriendsHelp": "أشخاص تتابعهم حجزوا مكانًا."
   },
   "LocationPicker": {
     "title": "الموقع",
@@ -21620,7 +21630,8 @@
     "notifVariationBody": "{title}: افتح حصتك لتراه.",
     "listWodNumber": "WOD {number}",
     "listCancelAdd": "إلغاء",
-    "addWodToDay": "أضف WOD إلى اليوم"
+    "addWodToDay": "أضف WOD إلى اليوم",
+    "variationHelp": "عدّل مدربك هذا التمرين لك."
   },
   "ActivityLog": {
     "title": "سجل الإجراءات",

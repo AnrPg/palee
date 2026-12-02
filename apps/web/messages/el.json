@@ -7086,7 +7086,17 @@
     "today": "Σήμερα",
     "weekGridAria": "Πρόγραμμα της εβδομάδας",
     "wodOpensAt": "Το WOD ανοίγει στις {time}, όταν λήξει η δωρεάν ακύρωση.",
-    "wodOpensWithPlace": "Το WOD ανοίγει σε όσους έχουν θέση στο τμήμα, όταν λήξει η δωρεάν ακύρωση."
+    "wodOpensWithPlace": "Το WOD ανοίγει σε όσους έχουν θέση στο τμήμα, όταν λήξει η δωρεάν ακύρωση.",
+    "factsLabel": "Το τμήμα με μια ματιά",
+    "factSpotsHelp": "Πόσες θέσεις μένουν ελεύθερες.",
+    "factLevelHelp": "Για ποιο επίπεδο είναι το τμήμα.",
+    "factFocusHelp": "Τι δουλεύει το WOD του τμήματος.",
+    "factWaitlistHelp": "Πόσοι περιμένουν να ελευθερωθεί θέση.",
+    "factCancelHelp": "Μέχρι πότε ακυρώνεις χωρίς να χρεωθεί η επίσκεψη.",
+    "factPackageHelp": "Αν το τμήμα καλύπτεται από το πακέτο συνδρομής σου.",
+    "factCostHelp": "Πόσες επισκέψεις χρεώνει μια κράτηση.",
+    "factLocationHelp": "Σε ποιο παράρτημα γίνεται το τμήμα.",
+    "factFriendsHelp": "Άτομα που ακολουθείς και έχουν κλείσει θέση."
   },
   "LocationPicker": {
     "title": "Τοποθεσία",
@@ -21620,7 +21630,8 @@
     "notifVariationBody": "{title}: άνοιξε το τμήμα σου για να τη δεις.",
     "listWodNumber": "WOD {number}",
     "listCancelAdd": "Άκυρο",
-    "addWodToDay": "Προσθήκη WOD στην ημέρα"
+    "addWodToDay": "Προσθήκη WOD στην ημέρα",
+    "variationHelp": "Ο coach σου προσάρμοσε αυτό το WOD για σένα."
   },
   "ActivityLog": {
     "title": "Αρχείο ενεργειών",
