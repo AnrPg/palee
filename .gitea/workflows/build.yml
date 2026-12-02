@@ -56,17 +56,6 @@ jobs:
           --health-interval 10s
           --health-timeout 5s
           --health-retries 5
-      postgres4:
-        image: postgis/postgis:18-3.6-alpine
-        env:
-          POSTGRES_DB: palee_test
-          POSTGRES_PASSWORD: postgres
-          POSTGRES_USER: postgres
-        options: >-
-          --health-cmd "pg_isready -U postgres -d palee_test"
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 5
     env:
       MIX_ENV: test
     steps:
@@ -130,10 +119,14 @@ jobs:
             ~/.mix/dialyxir_*
           key: api-test-${{ hashFiles('apps/api/mix.lock') }}
       # Most of the suite is synchronous (one test at a time, about 18 of its
-      # 20 minutes), so it runs as four partitions side by side, each against
-      # its own Postgres. The admin user only creates the non-superuser owner
-      # role and the test database; migrations and tests run as that role, as
-      # prod does (mix palee.test.migrate, which `mix test` runs first).
+      # 20 minutes), so it runs as three partitions side by side, each against
+      # its own Postgres. Three, not four: the smaller runner nodes have 8
+      # cores and other tenants, and four partitions filled them (run 4606:
+      # the three tests that encode the whole OpenAPI spec timed out at 60 s).
+      # The longer timeout is for the same reason: a busy node, not a hung test.
+      # The admin user only creates the non-superuser owner role and the test
+      # database; migrations and tests run as that role, as prod does
+      # (mix palee.test.migrate, which `mix test` runs first).
       - name: Tests
         working-directory: apps/api
         env:
@@ -142,9 +135,9 @@ jobs:
           DB_ADMIN_USER: postgres
         run: |
           pids=""
-          for partition in 1 2 3 4; do
+          for partition in 1 2 3; do
             DB_HOST=postgres$partition MIX_TEST_PARTITION=$partition \
-              mix test --partitions 4 > /tmp/test-$partition.log 2>&1 &
+              mix test --partitions 3 --timeout 180000 > /tmp/test-$partition.log 2>&1 &
             pids="$pids $!"
           done
           failed=""
@@ -152,7 +145,7 @@ jobs:
           for pid in $pids; do
             partition=$((partition + 1))
             wait $pid || failed="$failed $partition"
-            echo "===== partition $partition of 4 ====="
+            echo "===== partition $partition of 3 ====="
             cat /tmp/test-$partition.log
           done
           if [ -n "$failed" ]; then
