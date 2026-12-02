@@ -174,6 +174,10 @@ defmodule Palee.Workouts do
     to: ListWorkoutChangeTargets,
     as: :for_workout
 
+  @doc "Whether the workout is assigned to the athlete (`:any`, or `:personal` without class variants)."
+  def workout_assigned_to?(context, workout_id, athlete_id, scope \\ :any),
+    do: WorkoutStore.workout_assigned_to?(context, workout_id, athlete_id, scope)
+
   defdelegate list_assigned_workouts_for_athlete(context, athlete_id, start_date, end_date),
     to: GetAthleteWeekView,
     as: :for_athlete

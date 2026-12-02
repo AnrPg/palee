@@ -81,9 +81,9 @@ defmodule PaleeWeb.WorkoutControllerTest do
       assert exercise["name"] == "Ring rows"
     end
 
-    test "athletes are forbidden from reading member workout discovery endpoints", %{conn: conn} do
+    test "athletes read only the workouts assigned to them", %{conn: conn} do
       admin = create_admin!("admin_forbidden_workout")
-      athlete_conn = authenticate_as_athlete(conn, "athlete_blocked_workout")
+      {athlete_conn, athlete} = authenticate_as_athlete(conn, "athlete_blocked_workout")
 
       {:ok, _levels} =
         Palee.Workouts.replace_scale_levels(legacy_scope!(), [
@@ -117,6 +117,30 @@ defmodule PaleeWeb.WorkoutControllerTest do
                 "/api/org/#{Palee.Organizations.legacy_organization_slug()}/workouts/#{workout.id}/scales"
               )
               |> json_response(403))["error"] == "Forbidden"
+
+      {:ok, _assignment} =
+        Palee.Workouts.assign_workout(legacy_scope!(), %{
+          master_workout_id: workout.id,
+          athlete_ids: [athlete.id],
+          scheduled_for: Date.utc_today()
+        })
+
+      assert (athlete_conn
+              |> recycle()
+              |> get(
+                "/api/org/#{Palee.Organizations.legacy_organization_slug()}/workouts/#{workout.id}"
+              )
+              |> json_response(200))["workout"]["title"] == "Members Only"
+
+      assert %{"scales" => scales} =
+               athlete_conn
+               |> recycle()
+               |> get(
+                 "/api/org/#{Palee.Organizations.legacy_organization_slug()}/workouts/#{workout.id}/scales"
+               )
+               |> json_response(200)
+
+      assert is_list(scales)
     end
   end
 
@@ -167,7 +191,7 @@ defmodule PaleeWeb.WorkoutControllerTest do
       })
 
     {:ok, _membership} = Organizations.ensure_legacy_membership_for_migration(athlete)
-    put_bearer_token(conn, athlete)
+    {put_bearer_token(conn, athlete), athlete}
   end
 
   # ADR-128: scale levels are tenant-owned; these workouts live in the legacy

@@ -61,6 +61,12 @@ defmodule Palee.Workouts.WorkoutStore do
         adapter().list_assigned_workouts_for_athlete(athlete_id, start_date, end_date)
       end)
 
+  def workout_assigned_to?(context, workout_id, athlete_id, scope),
+    do:
+      within_tenant(context, fn ->
+        adapter().workout_assigned_to?(workout_id, athlete_id, scope)
+      end)
+
   def list_workout_change_targets(context, workout_id),
     do: within_tenant(context, fn -> adapter().list_workout_change_targets(workout_id) end)
 

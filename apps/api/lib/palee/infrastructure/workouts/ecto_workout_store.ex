@@ -2473,6 +2473,27 @@ defmodule Palee.Infrastructure.Workouts.EctoWorkoutStore do
   end
 
   @impl true
+  def workout_assigned_to?(workout_id, athlete_id, scope) when scope in [:any, :personal] do
+    AssignedWorkout
+    |> scoped_to_tenant()
+    |> join(:inner, [assignment], link in AssignedWorkoutAthlete,
+      on: link.assigned_workout_id == assignment.id
+    )
+    |> where(
+      [assignment, link],
+      assignment.master_workout_id == ^workout_id and link.athlete_id == ^athlete_id and
+        (is_nil(link.athlete_status) or link.athlete_status != :archived)
+    )
+    |> personal_assignments_only(scope)
+    |> Repo.exists?()
+  end
+
+  defp personal_assignments_only(query, :any), do: query
+
+  defp personal_assignments_only(query, :personal),
+    do: where(query, [assignment], is_nil(assignment.source_scheduled_class_id))
+
+  @impl true
   def get_assignment_execution_access(assignment_id, athlete_id) do
     AssignedWorkout
     |> join(:inner, [assignment], link in AssignedWorkoutAthlete,

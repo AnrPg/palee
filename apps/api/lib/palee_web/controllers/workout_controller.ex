@@ -8,6 +8,8 @@ defmodule PaleeWeb.WorkoutController do
 
   action_fallback PaleeWeb.FallbackController
 
+  # Athletes read only the workouts assigned to them.
+  plug PaleeWeb.Plugs.RequireAthleteAssignment when action in [:show, :scales]
   # ADR-551: no workout content once the member's access has closed.
   plug PaleeWeb.Plugs.RequireWodAccess when action in [:show, :scales]
   plug PaleeWeb.Plugs.RequireWodReveal when action in [:show, :scales]

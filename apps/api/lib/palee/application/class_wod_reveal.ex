@@ -96,17 +96,8 @@ defmodule Palee.Application.ClassWodReveal do
   end
 
   # The member's own programme (not a class version): ADR-551 guards it.
-  defp assigned_to?(context, user_id, workout_id) do
-    today = Date.utc_today()
-
-    context
-    |> Workouts.list_assigned_workouts_for_athlete(
-      user_id,
-      Date.add(today, -730),
-      Date.add(today, 365)
-    )
-    |> Enum.any?(&(&1.master_workout_id == workout_id and is_nil(&1.source_slot_id)))
-  end
+  defp assigned_to?(context, user_id, workout_id),
+    do: Workouts.workout_assigned_to?(context, workout_id, user_id, :personal)
 
   defp staff?(context, user_id),
     do: is_nil(user_id) or Organizations.staff?(context)

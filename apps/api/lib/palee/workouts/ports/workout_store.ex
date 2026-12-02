@@ -25,6 +25,11 @@ defmodule Palee.Workouts.Ports.WorkoutStore do
   @callback remove_athlete_from_assignments([binary()], binary(), Date.t()) ::
               {:ok, non_neg_integer()} | {:error, term()}
   @callback list_assigned_workouts_for_athlete(binary(), Date.t(), Date.t()) :: [map()]
+  @doc """
+  Whether the workout is assigned to the athlete (an active, not archived
+  link). `:personal` leaves out class variants (assignments made from a class).
+  """
+  @callback workout_assigned_to?(Ecto.UUID.t(), Ecto.UUID.t(), :any | :personal) :: boolean()
   @callback list_assigned_workouts_for_admin(Date.t(), Date.t()) :: [map()]
   @callback list_workout_change_targets(binary()) :: [map()]
   @callback list_class_variants([Ecto.UUID.t()], Ecto.UUID.t() | nil) :: [map()]

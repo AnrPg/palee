@@ -1049,6 +1049,9 @@ defmodule PaleeWeb.Router do
     ])
 
     get("/workouts/:id/goals", WorkoutGoalsController, :show)
+    # Athletes read the workouts assigned to them (RequireAthleteAssignment).
+    get("/workouts/:id", WorkoutController, :show)
+    get("/workouts/:id/scales", WorkoutController, :scales)
     get("/me/goal-feedback/:entry_kind/:entry_id", GoalFeedbackController, :show)
     put("/me/goal-feedback/:entry_kind/:entry_id", GoalFeedbackController, :update)
     # ADR-164: the gym's exercises (and videos) for an atlas node.
@@ -1079,8 +1082,6 @@ defmodule PaleeWeb.Router do
     post("/bookings/:id/check-in", ScheduleController, :check_in_class)
     get("/locations", ScheduleController, :locations)
     post("/check-ins", ScheduleController, :check_in)
-    get("/workouts/:id", WorkoutController, :show)
-    get("/workouts/:id/scales", WorkoutController, :scales)
     # ADR-356 (CP-D2): filtered WOD leaderboards with percentiles.
     get("/workouts/:id/leaderboard", WorkoutLeaderboardController, :show)
     get("/me/leaderboard-profile", WorkoutLeaderboardController, :profile)
