@@ -19,9 +19,11 @@ jobs:
     name: Verify API
     runs-on: ubuntu-latest
     container: cimg/elixir:1.18.1-erlang-27.2.2-browsers
+    # One Postgres per test partition (see "Tests" below), so the partitions
+    # share nothing: not a database, not the roles the suite provisions, not
+    # the connection limit. PostGIS: the migrations create the extension.
     services:
-      postgres:
-        # PostGIS: the migrations create the postgis extension.
+      postgres1:
         image: postgis/postgis:18-3.6-alpine
         env:
           POSTGRES_DB: palee_test
@@ -32,6 +34,41 @@ jobs:
           --health-interval 10s
           --health-timeout 5s
           --health-retries 5
+      postgres2:
+        image: postgis/postgis:18-3.6-alpine
+        env:
+          POSTGRES_DB: palee_test
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_USER: postgres
+        options: >-
+          --health-cmd "pg_isready -U postgres -d palee_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+      postgres3:
+        image: postgis/postgis:18-3.6-alpine
+        env:
+          POSTGRES_DB: palee_test
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_USER: postgres
+        options: >-
+          --health-cmd "pg_isready -U postgres -d palee_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+      postgres4:
+        image: postgis/postgis:18-3.6-alpine
+        env:
+          POSTGRES_DB: palee_test
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_USER: postgres
+        options: >-
+          --health-cmd "pg_isready -U postgres -d palee_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      MIX_ENV: test
     steps:
       - uses: actions/checkout@v4
       - name: Verify toolchain
@@ -50,7 +87,8 @@ jobs:
       # and 6 of PLTs in a 40-minute job. The cache lives on the runner that
       # saved it, so a job that lands on another runner, or on a runner that
       # restarted, starts cold and is no slower than before.
-      - uses: actions/cache@v4
+      - id: cache
+        uses: actions/cache/restore@v4
         with:
           path: |
             apps/api/deps
@@ -61,25 +99,66 @@ jobs:
             api-test-
       - run: mix deps.get
         working-directory: apps/api
-      # The admin user only creates the non-superuser owner role and the
-      # test database; migrations and tests run as that role, as prod does
-      # (mix palee.test.migrate).
-      - run: mix precommit
+      - run: mix compile --warning-as-errors
         working-directory: apps/api
-        env:
-          DB_HOST: postgres
-          DB_NAME: palee_test
-          DB_ADMIN_PASSWORD: postgres
-          DB_ADMIN_USER: postgres
       # The generated web client matches the API (web's `check:contract`).
-      # Here, with the test build precommit just compiled, rather than in the
-      # web job, where the export compiled the whole API a second time.
+      # Here, with the build just compiled, rather than in the web job, where
+      # the export compiled the whole API a second time; and before the long
+      # steps, so a stale client fails the job in minutes, not after the tests.
       - run: npm ci
         working-directory: apps/web
       - run: npm run check:contract
         working-directory: apps/web
+      # `mix precommit` without its tests: gettext catalogs, architecture,
+      # credo, dialyzer, unused deps, formatting.
+      - run: mix precommit.static
+        working-directory: apps/api
+      # Saved here, not at the end of the job, and also when a step above
+      # failed: a run of red jobs (a failing test, a stale client) used to save
+      # nothing, so every one of them started cold. Only once the PLTs exist,
+      # since a key is written once and a cache without them would stay so.
+      - id: plts
+        if: always() && steps.cache.outputs.cache-hit != 'true'
+        run: ls _build/test/*.plt && echo "built=true" >> "$GITHUB_OUTPUT"
+        working-directory: apps/api
+      - if: always() && steps.plts.outputs.built == 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            apps/api/deps
+            apps/api/_build
+            ~/.mix/dialyxir_*
+          key: api-test-${{ hashFiles('apps/api/mix.lock') }}
+      # Most of the suite is synchronous (one test at a time, about 18 of its
+      # 20 minutes), so it runs as four partitions side by side, each against
+      # its own Postgres. The admin user only creates the non-superuser owner
+      # role and the test database; migrations and tests run as that role, as
+      # prod does (mix palee.test.migrate, which `mix test` runs first).
+      - name: Tests
+        working-directory: apps/api
         env:
-          MIX_ENV: test
+          DB_NAME: palee_test
+          DB_ADMIN_PASSWORD: postgres
+          DB_ADMIN_USER: postgres
+        run: |
+          pids=""
+          for partition in 1 2 3 4; do
+            DB_HOST=postgres$partition MIX_TEST_PARTITION=$partition \
+              mix test --partitions 4 > /tmp/test-$partition.log 2>&1 &
+            pids="$pids $!"
+          done
+          failed=""
+          partition=0
+          for pid in $pids; do
+            partition=$((partition + 1))
+            wait $pid || failed="$failed $partition"
+            echo "===== partition $partition of 4 ====="
+            cat /tmp/test-$partition.log
+          done
+          if [ -n "$failed" ]; then
+            echo "Failed partitions:$failed (their failures are listed above)"
+            exit 1
+          fi
 
   web-verify:
     name: Verify web
