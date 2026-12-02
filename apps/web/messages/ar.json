@@ -6400,6 +6400,8 @@
     "cancel": "إلغاء",
     "signOut": "تسجيل الخروج",
     "todayWorkout": "تمرين اليوم",
+    "revealWorkout": "هيا؟ شاهد الـ WOD الخاص بك",
+    "hideWorkout": "إخفاء",
     "lockedUntilActive": "يُفتح عند تفعيل اشتراكك",
     "todaySources": "تمارين اليوم حسب المصدر",
     "classChip": "حصة {time}",

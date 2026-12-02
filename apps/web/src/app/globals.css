@@ -709,6 +709,17 @@ html[data-platform]::before {
    Phones play stories; tablets and up open on one dark screen with the
    animated phone. Everything moves (ANR 2026-11-08: «go heavy with
    animations»), and every motion stops under prefers-reduced-motion. */
+/* The closed «WOD σήμερα» on Box (ANR 2026-12-02, mockup A): Deep on Frost,
+   Dojo on Graphite, where Deep would sink into the page. */
+.today-reveal {
+  background-color: var(--deep);
+  color: var(--deep-contrast);
+}
+html[data-theme="graphite"] .today-reveal {
+  background-color: var(--primary);
+  color: var(--primary-contrast);
+}
+
 .landing-deep {
   background-color: var(--deep);
   color: var(--deep-contrast);

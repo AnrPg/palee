@@ -1,5 +1,6 @@
 import { stubOwnProfile } from "./support/profile";
 import { expect, test, type Page } from "./support/test";
+import { openTodayWorkout } from "./support/box-today";
 
 // Redesign Phase 1 (ADR-137): the member app is four fixed tabs, and Box
 // opens on today's workout. The API is stubbed; every route not listed here
@@ -391,6 +392,11 @@ test.describe("member app shell", () => {
   test("Box opens on today's class WOD, with the coach programme as a second source", async ({ page }) => {
     await stubMemberApi(page);
     await page.goto("/box");
+    // ANR 2026-12-02: the WOD starts closed behind one button and opens on a tap.
+    await expect(page.getByTestId("box-today-reveal")).toHaveText("Ready? See your WOD");
+    await expect(page.getByRole("heading", { name: "Fran" })).toHaveCount(0);
+    await openTodayWorkout(page);
+    await expect(page.getByTestId("box-today-reveal")).toHaveText("Hide");
 
     const tabs = page.getByRole("navigation", { name: "Main sections" });
     await expect(tabs.getByRole("link")).toHaveText(["Feed", "Box", "Journal", "Messages", /Me$/]);

@@ -6400,6 +6400,8 @@
     "cancel": "ביטול",
     "signOut": "התנתקות",
     "todayWorkout": "האימון של היום",
+    "revealWorkout": "יאללה? ה-WOD שלך מחכה",
+    "hideWorkout": "הסתרה",
     "lockedUntilActive": "ייפתח כשהמנוי שלך יהיה פעיל",
     "todaySources": "אימוני היום לפי מקור",
     "classChip": "שיעור {time}",

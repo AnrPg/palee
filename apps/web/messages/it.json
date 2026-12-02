@@ -6400,6 +6400,8 @@
     "cancel": "Annulla",
     "signOut": "Esci",
     "todayWorkout": "Allenamento del giorno",
+    "revealWorkout": "Pronti? Guarda il tuo WOD",
+    "hideWorkout": "Chiudi",
     "lockedUntilActive": "Si apre quando il tuo abbonamento è attivo",
     "todaySources": "Allenamenti di oggi per fonte",
     "classChip": "Lezione {time}",
