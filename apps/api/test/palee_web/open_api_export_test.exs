@@ -3,6 +3,12 @@ defmodule PaleeWeb.OpenApiExportTest do
 
   alias PaleeWeb.OpenApiExport
 
+  # The real spec is ~6 MB of JSON: encode it once for the module, not per test.
+  setup_all do
+    spec = PaleeWeb.ApiSpec.spec()
+    %{spec: spec, json: OpenApiExport.encode!(spec)}
+  end
+
   describe "encode!/1" do
     test "orders object keys recursively and keeps array order" do
       # 40 keys make a large (hash-ordered) map, whose iteration order is not
@@ -28,18 +34,15 @@ defmodule PaleeWeb.OpenApiExportTest do
       assert Jason.decode!(json) == Jason.decode!(Jason.encode!(value))
     end
 
-    test "honours custom encoders and sorts every object of the real spec" do
-      spec = PaleeWeb.ApiSpec.spec()
-      json = OpenApiExport.encode!(spec)
-
+    test "honours custom encoders and sorts every object of the real spec", %{
+      spec: spec,
+      json: json
+    } do
       assert Jason.decode!(json) == Jason.decode!(Jason.encode!(spec))
       assert sorted_everywhere?(Jason.decode!(json, objects: :ordered_objects))
     end
 
-    test "is byte-for-byte deterministic and ends with a newline" do
-      spec = PaleeWeb.ApiSpec.spec()
-      json = OpenApiExport.encode!(spec)
-
+    test "is byte-for-byte deterministic and ends with a newline", %{spec: spec, json: json} do
       assert json == OpenApiExport.encode!(spec)
       assert String.ends_with?(json, "}\n")
     end

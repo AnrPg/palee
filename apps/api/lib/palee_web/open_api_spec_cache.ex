@@ -9,6 +9,12 @@ defmodule PaleeWeb.OpenApiSpecCache do
   ~50 validated actions the literal area (about 1 GB) runs out and the VM
   aborts (`literal_alloc: Cannot allocate …`). Skipping those re-puts only
   costs a map lookup by operation id per request.
+
+  It also keeps the spec's JSON rendering (`json/2`), which `GET /api/openapi`
+  serves: encoding the whole spec takes about a second of CPU, so encoding it
+  per request made a public endpoint expensive and, under a loaded test run,
+  timed tests out. The JSON is one large binary, which `:persistent_term`
+  stores by reference (off-heap), so it does not touch the literal area.
   """
   @behaviour OpenApiSpex.Plug.Cache
 
@@ -24,8 +30,29 @@ defmodule PaleeWeb.OpenApiSpecCache do
   @impl true
   def erase(spec_module) do
     :persistent_term.erase(key(spec_module))
+    :persistent_term.erase(json_key(spec_module))
     :ok
   end
 
+  @doc """
+  The JSON of `spec_module`'s spec, encoded once and then reused.
+
+  Concurrent first calls may each encode and store it; the results are equal,
+  and every later call reads the stored one.
+  """
+  @spec json(module(), OpenApiSpex.OpenApi.t()) :: binary()
+  def json(spec_module, spec) do
+    case :persistent_term.get(json_key(spec_module), nil) do
+      nil ->
+        json = Jason.encode!(spec)
+        :persistent_term.put(json_key(spec_module), json)
+        json
+
+      json ->
+        json
+    end
+  end
+
   defp key(spec_module), do: {__MODULE__, spec_module}
+  defp json_key(spec_module), do: {__MODULE__, :json, spec_module}
 end

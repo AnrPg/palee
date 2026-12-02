@@ -179,7 +179,10 @@ defmodule PaleeWeb.AdminImportControllerTest do
   end
 
   test "the OpenAPI enums are the domain's lists" do
-    spec = PaleeWeb.ApiSpec.spec() |> Jason.encode!() |> Jason.decode!()
+    spec =
+      PaleeWeb.ApiSpec
+      |> PaleeWeb.OpenApiSpecCache.json(PaleeWeb.ApiSpec.spec())
+      |> Jason.decode!()
 
     path = fn suffix ->
       Enum.find_value(spec["paths"], fn {path, item} ->

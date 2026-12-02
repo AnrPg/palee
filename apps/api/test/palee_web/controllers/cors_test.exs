@@ -23,9 +23,9 @@ defmodule PaleeWeb.CorsTest do
     conn =
       conn
       |> put_req_header("origin", "http://localhost:18300")
-      |> get("/api/openapi")
+      |> get("/api/health")
 
-    assert is_map(json_response(conn, 200)["paths"])
+    assert conn.state == :sent
     assert get_resp_header(conn, "access-control-allow-origin") == ["http://localhost:18300"]
   end
 
@@ -33,9 +33,9 @@ defmodule PaleeWeb.CorsTest do
     conn =
       conn
       |> put_req_header("origin", "http://localhost:9999")
-      |> get("/api/openapi")
+      |> get("/api/health")
 
-    assert is_map(json_response(conn, 200)["paths"])
+    assert conn.state == :sent
     assert get_resp_header(conn, "access-control-allow-origin") == []
   end
 end

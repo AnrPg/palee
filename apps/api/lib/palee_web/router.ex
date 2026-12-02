@@ -378,7 +378,7 @@ defmodule PaleeWeb.Router do
     pipe_through(:api)
 
     get("/health", PaleeWeb.HealthController, :index)
-    get("/openapi", OpenApiSpex.Plug.RenderSpec, [])
+    get("/openapi", PaleeWeb.Plugs.RenderApiSpec, [])
   end
 
   scope "/api" do

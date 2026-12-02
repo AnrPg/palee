@@ -2,6 +2,17 @@ defmodule PaleeWeb.ApiSpecControllerTest do
   use PaleeWeb.ConnCase, async: true
 
   describe "GET /api/openapi" do
+    test "serves the spec's JSON, encoded once and reused", %{conn: conn} do
+      first = get(conn, "/api/openapi")
+      second = get(build_conn(), "/api/openapi")
+
+      assert ["application/json; charset=utf-8"] = get_resp_header(first, "content-type")
+      assert first.resp_body == second.resp_body
+
+      assert first.resp_body ==
+               PaleeWeb.OpenApiSpecCache.json(PaleeWeb.ApiSpec, PaleeWeb.ApiSpec.spec())
+    end
+
     test "includes the auth and admin contract", %{conn: conn} do
       conn = get(conn, "/api/openapi")
       body = json_response(conn, 200)

@@ -26,6 +26,16 @@ defmodule PaleeWeb.OpenApiSpecCacheTest do
     assert OpenApiSpecCache.get(__MODULE__) == first
   end
 
+  test "json/2 encodes the spec once and serves the stored JSON after" do
+    assert OpenApiSpecCache.json(__MODULE__, %{"openapi" => "3.0.0"}) == ~s({"openapi":"3.0.0"})
+    assert OpenApiSpecCache.json(__MODULE__, %{"openapi" => "changed"}) == ~s({"openapi":"3.0.0"})
+
+    :ok = OpenApiSpecCache.erase(__MODULE__)
+
+    assert OpenApiSpecCache.json(__MODULE__, %{"openapi" => "changed"}) ==
+             ~s({"openapi":"changed"})
+  end
+
   test "erase/1 drops the stored spec" do
     :ok = OpenApiSpecCache.put(__MODULE__, {%{}, %{}})
     assert OpenApiSpecCache.erase(__MODULE__) == :ok
