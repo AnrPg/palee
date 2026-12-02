@@ -189,3 +189,14 @@ describe("canonical wording", () => {
     }
   });
 });
+
+// ontology §2: «Φιλαράκια» (mutual follows, ADR-193) is not «Φιλαράκι στήριξης»
+// (check-in buddy, ADR-160). The Messages badge marks mutual follows, so it
+// reads exactly like the Social badge and never like the check-in buddy page.
+describe("mutual-follow badge is not the check-in buddy", () => {
+  it.each(locales)("%s: Conversations.buddy equals Social.buddyBadge and differs from Buddy.title", (locale) => {
+    const messages = catalog(locale) as Record<string, Record<string, string>>;
+    expect(messages.Conversations.buddy).toBe(messages.Social.buddyBadge);
+    expect(messages.Conversations.buddy).not.toBe(messages.Buddy.title);
+  });
+});

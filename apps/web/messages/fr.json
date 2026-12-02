@@ -12781,7 +12781,7 @@
     "title": "Messages",
     "requests": "Demandes",
     "requestsEntry": "Demandes de message ({count})",
-    "buddy": "Pote de soutien",
+    "buddy": "Pote",
     "you": "Toi : {text}",
     "someone": "Quelqu’un",
     "unread": "Non lu",

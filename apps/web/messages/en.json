@@ -12781,7 +12781,7 @@
     "title": "Messages",
     "requests": "Requests",
     "requestsEntry": "Message requests ({count})",
-    "buddy": "Check-in buddy",
+    "buddy": "Buddy",
     "you": "You: {text}",
     "someone": "Someone",
     "unread": "Unread",
