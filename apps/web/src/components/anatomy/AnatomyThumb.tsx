@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 
-import { highlightsKey, paletteKey, type AnatomyHighlights, type AnatomyView } from "@/lib/anatomy/figure";
+import type { MuscleNodeId } from "@/lib/anatomy/taxonomy";
+import { highlightsKey, paletteKey, selectedKey, type AnatomyHighlights, type AnatomyView } from "@/lib/anatomy/figure";
 
 import { useAnatomyLabel, useAnatomyPalette } from "./use-anatomy-environment";
 
@@ -12,6 +13,8 @@ export type AnatomyThumbProps = {
   /** CSS pixels; width follows the view (½ height per figure). Default 64. */
   height?: number;
   className?: string;
+  /** Nodes drawn in the selected colour (--anatomy-selected), whatever their role. */
+  selected?: readonly MuscleNodeId[];
 };
 
 /**
@@ -20,14 +23,14 @@ export type AnatomyThumbProps = {
  * context and a cache of PNG data URLs keyed by highlight set, view, size and
  * theme colours, so many cards never create many contexts.
  */
-export function AnatomyThumb({ highlights, view = "front", height = 64, className = "" }: AnatomyThumbProps) {
+export function AnatomyThumb({ highlights, view = "front", height = 64, className = "", selected }: AnatomyThumbProps) {
   const label = useAnatomyLabel(highlights);
   const palette = useAnatomyPalette();
   const ref = useRef<HTMLSpanElement>(null);
   const [visible, setVisible] = useState(false);
   const [result, setResult] = useState<{ key: string; src: string | null }>({ key: "", src: null });
   const width = Math.round(view === "both" ? height : height / 2);
-  const key = `${view}|${height}|${paletteKey(palette)}|${highlightsKey(highlights)}`;
+  const key = `${view}|${height}|${paletteKey(palette)}|${highlightsKey(highlights)}|${selectedKey(selected)}`;
 
   useEffect(() => {
     const element = ref.current;
@@ -49,9 +52,9 @@ export function AnatomyThumb({ highlights, view = "front", height = 64, classNam
     return () => observer.disconnect();
   }, []);
 
-  const latest = useRef({ highlights, view, width, height, palette });
+  const latest = useRef({ highlights, view, width, height, palette, selected });
   useEffect(() => {
-    latest.current = { highlights, view, width, height, palette };
+    latest.current = { highlights, view, width, height, palette, selected };
   });
 
   useEffect(() => {

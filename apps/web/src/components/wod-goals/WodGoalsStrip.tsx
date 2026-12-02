@@ -1,9 +1,9 @@
 "use client";
 
-import { useId, useState } from "react";
-import { useFormatter, useTranslations } from "next-intl";
+import { useId, useRef, useState } from "react";
+import { useTranslations } from "next-intl";
 
-import type { MemberWorkoutGoals } from "@/api/wod-goals";
+import type { GoalRole, MemberWorkoutGoals } from "@/api/wod-goals";
 
 /** What the strip reads: the member's goals or the coach's (saved or suggested). */
 export type GoalsShown = Pick<MemberWorkoutGoals, "muscles" | "qualities" | "stimulus">;
@@ -11,11 +11,12 @@ import { AnatomyFigure } from "@/components/anatomy/AnatomyFigure";
 import { AnatomyThumb } from "@/components/anatomy/AnatomyThumb";
 import { Sheet, SheetButton } from "@/components/community/Sheet";
 import { BackButton } from "@/components/ui/BackLink";
+import { Popover } from "@/components/ui/Popover";
 import { WodAtlasView, type WodAtlasContext } from "@/components/anatomy/atlas/WodAtlasView";
 import type { MuscleNodeId } from "@/lib/anatomy/taxonomy";
 import { goalHighlights, musclesByRole, summaryByRole } from "@/lib/wod-goals/goals";
 
-import { MuscleChip, RoleLegend, ToggleChip } from "./GoalChips";
+import { MuscleChip, ROLE_COLOR, RoleDot, RoleLegend, ToggleChip } from "./GoalChips";
 import { useAdminWorkoutGoals, useWorkoutGoals } from "./use-wod-goals";
 
 /**
@@ -57,10 +58,12 @@ export function StaffWodGoalsStrip({
 }
 
 /**
- * ADR-551 (mockup 4 A): a quiet «Στόχοι» block under the WOD, one row per
- * kind (label left, value right) like rendered markdown; a row without a
- * value is left out. The small figure opens the sheet with every muscle and
- * the atlas.
+ * ADR-551 (mockup 4 A), reshaped 2026-12-02: a quiet «Στόχοι» block under
+ * the WOD. The atlas leads, centred on its own row and large; it opens the
+ * sheet with every muscle and the interactive atlas. Right below it, one
+ * centred row of three chips («Κύριοι», «Βοηθητικοί», «Σταθεροποίηση»), each
+ * opening a dropdown with that role's muscles (ADR-731: every muscle is still
+ * named, one list per role). Qualities and stimulus stay as quiet rows.
  */
 export function WodGoalsStripView({
   goals,
@@ -73,18 +76,13 @@ export function WodGoalsStripView({
 }) {
   const t = useTranslations("WodGoals");
   const anatomy = useTranslations("Anatomy");
-  const format = useFormatter();
   const [open, setOpen] = useState(false);
+  // The role whose dropdown is open: its muscles turn the selected green on the atlas.
+  const [openRole, setOpenRole] = useState<GoalRole | null>(null);
   if (!goals || (goals.muscles.length === 0 && goals.qualities.length === 0 && !goals.stimulus)) return null;
 
-  // ADR-731: every muscle, one row per role, so nothing the coach expects is hidden.
-  const muscleRows = summaryByRole(goals.muscles).map(([role, ids]) => ({
-    key: `muscles-${role}`,
-    label: t(`legend.${role}`),
-    value: format.list(ids.map((id) => anatomy(`muscle.${id}`))),
-  }));
+  const byRole = summaryByRole(goals.muscles);
   const rows = [
-    ...muscleRows,
     { key: "qualities", label: t("qualities"), value: goals.qualities.length > 0 ? goals.qualities.map((quality) => anatomy(`quality.${quality}`)).join(" · ") : null },
     { key: "stimulus", label: t("stimulus"), value: goals.stimulus || null },
   ].filter((row) => row.value);
@@ -97,8 +95,28 @@ export function WodGoalsStripView({
       style={{ borderColor: "var(--border)" }}
     >
       <p className="mb-1 text-[11px] font-bold uppercase tracking-[0.16em]" style={{ color: "var(--dim)" }}>{t("title")}</p>
-      <div className="flex items-start gap-3">
-        <dl className="m-0 min-w-0 flex-1">
+      {goals.muscles.length > 0 ? (
+        <div className="flex flex-col items-center gap-2 pb-2">
+          <button
+            type="button"
+            onClick={() => setOpen(true)}
+            aria-label={t("strip.open")}
+            title={t("strip.open")}
+            data-testid="wod-goals-open"
+            className="rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)]"
+          >
+            <AnatomyThumb
+              highlights={goalHighlights(goals.muscles)}
+              selected={byRole.find(([role]) => role === openRole)?.[1]}
+              view="both"
+              height={STRIP_ATLAS_HEIGHT}
+            />
+          </button>
+          <RoleDropdowns roles={byRole} openRole={openRole} onOpenRole={setOpenRole} />
+        </div>
+      ) : null}
+      {rows.length > 0 ? (
+        <dl className="m-0">
           {rows.map((row) => (
             <div key={row.key} className="grid grid-cols-[6rem_minmax(0,1fr)] gap-3 py-1 text-[13px] leading-snug">
               <dt className="font-semibold" style={{ color: "var(--dim)" }}>{row.label}</dt>
@@ -106,21 +124,98 @@ export function WodGoalsStripView({
             </div>
           ))}
         </dl>
-        {goals.muscles.length > 0 ? (
-          <button
-            type="button"
-            onClick={() => setOpen(true)}
-            aria-label={t("strip.open")}
-            title={t("strip.open")}
-            data-testid="wod-goals-open"
-            className="shrink-0 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)]"
-          >
-            <AnatomyThumb highlights={goalHighlights(goals.muscles, ["primary", "secondary"])} view="both" height={56} />
-          </button>
-        ) : null}
-      </div>
+      ) : null}
       {open ? <WodGoalsSheet goals={goals} atlas={atlas} onClose={() => setOpen(false)} /> : null}
     </section>
+  );
+}
+
+/** The strip's atlas height in CSS px (both figures side by side, so as wide). */
+const STRIP_ATLAS_HEIGHT = 168;
+
+/** One centred row of role chips (a role without muscles has no chip); one dropdown open at a time. */
+function RoleDropdowns({
+  roles,
+  openRole,
+  onOpenRole,
+}: {
+  roles: [GoalRole, MuscleNodeId[]][];
+  openRole: GoalRole | null;
+  onOpenRole: (role: GoalRole | null) => void;
+}) {
+  return (
+    <div className="flex flex-wrap items-center justify-center gap-1.5" data-testid="wod-goals-roles">
+      {roles.map(([role, ids]) => (
+        <RoleDropdown
+          key={role}
+          role={role}
+          ids={ids}
+          open={openRole === role}
+          setOpen={(next) => onOpenRole(next ? role : null)}
+        />
+      ))}
+    </div>
+  );
+}
+
+function RoleDropdown({
+  role,
+  ids,
+  open,
+  setOpen,
+}: {
+  role: GoalRole;
+  ids: MuscleNodeId[];
+  open: boolean;
+  setOpen: (open: boolean) => void;
+}) {
+  const t = useTranslations("WodGoals");
+  const anatomy = useTranslations("Anatomy");
+  const anchorRef = useRef<HTMLButtonElement>(null);
+  const listId = useId();
+  const label = t(`legend.${role}`);
+  return (
+    <>
+      <button
+        ref={anchorRef}
+        type="button"
+        onClick={() => setOpen(!open)}
+        aria-expanded={open}
+        aria-controls={open ? listId : undefined}
+        aria-haspopup="dialog"
+        data-testid={`wod-goals-role-${role}`}
+        className="inline-flex min-h-9 items-center gap-1.5 whitespace-nowrap rounded-full ps-2.5 pe-2 text-xs font-semibold outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)]"
+        style={{
+          background: `color-mix(in srgb, ${ROLE_COLOR[role]} 18%, var(--panel-raised, var(--card)))`,
+          border: `1px solid ${ROLE_COLOR[role]}`,
+          color: "var(--text)",
+        }}
+      >
+        <RoleDot role={role} />
+        {label}
+        <span aria-hidden="true" className="text-[10px]" style={{ color: "var(--text-soft)" }}>▾</span>
+      </button>
+      <Popover
+        anchorRef={anchorRef}
+        open={open}
+        onClose={() => setOpen(false)}
+        minWidth={200}
+        role="dialog"
+        id={listId}
+        ariaLabel={label}
+        className="rounded-xl px-3 py-2 shadow-xl"
+        style={{ background: "var(--panel-muted)", border: "1px solid var(--border-strong)", maxHeight: "50vh" }}
+      >
+        <ul className="m-0 flex list-none flex-col p-0 text-[13px] leading-snug" data-testid={`wod-goals-role-list-${role}`}>
+          {ids.map((id) => (
+            <li key={id} className="flex items-center gap-2 py-1" style={{ color: "var(--text)" }}>
+              <RoleDot role={role} />
+              {anatomy(`muscle.${id}`)}
+            </li>
+          ))}
+        </ul>
+      </Popover>
+    </>
   );
 }
 

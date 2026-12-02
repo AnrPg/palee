@@ -64,6 +64,11 @@ export function highlightsKey(highlights: AnatomyHighlights): string {
 }
 
 /** Highlighted node ids per role, in tree order (for the text alternative). */
+/** Order-free key of the selected nodes ("" when none), for thumbnail caches. */
+export function selectedKey(selected: readonly string[] | undefined): string {
+  return selected && selected.length > 0 ? [...selected].sort().join(",") : "";
+}
+
 export function highlightsByRole(highlights: AnatomyHighlights): Array<[AnatomyRole, MuscleNodeId[]]> {
   return ANATOMY_ROLES.map((role) => [role, MUSCLE_NODES.filter((node) => highlights[node.id] === role).map((node) => node.id)] as [AnatomyRole, MuscleNodeId[]]).filter(
     ([, ids]) => ids.length > 0,

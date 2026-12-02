@@ -8,6 +8,7 @@ import {
   focusBounds,
   highlightsByRole,
   highlightsKey,
+  selectedKey,
   paletteKey,
   parseAtlasNodeName,
   readAnatomyPalette,
@@ -64,6 +65,12 @@ describe("highlight helpers", () => {
   it("builds an order-independent key without unknown ids", () => {
     expect(highlightsKey({ glutes: "primary", deltoid: "felt", nope: "primary" })).toBe("deltoid:felt,glutes:primary");
     expect(highlightsKey({ deltoid: "felt", glutes: "primary" })).toBe(highlightsKey({ glutes: "primary", deltoid: "felt" }));
+  });
+
+  it("keys the selected nodes regardless of order, empty when none", () => {
+    expect(selectedKey(["glutes", "deltoid"])).toBe("deltoid,glutes");
+    expect(selectedKey(undefined)).toBe("");
+    expect(selectedKey([])).toBe("");
   });
 
   it("groups highlighted ids by role in tree order", () => {

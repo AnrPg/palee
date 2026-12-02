@@ -1,6 +1,7 @@
 import * as THREE from "three";
 
-import { highlightsKey, paletteKey, type AnatomyHighlights, type AnatomyPalette, type AnatomyView } from "../figure";
+import { highlightsKey, paletteKey, selectedKey, type AnatomyHighlights, type AnatomyPalette, type AnatomyView } from "../figure";
+import { muscleNode, type MuscleNodeId } from "../taxonomy";
 import { AnatomyScene, BODY, FOV, bodyDistance, createRenderer, loadAtlas } from "./atlas";
 import { drawViews, viewYaws } from "./viewports";
 
@@ -44,10 +45,12 @@ export type ThumbRequest = {
   width: number;
   height: number;
   palette: AnatomyPalette;
+  /** Nodes drawn in the selected colour (--anatomy-selected), whatever their role. */
+  selected?: readonly MuscleNodeId[];
 };
 
 export function thumbKey(request: ThumbRequest, pixelRatio: number) {
-  return [request.view, `${request.width}x${request.height}@${pixelRatio}`, paletteKey(request.palette), highlightsKey(request.highlights)].join("|");
+  return [request.view, `${request.width}x${request.height}@${pixelRatio}`, paletteKey(request.palette), highlightsKey(request.highlights), selectedKey(request.selected)].join("|");
 }
 
 export function renderThumb(request: ThumbRequest): Promise<string> {
@@ -63,7 +66,7 @@ export function renderThumb(request: ThumbRequest): Promise<string> {
     const { renderer, scene, cameras } = await getShared();
     renderer.setPixelRatio(pixelRatio);
     renderer.setSize(request.width, request.height, false);
-    scene.paint(request.highlights, request.palette);
+    scene.paint(request.highlights, request.palette, new Set((request.selected ?? []).flatMap((id) => muscleNode(id)?.ta2Ids ?? [])));
     const aspect = request.width / viewYaws(request.view).length / request.height;
     const framing = { yaw: 0, distance: bodyDistance(aspect), target: new THREE.Vector3(0, BODY.centerY, 0) };
     drawViews(renderer, scene, cameras, request.view, framing, request.width, request.height);

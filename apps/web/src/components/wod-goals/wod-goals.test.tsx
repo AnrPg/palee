@@ -129,9 +129,22 @@ describe("WodGoalsStripView", () => {
     wrap(<WodGoalsStripView goals={goals} />);
     const block = screen.getByTestId("wod-goals-strip");
     expect(block).toHaveAccessibleName("Goals");
-    // ADR-731: every muscle, one row per role.
-    expect(screen.getByText("Primary").nextElementSibling).toHaveTextContent("Quadriceps");
-    expect(screen.getByText("Stabilizing").nextElementSibling).toHaveTextContent("Erector spinae");
+    // ADR-731: every muscle, one dropdown per role under the atlas; the lists stay closed.
+    expect(within(block).queryByText("Quadriceps")).toBeNull();
+    const primary = within(block).getByTestId("wod-goals-role-primary");
+    expect(primary).toHaveTextContent("Primary");
+    expect(primary).toHaveAttribute("aria-expanded", "false");
+    fireEvent.click(primary);
+    expect(primary).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByRole("dialog", { name: "Primary" })).toHaveTextContent("Quadriceps");
+    // Another chip closes the first and opens its own list.
+    const stabilizer = within(block).getByTestId("wod-goals-role-stabilizer");
+    fireEvent.pointerDown(stabilizer);
+    fireEvent.click(stabilizer);
+    expect(screen.queryByRole("dialog", { name: "Primary" })).toBeNull();
+    expect(screen.getByRole("dialog", { name: "Stabilizing" })).toHaveTextContent("Erector spinae");
+    fireEvent.click(stabilizer);
+    expect(screen.queryByRole("dialog", { name: "Stabilizing" })).toBeNull();
     expect(screen.getByText("Qualities").nextElementSibling).toHaveTextContent("Stamina · Power");
     expect(screen.getByText("Stimulus").nextElementSibling).toHaveTextContent("fast, unbroken");
     fireEvent.click(screen.getByRole("button", { name: "See the goals" }));
