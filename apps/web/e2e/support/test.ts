@@ -2,7 +2,7 @@ import { connect } from "node:net";
 
 import { test as base, type Page, type Request } from "@playwright/test";
 
-import { stubApiPort } from "../../playwright.config";
+import { stubApiPort, webOrigin } from "../../playwright.config";
 
 export * from "@playwright/test";
 
@@ -103,6 +103,11 @@ async function waitForHydration(page: Page) {
  * (the cause of the intermittent "New entry" / "+ New PR" failures in CI).
  */
 export const test = base.extend({
+  // This worker's own web server (playwright.config.ts): with several workers
+  // each has one, paired with its own stub API port.
+  baseURL: async ({}, provide) => {
+    await provide(webOrigin);
+  },
   context: async ({ context }, provide) => {
     // `serviceWorkers: "block"` replaces `register` with one that resolves to
     // nothing and logs a warning each time; keep the same answer, without the warning.

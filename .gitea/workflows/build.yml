@@ -197,10 +197,14 @@ jobs:
       # The image's Chrome: the runner cannot reach cdn.playwright.dev to
       # download Playwright's Chromium. playwright.config.ts asks it for
       # software WebGL; the 3D figure tests skip if it still has none.
+      # Three workers, each with its own server of the one build and its own
+      # stub API port (playwright.config.ts). The runner nodes have 8 cores and
+      # other tenants; one worker used about two of them for 36 minutes.
       - run: npm run test:e2e
         working-directory: apps/web
         env:
           PLAYWRIGHT_SERVER: production
+          PLAYWRIGHT_WORKERS: 3
           PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH: /usr/bin/google-chrome
       # The traces of failed e2e tests (what the page showed, step by step),
       # so a CI-only failure can be read instead of guessed at.
