@@ -40,6 +40,8 @@ export type WodArchiveItem = {
 
 export type WodArchiveProvider = {
   organization_id: string;
+  /** Where the page reads a WOD's content: `/org/:slug/workouts/:id`. */
+  slug: string;
   name: string;
   kind: string;
   logo_url: string | null;

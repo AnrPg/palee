@@ -155,6 +155,13 @@ describe("sectionGroupFor", () => {
     expect(entitled?.tabs.map((tab) => tab.id)).toContain("progress");
   });
 
+  it("drops «Πρόγραμμα» for an «Online αθλητής», as the Box hub does (ADR-871)", () => {
+    const online = sectionGroupFor("/box/workouts", { surface: "athlete", staffItems: [], features: ["coaching"], inPerson: false });
+    expect(online?.tabs.map((tab) => tab.id)).toEqual(["boxToday", "myWorkouts", "coaching"]);
+    const hybrid = sectionGroupFor("/box/workouts", { surface: "athlete", staffItems: [], features: [], inPerson: true });
+    expect(hybrid?.tabs.map((tab) => tab.id)).toContain("classes");
+  });
+
   it("drops Σώμα and Ευεξία when switched off in Ρυθμίσεις › Σώμα (ADR-158)", () => {
     const off = sectionGroupFor("/journal/body", {
       surface: "member",

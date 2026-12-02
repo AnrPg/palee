@@ -19,7 +19,7 @@ import { RenewButton } from "@/components/payments/BoxSales";
 import { PendingPackages } from "@/components/payments/DeskPayment";
 import { boxExtensionsFor } from "@/components/member-app/box/box-extensions";
 import { CoachActions, NextCoachSession, SessionPackageSummary } from "@/components/member-app/box/CoachBox";
-import { HubActionTile, HubButton, HubCard, HubIcons, HubPage } from "@/components/member-app/HubParts";
+import { HubActionGrid, HubActionTile, HubButton, HubCard, HubIcons, HubPage } from "@/components/member-app/HubParts";
 import { ProviderTitle } from "@/components/providers/ProviderSwitcher";
 import { BoxResults } from "@/components/social/BoxSearch";
 import { PeopleSearchField } from "@/components/social/PeopleSearch";
@@ -185,27 +185,30 @@ function GymActions({
   const tNav = useTranslations("Navigation");
   const features = entitledFeatures(entitlement);
   const closed = workoutsClosed(entitlement);
+  // Each tile says what it is for (ANR 2026-12-02): «Πρόγραμμα» is the class
+  // timetable to book, «Τα workouts μου» what the coach programmed for you.
   const actions = [
-    { href: "/box/schedule", label: t("actionSchedule"), icon: HubIcons.calendar, shown: inPerson, locked: false },
+    { href: "/box/schedule", label: t("actionSchedule"), hint: t("actionScheduleHint"), icon: HubIcons.calendar, shown: inPerson, locked: false },
     // ADR-551 (mockups 2 A, 3 B): the programme one tap from Box; locked while access is closed.
-    { href: "/box/workouts", label: tNav("myWorkouts"), icon: HubIcons.dumbbell, shown: true, locked: closed },
-    { href: "/box/appointments", label: t("actionAppointments"), icon: HubIcons.clock, shown: features.includes("appointments"), locked: false },
-    { href: "/box/videos", label: t("actionVideos"), icon: HubIcons.video, shown: features.includes("videos"), locked: false },
-    { href: "/box/coach", label: t("actionCoach"), icon: HubIcons.chat, shown: features.includes("coaching"), locked: false },
+    { href: "/box/workouts", label: tNav("myWorkouts"), hint: t("actionWorkoutsHint"), icon: HubIcons.dumbbell, shown: true, locked: closed },
+    { href: "/box/appointments", label: t("actionAppointments"), hint: t("actionAppointmentsHint"), icon: HubIcons.clock, shown: features.includes("appointments"), locked: false },
+    { href: "/box/videos", label: t("actionVideos"), hint: t("actionVideosHint"), icon: HubIcons.video, shown: features.includes("videos"), locked: false },
+    { href: "/box/coach", label: t("actionCoach"), hint: t("actionCoachHint"), icon: HubIcons.chat, shown: features.includes("coaching"), locked: false },
   ].filter((action) => action.shown);
 
   return (
-    <nav aria-label={t("boxActions")} className="grid gap-2" style={{ gridTemplateColumns: `repeat(${actions.length > 4 ? 3 : actions.length}, minmax(0, 1fr))` }}>
+    <HubActionGrid label={t("boxActions")} count={actions.length}>
       {actions.map((action) => (
         <HubActionTile
           key={action.href}
           href={action.href}
           label={action.label}
+          hint={action.hint}
           icon={action.icon}
           lockedLabel={action.locked ? t("lockedUntilActive") : undefined}
         />
       ))}
-    </nav>
+    </HubActionGrid>
   );
 }
 

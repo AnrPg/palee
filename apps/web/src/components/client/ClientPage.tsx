@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useId, useState } from "react";
 
 import { useUiTranslations } from "@/i18n/ui";
 import { PageHeader } from "@/components/PageHeader";
@@ -29,6 +30,75 @@ export function ClientPage({
         {children}
       </div>
     </main>
+  );
+}
+
+/**
+ * A ClientCard closed by default: its header is one tap target (title, a
+ * one-line summary, a non-interactive badge such as an allowance, and a
+ * chevron) and the body shows only once opened. For a section most visits
+ * never use (a form, a history) so the page stays calm.
+ */
+export function CollapsibleClientCard({
+  title,
+  summary,
+  badge,
+  defaultOpen = false,
+  children,
+  id,
+  testId,
+}: {
+  title: string;
+  /** One quiet line under the title saying what opening it is for. */
+  summary?: string;
+  /** Plain text or a pill, never a control: it sits inside the header button. */
+  badge?: React.ReactNode;
+  defaultOpen?: boolean;
+  children: React.ReactNode;
+  id?: string;
+  testId?: string;
+}) {
+  const [open, setOpen] = useState(defaultOpen);
+  const bodyId = useId();
+  return (
+    <section
+      id={id}
+      aria-label={title}
+      className="rounded-2xl"
+      style={{ background: "var(--panel)", border: "1px solid var(--border)" }}
+      data-testid={testId}
+    >
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls={bodyId}
+        onClick={() => setOpen((value) => !value)}
+        className="flex min-h-14 w-full items-center gap-3 rounded-2xl p-4 text-start sm:px-5"
+      >
+        <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+          <span className="flex flex-wrap items-center gap-2">
+            <span className="text-sm font-bold" style={{ color: "var(--text)" }}>{title}</span>
+            {badge}
+          </span>
+          {summary ? <span className="text-xs" style={{ color: "var(--dim)" }}>{summary}</span> : null}
+        </span>
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 20 20"
+          width="18"
+          height="18"
+          className="shrink-0 transition-transform"
+          style={{ color: "var(--dim)", transform: open ? "rotate(180deg)" : undefined }}
+        >
+          <path d="M5 7.5l5 5 5-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      </button>
+      {open ? (
+        <div id={bodyId} className="px-4 pb-4 sm:px-5 sm:pb-5">
+          {children}
+        </div>
+      ) : null}
+    </section>
   );
 }
 

@@ -416,9 +416,10 @@ test.describe("member app shell", () => {
     });
     await expect(sources).toHaveCSS("background-color", dojo);
     await expect(page.getByRole("button", { name: /Start/ })).toBeEnabled();
-    await expect(page.getByRole("link", { name: "Videos" })).toBeVisible();
-    await expect(page.getByRole("link", { name: "Coach" })).toBeVisible();
-    await expect(page.getByRole("link", { name: "Appointments" })).toHaveCount(0);
+    // Each action tile names what it is for (ANR 2026-12-02).
+    await expect(page.getByRole("link", { name: "Videos. The box's videos", exact: true })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Coach. Messages and checks", exact: true })).toBeVisible();
+    await expect(page.getByRole("link", { name: /^Appointments/ })).toHaveCount(0);
     await page.screenshot({ path: "test-results/member-app/box.png", fullPage: true });
 
     await sources.click();
@@ -438,7 +439,7 @@ test.describe("member app shell", () => {
     await page.goto("/box");
 
     await expect(page.getByRole("heading", { name: "Box Kypseli" })).toBeVisible();
-    await expect(page.getByRole("link", { name: "Schedule" })).toHaveAttribute("href", "/box/schedule");
+    await expect(page.getByRole("link", { name: "Schedule. Book a class", exact: true })).toHaveAttribute("href", "/box/schedule");
     await expect(page.getByText("Membership", { exact: true })).toBeVisible();
     // Vision §4.2, §8.5: a card with nothing in it is hidden, never an empty state.
     await expect(page.getByText("Today's workout", { exact: true })).toHaveCount(0);

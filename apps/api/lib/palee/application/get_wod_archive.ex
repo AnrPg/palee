@@ -14,8 +14,8 @@ defmodule Palee.Application.GetWodArchive do
   Each item carries what the page's filters need (provider, class type,
   types, benchmark, done, PR, date) and the person's own arrangement:
   their folders, where they put each item, and what they hid. The content
-  of a WOD comes from its own page (`/workouts/:id`), which the same rule
-  guards.
+  of a WOD comes from `/org/:slug/workouts/:id` at its provider (each
+  provider carries its `slug`), which the same rule guards.
   """
 
   alias Palee.{Execution, Organizations, Pantheon, Scheduling, Workouts}
@@ -224,6 +224,17 @@ defmodule Palee.Application.GetWodArchive do
     |> MapSet.new()
   end
 
+  # `slug` lets the page read a WOD's content at its own provider
+  # (`/org/:slug/workouts/:id`), whichever box the person has selected.
   defp provider(provider),
-    do: Map.take(provider, [:organization_id, :name, :kind, :logo_url, :primary_color, :former])
+    do:
+      Map.take(provider, [
+        :organization_id,
+        :slug,
+        :name,
+        :kind,
+        :logo_url,
+        :primary_color,
+        :former
+      ])
 end

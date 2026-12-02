@@ -144,7 +144,8 @@ export function MemberSchedule({
   const data = windowQuery.data;
   const slots = useMemo(() => data?.slots ?? [], [data]);
   const classTypes = useMemo(() => (data?.class_types ?? []).filter((type) => !type.archived_at), [data]);
-  const coaches = useMemo(() => new Map((data?.coaches ?? []).map((coach) => [coach.id, coach.nickname])), [data]);
+  const coachById = useMemo(() => new Map((data?.coaches ?? []).map((coach) => [coach.id, coach])), [data]);
+  const coaches = useMemo(() => new Map([...coachById].map(([id, coach]) => [id, coach.nickname])), [coachById]);
   const gymPlaces = useMemo(
     () => (placesQuery.data ?? []).filter((place) => place.organization.id === organizationId),
     [organizationId, placesQuery.data],
@@ -409,7 +410,7 @@ export function MemberSchedule({
           slot={openSlot}
           initialWorkoutId={openWorkoutId}
           timeZone={gymZone}
-          coachName={openSlot.coach_user_id ? coaches.get(openSlot.coach_user_id) ?? null : null}
+          coach={openSlot.coach_user_id ? coachById.get(openSlot.coach_user_id) ?? null : null}
           locations={data?.locations ?? []}
           accessToken={token ?? ""}
           guestsIncluded={includesGuestPasses(entitlementQuery.data?.entitlement)}

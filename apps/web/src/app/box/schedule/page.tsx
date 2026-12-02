@@ -11,7 +11,10 @@ export default async function SchedulePage({
 }) {
   const link = scheduleDeepLink(await searchParams);
   return (
-    <AuthGuard roles={["member", "admin"]}>
+    // «Από κοντά και online» people carry the athlete role too (clientRole
+    // prefers it), so the guard lets athletes in: before, the Box tile and tab
+    // «Πρόγραμμα» sent them back to the home page (ANR 2026-12-02).
+    <AuthGuard roles={["member", "athlete", "admin"]}>
       <BoxSchedule initialOpenSlotId={link.slotId} initialOpenDay={link.day} />
     </AuthGuard>
   );

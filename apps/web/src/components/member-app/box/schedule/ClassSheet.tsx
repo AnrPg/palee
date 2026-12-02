@@ -16,6 +16,7 @@ import {
   classWorkouts,
   joinWaitlist,
   sendSlotMessage,
+  type ScheduleCoach,
   type ScheduleLocation,
   type ScheduleSlot,
   type WorkoutPreview,
@@ -45,6 +46,7 @@ import { ErrorNotice } from "@/components/ui/ErrorNotice";
 import { ClassStateNotice } from "@/components/schedule/ClassState";
 import { ClassWodChips } from "@/components/schedule/ClassWodChips";
 import { LinkedText } from "@/components/media/LinkedText";
+import { PersonAvatar } from "@/components/social/PersonAvatar";
 
 /**
  * The WOD as the sheet shows it (board 2, Q7): each part with all its
@@ -72,15 +74,20 @@ export function wodOutline(workout: WorkoutPreview): { id: string; name: string;
 }
 
 /**
- * Tapping a class in Πρόγραμμα (plan §5a decision 7): a bottom sheet with the
- * class facts on top, the WOD as movement names, and the one action the member
- * can take fixed at the bottom (board 2, Q5–Q8).
+ * Tapping a class in Πρόγραμμα (plan §5a decision 7): the class facts on top,
+ * the WOD as movement names, and the one action the member can take fixed at
+ * the bottom (board 2, Q5–Q8).
+ *
+ * One look on every screen (ANR 2026-12-02): the same panel as the staff
+ * class page, a tall bottom sheet on phones and an end drawer from `md` up,
+ * with the same hierarchy (class type eyebrow, big title, time, coach with
+ * photo) and the facts and the WOD each in their own card.
  */
 export function ClassSheet({
   slot,
   initialWorkoutId = null,
   timeZone = null,
-  coachName,
+  coach,
   locations,
   accessToken,
   guestsIncluded,
@@ -97,7 +104,8 @@ export function ClassSheet({
   initialWorkoutId?: string | null;
   /** ADR-179: the gym's zone; the class shows on its clock. */
   timeZone?: string | null;
-  coachName: string | null;
+  /** The class's coach, shown with their photo under the time (as on the staff class page). */
+  coach: ScheduleCoach | null;
   locations: ScheduleLocation[];
   accessToken: string;
   guestsIncluded: boolean;
@@ -121,6 +129,7 @@ export function ClassSheet({
   const locale = useLocale();
   const organizationSlug = useOrganizationSlug();
   const state = memberSlotState(slot);
+  const coachName = coach?.nickname ?? null;
   const [actionBusy, setActionBusy] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
   const [messageOpen, setMessageOpen] = useState(false);
@@ -369,14 +378,25 @@ export function ClassSheet({
   return (
     <Dialog
       onClose={onClose}
+      // The class type above a class named otherwise (e.g. «CrossFit» over «Open WOD»).
+      eyebrow={slot.class_type.name && slot.class_type.name !== slot.name ? slot.class_type.name : undefined}
       title={slot.name}
       titleId="class-sheet-title"
       description={
-        <span className="block font-semibold first-letter:uppercase">
-          {when} · {clock.format(start)} · {t("minutes", { count: slot.duration_minutes })}
-          <YourTime at={start} zone={timeZone} format="day-time" />
+        <span className="flex flex-col gap-2.5">
+          <span className="block first-letter:uppercase" style={{ color: "var(--muted)" }}>
+            {when} · {clock.format(start)} · {t("minutes", { count: slot.duration_minutes })}
+            <YourTime at={start} zone={timeZone} format="day-time" />
+          </span>
+          {coach && coachName ? (
+            <span className="flex items-center gap-2" style={{ color: "var(--text)" }} data-testid="class-sheet-coach">
+              <PersonAvatar name={coachName} url={coach.avatar_url} personId={coach.id} size={32} />
+              <span className="min-w-0 truncate font-semibold">{coachName}</span>
+            </span>
+          ) : null}
         </span>
       }
+      variant="panel"
       size="xl"
       headerActions={
         // A cancelled class has nothing to add to a calendar.
@@ -412,8 +432,11 @@ export function ClassSheet({
       ) : (
         <>
           <ClassStateNotice slot={slot} className="mb-4" />
-          <dl className="grid grid-cols-2 gap-x-4 gap-y-3 text-sm">
-            {coachName ? <Fact label={t("coach")}>{coachName}</Fact> : null}
+          <dl
+            className="grid grid-cols-2 gap-x-4 gap-y-3.5 rounded-2xl p-4 text-sm"
+            style={{ background: "var(--panel-muted)", border: "1px solid var(--border)" }}
+            data-testid="class-sheet-facts"
+          >
             {slot.friends_going && slot.friends_going.length > 0 ? (
               <Fact label={t("friendsLabel")}>{slot.friends_going.map((friend) => friend.nickname ?? "?").join(", ")}</Fact>
             ) : null}
@@ -507,8 +530,12 @@ export function ClassSheet({
             </Banner>
           ) : null}
 
-          <section className="mt-5">
-            <h3 className="text-xs font-bold uppercase tracking-[0.18em]" style={{ color: "var(--dim)" }}>
+          <section
+            className="mt-4 rounded-2xl p-4"
+            style={{ background: "var(--panel)", border: "1px solid var(--border)" }}
+            data-testid="class-sheet-wod"
+          >
+            <h3 className="text-[11px] font-semibold uppercase tracking-[0.14em]" style={{ color: "var(--dim)" }}>
               {t("wod")}
             </h3>
             {variant ? (
@@ -807,7 +834,7 @@ function WodOutline({ workout }: { workout: WorkoutPreview }) {
     ) : null;
   }
   return (
-    <ol className="mt-2 flex flex-col gap-2.5">
+    <ol className="mt-2 flex flex-col gap-3 leading-6">
       {outline.map((section) => (
         <li key={section.id}>
           {section.name ? (

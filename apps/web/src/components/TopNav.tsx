@@ -25,6 +25,7 @@ import {
   activeItemId,
   can,
   hasStaffRole,
+  onlineOnly,
   sectionGroupFor,
   staffNavItems,
 } from "@/lib/role-navigation";
@@ -169,6 +170,7 @@ export function TopNav() {
     features,
     journalSections: bodySettingsQuery.data?.settings?.journal_sections ?? null,
     workoutsOpen: !workoutsClosed(entitlement),
+    inPerson: !onlineOnly(currentMembership),
   });
 
   const brandName = tenantBrandName(memberships, selectedOrganizationSlug) ?? i18n("brandName");

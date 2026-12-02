@@ -1,10 +1,10 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 
+import { fetchWorkoutAt } from "@/api/workouts";
 import { ACCOUNT_VAULT_KEY, asTrainingHistoryPage, fetchAccountHistory, fetchAccountVault } from "@/api/account-training";
 import {
   createWodArchiveFolder,
@@ -32,6 +32,8 @@ import { DateInput } from "@/components/ui/DateInput";
 import { Dialog, DialogButton } from "@/components/ui/Dialog";
 import { ErrorNotice } from "@/components/ui/ErrorNotice";
 import { Popover } from "@/components/ui/Popover";
+import { WorkoutContentBlock } from "@/components/workouts/WorkoutContent";
+import { WorkoutPreviewDetail } from "@/components/workouts/WorkoutPreviewDetail";
 import { LibraryItemMenu, type LibraryMenuAction } from "@/components/workouts/library/LibraryItemMenu";
 import { LibraryTransferDialog } from "@/components/workouts/library/LibraryTransferDialog";
 import { ICON_CHOICES, resolveWorkoutIcon, ruleIcon } from "@/components/workouts/library/library-folders";
@@ -400,6 +402,7 @@ export function WodArchive() {
         <FileDialog
           file={dialog.file}
           sourceName={sourceName(dialog.file.source)}
+          providerSlug={providers.get(dialog.file.source)?.slug ?? null}
           onClose={() => setDialog(null)}
           renderGroup={(group) => (
             <ul>
@@ -425,6 +428,7 @@ export function WodArchive() {
           fetchPage={async (kind, offset) => asTrainingHistoryPage(await fetchAccountHistory(token, { kind, offset, limit: 10 }))}
           defaultKind={defaultHistoryKind(currentUser.role)}
           footer={<HistoryExportButton />}
+          presentation="sheet"
         />
       ) : null}
 
@@ -909,11 +913,14 @@ function FolderDialog({
 function FileDialog({
   file,
   sourceName,
+  providerSlug,
   onClose,
   renderGroup,
 }: {
   file: ArchiveFile;
   sourceName: string;
+  /** The provider the WOD came from; its content is read there. */
+  providerSlug: string | null;
   onClose: () => void;
   renderGroup: (group: NonNullable<ArchiveFile["group"]>) => ReactNode;
 }) {
@@ -933,16 +940,45 @@ function FileDialog({
         <p className="mt-3 text-sm" style={{ color: "var(--text-soft)" }} data-testid="wod-archive-locked">
           {file.reveal?.reason === "access" ? t("lockedAccessBody") : t("lockedBody")}
         </p>
-      ) : file.workoutId ? (
-        <Link
-          href={`/workouts/${file.workoutId}`}
-          className="mt-4 inline-flex min-h-11 items-center rounded-full px-4 text-sm font-bold"
-          style={{ background: "var(--primary)", color: "var(--primary-contrast)" }}
-        >
-          {t("openWod")}
-        </Link>
+      ) : file.workoutId && providerSlug ? (
+        <ArchiveWodContent workoutId={file.workoutId} providerSlug={providerSlug} />
       ) : null}
       {file.group ? <div className="mt-4">{renderGroup(file.group)}</div> : null}
     </Dialog>
+  );
+}
+
+/**
+ * The WOD itself, inside the file's dialog: read at the provider that gave
+ * it, so it opens whichever box is selected (there is no standalone
+ * `/workouts/:id` page for members).
+ */
+function ArchiveWodContent({ workoutId, providerSlug }: { workoutId: string; providerSlug: string }) {
+  const { tokens } = useSession();
+  const token = tokens?.access_token;
+  const workout = useQuery({
+    queryKey: ["wod-archive", "workout", providerSlug, workoutId],
+    enabled: Boolean(token),
+    queryFn: () => fetchWorkoutAt(token!, providerSlug, workoutId),
+  });
+  if (workout.isPending) return <div className="mt-4"><LoadingLine /></div>;
+  if (workout.isError) {
+    return (
+      <div className="mt-4">
+        <QueryProblem error={workout.error} onRetry={() => void workout.refetch()} />
+      </div>
+    );
+  }
+  const record = workout.data;
+  return (
+    <div className="mt-4 flex flex-col gap-3" data-testid="wod-archive-wod">
+      <WorkoutContentBlock entries={record.content} />
+      <WorkoutPreviewDetail
+        sections={record.sections as Parameters<typeof WorkoutPreviewDetail>[0]["sections"]}
+        authoringMode={record.authoring_mode}
+        freeTextBody={record.free_text_body}
+        freeTextDocument={record.free_text_document}
+      />
+    </div>
   );
 }

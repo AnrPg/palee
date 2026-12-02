@@ -230,6 +230,8 @@ export function sectionGroupFor(
     journalSections?: { body?: boolean; wellness?: boolean } | null;
     /** ADR-551: false once the member's access has closed («Τα workouts μου» locked). */
     workoutsOpen?: boolean;
+    /** ADR-871: an «Online αθλητής» has no classes here, so no «Πρόγραμμα» tab (as on the Box hub). */
+    inPerson?: boolean;
   },
 ): SectionGroup | null {
   const path = relativePath(pathname);
@@ -262,7 +264,7 @@ export function sectionGroupFor(
         // ADR-125: members receive personal workouts and class versions too;
         // ADR-551 (mockup 3 B): locked once their access has closed.
         { id: "myWorkouts", href: "/box/workouts", labelKey: "myWorkouts", match: ["/box/workouts"], locked: context.workoutsOpen === false },
-        { id: "classes", href: "/box/schedule", labelKey: "schedule", match: ["/box/schedule"] },
+        ...(context.inPerson === false ? [] : [{ id: "classes", href: "/box/schedule", labelKey: "schedule", match: ["/box/schedule"] }]),
         ...(feature("appointments") ? [{ id: "appointments", href: "/box/appointments", labelKey: "appointments", match: ["/box/appointments"] }] : []),
         ...(feature("videos") ? [{ id: "videos", href: "/box/videos", labelKey: "videos", match: ["/box/videos"] }] : []),
         ...(feature("coaching") ? [{ id: "coaching", href: "/box/coach", labelKey: "coach", match: ["/box/coach"] }] : []),

@@ -25,3 +25,12 @@ describe("HubActionTile", () => {
     expect(tile.querySelector("svg")).not.toBeNull();
   });
 });
+
+describe("HubActionTile hint", () => {
+  it("says under its name what the tile is for, and reads both aloud (ANR 2026-12-02)", () => {
+    render(<HubActionTile href="/box/schedule" label="Πρόγραμμα" hint="Κλείσε θέση σε τμήμα" icon={null} />);
+    const tile = screen.getByRole("link", { name: "Πρόγραμμα. Κλείσε θέση σε τμήμα" });
+    expect(tile).toHaveAttribute("href", "/box/schedule");
+    expect(tile).toHaveTextContent("Κλείσε θέση σε τμήμα");
+  });
+});

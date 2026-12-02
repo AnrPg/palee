@@ -127,14 +127,14 @@ test.describe("closed access (mockup 3 B)", () => {
     await expect(today).toContainText("Opens once your membership is active");
     await expect(page.getByRole("heading", { name: "Fran" })).toHaveCount(0);
 
-    const tile = page.getByRole("link", { name: "My Workouts. Opens once your membership is active" });
+    const tile = page.getByRole("link", { name: "My workouts. Opens once your membership is active" });
     await expect(tile).toBeVisible();
     await expect(tile).toHaveAttribute("aria-disabled", "true");
     await expect(tile).not.toHaveAttribute("href", /.*/);
 
     await page.getByRole("link", { name: "Schedule" }).first().click();
     await expect(page).toHaveURL(/\/box\/schedule/);
-    const tab = page.locator("nav[data-tabs]").getByRole("link", { name: "My Workouts. Opens once your membership is active" });
+    const tab = page.locator("nav[data-tabs]").getByRole("link", { name: "My workouts. Opens once your membership is active" });
     await expect(tab).toHaveAttribute("aria-disabled", "true");
 
     await page.goto("/box/workouts");
@@ -148,7 +148,8 @@ test.describe("open access", () => {
     await stubMember(page, true);
     await page.goto("/box");
 
-    const tile = page.getByRole("link", { name: "My Workouts", exact: true }).first();
+    // The tile says what it is for (ANR 2026-12-02).
+    const tile = page.getByRole("link", { name: "My workouts. From your coach", exact: true });
     await expect(tile).toHaveAttribute("href", /\/box\/workouts$/);
     await tile.click();
     await expect(page).toHaveURL(/\/box\/workouts$/);

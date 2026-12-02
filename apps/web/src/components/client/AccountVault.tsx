@@ -115,6 +115,7 @@ export function AccountVault() {
           fetchPage={async (kind, offset) => asTrainingHistoryPage(await fetchAccountHistory(token, { kind, offset, limit: 10 }))}
           defaultKind={defaultHistoryKind(currentUser.role)}
           footer={<HistoryExportButton />}
+          presentation="sheet"
         />
       ) : null}
 

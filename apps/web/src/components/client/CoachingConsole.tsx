@@ -18,7 +18,7 @@ import {
   WELLNESS_PREFERENCES_KEY,
 } from "@/api/wellness";
 import { useSession } from "@/components/session-provider";
-import { ClientCard, ClientPage, EmptyLine, LoadingLine, QueryProblem } from "@/components/client/ClientPage";
+import { ClientCard, ClientPage, CollapsibleClientCard, EmptyLine, LoadingLine, QueryProblem } from "@/components/client/ClientPage";
 import { allowanceRemaining, hasCapability, responseSlaHours } from "@/components/client/entitlement";
 import { clientErrorMessage } from "@/components/client/errors";
 import { FeatureGate } from "@/components/client/FeatureGate";
@@ -162,12 +162,15 @@ function FormReviews() {
   });
   const usedUp = allowance != null && allowance.remaining !== "unlimited" && allowance.remaining <= 0;
 
+  // Closed by default (ANR 2026-12-02): most visits never send a video.
   return (
-    <ClientCard
+    <CollapsibleClientCard
       title={i18n("clFormReviewsTitle")}
-      aside={
+      summary={i18n("clFormReviewsIntro")}
+      testId="form-reviews"
+      badge={
         allowance ? (
-          <span className="rounded-full px-3 py-1 text-xs font-semibold" style={{ background: "var(--panel-muted)", color: "var(--text-soft)" }}>
+          <span className="rounded-full px-2 py-0.5 text-xs font-semibold" style={{ background: "var(--panel-muted)", color: "var(--text-soft)" }}>
             {allowance.remaining === "unlimited"
               ? i18n("clFormReviewsUnlimited")
               : allowance.limit === "unlimited"
@@ -177,7 +180,6 @@ function FormReviews() {
         ) : null
       }
     >
-      <p className="mb-3 text-sm" style={{ color: "var(--muted)" }}>{i18n("clFormReviewsIntro")}</p>
       {usedUp ? (
         <p className="mb-3 text-sm" style={{ color: "var(--warning)" }}>{i18n("clFormReviewUsedUp")}</p>
       ) : (
@@ -210,7 +212,7 @@ function FormReviews() {
           ))}
         </ul>
       )}
-    </ClientCard>
+    </CollapsibleClientCard>
   );
 }
 

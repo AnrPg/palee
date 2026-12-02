@@ -8,7 +8,7 @@ import { useTranslations } from "next-intl";
 import { fetchMyAppointments } from "@/api/appointments";
 import type { EffectiveEntitlement } from "@/api/my-finance";
 import { allowanceRemaining, hasCapability, hasFeature } from "@/components/client/entitlement";
-import { HubActionTile, HubCard, HubIcons } from "@/components/member-app/HubParts";
+import { HubActionGrid, HubActionTile, HubCard, HubIcons } from "@/components/member-app/HubParts";
 import { useSession } from "@/components/session-provider";
 import { useUiLocale } from "@/i18n/use-ui-locale";
 import { nextAppointment } from "@/lib/solo-coach";
@@ -43,11 +43,11 @@ export function CoachActions({ entitlement }: { entitlement: EffectiveEntitlemen
   ].filter((action) => action.shown);
 
   return (
-    <nav aria-label={t("box.actionsLabel")} className="grid gap-2" style={{ gridTemplateColumns: `repeat(${actions.length}, minmax(0, 1fr))` }}>
+    <HubActionGrid label={t("box.actionsLabel")} count={actions.length}>
       {actions.map((action) => (
         <HubActionTile key={action.href} href={action.href} label={action.label} icon={action.icon} />
       ))}
-    </nav>
+    </HubActionGrid>
   );
 }
 

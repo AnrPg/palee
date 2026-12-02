@@ -3,7 +3,7 @@
 import Link from "next/link";
 
 import { LockIcon } from "@/components/ui/LockIcon";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { TopBarActions } from "@/components/nav/top-bar-slot";
 import type { GuideAnchor } from "@/lib/guides/anchors";
 
@@ -105,7 +105,40 @@ export function HubButton({ href, children, primary }: { href: string; children:
   );
 }
 
-export function HubActionTile({ href, label, icon, lockedLabel }: { href: string; label: string; icon: ReactNode; lockedLabel?: string }) {
+/**
+ * One of Box's action tiles: the icon, the name and, under it, one quiet line
+ * saying what it is for (`hint`, ANR 2026-12-02: «Πρόγραμμα» and «Τα workouts
+ * μου» side by side read as the same thing). Icon and text sit on one row and
+ * the text wraps inside its own column, so a long name never pushes the icon
+ * out of line with its neighbours.
+ */
+export function HubActionTile({
+  href,
+  label,
+  hint,
+  icon,
+  lockedLabel,
+}: {
+  href: string;
+  label: string;
+  hint?: string;
+  icon: ReactNode;
+  lockedLabel?: string;
+}) {
+  const className = "flex min-h-16 min-w-0 items-center gap-3 rounded-2xl px-3 py-2.5 text-start";
+  const text = (
+    <span className="flex min-w-0 flex-1 flex-col">
+      <span className="flex items-center gap-1 text-sm font-semibold leading-tight [overflow-wrap:anywhere]">
+        {label}
+        {lockedLabel ? <LockIcon size={12} /> : null}
+      </span>
+      {hint ? (
+        <span className="mt-0.5 text-xs leading-snug" style={{ color: "var(--dim)" }}>
+          {hint}
+        </span>
+      ) : null}
+    </span>
+  );
   // ADR-551 (mockup 3 B): shown greyed with a lock and not pressable while the member's access is closed.
   if (lockedLabel) {
     return (
@@ -114,26 +147,40 @@ export function HubActionTile({ href, label, icon, lockedLabel }: { href: string
         aria-disabled="true"
         aria-label={`${label}. ${lockedLabel}`}
         title={lockedLabel}
-        className="flex min-h-20 cursor-not-allowed flex-col items-center justify-center gap-1.5 rounded-2xl px-2 text-xs font-semibold opacity-50"
+        className={`${className} cursor-not-allowed opacity-50`}
         style={{ background: "var(--panel)", border: "1px solid var(--border)", color: "var(--text)" }}
       >
-        <span style={{ color: "var(--dim)" }}>{icon}</span>
-        <span className="flex items-center gap-1">
-          {label}
-          <LockIcon size={12} />
-        </span>
+        <span className="shrink-0" style={{ color: "var(--dim)" }}>{icon}</span>
+        {text}
       </span>
     );
   }
   return (
     <Link
       href={href}
-      className="flex min-h-20 flex-col items-center justify-center gap-1.5 rounded-2xl px-2 text-xs font-semibold"
+      aria-label={hint ? `${label}. ${hint}` : undefined}
+      className={className}
       style={{ background: "var(--panel)", border: "1px solid var(--border)", color: "var(--text)" }}
     >
-      <span style={{ color: "var(--primary-strong)" }}>{icon}</span>
-      {label}
+      <span className="shrink-0" style={{ color: "var(--primary-strong)" }}>{icon}</span>
+      {text}
     </Link>
+  );
+}
+
+/**
+ * The grid Box's action tiles sit in: two per row on phones (room for the
+ * name and its line), all on one row from `sm` up when they fit.
+ */
+export function HubActionGrid({ label, count, children }: { label: string; count: number; children: ReactNode }) {
+  return (
+    <nav
+      aria-label={label}
+      className="grid grid-cols-2 gap-2 sm:[grid-template-columns:repeat(var(--hub-actions),minmax(0,1fr))]"
+      style={{ "--hub-actions": Math.min(Math.max(count, 1), 4) } as CSSProperties}
+    >
+      {children}
+    </nav>
   );
 }
 

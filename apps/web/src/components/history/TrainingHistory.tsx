@@ -11,16 +11,23 @@ import { SourceLabel } from "@/components/providers/SourceLabel";
 import { SemanticLabel } from "@/components/semantic-label";
 import { useUiLocale } from "@/i18n/use-ui-locale";
 import { useUiTranslations } from "@/i18n/ui";
+import { Dialog } from "@/components/ui/Dialog";
 import { ErrorNotice } from "@/components/ui/ErrorNotice";
 import { LinkedText } from "@/components/media/LinkedText";
 
 type Fetcher = (kind: TrainingHistoryKind, offset: number) => Promise<TrainingHistoryPage>;
 
 /**
- * Collapsed-by-default history of workouts (with performance) and booked
- * classes (with the class workout and performance). Pages load as the coach
- * or member scrolls, inside a bounded scroll area, so the profile stays tidy.
- * `footer` sits under the list once open (the member's export, Vault).
+ * History of workouts (with performance) and booked classes (with the class
+ * workout and performance), closed by default. Pages load as the coach or
+ * member scrolls. `footer` sits under the list once open (the member's export).
+ *
+ * - `inline` (default): an accordion that opens downwards in place, its list
+ *   in a bounded scroll area so a profile stays tidy (staff profile).
+ * - `sheet`: a compact row that opens the history in its own scrollable
+ *   sheet (a bottom sheet on phones, a centred card on wider screens), for a
+ *   page whose own content sits above it (Αρχείο WOD): a long list never
+ *   pushes the page down and closes with one tap, swipe or Escape.
  */
 export function TrainingHistory({
   id,
@@ -29,6 +36,7 @@ export function TrainingHistory({
   defaultKind,
   title,
   footer,
+  presentation = "inline",
 }: {
   id?: string;
   queryKey: readonly unknown[];
@@ -36,10 +44,58 @@ export function TrainingHistory({
   defaultKind: TrainingHistoryKind;
   title?: string;
   footer?: React.ReactNode;
+  presentation?: "inline" | "sheet";
 }) {
   const i18n = useUiTranslations();
   const [open, setOpen] = useState(false);
   const [kind, setKind] = useState<TrainingHistoryKind>(defaultKind);
+  const heading = title ?? i18n("historyTitle");
+
+  const body = (bounded: boolean) => (
+    <>
+      <div role="tablist" className="mb-4 inline-flex rounded-full p-1" style={{ background: "var(--panel-muted)", border: "1px solid var(--border)" }}>
+        {(["workouts", "classes"] as const).map((option) => (
+          <button
+            key={option}
+            role="tab"
+            type="button"
+            aria-selected={kind === option}
+            onClick={() => setKind(option)}
+            className="rounded-full px-4 py-1.5 text-sm font-semibold"
+            style={kind === option ? { background: "var(--primary)", color: "var(--primary-contrast)" } : { color: "var(--text-soft)" }}
+          >
+            {option === "workouts" ? i18n("historyWorkouts") : i18n("historyClasses")}
+          </button>
+        ))}
+      </div>
+      <LogList key={kind} kind={kind} queryKey={queryKey} fetchPage={fetchPage} bounded={bounded} />
+      {footer ? <div className="mt-4">{footer}</div> : null}
+    </>
+  );
+
+  if (presentation === "sheet") {
+    return (
+      <section id={id} aria-label={heading}>
+        <button
+          type="button"
+          aria-haspopup="dialog"
+          aria-expanded={open}
+          onClick={() => setOpen(true)}
+          className="flex min-h-14 w-full items-center justify-between gap-4 rounded-2xl px-4 py-3 text-start"
+          style={{ background: "var(--panel)", border: "1px solid var(--border)" }}
+          data-testid="training-history-open"
+        >
+          <span className="text-sm font-bold" style={{ color: "var(--text)" }}>{heading}</span>
+          <span aria-hidden="true" style={{ color: "var(--dim)" }}>›</span>
+        </button>
+        {open ? (
+          <Dialog onClose={() => setOpen(false)} title={heading} variant="sheet" size="lg" testId="training-history-sheet">
+            {body(false)}
+          </Dialog>
+        ) : null}
+      </section>
+    );
+  }
 
   return (
     <section id={id} className="overflow-hidden rounded-[2rem]" style={{ background: "var(--panel)", border: "1px solid var(--border)" }}>
@@ -50,7 +106,7 @@ export function TrainingHistory({
         className="flex w-full items-center justify-between gap-4 p-6 text-start"
       >
         <span className="text-sm font-semibold uppercase tracking-[0.24em]" style={{ color: "var(--primary)" }}>
-          {title ?? i18n("historyTitle")}
+          {heading}
         </span>
         <span aria-hidden className="text-xl font-light" style={{ color: "var(--dim)" }}>
           {open ? "−" : "+"}
@@ -58,30 +114,25 @@ export function TrainingHistory({
       </button>
       {open ? (
         <div className="border-t px-4 pb-5 pt-4 sm:px-6" style={{ borderColor: "var(--border)" }}>
-          <div role="tablist" className="mb-4 inline-flex rounded-full p-1" style={{ background: "var(--panel-muted)", border: "1px solid var(--border)" }}>
-            {(["workouts", "classes"] as const).map((option) => (
-              <button
-                key={option}
-                role="tab"
-                type="button"
-                aria-selected={kind === option}
-                onClick={() => setKind(option)}
-                className="rounded-full px-4 py-1.5 text-sm font-semibold"
-                style={kind === option ? { background: "var(--primary)", color: "var(--primary-contrast)" } : { color: "var(--text-soft)" }}
-              >
-                {option === "workouts" ? i18n("historyWorkouts") : i18n("historyClasses")}
-              </button>
-            ))}
-          </div>
-          <LogList key={kind} kind={kind} queryKey={queryKey} fetchPage={fetchPage} />
-          {footer ? <div className="mt-4">{footer}</div> : null}
+          {body(true)}
         </div>
       ) : null}
     </section>
   );
 }
 
-function LogList({ kind, queryKey, fetchPage }: { kind: TrainingHistoryKind; queryKey: readonly unknown[]; fetchPage: Fetcher }) {
+function LogList({
+  kind,
+  queryKey,
+  fetchPage,
+  bounded,
+}: {
+  kind: TrainingHistoryKind;
+  queryKey: readonly unknown[];
+  fetchPage: Fetcher;
+  /** Its own scroll area (inline); in a sheet the sheet's body scrolls. */
+  bounded: boolean;
+}) {
   const i18n = useUiTranslations();
   const sentinel = useRef<HTMLLIElement | null>(null);
   const scroller = useRef<HTMLOListElement | null>(null);
@@ -97,16 +148,17 @@ function LogList({ kind, queryKey, fetchPage }: { kind: TrainingHistoryKind; que
   useEffect(() => {
     const node = sentinel.current;
     if (!node || !hasNextPage) return;
-    // Observe within the bounded scroll area, not the page viewport.
+    // Inline: observe within the bounded scroll area. In a sheet: the
+    // viewport, which already clips to the sheet's scrolling body.
     const observer = new IntersectionObserver(
       (entries) => {
         if (entries.some((entry) => entry.isIntersecting) && !isFetchingNextPage) void fetchNextPage();
       },
-      { root: scroller.current, rootMargin: "120px" },
+      { root: bounded ? scroller.current : null, rootMargin: "120px" },
     );
     observer.observe(node);
     return () => observer.disconnect();
-  }, [fetchNextPage, hasNextPage, isFetchingNextPage]);
+  }, [bounded, fetchNextPage, hasNextPage, isFetchingNextPage]);
 
   if (query.isLoading) return <p className="text-sm" style={{ color: "var(--muted)" }}>{i18n("historyLoading")}</p>;
   if (query.isError) return <ErrorNotice>{i18n("historyError")}</ErrorNotice>;
@@ -124,7 +176,11 @@ function LogList({ kind, queryKey, fetchPage }: { kind: TrainingHistoryKind; que
       <p className="mb-2 text-xs" style={{ color: "var(--muted)" }}>
         {i18n("historyShowing", { shown: entries.length, total })}
       </p>
-      <ol ref={scroller} className="max-h-[32rem] space-y-3 overflow-y-auto pe-1" style={{ overscrollBehavior: "contain" }}>
+      <ol
+        ref={scroller}
+        className={bounded ? "max-h-[32rem] space-y-3 overflow-y-auto pe-1" : "space-y-3"}
+        style={bounded ? { overscrollBehavior: "contain" } : undefined}
+      >
         {entries.map((entry) => (
           <li key={entry.id}>
             <LogEntry entry={entry} kind={kind} />

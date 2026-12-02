@@ -673,6 +673,19 @@ export async function fetchWorkout(token: string, id: string) {
   return requiredField(response.workout, "workout");
 }
 
+/**
+ * A WOD read at the provider that gave it (ADR-920 «Αρχείο WOD»), whichever
+ * box the person has selected right now; the same access and reveal rules
+ * guard it as `/workouts/:id`.
+ */
+export async function fetchWorkoutAt(token: string, organizationSlug: string, id: string) {
+  const response = await apiRequest<{ workout: WorkoutRecord }>(
+    `/org/${encodeURIComponent(organizationSlug)}/workouts/${encodeURIComponent(id)}`,
+    { token, scope: "account" },
+  );
+  return requiredField(response.workout, "workout");
+}
+
 export async function fetchMaterializedWorkout(token: string, id: string) {
   return apiRequest<MaterializedWorkoutResponse>(`/workouts/${id}/scales`, { token });
 }

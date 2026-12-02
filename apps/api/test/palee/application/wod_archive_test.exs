@@ -108,7 +108,12 @@ defmodule Palee.Application.WodArchiveTest do
     assert shown.wod_reveal.state == "locked"
     assert shown.wod_reveal.opens_at == DateTime.add(slot.scheduled_at, -3600, :second)
 
-    assert [%{kind: "class", reveal: %{state: "locked"}}] = archive(member).items
+    assert [%{kind: "class", reveal: %{state: "locked"}, provider_id: provider_id}] =
+             archive(member).items
+
+    # Each provider names its slug, where the page reads the WOD's content.
+    assert [%{organization_id: ^provider_id, slug: slug}] = archive(member).providers
+    assert slug == Organizations.legacy_organization_slug()
 
     # Past the cutoff it opens.
     later = DateTime.add(slot.scheduled_at, -1800, :second)
