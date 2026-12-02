@@ -459,7 +459,12 @@ test.describe("Γύρω μου", () => {
     const chip = saved.getByRole("button", { name: "ΣΚ κοντά (ειδοποιήσεις ενεργές)" });
     await expect(chip).toHaveAttribute("aria-pressed", "false");
     await chip.click();
-    await expect.poll(() => lastSearch(calls).filter).toMatchObject({ cost: ["free"], when: "weekend" });
+    // The same combination was searched a moment ago, so its results come from the cache
+    // without a new request: check what the page applied, not the network.
+    await expect(chip).toHaveAttribute("aria-pressed", "true");
+    await page.keyboard.press("Escape");
+    await expect(sheet).toHaveCount(0);
+    await expect(page.locator("[data-filter-summary]")).toContainText("Σαββατοκύριακο · Δωρεάν");
   });
 
   test("the map sits above the list: a pin highlights its row, full screen shows a card", async ({ page }) => {
@@ -592,11 +597,13 @@ test.describe("Γύρω μου", () => {
         await expect(bar.getByRole("button")).toHaveCount(3);
         const fit = await page.evaluate(() => {
           const barEl = document.querySelector<HTMLElement>("[data-origin-bar]")!;
-          const tops = Array.from(barEl.children).map((child) => Math.round(child.getBoundingClientRect().top));
+          // The field (48 px) is taller than the icon buttons (44 px) and they are centred,
+          // so their tops differ: one line means every child overlaps every other vertically.
+          const boxes = Array.from(barEl.children).map((child) => child.getBoundingClientRect());
           return {
             page: document.documentElement.scrollWidth <= window.innerWidth,
             bar: barEl.scrollWidth <= barEl.clientWidth,
-            oneLine: new Set(tops).size === 1,
+            oneLine: Math.max(...boxes.map((box) => box.top)) < Math.min(...boxes.map((box) => box.bottom)),
           };
         });
         expect(fit, `${locale} at ${width}px`).toEqual({ page: true, bar: true, oneLine: true });
