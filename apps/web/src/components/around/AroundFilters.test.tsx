@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import en from "../../../messages/en.json";
 
 import { DEFAULT_FILTER, type AroundFilter } from "./around";
-import { AroundChipRow, RadiusChip } from "./AroundFilters";
+import { AroundFilterButton, AroundFilterSummary } from "./AroundFilters";
 
 const state = vi.hoisted(() => ({
   filter: null as unknown as AroundFilter,
@@ -46,12 +46,6 @@ function renderRow(ui: React.ReactNode) {
   );
 }
 
-/** jsdom has no layout: give the row and every chip a width so it can measure. */
-function fakeLayout({ container, chip }: { container: number; chip: number }) {
-  vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(container);
-  vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockReturnValue(chip);
-}
-
 beforeEach(() => {
   state.filter = DEFAULT_FILTER;
   state.setFilter = vi.fn();
@@ -62,87 +56,58 @@ beforeEach(() => {
 
 afterEach(() => vi.restoreAllMocks());
 
-describe("AroundChipRow", () => {
-  it("shows only Filters, My sports, When and Free", () => {
+describe("AroundFilterButton", () => {
+  it("is one funnel with no chip tokens, counting what narrows the search", () => {
     state.mine = ["hyrox"];
-    fakeLayout({ container: 600, chip: 90 });
-    renderRow(<AroundChipRow resultCount={3} />);
-    const row = screen.getByRole("toolbar", { name: en.Around.filtersLabel });
-    const names = within(row)
-      .getAllByRole("button")
-      .map((button) => button.textContent?.replace("▾", "").trim());
-    expect(names).toEqual(["Filters", "My sports", "When", "Free"]);
-    expect(within(row).queryByRole("button", { name: "Trial" })).toBeNull();
-    expect(within(row).queryByRole("button", { name: "Posts" })).toBeNull();
-    expect(within(row).queryByText(/km/)).toBeNull();
-  });
-
-  it("leaves My sports out for staff who said they do not train (ADR-463)", () => {
-    state.mine = ["hyrox"];
-    state.trains = false;
-    fakeLayout({ container: 600, chip: 90 });
-    renderRow(<AroundChipRow resultCount={3} />);
+    renderRow(<AroundFilterButton resultCount={3} />);
+    expect(screen.getAllByRole("button").map((button) => button.getAttribute("aria-label"))).toEqual(["Filters"]);
     expect(screen.queryByRole("button", { name: "My sports" })).toBeNull();
-    expect(screen.getByRole("button", { name: "Free" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Free" })).toBeNull();
+    expect(screen.queryByText(/km/)).toBeNull();
   });
 
-  it("leaves My sports out for someone without interests", () => {
-    fakeLayout({ container: 600, chip: 90 });
-    renderRow(<AroundChipRow resultCount={3} />);
-    expect(screen.queryByRole("button", { name: "My sports" })).toBeNull();
-    expect(screen.getByRole("button", { name: "Free" })).toBeTruthy();
-  });
-
-  it("counts the facets that moved into the sheet in Filters (n)", () => {
+  it("counts every facet in its badge", () => {
     state.filter = { ...DEFAULT_FILTER, radius_km: 10, cost: ["trial"], kinds: [...DEFAULT_FILTER.kinds, "posts"], disciplines: ["yoga"] };
-    fakeLayout({ container: 600, chip: 90 });
-    renderRow(<AroundChipRow resultCount={3} />);
+    renderRow(<AroundFilterButton resultCount={3} />);
     expect(screen.getByRole("button", { name: "Filters (4)" })).toBeTruthy();
   });
 
-  it("stays on one line when it fits and breaks into two balanced lines when not, never scrolling", () => {
-    state.mine = ["hyrox"];
-    fakeLayout({ container: 600, chip: 90 });
-    const { unmount } = renderRow(<AroundChipRow resultCount={3} />);
-    let row = screen.getByRole("toolbar", { name: en.Around.filtersLabel });
-    expect(row.children).toHaveLength(1);
-    expect(row.className).not.toContain("overflow-x-auto");
+  it("offers My sports first in Sport, only to someone who trains and has interests (ADR-183, ADR-463)", () => {
+    state.mine = ["hyrox", "yoga"];
+    const { unmount } = renderRow(<AroundFilterButton resultCount={3} />);
+    fireEvent.click(screen.getByRole("button", { name: "Filters" }));
+    const mine = screen.getByRole("button", { name: "My sports" });
+    const sport = screen.getByRole("group", { name: en.Around.sectionDiscipline });
+    expect(mine.compareDocumentPosition(sport) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    fireEvent.click(mine);
+    expect(state.setFilter).toHaveBeenCalledWith({ ...DEFAULT_FILTER, disciplines: ["hyrox", "yoga"] });
     unmount();
 
-    fakeLayout({ container: 288, chip: 110 });
-    renderRow(<AroundChipRow resultCount={3} />);
-    row = screen.getByRole("toolbar", { name: en.Around.filtersLabel });
-    expect(row.children).toHaveLength(2);
-    expect(Array.from(row.children).map((line) => line.children.length)).toEqual([2, 2]);
-    expect(row.className).not.toContain("overflow-x-auto");
+    state.trains = false;
+    renderRow(<AroundFilterButton resultCount={3} />);
+    fireEvent.click(screen.getByRole("button", { name: "Filters" }));
+    expect(screen.queryByRole("button", { name: "My sports" })).toBeNull();
   });
 
-  it("toggles My sports to the person's disciplines", () => {
-    state.mine = ["hyrox", "yoga"];
-    fakeLayout({ container: 600, chip: 90 });
-    renderRow(<AroundChipRow resultCount={3} />);
-    fireEvent.click(screen.getByRole("button", { name: "My sports" }));
-    expect(state.setFilter).toHaveBeenCalledWith({ ...DEFAULT_FILTER, disciplines: ["hyrox", "yoga"] });
-  });
-
-  it("keeps every option that left the row in the sheet, saved filters included", () => {
+  it("puts When and Cost before Where in the sheet, and keeps every option there", () => {
     state.saved = [{ id: "s1", name: "Weekend near home", params: { v: 1, when: "weekend" }, alert: false }];
-    fakeLayout({ container: 600, chip: 90 });
-    renderRow(<AroundChipRow resultCount={3} />);
+    renderRow(<AroundFilterButton resultCount={3} />);
     expect(screen.queryByRole("button", { name: "Weekend near home" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Filters" }));
     expect(screen.getByRole("group", { name: en.Around.sectionSaved })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Weekend near home" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Trial" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Posts" })).toBeTruthy();
-    expect(screen.getByRole("group", { name: en.Around.sectionDiscipline })).toBeTruthy();
-    expect(screen.getByRole("slider", { name: en.Around.radius })).toBeTruthy();
+    const today = screen.getByRole("button", { name: en.Around.when_today });
+    const free = screen.getByRole("button", { name: "Free" });
+    const radius = screen.getByRole("slider", { name: en.Around.radius });
+    expect(today.compareDocumentPosition(free) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(free.compareDocumentPosition(radius) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
   it("puts date pickers above the When shortcuts and a price range above the Cost shortcuts", () => {
     state.filter = { ...DEFAULT_FILTER, when: "range", date_from: "2030-05-02", date_to: "2030-05-04" };
-    fakeLayout({ container: 600, chip: 90 });
-    renderRow(<AroundChipRow resultCount={3} />);
+    renderRow(<AroundFilterButton resultCount={3} />);
     fireEvent.click(screen.getByRole("button", { name: "Filters (1)" }));
 
     const dates = screen.getByRole("group", { name: en.Around.dates });
@@ -153,7 +118,7 @@ describe("AroundChipRow", () => {
     expect(dates.compareDocumentPosition(today) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
 
     const lowest = screen.getByRole("slider", { name: en.Around.priceFrom });
-    const free = screen.getAllByRole("button", { name: "Free" }).at(-1)!;
+    const free = screen.getByRole("button", { name: "Free" });
     expect(lowest.compareDocumentPosition(free) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     fireEvent.change(lowest, { target: { value: "500" } });
     expect(state.setFilter).toHaveBeenLastCalledWith({ ...state.filter, min_price_cents: 500, max_price_cents: null });
@@ -161,19 +126,26 @@ describe("AroundChipRow", () => {
 
   it("makes Free and Up to €15 shortcuts that replace each other", () => {
     state.filter = { ...DEFAULT_FILTER, cost: ["free"] };
-    fakeLayout({ container: 600, chip: 90 });
-    renderRow(<AroundChipRow resultCount={3} />);
+    renderRow(<AroundFilterButton resultCount={3} />);
     fireEvent.click(screen.getByRole("button", { name: "Filters (1)" }));
     fireEvent.click(screen.getByRole("button", { name: "Up to €15" }));
     expect(state.setFilter).toHaveBeenLastCalledWith({ ...DEFAULT_FILTER, max_price_cents: 1500 });
   });
 });
 
-describe("RadiusChip", () => {
-  it("shows the radius and changes it from its menu", () => {
-    renderRow(<RadiusChip />);
-    fireEvent.click(screen.getByRole("button", { name: /≤ 3 km/ }));
-    fireEvent.click(screen.getByRole("menuitemradio", { name: /≤ 10 km/ }));
+describe("AroundFilterSummary", () => {
+  it("says nothing while nothing narrows the search, the radius included", () => {
+    state.filter = { ...DEFAULT_FILTER, radius_km: 10 };
+    const { container } = renderRow(<AroundFilterSummary />);
+    expect(container.textContent).toBe("");
+  });
+
+  it("names what narrows the search on one quiet line, with a way to clear it", () => {
+    state.mine = ["hyrox", "yoga"];
+    state.filter = { ...DEFAULT_FILTER, radius_km: 10, when: "today", cost: ["free"], disciplines: ["hyrox", "yoga"] };
+    renderRow(<AroundFilterSummary />);
+    expect(screen.getByText("My sports · Today · Free")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: en.Filters.clear }));
     expect(state.setFilter).toHaveBeenCalledWith({ ...DEFAULT_FILTER, radius_km: 10 });
   });
 });

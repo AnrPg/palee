@@ -10,6 +10,8 @@ import { ErrorLine, Sheet } from "@/components/community/Sheet";
 import { useMyClubs } from "@/components/community/use-community";
 import { FeedPage, HubCard } from "@/components/member-app/HubParts";
 import { PartnersNearbyCard } from "@/components/partners/PartnersNearbyCard";
+import { GearIcon } from "@/components/ui/GearIcon";
+import { SearchIcon } from "@/components/ui/SearchIcon";
 import { useDebounced } from "@/hooks/useDebounced";
 
 import {
@@ -30,7 +32,7 @@ import {
   useDevicePosition,
   useNeighbourhoodName,
 } from "./AreaPicker";
-import { AroundChipRow, RadiusChip } from "./AroundFilters";
+import { AroundFilterButton, AroundFilterSummary, useKm } from "./AroundFilters";
 import { AroundMapPanel } from "./AroundMapPanel";
 import {
   AROUND_RESULTS_ID,
@@ -85,11 +87,12 @@ export function AroundPage() {
           <OriginBar
             origin={data?.origin ?? null}
             choice={around.origin}
+            resultCount={data ? foundTotal(data.sections) : 0}
             onChangeArea={() => setAreaSheet(true)}
             onElsewhere={() => setElsewhere(true)}
             onBack={() => around.setOrigin({ type: "auto" })}
           />
-          <AroundChipRow resultCount={data ? foundTotal(data.sections) : 0} />
+          <AroundFilterSummary />
           {search.isPending || !around.ready ? (
             <p className="text-sm" style={{ color: "var(--dim)" }}>
               {t("loading")}
@@ -214,21 +217,30 @@ function StartCard({ onElsewhere }: { onElsewhere: () => void }) {
   );
 }
 
-/** «Από: Κυψέλη · ≤ 3 km · Αλλαγή περιοχής», or a one-off search with the way back. */
+/**
+ * The Γύρω μου bar (ANR 2026-12-01, mockup B: the calm search field of a maps
+ * app, no chip tokens): «🔍 Κυψέλη · 3 km» opens «Ψάξε αλλού», the funnel opens
+ * the filters, and a quiet gear edits «Η περιοχή μου». A one-off search shows
+ * its place with a ✕ back to the area.
+ */
 function OriginBar({
   origin,
   choice,
+  resultCount,
   onChangeArea,
   onElsewhere,
   onBack,
 }: {
   origin: AroundOrigin | null;
   choice: OriginChoice;
+  resultCount: number;
   onChangeArea: () => void;
   onElsewhere: () => void;
   onBack: () => void;
 }) {
   const t = useTranslations("Around");
+  const km = useKm();
+  const { filter } = useAround();
   const area = useAroundArea();
   const name = useNeighbourhoodName();
   const oneOff = isOneOff(choice);
@@ -243,48 +255,48 @@ function OriginBar({
             ? name(area.data[0])
             : (origin?.label ??
               (origin?.type === "neighbourhoods" ? t("originPlaces") : ""));
-  const link = "min-h-9 rounded-full px-3 text-xs font-bold";
-  const linkStyle = { color: "var(--text)", border: "1px solid var(--border)" };
+  const where = label ? t(oneOff ? "searchingFrom" : "from", { place: label }) : "";
+  // Neighbourhoods replace the radius (ADR-154): no «· 3 km» then.
+  const distance = filter.neighbourhood_ids.length > 0 ? null : km(filter.radius_km);
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-2">
-      <p className="min-w-0 text-sm" style={{ color: "var(--text-soft)" }}>
-        {oneOff
-          ? t("searchingFrom", { place: label })
-          : label
-            ? t("from", { place: label })
-            : null}
-      </p>
-      <div data-origin-actions="" className="flex flex-wrap items-center gap-2">
-        <RadiusChip />
-        {oneOff ? (
-          <button
-            type="button"
-            onClick={onBack}
-            className={link}
-            style={linkStyle}
-          >
-            {t("backToArea")}
-          </button>
-        ) : (
-          <button
-            type="button"
-            onClick={onChangeArea}
-            className={link}
-            style={linkStyle}
-          >
-            {t("changeArea")}
-          </button>
-        )}
+    <div data-origin-bar="" className="flex items-center gap-1">
+      <button
+        type="button"
+        onClick={onElsewhere}
+        aria-label={[where, distance, t("searchElsewhere")].filter(Boolean).join(". ")}
+        className="flex min-h-12 min-w-0 flex-1 items-center gap-2 rounded-2xl px-3 text-start text-[15px]"
+        style={{ background: "var(--panel-raised)", color: "var(--text)" }}
+      >
+        <SearchIcon />
+        <span className="min-w-0 truncate">
+          {label || t("searchElsewhere")}
+          {distance ? <span style={{ color: "var(--dim)" }}>{" · "}{distance}</span> : null}
+        </span>
+      </button>
+      {oneOff ? (
         <button
           type="button"
-          onClick={onElsewhere}
-          className={link}
-          style={linkStyle}
+          onClick={onBack}
+          aria-label={t("backToArea")}
+          title={t("backToArea")}
+          className="grid size-11 shrink-0 place-items-center rounded-xl text-lg"
+          style={{ color: "var(--dim)" }}
         >
-          {t("searchElsewhere")}
+          <span aria-hidden="true">✕</span>
         </button>
-      </div>
+      ) : null}
+      <AroundFilterButton resultCount={resultCount} />
+      <button
+        type="button"
+        onClick={onChangeArea}
+        aria-label={t("areaTitle")}
+        title={t("areaTitle")}
+        className="grid size-11 shrink-0 place-items-center rounded-xl"
+        style={{ color: "var(--dim)" }}
+      >
+        <GearIcon />
+      </button>
     </div>
   );
 }
