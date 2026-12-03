@@ -38,6 +38,16 @@ defmodule Palee.Organizations.Domain.BoxRelationTest do
     end
   end
 
+  describe "may_book_appointments?/1" do
+    test "ADR-980: an online athlete only books no appointments, like classes" do
+      refute BoxRelation.may_book_appointments?([:athlete])
+      assert BoxRelation.may_book_appointments?([:member, :athlete])
+      assert BoxRelation.may_book_appointments?([:member])
+      assert BoxRelation.may_book_appointments?([:coach, :athlete])
+      assert BoxRelation.may_book_appointments?([])
+    end
+  end
+
   describe "of_packages/1" do
     test "classes give a member, online programming an athlete, both together both" do
       assert BoxRelation.of_packages([[:member]]) == :member

@@ -33,18 +33,33 @@ export function hasCapability(
   return entitlementCapabilities(entitlement).has(capability);
 }
 
+/**
+ * ADR-980: features met in person with the box's coaches. An «Online
+ * αθλητής» only trains remotely, so they never see them, whatever the
+ * package holds (the server refuses them too).
+ */
+export const IN_PERSON_FEATURES: ReadonlySet<ClientFeature> = new Set<ClientFeature>(["appointments"]);
+
+/** Who looks: `inPerson` is false for an «Online αθλητής» only (`onlineOnly`). */
+export type FeatureViewer = { inPerson?: boolean };
+
 export function hasFeature(
   entitlement: EffectiveEntitlement | null | undefined,
   feature: ClientFeature,
+  { inPerson = true }: FeatureViewer = {},
 ): boolean {
+  if (!inPerson && IN_PERSON_FEATURES.has(feature)) return false;
   const capabilities = entitlementCapabilities(entitlement);
   return FEATURE_CAPABILITIES[feature].some((capability) => capabilities.has(capability));
 }
 
 /** Features to show in navigation, in display order. */
-export function entitledFeatures(entitlement: EffectiveEntitlement | null | undefined): ClientFeature[] {
+export function entitledFeatures(
+  entitlement: EffectiveEntitlement | null | undefined,
+  viewer: FeatureViewer = {},
+): ClientFeature[] {
   return (Object.keys(FEATURE_CAPABILITIES) as ClientFeature[]).filter((feature) =>
-    hasFeature(entitlement, feature),
+    hasFeature(entitlement, feature, viewer),
   );
 }
 

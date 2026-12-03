@@ -149,7 +149,7 @@ export function TopNav() {
   });
   const outstandingCents = financeQuery.data?.total_outstanding_balance_cents ?? 0;
   const { entitlement } = useClientEntitlement(authenticated && showSelfServiceSurfaces);
-  const features = entitledFeatures(entitlement);
+  const features = entitledFeatures(entitlement, { inPerson: !onlineOnly(currentMembership) });
   const staffItems = role === "admin" ? staffNavItems(currentMembership) : [];
   // Members and athletes navigate with the fixed bottom bar (ADR-137); the
   // top bar keeps brand, notifications, messages and the account menu.

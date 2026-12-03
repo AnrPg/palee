@@ -5,12 +5,16 @@ defmodule Palee.Application.ListOfferedAppointmentSlots do
   """
 
   alias Palee.{Appointments, Finance, Identity, Organizations}
+  alias Palee.Application.AuthorizeAppointmentBooking
   alias Palee.Appointments.Domain.AppointmentPolicy
 
   @horizon_days 60
 
   def call(context, %{id: user_id}, now \\ DateTime.utc_now()) do
-    slots = offered(context, user_id, now)
+    # ADR-980: an «Online αθλητής» only is offered nothing new; slots they
+    # booked before the change still show, so they can cancel them.
+    allowed? = AuthorizeAppointmentBooking.allowed?(context, user_id)
+    slots = context |> offered(user_id, now) |> Enum.filter(&(allowed? or &1.booked_by_me))
 
     coaches =
       slots

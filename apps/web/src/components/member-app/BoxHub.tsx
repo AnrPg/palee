@@ -79,7 +79,7 @@ export function BoxHub() {
       {layout === "coach" ? (
         <>
           <BoxToday nextSession={<NextCoachSession />} inPerson={inPerson} />
-          <CoachActions entitlement={entitlement} />
+          <CoachActions entitlement={entitlement} inPerson={inPerson} />
         </>
       ) : (
         <>
@@ -91,7 +91,7 @@ export function BoxHub() {
       <HubCard eyebrow={layout === "coach" ? tCoach("box.package") : t("membership")}>
         <div className="mb-4 flex flex-col gap-3">
           <AccessNotice entitlement={entitlement} />
-          {layout === "coach" ? <SessionPackageSummary entitlement={entitlement} /> : null}
+          {layout === "coach" && inPerson ? <SessionPackageSummary entitlement={entitlement} /> : null}
           {entitlement?.plan ? <EntitlementCard entitlement={entitlement} /> : null}
           {/* ADR-291: packages asked for in the app, waiting to be paid at the desk. */}
           {membership ? <PendingPackages slug={membership.organization.slug} /> : null}
@@ -185,7 +185,7 @@ function GymActions({
 }) {
   const t = useTranslations("MemberApp");
   const tNav = useTranslations("Navigation");
-  const features = entitledFeatures(entitlement);
+  const features = entitledFeatures(entitlement, { inPerson });
   const closed = workoutsClosed(entitlement);
   // Each tile says what it is for (ANR 2026-12-02): «Πρόγραμμα» is the class
   // timetable to book, «Τα workouts μου» what the coach programmed for you.

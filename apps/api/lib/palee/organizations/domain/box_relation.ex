@@ -80,6 +80,14 @@ defmodule Palee.Organizations.Domain.BoxRelation do
   end
 
   @doc """
+  Whether someone with `roles` may book an appointment (a PT session or an
+  assessment) with the box's coaches (ADR-980): the same people as classes.
+  Appointments are met in person, so an «Online αθλητής» only, who trains
+  remotely on a personal programme, books none and does not see them.
+  """
+  def may_book_appointments?(roles), do: may_book?(roles)
+
+  @doc """
   The relation a set of active packages gives, from what each includes:
   `:book_classes` → member, `:personal_programming` → athlete. Nil when the
   packages give neither (or there are none): the last relation then stays.

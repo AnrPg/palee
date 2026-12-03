@@ -578,6 +578,9 @@ defmodule PaleeWeb.FallbackController do
     # ADR-871: the relation with a box.
     online_athlete_books_no_classes:
       {:unprocessable_entity, "An online athlete books no classes at this box"},
+    # ADR-980: appointments are met in person.
+    online_athlete_books_no_appointments:
+      {:unprocessable_entity, "An online athlete books no appointments at this box"},
     invalid_box_relation: {:unprocessable_entity, "Unknown relation"},
     box_relation_unchanged: {:unprocessable_entity, "This is already your relation with the box"},
     box_relation_not_offered:

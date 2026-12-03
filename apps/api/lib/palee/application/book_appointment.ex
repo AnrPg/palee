@@ -5,7 +5,13 @@ defmodule Palee.Application.BookAppointment do
   reserved through the ledger and kept until the session is used or cancelled.
   """
 
-  alias Palee.Application.{AppointmentLedger, GoLive, NotifyAppointment}
+  alias Palee.Application.{
+    AppointmentLedger,
+    AuthorizeAppointmentBooking,
+    GoLive,
+    NotifyAppointment
+  }
+
   alias Palee.Application.Documents.BookingGate
   alias Palee.{Appointments, Finance, Identity, Organizations}
   alias Palee.Appointments.Domain.AppointmentPolicy
@@ -14,6 +20,8 @@ defmodule Palee.Application.BookAppointment do
     now = DateTime.utc_now()
 
     with {:ok, client} <- client(context, actor, for_user_id),
+         # ADR-980: an «Online αθλητής» only books no appointments.
+         :ok <- AuthorizeAppointmentBooking.check(context, client.id),
          # ADR-184: a business in demo mode takes no bookings from real people.
          :ok <- GoLive.check_booking(context, client.id),
          # ADR-252: a client booking for themselves signs mandatory documents first.

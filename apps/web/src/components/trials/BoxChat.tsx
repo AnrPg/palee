@@ -62,7 +62,7 @@ export function BoxChat({
   const queryClient = useQueryClient();
   const { tokens, currentUser } = useSession();
   const token = tokens?.access_token ?? "";
-  const [body, setBody] = useState(() => (draft === "join" ? t("joinDraft") : ""));
+  const [body, setBody] = useState(() => draftText(draft, t));
   const endRef = useRef<HTMLDivElement>(null);
   const lastRead = useRef<string | null>(null);
 
@@ -239,4 +239,14 @@ export function BoxChat({
       )}
     </main>
   );
+}
+
+/**
+ * The prefilled message a link asks for: «Θέλω να γραφτώ» after a trial,
+ * or asking the coach for a session time when none is open (ADR-980).
+ */
+function draftText(draft: string | null, t: (key: "joinDraft" | "appointmentDraft") => string) {
+  if (draft === "join") return t("joinDraft");
+  if (draft === "appointment") return t("appointmentDraft");
+  return "";
 }
