@@ -47,6 +47,10 @@ function renderEditor(onSaved = vi.fn()) {
   return onSaved;
 }
 
+// The popular sports show once the catalogue query resolves. The file's first render is cold
+// (jsdom, React Query, next-intl), and on a loaded CI runner it can take longer than findBy's 1 s.
+const catalogueShown = () => screen.findByRole("button", { name: en.BoxTags.discipline.crossfit }, { timeout: 5_000 });
+
 const search = () => screen.getByRole("combobox", { name: en.FirstRun.searchLabel });
 
 beforeEach(() => {
@@ -58,7 +62,7 @@ beforeEach(() => {
 describe("InterestsEditor (ADR-950)", () => {
   it("finds a sport in another language, picks several, each with its own level", async () => {
     renderEditor();
-    await screen.findByRole("button", { name: en.BoxTags.discipline.crossfit });
+    await catalogueShown();
 
     fireEvent.change(search(), { target: { value: "natation" } });
     fireEvent.click(await screen.findByRole("option", { name: new RegExp(en.BoxTags.discipline.swimming) }));
@@ -81,7 +85,7 @@ describe("InterestsEditor (ADR-950)", () => {
 
   it("Enter picks the first suggestion and Backspace in an empty field removes the last pick", async () => {
     renderEditor();
-    await screen.findByRole("button", { name: en.BoxTags.discipline.crossfit });
+    await catalogueShown();
 
     fireEvent.change(search(), { target: { value: "yog" } });
     await screen.findByRole("option", { name: new RegExp(en.BoxTags.discipline.yoga) });
@@ -94,7 +98,7 @@ describe("InterestsEditor (ADR-950)", () => {
 
   it("a name the list lacks becomes «Other», with a group only if the person picks one", async () => {
     renderEditor();
-    await screen.findByRole("button", { name: en.BoxTags.discipline.crossfit });
+    await catalogueShown();
 
     fireEvent.change(search(), { target: { value: "underwater hockey" } });
     expect(await screen.findByText(en.FirstRun.noMatch)).toBeTruthy();

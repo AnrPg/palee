@@ -111,7 +111,8 @@ describe("EventWizard", () => {
       price_cents: 1500,
       cohost_slugs: ["box-kypseli"],
     });
-  });
+   // Six steps of role queries: on a loaded CI runner this takes well past the default 5 s.
+  }, 20_000);
 
   it("keeps the published event and lists the co-hosts the API could not ask", async () => {
     const onClose = vi.fn();
@@ -134,6 +135,8 @@ describe("EventWizard", () => {
     fireEvent.click(screen.getByRole("button", { name: e.publish }));
 
     expect(await screen.findByRole("heading", { name: w.publishedTitle })).toBeInTheDocument();
+    // The save settles a tick after the heading shows; wait for it so no update lands outside act().
+    await waitFor(() => expect(screen.getByRole("button", { name: w.done })).not.toHaveAttribute("aria-disabled"));
     expect(screen.getByText("other-box")).toBeInTheDocument();
     expect(screen.getByText(e.err_box_not_found)).toBeInTheDocument();
     expect(onClose).not.toHaveBeenCalled();

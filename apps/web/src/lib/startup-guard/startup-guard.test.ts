@@ -1,3 +1,6 @@
+import { readdirSync, readFileSync } from "node:fs";
+import path from "node:path";
+
 import { parse } from "acorn";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -140,10 +143,14 @@ describe("the start-up guard script", () => {
     expect(script).not.toContain("</script>");
   });
 
-  it("has every string in every language", async () => {
-    const locales = ["ar", "bg", "de", "el", "en", "es", "fr", "he", "it", "nl", "pt-PT", "ru"];
+  it("has every string in every language", () => {
+    // Read and parse the files directly: importing twelve 1–2 MB JSON files through Vite's
+    // transform takes seconds and timed out on CI.
+    const dir = path.join(__dirname, "../../../messages");
+    const locales = readdirSync(dir).filter((file) => file.endsWith(".json")).map((file) => file.slice(0, -".json".length));
+    expect(locales).toEqual(expect.arrayContaining(["ar", "bg", "de", "el", "en", "es", "fr", "he", "it", "nl", "pt-PT", "ru"]));
     for (const locale of locales) {
-      const messages = (await import(`../../../messages/${locale}.json`)).default as { StartupFailure: Record<string, string> };
+      const messages = JSON.parse(readFileSync(path.join(dir, `${locale}.json`), "utf8")) as { StartupFailure: Record<string, string> };
       for (const key of STARTUP_COPY_KEYS) expect(messages.StartupFailure[key], `${locale}.${key}`).toBeTruthy();
     }
   });
