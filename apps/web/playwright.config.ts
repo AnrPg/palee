@@ -76,6 +76,15 @@ const webServers = Array.from({ length: workers }, (_, index) => ({
 export default defineConfig({
   testDir: "./e2e",
   workers,
+  // One retry on the production build (CI). With three workers, each with its own server and a
+  // software-rendered Chrome on one runner, a test can lose its whole 60 s to a runner stall
+  // before its first navigation even times out (Gitea CI, 2026-12-03: body-devices
+  // "the watch row…" on mobile-chrome hit the test timeout inside its first, still-bounded
+  // `goto("/me/devices")`, and its teardown overran too; the same test passed on chromium).
+  // The in-test retry in e2e/support/test.ts cannot help a test whose time is already gone,
+  // and a stalled browser stays stalled; Playwright's retry starts a fresh worker and browser.
+  // A test that passes only on the retry is still reported, as "flaky", in the summary.
+  retries: production ? 1 : 0,
   timeout: 60_000,
   expect: {
     timeout: 10_000,
