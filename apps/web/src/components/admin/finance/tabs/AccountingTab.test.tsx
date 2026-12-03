@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { NextIntlClientProvider } from "next-intl";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -75,30 +75,51 @@ function wrap(ui: React.ReactNode) {
   );
 }
 
+/** The dialog whose own label matches, found by text (cheap) rather than by role over the whole tab. */
+function dialogTitled(title: string | RegExp): HTMLElement {
+  const dialogs = Array.from(document.querySelectorAll<HTMLElement>('[role="dialog"]'));
+  const match = dialogs.filter((dialog) => {
+    const labelId = dialog.getAttribute("aria-labelledby");
+    const label = dialog.getAttribute("aria-label") ?? (labelId ? document.getElementById(labelId)?.textContent : "") ?? "";
+    return typeof title === "string" ? label === title : title.test(label);
+  });
+  if (match.length !== 1) throw new Error(`expected one dialog titled ${String(title)}, found ${match.length}`);
+  return match[0]!;
+}
+
 describe("AccountingTab finance cleanup", () => {
   beforeEach(() => {
     finance.fetchFinanceCleanupRecords.mockClear();
     finance.purgeFinanceRecord.mockClear();
   });
 
+  // The whole Accounting tab stays mounted under the cleanup dialogs, so every
+  // query is scoped to the dialog it is about: a role query over the full tab
+  // is what pushed this test past 5 s on the loaded CI runner. The explicit
+  // timeout is headroom for that runner, not for slow code.
   it("purges a record after the password is re-entered", async () => {
     wrap(<AccountingTab />);
 
     expect(screen.getByText(en.FinanceCleanup.title)).toBeInTheDocument();
     expect(finance.fetchFinanceCleanupRecords).not.toHaveBeenCalled();
 
-    fireEvent.click(screen.getByRole("button", { name: en.FinanceCleanup.open }));
-    fireEvent.click(await screen.findByRole("button", { name: /Maria P\./ }));
-    fireEvent.click(await screen.findByRole("button", { name: en.FinanceCleanup.startCleanup }));
+    fireEvent.click(screen.getByText(en.FinanceCleanup.open));
+    const list = dialogTitled(en.FinanceCleanup.modalTitle);
+    fireEvent.click(await within(list).findByRole("button", { name: /Maria P\./ }));
 
-    const submit = screen.getByRole("button", { name: en.FinanceCleanup.submit });
+    const details = await waitFor(() => dialogTitled(/Maria P\./));
+    fireEvent.click(await within(details).findByRole("button", { name: en.FinanceCleanup.startCleanup }));
+
+    const submit = within(details).getByRole("button", { name: en.FinanceCleanup.submit });
     expect(submit).toBeDisabled();
-    expect(screen.getByRole("link", { name: en.authRecovery.forgotPasswordLink })).toHaveAttribute(
+    expect(within(details).getByRole("link", { name: en.authRecovery.forgotPasswordLink })).toHaveAttribute(
       "href",
       "/forgot-password",
     );
 
-    fireEvent.change(screen.getByLabelText(en.FinanceCleanup.password, { exact: false }), { target: { value: "secret" } });
+    fireEvent.change(within(details).getByLabelText(en.FinanceCleanup.password, { exact: false }), {
+      target: { value: "secret" },
+    });
     fireEvent.click(submit);
 
     await waitFor(() =>
@@ -109,5 +130,5 @@ describe("AccountingTab finance cleanup", () => {
       }),
     );
     expect(await screen.findByText(en.FinanceCleanup.success)).toBeInTheDocument();
-  });
+  }, 15_000);
 });
