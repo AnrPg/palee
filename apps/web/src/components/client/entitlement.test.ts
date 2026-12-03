@@ -60,7 +60,7 @@ describe("client entitlement gating", () => {
     expect(entitledFeatures(pt)).toEqual(["videos", "appointments"]);
   });
 
-  it("ADR-990: only a package 403 means not entitled; a role 403 does not", () => {
+  it("ADR-995: only a package 403 means not entitled; a role 403 does not", () => {
     expect(isNotEntitledError(new ApiError(403, "no", { code: "finance_capability_not_included" }))).toBe(true);
     expect(isNotEntitledError(new ApiError(403, "no", { code: "finance_channel_not_included" }))).toBe(true);
     expect(isNotEntitledError(new ApiError(403, "Forbidden", { code: "forbidden" }))).toBe(false);
@@ -98,7 +98,7 @@ describe("ADR-551 workouts access", () => {
     expect(isWorkoutsClosedError(new Error("x"))).toBe(false);
   });
 
-  it("ADR-990: names the missing client capability and its feature", () => {
+  it("ADR-995: names the missing client capability and its feature", () => {
     const error = new ApiError(403, "no", {
       code: "finance_capability_not_included",
       params: { capability: "view_advanced_analytics" },

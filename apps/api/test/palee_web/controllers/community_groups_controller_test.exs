@@ -371,8 +371,9 @@ defmodule PaleeWeb.CommunityGroupsControllerTest do
                |> json_response(201)
 
       # Members of the gym find it in «Βρες»; someone from outside opens it
-      # from the box page.
-      assert %{"clubs" => [%{"id" => ^club_id, "membership" => "none", "member_count" => 0}]} =
+      # from the box page. The box keeps its member count hidden (ADR-890
+      # default), so the club's size is hidden too (ADR-990).
+      assert %{"clubs" => [%{"id" => ^club_id, "membership" => "none", "member_count" => nil}]} =
                as.(ctx.member)
                |> get("/api/me/community/discover?q=trail")
                |> json_response(200)

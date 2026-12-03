@@ -22,4 +22,7 @@ defmodule Palee.Organizations.Ports.PublicProfileStore do
   @callback public_member_counts(organization_ids :: [String.t()]) :: %{
               String.t() => non_neg_integer()
             }
+  # ADR-990: which of these businesses show their member count, whoever asks
+  # (published or not); in-app surfaces gate their counts on it.
+  @callback member_count_shown_ids(organization_ids :: [String.t()]) :: MapSet.t(String.t())
 end

@@ -231,7 +231,13 @@ defmodule PaleeWeb.Schemas.CommunityGroups do
         join_policy: string(enum: Palee.Community.open_club_join_policies()),
         cover_media_id: %Schema{type: :string, format: :uuid, nullable: true},
         cover_url: string(nullable: true),
-        member_count: %Schema{type: :integer},
+        member_count: %Schema{
+          type: :integer,
+          minimum: 0,
+          nullable: true,
+          description:
+            "ADR-990: active members. Null for people outside the box's staff while the box hides its member count (ADR-890)."
+        },
         request_count: %Schema{type: :integer},
         membership: string(enum: ~w(none requested member)),
         role: string(enum: ~w(member staff), nullable: true),

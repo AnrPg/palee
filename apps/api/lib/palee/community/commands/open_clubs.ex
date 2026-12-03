@@ -83,6 +83,7 @@ defmodule Palee.Community.Commands.OpenClubs do
   def memberships_of(context, user_id), do: CommunityStore.club_memberships_of(context, user_id)
   def list(context, filter), do: CommunityStore.list_open_clubs(context, filter)
   def member_counts(context, ids), do: CommunityStore.open_club_member_counts(context, ids)
+  def staff_counts(context, ids), do: CommunityStore.staff_open_club_counts(context, ids)
   def by_ids(context, ids), do: CommunityStore.list_clubs_by_ids(context, ids)
 
   defp staff(role), do: if(ClubPolicy.can_manage?(role), do: :ok, else: {:error, :forbidden})

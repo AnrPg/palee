@@ -41,6 +41,7 @@ import {
   visibleSegments,
   threadSegment,
   threadsIn,
+  workoutThreadCounterparts,
   type BoxFilter,
   type InboxSegment,
   type ThreadSegmentContext,
@@ -232,11 +233,19 @@ export function InboxView({
       ? thread.participants.find((p) => p.user_id === thread.context_id)
       : thread.participants.find((p) => p.user_id !== currentUserId);
 
+  // A training chat names the other side (the coach for the athlete, the
+  // athletes for the coach), so two of them never look the same.
+  const workoutThreadName = (thread: ChatThread) => {
+    const others = workoutThreadCounterparts(thread, currentUserId);
+    const name = others[0]?.nickname;
+    return name ? t("workoutThreadWith", { name, others: others.length - 1 }) : t("workoutThread");
+  };
+
   // The member's own box thread is «Το box»; staff see the member. Workout
   // and class threads are named by what they are about.
   const threadName = (thread: ChatThread) => {
     if (thread.context_type === "box" && thread.context_id === currentUserId) return i18n("chatsBoxThread");
-    if (thread.context_type === "assignment") return t("workoutThread");
+    if (thread.context_type === "assignment") return workoutThreadName(thread);
     if (thread.context_type === "class_slot") return t("classThread");
     return otherParticipant(thread)?.nickname ?? i18n("directMessagefc7f864");
   };

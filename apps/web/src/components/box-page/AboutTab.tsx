@@ -206,7 +206,7 @@ export function AboutTab({
                   <span className="flex min-w-0 grow flex-col">
                     <span className="truncate font-bold" style={{ color: "var(--text)" }}>{club.name}</span>
                     <span className="line-clamp-1 text-xs" style={{ color: "var(--dim)" }}>
-                      {[t("openClubMembers", { count: club.member_count }), club.description].filter(Boolean).join(" · ")}
+                      {[typeof club.member_count === "number" ? t("openClubMembers", { count: club.member_count }) : null, club.description].filter(Boolean).join(" · ")}
                     </span>
                   </span>
                   <span aria-hidden="true" style={{ color: "var(--dim)" }}>›</span>

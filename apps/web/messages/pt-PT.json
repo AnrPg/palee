@@ -13180,6 +13180,7 @@
     "loading": "A carregar mensagens…",
     "emptySegment": "Ainda não há conversas aqui.",
     "workoutThread": "Conversa do treino",
+    "workoutThreadWith": "Conversa do treino com {name}{others, plural, =0 {} one { e mais 1} other { e mais #}}",
     "classThread": "Conversa da aula",
     "searchAtGym": "No teu ginásio"
   },
@@ -22841,9 +22842,9 @@
     "title": "Página pública",
     "description": "O que os visitantes veem na tua página pública e nos teus cartões",
     "showMemberCount": "Mostrar o número de membros da box",
-    "showMemberCountHint": "O número aparece na página pública da box, nos seus cartões na pesquisa e em Perto de mim, e dentro da app em Membros do clube. Desligado, não aparece em lado nenhum. O staff e os convidados não contam.",
+    "showMemberCountHint": "O número aparece na página pública da box, nos seus cartões na pesquisa e em Perto de mim, e dentro da app em Membros do clube e nos seus clubes abertos. Desligado, não aparece em lado nenhum. O staff e os convidados não contam.",
     "showClientCount": "Mostrar o número de clientes",
-    "showClientCountHint": "O número aparece na tua página pública, nos teus cartões na pesquisa e em Perto de mim, e dentro da app em Membros do teu clube. Desligado, não aparece em lado nenhum. Contam todos os teus clientes, presenciais e online."
+    "showClientCountHint": "O número aparece na tua página pública, nos teus cartões na pesquisa e em Perto de mim, e dentro da app em Membros do teu clube e nos teus clubes abertos. Desligado, não aparece em lado nenhum. Contam todos os teus clientes, presenciais e online."
   },
   "WodArchive": {
     "title": "Arquivo de WOD",

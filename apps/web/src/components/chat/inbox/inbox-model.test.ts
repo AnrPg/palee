@@ -12,6 +12,7 @@ import {
   threadSegment,
   threadsIn,
   visibleSegments,
+  workoutThreadCounterparts,
   type ThreadSegmentContext,
 } from "./inbox-model";
 
@@ -101,5 +102,20 @@ describe("inbox model", () => {
       expect(boxInboxThreads([waiting, answered, newer], "unanswered").map((t) => t.id)).toEqual(["b3", "b1"]);
       expect(boxInboxThreads([waiting, answered, newer], "all").map((t) => t.id)).toEqual(["b3", "b2", "b1"]);
     });
+  });
+
+  it("names a training chat after the other side: the coach for the athlete, the athletes for the coach", () => {
+    const person = (id: string) => ({ id, nickname: id, avatar_url: null });
+    const workout: ChatThread = {
+      ...thread("t-workout", "assignment", ["coach-nikos", "maria", "kostas"], "assignment-1"),
+      assignment_people: { coach: person("coach-nikos"), athletes: [person("me"), person("maria")] },
+    };
+    expect(workoutThreadCounterparts(workout, "me").map((p) => p.id)).toEqual(["coach-nikos"]);
+    expect(workoutThreadCounterparts(workout, "coach-nikos").map((p) => p.id)).toEqual(["me", "maria"]);
+    expect(workoutThreadCounterparts(workout, "owner").map((p) => p.id)).toEqual(["me", "maria"]);
+    expect(workoutThreadCounterparts({ ...workout, assignment_people: null }, "me")).toEqual([]);
+    expect(
+      workoutThreadCounterparts({ ...workout, assignment_people: { coach: null, athletes: [person("me")] } }, "me"),
+    ).toEqual([]);
   });
 });

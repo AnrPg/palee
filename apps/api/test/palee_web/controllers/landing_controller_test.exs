@@ -215,7 +215,7 @@ defmodule PaleeWeb.LandingControllerTest do
     assert updated_preference["visible"] == false
   end
 
-  # ADR-990: an athlete-only person (online programming) reads the landing
+  # ADR-995: an athlete-only person (online programming) reads the landing
   # payload too; it used to answer a role 403 the app showed as «not in package».
   test "an athlete-only person reads the landing payload and opts in", %{conn: conn} do
     athlete = user_fixture(%{role: :athlete})

@@ -1057,7 +1057,7 @@ defmodule PaleeWeb.Router do
     # ADR-164: the gym's exercises (and videos) for an atlas node.
     get("/anatomy/nodes/:node_id/exercises", AnatomyAtlasController, :exercises)
 
-    # ADR-990: the landing payload (Πρόοδος, «Τελευταία από τον coach») and my
+    # ADR-995: the landing payload (Πρόοδος, «Τελευταία από τον coach») and my
     # own runs' WOD snapshots are every client's, athletes included; an
     # athlete-only person used to get a role 403 shown as «not in package».
     get("/landing", LandingController, :show)

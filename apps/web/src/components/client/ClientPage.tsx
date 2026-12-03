@@ -173,7 +173,7 @@ const FEATURE_TITLE_KEYS: Record<ClientFeature, string> = {
 
 /**
  * Friendly state for a service the client's package does not include.
- * ADR-990: it names the service, and the package options that unlock it, so
+ * ADR-995: it names the service, and the package options that unlock it, so
  * the person knows what to ask their box for.
  */
 export function NotIncluded({

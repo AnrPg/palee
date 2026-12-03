@@ -83,6 +83,10 @@ defmodule Palee.Community.CommunityStore do
     do: tenant_call(context, :open_club_member_counts, [ids])
 
   @impl true
+  def staff_open_club_counts(context, ids),
+    do: tenant_call(context, :staff_open_club_counts, [ids])
+
+  @impl true
   def club_memberships_of(context, user_id),
     do: tenant_call(context, :club_memberships_of, [user_id])
 

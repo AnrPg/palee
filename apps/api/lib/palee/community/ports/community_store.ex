@@ -30,7 +30,12 @@ defmodule Palee.Community.Ports.CommunityStore do
   @callback update_club(context(), id(), map()) :: {:ok, map()} | {:error, term()}
   @callback list_clubs_by_ids(context(), [id()]) :: [map()]
   @callback list_open_clubs(context(), map()) :: [map()]
+  # ADR-990: only clubs whose box shows its member count are in the map.
   @callback open_club_member_counts(context(), [id()]) :: %{id() => non_neg_integer()}
+  # ADR-990: staff of the gym that runs the clubs, read in its scope.
+  @callback staff_open_club_counts(context(), [id()]) :: %{
+              id() => %{active: non_neg_integer(), pending: non_neg_integer()}
+            }
   @callback club_memberships_of(context(), id()) :: [map()]
   @callback list_club_memberships(context(), id(), String.t() | nil) :: [map()]
   @callback get_club_membership(context(), id(), id()) :: map() | nil

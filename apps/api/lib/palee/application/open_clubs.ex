@@ -103,20 +103,17 @@ defmodule Palee.Application.OpenClubs do
           limit: 200
         })
 
-      counts = Community.open_club_member_counts(context, Enum.map(clubs, & &1.id))
-
+      # ADR-990: staff always see their own clubs' sizes, counted in the gym's scope.
+      counts = Community.staff_open_club_counts(context, Enum.map(clubs, & &1.id))
       urls = covers(context, clubs)
 
       {:ok,
        Enum.map(clubs, fn club ->
-         pending = Community.club_memberships(context, club.id, "pending")
+         %{active: active, pending: pending} = Map.fetch!(counts, club.id)
 
          club
          |> base(urls)
-         |> Map.merge(%{
-           member_count: Map.get(counts, club.id, 0),
-           request_count: length(pending)
-         })
+         |> Map.merge(%{member_count: active, request_count: pending})
        end)}
     end
   end
@@ -159,14 +156,17 @@ defmodule Palee.Application.OpenClubs do
     end
   end
 
-  @doc "A box's open clubs for its public page (board 7 Q6), read in the gym's own scope."
+  @doc """
+  A box's open clubs for its public page (board 7 Q6), read in the gym's own
+  scope. ADR-990: `member_count` is nil while the box hides its member count.
+  """
   def for_box(%{organization_id: organization_id} = context) do
     clubs = Community.list_open_clubs(context, %{organization_ids: [organization_id], limit: 50})
     counts = Community.open_club_member_counts(context, Enum.map(clubs, & &1.id))
     urls = covers(context, clubs)
 
     Enum.map(clubs, fn club ->
-      club |> base(urls) |> Map.put(:member_count, Map.get(counts, club.id, 0))
+      club |> base(urls) |> Map.put(:member_count, Map.get(counts, club.id))
     end)
   end
 
@@ -318,7 +318,8 @@ defmodule Palee.Application.OpenClubs do
       club
       |> base(urls)
       |> Map.merge(%{
-        member_count: Map.get(counts, club.id, 0),
+        # ADR-990: nil while the box hides its member count (the database decides).
+        member_count: Map.get(counts, club.id),
         membership:
           case Map.get(statuses, club.id) do
             "active" -> "member"

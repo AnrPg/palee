@@ -677,14 +677,6 @@ defmodule Palee.Organizations do
   def get_public_page_settings(context),
     do: Palee.Organizations.Queries.GetPublicPageSettings.call(context)
 
-  @doc """
-  ADR-890: whether the business in `context` lets people see how many clients
-  it has. Every place inside the app that shows that count asks this; the
-  public surfaces go through `public_member_counts/1`.
-  """
-  def member_count_shown?(context),
-    do: get_public_page_settings(context).show_member_count
-
   def update_public_page_settings(context, params),
     do: Palee.Organizations.Commands.UpdatePublicPageSettings.call(context, params)
 
@@ -694,6 +686,19 @@ defmodule Palee.Organizations do
   """
   def public_member_counts(organization_ids) when is_list(organization_ids),
     do: Palee.Organizations.PublicProfileStore.public_member_counts(organization_ids)
+
+  @doc """
+  ADR-990: which of `organization_ids` let people inside the app see how many
+  clients they have (club «Μέλη», open club sizes). Readable by anyone, so
+  members and open club members from other boxes get the same answer staff
+  would; counts never depend on who reads the settings row.
+  """
+  def member_count_shown_ids(organization_ids) when is_list(organization_ids),
+    do: Palee.Organizations.PublicProfileStore.member_count_shown_ids(organization_ids)
+
+  @doc "ADR-990: whether one business shows its member count inside the app."
+  def member_count_shown?(organization_id) when is_binary(organization_id),
+    do: MapSet.member?(member_count_shown_ids([organization_id]), organization_id)
 
   @doc "ADR-890: one business's public client count, nil while it keeps it hidden."
   def public_member_count(organization_id) when is_binary(organization_id),

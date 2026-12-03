@@ -82,7 +82,7 @@ export function isWorkoutsClosedError(error: unknown): boolean {
 }
 
 /**
- * ADR-990: the 403 codes that mean "your package lacks this". Any other 403
+ * ADR-995: the 403 codes that mean "your package lacks this". Any other 403
  * (a role the route refuses, a closed WOD, …) has its own message: showing
  * «not in your package» for it sent people to ask their box for a service
  * their package already held.

@@ -1,4 +1,4 @@
-# ADR-990: «Not in your package» only for package refusals, and it names the service
+# ADR-995: «Not in your package» only for package refusals, and it names the service
 Date: 2026-12-03
 Status: Accepted
 
