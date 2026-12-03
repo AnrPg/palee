@@ -195,3 +195,9 @@ config :palee, :reference_catalog_sync_search, false
 
 # ADR-860: the undo engine tests add an area of their own at runtime.
 config :palee, :undo_test_areas, true
+
+# Cheap password hashing in tests. argon2_elixir's defaults (64 MiB, three
+# passes, four threads) took about 24 ms of several cores per hash, and the
+# fixtures hash a password for every user they create: the suite was CPU-bound
+# on it. Verification reads the cost from the hash, so nothing else changes.
+config :argon2_elixir, t_cost: 1, m_cost: 8
