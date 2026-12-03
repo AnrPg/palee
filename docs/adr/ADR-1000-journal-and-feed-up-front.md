@@ -44,6 +44,8 @@ ANR (2026-12-03): the Journal is one of Palee's central features and was underso
 
 `GET /me/feed/theme` gives the week's theme from `palee_weekly_themes`, a platform table written by the Palee team through `/api/platform/weekly-themes`. The first 8 weeks are seeded.
 
+**Theme templates.** `GET /api/platform/weekly-themes/templates` serves `Palee.Journal.Domain.ThemeTemplates`: 18 themes in six groups (`progress`, `wod`, `community`, `recovery`, `mindset`, `season`) and 5 athlete-of-the-week story patterns with one `{feat}`. Every text is in all 12 app locales and gender-neutral where the language allows. Ids are stable slugs, never reused. A guard test checks locales, lengths and `{feat}`. Migration `20271203160000_refine_palee_weekly_themes` rewrites the 8 seeded weeks (only rows with no `created_by_id`) from these templates; the week holding 1 January gets «Ο απολογισμός της χρονιάς» and the week after «Νέα χρονιά, νέος στόχος». The team's guide is `docs/product/weekly-themes-guide.md`.
+
 **First post.** `FirstPostWelcomeJob`: after a person's very first post (club or profile), up to 20 followers and, for a club post, the box's coaches get `community_first_post` («Πρώτη ανάρτηση: X 👋»).
 
 **Default share audience.** «Φίλοι» (profile, followers).
