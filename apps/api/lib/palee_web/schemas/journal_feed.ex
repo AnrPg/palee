@@ -122,7 +122,14 @@ defmodule PaleeWeb.Schemas.JournalFeed do
           written_at: %Schema{type: :string, format: :"date-time"},
           written_tz: %Schema{type: :string},
           journal_visibility: %Schema{type: :string},
-          lock_version: %Schema{type: :integer}
+          lock_version: %Schema{type: :integer},
+          feel: %Schema{
+            type: :integer,
+            minimum: 1,
+            maximum: 3,
+            nullable: true,
+            description: "ADR-850/1000: the one-tap mood, 1 tough, 2 good, 3 great."
+          }
         }
       },
       struct?: false
@@ -221,10 +228,18 @@ defmodule PaleeWeb.Schemas.JournalFeed do
       type: :object,
       required: [:topic, :body],
       properties:
-        Map.put(@note_fields, :organization_slug, %Schema{
+        @note_fields
+        |> Map.put(:organization_slug, %Schema{
           type: :string,
           nullable: true,
           description: "The gym the note is written in; personal when absent."
+        })
+        |> Map.put(:feel, %Schema{
+          type: :integer,
+          minimum: 1,
+          maximum: 3,
+          nullable: true,
+          description: "ADR-1000: the one-tap mood of a mood note (1 tough, 2 good, 3 great)."
         }),
       additionalProperties: false
     }

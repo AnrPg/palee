@@ -18,6 +18,8 @@ defmodule Palee.Application.GetCommunityFeed do
   @default_limit 20
   @max_limit 50
 
+  def call(context, %{tier: "palee"} = params), do: palee_tier(context, params)
+
   def call(%{user_id: user_id} = context, params) do
     limit = clamp(params[:limit])
 
@@ -26,7 +28,7 @@ defmodule Palee.Application.GetCommunityFeed do
          {:ok, before} <- Community.decode_feed_cursor(params[:cursor]),
          narrowing = narrowing(params, clubs, channel_ids),
          {:ok, page} <-
-           Community.feed_page(context, %{
+           club_page(context, params, %{
              channel_ids: channel_ids,
              viewer_id: user_id,
              moderated_organization_ids: moderated(clubs),
@@ -37,12 +39,13 @@ defmodule Palee.Application.GetCommunityFeed do
              limit: limit
            }) do
       pinned =
-        if params[:cursor] in [nil, ""] and not truthy?(params[:mine]),
-          do:
-            context
-            |> Community.pinned_posts(channel_ids, user_id)
-            |> Enum.filter(&(is_nil(narrowing) or Community.keep_in_feed?(&1, narrowing))),
-          else: []
+        if params[:cursor] in [nil, ""] and not truthy?(params[:mine]) and
+             params[:tier] != "friends",
+           do:
+             context
+             |> Community.pinned_posts(channel_ids, user_id)
+             |> Enum.filter(&(is_nil(narrowing) or Community.keep_in_feed?(&1, narrowing))),
+           else: []
 
       pinned_ids = MapSet.new(pinned, & &1.id)
       club_posts = Enum.reject(page.posts, &MapSet.member?(pinned_ids, &1.id))
@@ -50,7 +53,7 @@ defmodule Palee.Application.GetCommunityFeed do
       {profile_posts, box_posts, boxes} =
         if narrowing,
           do: {[], [], []},
-          else: beyond_clubs(context, clubs, params, before, limit)
+          else: context |> beyond_clubs(clubs, params, before, limit) |> by_tier(params[:tier])
 
       merged =
         (tag(club_posts, :club) ++ tag(profile_posts, :profile) ++ tag(box_posts, :box))
@@ -76,6 +79,43 @@ defmodule Palee.Application.GetCommunityFeed do
          next_cursor:
            if(more? and shown != [],
              do: shown |> List.last() |> elem(1) |> Community.encode_feed_cursor()
+           )
+       }}
+    end
+  end
+
+  # ADR-1000: «Φίλοι» is people only, «Box» is clubs and boxes only.
+  defp club_page(_context, %{tier: "friends"}, _filter), do: {:ok, %{posts: [], next_cursor: nil}}
+  defp club_page(context, _params, filter), do: Community.feed_page(context, filter)
+
+  defp by_tier({_people, box_posts, boxes}, "box"), do: {[], box_posts, boxes}
+  defp by_tier({people, _box_posts, _boxes}, "friends"), do: {people, [], []}
+  defp by_tier(posts, _all), do: posts
+
+  # ADR-1000: «Palee», public posts from everyone on Palee (but people the
+  # member blocked or who blocked them), newest first.
+  defp palee_tier(%{user_id: user_id} = context, params) do
+    limit = clamp(params[:limit])
+
+    with {:ok, before} <- Community.decode_feed_cursor(params[:cursor]) do
+      posts =
+        Community.list_profile_posts(context, %{
+          public: true,
+          except_author_ids: Community.blocked_user_ids(context),
+          viewer_id: user_id,
+          before: before,
+          limit: limit + 1
+        })
+
+      {shown, rest} = Enum.split(posts, limit)
+
+      {:ok,
+       %{
+         pinned: [],
+         posts: PostPresenter.profile_posts(shown, user_id),
+         next_cursor:
+           if(rest != [] and shown != [],
+             do: shown |> List.last() |> Community.encode_feed_cursor()
            )
        }}
     end

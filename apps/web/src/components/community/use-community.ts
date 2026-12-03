@@ -53,6 +53,7 @@ export function feedKey(filter: FeedFilter) {
     Boolean(filter.mine),
     [...(filter.types ?? [])].sort().join(","),
     Boolean(filter.coachesOnly),
+    filter.tier ?? null,
   ] as const;
 }
 

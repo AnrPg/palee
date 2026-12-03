@@ -6280,9 +6280,9 @@
           "title": "Train with the timer",
           "body": "Start a workout and follow it step by step with the built-in timer."
         },
-        "records": {
-          "title": "Track your progress",
-          "body": "Your personal records and streaks collect in {pantheon}."
+        "journal": {
+          "title": "Journal",
+          "body": "Your story, WOD by WOD"
         },
         "account": {
           "title": "Billing & profile",
@@ -6302,9 +6302,9 @@
           "title": "Train with the timer",
           "body": "Open a workout and press Start. The timer guides you through every block."
         },
-        "records": {
-          "title": "Track your progress",
-          "body": "Your personal records and streaks collect in {pantheon}."
+        "journal": {
+          "title": "Journal",
+          "body": "Your story, WOD by WOD"
         },
         "account": {
           "title": "Billing & profile",
@@ -13240,6 +13240,10 @@
       "class_after": {
         "title": "After: «How did it go?»",
         "hint": "15′ after a class: one tap on how it went, kept in your Journal"
+      },
+      "journal_reminders": {
+        "title": "Journal reminders",
+        "hint": "A gentle nudge to write, and your week on Sunday"
       }
     },
     "bookingEmail": {
@@ -22941,5 +22945,137 @@
     "pickPackage": "Pick a package",
     "moveOne": "Move",
     "moveAll": "{count, plural, one {Move #} other {Move all #}}"
+  },
+  "PlatformWeeklyThemes": {
+    "back": "Platform",
+    "title": "Weekly themes",
+    "intro": "One theme a week for the Palee tab of the Feed. Write it in Greek and English; other languages show the English. Start from a template if you like.",
+    "weeks": "Next 12 weeks",
+    "weekOf": "Week of {date}",
+    "noTheme": "No theme yet",
+    "edit": "Edit",
+    "write": "Write",
+    "remove": "Delete",
+    "form": "Theme",
+    "week": "Week",
+    "templates": "Start from a template",
+    "titleEl": "Title (Greek)",
+    "titleEn": "Title (English)",
+    "promptEl": "Question (Greek)",
+    "promptEn": "Question (English)",
+    "athlete": "Athlete of the week (optional)",
+    "athleteLink": "Link to their profile, or their id",
+    "athleteInvalid": "This does not look like a profile link.",
+    "storyEl": "Their story (Greek)",
+    "storyEn": "Their story (English)",
+    "storyHint": "Ask the athlete first. The story shows only together with an athlete.",
+    "error": "It did not save. Try again.",
+    "saved": "Saved.",
+    "saving": "Saving…",
+    "save": "Save"
+  },
+  "JournalPromo": {
+    "tour": {
+      "title": "Journal",
+      "subtitle": "Your story, WOD by WOD",
+      "body": "Your Journal keeps every workout, PR and feeling in one place, so you see how far you have come.",
+      "point1": "Workouts and PRs land here on their own",
+      "point2": "A line about how you felt takes ten seconds",
+      "point3": "Once a week you see your progress at a glance",
+      "where": "You will find it in the bar below, under <b>Journal</b>",
+      "cta": "Write your first page",
+      "privacy": "You choose what you share.",
+      "question": "How do you feel today?",
+      "questionHint": "One tap is enough. Text is optional."
+    },
+    "entry": {
+      "done": "Saved in your Journal ✓",
+      "starters": "Ideas to start",
+      "starter": {
+        "felt": "Today I felt",
+        "want": "I want to",
+        "hard": "What was hard was"
+      },
+      "textLabel": "A few words (optional)",
+      "placeholder": "A few words, if you like…",
+      "error": "It did not save. Try again.",
+      "saving": "Saving…",
+      "save": "Save"
+    },
+    "card": {
+      "label": "For you today",
+      "kickerFeed": "Share it",
+      "kickerJournal": "Your Journal",
+      "close": "Close until tomorrow",
+      "pr": {
+        "title": "New PR: {name} {score} {unit}",
+        "body": "Share it with your friends, they will cheer you on.",
+        "cta": "Share"
+      },
+      "hello": {
+        "title": "Say hi 👋",
+        "body": "Tell people who you are and what you train. Your first post always gets a reply.",
+        "cta": "Write your first post",
+        "opening": "Hi! I am new here and I train "
+      },
+      "class": {
+        "title": "How was {class}?",
+        "titlePlain": "How was the class?",
+        "hint": "One tap and it is in your Journal."
+      },
+      "day": {
+        "hint": "One tap is enough.",
+        "day_feel": "How do you feel today?",
+        "day_sleep": "How did you sleep?",
+        "day_goal": "What is your goal this week?",
+        "day_body": "How does your body feel?",
+        "day_win": "What went well today?",
+        "day_grateful": "What are you grateful for today?",
+        "day_plan": "What are you training tomorrow?"
+      }
+    },
+    "tiers": {
+      "label": "Feed",
+      "friends": "Friends",
+      "box": "Box",
+      "palee": "Palee",
+      "emptyBox": "No posts from your box yet.",
+      "emptyFriends": "No posts from friends yet. Follow people to see theirs here.",
+      "emptyPalee": "No public posts yet. Be the first!"
+    },
+    "theme": {
+      "kicker": "Theme of the week",
+      "cta": "Write about it",
+      "athlete": "Athlete of the week"
+    },
+    "summary": {
+      "label": "Your week",
+      "streak": "Weekly streak",
+      "weeks": "{count, plural, one {# week} other {# weeks}}",
+      "passLeft": "1 pass left this month",
+      "passUsed": "This month's pass is used",
+      "thisWeek": "{count}/{goal} this week",
+      "week": "This week",
+      "stat": {
+        "entries": "entries",
+        "workouts": "workouts",
+        "prs": "PRs",
+        "posts": "posts"
+      },
+      "shareWeek": "Share your week",
+      "shareText": "My week: {workouts} workouts, {entries} Journal entries, {prs} PRs 💪",
+      "memory": {
+        "month": "A month ago",
+        "year": "A year ago"
+      }
+    },
+    "reminders": {
+      "label": "How often",
+      "often": "Often",
+      "few": "A few times a week",
+      "never": "Never",
+      "error": "It did not save. Try again."
+    },
+    "share": "Share in the Feed"
   }
 }

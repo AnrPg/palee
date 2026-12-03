@@ -20,6 +20,9 @@ defmodule Palee.Notifications.NotificationStore do
   def has_dedupe_key?(user_id, key), do: adapter().has_dedupe_key?(user_id, key)
 
   @impl true
+  def recent_of_type(user_id, type, since), do: adapter().recent_of_type(user_id, type, since)
+
+  @impl true
   def list_inbox_page(user_id, opts), do: adapter().list_inbox_page(user_id, opts)
 
   @impl true

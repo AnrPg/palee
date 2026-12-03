@@ -6280,9 +6280,9 @@
           "title": "Treina com o temporizador",
           "body": "Começa um treino e segue-o passo a passo com o temporizador integrado."
         },
-        "records": {
-          "title": "Acompanha o teu progresso",
-          "body": "Os teus recordes pessoais e sequências ficam no {pantheon}."
+        "journal": {
+          "title": "Journal",
+          "body": "A tua história, WOD a WOD"
         },
         "account": {
           "title": "Faturação e perfil",
@@ -6302,9 +6302,9 @@
           "title": "Treina com o temporizador",
           "body": "Abre um treino e carrega em Começar. O temporizador guia-te em cada bloco."
         },
-        "records": {
-          "title": "Acompanha o teu progresso",
-          "body": "Os teus recordes pessoais e sequências ficam no {pantheon}."
+        "journal": {
+          "title": "Journal",
+          "body": "A tua história, WOD a WOD"
         },
         "account": {
           "title": "Faturação e perfil",
@@ -13240,6 +13240,10 @@
       "class_after": {
         "title": "Depois: «Como correu?»",
         "hint": "15′ depois da aula: um toque sobre como correu, guardado no teu Journal"
+      },
+      "journal_reminders": {
+        "title": "Lembretes do Journal",
+        "hint": "Um pequeno empurrão para escrever e a tua semana ao domingo"
       }
     },
     "bookingEmail": {
@@ -22941,5 +22945,137 @@
     "pickPackage": "Escolhe um pacote",
     "moveOne": "Transferir",
     "moveAll": "{count, plural, one {Transferir #} other {Transferir os #}}"
+  },
+  "PlatformWeeklyThemes": {
+    "back": "Plataforma",
+    "title": "Temas semanais",
+    "intro": "Um tema por semana para o separador Palee do Feed. Escreve-o em grego e inglês; as outras línguas mostram o inglês. Começa por um modelo, se quiseres.",
+    "weeks": "Próximas 12 semanas",
+    "weekOf": "Semana de {date}",
+    "noTheme": "Ainda sem tema",
+    "edit": "Editar",
+    "write": "Escrever",
+    "remove": "Eliminar",
+    "form": "Tema",
+    "week": "Semana",
+    "templates": "Começar por um modelo",
+    "titleEl": "Título (grego)",
+    "titleEn": "Título (inglês)",
+    "promptEl": "Pergunta (grego)",
+    "promptEn": "Pergunta (inglês)",
+    "athlete": "Atleta da semana (opcional)",
+    "athleteLink": "Ligação para o perfil ou o id",
+    "athleteInvalid": "Isto não parece uma ligação de perfil.",
+    "storyEl": "A história (grego)",
+    "storyEn": "A história (inglês)",
+    "storyHint": "Pergunta primeiro ao atleta. A história só aparece junto com um atleta.",
+    "error": "Não ficou guardado. Tenta outra vez.",
+    "saved": "Guardado.",
+    "saving": "A guardar…",
+    "save": "Guardar"
+  },
+  "JournalPromo": {
+    "tour": {
+      "title": "Journal",
+      "subtitle": "A tua história, WOD a WOD",
+      "body": "O teu Journal guarda cada treino, PR e sensação num só sítio, para veres o caminho que já fizeste.",
+      "point1": "Os treinos e os PR chegam aqui sozinhos",
+      "point2": "Uma linha sobre como te sentiste demora dez segundos",
+      "point3": "Uma vez por semana vês o teu progresso num relance",
+      "where": "Encontras na barra em baixo, em <b>Journal</b>",
+      "cta": "Escreve a tua primeira página",
+      "privacy": "Tu escolhes o que partilhas.",
+      "question": "Como te sentes hoje?",
+      "questionHint": "Basta um toque. O texto é opcional."
+    },
+    "entry": {
+      "done": "Guardado no teu Journal ✓",
+      "starters": "Ideias para começar",
+      "starter": {
+        "felt": "Hoje senti-me",
+        "want": "Quero",
+        "hard": "O difícil foi"
+      },
+      "textLabel": "Algumas palavras (opcional)",
+      "placeholder": "Algumas palavras, se quiseres…",
+      "error": "Não ficou guardado. Tenta outra vez.",
+      "saving": "A guardar…",
+      "save": "Guardar"
+    },
+    "card": {
+      "label": "Para ti hoje",
+      "kickerFeed": "Partilha",
+      "kickerJournal": "O teu Journal",
+      "close": "Fechar até amanhã",
+      "pr": {
+        "title": "Novo PR: {name} {score} {unit}",
+        "body": "Partilha com os teus amigos, eles vão apoiar-te.",
+        "cta": "Partilhar"
+      },
+      "hello": {
+        "title": "Diz olá 👋",
+        "body": "Conta quem és e o que treinas. A tua primeira publicação recebe sempre resposta.",
+        "cta": "Escreve a tua primeira publicação",
+        "opening": "Olá! Sou novo aqui e treino "
+      },
+      "class": {
+        "title": "Como correu {class}?",
+        "titlePlain": "Como correu a aula?",
+        "hint": "Um toque e fica no teu Journal."
+      },
+      "day": {
+        "hint": "Basta um toque.",
+        "day_feel": "Como te sentes hoje?",
+        "day_sleep": "Como dormiste?",
+        "day_goal": "Qual é o teu objetivo esta semana?",
+        "day_body": "Como sentes o corpo?",
+        "day_win": "O que correu bem hoje?",
+        "day_grateful": "Pelo que estás grato hoje?",
+        "day_plan": "O que vais treinar amanhã?"
+      }
+    },
+    "tiers": {
+      "label": "Feed",
+      "friends": "Amigos",
+      "box": "Box",
+      "palee": "Palee",
+      "emptyBox": "Ainda não há publicações da tua box.",
+      "emptyFriends": "Ainda não há publicações de amigos. Segue pessoas para veres as delas aqui.",
+      "emptyPalee": "Ainda não há publicações públicas. Sê o primeiro!"
+    },
+    "theme": {
+      "kicker": "Tema da semana",
+      "cta": "Escreve sobre isto",
+      "athlete": "Atleta da semana"
+    },
+    "summary": {
+      "label": "A tua semana",
+      "streak": "Sequência semanal",
+      "weeks": "{count, plural, one {# semana} other {# semanas}}",
+      "passLeft": "Resta-te 1 joker este mês",
+      "passUsed": "O joker deste mês já foi usado",
+      "thisWeek": "{count}/{goal} esta semana",
+      "week": "Esta semana",
+      "stat": {
+        "entries": "entradas",
+        "workouts": "treinos",
+        "prs": "PR",
+        "posts": "publicações"
+      },
+      "shareWeek": "Partilha a tua semana",
+      "shareText": "A minha semana: {workouts} treinos, {entries} entradas no Journal, {prs} PR 💪",
+      "memory": {
+        "month": "Há um mês",
+        "year": "Há um ano"
+      }
+    },
+    "reminders": {
+      "label": "Com que frequência",
+      "often": "Muitas vezes",
+      "few": "Algumas vezes por semana",
+      "never": "Nunca",
+      "error": "Não ficou guardado. Tenta outra vez."
+    },
+    "share": "Partilhar no Feed"
   }
 }

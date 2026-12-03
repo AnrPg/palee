@@ -1177,3 +1177,132 @@ msgstr "יצאת מרשימת ההמתנה"
 
 msgid "The box took you off the waitlist for %{class} (%{time})."
 msgstr "הבוקס הוציא אותך מרשימת ההמתנה ל-%{class} (%{time})."
+
+msgid "Your Journal is ready 📓"
+msgstr "ה-Journal שלך מוכן 📓"
+
+msgid "One line about today. That's your first page."
+msgstr "שורה אחת על היום. זה העמוד הראשון שלך."
+
+msgid "Day 3 💪"
+msgstr "יום 3 💪"
+
+msgid "What felt easier than on day one? Write it down, you'll want to see it later."
+msgstr "מה הרגיש קל יותר מאשר ביום הראשון? כתוב/י את זה, תרצה/י לראות את זה אחר כך."
+
+msgid "Your first week 🔥"
+msgstr "השבוע הראשון שלך 🔥"
+
+msgid "Almost a week with Palee. How does it feel? One line is enough."
+msgstr "כמעט שבוע עם Palee. איך ההרגשה? שורה אחת מספיקה."
+
+msgid "What was hardest this week?"
+msgstr "מה היה הכי קשה השבוע?"
+
+msgid "Write it before you forget. Next time you'll know what to work on."
+msgstr "כתוב/י את זה לפני שתשכח/י. בפעם הבאה תדע/י על מה לעבוד."
+
+msgid "How does your body feel today?"
+msgstr "איך הגוף מרגיש היום?"
+
+msgid "Tired, sore, ready? One tap in your Journal."
+msgstr "עייף, תפוס, מוכן? נגיעה אחת ב-Journal."
+
+msgid "What are you chasing?"
+msgstr "אחרי מה את/ה רודף/ת?"
+
+msgid "Write down your next goal. Your Journal keeps it for you."
+msgstr "כתוב/י את המטרה הבאה שלך. ה-Journal שומר אותה בשבילך."
+
+msgid "Small wins count"
+msgstr "גם ניצחונות קטנים נחשבים"
+
+msgid "One more rep, a better stretch, a good night's sleep. Write one down."
+msgstr "עוד חזרה, מתיחה טובה יותר, שינה טובה. כתוב/י אחד."
+
+msgid "Remember your last WOD?"
+msgstr "זוכר/ת את ה-WOD האחרון שלך?"
+
+msgid "How it went, what you'd change. Two lines and it's yours."
+msgstr "איך היה, מה היית משנה. שתי שורות וזה שלך."
+
+msgid "How are you sleeping?"
+msgstr "איך את/ה ישן/ה?"
+
+msgid "Sleep shows in your training. Note it in your Journal."
+msgstr "השינה ניכרת באימון. רשום/רשמי אותה ב-Journal."
+
+msgid "What made you smile this week?"
+msgstr "מה גרם לך לחייך השבוע?"
+
+msgid "Write it in your Journal, or share it with your friends."
+msgstr "כתוב/י את זה ב-Journal או שתף/שתפי עם החברים."
+
+msgid "One line, that's all"
+msgstr "שורה אחת, זה הכול"
+
+msgid "The real PR is coming back. Write one line about today."
+msgstr "ה-PR האמיתי חוזר. כתוב/י שורה אחת על היום."
+
+msgid "What's next?"
+msgstr "מה הלאה?"
+
+msgid "Plan tomorrow's training in one line. You'll thank yourself."
+msgstr "תכנן/י את האימון של מחר בשורה אחת. תודה/י לעצמך."
+
+msgid "New from %{name} today"
+msgstr "חדש מ-%{name} היום"
+
+msgid "See what's new in the Feed, and share yours too."
+msgstr "ראה/י מה חדש ב-Feed ושתף/שתפי גם את שלך."
+
+msgid "New from %{name} and %{other} today"
+msgstr "חדש מ-%{name} ומ-%{other} היום"
+
+msgid "Your friends are in the Feed. What's your news?"
+msgstr "החברים שלך ב-Feed. מה החדשות שלך?"
+
+msgid "It's been a week"
+msgstr "עבר שבוע"
+
+msgid "No pressure. Whenever you're ready, one line in your Journal picks it up again."
+msgstr "בלי לחץ. מתי שתרצה/י, שורה אחת ב-Journal וממשיכים משם."
+
+msgid "Hey pal 👋"
+msgstr "Hey pal 👋"
+
+msgid "Your Journal is right where you left it. How have you been?"
+msgstr "ה-Journal שלך נמצא בדיוק איפה שהשארת אותו. מה שלומך?"
+
+msgid "Look how far you've come"
+msgstr "תראה/י כמה התקדמת"
+
+msgid "Your Journal keeps every WOD and PR. Open it and see."
+msgstr "ה-Journal שומר כל WOD וכל PR. פתח/י ותראה/י."
+
+msgid "A fresh page"
+msgstr "דף חדש"
+
+msgid "Start again with one line. The real PR is coming back."
+msgstr "התחל/י מחדש עם שורה אחת. ה-PR האמיתי חוזר."
+
+msgid "How was your day?"
+msgstr "איך היה היום שלך?"
+
+msgid "Training, rest or neither: one line in your Journal."
+msgstr "אימון, מנוחה או אף אחד מהם: שורה אחת ב-Journal."
+
+msgid "Your week 📓"
+msgstr "השבוע שלך 📓"
+
+msgid "Journal: %{entries} · Workouts: %{workouts}. Share your week in one tap."
+msgstr "Journal: %{entries} · אימונים: %{workouts}. שתף/שתפי את השבוע שלך בנגיעה."
+
+msgid "Journal: %{entries} · Workouts: %{workouts} · Streak: %{streak} 🔥 Share your week in one tap."
+msgstr "Journal: %{entries} · אימונים: %{workouts} · רצף: %{streak} 🔥 שתף/שתפי את השבוע שלך בנגיעה."
+
+msgid "First post from %{name} 👋"
+msgstr "פוסט ראשון מ-%{name} 👋"
+
+msgid "Say hi and make them feel welcome."
+msgstr "אמור/אמרי שלום וקבל/י בברכה."

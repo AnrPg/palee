@@ -3205,6 +3205,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/me/feed/theme": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** This week's Palee theme (the Feed's Palee tier), in your language */
+        get: operations["PaleeWeb.JournalNudgeController.theme"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/me/filters/{surface}": {
         parameters: {
             query?: never;
@@ -3848,6 +3865,75 @@ export interface paths {
         head?: never;
         /** Edit one of your notes */
         patch: operations["PaleeWeb.JournalController.update_note"];
+        trace?: never;
+    };
+    "/api/me/journal/prompt": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The Feed card to show now (one a day; null for none) */
+        get: operations["PaleeWeb.JournalNudgeController.prompt"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/me/journal/prompt/dismiss": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** ✕ on the Feed card: no card until tomorrow, and not this kind for 3 days */
+        post: operations["PaleeWeb.JournalNudgeController.dismiss_prompt"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/me/journal/reminders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** «Υπενθυμίσεις Journal»: how often */
+        get: operations["PaleeWeb.JournalNudgeController.reminders"];
+        /** Set how often Journal reminders come */
+        put: operations["PaleeWeb.JournalNudgeController.put_reminders"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/me/journal/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Weekly streak with its pass, this week's numbers and memories */
+        get: operations["PaleeWeb.JournalNudgeController.summary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/me/journal/visibility-defaults": {
@@ -21409,6 +21495,58 @@ export interface paths {
         patch: operations["PaleeWeb.PlatformTagSuggestionController.resolve"];
         trace?: never;
     };
+    "/api/platform/weekly-themes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Weekly themes from four weeks ago on */
+        get: operations["PaleeWeb.PlatformWeeklyThemeController.index"];
+        /** Write a week's theme (the same Monday replaces it) */
+        put: operations["PaleeWeb.PlatformWeeklyThemeController.upsert"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/platform/weekly-themes/templates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Ready themes and athlete-story patterns to start a week from */
+        get: operations["PaleeWeb.PlatformWeeklyThemeController.templates"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/platform/weekly-themes/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove a week's theme */
+        delete: operations["PaleeWeb.PlatformWeeklyThemeController.delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/platform/workout-kinds": {
         parameters: {
             query?: never;
@@ -23211,6 +23349,80 @@ export interface components {
                 /** @description Translations visitors can pick on the site (ADR-520) */
                 visible_locales: string[];
             };
+        };
+        /** AdminWeeklyTheme */
+        AdminWeeklyTheme: {
+            /** @description Text by locale, e.g. {"el": …, "en": …}. */
+            athlete_story?: {
+                [key: string]: string;
+            } | null;
+            /** Format: uuid */
+            athlete_user_id?: string | null;
+            /** Format: uuid */
+            id?: string;
+            /** @description Text by locale, e.g. {"el": …, "en": …}. */
+            prompt: {
+                [key: string]: string;
+            };
+            /**
+             * Format: date
+             * @description A Monday.
+             */
+            starts_on: string;
+            /** @description Text by locale, e.g. {"el": …, "en": …}. */
+            title: {
+                [key: string]: string;
+            };
+        };
+        /** AdminWeeklyThemeRequest */
+        AdminWeeklyThemeRequest: {
+            /** @description Text by locale, e.g. {"el": …, "en": …}. */
+            athlete_story?: {
+                [key: string]: string;
+            } | null;
+            /** Format: uuid */
+            athlete_user_id?: string | null;
+            /** Format: uuid */
+            id?: string;
+            /** @description Text by locale, e.g. {"el": …, "en": …}. */
+            prompt: {
+                [key: string]: string;
+            };
+            /**
+             * Format: date
+             * @description A Monday.
+             */
+            starts_on: string;
+            /** @description Text by locale, e.g. {"el": …, "en": …}. */
+            title: {
+                [key: string]: string;
+            };
+        };
+        /** AdminWeeklyThemes */
+        AdminWeeklyThemes: {
+            themes: {
+                /** @description Text by locale, e.g. {"el": …, "en": …}. */
+                athlete_story?: {
+                    [key: string]: string;
+                } | null;
+                /** Format: uuid */
+                athlete_user_id?: string | null;
+                /** Format: uuid */
+                id?: string;
+                /** @description Text by locale, e.g. {"el": …, "en": …}. */
+                prompt: {
+                    [key: string]: string;
+                };
+                /**
+                 * Format: date
+                 * @description A Monday.
+                 */
+                starts_on: string;
+                /** @description Text by locale, e.g. {"el": …, "en": …}. */
+                title: {
+                    [key: string]: string;
+                };
+            }[];
         };
         /** AnalyticsFilter */
         AnalyticsFilter: {
@@ -41730,9 +41942,27 @@ export interface components {
             items: components["schemas"]["JournalFeedItem"][];
             next_cursor?: string | null;
         };
+        /** JournalMemory */
+        JournalMemory: {
+            /** @enum {string} */
+            ago: "month" | "year";
+            /** Format: date */
+            date: string;
+            note: {
+                body: string;
+                feel?: number | null;
+                /** Format: uuid */
+                id: string;
+                topic: string;
+                /** Format: date-time */
+                written_at: string;
+            };
+        };
         /** JournalNote */
         JournalNote: {
             body: string;
+            /** @description ADR-850/1000: the one-tap mood, 1 tough, 2 good, 3 great. */
+            feel?: number | null;
             /** Format: uuid */
             id: string;
             journal_visibility: string;
@@ -41754,6 +41984,8 @@ export interface components {
         /** JournalNoteCreateRequest */
         JournalNoteCreateRequest: {
             body: string;
+            /** @description ADR-1000: the one-tap mood of a mood note (1 tough, 2 good, 3 great). */
+            feel?: number | null;
             /** Format: uuid */
             linked_id?: string | null;
             /** @enum {string|null} */
@@ -41783,6 +42015,95 @@ export interface components {
             /** Format: date-time */
             written_at?: string | null;
             written_tz?: string | null;
+        };
+        /**
+         * JournalPromptCard
+         * @description The Feed card: `class` (a class within 6 hours, not answered),
+         *     `pr` (a new PR, not shared), `hello` (a new account's first post),
+         *     `day` (the first open of the day, with a rotating question).
+         */
+        JournalPromptCard: {
+            class_name?: string | null;
+            /** @enum {string} */
+            kind: "class" | "pr" | "hello" | "day";
+            organization_slug?: string | null;
+            /** Format: uuid */
+            pr_id?: string;
+            pr_name?: string;
+            pr_score?: number;
+            pr_unit?: string | null;
+            /** Format: uuid */
+            scheduled_class_id?: string;
+            /** @description The «day» card's question. */
+            template?: string | null;
+        } | null;
+        /** JournalPromptResponse */
+        JournalPromptResponse: {
+            /**
+             * JournalPromptCard
+             * @description The Feed card: `class` (a class within 6 hours, not answered),
+             *     `pr` (a new PR, not shared), `hello` (a new account's first post),
+             *     `day` (the first open of the day, with a rotating question).
+             */
+            card: {
+                class_name?: string | null;
+                /** @enum {string} */
+                kind: "class" | "pr" | "hello" | "day";
+                organization_slug?: string | null;
+                /** Format: uuid */
+                pr_id?: string;
+                pr_name?: string;
+                pr_score?: number;
+                pr_unit?: string | null;
+                /** Format: uuid */
+                scheduled_class_id?: string;
+                /** @description The «day» card's question. */
+                template?: string | null;
+            } | null;
+        };
+        /** JournalReminders */
+        JournalReminders: {
+            /**
+             * @description «Συχνά» (often), «Λίγες φορές την εβδομάδα» (few, the default), «Ποτέ» (never).
+             * @enum {string}
+             */
+            frequency: "often" | "few" | "never";
+        };
+        /** JournalSummary */
+        JournalSummary: {
+            memories: {
+                /** @enum {string} */
+                ago: "month" | "year";
+                /** Format: date */
+                date: string;
+                note: {
+                    body: string;
+                    feel?: number | null;
+                    /** Format: uuid */
+                    id: string;
+                    topic: string;
+                    /** Format: date-time */
+                    written_at: string;
+                };
+            }[];
+            streak: {
+                goal: number;
+                pass_available: boolean;
+                passes_used: string[];
+                this_week: number;
+                weeks: number;
+            };
+            week: {
+                active_days: number;
+                check_ins: number;
+                entries: number;
+                notes: number;
+                posts: number;
+                prs: number;
+                /** Format: date */
+                starts_on: string;
+                workouts: number;
+            };
         };
         /** JournalVisibilityRequest */
         JournalVisibilityRequest: {
@@ -43896,7 +44217,7 @@ export interface components {
                  * @description Only notifications of this category (ADR-199).
                  * @enum {string}
                  */
-                category?: "class_before" | "class_after" | "bookings" | "messages" | "community" | "coach" | "partners" | "journal" | "staff" | "account";
+                category?: "class_before" | "class_after" | "bookings" | "messages" | "community" | "coach" | "partners" | "journal" | "journal_reminders" | "staff" | "account";
                 /** @description ADR-600: only the notifications of this stack (its `stack.key`). */
                 group_key?: string;
                 /** @description Only notifications received more than this many days ago. */
@@ -43932,7 +44253,7 @@ export interface components {
              * @description Only notifications of this category (ADR-199).
              * @enum {string}
              */
-            category?: "class_before" | "class_after" | "bookings" | "messages" | "community" | "coach" | "partners" | "journal" | "staff" | "account";
+            category?: "class_before" | "class_after" | "bookings" | "messages" | "community" | "coach" | "partners" | "journal" | "journal_reminders" | "staff" | "account";
             /** @description ADR-600: only the notifications of this stack (its `stack.key`). */
             group_key?: string;
             /** @description Only notifications received more than this many days ago. */
@@ -43960,7 +44281,7 @@ export interface components {
              * @description A notification category, in the order the switches are shown.
              * @enum {string}
              */
-            category: "class_before" | "class_after" | "bookings" | "messages" | "community" | "coach" | "partners" | "journal" | "staff" | "account";
+            category: "class_before" | "class_after" | "bookings" | "messages" | "community" | "coach" | "partners" | "journal" | "journal_reminders" | "staff" | "account";
             /** @description Whether the category reaches the person on each channel it has: `in_app` (the bell), `push` (browser and app push; off while `in_app` is off), `email` (only `bookings`: the booking email with its calendar invite, ADR-392; independent of `in_app`). */
             channels: {
                 email?: boolean;
@@ -43982,7 +44303,7 @@ export interface components {
                  * @description A notification category, in the order the switches are shown.
                  * @enum {string}
                  */
-                category: "class_before" | "class_after" | "bookings" | "messages" | "community" | "coach" | "partners" | "journal" | "staff" | "account";
+                category: "class_before" | "class_after" | "bookings" | "messages" | "community" | "coach" | "partners" | "journal" | "journal_reminders" | "staff" | "account";
                 /** @description Whether the category reaches the person on each channel it has: `in_app` (the bell), `push` (browser and app push; off while `in_app` is off), `email` (only `bookings`: the booking email with its calendar invite, ADR-392; independent of `in_app`). */
                 channels: {
                     email?: boolean;
@@ -44013,7 +44334,7 @@ export interface components {
                  * @description Only notifications of this category (ADR-199).
                  * @enum {string}
                  */
-                category?: "class_before" | "class_after" | "bookings" | "messages" | "community" | "coach" | "partners" | "journal" | "staff" | "account";
+                category?: "class_before" | "class_after" | "bookings" | "messages" | "community" | "coach" | "partners" | "journal" | "journal_reminders" | "staff" | "account";
                 /** @description ADR-600: only the notifications of this stack (its `stack.key`). */
                 group_key?: string;
                 /** @description Only notifications received more than this many days ago. */
@@ -44038,7 +44359,7 @@ export interface components {
                  * @description Only notifications of this category (ADR-199).
                  * @enum {string}
                  */
-                category?: "class_before" | "class_after" | "bookings" | "messages" | "community" | "coach" | "partners" | "journal" | "staff" | "account";
+                category?: "class_before" | "class_after" | "bookings" | "messages" | "community" | "coach" | "partners" | "journal" | "journal_reminders" | "staff" | "account";
                 /** @description ADR-600: only the notifications of this stack (its `stack.key`). */
                 group_key?: string;
                 /** @description Only notifications received more than this many days ago. */
@@ -61392,6 +61713,63 @@ export interface components {
             };
             /** @description The signing secret, shown once */
             secret: string;
+        };
+        /** WeeklyTheme */
+        WeeklyTheme: {
+            athlete?: {
+                avatar_url?: string | null;
+                nickname: string;
+                story?: string | null;
+                /** Format: uuid */
+                user_id: string;
+            } | null;
+            /** Format: uuid */
+            id: string;
+            prompt: string;
+            /** Format: date */
+            starts_on: string;
+            title: string;
+        } | null;
+        /** WeeklyThemeResponse */
+        WeeklyThemeResponse: {
+            /** WeeklyTheme */
+            theme: {
+                athlete?: {
+                    avatar_url?: string | null;
+                    nickname: string;
+                    story?: string | null;
+                    /** Format: uuid */
+                    user_id: string;
+                } | null;
+                /** Format: uuid */
+                id: string;
+                prompt: string;
+                /** Format: date */
+                starts_on: string;
+                title: string;
+            } | null;
+        };
+        /** WeeklyThemeTemplates */
+        WeeklyThemeTemplates: {
+            athlete_stories: {
+                id: string;
+                /** @description Text by locale, e.g. {"el": …, "en": …}. */
+                story: {
+                    [key: string]: string;
+                };
+            }[];
+            themes: {
+                group: string;
+                id: string;
+                /** @description Text by locale, e.g. {"el": …, "en": …}. */
+                prompt: {
+                    [key: string]: string;
+                };
+                /** @description Text by locale, e.g. {"el": …, "en": …}. */
+                title: {
+                    [key: string]: string;
+                };
+            }[];
         };
         /** WellnessAccessLog */
         WellnessAccessLog: {
@@ -81137,6 +81515,8 @@ export interface operations {
                 mine?: boolean;
                 /** @description Only club posts of these kinds (ADR-197): `announcement` (#ανακοινώσεις), `pr`, `event` */
                 types?: ("announcement" | "pr" | "event")[];
+                /** @description ADR-1000: «Φίλοι» (`friends`: people you follow and you), «Box» (`box`: your clubs and boxes you follow) or «Palee» (`palee`: public posts from everyone). Absent: all you reach. */
+                tier?: "friends" | "box" | "palee";
                 /** @description Only club posts by the gym's staff (ADR-197) */
                 coaches_only?: boolean;
                 cursor?: string;
@@ -81780,6 +82160,43 @@ export interface operations {
                                 title?: string | null;
                             } | null;
                         }[];
+                    };
+                };
+            };
+        };
+    };
+    "PaleeWeb.JournalNudgeController.theme": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Theme */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** WeeklyTheme */
+                        theme: {
+                            athlete?: {
+                                avatar_url?: string | null;
+                                nickname: string;
+                                story?: string | null;
+                                /** Format: uuid */
+                                user_id: string;
+                            } | null;
+                            /** Format: uuid */
+                            id: string;
+                            prompt: string;
+                            /** Format: date */
+                            starts_on: string;
+                            title: string;
+                        } | null;
                     };
                 };
             };
@@ -84218,6 +84635,8 @@ export interface operations {
             content: {
                 "application/json": {
                     body: string;
+                    /** @description ADR-1000: the one-tap mood of a mood note (1 tough, 2 good, 3 great). */
+                    feel?: number | null;
                     /** Format: uuid */
                     linked_id?: string | null;
                     /** @enum {string|null} */
@@ -84301,6 +84720,184 @@ export interface operations {
                 content: {
                     "application/json": {
                         note: components["schemas"]["JournalNote"];
+                    };
+                };
+            };
+        };
+    };
+    "PaleeWeb.JournalNudgeController.prompt": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Card */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * JournalPromptCard
+                         * @description The Feed card: `class` (a class within 6 hours, not answered),
+                         *     `pr` (a new PR, not shared), `hello` (a new account's first post),
+                         *     `day` (the first open of the day, with a rotating question).
+                         */
+                        card: {
+                            class_name?: string | null;
+                            /** @enum {string} */
+                            kind: "class" | "pr" | "hello" | "day";
+                            organization_slug?: string | null;
+                            /** Format: uuid */
+                            pr_id?: string;
+                            pr_name?: string;
+                            pr_score?: number;
+                            pr_unit?: string | null;
+                            /** Format: uuid */
+                            scheduled_class_id?: string;
+                            /** @description The «day» card's question. */
+                            template?: string | null;
+                        } | null;
+                    };
+                };
+            };
+        };
+    };
+    "PaleeWeb.JournalNudgeController.dismiss_prompt": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Closed */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+        };
+    };
+    "PaleeWeb.JournalNudgeController.reminders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Reminders */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @description «Συχνά» (often), «Λίγες φορές την εβδομάδα» (few, the default), «Ποτέ» (never).
+                         * @enum {string}
+                         */
+                        frequency: "often" | "few" | "never";
+                    };
+                };
+            };
+        };
+    };
+    "PaleeWeb.JournalNudgeController.put_reminders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /**
+                     * @description «Συχνά» (often), «Λίγες φορές την εβδομάδα» (few, the default), «Ποτέ» (never).
+                     * @enum {string}
+                     */
+                    frequency: "often" | "few" | "never";
+                };
+            };
+        };
+        responses: {
+            /** @description Reminders */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @description «Συχνά» (often), «Λίγες φορές την εβδομάδα» (few, the default), «Ποτέ» (never).
+                         * @enum {string}
+                         */
+                        frequency: "often" | "few" | "never";
+                    };
+                };
+            };
+        };
+    };
+    "PaleeWeb.JournalNudgeController.summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Summary */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        memories: {
+                            /** @enum {string} */
+                            ago: "month" | "year";
+                            /** Format: date */
+                            date: string;
+                            note: {
+                                body: string;
+                                feel?: number | null;
+                                /** Format: uuid */
+                                id: string;
+                                topic: string;
+                                /** Format: date-time */
+                                written_at: string;
+                            };
+                        }[];
+                        streak: {
+                            goal: number;
+                            pass_available: boolean;
+                            passes_used: string[];
+                            this_week: number;
+                            weeks: number;
+                        };
+                        week: {
+                            active_days: number;
+                            check_ins: number;
+                            entries: number;
+                            notes: number;
+                            posts: number;
+                            prs: number;
+                            /** Format: date */
+                            starts_on: string;
+                            workouts: number;
+                        };
                     };
                 };
             };
@@ -91420,7 +92017,7 @@ export interface operations {
                 stacks?: boolean;
                 state?: "all" | "read";
                 older_than_days?: number;
-                category?: "class_before" | "class_after" | "bookings" | "messages" | "community" | "coach" | "partners" | "journal" | "staff" | "account";
+                category?: "class_before" | "class_after" | "bookings" | "messages" | "community" | "coach" | "partners" | "journal" | "journal_reminders" | "staff" | "account";
                 /** @description Also answer `matching_count`: how many notifications match the filter. */
                 include_count?: boolean;
             };
@@ -91496,7 +92093,7 @@ export interface operations {
                          * @description Only notifications of this category (ADR-199).
                          * @enum {string}
                          */
-                        category?: "class_before" | "class_after" | "bookings" | "messages" | "community" | "coach" | "partners" | "journal" | "staff" | "account";
+                        category?: "class_before" | "class_after" | "bookings" | "messages" | "community" | "coach" | "partners" | "journal" | "journal_reminders" | "staff" | "account";
                         /** @description ADR-600: only the notifications of this stack (its `stack.key`). */
                         group_key?: string;
                         /** @description Only notifications received more than this many days ago. */
@@ -91668,7 +92265,7 @@ export interface operations {
                              * @description A notification category, in the order the switches are shown.
                              * @enum {string}
                              */
-                            category: "class_before" | "class_after" | "bookings" | "messages" | "community" | "coach" | "partners" | "journal" | "staff" | "account";
+                            category: "class_before" | "class_after" | "bookings" | "messages" | "community" | "coach" | "partners" | "journal" | "journal_reminders" | "staff" | "account";
                             /** @description Whether the category reaches the person on each channel it has: `in_app` (the bell), `push` (browser and app push; off while `in_app` is off), `email` (only `bookings`: the booking email with its calendar invite, ADR-392; independent of `in_app`). */
                             channels: {
                                 email?: boolean;
@@ -91688,7 +92285,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                category: "class_before" | "class_after" | "bookings" | "messages" | "community" | "coach" | "partners" | "journal" | "staff" | "account";
+                category: "class_before" | "class_after" | "bookings" | "messages" | "community" | "coach" | "partners" | "journal" | "journal_reminders" | "staff" | "account";
             };
             cookie?: never;
         };
@@ -91719,7 +92316,7 @@ export interface operations {
                              * @description A notification category, in the order the switches are shown.
                              * @enum {string}
                              */
-                            category: "class_before" | "class_after" | "bookings" | "messages" | "community" | "coach" | "partners" | "journal" | "staff" | "account";
+                            category: "class_before" | "class_after" | "bookings" | "messages" | "community" | "coach" | "partners" | "journal" | "journal_reminders" | "staff" | "account";
                             /** @description Whether the category reaches the person on each channel it has: `in_app` (the bell), `push` (browser and app push; off while `in_app` is off), `email` (only `bookings`: the booking email with its calendar invite, ADR-392; independent of `in_app`). */
                             channels: {
                                 email?: boolean;
@@ -91925,7 +92522,7 @@ export interface operations {
                          * @description Only notifications of this category (ADR-199).
                          * @enum {string}
                          */
-                        category?: "class_before" | "class_after" | "bookings" | "messages" | "community" | "coach" | "partners" | "journal" | "staff" | "account";
+                        category?: "class_before" | "class_after" | "bookings" | "messages" | "community" | "coach" | "partners" | "journal" | "journal_reminders" | "staff" | "account";
                         /** @description ADR-600: only the notifications of this stack (its `stack.key`). */
                         group_key?: string;
                         /** @description Only notifications received more than this many days ago. */
@@ -92008,7 +92605,7 @@ export interface operations {
                          * @description Only notifications of this category (ADR-199).
                          * @enum {string}
                          */
-                        category?: "class_before" | "class_after" | "bookings" | "messages" | "community" | "coach" | "partners" | "journal" | "staff" | "account";
+                        category?: "class_before" | "class_after" | "bookings" | "messages" | "community" | "coach" | "partners" | "journal" | "journal_reminders" | "staff" | "account";
                         /** @description ADR-600: only the notifications of this stack (its `stack.key`). */
                         group_key?: string;
                         /** @description Only notifications received more than this many days ago. */
@@ -178173,6 +178770,180 @@ export interface operations {
             };
             /** @description Not pending */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+        };
+    };
+    "PaleeWeb.PlatformWeeklyThemeController.index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Themes */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        themes: {
+                            /** @description Text by locale, e.g. {"el": …, "en": …}. */
+                            athlete_story?: {
+                                [key: string]: string;
+                            } | null;
+                            /** Format: uuid */
+                            athlete_user_id?: string | null;
+                            /** Format: uuid */
+                            id?: string;
+                            /** @description Text by locale, e.g. {"el": …, "en": …}. */
+                            prompt: {
+                                [key: string]: string;
+                            };
+                            /**
+                             * Format: date
+                             * @description A Monday.
+                             */
+                            starts_on: string;
+                            /** @description Text by locale, e.g. {"el": …, "en": …}. */
+                            title: {
+                                [key: string]: string;
+                            };
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    "PaleeWeb.PlatformWeeklyThemeController.upsert": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @description Text by locale, e.g. {"el": …, "en": …}. */
+                    athlete_story?: {
+                        [key: string]: string;
+                    } | null;
+                    /** Format: uuid */
+                    athlete_user_id?: string | null;
+                    /** Format: uuid */
+                    id?: string;
+                    /** @description Text by locale, e.g. {"el": …, "en": …}. */
+                    prompt: {
+                        [key: string]: string;
+                    };
+                    /**
+                     * Format: date
+                     * @description A Monday.
+                     */
+                    starts_on: string;
+                    /** @description Text by locale, e.g. {"el": …, "en": …}. */
+                    title: {
+                        [key: string]: string;
+                    };
+                };
+            };
+        };
+        responses: {
+            /** @description Theme */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Text by locale, e.g. {"el": …, "en": …}. */
+                        athlete_story?: {
+                            [key: string]: string;
+                        } | null;
+                        /** Format: uuid */
+                        athlete_user_id?: string | null;
+                        /** Format: uuid */
+                        id?: string;
+                        /** @description Text by locale, e.g. {"el": …, "en": …}. */
+                        prompt: {
+                            [key: string]: string;
+                        };
+                        /**
+                         * Format: date
+                         * @description A Monday.
+                         */
+                        starts_on: string;
+                        /** @description Text by locale, e.g. {"el": …, "en": …}. */
+                        title: {
+                            [key: string]: string;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    "PaleeWeb.PlatformWeeklyThemeController.templates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Templates */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        athlete_stories: {
+                            id: string;
+                            /** @description Text by locale, e.g. {"el": …, "en": …}. */
+                            story: {
+                                [key: string]: string;
+                            };
+                        }[];
+                        themes: {
+                            group: string;
+                            id: string;
+                            /** @description Text by locale, e.g. {"el": …, "en": …}. */
+                            prompt: {
+                                [key: string]: string;
+                            };
+                            /** @description Text by locale, e.g. {"el": …, "en": …}. */
+                            title: {
+                                [key: string]: string;
+                            };
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    "PaleeWeb.PlatformWeeklyThemeController.delete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Removed */
+            204: {
                 headers: {
                     [name: string]: unknown;
                 };

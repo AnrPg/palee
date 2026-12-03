@@ -6280,9 +6280,9 @@
           "title": "Train met de timer",
           "body": "Start een training en volg hem stap voor stap met de ingebouwde timer."
         },
-        "records": {
-          "title": "Volg je voortgang",
-          "body": "Je persoonlijke records en reeksen verzamelen zich in {pantheon}."
+        "journal": {
+          "title": "Journal",
+          "body": "Jouw verhaal, WOD na WOD"
         },
         "account": {
           "title": "Facturatie & profiel",
@@ -6302,9 +6302,9 @@
           "title": "Train met de timer",
           "body": "Open een training en druk op Start. De timer leidt je door elk blok."
         },
-        "records": {
-          "title": "Volg je voortgang",
-          "body": "Je persoonlijke records en reeksen verzamelen zich in {pantheon}."
+        "journal": {
+          "title": "Journal",
+          "body": "Jouw verhaal, WOD na WOD"
         },
         "account": {
           "title": "Facturatie & profiel",
@@ -13240,6 +13240,10 @@
       "class_after": {
         "title": "Erna: «Hoe ging het?»",
         "hint": "15′ na de les: één tik over hoe het ging, bewaard in je Journal"
+      },
+      "journal_reminders": {
+        "title": "Journal-herinneringen",
+        "hint": "Een zacht duwtje om te schrijven, en je week op zondag"
       }
     },
     "bookingEmail": {
@@ -22941,5 +22945,137 @@
     "pickPackage": "Kies een pakket",
     "moveOne": "Verplaatsen",
     "moveAll": "{count, plural, one {# verplaatsen} other {Alle # verplaatsen}}"
+  },
+  "PlatformWeeklyThemes": {
+    "back": "Platform",
+    "title": "Weekthema's",
+    "intro": "Eén thema per week voor het Palee-tabblad van de Feed. Schrijf het in het Grieks en Engels; andere talen tonen het Engels. Begin met een sjabloon als je wilt.",
+    "weeks": "Volgende 12 weken",
+    "weekOf": "Week van {date}",
+    "noTheme": "Nog geen thema",
+    "edit": "Bewerken",
+    "write": "Schrijven",
+    "remove": "Verwijderen",
+    "form": "Thema",
+    "week": "Week",
+    "templates": "Begin met een sjabloon",
+    "titleEl": "Titel (Grieks)",
+    "titleEn": "Titel (Engels)",
+    "promptEl": "Vraag (Grieks)",
+    "promptEn": "Vraag (Engels)",
+    "athlete": "Atleet van de week (optioneel)",
+    "athleteLink": "Link naar het profiel of de id",
+    "athleteInvalid": "Dit lijkt geen profiellink.",
+    "storyEl": "Het verhaal (Grieks)",
+    "storyEn": "Het verhaal (Engels)",
+    "storyHint": "Vraag het de atleet eerst. Het verhaal verschijnt alleen samen met een atleet.",
+    "error": "Niet opgeslagen. Probeer het opnieuw.",
+    "saved": "Opgeslagen.",
+    "saving": "Opslaan…",
+    "save": "Opslaan"
+  },
+  "JournalPromo": {
+    "tour": {
+      "title": "Journal",
+      "subtitle": "Jouw verhaal, WOD na WOD",
+      "body": "Je Journal bewaart elke training, PR en elk gevoel op één plek, zodat je ziet hoe ver je bent gekomen.",
+      "point1": "Trainingen en PR's komen hier vanzelf terecht",
+      "point2": "Een regel over hoe je je voelde kost tien seconden",
+      "point3": "Eén keer per week zie je je vooruitgang in één oogopslag",
+      "where": "Je vindt het in de balk onderaan, onder <b>Journal</b>",
+      "cta": "Schrijf je eerste pagina",
+      "privacy": "Jij kiest wat je deelt.",
+      "question": "Hoe voel je je vandaag?",
+      "questionHint": "Eén tik is genoeg. Tekst is optioneel."
+    },
+    "entry": {
+      "done": "Opgeslagen in je Journal ✓",
+      "starters": "Ideeën om te beginnen",
+      "starter": {
+        "felt": "Vandaag voelde ik me",
+        "want": "Ik wil",
+        "hard": "Wat zwaar was"
+      },
+      "textLabel": "Een paar woorden (optioneel)",
+      "placeholder": "Een paar woorden, als je wilt…",
+      "error": "Niet opgeslagen. Probeer het opnieuw.",
+      "saving": "Opslaan…",
+      "save": "Opslaan"
+    },
+    "card": {
+      "label": "Voor jou vandaag",
+      "kickerFeed": "Deel het",
+      "kickerJournal": "Jouw Journal",
+      "close": "Sluiten tot morgen",
+      "pr": {
+        "title": "Nieuwe PR: {name} {score} {unit}",
+        "body": "Deel hem met je vrienden, ze moedigen je aan.",
+        "cta": "Delen"
+      },
+      "hello": {
+        "title": "Zeg hallo 👋",
+        "body": "Vertel wie je bent en wat je traint. Je eerste bericht krijgt altijd een reactie.",
+        "cta": "Schrijf je eerste bericht",
+        "opening": "Hoi! Ik ben nieuw hier en ik train "
+      },
+      "class": {
+        "title": "Hoe was {class}?",
+        "titlePlain": "Hoe was de les?",
+        "hint": "Eén tik en het staat in je Journal."
+      },
+      "day": {
+        "hint": "Eén tik is genoeg.",
+        "day_feel": "Hoe voel je je vandaag?",
+        "day_sleep": "Hoe heb je geslapen?",
+        "day_goal": "Wat is je doel deze week?",
+        "day_body": "Hoe voelt je lichaam?",
+        "day_win": "Wat ging er goed vandaag?",
+        "day_grateful": "Waar ben je vandaag dankbaar voor?",
+        "day_plan": "Wat train je morgen?"
+      }
+    },
+    "tiers": {
+      "label": "Feed",
+      "friends": "Vrienden",
+      "box": "Box",
+      "palee": "Palee",
+      "emptyBox": "Nog geen berichten uit je box.",
+      "emptyFriends": "Nog geen berichten van vrienden. Volg mensen om die van hen hier te zien.",
+      "emptyPalee": "Nog geen openbare berichten. Wees de eerste!"
+    },
+    "theme": {
+      "kicker": "Thema van de week",
+      "cta": "Schrijf erover",
+      "athlete": "Atleet van de week"
+    },
+    "summary": {
+      "label": "Jouw week",
+      "streak": "Weekreeks",
+      "weeks": "{count, plural, one {# week} other {# weken}}",
+      "passLeft": "Je hebt deze maand nog 1 joker",
+      "passUsed": "De joker van deze maand is gebruikt",
+      "thisWeek": "{count}/{goal} deze week",
+      "week": "Deze week",
+      "stat": {
+        "entries": "notities",
+        "workouts": "trainingen",
+        "prs": "PR's",
+        "posts": "berichten"
+      },
+      "shareWeek": "Deel je week",
+      "shareText": "Mijn week: {workouts} trainingen, {entries} notities in het Journal, {prs} PR's 💪",
+      "memory": {
+        "month": "Een maand geleden",
+        "year": "Een jaar geleden"
+      }
+    },
+    "reminders": {
+      "label": "Hoe vaak",
+      "often": "Vaak",
+      "few": "Een paar keer per week",
+      "never": "Nooit",
+      "error": "Niet opgeslagen. Probeer het opnieuw."
+    },
+    "share": "Delen in de Feed"
   }
 }

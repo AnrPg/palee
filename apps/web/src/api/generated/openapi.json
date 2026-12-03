@@ -3406,6 +3406,169 @@
         "title": "AdminSiteResponse",
         "type": "object"
       },
+      "AdminWeeklyTheme": {
+        "properties": {
+          "athlete_story": {
+            "additionalProperties": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "description": "Text by locale, e.g. {\"el\": …, \"en\": …}.",
+            "nullable": true,
+            "type": "object"
+          },
+          "athlete_user_id": {
+            "format": "uuid",
+            "nullable": true,
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "prompt": {
+            "additionalProperties": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "description": "Text by locale, e.g. {\"el\": …, \"en\": …}.",
+            "type": "object"
+          },
+          "starts_on": {
+            "description": "A Monday.",
+            "format": "date",
+            "type": "string"
+          },
+          "title": {
+            "additionalProperties": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "description": "Text by locale, e.g. {\"el\": …, \"en\": …}.",
+            "type": "object"
+          }
+        },
+        "required": [
+          "starts_on",
+          "title",
+          "prompt"
+        ],
+        "title": "AdminWeeklyTheme",
+        "type": "object"
+      },
+      "AdminWeeklyThemeRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "athlete_story": {
+            "additionalProperties": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "description": "Text by locale, e.g. {\"el\": …, \"en\": …}.",
+            "nullable": true,
+            "type": "object"
+          },
+          "athlete_user_id": {
+            "format": "uuid",
+            "nullable": true,
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "prompt": {
+            "additionalProperties": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "description": "Text by locale, e.g. {\"el\": …, \"en\": …}.",
+            "type": "object"
+          },
+          "starts_on": {
+            "description": "A Monday.",
+            "format": "date",
+            "type": "string"
+          },
+          "title": {
+            "additionalProperties": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "description": "Text by locale, e.g. {\"el\": …, \"en\": …}.",
+            "type": "object"
+          }
+        },
+        "required": [
+          "starts_on",
+          "title",
+          "prompt"
+        ],
+        "title": "AdminWeeklyThemeRequest",
+        "type": "object"
+      },
+      "AdminWeeklyThemes": {
+        "properties": {
+          "themes": {
+            "items": {
+              "properties": {
+                "athlete_story": {
+                  "additionalProperties": {
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "description": "Text by locale, e.g. {\"el\": …, \"en\": …}.",
+                  "nullable": true,
+                  "type": "object"
+                },
+                "athlete_user_id": {
+                  "format": "uuid",
+                  "nullable": true,
+                  "type": "string"
+                },
+                "id": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "prompt": {
+                  "additionalProperties": {
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "description": "Text by locale, e.g. {\"el\": …, \"en\": …}.",
+                  "type": "object"
+                },
+                "starts_on": {
+                  "description": "A Monday.",
+                  "format": "date",
+                  "type": "string"
+                },
+                "title": {
+                  "additionalProperties": {
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "description": "Text by locale, e.g. {\"el\": …, \"en\": …}.",
+                  "type": "object"
+                }
+              },
+              "required": [
+                "starts_on",
+                "title",
+                "prompt"
+              ],
+              "title": "AdminWeeklyTheme",
+              "type": "object"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "themes"
+        ],
+        "title": "AdminWeeklyThemes",
+        "type": "object"
+      },
       "AnalyticsFilter": {
         "properties": {
           "age_bands": {
@@ -63097,10 +63260,68 @@
         "title": "JournalFeedPage",
         "type": "object"
       },
+      "JournalMemory": {
+        "properties": {
+          "ago": {
+            "enum": [
+              "month",
+              "year"
+            ],
+            "type": "string"
+          },
+          "date": {
+            "format": "date",
+            "type": "string"
+          },
+          "note": {
+            "properties": {
+              "body": {
+                "type": "string"
+              },
+              "feel": {
+                "nullable": true,
+                "type": "integer"
+              },
+              "id": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "topic": {
+                "type": "string"
+              },
+              "written_at": {
+                "format": "date-time",
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "topic",
+              "body",
+              "written_at"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "ago",
+          "date",
+          "note"
+        ],
+        "title": "JournalMemory",
+        "type": "object"
+      },
       "JournalNote": {
         "properties": {
           "body": {
             "type": "string"
+          },
+          "feel": {
+            "description": "ADR-850/1000: the one-tap mood, 1 tough, 2 good, 3 great.",
+            "maximum": 3,
+            "minimum": 1,
+            "nullable": true,
+            "type": "integer"
           },
           "id": {
             "format": "uuid",
@@ -63170,6 +63391,13 @@
             "maxLength": 4000,
             "minLength": 1,
             "type": "string"
+          },
+          "feel": {
+            "description": "ADR-1000: the one-tap mood of a mood note (1 tough, 2 good, 3 great).",
+            "maximum": 3,
+            "minimum": 1,
+            "nullable": true,
+            "type": "integer"
           },
           "linked_id": {
             "format": "uuid",
@@ -63274,6 +63502,275 @@
           }
         },
         "title": "JournalNoteUpdateRequest",
+        "type": "object"
+      },
+      "JournalPromptCard": {
+        "description": "The Feed card: `class` (a class within 6 hours, not answered),\n`pr` (a new PR, not shared), `hello` (a new account's first post),\n`day` (the first open of the day, with a rotating question).\n",
+        "nullable": true,
+        "properties": {
+          "class_name": {
+            "nullable": true,
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "class",
+              "pr",
+              "hello",
+              "day"
+            ],
+            "type": "string"
+          },
+          "organization_slug": {
+            "nullable": true,
+            "type": "string"
+          },
+          "pr_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "pr_name": {
+            "type": "string"
+          },
+          "pr_score": {
+            "type": "number"
+          },
+          "pr_unit": {
+            "nullable": true,
+            "type": "string"
+          },
+          "scheduled_class_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "template": {
+            "description": "The «day» card's question.",
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "title": "JournalPromptCard",
+        "type": "object"
+      },
+      "JournalPromptResponse": {
+        "properties": {
+          "card": {
+            "description": "The Feed card: `class` (a class within 6 hours, not answered),\n`pr` (a new PR, not shared), `hello` (a new account's first post),\n`day` (the first open of the day, with a rotating question).\n",
+            "nullable": true,
+            "properties": {
+              "class_name": {
+                "nullable": true,
+                "type": "string"
+              },
+              "kind": {
+                "enum": [
+                  "class",
+                  "pr",
+                  "hello",
+                  "day"
+                ],
+                "type": "string"
+              },
+              "organization_slug": {
+                "nullable": true,
+                "type": "string"
+              },
+              "pr_id": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "pr_name": {
+                "type": "string"
+              },
+              "pr_score": {
+                "type": "number"
+              },
+              "pr_unit": {
+                "nullable": true,
+                "type": "string"
+              },
+              "scheduled_class_id": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "template": {
+                "description": "The «day» card's question.",
+                "nullable": true,
+                "type": "string"
+              }
+            },
+            "required": [
+              "kind"
+            ],
+            "title": "JournalPromptCard",
+            "type": "object"
+          }
+        },
+        "required": [
+          "card"
+        ],
+        "title": "JournalPromptResponse",
+        "type": "object"
+      },
+      "JournalReminders": {
+        "additionalProperties": false,
+        "properties": {
+          "frequency": {
+            "description": "«Συχνά» (often), «Λίγες φορές την εβδομάδα» (few, the default), «Ποτέ» (never).",
+            "enum": [
+              "often",
+              "few",
+              "never"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "frequency"
+        ],
+        "title": "JournalReminders",
+        "type": "object"
+      },
+      "JournalSummary": {
+        "properties": {
+          "memories": {
+            "items": {
+              "properties": {
+                "ago": {
+                  "enum": [
+                    "month",
+                    "year"
+                  ],
+                  "type": "string"
+                },
+                "date": {
+                  "format": "date",
+                  "type": "string"
+                },
+                "note": {
+                  "properties": {
+                    "body": {
+                      "type": "string"
+                    },
+                    "feel": {
+                      "nullable": true,
+                      "type": "integer"
+                    },
+                    "id": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "topic": {
+                      "type": "string"
+                    },
+                    "written_at": {
+                      "format": "date-time",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "topic",
+                    "body",
+                    "written_at"
+                  ],
+                  "type": "object"
+                }
+              },
+              "required": [
+                "ago",
+                "date",
+                "note"
+              ],
+              "title": "JournalMemory",
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "streak": {
+            "properties": {
+              "goal": {
+                "minimum": 1,
+                "type": "integer"
+              },
+              "pass_available": {
+                "type": "boolean"
+              },
+              "passes_used": {
+                "items": {
+                  "format": "date",
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "this_week": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "weeks": {
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "weeks",
+              "this_week",
+              "goal",
+              "pass_available",
+              "passes_used"
+            ],
+            "type": "object"
+          },
+          "week": {
+            "properties": {
+              "active_days": {
+                "type": "integer"
+              },
+              "check_ins": {
+                "type": "integer"
+              },
+              "entries": {
+                "type": "integer"
+              },
+              "notes": {
+                "type": "integer"
+              },
+              "posts": {
+                "type": "integer"
+              },
+              "prs": {
+                "type": "integer"
+              },
+              "starts_on": {
+                "format": "date",
+                "type": "string"
+              },
+              "workouts": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "starts_on",
+              "entries",
+              "workouts",
+              "notes",
+              "check_ins",
+              "prs",
+              "posts",
+              "active_days"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "streak",
+          "week",
+          "memories"
+        ],
+        "title": "JournalSummary",
         "type": "object"
       },
       "JournalVisibilityRequest": {
@@ -71070,6 +71567,7 @@
                   "coach",
                   "partners",
                   "journal",
+                  "journal_reminders",
                   "staff",
                   "account"
                 ],
@@ -71167,6 +71665,7 @@
               "coach",
               "partners",
               "journal",
+              "journal_reminders",
               "staff",
               "account"
             ],
@@ -71235,6 +71734,7 @@
               "coach",
               "partners",
               "journal",
+              "journal_reminders",
               "staff",
               "account"
             ],
@@ -71293,6 +71793,7 @@
                     "coach",
                     "partners",
                     "journal",
+                    "journal_reminders",
                     "staff",
                     "account"
                   ],
@@ -71369,6 +71870,7 @@
                   "coach",
                   "partners",
                   "journal",
+                  "journal_reminders",
                   "staff",
                   "account"
                 ],
@@ -71427,6 +71929,7 @@
                   "coach",
                   "partners",
                   "journal",
+                  "journal_reminders",
                   "staff",
                   "account"
                 ],
@@ -130231,6 +130734,188 @@
         "title": "WebhookEndpointWithSecret",
         "type": "object"
       },
+      "WeeklyTheme": {
+        "nullable": true,
+        "properties": {
+          "athlete": {
+            "nullable": true,
+            "properties": {
+              "avatar_url": {
+                "nullable": true,
+                "type": "string"
+              },
+              "nickname": {
+                "type": "string"
+              },
+              "story": {
+                "nullable": true,
+                "type": "string"
+              },
+              "user_id": {
+                "format": "uuid",
+                "type": "string"
+              }
+            },
+            "required": [
+              "user_id",
+              "nickname"
+            ],
+            "type": "object"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "prompt": {
+            "type": "string"
+          },
+          "starts_on": {
+            "format": "date",
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "starts_on",
+          "title",
+          "prompt"
+        ],
+        "title": "WeeklyTheme",
+        "type": "object"
+      },
+      "WeeklyThemeResponse": {
+        "properties": {
+          "theme": {
+            "nullable": true,
+            "properties": {
+              "athlete": {
+                "nullable": true,
+                "properties": {
+                  "avatar_url": {
+                    "nullable": true,
+                    "type": "string"
+                  },
+                  "nickname": {
+                    "type": "string"
+                  },
+                  "story": {
+                    "nullable": true,
+                    "type": "string"
+                  },
+                  "user_id": {
+                    "format": "uuid",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "user_id",
+                  "nickname"
+                ],
+                "type": "object"
+              },
+              "id": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "prompt": {
+                "type": "string"
+              },
+              "starts_on": {
+                "format": "date",
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "starts_on",
+              "title",
+              "prompt"
+            ],
+            "title": "WeeklyTheme",
+            "type": "object"
+          }
+        },
+        "required": [
+          "theme"
+        ],
+        "title": "WeeklyThemeResponse",
+        "type": "object"
+      },
+      "WeeklyThemeTemplates": {
+        "properties": {
+          "athlete_stories": {
+            "items": {
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "story": {
+                  "additionalProperties": {
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "description": "Text by locale, e.g. {\"el\": …, \"en\": …}.",
+                  "type": "object"
+                }
+              },
+              "required": [
+                "id",
+                "story"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "themes": {
+            "items": {
+              "properties": {
+                "group": {
+                  "type": "string"
+                },
+                "id": {
+                  "type": "string"
+                },
+                "prompt": {
+                  "additionalProperties": {
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "description": "Text by locale, e.g. {\"el\": …, \"en\": …}.",
+                  "type": "object"
+                },
+                "title": {
+                  "additionalProperties": {
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "description": "Text by locale, e.g. {\"el\": …, \"en\": …}.",
+                  "type": "object"
+                }
+              },
+              "required": [
+                "id",
+                "group",
+                "title",
+                "prompt"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "themes",
+          "athlete_stories"
+        ],
+        "title": "WeeklyThemeTemplates",
+        "type": "object"
+      },
       "WellnessAccessLog": {
         "properties": {
           "entries": {
@@ -182729,6 +183414,20 @@
             "style": "form"
           },
           {
+            "description": "ADR-1000: «Φίλοι» (`friends`: people you follow and you), «Box» (`box`: your clubs and boxes you follow) or «Palee» (`palee`: public posts from everyone). Absent: all you reach.",
+            "in": "query",
+            "name": "tier",
+            "required": false,
+            "schema": {
+              "enum": [
+                "friends",
+                "box",
+                "palee"
+              ],
+              "type": "string"
+            }
+          },
+          {
             "description": "Only club posts by the gym's staff (ADR-197)",
             "in": "query",
             "name": "coaches_only",
@@ -184670,6 +185369,93 @@
         ],
         "summary": "Posts from your clubs, newest first",
         "tags": [
+          "Community"
+        ]
+      }
+    },
+    "/api/me/feed/theme": {
+      "get": {
+        "callbacks": {},
+        "operationId": "PaleeWeb.JournalNudgeController.theme",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "theme": {
+                      "nullable": true,
+                      "properties": {
+                        "athlete": {
+                          "nullable": true,
+                          "properties": {
+                            "avatar_url": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "nickname": {
+                              "type": "string"
+                            },
+                            "story": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "user_id": {
+                              "format": "uuid",
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "user_id",
+                            "nickname"
+                          ],
+                          "type": "object"
+                        },
+                        "id": {
+                          "format": "uuid",
+                          "type": "string"
+                        },
+                        "prompt": {
+                          "type": "string"
+                        },
+                        "starts_on": {
+                          "format": "date",
+                          "type": "string"
+                        },
+                        "title": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "starts_on",
+                        "title",
+                        "prompt"
+                      ],
+                      "title": "WeeklyTheme",
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "theme"
+                  ],
+                  "title": "WeeklyThemeResponse",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Theme"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "This week's Palee theme (the Feed's Palee tier), in your language",
+        "tags": [
+          "Journal",
           "Community"
         ]
       }
@@ -191007,6 +191793,13 @@
                     "minLength": 1,
                     "type": "string"
                   },
+                  "feel": {
+                    "description": "ADR-1000: the one-tap mood of a mood note (1 tough, 2 good, 3 great).",
+                    "maximum": 3,
+                    "minimum": 1,
+                    "nullable": true,
+                    "type": "integer"
+                  },
                   "linked_id": {
                     "format": "uuid",
                     "nullable": true,
@@ -191214,6 +192007,395 @@
           }
         ],
         "summary": "Edit one of your notes",
+        "tags": [
+          "Journal"
+        ]
+      }
+    },
+    "/api/me/journal/prompt": {
+      "get": {
+        "callbacks": {},
+        "operationId": "PaleeWeb.JournalNudgeController.prompt",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "card": {
+                      "description": "The Feed card: `class` (a class within 6 hours, not answered),\n`pr` (a new PR, not shared), `hello` (a new account's first post),\n`day` (the first open of the day, with a rotating question).\n",
+                      "nullable": true,
+                      "properties": {
+                        "class_name": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "kind": {
+                          "enum": [
+                            "class",
+                            "pr",
+                            "hello",
+                            "day"
+                          ],
+                          "type": "string"
+                        },
+                        "organization_slug": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "pr_id": {
+                          "format": "uuid",
+                          "type": "string"
+                        },
+                        "pr_name": {
+                          "type": "string"
+                        },
+                        "pr_score": {
+                          "type": "number"
+                        },
+                        "pr_unit": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "scheduled_class_id": {
+                          "format": "uuid",
+                          "type": "string"
+                        },
+                        "template": {
+                          "description": "The «day» card's question.",
+                          "nullable": true,
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "kind"
+                      ],
+                      "title": "JournalPromptCard",
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "card"
+                  ],
+                  "title": "JournalPromptResponse",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Card"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "The Feed card to show now (one a day; null for none)",
+        "tags": [
+          "Journal"
+        ]
+      }
+    },
+    "/api/me/journal/prompt/dismiss": {
+      "post": {
+        "callbacks": {},
+        "operationId": "PaleeWeb.JournalNudgeController.dismiss_prompt",
+        "parameters": [],
+        "responses": {
+          "204": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Closed"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "✕ on the Feed card: no card until tomorrow, and not this kind for 3 days",
+        "tags": [
+          "Journal"
+        ]
+      }
+    },
+    "/api/me/journal/reminders": {
+      "get": {
+        "callbacks": {},
+        "operationId": "PaleeWeb.JournalNudgeController.reminders",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "frequency": {
+                      "description": "«Συχνά» (often), «Λίγες φορές την εβδομάδα» (few, the default), «Ποτέ» (never).",
+                      "enum": [
+                        "often",
+                        "few",
+                        "never"
+                      ],
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "frequency"
+                  ],
+                  "title": "JournalReminders",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Reminders"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "«Υπενθυμίσεις Journal»: how often",
+        "tags": [
+          "Journal"
+        ]
+      },
+      "put": {
+        "callbacks": {},
+        "operationId": "PaleeWeb.JournalNudgeController.put_reminders",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "frequency": {
+                    "description": "«Συχνά» (often), «Λίγες φορές την εβδομάδα» (few, the default), «Ποτέ» (never).",
+                    "enum": [
+                      "often",
+                      "few",
+                      "never"
+                    ],
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "frequency"
+                ],
+                "title": "JournalReminders",
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "frequency": {
+                      "description": "«Συχνά» (often), «Λίγες φορές την εβδομάδα» (few, the default), «Ποτέ» (never).",
+                      "enum": [
+                        "often",
+                        "few",
+                        "never"
+                      ],
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "frequency"
+                  ],
+                  "title": "JournalReminders",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Reminders"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Set how often Journal reminders come",
+        "tags": [
+          "Journal"
+        ]
+      }
+    },
+    "/api/me/journal/summary": {
+      "get": {
+        "callbacks": {},
+        "operationId": "PaleeWeb.JournalNudgeController.summary",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "memories": {
+                      "items": {
+                        "properties": {
+                          "ago": {
+                            "enum": [
+                              "month",
+                              "year"
+                            ],
+                            "type": "string"
+                          },
+                          "date": {
+                            "format": "date",
+                            "type": "string"
+                          },
+                          "note": {
+                            "properties": {
+                              "body": {
+                                "type": "string"
+                              },
+                              "feel": {
+                                "nullable": true,
+                                "type": "integer"
+                              },
+                              "id": {
+                                "format": "uuid",
+                                "type": "string"
+                              },
+                              "topic": {
+                                "type": "string"
+                              },
+                              "written_at": {
+                                "format": "date-time",
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "topic",
+                              "body",
+                              "written_at"
+                            ],
+                            "type": "object"
+                          }
+                        },
+                        "required": [
+                          "ago",
+                          "date",
+                          "note"
+                        ],
+                        "title": "JournalMemory",
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "streak": {
+                      "properties": {
+                        "goal": {
+                          "minimum": 1,
+                          "type": "integer"
+                        },
+                        "pass_available": {
+                          "type": "boolean"
+                        },
+                        "passes_used": {
+                          "items": {
+                            "format": "date",
+                            "type": "string"
+                          },
+                          "type": "array"
+                        },
+                        "this_week": {
+                          "minimum": 0,
+                          "type": "integer"
+                        },
+                        "weeks": {
+                          "minimum": 0,
+                          "type": "integer"
+                        }
+                      },
+                      "required": [
+                        "weeks",
+                        "this_week",
+                        "goal",
+                        "pass_available",
+                        "passes_used"
+                      ],
+                      "type": "object"
+                    },
+                    "week": {
+                      "properties": {
+                        "active_days": {
+                          "type": "integer"
+                        },
+                        "check_ins": {
+                          "type": "integer"
+                        },
+                        "entries": {
+                          "type": "integer"
+                        },
+                        "notes": {
+                          "type": "integer"
+                        },
+                        "posts": {
+                          "type": "integer"
+                        },
+                        "prs": {
+                          "type": "integer"
+                        },
+                        "starts_on": {
+                          "format": "date",
+                          "type": "string"
+                        },
+                        "workouts": {
+                          "type": "integer"
+                        }
+                      },
+                      "required": [
+                        "starts_on",
+                        "entries",
+                        "workouts",
+                        "notes",
+                        "check_ins",
+                        "prs",
+                        "posts",
+                        "active_days"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "streak",
+                    "week",
+                    "memories"
+                  ],
+                  "title": "JournalSummary",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Summary"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Weekly streak with its pass, this week's numbers and memories",
         "tags": [
           "Journal"
         ]
@@ -210263,6 +211445,7 @@
                 "coach",
                 "partners",
                 "journal",
+                "journal_reminders",
                 "staff",
                 "account"
               ],
@@ -210444,6 +211627,7 @@
                           "coach",
                           "partners",
                           "journal",
+                          "journal_reminders",
                           "staff",
                           "account"
                         ],
@@ -210845,6 +212029,7 @@
                               "coach",
                               "partners",
                               "journal",
+                              "journal_reminders",
                               "staff",
                               "account"
                             ],
@@ -210924,6 +212109,7 @@
                 "coach",
                 "partners",
                 "journal",
+                "journal_reminders",
                 "staff",
                 "account"
               ],
@@ -210982,6 +212168,7 @@
                               "coach",
                               "partners",
                               "journal",
+                              "journal_reminders",
                               "staff",
                               "account"
                             ],
@@ -211467,6 +212654,7 @@
                           "coach",
                           "partners",
                           "journal",
+                          "journal_reminders",
                           "staff",
                           "account"
                         ],
@@ -211628,6 +212816,7 @@
                           "coach",
                           "partners",
                           "journal",
+                          "journal_reminders",
                           "staff",
                           "account"
                         ],
@@ -465019,6 +466208,356 @@
           }
         ],
         "summary": "Mark a suggestion added to its list or declined",
+        "tags": [
+          "Platform"
+        ]
+      }
+    },
+    "/api/platform/weekly-themes": {
+      "get": {
+        "callbacks": {},
+        "operationId": "PaleeWeb.PlatformWeeklyThemeController.index",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "themes": {
+                      "items": {
+                        "properties": {
+                          "athlete_story": {
+                            "additionalProperties": {
+                              "minLength": 1,
+                              "type": "string"
+                            },
+                            "description": "Text by locale, e.g. {\"el\": …, \"en\": …}.",
+                            "nullable": true,
+                            "type": "object"
+                          },
+                          "athlete_user_id": {
+                            "format": "uuid",
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "id": {
+                            "format": "uuid",
+                            "type": "string"
+                          },
+                          "prompt": {
+                            "additionalProperties": {
+                              "minLength": 1,
+                              "type": "string"
+                            },
+                            "description": "Text by locale, e.g. {\"el\": …, \"en\": …}.",
+                            "type": "object"
+                          },
+                          "starts_on": {
+                            "description": "A Monday.",
+                            "format": "date",
+                            "type": "string"
+                          },
+                          "title": {
+                            "additionalProperties": {
+                              "minLength": 1,
+                              "type": "string"
+                            },
+                            "description": "Text by locale, e.g. {\"el\": …, \"en\": …}.",
+                            "type": "object"
+                          }
+                        },
+                        "required": [
+                          "starts_on",
+                          "title",
+                          "prompt"
+                        ],
+                        "title": "AdminWeeklyTheme",
+                        "type": "object"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "themes"
+                  ],
+                  "title": "AdminWeeklyThemes",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Themes"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Weekly themes from four weeks ago on",
+        "tags": [
+          "Platform"
+        ]
+      },
+      "put": {
+        "callbacks": {},
+        "operationId": "PaleeWeb.PlatformWeeklyThemeController.upsert",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "athlete_story": {
+                    "additionalProperties": {
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "description": "Text by locale, e.g. {\"el\": …, \"en\": …}.",
+                    "nullable": true,
+                    "type": "object"
+                  },
+                  "athlete_user_id": {
+                    "format": "uuid",
+                    "nullable": true,
+                    "type": "string"
+                  },
+                  "id": {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  "prompt": {
+                    "additionalProperties": {
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "description": "Text by locale, e.g. {\"el\": …, \"en\": …}.",
+                    "type": "object"
+                  },
+                  "starts_on": {
+                    "description": "A Monday.",
+                    "format": "date",
+                    "type": "string"
+                  },
+                  "title": {
+                    "additionalProperties": {
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "description": "Text by locale, e.g. {\"el\": …, \"en\": …}.",
+                    "type": "object"
+                  }
+                },
+                "required": [
+                  "starts_on",
+                  "title",
+                  "prompt"
+                ],
+                "title": "AdminWeeklyThemeRequest",
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "athlete_story": {
+                      "additionalProperties": {
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      "description": "Text by locale, e.g. {\"el\": …, \"en\": …}.",
+                      "nullable": true,
+                      "type": "object"
+                    },
+                    "athlete_user_id": {
+                      "format": "uuid",
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "id": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "prompt": {
+                      "additionalProperties": {
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      "description": "Text by locale, e.g. {\"el\": …, \"en\": …}.",
+                      "type": "object"
+                    },
+                    "starts_on": {
+                      "description": "A Monday.",
+                      "format": "date",
+                      "type": "string"
+                    },
+                    "title": {
+                      "additionalProperties": {
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      "description": "Text by locale, e.g. {\"el\": …, \"en\": …}.",
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "starts_on",
+                    "title",
+                    "prompt"
+                  ],
+                  "title": "AdminWeeklyTheme",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Theme"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Write a week's theme (the same Monday replaces it)",
+        "tags": [
+          "Platform"
+        ]
+      }
+    },
+    "/api/platform/weekly-themes/templates": {
+      "get": {
+        "callbacks": {},
+        "operationId": "PaleeWeb.PlatformWeeklyThemeController.templates",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "athlete_stories": {
+                      "items": {
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "story": {
+                            "additionalProperties": {
+                              "minLength": 1,
+                              "type": "string"
+                            },
+                            "description": "Text by locale, e.g. {\"el\": …, \"en\": …}.",
+                            "type": "object"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "story"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "themes": {
+                      "items": {
+                        "properties": {
+                          "group": {
+                            "type": "string"
+                          },
+                          "id": {
+                            "type": "string"
+                          },
+                          "prompt": {
+                            "additionalProperties": {
+                              "minLength": 1,
+                              "type": "string"
+                            },
+                            "description": "Text by locale, e.g. {\"el\": …, \"en\": …}.",
+                            "type": "object"
+                          },
+                          "title": {
+                            "additionalProperties": {
+                              "minLength": 1,
+                              "type": "string"
+                            },
+                            "description": "Text by locale, e.g. {\"el\": …, \"en\": …}.",
+                            "type": "object"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "group",
+                          "title",
+                          "prompt"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "themes",
+                    "athlete_stories"
+                  ],
+                  "title": "WeeklyThemeTemplates",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Templates"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Ready themes and athlete-story patterns to start a week from",
+        "tags": [
+          "Platform"
+        ]
+      }
+    },
+    "/api/platform/weekly-themes/{id}": {
+      "delete": {
+        "callbacks": {},
+        "operationId": "PaleeWeb.PlatformWeeklyThemeController.delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Removed"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Remove a week's theme",
         "tags": [
           "Platform"
         ]

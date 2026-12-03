@@ -44,6 +44,14 @@ defmodule PaleeWeb.CommunityPostController do
         explode: true
       },
       %Parameter{
+        name: :tier,
+        in: :query,
+        required: false,
+        description:
+          "ADR-1000: «Φίλοι» (`friends`: people you follow and you), «Box» (`box`: your clubs and boxes you follow) or «Palee» (`palee`: public posts from everyone). Absent: all you reach.",
+        schema: %Schema{type: :string, enum: ~w(friends box palee)}
+      },
+      %Parameter{
         name: :coaches_only,
         in: :query,
         required: false,

@@ -57,7 +57,12 @@ export type FeedFilter = {
   types?: readonly FeedPostType[];
   /** Only club posts by the gym's staff (ADR-197). */
   coachesOnly?: boolean;
+  /** ADR-1000: «Φίλοι», «Box» or «Palee» (absent: everything the member reaches). */
+  tier?: FeedTier;
 };
+
+export type FeedTier = "friends" | "box" | "palee";
+export const FEED_TIERS: readonly FeedTier[] = ["friends", "box", "palee"];
 
 export async function fetchMyClubs(token: string) {
   const data = await apiRequest<{ clubs: CommunityClub[] }>("/me/clubs", { token });
@@ -71,6 +76,7 @@ export async function fetchFeed(token: string, filter: FeedFilter, cursor: strin
   if (filter.mine) query.set("mine", "true");
   filter.types?.forEach((type) => query.append("types[]", type));
   if (filter.coachesOnly) query.set("coaches_only", "true");
+  if (filter.tier) query.set("tier", filter.tier);
   if (cursor) query.set("cursor", cursor);
   query.set("limit", String(limit));
   const page = await apiRequest<CommunityFeedPage>(`/me/feed?${query.toString()}`, { token });

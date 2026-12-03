@@ -1177,3 +1177,132 @@ msgstr "Ya no estás en la lista de espera"
 
 msgid "The box took you off the waitlist for %{class} (%{time})."
 msgstr "El box te ha quitado de la lista de espera de %{class} (%{time})."
+
+msgid "Your Journal is ready 📓"
+msgstr "Tu Journal está listo 📓"
+
+msgid "One line about today. That's your first page."
+msgstr "Una línea sobre hoy. Esa es tu primera página."
+
+msgid "Day 3 💪"
+msgstr "Día 3 💪"
+
+msgid "What felt easier than on day one? Write it down, you'll want to see it later."
+msgstr "¿Qué te resultó más fácil que el primer día? Escríbelo, querrás verlo más adelante."
+
+msgid "Your first week 🔥"
+msgstr "Tu primera semana 🔥"
+
+msgid "Almost a week with Palee. How does it feel? One line is enough."
+msgstr "Casi una semana con Palee. ¿Cómo te sientes? Una línea basta."
+
+msgid "What was hardest this week?"
+msgstr "¿Qué fue lo más duro esta semana?"
+
+msgid "Write it before you forget. Next time you'll know what to work on."
+msgstr "Escríbelo antes de que se te olvide. La próxima vez sabrás qué trabajar."
+
+msgid "How does your body feel today?"
+msgstr "¿Cómo se siente tu cuerpo hoy?"
+
+msgid "Tired, sore, ready? One tap in your Journal."
+msgstr "¿Cansado, con agujetas, listo? Un toque en tu Journal."
+
+msgid "What are you chasing?"
+msgstr "¿Qué estás persiguiendo?"
+
+msgid "Write down your next goal. Your Journal keeps it for you."
+msgstr "Escribe tu próximo objetivo. Tu Journal lo guarda por ti."
+
+msgid "Small wins count"
+msgstr "Las pequeñas victorias cuentan"
+
+msgid "One more rep, a better stretch, a good night's sleep. Write one down."
+msgstr "Una repetición más, un mejor estiramiento, una buena noche de sueño. Apunta una."
+
+msgid "Remember your last WOD?"
+msgstr "¿Recuerdas tu último WOD?"
+
+msgid "How it went, what you'd change. Two lines and it's yours."
+msgstr "Cómo fue, qué cambiarías. Dos líneas y es tuyo."
+
+msgid "How are you sleeping?"
+msgstr "¿Cómo estás durmiendo?"
+
+msgid "Sleep shows in your training. Note it in your Journal."
+msgstr "El sueño se nota en el entrenamiento. Anótalo en tu Journal."
+
+msgid "What made you smile this week?"
+msgstr "¿Qué te hizo sonreír esta semana?"
+
+msgid "Write it in your Journal, or share it with your friends."
+msgstr "Escríbelo en tu Journal o compártelo con tus amigos."
+
+msgid "One line, that's all"
+msgstr "Una línea, nada más"
+
+msgid "The real PR is coming back. Write one line about today."
+msgstr "El verdadero PR vuelve. Escribe una línea sobre hoy."
+
+msgid "What's next?"
+msgstr "¿Qué viene ahora?"
+
+msgid "Plan tomorrow's training in one line. You'll thank yourself."
+msgstr "Planea el entrenamiento de mañana en una línea. Te lo agradecerás."
+
+msgid "New from %{name} today"
+msgstr "Novedades de %{name} hoy"
+
+msgid "See what's new in the Feed, and share yours too."
+msgstr "Mira lo nuevo en el Feed y comparte también lo tuyo."
+
+msgid "New from %{name} and %{other} today"
+msgstr "Novedades de %{name} y %{other} hoy"
+
+msgid "Your friends are in the Feed. What's your news?"
+msgstr "Tus amigos están en el Feed. ¿Qué hay de nuevo contigo?"
+
+msgid "It's been a week"
+msgstr "Ha pasado una semana"
+
+msgid "No pressure. Whenever you're ready, one line in your Journal picks it up again."
+msgstr "Sin presión. Cuando quieras, una línea en tu Journal y sigues desde ahí."
+
+msgid "Hey pal 👋"
+msgstr "Hey pal 👋"
+
+msgid "Your Journal is right where you left it. How have you been?"
+msgstr "Tu Journal está donde lo dejaste. ¿Cómo has estado?"
+
+msgid "Look how far you've come"
+msgstr "Mira cuánto has avanzado"
+
+msgid "Your Journal keeps every WOD and PR. Open it and see."
+msgstr "Tu Journal guarda cada WOD y cada PR. Ábrelo y míralo."
+
+msgid "A fresh page"
+msgstr "Una página nueva"
+
+msgid "Start again with one line. The real PR is coming back."
+msgstr "Empieza de nuevo con una línea. El verdadero PR vuelve."
+
+msgid "How was your day?"
+msgstr "¿Qué tal tu día?"
+
+msgid "Training, rest or neither: one line in your Journal."
+msgstr "Entreno, descanso o ninguno: una línea en tu Journal."
+
+msgid "Your week 📓"
+msgstr "Tu semana 📓"
+
+msgid "Journal: %{entries} · Workouts: %{workouts}. Share your week in one tap."
+msgstr "Journal: %{entries} · Entrenamientos: %{workouts}. Comparte tu semana con un toque."
+
+msgid "Journal: %{entries} · Workouts: %{workouts} · Streak: %{streak} 🔥 Share your week in one tap."
+msgstr "Journal: %{entries} · Entrenamientos: %{workouts} · Racha: %{streak} 🔥 Comparte tu semana con un toque."
+
+msgid "First post from %{name} 👋"
+msgstr "Primera publicación de %{name} 👋"
+
+msgid "Say hi and make them feel welcome."
+msgstr "Saluda y dale la bienvenida."

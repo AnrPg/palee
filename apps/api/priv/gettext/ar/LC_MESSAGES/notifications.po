@@ -1181,3 +1181,132 @@ msgstr "لم تعد على قائمة الانتظار"
 
 msgid "The box took you off the waitlist for %{class} (%{time})."
 msgstr "أزالك البوكس من قائمة الانتظار في %{class} (%{time})."
+
+msgid "Your Journal is ready 📓"
+msgstr "دفتر Journal الخاص بك جاهز 📓"
+
+msgid "One line about today. That's your first page."
+msgstr "سطر واحد عن اليوم. هذه صفحتك الأولى."
+
+msgid "Day 3 💪"
+msgstr "اليوم 3 💪"
+
+msgid "What felt easier than on day one? Write it down, you'll want to see it later."
+msgstr "ما الذي صار أسهل منذ اليوم الأول؟ اكتبه، سترغب في رؤيته لاحقًا."
+
+msgid "Your first week 🔥"
+msgstr "أسبوعك الأول 🔥"
+
+msgid "Almost a week with Palee. How does it feel? One line is enough."
+msgstr "تقريبًا أسبوع مع Palee. كيف تشعر؟ سطر واحد يكفي."
+
+msgid "What was hardest this week?"
+msgstr "ما الأصعب هذا الأسبوع؟"
+
+msgid "Write it before you forget. Next time you'll know what to work on."
+msgstr "اكتبه قبل أن تنساه. في المرة القادمة ستعرف على ماذا تعمل."
+
+msgid "How does your body feel today?"
+msgstr "كيف يشعر جسمك اليوم؟"
+
+msgid "Tired, sore, ready? One tap in your Journal."
+msgstr "متعب، متألم، جاهز؟ لمسة واحدة في Journal."
+
+msgid "What are you chasing?"
+msgstr "ما الذي تسعى إليه؟"
+
+msgid "Write down your next goal. Your Journal keeps it for you."
+msgstr "اكتب هدفك التالي. Journal يحفظه لك."
+
+msgid "Small wins count"
+msgstr "الانتصارات الصغيرة مهمة"
+
+msgid "One more rep, a better stretch, a good night's sleep. Write one down."
+msgstr "تكرار إضافي، تمدد أفضل، نوم جيد. اكتب واحدًا."
+
+msgid "Remember your last WOD?"
+msgstr "هل تتذكر آخر WOD لك؟"
+
+msgid "How it went, what you'd change. Two lines and it's yours."
+msgstr "كيف كان، وما الذي ستغيّره. سطران ويصبح لك."
+
+msgid "How are you sleeping?"
+msgstr "كيف تنام؟"
+
+msgid "Sleep shows in your training. Note it in your Journal."
+msgstr "النوم يظهر في تدريبك. سجّله في Journal."
+
+msgid "What made you smile this week?"
+msgstr "ما الذي جعلك تبتسم هذا الأسبوع؟"
+
+msgid "Write it in your Journal, or share it with your friends."
+msgstr "اكتبه في Journal أو شاركه مع أصدقائك."
+
+msgid "One line, that's all"
+msgstr "سطر واحد، هذا كل شيء"
+
+msgid "The real PR is coming back. Write one line about today."
+msgstr "الـ PR الحقيقي يعود. اكتب سطرًا واحدًا عن اليوم."
+
+msgid "What's next?"
+msgstr "ما التالي؟"
+
+msgid "Plan tomorrow's training in one line. You'll thank yourself."
+msgstr "خطّط لتمرين الغد في سطر واحد. ستشكر نفسك."
+
+msgid "New from %{name} today"
+msgstr "جديد من %{name} اليوم"
+
+msgid "See what's new in the Feed, and share yours too."
+msgstr "شاهد ما الجديد في Feed وشارك ما لديك أيضًا."
+
+msgid "New from %{name} and %{other} today"
+msgstr "جديد من %{name} و%{other} اليوم"
+
+msgid "Your friends are in the Feed. What's your news?"
+msgstr "أصدقاؤك في Feed. ما أخبارك؟"
+
+msgid "It's been a week"
+msgstr "مرّ أسبوع"
+
+msgid "No pressure. Whenever you're ready, one line in your Journal picks it up again."
+msgstr "بلا ضغط. متى ما كنت مستعدًا، سطر واحد في Journal وتكمل من هناك."
+
+msgid "Hey pal 👋"
+msgstr "Hey pal 👋"
+
+msgid "Your Journal is right where you left it. How have you been?"
+msgstr "Journal الخاص بك حيث تركته. كيف حالك؟"
+
+msgid "Look how far you've come"
+msgstr "انظر كم تقدمت"
+
+msgid "Your Journal keeps every WOD and PR. Open it and see."
+msgstr "Journal يحفظ كل WOD وكل PR. افتحه وانظر."
+
+msgid "A fresh page"
+msgstr "صفحة جديدة"
+
+msgid "Start again with one line. The real PR is coming back."
+msgstr "ابدأ من جديد بسطر واحد. الـ PR الحقيقي يعود."
+
+msgid "How was your day?"
+msgstr "كيف كان يومك؟"
+
+msgid "Training, rest or neither: one line in your Journal."
+msgstr "تمرين أو راحة أو لا شيء: سطر واحد في Journal."
+
+msgid "Your week 📓"
+msgstr "أسبوعك 📓"
+
+msgid "Journal: %{entries} · Workouts: %{workouts}. Share your week in one tap."
+msgstr "Journal: %{entries} · التمارين: %{workouts}. شارك أسبوعك بلمسة واحدة."
+
+msgid "Journal: %{entries} · Workouts: %{workouts} · Streak: %{streak} 🔥 Share your week in one tap."
+msgstr "Journal: %{entries} · التمارين: %{workouts} · السلسلة: %{streak} 🔥 شارك أسبوعك بلمسة واحدة."
+
+msgid "First post from %{name} 👋"
+msgstr "أول منشور من %{name} 👋"
+
+msgid "Say hi and make them feel welcome."
+msgstr "قل مرحبًا ورحّب به."

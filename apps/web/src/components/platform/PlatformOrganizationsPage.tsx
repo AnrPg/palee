@@ -95,6 +95,7 @@ export function PlatformOrganizationsPage() {
   const tStatus = useTranslations("PlatformStatus");
   const tBusiness = useTranslations("Business");
   const tWorkoutKinds = useTranslations("PlatformWorkoutKinds");
+  const tWeeklyThemes = useTranslations("PlatformWeeklyThemes");
   const tPartners = useTranslations("PlatformPartners");
   const tReviewReports = useTranslations("PlatformReviewReports");
   const tFoodMisses = useTranslations("PlatformFoodMisses");
@@ -304,6 +305,12 @@ export function PlatformOrganizationsPage() {
             className="border border-[var(--border)] px-4 py-3 text-sm font-semibold text-[var(--text-soft)]"
           >
             {tWorkoutKinds("title")}
+          </Link>
+          <Link
+            href="/platform/weekly-themes"
+            className="border border-[var(--border)] px-4 py-3 text-sm font-semibold text-[var(--text-soft)]"
+          >
+            {tWeeklyThemes("title")}
           </Link>
           <Link
             href="/platform/business-accounts"

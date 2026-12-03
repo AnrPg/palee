@@ -24,6 +24,7 @@ import { adminHref, useOrganizationSlug } from "@/lib/organization-slug";
 import { TOUR_STEPS, checklistSnoozed, snoozeChecklist, type TourAudience } from "@/lib/onboarding";
 import { setView } from "@/lib/view-mode";
 import { Dialog } from "@/components/ui/Dialog";
+import { JournalTourStep } from "@/components/journal-promo/JournalTourStep";
 import { FRESHNESS } from "@/lib/query-policy";
 
 const OPEN_TOUR_EVENT = "palee:open-tour";
@@ -509,29 +510,35 @@ export function ProductTour({ audience, slug, onClose }: { audience: TourAudienc
             {t("tour.skip")}
           </button>
         </div>
-        <div className="mt-5 grid h-20 w-20 place-items-center rounded-3xl text-4xl" aria-hidden="true" style={{ background: "color-mix(in srgb, var(--primary) 14%, transparent)" }}>
-          {step.icon}
-        </div>
-        <h2 id="tour-step-title" className="mt-4 text-xl font-semibold" style={{ color: "var(--text)" }}>
-          {t(`tour.${audience}.${step.id}.title`)}
-        </h2>
-        <p id="tour-step-body" className="mt-2 min-h-[3rem] text-sm leading-6" style={{ color: "var(--muted)" }}>
-          {t(`tour.${audience}.${step.id}.body`, navParams)}
-        </p>
-        {href ? (
-          <button
-            type="button"
-            onClick={() => {
-              if (audience === "admin") enterStaffView();
-              onClose();
-              router.push(href);
-            }}
-            className="mt-3 text-sm font-semibold underline"
-            style={{ color: "var(--primary)" }}
-          >
-            {t("tour.showMe")}
-          </button>
-        ) : null}
+        {step.id === "journal" ? (
+          <JournalTourStep />
+        ) : (
+          <>
+          <div className="mt-5 grid h-20 w-20 place-items-center rounded-3xl text-4xl" aria-hidden="true" style={{ background: "color-mix(in srgb, var(--primary) 14%, transparent)" }}>
+            {step.icon}
+          </div>
+          <h2 id="tour-step-title" className="mt-4 text-xl font-semibold" style={{ color: "var(--text)" }}>
+            {t(`tour.${audience}.${step.id}.title`)}
+          </h2>
+          <p id="tour-step-body" className="mt-2 min-h-[3rem] text-sm leading-6" style={{ color: "var(--muted)" }}>
+            {t(`tour.${audience}.${step.id}.body`, navParams)}
+          </p>
+          {href ? (
+            <button
+              type="button"
+              onClick={() => {
+                if (audience === "admin") enterStaffView();
+                onClose();
+                router.push(href);
+              }}
+              className="mt-3 text-sm font-semibold underline"
+              style={{ color: "var(--primary)" }}
+            >
+              {t("tour.showMe")}
+            </button>
+          ) : null}
+          </>
+        )}
         <div className="mt-6 flex items-center justify-between gap-3">
           <div className="flex gap-1.5" aria-hidden="true">
             {steps.map((item, dot) => (

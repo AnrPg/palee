@@ -1172,3 +1172,132 @@ msgstr ""
 
 msgid "The box took you off the waitlist for %{class} (%{time})."
 msgstr ""
+
+msgid "Your Journal is ready 📓"
+msgstr ""
+
+msgid "One line about today. That's your first page."
+msgstr ""
+
+msgid "Day 3 💪"
+msgstr ""
+
+msgid "What felt easier than on day one? Write it down, you'll want to see it later."
+msgstr ""
+
+msgid "Your first week 🔥"
+msgstr ""
+
+msgid "Almost a week with Palee. How does it feel? One line is enough."
+msgstr ""
+
+msgid "What was hardest this week?"
+msgstr ""
+
+msgid "Write it before you forget. Next time you'll know what to work on."
+msgstr ""
+
+msgid "How does your body feel today?"
+msgstr ""
+
+msgid "Tired, sore, ready? One tap in your Journal."
+msgstr ""
+
+msgid "What are you chasing?"
+msgstr ""
+
+msgid "Write down your next goal. Your Journal keeps it for you."
+msgstr ""
+
+msgid "Small wins count"
+msgstr ""
+
+msgid "One more rep, a better stretch, a good night's sleep. Write one down."
+msgstr ""
+
+msgid "Remember your last WOD?"
+msgstr ""
+
+msgid "How it went, what you'd change. Two lines and it's yours."
+msgstr ""
+
+msgid "How are you sleeping?"
+msgstr ""
+
+msgid "Sleep shows in your training. Note it in your Journal."
+msgstr ""
+
+msgid "What made you smile this week?"
+msgstr ""
+
+msgid "Write it in your Journal, or share it with your friends."
+msgstr ""
+
+msgid "One line, that's all"
+msgstr ""
+
+msgid "The real PR is coming back. Write one line about today."
+msgstr ""
+
+msgid "What's next?"
+msgstr ""
+
+msgid "Plan tomorrow's training in one line. You'll thank yourself."
+msgstr ""
+
+msgid "New from %{name} today"
+msgstr ""
+
+msgid "See what's new in the Feed, and share yours too."
+msgstr ""
+
+msgid "New from %{name} and %{other} today"
+msgstr ""
+
+msgid "Your friends are in the Feed. What's your news?"
+msgstr ""
+
+msgid "It's been a week"
+msgstr ""
+
+msgid "No pressure. Whenever you're ready, one line in your Journal picks it up again."
+msgstr ""
+
+msgid "Hey pal 👋"
+msgstr ""
+
+msgid "Your Journal is right where you left it. How have you been?"
+msgstr ""
+
+msgid "Look how far you've come"
+msgstr ""
+
+msgid "Your Journal keeps every WOD and PR. Open it and see."
+msgstr ""
+
+msgid "A fresh page"
+msgstr ""
+
+msgid "Start again with one line. The real PR is coming back."
+msgstr ""
+
+msgid "How was your day?"
+msgstr ""
+
+msgid "Training, rest or neither: one line in your Journal."
+msgstr ""
+
+msgid "Your week 📓"
+msgstr ""
+
+msgid "Journal: %{entries} · Workouts: %{workouts}. Share your week in one tap."
+msgstr ""
+
+msgid "Journal: %{entries} · Workouts: %{workouts} · Streak: %{streak} 🔥 Share your week in one tap."
+msgstr ""
+
+msgid "First post from %{name} 👋"
+msgstr ""
+
+msgid "Say hi and make them feel welcome."
+msgstr ""

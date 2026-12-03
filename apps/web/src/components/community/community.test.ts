@@ -117,6 +117,16 @@ describe("open clubs and member groups (ADR-143)", async () => {
     expect(initialComposeTarget(clubs, null, "a", "m")).toEqual({ kind: "channel", channelId: "m", public: false });
     expect(initialComposeTarget(clubs, null, "a", "nope")).toEqual({ kind: "channel", channelId: "w", public: false });
   });
+
+  it("posts to «Φίλοι» by default when no club is in view (ADR-1000)", () => {
+    const clubs = [club("a", [channel("w", "wod", true)])];
+    expect(initialComposeTarget(clubs, null)).toEqual({ kind: "profile", audience: "followers" });
+    expect(initialComposeTarget(clubs, { kind: "channel", channelId: "w", public: false })).toEqual({
+      kind: "channel",
+      channelId: "w",
+      public: false,
+    });
+  });
 });
 
 describe("feedHasPosts", () => {

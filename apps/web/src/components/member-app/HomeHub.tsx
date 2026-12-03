@@ -10,16 +10,9 @@ import { useHomeScope } from "@/components/around/use-around";
 import { ClubBar } from "@/components/community/ClubBar";
 import { gymClubFor } from "@/components/community/community";
 import { ComposeButton } from "@/components/community/ComposeSheet";
-import { FeedList } from "@/components/community/FeedList";
-import { feedHasPosts } from "@/components/community/community";
-import { FEED_POSTS_SHAPE, PostFilters, narrowsPosts, postsFeedFilter } from "@/components/community/PostFilters";
-import { useListFilter } from "@/components/filters/use-remembered-filter";
-import type { CommunityClub } from "@/api/community";
-import {
-  useClubRealtime,
-  useFeed,
-  useMyClubs,
-} from "@/components/community/use-community";
+import { FeedTiers } from "@/components/journal-promo/FeedTiers";
+import { JournalPromptCard } from "@/components/journal-promo/JournalPromptCard";
+import { useClubRealtime, useMyClubs } from "@/components/community/use-community";
 import { WodCard } from "@/components/community/WodCard";
 import { SupportInbox } from "@/components/buddy/SupportRequestCard";
 import { MyEventsCard } from "@/components/events/MyEventsCard";
@@ -42,7 +35,8 @@ import { useSelectedMembershipRole } from "@/lib/membership-role";
  * leaderboard (trials at other boxes and their follow-up after the greeting,
  * board 6), «Ίσως γνωρίζεις» (ADR-561), then the feed of the member's clubs (ADR-138) under the club
  * bar, with ⊕ to post and ♡ for notifications and follow requests. The WOD slot is the selected gym club's #wod-σήμερα
- * card with its leaderboard (ADR-138 D6). «Οι δικοί μου | Γύρω μου» switches
+ * card with its leaderboard (ADR-138 D6). ADR-1000: the day's Journal/Feed card
+ * sits under the scope switch, and the posts come in «Φίλοι · Box · Palee». «Οι δικοί μου | Γύρω μου» switches
  * to /around (ADR-154) and is remembered.
  *
  * A card with nothing in it is not shown at all (ANR 2026-10-24, vision §4
@@ -84,6 +78,8 @@ export function HomeHub() {
           // Always there, so «+ Βρες» is reachable before the first club (vision §6.1).
           { key: "clubs", column: "feed", node: <ClubBar clubs={clubs.data ?? []} /> },
           { key: "scope", column: "feed", node: <ScopeToggle current="clubs" /> },
+          // ADR-1000: one Journal/Feed card a day, at the top of the Feed.
+          { key: "prompt", column: "feed", node: <JournalPromptCard clubs={clubs.data ?? []} /> },
           {
             key: "greeting",
             column: "reminders",
@@ -104,39 +100,10 @@ export function HomeHub() {
           },
           // ADR-561: «Ίσως γνωρίζεις», right above the posts (on the right on wide screens).
           { key: "suggestions", column: "people", node: <HomeFollowSuggestions list={layout !== "one"} /> },
-          { key: "posts", column: "feed", node: <ClubPosts clubs={clubs.data ?? []} /> },
+          // ADR-1000: «Φίλοι · Box · Palee».
+          { key: "posts", column: "feed", node: <FeedTiers clubs={clubs.data ?? []} /> },
         ]}
       />
     </FeedPage>
   );
 }
-
-/**
- * «Από το club σου»: the clubs' posts, shown only once there is one, with
- * the Feed/club filters (vision §7.2), remembered in the `feed` surface.
- */
-function ClubPosts({ clubs }: { clubs: CommunityClub[] }) {
-  const t = useTranslations("MemberApp");
-  const tCommunity = useTranslations("Community");
-  const feed = useFeed(HOME_FEED);
-  const { filter, setFilter } = useListFilter("feed", FEED_POSTS_SHAPE, "posts");
-  if (!feedHasPosts(feed.data) || filter === null) return null;
-
-  return (
-    <section aria-label={t("feedPosts")} className="flex flex-col gap-3">
-      <p
-        className="text-xs font-bold uppercase tracking-[0.18em]"
-        style={{ color: "var(--dim)" }}
-      >
-        {t("feedPosts")}
-      </p>
-      <PostFilters shape={FEED_POSTS_SHAPE} filter={filter} onChange={setFilter} clubs={clubs} />
-      <FeedList
-        filter={narrowsPosts(filter) ? postsFeedFilter(filter, clubs) : HOME_FEED}
-        empty={narrowsPosts(filter) ? tCommunity("postsNoMatch") : undefined}
-      />
-    </section>
-  );
-}
-
-const HOME_FEED = {};

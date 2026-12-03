@@ -909,6 +909,49 @@ defmodule Palee.Notifications.Domain.PushMessageBuilder do
     }
   end
 
+  # ADR-1000: «Υπενθυμίσεις Journal». The policy picked the template; a
+  # friend's name only ever names someone the person follows. Never guilt.
+  def build("journal_nudge", payload, localize) do
+    names = List.wrap(payload["names"])
+    values = %{name: Enum.at(names, 0) || "", other: Enum.at(names, 1) || ""}
+    {title, body} = journal_nudge_texts(payload["template"], localize, values)
+
+    %{title: title, body: body, url: payload["url"] || "/journal"}
+  end
+
+  # ADR-1000: Sunday evening's «Η εβδομάδα σου», shareable in one tap.
+  def build("journal_weekly_recap", payload, localize) do
+    values = %{
+      entries: to_string(payload["entries"] || 0),
+      workouts: to_string(payload["workouts"] || 0),
+      streak: to_string(payload["streak"] || 0)
+    }
+
+    body =
+      if payload["streak"] in [nil, 0, "0"],
+        do:
+          localize.(
+            "Journal: %{entries} · Workouts: %{workouts}. Share your week in one tap.",
+            values
+          ),
+        else:
+          localize.(
+            "Journal: %{entries} · Workouts: %{workouts} · Streak: %{streak} 🔥 Share your week in one tap.",
+            values
+          )
+
+    %{title: localize.("Your week 📓", %{}), body: body, url: payload["url"] || "/journal"}
+  end
+
+  # ADR-1000: nobody's first post goes unanswered.
+  def build("community_first_post", payload, localize) do
+    %{
+      title: localize.("First post from %{name} 👋", %{name: payload["person_nickname"] || ""}),
+      body: localize.("Say hi and make them feel welcome.", %{}),
+      url: payload["url"] || "/"
+    }
+  end
+
   # ADR-162: the export holds the whole journal, so the push says nothing more.
   def build("journal_export_ready", payload, localize) do
     %{
@@ -2298,4 +2341,99 @@ defmodule Palee.Notifications.Domain.PushMessageBuilder do
     do: localize.("you book classes at the box and get a personal programme", %{})
 
   defp relation_meaning(_relation, _kind, _localize), do: ""
+
+  defp journal_nudge_texts("first_1", l, _v),
+    do:
+      {l.("Your Journal is ready 📓", %{}),
+       l.("One line about today. That's your first page.", %{})}
+
+  defp journal_nudge_texts("first_3", l, _v),
+    do:
+      {l.("Day 3 💪", %{}),
+       l.("What felt easier than on day one? Write it down, you'll want to see it later.", %{})}
+
+  defp journal_nudge_texts("first_6", l, _v),
+    do:
+      {l.("Your first week 🔥", %{}),
+       l.("Almost a week with Palee. How does it feel? One line is enough.", %{})}
+
+  defp journal_nudge_texts("reg_hard", l, _v),
+    do:
+      {l.("What was hardest this week?", %{}),
+       l.("Write it before you forget. Next time you'll know what to work on.", %{})}
+
+  defp journal_nudge_texts("reg_feel", l, _v),
+    do:
+      {l.("How does your body feel today?", %{}),
+       l.("Tired, sore, ready? One tap in your Journal.", %{})}
+
+  defp journal_nudge_texts("reg_goal", l, _v),
+    do:
+      {l.("What are you chasing?", %{}),
+       l.("Write down your next goal. Your Journal keeps it for you.", %{})}
+
+  defp journal_nudge_texts("reg_small", l, _v),
+    do:
+      {l.("Small wins count", %{}),
+       l.("One more rep, a better stretch, a good night's sleep. Write one down.", %{})}
+
+  defp journal_nudge_texts("reg_wod", l, _v),
+    do:
+      {l.("Remember your last WOD?", %{}),
+       l.("How it went, what you'd change. Two lines and it's yours.", %{})}
+
+  defp journal_nudge_texts("reg_sleep", l, _v),
+    do:
+      {l.("How are you sleeping?", %{}),
+       l.("Sleep shows in your training. Note it in your Journal.", %{})}
+
+  defp journal_nudge_texts("reg_proud", l, _v),
+    do:
+      {l.("What made you smile this week?", %{}),
+       l.("Write it in your Journal, or share it with your friends.", %{})}
+
+  defp journal_nudge_texts("reg_line", l, _v),
+    do:
+      {l.("One line, that's all", %{}),
+       l.("The real PR is coming back. Write one line about today.", %{})}
+
+  defp journal_nudge_texts("reg_tomorrow", l, _v),
+    do:
+      {l.("What's next?", %{}),
+       l.("Plan tomorrow's training in one line. You'll thank yourself.", %{})}
+
+  defp journal_nudge_texts("social_one", l, v),
+    do:
+      {l.("New from %{name} today", v),
+       l.("See what's new in the Feed, and share yours too.", %{})}
+
+  defp journal_nudge_texts("social_many", l, v),
+    do:
+      {l.("New from %{name} and %{other} today", v),
+       l.("Your friends are in the Feed. What's your news?", %{})}
+
+  defp journal_nudge_texts("quiet7_week", l, _v),
+    do:
+      {l.("It's been a week", %{}),
+       l.("No pressure. Whenever you're ready, one line in your Journal picks it up again.", %{})}
+
+  defp journal_nudge_texts("quiet7_back", l, _v),
+    do:
+      {l.("Hey pal 👋", %{}),
+       l.("Your Journal is right where you left it. How have you been?", %{})}
+
+  defp journal_nudge_texts("quiet14_month", l, _v),
+    do:
+      {l.("Look how far you've come", %{}),
+       l.("Your Journal keeps every WOD and PR. Open it and see.", %{})}
+
+  defp journal_nudge_texts("quiet14_fresh", l, _v),
+    do:
+      {l.("A fresh page", %{}), l.("Start again with one line. The real PR is coming back.", %{})}
+
+  # `reg_day`, and any template a newer release added.
+  defp journal_nudge_texts(_template, l, _v),
+    do:
+      {l.("How was your day?", %{}),
+       l.("Training, rest or neither: one line in your Journal.", %{})}
 end

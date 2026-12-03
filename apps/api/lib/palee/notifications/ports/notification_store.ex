@@ -4,7 +4,8 @@ defmodule Palee.Notifications.Ports.NotificationStore do
   @callback list_for_user(Ecto.UUID.t()) :: [map()]
   @doc "ADR-860: whether the person already got the notification with this key."
   @callback has_dedupe_key?(Ecto.UUID.t(), String.t()) :: boolean()
-  @optional_callbacks has_dedupe_key?: 2
+  @callback recent_of_type(Ecto.UUID.t(), atom(), DateTime.t()) :: [map()]
+  @optional_callbacks has_dedupe_key?: 2, recent_of_type: 3
   @callback list_inbox_page(Ecto.UUID.t(), keyword()) :: %{
               notifications: [map()],
               next_cursor: String.t() | nil

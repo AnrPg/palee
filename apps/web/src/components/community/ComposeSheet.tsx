@@ -127,12 +127,15 @@ export function ComposeSheet({
   clubId,
   channelId,
   initialAttachment,
+  initialBody = "",
   onClose,
 }: {
   clubs: CommunityClub[];
   clubId?: string | null;
   channelId?: string | null;
   initialAttachment?: { type: ShareableAttachmentType; id: string } | null;
+  /** ADR-1000: a prompt's opening words («Πες γεια…», the week's theme). */
+  initialBody?: string;
   onClose: () => void;
 }) {
   const t = useTranslations("Community");
@@ -153,7 +156,7 @@ export function ComposeSheet({
   );
   const [picking, setPicking] = useState(false);
   const [publicNoteSeen, setPublicNoteSeen] = useState(() => readStored<boolean>(PUBLIC_NOTE_KEY) === true);
-  const [body, setBody] = useState("");
+  const [body, setBody] = useState(initialBody);
   const [attachment, setAttachment] = useState<{ type: AttachmentType; id: string } | null>(initialAttachment ?? null);
   const [operationId] = useState(newOperationId);
   const [busy, setBusy] = useState(false);
