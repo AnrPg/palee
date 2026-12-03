@@ -282,28 +282,19 @@ jobs:
     steps:
       - name: Check out code
         uses: actions/checkout@v4
-      - name: Create Kubeconfig
-        run: |
-          mkdir $HOME/.kube
-          echo "${{ secrets.KUBECONFIG_BUILDX }}" > $HOME/.kube/config
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
-        with:
-          driver: kubernetes
-          driver-opts: namespace=tenant-4kq-gitea-runner-containers
-      - name: Login to Docker Registry
-        uses: docker/login-action@v3
-        with:
-          registry: oci.4kq.net
-          # Per-repository robot for the proj-palee_palee Harbor project,
-          # provisioned (and rotated on rename) by gitea-infratools.
-          username: ${{ secrets.OCI_USERNAME }}
-          password: ${{ secrets.OCI_PASSWORD }}
+      # The shared docker-build action: buildx on the runner's Docker daemon,
+      # with the layer cache kept in the registry (<image>-buildcache), so any
+      # runner reuses it. An image whose app did not change is not rebuilt, and
+      # an API build whose mix.lock did not change skips compiling the deps.
+      # The registry login uses the per-repository robot for the
+      # proj-palee_palee Harbor project, provisioned (and rotated on rename) by
+      # gitea-infratools.
       - name: Build and push
-        uses: docker/build-push-action@v4
+        uses: http://gitea-http-internal.tenant-4kq.svc.cluster.local:3000/athalabs/actions/docker-build@main
         with:
           context: ${{ matrix.context }}
-          push: true
+          username: ${{ secrets.OCI_USERNAME }}
+          password: ${{ secrets.OCI_PASSWORD }}
           tags: |
             oci.4kq.net/proj-palee_palee/${{ matrix.image }}:${{ github.sha }}
             oci.4kq.net/proj-palee_palee/${{ matrix.image }}:${{ needs.version.outputs.tag }}
