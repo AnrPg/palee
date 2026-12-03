@@ -74,8 +74,6 @@ defmodule Palee.Application.ProgramUserWorkout do
   defp programming_mode(:member, params),
     do: AssignmentAudiencePolicy.member_programming_mode(value(params, :mode))
 
-  defp programming_mode(_role, _params), do: {:error, :unsupported_role}
-
   # ADR-998: the one WOD rule (online programming, or a member's booked class
   # or class visit), checked before the library copy is made so a refusal
   # leaves no orphan.
