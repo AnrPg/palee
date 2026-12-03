@@ -4,7 +4,7 @@ defmodule Palee.Identity.DemoPeoplePrivacyTest do
   business seeds carry a durable mark (`users.demo_organization_id`) and no
   person-discovery path lists them to anyone but that business's staff.
   """
-  use PaleeWeb.ConnCase, async: false
+  use PaleeWeb.ConnCase, async: true
 
   import Palee.TestFixtures
 

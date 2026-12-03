@@ -1,6 +1,6 @@
 defmodule PaleeWeb.ReceivePaymentControllerTest do
   @moduledoc "ADR-222: staff record money received and get the document the billing setup calls for."
-  use PaleeWeb.ConnCase, async: false
+  use PaleeWeb.ConnCase, async: true
 
   alias Palee.{Finance, Organizations}
 

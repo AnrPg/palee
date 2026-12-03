@@ -6,7 +6,7 @@ defmodule Palee.Web.ScalingControllerTest do
   sees nothing until a coach approves, and then only the approved changes.
   """
 
-  use PaleeWeb.ConnCase, async: false
+  use PaleeWeb.ConnCase, async: true
 
   import Palee.TestFixtures
 

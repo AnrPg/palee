@@ -7,7 +7,7 @@ defmodule PaleeWeb.ClassScreenControllerTest do
   a class of another day and members are refused; owners keep their rights.
   """
 
-  use PaleeWeb.ConnCase, async: false
+  use PaleeWeb.ConnCase, async: true
 
   import Ecto.Query
   import Palee.TestFixtures

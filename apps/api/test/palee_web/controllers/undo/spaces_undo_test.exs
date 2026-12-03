@@ -6,7 +6,7 @@ defmodule PaleeWeb.Undo.SpacesUndoTest do
   someone else in between refuses the undo.
   """
 
-  use PaleeWeb.ConnCase, async: false
+  use PaleeWeb.ConnCase, async: true
 
   import Palee.TestFixtures
   import Palee.TestSupport.ImageFixtures

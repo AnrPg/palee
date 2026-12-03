@@ -6,7 +6,7 @@ defmodule PaleeWeb.Undo.ShopPerksUndoTest do
   claim, another edit) refuses the undo.
   """
 
-  use PaleeWeb.ConnCase, async: false
+  use PaleeWeb.ConnCase, async: true
 
   import Palee.TestFixtures
 

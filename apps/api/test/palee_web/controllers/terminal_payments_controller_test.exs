@@ -11,7 +11,7 @@ defmodule PaleeWeb.TerminalPaymentsControllerTest do
   Viva confirms on top of the amount are recorded apart and the payment
   succeeds; any other difference still fails.
   """
-  use PaleeWeb.ConnCase, async: false
+  use PaleeWeb.ConnCase, async: true
 
   alias Palee.{Finance, Fiscal, Organizations, Payments}
   alias Palee.Application.Payments.TerminalFulfilment

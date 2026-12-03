@@ -6,7 +6,7 @@ defmodule PaleeWeb.QrCheckInTest do
   the owner's check-in rules and the live desk channel.
   """
 
-  use PaleeWeb.ConnCase, async: false
+  use PaleeWeb.ConnCase, async: true
 
   import Ecto.Query
   import Palee.TestFixtures

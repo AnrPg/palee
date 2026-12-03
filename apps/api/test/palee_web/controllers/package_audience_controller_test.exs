@@ -5,7 +5,7 @@ defmodule PaleeWeb.PackageAudienceControllerTest do
   itself, and people can be always shown or never shown. What someone does
   not see they cannot buy or ask for.
   """
-  use PaleeWeb.ConnCase, async: false
+  use PaleeWeb.ConnCase, async: true
 
   alias Palee.{Finance, Organizations}
   alias Palee.Application.{PublishBoxPublicProfile, UpdateBoxPublicProfile}

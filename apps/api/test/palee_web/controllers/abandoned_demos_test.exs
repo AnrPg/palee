@@ -4,7 +4,7 @@ defmodule PaleeWeb.AbandonedDemosTest do
   and archived, and comes back empty when its owner reopens it. As the RLS
   runtime role.
   """
-  use PaleeWeb.ConnCase, async: false
+  use PaleeWeb.ConnCase, async: true
   use Oban.Testing, repo: Palee.Repo
 
   import Ecto.Query

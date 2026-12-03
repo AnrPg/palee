@@ -6,7 +6,7 @@ defmodule PaleeWeb.AdminAnalyticsKpisTest do
   history) and a member's own Πρόοδος resets, which never touch the box.
   """
 
-  use PaleeWeb.ConnCase, async: false
+  use PaleeWeb.ConnCase, async: true
 
   import Ecto.Query
   import Palee.TestFixtures

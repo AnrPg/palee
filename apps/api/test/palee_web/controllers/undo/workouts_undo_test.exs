@@ -5,7 +5,7 @@ defmodule PaleeWeb.Undo.WorkoutsUndoTest do
   someone else in between refuses the undo.
   """
 
-  use PaleeWeb.ConnCase, async: false
+  use PaleeWeb.ConnCase, async: true
 
   import Palee.TestFixtures
 

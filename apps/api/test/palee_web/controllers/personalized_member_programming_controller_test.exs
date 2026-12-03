@@ -4,7 +4,7 @@ defmodule PaleeWeb.PersonalizedMemberProgrammingControllerTest do
   RLS-enforcing endpoint - entitlement gating, member vs athlete, class-variant
   visibility and tenant isolation.
   """
-  use PaleeWeb.ConnCase, async: false
+  use PaleeWeb.ConnCase, async: true
 
   import Ecto.Query
   import Palee.TestFixtures

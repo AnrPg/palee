@@ -6,7 +6,7 @@ defmodule PaleeWeb.Undo.FinanceSettingsUndoTest do
   other money key stays a finance action.
   """
 
-  use PaleeWeb.ConnCase, async: false
+  use PaleeWeb.ConnCase, async: true
 
   import Palee.TestFixtures
 

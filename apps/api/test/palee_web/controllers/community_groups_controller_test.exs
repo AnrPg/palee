@@ -1,7 +1,7 @@
 defmodule PaleeWeb.CommunityGroupsControllerTest do
   @moduledoc "ADR-143: member groups, open clubs, «Μέλη», reports and the quiet-group sweep."
 
-  use PaleeWeb.ConnCase, async: false
+  use PaleeWeb.ConnCase, async: true
 
   import Ecto.Query
   import Palee.TestFixtures

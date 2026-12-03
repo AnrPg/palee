@@ -6,7 +6,7 @@ defmodule PaleeWeb.OpenPlatformTest do
   list with members' own consent, and doors.
   """
 
-  use PaleeWeb.ConnCase, async: false
+  use PaleeWeb.ConnCase, async: true
 
   import Ecto.Query
   import Palee.TestFixtures

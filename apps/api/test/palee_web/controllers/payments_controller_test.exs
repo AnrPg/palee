@@ -6,7 +6,7 @@ defmodule PaleeWeb.PaymentsControllerTest do
   invoice is paid automatically with the saved card (and dunned when the
   card declines), and webhooks only make Palee ask again.
   """
-  use PaleeWeb.ConnCase, async: false
+  use PaleeWeb.ConnCase, async: true
 
   alias Palee.{Finance, Organizations, Payments}
   alias Palee.Infrastructure.Payments.SandboxGateway

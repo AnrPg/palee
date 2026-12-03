@@ -1,7 +1,7 @@
 defmodule PaleeWeb.CommunityControllerTest do
   @moduledoc "ADR-138: the gym club, its channels' governance, posts, kudos, comments and moderation."
 
-  use PaleeWeb.ConnCase, async: false
+  use PaleeWeb.ConnCase, async: true
 
   alias Palee.{Community, Organizations, Repo}
   alias Palee.Gamification.GamificationStore

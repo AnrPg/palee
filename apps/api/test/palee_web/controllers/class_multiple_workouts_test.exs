@@ -1,7 +1,7 @@
 defmodule PaleeWeb.ClassMultipleWorkoutsTest do
   @moduledoc "ADR-746: several WODs in one class, «Τώρα», and who does which."
 
-  use PaleeWeb.ConnCase, async: false
+  use PaleeWeb.ConnCase, async: true
 
   import Palee.TestFixtures, only: [slot_fixture: 2, workout_fixture: 2]
 

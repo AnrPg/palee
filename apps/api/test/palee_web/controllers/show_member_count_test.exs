@@ -6,7 +6,7 @@ defmodule PaleeWeb.ShowMemberCountTest do
   every client. Staff, guests and people who left never count.
   """
 
-  use PaleeWeb.ConnCase, async: false
+  use PaleeWeb.ConnCase, async: true
 
   import Palee.TestFixtures
 

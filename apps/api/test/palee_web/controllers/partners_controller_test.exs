@@ -11,7 +11,7 @@ defmodule PaleeWeb.PartnersControllerTest do
   record it straight in `partner_verifications` (ADR-280 §1 columns).
   """
 
-  use PaleeWeb.ConnCase, async: false
+  use PaleeWeb.ConnCase, async: true
 
   import Ecto.Query
   import Palee.TestFixtures
