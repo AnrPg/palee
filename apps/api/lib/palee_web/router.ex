@@ -1056,6 +1056,14 @@ defmodule PaleeWeb.Router do
     put("/me/goal-feedback/:entry_kind/:entry_id", GoalFeedbackController, :update)
     # ADR-164: the gym's exercises (and videos) for an atlas node.
     get("/anatomy/nodes/:node_id/exercises", AnatomyAtlasController, :exercises)
+
+    # ADR-990: the landing payload (Πρόοδος, «Τελευταία από τον coach») and my
+    # own runs' WOD snapshots are every client's, athletes included; an
+    # athlete-only person used to get a role 403 shown as «not in package».
+    get("/landing", LandingController, :show)
+    post("/landing/leaderboard-opt-in", LandingController, :update_leaderboard_preference)
+    get("/me/executions/:id/workout-snapshot", WorkoutSnapshotController, :execution)
+    get("/me/training-log/entries/:id/workout-snapshot", WorkoutSnapshotController, :training_log)
   end
 
   scope "/api/org/:organization_slug", PaleeWeb do
@@ -1073,8 +1081,6 @@ defmodule PaleeWeb.Router do
     put("/schedule/slots/:id/my-workout", ClassWorkoutChoiceController, :update)
     # ADR-785: my variant of the class, or back to its WODs.
     put("/schedule/slots/:id/my-variant", ClassVariantController, :update_mine)
-    get("/landing", LandingController, :show)
-    post("/landing/leaderboard-opt-in", LandingController, :update_leaderboard_preference)
     post("/bookings", ScheduleController, :create_booking)
     post("/bookings/waitlist", ScheduleController, :join_waitlist)
     post("/bookings/guests", ScheduleController, :create_guest_booking)
@@ -1089,8 +1095,6 @@ defmodule PaleeWeb.Router do
     # ADR-357 (CP-D3): the WOD as it was when assigned or performed.
     get("/workout-snapshots/:id", WorkoutSnapshotController, :show)
     # ADR-389: «όπως ήταν» for one's own run or score, when the WOD changed since.
-    get("/me/executions/:id/workout-snapshot", WorkoutSnapshotController, :execution)
-    get("/me/training-log/entries/:id/workout-snapshot", WorkoutSnapshotController, :training_log)
     # ADR-359 (CP-E4): one booking as an .ics invite.
     get("/bookings/:id/calendar.ics", BookingCalendarController, :show)
   end

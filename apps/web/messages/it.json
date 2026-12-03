@@ -4367,6 +4367,7 @@
     "pkgModule_corporate_clientsHint": "Aziende che pagano gli abbonamenti dei propri dipendenti.",
     "clNotIncludedTitle": "Non incluso nel tuo pacchetto di abbonamento",
     "clNotIncludedBody": "Il tuo pacchetto di abbonamento attuale non include questo servizio. Chiedi al tuo box se vuoi aggiungerlo.",
+    "clNotIncludedAsk": "Chiedi al tuo box di aggiungerlo al tuo pacchetto: {options}.",
     "clViewMyPackage": "Vedi il mio pacchetto di abbonamento",
     "clHistoryIntro": "Ogni allenamento completato, per data. Rifallo o guarda com'è andato quel giorno.",
     "clHistoryEmpty": "Nessun allenamento completato finora. Compariranno qui quando ne finirai uno.",

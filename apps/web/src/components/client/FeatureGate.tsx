@@ -23,7 +23,7 @@ export function FeatureGate({ feature, children }: { feature: ClientFeature; chi
   if (IN_PERSON_FEATURES.has(feature) && onlineOnly(membership)) {
     return <OnlineAthleteNotice slug={membership?.organization.slug ?? null} />;
   }
-  if (!isError && !hasFeature(entitlement, feature)) return <NotIncluded />;
+  if (!isError && !hasFeature(entitlement, feature)) return <NotIncluded feature={feature} />;
   return <>{children}</>;
 }
 

@@ -4,8 +4,16 @@ import Link from "next/link";
 import { useId, useState } from "react";
 
 import { useUiTranslations } from "@/i18n/ui";
+import { useUiLocale } from "@/i18n/use-ui-locale";
 import { PageHeader } from "@/components/PageHeader";
-import { isNotEntitledError } from "@/components/client/entitlement";
+import {
+  FEATURE_CAPABILITIES,
+  featureOfCapability,
+  isNotEntitledError,
+  missingCapability,
+  type ClientCapability,
+  type ClientFeature,
+} from "@/components/client/entitlement";
 import { clientErrorMessage } from "@/components/client/errors";
 import { ErrorNotice } from "@/components/ui/ErrorNotice";
 
@@ -145,19 +153,63 @@ export function ClientCard({
   );
 }
 
-/** Friendly state for a service the client's package does not include. */
-export function NotIncluded() {
+/** The package option a capability is switched on by (its name in the package wizard). */
+const CAPABILITY_LABEL_KEYS: Record<ClientCapability, string> = {
+  watch_on_demand: "pkgFieldContentOnDemandVideo",
+  view_advanced_analytics: "pkgFieldContentAdvancedAnalytics",
+  request_form_reviews: "pkgFieldOnlineCoachingFormReviews",
+  receive_nutrition_plan: "pkgFieldOnlineCoachingNutritionPlan",
+  book_pt_sessions: "pkgSectionPersonalTraining",
+  book_assessments: "pkgFieldPersonalTrainingAssessments",
+};
+
+/** The feature's name, as the page that offers it is titled. */
+const FEATURE_TITLE_KEYS: Record<ClientFeature, string> = {
+  videos: "clVideosTitle",
+  progress: "progress1b90271",
+  coaching: "clCoachingTitle",
+  appointments: "clAppointmentsTitle",
+};
+
+/**
+ * Friendly state for a service the client's package does not include.
+ * ADR-990: it names the service, and the package options that unlock it, so
+ * the person knows what to ask their box for.
+ */
+export function NotIncluded({
+  feature,
+  capabilities,
+}: {
+  feature?: ClientFeature;
+  capabilities?: readonly ClientCapability[];
+}) {
   const i18n = useUiTranslations();
+  const locale = useUiLocale();
+  const options = capabilities ?? (feature ? FEATURE_CAPABILITIES[feature] : []);
+  const names = options.map((capability) => i18n(CAPABILITY_LABEL_KEYS[capability]));
+  const ask = names.length > 0 ? new Intl.ListFormat(locale, { type: "disjunction" }).format(names) : null;
   return (
     <section
       className="rounded-2xl p-6 text-center"
       style={{ background: "var(--panel)", border: "1px solid var(--border)" }}
+      data-testid="not-included"
     >
-      <h2 className="text-lg font-semibold" style={{ color: "var(--text)" }}>
-        {i18n("clNotIncludedTitle")}
-      </h2>
+      {feature ? (
+        <h2 className="text-lg font-semibold" style={{ color: "var(--text)" }}>
+          {i18n(FEATURE_TITLE_KEYS[feature])}
+        </h2>
+      ) : null}
+      {feature ? (
+        <p className="mt-1 text-sm font-semibold" style={{ color: "var(--text-soft)" }}>
+          {i18n("clNotIncludedTitle")}
+        </p>
+      ) : (
+        <h2 className="text-lg font-semibold" style={{ color: "var(--text)" }}>
+          {i18n("clNotIncludedTitle")}
+        </h2>
+      )}
       <p className="mx-auto mt-2 max-w-md text-sm" style={{ color: "var(--muted)" }}>
-        {i18n("clNotIncludedBody")}
+        {ask ? i18n("clNotIncludedAsk", { options: ask }) : i18n("clNotIncludedBody")}
       </p>
       <Link
         href="/me/payments"
@@ -182,7 +234,14 @@ export function LoadingLine() {
 /** Error line for a failed load; a 403 shows the not-included state instead. */
 export function QueryProblem({ error, onRetry }: { error: unknown; onRetry?: () => void }) {
   const i18n = useUiTranslations();
-  if (isNotEntitledError(error)) return <NotIncluded />;
+  if (isNotEntitledError(error)) {
+    const capability = missingCapability(error);
+    return capability ? (
+      <NotIncluded feature={featureOfCapability(capability)} capabilities={[capability]} />
+    ) : (
+      <NotIncluded />
+    );
+  }
   return (
     <ErrorNotice
       action={

@@ -4367,6 +4367,7 @@
     "pkgModule_corporate_clientsHint": "Firmen, die die Mitgliedschaften ihrer Mitarbeitenden bezahlen.",
     "clNotIncludedTitle": "Nicht in deinem Abo-Paket enthalten",
     "clNotIncludedBody": "Dein aktuelles Abo-Paket enthält diese Leistung nicht. Frag deine Box, wenn du sie hinzufügen möchtest.",
+    "clNotIncludedAsk": "Bitte deine Box, dies zu deinem Paket hinzuzufügen: {options}.",
     "clViewMyPackage": "Mein Abo-Paket ansehen",
     "clHistoryIntro": "Jedes abgeschlossene Workout nach Datum. Mach es noch einmal oder sieh dir an, wie es an dem Tag lief.",
     "clHistoryEmpty": "Noch keine abgeschlossenen Workouts. Sie erscheinen hier, sobald du eines beendet hast.",

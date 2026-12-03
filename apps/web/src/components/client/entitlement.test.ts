@@ -8,7 +8,9 @@ import {
   entitledFeatures,
   hasCapability,
   hasFeature,
+  featureOfCapability,
   isNotEntitledError,
+  missingCapability,
   responseSlaHours,
 } from "@/components/client/entitlement";
 
@@ -58,8 +60,11 @@ describe("client entitlement gating", () => {
     expect(entitledFeatures(pt)).toEqual(["videos", "appointments"]);
   });
 
-  it("treats only 403 API errors as not entitled", () => {
+  it("ADR-990: only a package 403 means not entitled; a role 403 does not", () => {
     expect(isNotEntitledError(new ApiError(403, "no", { code: "finance_capability_not_included" }))).toBe(true);
+    expect(isNotEntitledError(new ApiError(403, "no", { code: "finance_channel_not_included" }))).toBe(true);
+    expect(isNotEntitledError(new ApiError(403, "Forbidden", { code: "forbidden" }))).toBe(false);
+    expect(isNotEntitledError(new ApiError(403, "closed", { code: "finance_entitlement_blocked" }))).toBe(false);
     expect(isNotEntitledError(new ApiError(500, "boom", {}))).toBe(false);
     expect(isNotEntitledError(new Error("x"))).toBe(false);
   });
@@ -91,5 +96,21 @@ describe("ADR-551 workouts access", () => {
     expect(isWorkoutsClosedError(new ApiError(403, "x", { code: "finance_entitlement_inactive" }))).toBe(true);
     expect(isWorkoutsClosedError(new ApiError(403, "x", { code: "forbidden" }))).toBe(false);
     expect(isWorkoutsClosedError(new Error("x"))).toBe(false);
+  });
+
+  it("ADR-990: names the missing client capability and its feature", () => {
+    const error = new ApiError(403, "no", {
+      code: "finance_capability_not_included",
+      params: { capability: "view_advanced_analytics" },
+    });
+    expect(missingCapability(error)).toBe("view_advanced_analytics");
+    expect(featureOfCapability("view_advanced_analytics")).toBe("progress");
+    expect(featureOfCapability("receive_nutrition_plan")).toBe("coaching");
+    const vague = new ApiError(403, "no", {
+      code: "finance_capability_not_included",
+      params: { capability: "the required benefit" },
+    });
+    expect(missingCapability(vague)).toBeNull();
+    expect(missingCapability(new ApiError(403, "Forbidden", { code: "forbidden" }))).toBeNull();
   });
 });

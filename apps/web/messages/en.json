@@ -4367,6 +4367,7 @@
     "pkgModule_corporate_clientsHint": "Companies that pay for their employees' memberships.",
     "clNotIncludedTitle": "Not included in your subscription package",
     "clNotIncludedBody": "Your current subscription package doesn't include this service. Ask your box if you'd like to add it.",
+    "clNotIncludedAsk": "Ask your box to add this to your package: {options}.",
     "clViewMyPackage": "See my subscription package",
     "clHistoryIntro": "Every workout you completed, by date. Do one again or see how it went that day.",
     "clHistoryEmpty": "No completed workouts yet. They will appear here after you finish one.",

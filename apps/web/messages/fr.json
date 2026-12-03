@@ -4367,6 +4367,7 @@
     "pkgModule_corporate_clientsHint": "Entreprises qui paient les abonnements de leurs salariés.",
     "clNotIncludedTitle": "Non inclus dans ton forfait d'abonnement",
     "clNotIncludedBody": "Ton forfait d’abonnement actuel n’inclut pas ce service. Demande à ta box si tu veux l’ajouter.",
+    "clNotIncludedAsk": "Demande à ta box d’ajouter ceci à ton forfait : {options}.",
     "clViewMyPackage": "Voir mon forfait d'abonnement",
     "clHistoryIntro": "Chaque entraînement terminé, par date. Refais-le ou regarde comment il s’est passé ce jour-là.",
     "clHistoryEmpty": "Aucun entraînement terminé pour l’instant. Ils apparaîtront ici dès que tu en finiras un.",

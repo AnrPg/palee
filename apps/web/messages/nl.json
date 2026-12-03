@@ -4367,6 +4367,7 @@
     "pkgModule_corporate_clientsHint": "Bedrijven die de lidmaatschappen van hun medewerkers betalen.",
     "clNotIncludedTitle": "Niet inbegrepen in je abonnementspakket",
     "clNotIncludedBody": "Je huidige abonnementspakket bevat deze dienst niet. Vraag je box als je hem wilt toevoegen.",
+    "clNotIncludedAsk": "Vraag je box om dit aan je pakket toe te voegen: {options}.",
     "clViewMyPackage": "Mijn abonnementspakket bekijken",
     "clHistoryIntro": "Elke voltooide workout op datum. Doe er een opnieuw of bekijk hoe het die dag ging.",
     "clHistoryEmpty": "Nog geen voltooide workouts. Ze verschijnen hier zodra je er een afrondt.",

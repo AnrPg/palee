@@ -4367,6 +4367,7 @@
     "pkgModule_corporate_clientsHint": "Empresas que pagam as mensalidades dos seus colaboradores.",
     "clNotIncludedTitle": "Não incluído no teu pacote de subscrição",
     "clNotIncludedBody": "O teu pacote de subscrição atual não inclui este serviço. Pergunta na tua box se o quiseres adicionar.",
+    "clNotIncludedAsk": "Pede à tua box que o adicione ao teu pacote: {options}.",
     "clViewMyPackage": "Ver o meu pacote de subscrição",
     "clHistoryIntro": "Cada treino que concluíste, por data. Repete-o ou vê como correu nesse dia.",
     "clHistoryEmpty": "Ainda não concluíste nenhum treino. Vão aparecer aqui quando terminares um.",

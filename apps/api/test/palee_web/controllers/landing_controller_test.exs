@@ -214,4 +214,43 @@ defmodule PaleeWeb.LandingControllerTest do
     assert updated_preference["opted_in"] == false
     assert updated_preference["visible"] == false
   end
+
+  # ADR-990: an athlete-only person (online programming) reads the landing
+  # payload too; it used to answer a role 403 the app showed as «not in package».
+  test "an athlete-only person reads the landing payload and opts in", %{conn: conn} do
+    athlete = user_fixture(%{role: :athlete})
+    {:ok, organization} = Organizations.create_organization(%{name: "Athlete Landing Gym"})
+
+    {:ok, _membership} =
+      Organizations.add_membership(%{
+        organization_id: organization.id,
+        user_id: athlete.id,
+        role: :athlete,
+        status: :active,
+        joined_at: DateTime.utc_now()
+      })
+
+    payload =
+      conn
+      |> put_bearer_token(athlete)
+      |> get("/api/org/#{organization.slug}/landing")
+      |> json_response(200)
+
+    assert payload["role"] != "admin"
+    assert is_list(payload["coaching_messages"])
+
+    preference =
+      conn
+      |> recycle()
+      |> put_bearer_token(athlete)
+      |> put_req_header("content-type", "application/json")
+      |> put_req_header("accept", "application/json")
+      |> post(
+        "/api/org/#{organization.slug}/landing/leaderboard-opt-in",
+        Jason.encode!(%{opted_in: true})
+      )
+      |> json_response(200)
+
+    assert preference["opted_in"] == true
+  end
 end

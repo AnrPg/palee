@@ -81,9 +81,45 @@ export function isWorkoutsClosedError(error: unknown): boolean {
   );
 }
 
-/** A 403 from a capability-gated endpoint means "not in your package". */
+/**
+ * ADR-990: the 403 codes that mean "your package lacks this". Any other 403
+ * (a role the route refuses, a closed WOD, …) has its own message: showing
+ * «not in your package» for it sent people to ask their box for a service
+ * their package already held.
+ */
+export const NOT_IN_PACKAGE_CODES: ReadonlySet<string> = new Set([
+  "finance_capability_not_included",
+  "finance_channel_not_included",
+  "finance_allowance_not_included",
+  "finance_entitlement_plan_missing",
+]);
+
+/** A 403 whose code says the package lacks the service ("not in your package"). */
 export function isNotEntitledError(error: unknown): boolean {
-  return error instanceof ApiError && error.status === 403;
+  return (
+    error instanceof ApiError &&
+    error.status === 403 &&
+    NOT_IN_PACKAGE_CODES.has(String(error.payload?.code ?? ""))
+  );
+}
+
+const CLIENT_CAPABILITIES: ReadonlySet<string> = new Set(Object.values(FEATURE_CAPABILITIES).flat());
+
+/** The package capability a "not in your package" 403 names, when it is a client one. */
+export function missingCapability(error: unknown): ClientCapability | null {
+  if (!isNotEntitledError(error)) return null;
+  const params = (error as ApiError).payload?.params as { capability?: unknown } | undefined;
+  const capability = params?.capability;
+  return typeof capability === "string" && CLIENT_CAPABILITIES.has(capability)
+    ? (capability as ClientCapability)
+    : null;
+}
+
+/** The client feature a capability unlocks. */
+export function featureOfCapability(capability: ClientCapability): ClientFeature {
+  return (Object.keys(FEATURE_CAPABILITIES) as ClientFeature[]).find((feature) =>
+    FEATURE_CAPABILITIES[feature].includes(capability),
+  )!;
 }
 
 function numericTerm(value: unknown): number | null {
