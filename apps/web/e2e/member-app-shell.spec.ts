@@ -696,8 +696,7 @@ test.describe("member app shell", () => {
     await expect(flow.getByText("Park run")).toBeVisible();
     await expect(flow.getByText("Love the new journal")).toBeVisible();
     await expect(page.getByRole("navigation", { name: "Journal" }).getByRole("link")).toHaveText(["Timeline", "Archive", "Body", "Wellbeing", "Progress"]);
-    // ADR-1000: one «Share in Palee» per entry (the Feed compose), no second button.
-    await expect(flow.getByTestId("journal-share").first()).toHaveText("Share in Palee");
+    await expect(flow.getByRole("button", { name: /Share in Palee: Fran/ })).toBeVisible();
     await page.screenshot({ path: "test-results/member-app/journal-flow.png", fullPage: true });
 
     // ADR-285 (mockup Φ3): a period bar, and «Source» only with two or more sources.

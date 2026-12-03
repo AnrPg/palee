@@ -28,11 +28,14 @@ import { useWodCardContent } from "./subjects";
 export function WodShare({
   executionId,
   autoPost = false,
+  onCompose,
   onSendInApp,
   onDone,
 }: {
   executionId: string;
   autoPost?: boolean;
+  /** «Γράψε ανάρτηση στο Palee»: compose with the WOD attached (ADR-1000). */
+  onCompose?: () => void;
   onSendInApp?: () => void;
   onDone: (outcome: ShareOutcome | "skipped") => void;
 }) {
@@ -152,6 +155,7 @@ export function WodShare({
         content={content}
         attachment={{ type: "workout_execution", id: executionId }}
         posted={post ? { label } : null}
+        onCompose={onCompose}
         onSendInApp={onSendInApp}
         onDone={onDone}
       />
