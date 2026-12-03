@@ -196,6 +196,37 @@ defmodule PaleeWeb.Schemas.JournalNudges do
     }
   end
 
+  def theme_templates do
+    %Schema{
+      title: "WeeklyThemeTemplates",
+      type: :object,
+      required: [:themes, :athlete_stories],
+      properties: %{
+        themes: %Schema{
+          type: :array,
+          items: %Schema{
+            type: :object,
+            required: [:id, :group, :title, :prompt],
+            properties: %{
+              id: %Schema{type: :string},
+              group: %Schema{type: :string},
+              title: @texts,
+              prompt: @texts
+            }
+          }
+        },
+        athlete_stories: %Schema{
+          type: :array,
+          items: %Schema{
+            type: :object,
+            required: [:id, :story],
+            properties: %{id: %Schema{type: :string}, story: @texts}
+          }
+        }
+      }
+    }
+  end
+
   def render_admin_theme(theme),
     do: Map.take(theme, [:id, :starts_on, :title, :prompt, :athlete_user_id, :athlete_story])
 end

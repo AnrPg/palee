@@ -130847,6 +130847,75 @@
         "title": "WeeklyThemeResponse",
         "type": "object"
       },
+      "WeeklyThemeTemplates": {
+        "properties": {
+          "athlete_stories": {
+            "items": {
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "story": {
+                  "additionalProperties": {
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "description": "Text by locale, e.g. {\"el\": …, \"en\": …}.",
+                  "type": "object"
+                }
+              },
+              "required": [
+                "id",
+                "story"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "themes": {
+            "items": {
+              "properties": {
+                "group": {
+                  "type": "string"
+                },
+                "id": {
+                  "type": "string"
+                },
+                "prompt": {
+                  "additionalProperties": {
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "description": "Text by locale, e.g. {\"el\": …, \"en\": …}.",
+                  "type": "object"
+                },
+                "title": {
+                  "additionalProperties": {
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "description": "Text by locale, e.g. {\"el\": …, \"en\": …}.",
+                  "type": "object"
+                }
+              },
+              "required": [
+                "id",
+                "group",
+                "title",
+                "prompt"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "themes",
+          "athlete_stories"
+        ],
+        "title": "WeeklyThemeTemplates",
+        "type": "object"
+      },
       "WellnessAccessLog": {
         "properties": {
           "entries": {
@@ -466357,6 +466426,100 @@
           }
         ],
         "summary": "Write a week's theme (the same Monday replaces it)",
+        "tags": [
+          "Platform"
+        ]
+      }
+    },
+    "/api/platform/weekly-themes/templates": {
+      "get": {
+        "callbacks": {},
+        "operationId": "PaleeWeb.PlatformWeeklyThemeController.templates",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "athlete_stories": {
+                      "items": {
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "story": {
+                            "additionalProperties": {
+                              "minLength": 1,
+                              "type": "string"
+                            },
+                            "description": "Text by locale, e.g. {\"el\": …, \"en\": …}.",
+                            "type": "object"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "story"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "themes": {
+                      "items": {
+                        "properties": {
+                          "group": {
+                            "type": "string"
+                          },
+                          "id": {
+                            "type": "string"
+                          },
+                          "prompt": {
+                            "additionalProperties": {
+                              "minLength": 1,
+                              "type": "string"
+                            },
+                            "description": "Text by locale, e.g. {\"el\": …, \"en\": …}.",
+                            "type": "object"
+                          },
+                          "title": {
+                            "additionalProperties": {
+                              "minLength": 1,
+                              "type": "string"
+                            },
+                            "description": "Text by locale, e.g. {\"el\": …, \"en\": …}.",
+                            "type": "object"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "group",
+                          "title",
+                          "prompt"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "themes",
+                    "athlete_stories"
+                  ],
+                  "title": "WeeklyThemeTemplates",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Templates"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Ready themes and athlete-story patterns to start a week from",
         "tags": [
           "Platform"
         ]

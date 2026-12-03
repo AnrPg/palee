@@ -21513,6 +21513,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/platform/weekly-themes/templates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Ready themes and athlete-story patterns to start a week from */
+        get: operations["PaleeWeb.PlatformWeeklyThemeController.templates"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/platform/weekly-themes/{id}": {
         parameters: {
             query?: never;
@@ -61731,6 +61748,28 @@ export interface components {
                 starts_on: string;
                 title: string;
             } | null;
+        };
+        /** WeeklyThemeTemplates */
+        WeeklyThemeTemplates: {
+            athlete_stories: {
+                id: string;
+                /** @description Text by locale, e.g. {"el": …, "en": …}. */
+                story: {
+                    [key: string]: string;
+                };
+            }[];
+            themes: {
+                group: string;
+                id: string;
+                /** @description Text by locale, e.g. {"el": …, "en": …}. */
+                prompt: {
+                    [key: string]: string;
+                };
+                /** @description Text by locale, e.g. {"el": …, "en": …}. */
+                title: {
+                    [key: string]: string;
+                };
+            }[];
         };
         /** WellnessAccessLog */
         WellnessAccessLog: {
@@ -178847,6 +178886,46 @@ export interface operations {
                         title: {
                             [key: string]: string;
                         };
+                    };
+                };
+            };
+        };
+    };
+    "PaleeWeb.PlatformWeeklyThemeController.templates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Templates */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        athlete_stories: {
+                            id: string;
+                            /** @description Text by locale, e.g. {"el": …, "en": …}. */
+                            story: {
+                                [key: string]: string;
+                            };
+                        }[];
+                        themes: {
+                            group: string;
+                            id: string;
+                            /** @description Text by locale, e.g. {"el": …, "en": …}. */
+                            prompt: {
+                                [key: string]: string;
+                            };
+                            /** @description Text by locale, e.g. {"el": …, "en": …}. */
+                            title: {
+                                [key: string]: string;
+                            };
+                        }[];
                     };
                 };
             };

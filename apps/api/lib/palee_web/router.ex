@@ -2646,6 +2646,7 @@ defmodule PaleeWeb.Router do
     put("/exercise-catalog/:id/targets", PlatformExerciseCatalogController, :set_targets)
     # ADR-1000: the Feed's weekly themes and athlete of the week.
     get("/weekly-themes", PlatformWeeklyThemeController, :index)
+    get("/weekly-themes/templates", PlatformWeeklyThemeController, :templates)
     put("/weekly-themes", PlatformWeeklyThemeController, :upsert)
     delete("/weekly-themes/:id", PlatformWeeklyThemeController, :delete)
   end

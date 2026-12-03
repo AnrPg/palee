@@ -36,7 +36,11 @@ defmodule PaleeWeb.JournalNudgeControllerTest do
            |> put("/api/me/journal/reminders", %{frequency: "daily"})
            |> json_response(422)
 
-    assert %{"streak" => %{"weeks" => 0, "goal" => 3}, "week" => %{"entries" => 0}, "memories" => []} =
+    assert %{
+             "streak" => %{"weeks" => 0, "goal" => 3},
+             "week" => %{"entries" => 0},
+             "memories" => []
+           } =
              authed(ctx) |> get("/api/me/journal/summary") |> json_response(200)
   end
 
@@ -74,6 +78,15 @@ defmodule PaleeWeb.JournalNudgeControllerTest do
            |> json_response(422)
 
     assert authed(ctx) |> get("/api/platform/weekly-themes") |> json_response(403)
+
+    assert %{
+             "themes" => [%{"title" => %{"el" => _, "en" => _}} | _],
+             "athlete_stories" => [_ | _]
+           } =
+             platform
+             |> recycle()
+             |> get("/api/platform/weekly-themes/templates")
+             |> json_response(200)
 
     assert %{"theme" => %{"title" => title}} =
              authed(ctx) |> get("/api/me/feed/theme") |> json_response(200)
