@@ -9,6 +9,7 @@ defmodule Palee.Application.ListAthletes do
 
   alias Palee.Application.BranchReport
   alias Palee.{Identity, Organizations}
+  alias Palee.Organizations.Domain.TenantAuthorization
 
   def call(context, query, opts \\ [])
 
@@ -41,9 +42,15 @@ defmodule Palee.Application.ListAthletes do
       user_id
       |> Organizations.list_memberships()
       |> Enum.find_value([], fn %{membership: membership, organization: organization} ->
-        if organization.id == organization_id and membership.status == :active and
-             membership.role in roles,
-           do: [{user_id, membership.role}]
+        # ADR-997: any role held counts; the first requested one names them.
+        held = TenantAuthorization.roles(membership)
+
+        with true <- organization.id == organization_id and membership.status == :active,
+             role when not is_nil(role) <- Enum.find(roles, &(&1 in held)) do
+          [{user_id, role}]
+        else
+          _ -> nil
+        end
       end)
     end)
     |> Map.new()

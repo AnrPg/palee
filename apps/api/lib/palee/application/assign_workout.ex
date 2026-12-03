@@ -30,8 +30,7 @@ defmodule Palee.Application.AssignWorkout do
   """
 
   alias Palee.Application.{
-    AuthorizeMemberDayWod,
-    AuthorizeProgramming,
+    AuthorizeWodDelivery,
     BroadcastUserSync,
     CoveringBranches,
     TenantAssigneeRoles,
@@ -40,8 +39,7 @@ defmodule Palee.Application.AssignWorkout do
     WorkoutSnapshots
   }
 
-  alias Palee.{Finance, Identity, Notifications, Scheduling, Workouts}
-  alias Palee.Finance.Domain.ProgrammingGrant
+  alias Palee.{Identity, Notifications, Scheduling, Workouts}
   alias Palee.Workouts.Domain.AssignmentAudiencePolicy
 
   def call(%{organization_id: organization_id} = context, params)
@@ -59,7 +57,9 @@ defmodule Palee.Application.AssignWorkout do
            AssignmentAudiencePolicy.classify(assignee_ids, roles, source_slot_id),
          :ok <- AssignmentAudiencePolicy.validate_class_variant(source_slot_id, classified),
          {:ok, params} <- attach_source_slot(context, params, source_slot_id, classified),
-         {:ok, grants} <- programming_grants(context, classified, source_slot_id, params) do
+         # ADR-998: the one rule every path that gives a WOD follows.
+         {:ok, grants} <-
+           AuthorizeWodDelivery.grants(context, classified, source_slot_id, scheduled_for(params)) do
       do_assign(context, params, Identity.list_by_ids(assignee_ids), classified, grants)
     end
   end
@@ -76,11 +76,18 @@ defmodule Palee.Application.AssignWorkout do
     if valid_athletes?(context, athlete_ids, athletes) do
       delivery_id = Ecto.UUID.generate()
 
-      charged = charged(context, athletes, grants, params, delivery_id)
+      charges =
+        AuthorizeWodDelivery.charges(
+          context,
+          Enum.map(athletes, & &1.id),
+          grants,
+          scheduled_for(params),
+          delivery_id
+        )
 
-      with {:ok, reservations} <- reserve_touchpoints(context, charged),
+      with {:ok, reservations} <- AuthorizeWodDelivery.reserve(context, charges),
            {:ok, assignment} <- create_assignment(context, params, reservations),
-           :ok <- finalize_touchpoints(context, reservations, assignment, delivery_id) do
+           :ok <- AuthorizeWodDelivery.finalize(context, reservations, assignment.id, delivery_id) do
         # ADR-357 (CP-D3): the WOD as it was when it was assigned.
         WorkoutSnapshots.capture_for(
           context,
@@ -107,74 +114,8 @@ defmodule Palee.Application.AssignWorkout do
     end
   end
 
-  # ADR-785: a class variant is the class's, not online programming.
-  defp programming_grants(_context, _classified, slot_id, _params) when is_binary(slot_id),
-    do: {:ok, %{}}
-
-  # ADR-805: members' own day WODs follow a booking's rules; athletes ADR-225.
-  defp programming_grants(
-         context,
-         %{athletes: athletes, members: members} = classified,
-         nil,
-         params
-       ) do
-    dual = Map.get(classified, :dual, [])
-
-    date =
-      AuthorizeMemberDayWod.to_date(
-        context,
-        Map.get(params, :scheduled_for, Map.get(params, "scheduled_for"))
-      )
-
-    with {:ok, athlete_grants} <- AuthorizeProgramming.grants(context, athletes -- dual),
-         {:ok, dual_grants} <- dual_grants(context, dual, date),
-         {:ok, member_grants} <- AuthorizeMemberDayWod.grants(context, members, date) do
-      {:ok, athlete_grants |> Map.merge(dual_grants) |> Map.merge(member_grants)}
-    end
-  end
-
-  # ADR-997: someone who is both a member and an athlete is covered by either
-  # side: online programming first, else the member's day-WOD class visit.
-  # When neither allows it, the programming refusal explains why.
-  defp dual_grants(context, dual, date) do
-    Enum.reduce_while(dual, {:ok, %{}}, fn id, {:ok, acc} ->
-      case AuthorizeProgramming.grants(context, [id]) do
-        {:ok, grant} ->
-          {:cont, {:ok, Map.merge(acc, grant)}}
-
-        refusal ->
-          case AuthorizeMemberDayWod.grants(context, [id], date) do
-            {:ok, grant} -> {:cont, {:ok, Map.merge(acc, grant)}}
-            _member_refusal -> {:halt, refusal}
-          end
-      end
-    end)
-  end
-
-  # What each assignee's delivery takes: an online-programming touchpoint
-  # (ADR-040) or, ADR-805, one class visit for that day.
-  defp charged(context, athletes, grants, params, delivery_id) do
-    date =
-      AuthorizeMemberDayWod.to_date(
-        context,
-        Map.get(params, :scheduled_for, Map.get(params, "scheduled_for"))
-      )
-
-    Enum.flat_map(athletes, fn athlete ->
-      grant = grants[athlete.id]
-
-      cond do
-        grant == :class_visit ->
-          [{athlete.id, AuthorizeMemberDayWod.reservation_request(date, delivery_id, athlete.id)}]
-
-        ProgrammingGrant.meters_touchpoints?(grant) ->
-          [{athlete.id, touchpoint_request(context, delivery_id, athlete.id)}]
-
-        true ->
-          []
-      end
-    end)
-  end
+  defp scheduled_for(params),
+    do: Map.get(params, :scheduled_for, Map.get(params, "scheduled_for"))
 
   defp source_slot_id(params) do
     case Map.get(params, :source_slot_id, Map.get(params, "source_slot_id")) do
@@ -274,77 +215,15 @@ defmodule Palee.Application.AssignWorkout do
     |> Enum.uniq()
   end
 
-  defp touchpoint_request(context, delivery_id, athlete_id) do
-    %{
-      channel: :personal_programming,
-      capability: :receive_coaching_touchpoints,
-      allowance: :coaching_touchpoints,
-      quantity: 1,
-      occurred_on: Palee.Organizations.local_today(context.organization_id),
-      source_context: "workouts",
-      source_id: delivery_id,
-      idempotency_key: "programming-delivery:#{delivery_id}:#{athlete_id}",
-      metadata: %{"kind" => "programming_delivery"}
-    }
-  end
-
-  # Touchpoints and (ADR-805) class visits: all reserved before the write,
-  # all given back if any refuses or the write fails.
-  defp reserve_touchpoints(context, charged) do
-    Enum.reduce_while(charged, {:ok, []}, fn {athlete_id, request}, {:ok, reservations} ->
-      case reserve_entitlement(context, athlete_id, request) do
-        {:ok, reservation} ->
-          {:cont, {:ok, [{athlete_id, reservation} | reservations]}}
-
-        error ->
-          release_touchpoints(context, reservations, "Assignment entitlement reservation failed")
-          {:halt, error}
-      end
-    end)
-  end
-
   defp create_assignment(context, params, reservations) do
     case assign_workout(context, params) do
       {:ok, assignment} ->
         {:ok, assignment}
 
       {:error, reason} ->
-        release_touchpoints(context, reservations, "Workout assignment creation failed")
+        AuthorizeWodDelivery.release(context, reservations, "Workout assignment creation failed")
         {:error, reason}
     end
-  end
-
-  defp finalize_touchpoints(context, reservations, assignment, delivery_id) do
-    Enum.reduce_while(reservations, :ok, fn
-      {_athlete_id, %{id: nil}}, :ok ->
-        {:cont, :ok}
-
-      {athlete_id, %{id: reservation_id}}, :ok ->
-        case finalize_entitlement(context, reservation_id, %{
-               source_id: assignment.id,
-               reason: "Programming delivered",
-               idempotency_key: "programming-delivery-finalized:#{delivery_id}:#{athlete_id}",
-               metadata: %{"assignment_id" => assignment.id}
-             }) do
-          {:ok, _entry} -> {:cont, :ok}
-          {:error, reason} -> {:halt, {:error, reason}}
-        end
-    end)
-  end
-
-  defp release_touchpoints(context, reservations, reason) do
-    Enum.each(reservations, fn
-      {_athlete_id, %{id: nil}} ->
-        :ok
-
-      {_athlete_id, %{id: reservation_id}} ->
-        release_entitlement(context, reservation_id, %{
-          reason: reason,
-          idempotency_key: "programming-delivery-release:#{reservation_id}"
-        })
-    end)
-
-    :ok
   end
 
   defp valid_athletes?(_context, athlete_ids, athletes) do
@@ -385,15 +264,6 @@ defmodule Palee.Application.AssignWorkout do
 
     :ok
   end
-
-  defp reserve_entitlement(context, user_id, request),
-    do: Finance.reserve_entitlement(context, user_id, request)
-
-  defp finalize_entitlement(context, reservation_id, params),
-    do: Finance.finalize_entitlement(context, reservation_id, params)
-
-  defp release_entitlement(context, reservation_id, params),
-    do: Finance.release_entitlement(context, reservation_id, params)
 
   defp assign_workout(context, params), do: Workouts.assign_workout(context, params)
 end

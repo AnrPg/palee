@@ -278,7 +278,9 @@ defmodule Palee.Application.PersonalizedMemberProgrammingTest do
       end)
     end
 
-    assert {:error, :programming_not_in_package, %{user_id: plain_id}} =
+    # ADR-998: an added member follows the member's day-WOD rule, as on a new
+    # assignment, and is refused the same way.
+    assert {:error, :member_wod_not_covered, %{user_id: plain_id}} =
              update.([athlete.id, plain.id])
 
     assert plain_id == plain.id

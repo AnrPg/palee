@@ -321,6 +321,48 @@ defmodule PaleeWeb.GroupWodVariationsControllerTest do
     assert visits.() == 0
   end
 
+  # ADR-998 (ANR 2026-12-03): adding a member to an existing assignment
+  # follows the same rule as a new one (a class visit), uses that visit, and
+  # gives it back when they are taken off again.
+  test "adding a member to an assignment uses a class visit, like a new one", %{conn: conn} do
+    gym = tenant("grp_edit_add")
+    first = member(gym, "grp_edit_first", @visits_plan)
+    added = member(gym, "grp_edit_added", @visits_plan)
+    wod = workout_fixture(gym.admin, %{title: "Edit WOD", tenant_context: gym.context})
+    day = gym.context |> Organizations.local_today() |> Date.to_iso8601()
+    base = "/api/org/#{gym.organization.slug}/admin/assigned-workouts"
+
+    visits = fn person ->
+      Finance.get_effective_entitlement(gym.context, person.id).allowances.class_visits.committed
+    end
+
+    admin = fn -> conn |> recycle() |> put_bearer_token(gym.admin) end
+
+    %{"id" => assignment_id} =
+      admin.()
+      |> post(base, %{master_workout_id: wod.id, athlete_ids: [first.id], scheduled_for: day})
+      |> json_response(201)
+      |> then(&(&1["assignment"] || &1))
+
+    assert visits.(added) == 0
+
+    assert admin.()
+           |> patch("#{base}/#{assignment_id}", %{
+             athlete_ids: [first.id, added.id],
+             scheduled_for: day
+           })
+           |> json_response(200)
+
+    assert visits.(added) == 1
+    assert visits.(first) == 1
+
+    assert admin.()
+           |> patch("#{base}/#{assignment_id}", %{athlete_ids: [first.id], scheduled_for: day})
+           |> json_response(200)
+
+    assert visits.(added) == 0
+  end
+
   test "duplicate ids are programmed once; an empty or oversized list is refused", %{conn: conn} do
     gym = tenant("grp_dedupe")
     anna = member(gym, "grp_dedupe_anna", @programming_plan)

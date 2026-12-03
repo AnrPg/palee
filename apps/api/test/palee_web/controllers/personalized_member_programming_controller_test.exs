@@ -205,9 +205,12 @@ defmodule PaleeWeb.PersonalizedMemberProgrammingControllerTest do
                &(to_string(&1.type) == "workout_assigned")
              )
 
+      # ADR-997/998: online programming makes this member an athlete too
+      # (ADR-871), so «Ανάθεση σε αθλητές» files their own copy, as for
+      # every athlete.
       execution =
         conn
-        |> start_assigned(member, wod.id, assignment_id)
+        |> start_assigned(member, mine["master_workout_id"], assignment_id)
         |> json_response(201)
         |> Map.fetch!("execution")
 
@@ -235,7 +238,7 @@ defmodule PaleeWeb.PersonalizedMemberProgrammingControllerTest do
         |> json_response(200)
         |> Map.fetch!("assignments")
 
-      assert [%{"athletes" => athletes}] = board
+      athletes = Enum.flat_map(board, & &1["athletes"])
       assert Enum.sort(Enum.map(athletes, & &1["role"])) == ["athlete", "member"]
     end
 

@@ -2,7 +2,8 @@ defmodule Palee.Application.UpdateAssignedWorkout do
   @moduledoc """
   Edits an assignment's assignees, date and notes. ADR-125: assignees may be
   athletes or members (tenant membership roles); people newly added to the
-  assignment need online programming or personal training (ADR-225), and a class variant
+  assignment follow the one WOD rule and are charged like on a new
+  assignment (ADR-998, `AuthorizeWodDelivery`), and a class variant
   keeps exactly one member who must still hold the class booking when the
   member is changed. A member taken off the assignment gets back the class
   visit their day WOD used (ADR-805).
@@ -10,7 +11,7 @@ defmodule Palee.Application.UpdateAssignedWorkout do
 
   alias Palee.Application.{
     AuthorizeMemberDayWod,
-    AuthorizeProgramming,
+    AuthorizeWodDelivery,
     BroadcastUserSync,
     CoveringBranches,
     TenantAssigneeRoles
@@ -45,11 +46,20 @@ defmodule Palee.Application.UpdateAssignedWorkout do
            AssignmentAudiencePolicy.classify(athlete_ids, roles, source_slot_id),
          :ok <- AssignmentAudiencePolicy.validate_class_variant(source_slot_id, classified),
          :ok <- variant_member_booked(context, source_slot_id, classified, previous_ids),
-         :ok <- AuthorizeProgramming.call(context, athlete_ids -- previous_ids) do
+         added = athlete_ids -- previous_ids,
+         date = scheduled_for(params, previous_assignment),
+         # ADR-998: people added here follow the same rule, and are charged
+         # the same way, as on a new assignment.
+         {:ok, grants} <- AuthorizeWodDelivery.authorize(context, added, date, source_slot_id) do
       athletes = Identity.list_by_ids(athlete_ids)
 
       if valid_athletes?(context, athlete_ids, athletes) do
-        with {:ok, assignment} <- update_assigned_workout(context, id, params) do
+        delivery_id = Ecto.UUID.generate()
+        charges = AuthorizeWodDelivery.charges(context, added, grants, date, delivery_id)
+
+        with {:ok, reservations} <- AuthorizeWodDelivery.reserve(context, charges),
+             {:ok, assignment} <- write(context, id, params, reservations),
+             :ok <- AuthorizeWodDelivery.finalize(context, reservations, id, delivery_id) do
           # ADR-805: a member taken off a day WOD gets its class visit back.
           AuthorizeMemberDayWod.return_visits(
             context,
@@ -67,6 +77,24 @@ defmodule Palee.Application.UpdateAssignedWorkout do
   end
 
   defp update(_context, _id, _params), do: {:error, :organization_context_required}
+
+  defp write(context, id, params, reservations) do
+    case update_assigned_workout(context, id, params) do
+      {:ok, assignment} ->
+        {:ok, assignment}
+
+      error ->
+        AuthorizeWodDelivery.release(context, reservations, "Workout assignment update failed")
+        error
+    end
+  end
+
+  # The day the added people get the WOD: the edit's new date, else the
+  # assignment's own.
+  defp scheduled_for(params, previous_assignment) do
+    Map.get(params, :scheduled_for) || Map.get(params, "scheduled_for") ||
+      (previous_assignment && Map.get(previous_assignment, :scheduled_for))
+  end
 
   # Only people the edit really took off (an edit without assignees keeps them).
   defp removed(params, previous_ids, assignment) do
