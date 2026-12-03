@@ -10,6 +10,7 @@ import { PaleeTagline } from "@/components/branding/PaleeTagline";
 import { useSession } from "@/components/session-provider";
 import { membershipWorkspaceHref } from "@/lib/organization-slug";
 import { useSelectedMembershipRole } from "@/lib/membership-role";
+import { surfaceRolesHeld } from "@/lib/role-navigation";
 
 type AuthGuardProps = {
   children: React.ReactNode;
@@ -46,6 +47,11 @@ export function AuthGuard({ children, roles, roleRedirects }: AuthGuardProps) {
   const accountRole = currentUser?.role;
   const redirectRole =
     membership || !isAllowedRole(accountRole ?? "") ? role : (accountRole as RedirectRole);
+  // ADR-997: any role the person holds that the page allows lets them in.
+  const roleAllowed =
+    !roles ||
+    (isAllowedRole(redirectRole) &&
+      [...surfaceRolesHeld(membership, redirectRole)].some((held) => roles.includes(held)));
   // Only while the gyms are still loading: once the list is in (or failed),
   // an admin with no gym selected goes on rather than wait for one that will
   // never come (the splash stayed up forever on a phone that remembered a
@@ -82,7 +88,7 @@ export function AuthGuard({ children, roles, roleRedirects }: AuthGuardProps) {
           return;
         }
       }
-      if (roles && (!isAllowedRole(redirectRole) || !roles.includes(redirectRole))) {
+      if (!roleAllowed) {
         router.replace("/");
       }
     }
@@ -93,7 +99,7 @@ export function AuthGuard({ children, roles, roleRedirects }: AuthGuardProps) {
     pathname,
     redirectRole,
     restoreFailed,
-    roles,
+    roleAllowed,
     roleRedirects,
     router,
     status,
@@ -124,7 +130,7 @@ export function AuthGuard({ children, roles, roleRedirects }: AuthGuardProps) {
 
   if (status === "guest") return null;
 
-  if (roles && currentUser && (!isAllowedRole(redirectRole) || !roles.includes(redirectRole))) {
+  if (currentUser && !roleAllowed) {
     return null;
   }
 

@@ -1,6 +1,7 @@
 defmodule Palee.Application.GetCoachingAthleteDrillDown do
   @moduledoc false
 
+  alias Palee.Organizations.Domain.TenantAuthorization
   alias Palee.Application.ListWorkoutExecutions
   alias Palee.Coaching
   alias Palee.Coaching.Domain.AthleteDrillDown
@@ -11,7 +12,9 @@ defmodule Palee.Application.GetCoachingAthleteDrillDown do
   def call(%{organization_id: organization_id} = context, athlete_id, params)
       when is_binary(organization_id) do
     Coaching.with_tenant_context(context, fn ->
-      with %{role: :athlete} = athlete <- Identity.find_by_id(athlete_id),
+      # ADR-997: the athlete role comes from the membership here, any of its
+      # roles, never the account's own role.
+      with %{} = athlete <- Identity.find_by_id(athlete_id),
            true <- active_athlete_membership?(athlete_id, organization_id) do
         {start_date, end_date} = assignment_window(params)
 
@@ -47,8 +50,8 @@ defmodule Palee.Application.GetCoachingAthleteDrillDown do
 
   defp active_athlete_membership?(athlete_id, organization_id) do
     Enum.any?(Organizations.list_memberships(athlete_id), fn %{membership: membership} ->
-      membership.organization_id == organization_id and membership.role == :athlete and
-        membership.status == :active
+      membership.organization_id == organization_id and membership.status == :active and
+        :athlete in TenantAuthorization.roles(membership)
     end)
   end
 

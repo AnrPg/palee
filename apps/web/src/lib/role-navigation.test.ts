@@ -9,6 +9,8 @@ import {
   sectionGroupFor,
   staffNavItems,
   surfaceRole,
+  surfaceRolesHeld,
+  workoutsHomeHref,
 } from "@/lib/role-navigation";
 import { routeShowsBottomNav } from "@/lib/bottom-nav";
 
@@ -203,5 +205,23 @@ describe("likelyScreens", () => {
   it("only preloads what a staff role can open", () => {
     expect(hrefs("admin", JANITOR)).toEqual(["/admin/cleaning"]);
     expect(hrefs("admin", COACH)).not.toContain("/admin/settings");
+  });
+});
+
+describe("ADR-997: any role the person holds counts", () => {
+  const both = { role: "member", roles: ["member", "athlete"] };
+  const online = { role: "athlete", roles: ["athlete"] };
+  const coachMember = { role: "coach", roles: ["coach", "member"] };
+
+  it("a member who is also an athlete holds both client surfaces", () => {
+    expect([...surfaceRolesHeld(both, "athlete")].sort()).toEqual(["athlete", "member"]);
+    expect([...surfaceRolesHeld(online, "athlete")]).toEqual(["athlete"]);
+    expect(surfaceRolesHeld(coachMember, "admin").has("member")).toBe(true);
+  });
+
+  it("a workout run goes back to the class picker only for those who train in classes", () => {
+    expect(workoutsHomeHref(both, "athlete")).toBe("/workouts");
+    expect(workoutsHomeHref(online, "athlete")).toBe("/box/workouts");
+    expect(workoutsHomeHref(coachMember, "admin")).toBe("/workouts");
   });
 });

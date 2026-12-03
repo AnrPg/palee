@@ -19,6 +19,9 @@ const api = vi.hoisted(() => ({
 }));
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: api.push, replace: vi.fn(), back: vi.fn() }) }));
+vi.mock("@/lib/membership-role", () => ({
+  useSelectedMembershipRole: () => ({ membership: { role: "member", roles: ["member"] }, role: "member" }),
+}));
 vi.mock("@/components/session-provider", () => ({ useSession: () => ({ tokens: { access_token: "token" } }) }));
 vi.mock("@/hooks/useScreenWakeLock", () => ({ useScreenWakeLock: () => undefined }));
 vi.mock("@/hooks/useJournalCommentWriter", () => ({ useJournalCommentWriter: () => ({ save: api.save, remove: vi.fn() }) }));

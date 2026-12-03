@@ -20,23 +20,45 @@ defmodule Palee.Workouts.Domain.AssignmentAudiencePolicy do
     "personal" => :personal
   }
 
-  @type classified :: %{athletes: [String.t()], members: [String.t()]}
+  @type classified :: %{
+          required(:athletes) => [String.t()],
+          required(:members) => [String.t()],
+          optional(:dual) => [String.t()]
+        }
 
   @doc """
   Splits assignee ids into athletes and members using `roles_by_user`
-  (user id => tenant membership role, or nil). Any id that is not an active
-  athlete or member of the tenant rejects the whole selection.
-  """
-  @spec classify([String.t()], %{optional(String.t()) => atom() | nil}) ::
-          {:ok, classified()} | {:error, :invalid_athletes}
-  def classify(assignee_ids, roles_by_user) when is_list(assignee_ids) do
-    ids = Enum.uniq(assignee_ids)
+  (user id => the person's tenant roles: a list, one role, or nil). Any id
+  that holds neither client role rejects the whole selection.
 
-    if Enum.all?(ids, &(Map.get(roles_by_user, &1) in @assignee_roles)) do
+  ADR-997: a person holds several roles («Από κοντά και online» is both), and
+  one role that allows the assignment is enough. A personal WOD goes to such a
+  person as an athlete (online programming), with `dual` listing them so the
+  caller can fall back to the member's day-WOD rules; a class variant
+  (`source_slot_id`) is a member's, so they count as a member there.
+  """
+  @spec classify(
+          [String.t()],
+          %{optional(String.t()) => [atom()] | atom() | nil},
+          String.t() | nil
+        ) ::
+          {:ok, classified()} | {:error, :invalid_athletes}
+  def classify(assignee_ids, roles_by_user, source_slot_id \\ nil) when is_list(assignee_ids) do
+    ids = Enum.uniq(assignee_ids)
+    roles = Map.new(ids, &{&1, roles_by_user |> Map.get(&1) |> List.wrap()})
+    has? = fn id, role -> role in Map.fetch!(roles, id) end
+
+    if Enum.all?(ids, fn id -> Enum.any?(@assignee_roles, &has?.(id, &1)) end) do
+      {athletes, members} =
+        if is_binary(source_slot_id),
+          do: ids |> Enum.split_with(&(not has?.(&1, :member))),
+          else: ids |> Enum.split_with(&has?.(&1, :athlete))
+
       {:ok,
        %{
-         athletes: Enum.filter(ids, &(Map.get(roles_by_user, &1) == :athlete)),
-         members: Enum.filter(ids, &(Map.get(roles_by_user, &1) == :member))
+         athletes: athletes,
+         members: members,
+         dual: Enum.filter(ids, &(has?.(&1, :athlete) and has?.(&1, :member)))
        }}
     else
       {:error, :invalid_athletes}
@@ -58,8 +80,9 @@ defmodule Palee.Workouts.Domain.AssignmentAudiencePolicy do
   def requires_explicit_entitlement?(_role), do: false
 
   @doc "Whose tenant role allows starting an assignment addressed to them."
-  @spec may_execute_assignment?(atom() | nil) :: boolean()
-  def may_execute_assignment?(role), do: role in @assignee_roles
+  @spec may_execute_assignment?([atom()] | atom() | nil) :: boolean()
+  def may_execute_assignment?(roles),
+    do: roles |> List.wrap() |> Enum.any?(&(&1 in @assignee_roles))
 
   @doc "The derived assignment kind exposed to clients."
   @spec kind(String.t() | nil) :: String.t()

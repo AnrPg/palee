@@ -39,6 +39,8 @@ import { readPlanProgress, storePlanProgress } from "./plan-progress";
 import { planSections, type RunnablePlanSection } from "./plan-workout";
 import { scoreSegment } from "./score";
 import { buildSequence, timeSetMs } from "./sequence";
+import { useSelectedMembershipRole } from "@/lib/membership-role";
+import { workoutsHomeHref } from "@/lib/role-navigation";
 
 type Loaded = { title: string; sections: RunnablePlanSection[] };
 
@@ -48,6 +50,8 @@ const asValue = (text: string): string | number => decimal(text) ?? text;
 export function PlanExecutionMode({ executionId }: { executionId: string }) {
   const t = useTranslations("PlanRun");
   const router = useRouter();
+  const { membership: runMembership, role: runRole } = useSelectedMembershipRole();
+  const workoutsHome = workoutsHomeHref(runMembership, runRole);
   const { tokens } = useSession();
   const commentWriter = useJournalCommentWriter();
   const [loaded, setLoaded] = useState<Loaded | null>(null);
@@ -243,7 +247,7 @@ export function PlanExecutionMode({ executionId }: { executionId: string }) {
     return (
       <div className="flex min-h-dvh flex-col items-center justify-center gap-4 px-6 text-center text-sm" style={{ background: "var(--bg)", color: "var(--muted)" }}>
         <p>{t("nothing")}</p>
-        <BackButton type="button" onClick={() => router.push("/workouts")} className="rounded-xl px-4 py-2" style={{ border: "1px solid var(--border)", color: "var(--text-soft)" }}>
+        <BackButton type="button" onClick={() => router.push(workoutsHome)} className="rounded-xl px-4 py-2" style={{ border: "1px solid var(--border)", color: "var(--text-soft)" }}>
           {t("back")}
         </BackButton>
       </div>

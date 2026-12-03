@@ -1,4 +1,5 @@
 defmodule Palee.Application.RequestWorkoutAssignment do
+  alias Palee.Organizations.Domain.TenantAuthorization
   alias Palee.{Notifications, Organizations}
 
   def call(context, athlete, params) when is_map(params) do
@@ -23,7 +24,9 @@ defmodule Palee.Application.RequestWorkoutAssignment do
     athlete.id
     |> Organizations.list_memberships()
     |> Enum.any?(fn %{membership: membership, organization: organization} ->
-      organization.id == organization_id and membership.role == :athlete
+      # ADR-997: any of the person's roles counts («Από κοντά και online» too).
+      organization.id == organization_id and membership.status == :active and
+        :athlete in TenantAuthorization.roles(membership)
     end)
     |> if(do: :ok, else: {:error, :forbidden})
   end

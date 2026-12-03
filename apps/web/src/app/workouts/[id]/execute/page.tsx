@@ -3,7 +3,7 @@
 
 
 import {useUiTranslations} from "@/i18n/ui";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useEffectEvent, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 
 import { fetchExecution, fetchTimerSequence } from "@/api/executions";
@@ -14,11 +14,17 @@ import { usesPlanRunner } from "@/components/workouts/execution/plan/plan-workou
 import { useSession } from "@/components/session-provider";
 import { storeFreeTextExecutionWorkout } from "@/lib/free-text-execution";
 import { useExecutionStore } from "@/stores/execution";
+import { useSelectedMembershipRole } from "@/lib/membership-role";
+import { workoutsHomeHref } from "@/lib/role-navigation";
 
 function ExecutePageContent() {
   const i18n = useUiTranslations();
   const params = useParams<{ id: string }>();
   const router = useRouter();
+  const { membership: runMembership, role: runRole } = useSelectedMembershipRole();
+  const workoutsHome = workoutsHomeHref(runMembership, runRole);
+  // ADR-997: back to where this person picks workouts, read when leaving.
+  const leaveRun = useEffectEvent(() => router.replace(workoutsHome));
   const { tokens } = useSession();
   const executionId = params.id;
 
@@ -37,7 +43,7 @@ function ExecutePageContent() {
 
   useEffect(() => {
     if (!executionId) {
-      router.replace("/workouts");
+      leaveRun();
       return;
     }
 
@@ -51,7 +57,7 @@ function ExecutePageContent() {
         const execution = await fetchExecution(accessToken, executionId);
 
         if (!execution.master_workout_id) {
-          router.replace("/workouts");
+          leaveRun();
           return;
         }
 
@@ -105,7 +111,7 @@ function ExecutePageContent() {
         useExecutionStore.getState().setBriefing(briefing);
         setRecoveryState("done");
       } catch {
-        if (!cancelled) router.replace("/workouts");
+        if (!cancelled) leaveRun();
       }
     }
 

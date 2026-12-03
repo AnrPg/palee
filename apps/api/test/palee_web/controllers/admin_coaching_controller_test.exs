@@ -99,6 +99,34 @@ defmodule PaleeWeb.AdminCoachingControllerTest do
     assert Messaging.count_unread_threads(athlete.id) == 1
   end
 
+  # ADR-997: the athlete role comes from the membership's roles, not the
+  # account's role nor the primary one.
+  test "a coach opens the drill-down of a member who is also an athlete", %{conn: conn} do
+    admin = admin_fixture()
+    person = user_fixture(%{role: :member, nickname: "coaching_drill_dual"})
+    {:ok, organization} = Organizations.create_organization(%{name: "Drill Dual Gym"})
+
+    for {user, attrs} <- [{admin, %{role: :owner}}, {person, %{roles: [:member, :athlete]}}] do
+      {:ok, _} =
+        Organizations.add_membership(
+          Map.merge(attrs, %{
+            organization_id: organization.id,
+            user_id: user.id,
+            status: :active,
+            joined_at: DateTime.utc_now()
+          })
+        )
+    end
+
+    response =
+      conn
+      |> put_bearer_token(admin)
+      |> get("/api/org/#{organization.slug}/admin/athletes/#{person.id}/drill-down")
+      |> json_response(200)
+
+    assert response["drill_down"]["identity"]["nickname"] == "coaching_drill_dual"
+  end
+
   test "admin can fetch an athlete coaching drill-down", %{conn: conn} do
     admin = admin_fixture()
     athlete = user_fixture(%{role: :athlete, nickname: "coaching_drill_athlete"})

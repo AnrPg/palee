@@ -41,7 +41,8 @@ defmodule Palee.Application.UpdateAssignedWorkout do
          {:ok, params} <- branch_params(context, params),
          :ok <- reject_workout_reassignment(params),
          {:ok, roles} <- TenantAssigneeRoles.call(context, athlete_ids),
-         {:ok, classified} <- AssignmentAudiencePolicy.classify(athlete_ids, roles),
+         {:ok, classified} <-
+           AssignmentAudiencePolicy.classify(athlete_ids, roles, source_slot_id),
          :ok <- AssignmentAudiencePolicy.validate_class_variant(source_slot_id, classified),
          :ok <- variant_member_booked(context, source_slot_id, classified, previous_ids),
          :ok <- AuthorizeProgramming.call(context, athlete_ids -- previous_ids) do

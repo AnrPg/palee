@@ -9,6 +9,7 @@ defmodule Palee.Application.AuthorizeWorkoutExecutionSource do
   execution could be attributed to any organization the caller named.
   """
 
+  alias Palee.Organizations.Domain.TenantAuthorization
   alias Palee.{Execution, Organizations, Scheduling, Workouts}
   alias Palee.Workouts.Domain.AssignmentAudiencePolicy
   alias Palee.Workouts.WorkoutStore
@@ -144,7 +145,7 @@ defmodule Palee.Application.AuthorizeWorkoutExecutionSource do
     |> Organizations.list_memberships()
     |> Enum.any?(fn %{membership: membership, organization: organization} ->
       organization.id == organization_id and membership.status == :active and
-        AssignmentAudiencePolicy.may_execute_assignment?(membership.role)
+        AssignmentAudiencePolicy.may_execute_assignment?(TenantAuthorization.roles(membership))
     end)
   end
 

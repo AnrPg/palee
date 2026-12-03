@@ -26,6 +26,25 @@ defmodule Palee.Workouts.Domain.AssignmentAudiencePolicyTest do
                Policy.classify(["a1", "x1"], %{"a1" => :athlete, "x1" => nil})
     end
 
+    test "ADR-997: role lists count; member and athlete is an athlete for a personal WOD" do
+      roles = %{"d1" => [:member, :athlete], "m1" => [:member], "a1" => [:athlete]}
+
+      assert {:ok, %{athletes: ["d1", "a1"], members: ["m1"], dual: ["d1"]}} =
+               Policy.classify(["d1", "m1", "a1"], roles)
+
+      assert {:error, :invalid_athletes} = Policy.classify(["c1"], %{"c1" => [:coach]})
+      assert {:error, :invalid_athletes} = Policy.classify(["x1"], %{"x1" => []})
+    end
+
+    test "ADR-997: member and athlete is a member for a class variant" do
+      roles = %{"d1" => [:member, :athlete]}
+
+      assert {:ok, %{athletes: [], members: ["d1"]} = classified} =
+               Policy.classify(["d1"], roles, "slot")
+
+      assert :ok = Policy.validate_class_variant("slot", classified)
+    end
+
     test "leaves an empty selection to the aggregate's own validation" do
       assert {:ok, %{athletes: [], members: []}} = Policy.classify([], %{})
     end
@@ -86,5 +105,12 @@ defmodule Palee.Workouts.Domain.AssignmentAudiencePolicyTest do
     assert {:ok, :class_variant} = Policy.member_programming_mode("class_variant")
     assert {:ok, :personal} = Policy.member_programming_mode("personal")
     assert {:error, :invalid_programming_mode} = Policy.member_programming_mode("everyone")
+  end
+
+  test "ADR-997: any client role in a role list may run an assignment" do
+    assert Policy.may_execute_assignment?([:coach, :athlete])
+    assert Policy.may_execute_assignment?([:member])
+    refute Policy.may_execute_assignment?([:coach])
+    refute Policy.may_execute_assignment?(nil)
   end
 end

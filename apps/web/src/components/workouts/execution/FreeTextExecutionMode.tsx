@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 
 import {
@@ -59,6 +59,8 @@ import { FinishWizard } from "./FinishWizard";
 import { displaySeconds, type TimerPhase, TimerDisplay } from "./TimerDisplay";
 import { BackButton } from "@/components/ui/BackLink";
 import { LinkedText } from "@/components/media/LinkedText";
+import { useSelectedMembershipRole } from "@/lib/membership-role";
+import { workoutsHomeHref } from "@/lib/role-navigation";
 
 type TimerStatus = "setup" | "running" | "paused" | "finished";
 
@@ -67,6 +69,10 @@ const TICK_MS = 250;
 export function FreeTextExecutionMode() {
   const i18n = useUiTranslations();
   const router = useRouter();
+  const { membership: runMembership, role: runRole } = useSelectedMembershipRole();
+  const workoutsHome = workoutsHomeHref(runMembership, runRole);
+  // ADR-997: back to where this person picks workouts, read when leaving.
+  const leaveRun = useEffectEvent(() => router.replace(workoutsHome));
   const searchParams = useSearchParams();
   const { tokens } = useSession();
   const workoutId = searchParams.get("workout");
@@ -278,7 +284,7 @@ export function FreeTextExecutionMode() {
       try {
         const record = await fetchWorkout(accessToken, workoutId!);
         if (record.authoring_mode !== "free_text" && record.authoring_mode !== "sectioned_text") {
-          router.replace("/workouts");
+          leaveRun();
           return;
         }
 
@@ -291,7 +297,7 @@ export function FreeTextExecutionMode() {
             });
 
         if (execution.master_workout_id !== record.id) {
-          router.replace("/workouts");
+          leaveRun();
           return;
         }
 
@@ -300,7 +306,7 @@ export function FreeTextExecutionMode() {
         storeFreeTextExecutionWorkout(record, execution);
         setWorkout(readFreeTextExecutionWorkout(workoutId));
       } catch {
-        if (!cancelled) router.replace("/workouts");
+        if (!cancelled) leaveRun();
       }
     }
 
