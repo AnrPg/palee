@@ -2,10 +2,9 @@
 
 import { useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
-import { useInfiniteQuery, useQuery, useQueryClient, type InfiniteData } from "@tanstack/react-query";
+import { useInfiniteQuery, useQueryClient, type InfiniteData } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 
-import { fetchExecution } from "@/api/executions";
 import {
   EMPTY_JOURNAL_FILTER,
   fetchJournalPage,
@@ -43,15 +42,10 @@ import { DeviceJournalCard } from "@/components/devices/DeviceJournalCard";
 import { FeltLine } from "@/components/wod-goals/FeltLine";
 import { ReviewCard } from "@/components/my-reviews";
 import { formatScore } from "@/components/pantheon/PantheonCard";
-import { InAppShareDialog } from "@/components/share-export/InAppShareDialog";
-import { Dialog } from "@/components/ui/Dialog";
-import { WodShare } from "@/components/share-card/WodShare";
-import { useShareExport } from "@/components/share-export/useShareExport";
 import { TrainingLogDialog, TrainingLogEntryCard, type TrainingLogDialogState } from "@/components/training-log/TrainingLog";
 import { useLogClassLink } from "@/components/class-moments/use-log-class-link";
 import { useUiLocale } from "@/i18n/use-ui-locale";
 import { useUiTranslations } from "@/i18n/ui";
-import { buildExecutionDocument, renderText } from "@/lib/document-export";
 import { latestCommentBody, sortComments } from "@/lib/journal-comments";
 import { effectiveJournalFilter, journalFilterCount, journalFilterKey, parseJournalFilter } from "@/lib/journal-filter";
 import { SeasonTag } from "@/components/seasons/SeasonTag";
@@ -102,7 +96,6 @@ export function JournalFlow() {
   const filtered = filter !== null && journalFilterCount(filter) > 0;
   const { repeat, pendingId, error } = useRepeatWorkout();
   const [performance, setPerformance] = useState<HistoryEntry | null>(null);
-  const [sharingId, setSharingId] = useState<string | null>(null);
   const [logDialog, setLogDialog] = useState<TrainingLogDialogState>({ mode: "closed" });
   useLogClassLink(token, setLogDialog);
   const [editingNote, setEditingNote] = useState<Extract<TypedJournalItem, { kind: "note" }> | null>(null);
@@ -236,7 +229,6 @@ export function JournalFlow() {
                           badge={badge(item)}
                           onPerformance={() => setPerformance(entry)}
                           onRepeat={() => void repeat(entry)}
-                          onShare={() => setSharingId(entry.id)}
                           repeating={pendingId === entry.id}
                           disabled={Boolean(pendingId)}
                           device={
@@ -304,7 +296,6 @@ export function JournalFlow() {
           onClose={() => setPerformance(null)}
         />
       ) : null}
-      {sharingId && token ? <ShareExecution token={token} executionId={sharingId} onClose={() => setSharingId(null)} /> : null}
       {logDialog.mode !== "closed" && token ? (
         <TrainingLogDialog
           state={logDialog}
@@ -459,7 +450,6 @@ function ExecutionRow({
   badge,
   onPerformance,
   onRepeat,
-  onShare,
   repeating,
   disabled,
   device,
@@ -470,7 +460,6 @@ function ExecutionRow({
   device?: ReactNode;
   onPerformance: () => void;
   onRepeat: () => void;
-  onShare: () => void;
   repeating: boolean;
   disabled: boolean;
 }) {
@@ -501,7 +490,6 @@ function ExecutionRow({
         workoutTitle={title}
         onPerformance={onPerformance}
         onRepeat={onRepeat}
-        onShare={onShare}
         repeating={repeating}
         disabled={disabled}
       />
@@ -509,33 +497,3 @@ function ExecutionRow({
   );
 }
 
-/**
- * «Μοιράσου» of one finished workout (ADR-565): its share card for the
- * device's share sheet, «Και στο Palee» on by default, and «Στείλε σε άτομο
- * στο Palee» for a direct message (the old in-app share).
- */
-function ShareExecution({ token, executionId, onClose }: { token: string; executionId: string; onClose: () => void }) {
-  const i18n = useUiTranslations();
-  const t = useTranslations("ShareCard");
-  const locale = useUiLocale();
-  const shareExport = useShareExport();
-  const [direct, setDirect] = useState(false);
-  const execution = useQuery({
-    queryKey: ["execution", executionId],
-    queryFn: () => fetchExecution(token, executionId),
-  });
-  if (direct && execution.data) {
-    return (
-      <InAppShareDialog
-        message={renderText(buildExecutionDocument(execution.data, shareExport.labels, locale))}
-        onClose={onClose}
-        title={execution.data.workout_title ?? i18n("workout39463a5")}
-      />
-    );
-  }
-  return (
-    <Dialog onClose={onClose} title={t("title")} size="md">
-      <WodShare executionId={executionId} onSendInApp={() => setDirect(true)} onDone={onClose} />
-    </Dialog>
-  );
-}
