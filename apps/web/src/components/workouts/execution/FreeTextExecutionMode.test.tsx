@@ -14,6 +14,9 @@ vi.mock("next/navigation", () => ({
   useSearchParams: () => new URLSearchParams({ workout: "workout-1", execution: "execution-1" }),
 }));
 
+vi.mock("@/lib/membership-role", () => ({
+  useSelectedMembershipRole: () => ({ membership: { role: "member", roles: ["member"] }, role: "member" }),
+}));
 vi.mock("@/components/session-provider", () => ({
   useSession: () => ({ tokens: { access_token: "token" } }),
 }));

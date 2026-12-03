@@ -325,6 +325,37 @@ defmodule PaleeWeb.PersonalizedMemberProgrammingControllerTest do
       assert workout_count(gym.context) == before
     end
 
+    # ADR-997: a member who is also an athlete is covered by either side:
+    # online programming, else the member's day WOD (a class visit).
+    test "a member who is also an athlete gets a WOD through class visits", %{conn: conn} do
+      gym = tenant("pm_dual")
+
+      dual =
+        %{nickname: handle("pm_dual_person"), role: :member}
+        |> user_fixture()
+        |> tap(fn user ->
+          {:ok, _} =
+            Organizations.add_membership(%{
+              organization_id: gym.organization.id,
+              user_id: user.id,
+              roles: [:member, :athlete],
+              status: :active,
+              joined_at: DateTime.utc_now()
+            })
+        end)
+
+      wod = workout(gym, "Dual WOD")
+      today = Date.utc_today() |> Date.to_iso8601()
+      params = %{master_workout_id: wod.id, athlete_ids: [dual.id], scheduled_for: today}
+
+      # Neither side covers it yet: the programming refusal explains why.
+      assert conn |> assign_workout(gym, params) |> json_response(403) |> Map.fetch!("code") ==
+               "programming_not_in_package"
+
+      give_package(gym, dual, @class_visits_plan)
+      assert conn |> assign_workout(gym, params) |> json_response(201)
+    end
+
     test "profile programming assigns an isolated personal copy to an entitled member", %{
       conn: conn
     } do

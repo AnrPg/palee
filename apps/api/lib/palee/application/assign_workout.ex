@@ -55,7 +55,8 @@ defmodule Palee.Application.AssignWorkout do
     with {:ok, target} <- CoveringBranches.for_new(context, CoveringBranches.requested(params)),
          params = CoveringBranches.put_columns(params, target),
          {:ok, roles} <- TenantAssigneeRoles.call(context, assignee_ids),
-         {:ok, classified} <- AssignmentAudiencePolicy.classify(assignee_ids, roles),
+         {:ok, classified} <-
+           AssignmentAudiencePolicy.classify(assignee_ids, roles, source_slot_id),
          :ok <- AssignmentAudiencePolicy.validate_class_variant(source_slot_id, classified),
          {:ok, params} <- attach_source_slot(context, params, source_slot_id, classified),
          {:ok, grants} <- programming_grants(context, classified, source_slot_id, params) do
@@ -111,17 +112,43 @@ defmodule Palee.Application.AssignWorkout do
     do: {:ok, %{}}
 
   # ADR-805: members' own day WODs follow a booking's rules; athletes ADR-225.
-  defp programming_grants(context, %{athletes: athletes, members: members}, nil, params) do
+  defp programming_grants(
+         context,
+         %{athletes: athletes, members: members} = classified,
+         nil,
+         params
+       ) do
+    dual = Map.get(classified, :dual, [])
+
     date =
       AuthorizeMemberDayWod.to_date(
         context,
         Map.get(params, :scheduled_for, Map.get(params, "scheduled_for"))
       )
 
-    with {:ok, athlete_grants} <- AuthorizeProgramming.grants(context, athletes),
+    with {:ok, athlete_grants} <- AuthorizeProgramming.grants(context, athletes -- dual),
+         {:ok, dual_grants} <- dual_grants(context, dual, date),
          {:ok, member_grants} <- AuthorizeMemberDayWod.grants(context, members, date) do
-      {:ok, Map.merge(athlete_grants, member_grants)}
+      {:ok, athlete_grants |> Map.merge(dual_grants) |> Map.merge(member_grants)}
     end
+  end
+
+  # ADR-997: someone who is both a member and an athlete is covered by either
+  # side: online programming first, else the member's day-WOD class visit.
+  # When neither allows it, the programming refusal explains why.
+  defp dual_grants(context, dual, date) do
+    Enum.reduce_while(dual, {:ok, %{}}, fn id, {:ok, acc} ->
+      case AuthorizeProgramming.grants(context, [id]) do
+        {:ok, grant} ->
+          {:cont, {:ok, Map.merge(acc, grant)}}
+
+        refusal ->
+          case AuthorizeMemberDayWod.grants(context, [id], date) do
+            {:ok, grant} -> {:cont, {:ok, Map.merge(acc, grant)}}
+            _member_refusal -> {:halt, refusal}
+          end
+      end
+    end)
   end
 
   # What each assignee's delivery takes: an online-programming touchpoint

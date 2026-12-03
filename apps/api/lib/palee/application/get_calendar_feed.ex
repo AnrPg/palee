@@ -1,4 +1,5 @@
 defmodule Palee.Application.GetCalendarFeed do
+  alias Palee.Organizations.Domain.{BoxRelation, TenantAuthorization}
   alias Palee.Application.{CalendarFeedToken, Trials}
   alias Palee.{Community, Facility, Organizations, Scheduling}
   alias Palee.Scheduling.Domain.ICalendar
@@ -53,10 +54,13 @@ defmodule Palee.Application.GetCalendarFeed do
   end
 
   # Role comes from the membership in this organization, never the account.
-  defp organization_admin?(context), do: context.role in [:owner, :admin, :coach]
+  defp organization_admin?(context),
+    do: context |> TenantAuthorization.roles() |> Enum.any?(&(&1 in [:owner, :admin, :coach]))
 
   defp class_events(context, user, start_at, end_at, locale) do
-    if context.role == :athlete do
+    # ADR-997: only an «Online αθλητής» only has no classes; any role that
+    # books classes (member, staff) keeps them.
+    if not BoxRelation.may_book?(TenantAuthorization.roles(context)) do
       []
     else
       do_class_events(context, user, start_at, end_at, locale)
@@ -243,12 +247,13 @@ defmodule Palee.Application.GetCalendarFeed do
 
   defp assignment_events(context, user, start_date, end_date, locale) do
     cond do
-      context.role == :member ->
-        []
-
       organization_admin?(context) ->
         WorkoutStore.list_assigned_workouts_for_admin(context, start_date, end_date)
         |> Enum.map(&assignment_event(&1, locale))
+
+      # ADR-997: a member who is not also an athlete gets no programme.
+      :athlete not in TenantAuthorization.roles(context) ->
+        []
 
       true ->
         WorkoutStore.list_assigned_workouts_for_athlete(context, user.id, start_date, end_date)

@@ -98,6 +98,57 @@ defmodule PaleeWeb.CalendarFeedControllerTest do
     refute body =~ "SUMMARY:Class: CrossFit"
   end
 
+  # ADR-997: someone who is both a member and an athlete (primary role
+  # `member`) gets the WODs their coach assigned, as an athlete does.
+  test "a member who is also an athlete gets their assigned workouts", %{conn: conn} do
+    admin = admin_fixture(%{nickname: "calendar_dual_admin"})
+    person = user_fixture(%{nickname: "calendar_dual_person"})
+    {:ok, organization} = Organizations.create_organization(%{name: "Calendar Dual Gym"})
+
+    for {user, attrs} <- [{admin, %{role: :owner}}, {person, %{roles: [:member, :athlete]}}] do
+      {:ok, _} =
+        Organizations.add_membership(
+          Map.merge(attrs, %{
+            organization_id: organization.id,
+            user_id: user.id,
+            status: :active,
+            joined_at: DateTime.utc_now()
+          })
+        )
+    end
+
+    {:ok, context} = Organizations.resolve_tenant_context(admin, organization.slug)
+    programming_grant_fixture(context, person, :online_programming)
+
+    workout =
+      workout_fixture(admin, %{
+        tenant_context: context,
+        title: "Dual Programme Day",
+        type: :strength
+      })
+
+    assert {:ok, _assignment} =
+             Palee.Workouts.assign_workout(context, %{
+               master_workout_id: workout.id,
+               scheduled_for: Date.utc_today() |> Date.add(1),
+               athlete_ids: [person.id]
+             })
+
+    links =
+      conn
+      |> put_bearer_token(person)
+      |> get("/api/calendar/export-links")
+      |> json_response(200)
+
+    body =
+      conn
+      |> recycle()
+      |> get("/api/calendar/feed.ics", %{token: links["token"]})
+      |> response(200)
+
+    assert body =~ "Dual Programme Day"
+  end
+
   test "calendar feed rejects invalid tokens", %{conn: conn} do
     conn = get(conn, "/api/calendar/feed.ics", %{token: "invalid"})
     assert json_response(conn, 401)

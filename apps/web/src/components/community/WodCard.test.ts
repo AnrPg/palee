@@ -52,5 +52,8 @@ describe("canOpenBoxSchedule", () => {
     expect(canOpenBoxSchedule("admin")).toBe(true);
     expect(canOpenBoxSchedule("athlete")).toBe(false);
     expect(canOpenBoxSchedule(null)).toBe(false);
+    // ADR-997: «Από κοντά και online» looks through athlete but books classes.
+    expect(canOpenBoxSchedule("athlete", ["member", "athlete"])).toBe(true);
+    expect(canOpenBoxSchedule("athlete", ["athlete"])).toBe(false);
   });
 });

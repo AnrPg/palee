@@ -47,6 +47,36 @@ export function clientRole(membership: MembershipLike | null | undefined): "memb
 }
 
 /**
+ * ADR-997: the surface roles a person may open a page as. A person holds
+ * several roles («Από κοντά και online» is member and athlete), and a page
+ * that allows any one of them lets them in: the surface role they look
+ * through now, plus every client role they hold.
+ */
+export function surfaceRolesHeld(
+  membership: MembershipLike | null | undefined,
+  current: "admin" | "member" | "athlete",
+): Set<"admin" | "member" | "athlete"> {
+  const held = new Set<"admin" | "member" | "athlete">([current]);
+  for (const role of membershipRoles(membership)) {
+    if (role === "member" || role === "athlete") held.add(role);
+  }
+  return held;
+}
+
+/**
+ * ADR-997: where a workout run goes back to. `/workouts` (pick a class's WOD)
+ * is for people who train in classes (member role or the staff console); an
+ * «Online αθλητής» only goes back to their programme, «Τα workouts μου».
+ */
+export function workoutsHomeHref(
+  membership: MembershipLike | null | undefined,
+  current: "admin" | "member" | "athlete",
+): "/workouts" | "/box/workouts" {
+  const held = surfaceRolesHeld(membership, current);
+  return held.has("admin") || held.has("member") ? "/workouts" : "/box/workouts";
+}
+
+/**
  * «Τα workouts μου» (the coach's programme) is for athletes only (ANR
  * 2026-12-02): a box member trains in classes, sees their «Παραλλαγή» in the
  * class's WOD, a personal WOD in Σήμερα, and past ones in «Αρχείο WOD».

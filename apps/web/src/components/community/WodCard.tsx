@@ -17,6 +17,7 @@ import { TrainingLogDialog, type TrainingLogDialogState } from "@/components/tra
 import { useUiLocale } from "@/i18n/use-ui-locale";
 import { formatClock } from "@/lib/clock";
 import { surfaceRoleForMembership, useOrganizationMemberships } from "@/lib/membership-role";
+import { membershipRoles } from "@/lib/role-navigation";
 import { adminHref } from "@/lib/organization-slug";
 import { useView } from "@/lib/view-mode";
 
@@ -57,8 +58,13 @@ export function msUntilNextWodClass(classes: WodClass[], now: Date) {
  * guard); for anyone else in the gym club (e.g. an athlete) the banner stays
  * a plain banner rather than a link that bounces them home.
  */
-export function canOpenBoxSchedule(role: "admin" | "member" | "athlete" | null) {
-  return role === "admin" || role === "member";
+export function canOpenBoxSchedule(
+  role: "admin" | "member" | "athlete" | null,
+  heldRoles: readonly string[] = [],
+) {
+  // ADR-997: any role that books classes is enough («Από κοντά και online»
+  // looks through `athlete` but is a member too).
+  return role === "admin" || role === "member" || heldRoles.includes("member");
 }
 
 // setTimeout takes at most a signed 32-bit delay.
@@ -114,7 +120,10 @@ export function WodCard({
   const membershipsQuery = useOrganizationMemberships();
   const memberships = Array.isArray(membershipsQuery.data) ? membershipsQuery.data : [];
   const boxMembership = memberships.find((entry) => entry.organization.slug === club.organization_slug) ?? null;
-  const scheduleOpen = canOpenBoxSchedule(boxMembership ? surfaceRoleForMembership(boxMembership, view) : null);
+  const scheduleOpen = canOpenBoxSchedule(
+    boxMembership ? surfaceRoleForMembership(boxMembership, view) : null,
+    membershipRoles(boxMembership),
+  );
 
   function closeLog() {
     setLogDialog({ mode: "closed" });

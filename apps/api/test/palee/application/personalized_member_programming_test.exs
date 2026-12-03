@@ -320,7 +320,8 @@ defmodule Palee.Application.PersonalizedMemberProgrammingTest do
       from(m in OrganizationMembership,
         where: m.user_id == ^member.id and m.organization_id == ^gym.organization.id
       ),
-      set: [role: :coach]
+      # ADR-997: the role set is the truth (ADR-812), so it changes too.
+      set: [role: :coach, roles: [:coach]]
     )
 
     assert {:error, :execution_source_forbidden} =
