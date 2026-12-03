@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
@@ -29,6 +30,8 @@ import { useListFilter } from "@/components/filters/use-remembered-filter";
 import { useUiLocale } from "@/i18n/use-ui-locale";
 import { useUiTranslations } from "@/i18n/ui";
 import { useOrganizationTimeZone } from "@/lib/organization-slug";
+import { useSelectedMembershipRole } from "@/lib/membership-role";
+import { boxChatHref } from "@/components/trials/box-chat-links";
 import { YourTime } from "@/components/zoned-time";
 import { ErrorNotice } from "@/components/ui/ErrorNotice";
 
@@ -219,7 +222,9 @@ function OfferedSlots({
   // ADR-179: the practice's days and clock, wherever the client is.
   const zone = useOrganizationTimeZone();
   const days = useMemo(() => groupSlotsByDay(slots, zone ?? undefined), [slots, zone]);
-  if (days.length === 0) return <EmptyLine>{narrowed ? i18n("clApptNoMatch") : i18n("clApptNoSlots")}</EmptyLine>;
+  // ADR-980: «Κράτηση» first asks to confirm the slot, so a stray tap books nothing.
+  const [confirmingId, setConfirmingId] = useState<string | null>(null);
+  if (days.length === 0) return narrowed ? <EmptyLine>{i18n("clApptNoMatch")}</EmptyLine> : <NoOpenSlots />;
 
   return (
     <ol className="flex flex-col gap-4">
@@ -257,10 +262,41 @@ function OfferedSlots({
                   <span className="self-start rounded-full px-3 py-1 text-xs font-semibold sm:self-auto" style={{ background: "color-mix(in srgb, var(--success) 14%, transparent)", color: "var(--success)" }}>
                     {i18n("clApptBooked")}
                   </span>
+                ) : confirmingId === slot.id ? (
+                  <div
+                    role="alertdialog"
+                    aria-label={i18n("clApptConfirmTitle")}
+                    className="flex flex-col gap-2 rounded-lg p-3 sm:max-w-xs"
+                    style={{ background: "var(--panel)", border: "1px solid var(--border)" }}
+                  >
+                    <p className="text-sm font-semibold" style={{ color: "var(--text)" }}>{i18n("clApptConfirmTitle")}</p>
+                    <div className="flex flex-wrap gap-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          onBook(slot.id);
+                          setConfirmingId(null);
+                        }}
+                        disabled={Boolean(bookingId)}
+                        className="rounded-full px-4 py-1.5 text-sm font-semibold disabled:opacity-50"
+                        style={{ background: "var(--primary)", color: "var(--primary-contrast)" }}
+                      >
+                        {i18n("clApptConfirmBook")}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setConfirmingId(null)}
+                        className="rounded-full px-4 py-1.5 text-sm font-semibold"
+                        style={{ background: "var(--border)", color: "var(--text)" }}
+                      >
+                        {i18n("clApptConfirmBack")}
+                      </button>
+                    </div>
+                  </div>
                 ) : (
                   <button
                     type="button"
-                    onClick={() => onBook(slot.id)}
+                    onClick={() => setConfirmingId(slot.id)}
                     disabled={Boolean(bookingId) || (slot.spots_remaining ?? 1) <= 0}
                     className="self-start rounded-full px-4 py-1.5 text-sm font-semibold disabled:opacity-50 sm:self-auto"
                     style={{ background: "var(--primary)", color: "var(--primary-contrast)" }}
@@ -274,6 +310,31 @@ function OfferedSlots({
         </li>
       ))}
     </ol>
+  );
+}
+
+/**
+ * ADR-980: no open time to book. The client is not left waiting: one tap
+ * opens their chat with the box, topic «Προπόνηση» (so it reaches their
+ * coaches, ADR-282) and a prefilled ask for a time.
+ */
+function NoOpenSlots() {
+  const i18n = useUiTranslations();
+  const { membership } = useSelectedMembershipRole();
+  const slug = membership?.organization.slug ?? null;
+  return (
+    <div className="flex flex-col gap-3">
+      <EmptyLine>{i18n("clApptNoSlots")}</EmptyLine>
+      {slug ? (
+        <Link
+          href={boxChatHref(slug, "training", "appointment")}
+          className="self-start rounded-full px-4 py-1.5 text-sm font-semibold"
+          style={{ background: "var(--primary)", color: "var(--primary-contrast)" }}
+        >
+          {i18n("clApptMessageCoach")}
+        </Link>
+      ) : null}
+    </div>
   );
 }
 

@@ -32,11 +32,18 @@ const leafIcon = (
  * Διατροφή · Μηνύματα. Each shows only when the client's package includes
  * it; messages always do.
  */
-export function CoachActions({ entitlement }: { entitlement: EffectiveEntitlement | null | undefined }) {
+export function CoachActions({
+  entitlement,
+  inPerson = true,
+}: {
+  entitlement: EffectiveEntitlement | null | undefined;
+  /** ADR-980: false for an «Online αθλητής» only, who books no sessions. */
+  inPerson?: boolean;
+}) {
   const t = useTranslations("SoloCoach");
   const tApp = useTranslations("MemberApp");
   const actions = [
-    { href: "/box/appointments", label: t("box.sessions"), icon: HubIcons.clock, shown: hasFeature(entitlement, "appointments") },
+    { href: "/box/appointments", label: t("box.sessions"), icon: HubIcons.clock, shown: hasFeature(entitlement, "appointments", { inPerson }) },
     { href: "/box/videos", label: tApp("actionVideos"), icon: HubIcons.video, shown: hasFeature(entitlement, "videos") },
     { href: "/box/coach", label: t("box.nutrition"), icon: leafIcon, shown: hasCapability(entitlement, "receive_nutrition_plan") },
     { href: inboxHref({ filter: "coach" }), label: t("box.messages"), icon: HubIcons.chat, shown: true },

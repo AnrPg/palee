@@ -8,6 +8,7 @@ export const API_ERROR_CODE_PREFIX = "apiErrorCode_";
 
 export const API_ERROR_CODES: ReadonlySet<string> = new Set([
   "online_athlete_books_no_classes",
+  "online_athlete_books_no_appointments",
   "booking_has_attendance",
   "wod_not_open_yet",
   "cancellation_deadline_passed",

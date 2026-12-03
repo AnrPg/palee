@@ -3,6 +3,7 @@ defmodule PaleeWeb.AppointmentsControllerTest do
 
   alias Palee.{Finance, Notifications, Organizations, Repo}
 
+  import Ecto.Query
   import Palee.TestFixtures
 
   setup %{conn: conn} do
@@ -46,6 +47,21 @@ defmodule PaleeWeb.AppointmentsControllerTest do
 
     {:ok, _} = Finance.assign_package(membership.id, package.id, %{})
     {user, put_bearer_token(conn, user)}
+  end
+
+  # ADR-871: the relation is the client roles; only `athlete` is «Online αθλητής».
+  defp online_athlete_only(user) do
+    {:ok, organization} = Organizations.ensure_legacy_organization_for_migration()
+
+    {1, _} =
+      Repo.update_all(
+        from(m in Palee.Organizations.OrganizationMembership,
+          where: m.organization_id == ^organization.id and m.user_id == ^user.id
+        ),
+        set: [role: :athlete, roles: [:athlete]]
+      )
+
+    assert Organizations.member_roles(organization.id, user.id) == [:athlete]
   end
 
   defp send_json(conn, method, path, body) do
@@ -250,6 +266,29 @@ defmodule PaleeWeb.AppointmentsControllerTest do
                duration_minutes: 60
              })
              |> json_response(403)
+  end
+
+  # ADR-980: appointments are met in person; an «Online αθλητής» only books none.
+  test "an online athlete only is offered no slots and cannot book one", %{
+    conn: conn,
+    coach_conn: coach_conn,
+    base: base
+  } do
+    open = slot(coach_conn, base, %{})
+    {athlete, athlete_conn} = client(conn, @two_sessions)
+    online_athlete_only(athlete)
+
+    assert [] =
+             athlete_conn
+             |> recycle()
+             |> get("#{base}/me/appointments/slots")
+             |> json_response(200)
+             |> Map.fetch!("slots")
+
+    assert %{"code" => "online_athlete_books_no_appointments"} =
+             athlete_conn
+             |> send_json(:post, "#{base}/me/appointments", %{slot_id: open["id"]})
+             |> json_response(422)
   end
 
   test "staff are listed by their role in this gym", %{

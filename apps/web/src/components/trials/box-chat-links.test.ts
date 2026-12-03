@@ -14,5 +14,9 @@ describe("box chat links (ADR-282)", () => {
     expect(boxChatHref("milos-method")).toBe("/b/milos-method/chat");
     expect(boxChatHref("milos-method", "payment")).toBe("/b/milos-method/chat?topic=payment");
     expect(boxChatHref("a b")).toBe("/b/a%20b/chat");
+    // ADR-980: «Στείλε μήνυμα στον coach» when no session time is open.
+    expect(boxChatHref("milos-method", "training", "appointment")).toBe(
+      "/b/milos-method/chat?topic=training&draft=appointment",
+    );
   });
 });

@@ -50,6 +50,14 @@ describe("client entitlement gating", () => {
     expect(entitledFeatures(entitlement(["view_advanced_analytics"]))).toEqual(["progress"]);
   });
 
+  it("ADR-980: hides appointments from an online athlete only, whatever the package holds", () => {
+    const pt = entitlement(["book_pt_sessions", "watch_on_demand"]);
+    expect(hasFeature(pt, "appointments", { inPerson: false })).toBe(false);
+    expect(hasFeature(pt, "appointments", { inPerson: true })).toBe(true);
+    expect(entitledFeatures(pt, { inPerson: false })).toEqual(["videos"]);
+    expect(entitledFeatures(pt)).toEqual(["videos", "appointments"]);
+  });
+
   it("treats only 403 API errors as not entitled", () => {
     expect(isNotEntitledError(new ApiError(403, "no", { code: "finance_capability_not_included" }))).toBe(true);
     expect(isNotEntitledError(new ApiError(500, "boom", {}))).toBe(false);
