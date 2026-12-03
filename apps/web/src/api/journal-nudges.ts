@@ -33,8 +33,19 @@ export function dismissJournalPrompt(token: string) {
   return apiRequest<void>("/me/journal/prompt/dismiss", { method: "POST", token, scope: "account" });
 }
 
-export function fetchJournalSummary(token: string) {
-  return apiRequest<JournalSummary>("/me/journal/summary", { token, scope: "account" });
+/**
+ * «Η εβδομάδα σου» is an extra on top of the Journal: an answer without the
+ * streak or the week (an older API, a proxy's empty body) shows no card
+ * instead of breaking the Journal under it.
+ */
+export function journalSummaryOf(data: Partial<JournalSummary> | null | undefined): JournalSummary | null {
+  if (!data?.streak || !data.week) return null;
+  return { streak: data.streak, week: data.week, memories: Array.isArray(data.memories) ? data.memories : [] };
+}
+
+export async function fetchJournalSummary(token: string) {
+  const data = await apiRequest<Partial<JournalSummary> | null>("/me/journal/summary", { token, scope: "account" });
+  return journalSummaryOf(data);
 }
 
 export async function fetchJournalReminders(token: string) {
