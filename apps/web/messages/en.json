@@ -22949,7 +22949,7 @@
   "PlatformWeeklyThemes": {
     "back": "Platform",
     "title": "Weekly themes",
-    "intro": "One theme a week for the Palee tab of the Feed. Write it in Greek and English; other languages show the English. Start from a template if you like.",
+    "intro": "One theme a week for the Palee tab of the Feed. Write it in Greek and English. A template brings the other languages too; if you rewrite both texts, the other languages show the English.",
     "weeks": "Next 12 weeks",
     "weekOf": "Week of {date}",
     "noTheme": "No theme yet",
@@ -22969,6 +22969,7 @@
     "storyEl": "Their story (Greek)",
     "storyEn": "Their story (English)",
     "storyHint": "Ask the athlete first. The story shows only together with an athlete.",
+    "storyFeat": "Replace {placeholder} with what the athlete did, e.g. “10 pull-ups”.",
     "error": "It did not save. Try again.",
     "saved": "Saved.",
     "saving": "Saving…",

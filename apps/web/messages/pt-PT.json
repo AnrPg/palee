@@ -22949,7 +22949,7 @@
   "PlatformWeeklyThemes": {
     "back": "Plataforma",
     "title": "Temas semanais",
-    "intro": "Um tema por semana para o separador Palee do Feed. Escreve-o em grego e inglês; as outras línguas mostram o inglês. Começa por um modelo, se quiseres.",
+    "intro": "Um tema por semana para o separador Palee do Feed. Escreve-o em grego e inglês. Um modelo traz também as outras línguas; se reescreveres os dois textos, as outras línguas mostram o inglês.",
     "weeks": "Próximas 12 semanas",
     "weekOf": "Semana de {date}",
     "noTheme": "Ainda sem tema",
@@ -22969,6 +22969,7 @@
     "storyEl": "A história (grego)",
     "storyEn": "A história (inglês)",
     "storyHint": "Pergunta primeiro ao atleta. A história só aparece junto com um atleta.",
+    "storyFeat": "Substitui {placeholder} pelo que o atleta conseguiu, p. ex. «10 elevações».",
     "error": "Não ficou guardado. Tenta outra vez.",
     "saved": "Guardado.",
     "saving": "A guardar…",

@@ -22949,7 +22949,7 @@
   "PlatformWeeklyThemes": {
     "back": "Plateforme",
     "title": "Thèmes de la semaine",
-    "intro": "Un thème par semaine pour l'onglet Palee du Feed. Écris-le en grec et en anglais ; les autres langues affichent l'anglais. Pars d'un modèle si tu veux.",
+    "intro": "Un thème par semaine pour l'onglet Palee du Feed. Écris-le en grec et en anglais. Un modèle apporte aussi les autres langues ; si tu réécris les deux textes, les autres langues affichent l'anglais.",
     "weeks": "12 prochaines semaines",
     "weekOf": "Semaine du {date}",
     "noTheme": "Pas encore de thème",
@@ -22969,6 +22969,7 @@
     "storyEl": "Son histoire (grec)",
     "storyEn": "Son histoire (anglais)",
     "storyHint": "Demande d'abord à l'athlète. L'histoire n'apparaît qu'avec un athlète.",
+    "storyFeat": "Remplace {placeholder} par ce que l'athlète a réussi, p. ex. « 10 tractions ».",
     "error": "Pas enregistré. Réessaie.",
     "saved": "Enregistré.",
     "saving": "Enregistrement…",
