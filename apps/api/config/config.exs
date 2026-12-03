@@ -77,6 +77,8 @@ config :palee, Oban,
        {"*/5 * * * *", Palee.Workers.ClassWorkoutAlertsJob},
        # ADR-850: 5′ before and 15′ after each class.
        {"* * * * *", Palee.Workers.ClassMomentsJob},
+       # ADR-1000: Journal reminders, planned at 08:00 local for each person.
+       {"5 * * * *", Palee.Workers.JournalNudgePlannerJob},
        {"0 7 * * *", Palee.Workers.AroundAlertsJob},
        {"30 9 * * *", Palee.Workers.BodyRemindersJob},
        {"0,30 * * * *", Palee.Workers.BuddyWeeklySummaryJob},
@@ -805,6 +807,10 @@ config :palee, :journal_store, Palee.Infrastructure.Journal.EctoJournalStore
 config :palee,
        :goal_feedback_store,
        Palee.Infrastructure.Journal.EctoGoalFeedbackStore
+
+# ADR-1000: Journal reminders, the Feed card and the Palee tier's themes.
+config :palee, :journal_nudge_store, Palee.Infrastructure.Journal.EctoNudgeStore
+config :palee, :journal_nudge_scheduler, Palee.Infrastructure.Journal.ObanNudgeScheduler
 
 config :palee, :body_store, Palee.Infrastructure.Body.EctoBodyStore
 config :palee, :buddy_store, Palee.Infrastructure.Buddies.EctoBuddyStore

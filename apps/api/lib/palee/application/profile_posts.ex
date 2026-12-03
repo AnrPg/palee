@@ -9,7 +9,14 @@ defmodule Palee.Application.ProfilePosts do
   deletes its uploads.
   """
 
-  alias Palee.Application.{PostAttachment, PostMedia, PostPresenter, RealtimePublisher}
+  alias Palee.Application.{
+    FirstPostWelcome,
+    PostAttachment,
+    PostMedia,
+    PostPresenter,
+    RealtimePublisher
+  }
+
   alias Palee.Community
 
   def create(%{user_id: user_id} = context, params) do
@@ -29,6 +36,7 @@ defmodule Palee.Application.ProfilePosts do
          {:ok, post} <- Community.fetch_profile_post(context, post.id) do
       _ = PostAttachment.mark_posted(user_id, post)
       announce(post, "post_created")
+      _ = FirstPostWelcome.enqueue(user_id, post.id)
       {:ok, present(post, user_id)}
     end
   end

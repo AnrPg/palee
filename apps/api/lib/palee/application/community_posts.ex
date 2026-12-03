@@ -18,6 +18,7 @@ defmodule Palee.Application.CommunityPosts do
 
   alias Palee.Application.{
     ClubScope,
+    FirstPostWelcome,
     PostAttachment,
     PostMedia,
     PostPresenter,
@@ -48,6 +49,7 @@ defmodule Palee.Application.CommunityPosts do
          :ok <- attach_media(media, context, write, club, channel, post) do
       _ = PostAttachment.mark_posted(user_id, post)
       announce(club, "post_created", post)
+      _ = FirstPostWelcome.enqueue(user_id, post.id, club.organization_id)
       reload(context, club, post.id)
     end
   end

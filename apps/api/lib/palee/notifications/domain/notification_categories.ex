@@ -74,7 +74,7 @@ defmodule Palee.Notifications.Domain.NotificationCategories do
         community_event_waitlist_promoted community_event_cancelled community_event_changed
         community_event_reminder community_event_guest_joined community_event_trial_offer
         community_event_message community_event_cohost_request community_event_cohost_answered
-        follower_invited
+        follower_invited community_first_post
         referral_progress referral_reward
       )
     },
@@ -110,6 +110,15 @@ defmodule Palee.Notifications.Domain.NotificationCategories do
       locked: false,
       audience: "everyone",
       types: ~w(water_reminder body_measure_reminder craving_follow_up device_sync_error)
+    },
+    # ADR-1000: «Υπενθυμίσεις Journal». How often (Συχνά / Λίγες φορές την
+    # εβδομάδα / Ποτέ) is its own setting, under this row.
+    %{
+      id: "journal_reminders",
+      channels: ~w(in_app push),
+      locked: false,
+      audience: "everyone",
+      types: ~w(journal_nudge journal_weekly_recap)
     },
     %{
       id: "staff",

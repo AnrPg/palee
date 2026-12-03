@@ -138,6 +138,7 @@ defmodule Palee.Infrastructure.Tenancy.Audit do
     email_messages
     status_component_states status_daily_samples status_incidents
     status_incident_updates status_subscribers
+    palee_weekly_themes
   )
 
   # Materialized views carry denormalized tenant data but cannot have RLS
@@ -173,6 +174,7 @@ defmodule Palee.Infrastructure.Tenancy.Audit do
     fitness_profile_settings
     diploma_signatures diploma_signature_events
     wod_archive_folders wod_archive_placements wod_archive_hidden
+    journal_nudge_settings journal_nudges
   )
 
   # ADR-462: tables holding both a box's rows (organization_id) and a

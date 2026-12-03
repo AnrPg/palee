@@ -2644,6 +2644,10 @@ defmodule PaleeWeb.Router do
     # ADR-560: the catalog's exercises and the muscles/qualities they train.
     get("/exercise-catalog", PlatformExerciseCatalogController, :exercises)
     put("/exercise-catalog/:id/targets", PlatformExerciseCatalogController, :set_targets)
+    # ADR-1000: the Feed's weekly themes and athlete of the week.
+    get("/weekly-themes", PlatformWeeklyThemeController, :index)
+    put("/weekly-themes", PlatformWeeklyThemeController, :upsert)
+    delete("/weekly-themes/:id", PlatformWeeklyThemeController, :delete)
   end
 
   scope "/api/me", PaleeWeb do
@@ -2836,6 +2840,13 @@ defmodule PaleeWeb.Router do
     post("/me/journal/notes", JournalController, :create_note)
     patch("/me/journal/notes/:id", JournalController, :update_note)
     delete("/me/journal/notes/:id", JournalController, :delete_note)
+    # ADR-1000: the Feed card, «Η εβδομάδα σου», reminders and the Palee tier.
+    get("/me/journal/prompt", JournalNudgeController, :prompt)
+    post("/me/journal/prompt/dismiss", JournalNudgeController, :dismiss_prompt)
+    get("/me/journal/summary", JournalNudgeController, :summary)
+    get("/me/journal/reminders", JournalNudgeController, :reminders)
+    put("/me/journal/reminders", JournalNudgeController, :put_reminders)
+    get("/me/feed/theme", JournalNudgeController, :theme)
     get("/me/clubs", CommunityController, :my_clubs)
     get("/me/feed", CommunityPostController, :feed)
     # ADR-143: open clubs, «Βρες», «Μέλη», reports, and posting in any club.

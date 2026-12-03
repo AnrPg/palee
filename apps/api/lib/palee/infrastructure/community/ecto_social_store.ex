@@ -371,6 +371,21 @@ defmodule Palee.Infrastructure.Community.EctoSocialStore do
   @impl true
   def list_profile_posts(_context, %{author_ids: []}), do: []
 
+  # ADR-1000: the Feed's «Palee» tier, public posts from everyone.
+  def list_profile_posts(_context, %{public: true} = filter) do
+    except = Map.get(filter, :except_author_ids, [])
+
+    ProfilePost
+    |> where([p], p.audience == "public" and is_nil(p.deleted_at))
+    |> where([p], p.user_id not in ^except)
+    |> media_shown_to(filter.viewer_id)
+    |> before(Map.get(filter, :before))
+    |> order_by([p], desc: p.inserted_at, desc: p.id)
+    |> limit(^filter.limit)
+    |> with_counts(filter.viewer_id)
+    |> Repo.all()
+  end
+
   def list_profile_posts(_context, filter) do
     ProfilePost
     |> where([p], p.user_id in ^filter.author_ids and is_nil(p.deleted_at))

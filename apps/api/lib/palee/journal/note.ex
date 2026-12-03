@@ -42,9 +42,11 @@ defmodule Palee.Journal.Note do
 
   def create_changeset(attrs) do
     %__MODULE__{}
-    |> cast(attrs, [:user_id, :organization_id, :journal_visibility | @editable])
+    |> cast(attrs, [:user_id, :organization_id, :journal_visibility, :feel | @editable])
     |> validate_required([:user_id, :topic, :body, :written_at, :journal_visibility])
+    |> validate_feel()
     |> validate_common()
+    |> check_constraint(:feel, name: :journal_notes_feel_check)
     |> foreign_key_constraint(:organization_id)
   end
 
@@ -103,6 +105,16 @@ defmodule Palee.Journal.Note do
 
   def delete_changeset(%__MODULE__{} = note, %DateTime{} = now),
     do: change(note, deleted_at: now)
+
+  # ADR-1000: a plain mood note may carry the one-tap feel (the tour's first
+  # entry); any other topic may not.
+  defp validate_feel(changeset) do
+    changeset
+    |> validate_inclusion(:feel, @feels)
+    |> validate_change(:feel, fn :feel, _feel ->
+      if get_field(changeset, :topic) == "mood", do: [], else: [feel: "needs the mood topic"]
+    end)
+  end
 
   defp validate_common(changeset) do
     changeset

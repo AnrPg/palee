@@ -7,7 +7,7 @@ defmodule Palee.Journal.Commands.WriteNote do
   alias Palee.Journal.Domain.Visibility
   alias Palee.Journal.JournalStore
 
-  @fields ~w(topic body linked_kind linked_id written_at written_tz)a
+  @fields ~w(topic body linked_kind linked_id written_at written_tz feel)a
 
   def call(user_id, organization_id, params, %DateTime{} = now) do
     defaults = JournalStore.list_defaults(user_id)

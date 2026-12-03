@@ -67,6 +67,13 @@ defmodule Palee.Notifications do
         NotificationStore.has_dedupe_key?(user_id, key)
       end)
 
+  @doc "ADR-1000: the person's notifications of `type` since `since`, newest first (at most 10)."
+  def recent_of_type(user_id, type, %DateTime{} = since) when is_atom(type),
+    do:
+      NotificationStore.with_user_context(%{user_id: user_id}, fn ->
+        NotificationStore.recent_of_type(user_id, type, since)
+      end)
+
   def list_for_user(user_id),
     do:
       NotificationStore.with_user_context(%{user_id: user_id}, fn ->
@@ -767,6 +774,25 @@ defmodule Palee.Notifications do
         dedupe_key: field(payload, :dedupe_key),
         url: "/journal/wellbeing?craving=#{field(payload, :craving_id)}"
       })
+
+  # ADR-1000: a Journal reminder or Sunday's «Η εβδομάδα σου». The template
+  # was chosen by the policy; the names are people the person follows.
+  def process_event(type, payload) when type in ["journal_nudge", "journal_weekly_recap"],
+    do:
+      enqueue_simple(
+        String.to_existing_atom(type),
+        payload,
+        take_fields(payload, ~w(kind template names workouts entries streak dedupe_key url)a)
+      )
+
+  # ADR-1000: someone's first post, to their followers and coaches.
+  def process_event("community_first_post", payload),
+    do:
+      enqueue_simple(
+        :community_first_post,
+        payload,
+        take_fields(payload, ~w(author_id person_nickname post_id dedupe_key url)a)
+      )
 
   # ADR-162 (board 17 extra): the whole-journal export is ready to download.
   def process_event("journal_export_ready", payload),

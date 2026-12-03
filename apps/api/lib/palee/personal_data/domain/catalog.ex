@@ -88,6 +88,9 @@ defmodule Palee.PersonalData.Domain.Catalog do
       account("profile", "user_home_areas", @me),
       account("profile", "guide_progress", @me),
       account("profile", "journal_visibility_defaults", @me),
+      # ADR-1000: «Υπενθυμίσεις Journal» and the Journal pushes and Feed cards given.
+      account("profile", "journal_nudge_settings", @me),
+      account("profile", "journal_nudges", @me),
       account("profile", "user_gamification_preferences", @me),
       account("profile", "buddy_settings", @me),
       account("profile", "media_account_objects", @me),
