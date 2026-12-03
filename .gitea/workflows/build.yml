@@ -58,6 +58,7 @@ jobs:
           --health-retries 5
     env:
       MIX_ENV: test
+      CACHE_IMAGE: oci.4kq.net/proj-palee_palee/ci-cache:api-test
     steps:
       - uses: actions/checkout@v4
       - name: Verify toolchain
@@ -71,21 +72,32 @@ jobs:
         working-directory: apps/api
       - run: mix local.rebar --force
         working-directory: apps/api
-      # Dependencies, their compiled code and the Dialyzer PLTs change only with
-      # mix.lock, yet were rebuilt on every run: about 7 minutes of compiling
-      # and 6 of PLTs in a 40-minute job. The cache lives on the runner that
-      # saved it, so a job that lands on another runner, or on a runner that
-      # restarted, starts cold and is no slower than before.
-      - id: cache
-        uses: actions/cache/restore@v4
-        with:
-          path: |
-            apps/api/deps
-            apps/api/_build
-            ~/.mix/dialyxir_*
-          key: api-test-${{ hashFiles('apps/api/mix.lock') }}
-          restore-keys: |
-            api-test-
+      # Dependencies, their compiled code, the app's own build and the Dialyzer
+      # PLTs, kept as an image in the registry. Not actions/cache: that cache
+      # lives on the one runner that saved it and goes when its pod restarts,
+      # and a key is written once, so it fell further behind main with every
+      # commit (one runner recompiled all 3,645 files on every "hit"). This one
+      # is the same for every runner and is replaced by each run on main.
+      # A missing or unreadable cache never fails the job; it only runs cold.
+      # sudo: the job user may not use the runner's Docker socket.
+      # Logged out again at the end of the step, so the registry login is not
+      # left in the job container for the steps that run the project's code.
+      - name: Restore build cache
+        env:
+          OCI_USERNAME: ${{ secrets.OCI_USERNAME }}
+          OCI_PASSWORD: ${{ secrets.OCI_PASSWORD }}
+        run: |
+          restore() {
+            printf '%s' "$OCI_PASSWORD" | sudo docker login oci.4kq.net -u "$OCI_USERNAME" --password-stdin &&
+              sudo docker pull -q "$CACHE_IMAGE" &&
+              container=$(sudo docker create "$CACHE_IMAGE" true) &&
+              sudo docker export "$container" | tar -xf - apps/api/deps apps/api/_build .mix &&
+              mkdir -p "$HOME/.mix" && mv .mix/dialyxir_* "$HOME/.mix/" && rmdir .mix
+          }
+          restore && echo "Restored $CACHE_IMAGE" || echo "::warning::No build cache restored: this run starts cold"
+          sudo docker rm "$container" > /dev/null 2>&1 || true
+          sudo docker rmi "$CACHE_IMAGE" > /dev/null 2>&1 || true
+          sudo docker logout oci.4kq.net > /dev/null 2>&1 || true
       - run: mix deps.get
         working-directory: apps/api
       - run: mix compile --warning-as-errors
@@ -103,21 +115,30 @@ jobs:
       - run: mix precommit.static
         working-directory: apps/api
       # Saved here, not at the end of the job, and also when a step above
-      # failed: a run of red jobs (a failing test, a stale client) used to save
-      # nothing, so every one of them started cold. Only once the PLTs exist,
-      # since a key is written once and a cache without them would stay so.
-      - id: plts
-        if: always() && steps.cache.outputs.cache-hit != 'true'
-        run: ls _build/test/*.plt && echo "built=true" >> "$GITHUB_OUTPUT"
-        working-directory: apps/api
-      - if: always() && steps.plts.outputs.built == 'true'
-        uses: actions/cache/save@v4
-        with:
-          path: |
-            apps/api/deps
-            apps/api/_build
-            ~/.mix/dialyxir_*
-          key: api-test-${{ hashFiles('apps/api/mix.lock') }}
+      # failed: red jobs (a failing test, a stale client) must not leave the
+      # cache behind. Only on main, so every run starts from main's latest
+      # build and no pull request can change what the others restore; and only
+      # once the PLTs exist, so a run that failed early does not replace a
+      # complete cache with a partial one.
+      - name: Save build cache
+        if: always() && github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          OCI_USERNAME: ${{ secrets.OCI_USERNAME }}
+          OCI_PASSWORD: ${{ secrets.OCI_PASSWORD }}
+        run: |
+          if ! ls apps/api/_build/test/*.plt > /dev/null 2>&1; then
+            echo "No PLTs (a step before Dialyzer failed): the previous cache stays"
+            exit 0
+          fi
+          save() {
+            printf '%s' "$OCI_PASSWORD" | sudo docker login oci.4kq.net -u "$OCI_USERNAME" --password-stdin &&
+              tar -cf - apps/api/deps apps/api/_build -C "$HOME" $(cd "$HOME" && ls -d .mix/dialyxir_*) |
+                sudo docker import - "$CACHE_IMAGE" > /dev/null &&
+              sudo docker push -q "$CACHE_IMAGE"
+          }
+          save && echo "Saved $CACHE_IMAGE" || echo "::warning::Build cache not saved"
+          sudo docker rmi "$CACHE_IMAGE" > /dev/null 2>&1 || true
+          sudo docker logout oci.4kq.net > /dev/null 2>&1 || true
       # Most of the suite is synchronous (one test at a time, about 18 of its
       # 20 minutes), so it runs as three partitions side by side, each against
       # its own Postgres. Three, not four: the smaller runner nodes have 8
@@ -282,28 +303,23 @@ jobs:
     steps:
       - name: Check out code
         uses: actions/checkout@v4
-      - name: Create Kubeconfig
-        run: |
-          mkdir $HOME/.kube
-          echo "${{ secrets.KUBECONFIG_BUILDX }}" > $HOME/.kube/config
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
-        with:
-          driver: kubernetes
-          driver-opts: namespace=tenant-4kq-gitea-runner-containers
-      - name: Login to Docker Registry
-        uses: docker/login-action@v3
-        with:
-          registry: oci.4kq.net
-          # Per-repository robot for the proj-palee_palee Harbor project,
-          # provisioned (and rotated on rename) by gitea-infratools.
-          username: ${{ secrets.OCI_USERNAME }}
-          password: ${{ secrets.OCI_PASSWORD }}
+      # The shared docker-build action: buildx on the runner's Docker daemon,
+      # with the layer cache kept in the registry (<image>-buildcache), so any
+      # runner reuses it. An image whose app did not change is not rebuilt, and
+      # an API build whose mix.lock did not change skips compiling the deps.
+      # The registry login uses the per-repository robot for the
+      # proj-palee_palee Harbor project, provisioned (and rotated on rename) by
+      # gitea-infratools.
       - name: Build and push
-        uses: docker/build-push-action@v4
+        uses: http://gitea-http-internal.tenant-4kq.svc.cluster.local:3000/athalabs/actions/docker-build@main
         with:
           context: ${{ matrix.context }}
-          push: true
+          # Its own builder, not the one every repository on the runner
+          # shares: the web build keeps webpack's cache in a cache mount,
+          # which belongs to the builder.
+          builder: palee
+          username: ${{ secrets.OCI_USERNAME }}
+          password: ${{ secrets.OCI_PASSWORD }}
           tags: |
             oci.4kq.net/proj-palee_palee/${{ matrix.image }}:${{ github.sha }}
             oci.4kq.net/proj-palee_palee/${{ matrix.image }}:${{ needs.version.outputs.tag }}
