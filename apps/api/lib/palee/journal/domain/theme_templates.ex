@@ -16,7 +16,8 @@ defmodule Palee.Journal.Domain.ThemeTemplates do
   (motivation and goals) and `season` (a time of year).
 
   Wording is gender-neutral wherever the language allows (ANR's members are
-  every gender): no «φρέσκο», «ο πρώτος», «κάνε του tag».
+  every gender): no «φρέσκο», «ο πρώτος», «κάνε του tag». Texts never ask for
+  something the app cannot do (there is no @mention / tagging of accounts).
   """
 
   @locales ~w(en el ar ru de es pt-PT he it bg nl fr)
@@ -254,18 +255,19 @@ defmodule Palee.Journal.Domain.ThemeTemplates do
         "fr" => "Ta team d'entraînement"
       },
       prompt: %{
-        "en" => "Who keeps you going? Tag them and say thanks.",
-        "el" => "Ποιος ή ποια σε σπρώχνει να συνεχίσεις; Κάνε tag και πες ένα ευχαριστώ.",
-        "ar" => "من يدفعك للاستمرار؟ أشر إليه وقل شكرًا.",
-        "ru" => "Кто не даёт тебе сдаться? Отметь этого человека и скажи спасибо.",
-        "de" => "Wer hält dich am Laufen? Markier die Person und sag danke.",
-        "es" => "¿Quién te empuja a seguir? Etiqueta a esa persona y dale las gracias.",
-        "pt-PT" => "Quem te faz continuar? Identifica essa pessoa e agradece-lhe.",
-        "he" => "מי דוחף אותך להמשיך? תייג ותגיד תודה.",
-        "it" => "Chi ti spinge ad andare avanti? Tagga quella persona e dille grazie.",
-        "bg" => "Кой те кара да продължаваш? Отбележи човека и кажи благодаря.",
-        "nl" => "Wie houdt je gaande? Tag die persoon en zeg bedankt.",
-        "fr" => "Qui te pousse à continuer ? Identifie cette personne et dis-lui merci."
+        "en" => "Who keeps you going? Say their name here and thank them.",
+        "el" =>
+          "Ποιος ή ποια σε σπρώχνει να συνεχίσεις; Γράψε το όνομα εδώ και πες ένα ευχαριστώ.",
+        "ar" => "من يدفعك للاستمرار؟ اكتب اسمه هنا وقل شكرًا.",
+        "ru" => "Кто не даёт тебе сдаться? Напиши здесь имя и скажи спасибо.",
+        "de" => "Wer hält dich am Laufen? Schreib den Namen hier und sag danke.",
+        "es" => "¿Quién te empuja a seguir? Escribe aquí su nombre y dale las gracias.",
+        "pt-PT" => "Quem te faz continuar? Escreve aqui o nome e agradece.",
+        "he" => "מי דוחף אותך להמשיך? כתוב כאן את השם ותגיד תודה.",
+        "it" => "Chi ti spinge ad andare avanti? Scrivi qui il nome e di' grazie.",
+        "bg" => "Кой те кара да продължаваш? Напиши името тук и кажи благодаря.",
+        "nl" => "Wie houdt je gaande? Schrijf hier de naam en zeg bedankt.",
+        "fr" => "Qui te pousse à continuer ? Écris son nom ici et dis merci."
       }
     },
     %{
