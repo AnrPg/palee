@@ -79,7 +79,7 @@ export function OpenClubsTab() {
                   <span className="block font-bold" style={{ color: "var(--text)" }}>{club.name}</span>
                   <span className="block text-xs" style={{ color: "var(--dim)" }}>
                     {[
-                      t("members", { count: club.member_count }),
+                      t("members", { count: club.member_count ?? 0 }),
                       club.join_policy === "approval" ? t("clubApproval") : t("clubOpen"),
                       club.request_count ? t("requests", { count: club.request_count }) : null,
                     ]

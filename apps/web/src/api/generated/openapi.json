@@ -4780,6 +4780,9 @@
                 "type": "string"
               },
               "member_count": {
+                "description": "ADR-990: active members. Null for people outside the box's staff while the box hides its member count (ADR-890).",
+                "minimum": 0,
+                "nullable": true,
                 "type": "integer"
               },
               "members": {
@@ -5025,6 +5028,9 @@
                       "type": "string"
                     },
                     "member_count": {
+                      "description": "ADR-990: active members. Null for people outside the box's staff while the box hides its member count (ADR-890).",
+                      "minimum": 0,
+                      "nullable": true,
                       "type": "integer"
                     },
                     "members": {
@@ -7405,6 +7411,9 @@
                           "type": "string"
                         },
                         "member_count": {
+                          "description": "ADR-990: active members. Null for people outside the box's staff while the box hides its member count (ADR-890).",
+                          "minimum": 0,
+                          "nullable": true,
                           "type": "integer"
                         },
                         "members": {
@@ -11679,6 +11688,9 @@
                               "type": "string"
                             },
                             "member_count": {
+                              "description": "ADR-990: active members. Null for people outside the box's staff while the box hides its member count (ADR-890).",
+                              "minimum": 0,
+                              "nullable": true,
                               "type": "integer"
                             },
                             "members": {
@@ -13689,6 +13701,9 @@
                           "type": "string"
                         },
                         "member_count": {
+                          "description": "ADR-990: active members. Null for people outside the box's staff while the box hides its member count (ADR-890).",
+                          "minimum": 0,
+                          "nullable": true,
                           "type": "integer"
                         },
                         "members": {
@@ -35792,6 +35807,9 @@
                   "type": "string"
                 },
                 "member_count": {
+                  "description": "ADR-990: active members. Null for people outside the box's staff while the box hides its member count (ADR-890).",
+                  "minimum": 0,
+                  "nullable": true,
                   "type": "integer"
                 },
                 "members": {
@@ -44532,6 +44550,9 @@
             "type": "string"
           },
           "member_count": {
+            "description": "ADR-990: active members. Null for people outside the box's staff while the box hides its member count (ADR-890).",
+            "minimum": 0,
+            "nullable": true,
             "type": "integer"
           },
           "members": {
@@ -44791,6 +44812,9 @@
                 "type": "string"
               },
               "member_count": {
+                "description": "ADR-990: active members. Null for people outside the box's staff while the box hides its member count (ADR-890).",
+                "minimum": 0,
+                "nullable": true,
                 "type": "integer"
               },
               "members": {
@@ -45055,6 +45079,9 @@
                   "type": "string"
                 },
                 "member_count": {
+                  "description": "ADR-990: active members. Null for people outside the box's staff while the box hides its member count (ADR-890).",
+                  "minimum": 0,
+                  "nullable": true,
                   "type": "integer"
                 },
                 "members": {
@@ -94491,6 +94518,9 @@
                   "type": "string"
                 },
                 "member_count": {
+                  "description": "ADR-990: active members. Null for people outside the box's staff while the box hides its member count (ADR-890).",
+                  "minimum": 0,
+                  "nullable": true,
                   "type": "integer"
                 },
                 "members": {
@@ -136504,6 +136534,9 @@
                                         "type": "string"
                                       },
                                       "member_count": {
+                                        "description": "ADR-990: active members. Null for people outside the box's staff while the box hides its member count (ADR-890).",
+                                        "minimum": 0,
+                                        "nullable": true,
                                         "type": "integer"
                                       },
                                       "members": {
@@ -139269,6 +139302,9 @@
                                     "type": "string"
                                   },
                                   "member_count": {
+                                    "description": "ADR-990: active members. Null for people outside the box's staff while the box hides its member count (ADR-890).",
+                                    "minimum": 0,
+                                    "nullable": true,
                                     "type": "integer"
                                   },
                                   "members": {
@@ -167238,6 +167274,9 @@
                             "type": "string"
                           },
                           "member_count": {
+                            "description": "ADR-990: active members. Null for people outside the box's staff while the box hides its member count (ADR-890).",
+                            "minimum": 0,
+                            "nullable": true,
                             "type": "integer"
                           },
                           "members": {
@@ -192184,6 +192223,9 @@
                           "type": "string"
                         },
                         "member_count": {
+                          "description": "ADR-990: active members. Null for people outside the box's staff while the box hides its member count (ADR-890).",
+                          "minimum": 0,
+                          "nullable": true,
                           "type": "integer"
                         },
                         "members": {
@@ -192454,6 +192496,9 @@
                           "type": "string"
                         },
                         "member_count": {
+                          "description": "ADR-990: active members. Null for people outside the box's staff while the box hides its member count (ADR-890).",
+                          "minimum": 0,
+                          "nullable": true,
                           "type": "integer"
                         },
                         "members": {
@@ -192722,6 +192767,9 @@
                           "type": "string"
                         },
                         "member_count": {
+                          "description": "ADR-990: active members. Null for people outside the box's staff while the box hides its member count (ADR-890).",
+                          "minimum": 0,
+                          "nullable": true,
                           "type": "integer"
                         },
                         "members": {
@@ -233802,6 +233850,9 @@
                             "type": "string"
                           },
                           "member_count": {
+                            "description": "ADR-990: active members. Null for people outside the box's staff while the box hides its member count (ADR-890).",
+                            "minimum": 0,
+                            "nullable": true,
                             "type": "integer"
                           },
                           "members": {
@@ -234100,6 +234151,9 @@
                           "type": "string"
                         },
                         "member_count": {
+                          "description": "ADR-990: active members. Null for people outside the box's staff while the box hides its member count (ADR-890).",
+                          "minimum": 0,
+                          "nullable": true,
                           "type": "integer"
                         },
                         "members": {
@@ -234370,6 +234424,9 @@
                           "type": "string"
                         },
                         "member_count": {
+                          "description": "ADR-990: active members. Null for people outside the box's staff while the box hides its member count (ADR-890).",
+                          "minimum": 0,
+                          "nullable": true,
                           "type": "integer"
                         },
                         "members": {
@@ -234673,6 +234730,9 @@
                           "type": "string"
                         },
                         "member_count": {
+                          "description": "ADR-990: active members. Null for people outside the box's staff while the box hides its member count (ADR-890).",
+                          "minimum": 0,
+                          "nullable": true,
                           "type": "integer"
                         },
                         "members": {
@@ -235004,6 +235064,9 @@
                           "type": "string"
                         },
                         "member_count": {
+                          "description": "ADR-990: active members. Null for people outside the box's staff while the box hides its member count (ADR-890).",
+                          "minimum": 0,
+                          "nullable": true,
                           "type": "integer"
                         },
                         "members": {
@@ -235302,6 +235365,9 @@
                           "type": "string"
                         },
                         "member_count": {
+                          "description": "ADR-990: active members. Null for people outside the box's staff while the box hides its member count (ADR-890).",
+                          "minimum": 0,
+                          "nullable": true,
                           "type": "integer"
                         },
                         "members": {
@@ -469134,6 +469200,9 @@
                             "type": "string"
                           },
                           "member_count": {
+                            "description": "ADR-990: active members. Null for people outside the box's staff while the box hides its member count (ADR-890).",
+                            "minimum": 0,
+                            "nullable": true,
                             "type": "integer"
                           },
                           "members": {

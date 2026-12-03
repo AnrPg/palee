@@ -225,7 +225,7 @@ export function OpenClubRow({ club, detail }: { club: OpenClub; detail?: string 
         <Link href={`/clubs/${club.id}`} className="min-w-0 grow">
           <span className="block truncate font-bold" style={{ color: "var(--text)" }}>{club.name}</span>
           <span className="block truncate text-xs" style={{ color: "var(--dim)" }}>
-            {[club.box?.name, t("clubMembers", { count: club.member_count }), detail].filter(Boolean).join(" · ")}
+            {[club.box?.name, typeof club.member_count === "number" ? t("clubMembers", { count: club.member_count }) : null, detail].filter(Boolean).join(" · ")}
           </span>
         </Link>
         {club.membership === "member" || club.role === "staff" ? (

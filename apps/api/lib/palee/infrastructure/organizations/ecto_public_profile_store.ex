@@ -150,6 +150,20 @@ defmodule Palee.Infrastructure.Organizations.EctoPublicProfileStore do
     end
   end
 
+  @impl true
+  def member_count_shown_ids(organization_ids) do
+    case organization_ids |> Enum.flat_map(&dump_uuid/1) |> Enum.uniq() do
+      [] ->
+        MapSet.new()
+
+      ids ->
+        %{rows: rows} =
+          Repo.query!("SELECT palee_member_count_shown_ids($1)", [ids])
+
+        MapSet.new(rows, fn [id] -> Ecto.UUID.load!(id) end)
+    end
+  end
+
   defp dump_uuid(id) do
     case Ecto.UUID.dump(id) do
       {:ok, binary} -> [binary]

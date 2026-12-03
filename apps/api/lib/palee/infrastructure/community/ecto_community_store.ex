@@ -365,6 +365,27 @@ defmodule Palee.Infrastructure.Community.EctoCommunityStore do
   end
 
   @impl true
+  def staff_open_club_counts(_context, []), do: %{}
+
+  def staff_open_club_counts(_context, ids) do
+    counted =
+      ClubMembership
+      |> where([m], m.club_id in ^ids and m.status in ["active", "pending"])
+      |> group_by([m], [m.club_id, m.status])
+      |> select([m], {{m.club_id, m.status}, count(m.user_id)})
+      |> Repo.all()
+      |> Map.new()
+
+    Map.new(ids, fn id ->
+      {id,
+       %{
+         active: Map.get(counted, {id, "active"}, 0),
+         pending: Map.get(counted, {id, "pending"}, 0)
+       }}
+    end)
+  end
+
+  @impl true
   def club_memberships_of(_context, user_id) do
     ClubMembership
     |> join(:inner, [m], c in Club, on: c.id == m.club_id)

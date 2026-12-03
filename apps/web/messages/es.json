@@ -22840,9 +22840,9 @@
     "title": "Página pública",
     "description": "Lo que ven los visitantes en tu página pública y tus tarjetas",
     "showMemberCount": "Mostrar el número de miembros del box",
-    "showMemberCountHint": "El número aparece en la página pública del box, en sus tarjetas en la búsqueda y en Cerca de mí, y dentro de la app en Miembros del club. Desactivado, no aparece en ningún sitio. El staff y los invitados no cuentan.",
+    "showMemberCountHint": "El número aparece en la página pública del box, en sus tarjetas en la búsqueda y en Cerca de mí, y dentro de la app en Miembros del club y en sus clubs abiertos. Desactivado, no aparece en ningún sitio. El staff y los invitados no cuentan.",
     "showClientCount": "Mostrar el número de clientes",
-    "showClientCountHint": "El número aparece en tu página pública, en tus tarjetas en la búsqueda y en Cerca de mí, y dentro de la app en Miembros de tu club. Desactivado, no aparece en ningún sitio. Cuentan todos tus clientes, presenciales y online."
+    "showClientCountHint": "El número aparece en tu página pública, en tus tarjetas en la búsqueda y en Cerca de mí, y dentro de la app en Miembros de tu club y en tus clubs abiertos. Desactivado, no aparece en ningún sitio. Cuentan todos tus clientes, presenciales y online."
   },
   "WodArchive": {
     "title": "Archivo de WOD",

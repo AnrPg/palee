@@ -23619,7 +23619,8 @@ export interface components {
                 id: string;
                 /** @enum {string} */
                 join_policy: "open" | "approval";
-                member_count: number;
+                /** @description ADR-990: active members. Null for people outside the box's staff while the box hides its member count (ADR-890). */
+                member_count: number | null;
                 members?: {
                     /** CommunityAuthor */
                     person: {
@@ -23692,7 +23693,8 @@ export interface components {
                     id: string;
                     /** @enum {string} */
                     join_policy: "open" | "approval";
-                    member_count: number;
+                    /** @description ADR-990: active members. Null for people outside the box's staff while the box hides its member count (ADR-890). */
+                    member_count: number | null;
                     members?: {
                         /** CommunityAuthor */
                         person: {
@@ -24470,7 +24472,8 @@ export interface components {
                     id: string;
                     /** @enum {string} */
                     join_policy: "open" | "approval";
-                    member_count: number;
+                    /** @description ADR-990: active members. Null for people outside the box's staff while the box hides its member count (ADR-890). */
+                    member_count: number | null;
                     members?: {
                         /** CommunityAuthor */
                         person: {
@@ -25820,7 +25823,8 @@ export interface components {
                             id: string;
                             /** @enum {string} */
                             join_policy: "open" | "approval";
-                            member_count: number;
+                            /** @description ADR-990: active members. Null for people outside the box's staff while the box hides its member count (ADR-890). */
+                            member_count: number | null;
                             members?: {
                                 /** CommunityAuthor */
                                 person: {
@@ -26473,7 +26477,8 @@ export interface components {
                         id: string;
                         /** @enum {string} */
                         join_policy: "open" | "approval";
-                        member_count: number;
+                        /** @description ADR-990: active members. Null for people outside the box's staff while the box hides its member count (ADR-890). */
+                        member_count: number | null;
                         members?: {
                             /** CommunityAuthor */
                             person: {
@@ -33075,7 +33080,8 @@ export interface components {
                 id: string;
                 /** @enum {string} */
                 join_policy: "open" | "approval";
-                member_count: number;
+                /** @description ADR-990: active members. Null for people outside the box's staff while the box hides its member count (ADR-890). */
+                member_count: number | null;
                 members?: {
                     /** CommunityAuthor */
                     person: {
@@ -35981,7 +35987,8 @@ export interface components {
             id: string;
             /** @enum {string} */
             join_policy: "open" | "approval";
-            member_count: number;
+            /** @description ADR-990: active members. Null for people outside the box's staff while the box hides its member count (ADR-890). */
+            member_count: number | null;
             members?: {
                 /** CommunityAuthor */
                 person: {
@@ -36059,7 +36066,8 @@ export interface components {
                 id: string;
                 /** @enum {string} */
                 join_policy: "open" | "approval";
-                member_count: number;
+                /** @description ADR-990: active members. Null for people outside the box's staff while the box hides its member count (ADR-890). */
+                member_count: number | null;
                 members?: {
                     /** CommunityAuthor */
                     person: {
@@ -36137,7 +36145,8 @@ export interface components {
                 id: string;
                 /** @enum {string} */
                 join_policy: "open" | "approval";
-                member_count: number;
+                /** @description ADR-990: active members. Null for people outside the box's staff while the box hides its member count (ADR-890). */
+                member_count: number | null;
                 members?: {
                     /** CommunityAuthor */
                     person: {
@@ -50748,7 +50757,8 @@ export interface components {
                 id: string;
                 /** @enum {string} */
                 join_policy: "open" | "approval";
-                member_count: number;
+                /** @description ADR-990: active members. Null for people outside the box's staff while the box hides its member count (ADR-890). */
+                member_count: number | null;
                 members?: {
                     /** CommunityAuthor */
                     person: {
@@ -63297,7 +63307,8 @@ export interface operations {
                                         id: string;
                                         /** @enum {string} */
                                         join_policy: "open" | "approval";
-                                        member_count: number;
+                                        /** @description ADR-990: active members. Null for people outside the box's staff while the box hides its member count (ADR-890). */
+                                        member_count: number | null;
                                         members?: {
                                             /** CommunityAuthor */
                                             person: {
@@ -64206,7 +64217,8 @@ export interface operations {
                                 id: string;
                                 /** @enum {string} */
                                 join_policy: "open" | "approval";
-                                member_count: number;
+                                /** @description ADR-990: active members. Null for people outside the box's staff while the box hides its member count (ADR-890). */
+                                member_count: number | null;
                                 members?: {
                                     /** CommunityAuthor */
                                     person: {
@@ -75179,7 +75191,8 @@ export interface operations {
                             id: string;
                             /** @enum {string} */
                             join_policy: "open" | "approval";
-                            member_count: number;
+                            /** @description ADR-990: active members. Null for people outside the box's staff while the box hides its member count (ADR-890). */
+                            member_count: number | null;
                             members?: {
                                 /** CommunityAuthor */
                                 person: {
@@ -84700,7 +84713,8 @@ export interface operations {
                             id: string;
                             /** @enum {string} */
                             join_policy: "open" | "approval";
-                            member_count: number;
+                            /** @description ADR-990: active members. Null for people outside the box's staff while the box hides its member count (ADR-890). */
+                            member_count: number | null;
                             members?: {
                                 /** CommunityAuthor */
                                 person: {
@@ -84790,7 +84804,8 @@ export interface operations {
                             id: string;
                             /** @enum {string} */
                             join_policy: "open" | "approval";
-                            member_count: number;
+                            /** @description ADR-990: active members. Null for people outside the box's staff while the box hides its member count (ADR-890). */
+                            member_count: number | null;
                             members?: {
                                 /** CommunityAuthor */
                                 person: {
@@ -84880,7 +84895,8 @@ export interface operations {
                             id: string;
                             /** @enum {string} */
                             join_policy: "open" | "approval";
-                            member_count: number;
+                            /** @description ADR-990: active members. Null for people outside the box's staff while the box hides its member count (ADR-890). */
+                            member_count: number | null;
                             members?: {
                                 /** CommunityAuthor */
                                 person: {
@@ -100115,7 +100131,8 @@ export interface operations {
                             id: string;
                             /** @enum {string} */
                             join_policy: "open" | "approval";
-                            member_count: number;
+                            /** @description ADR-990: active members. Null for people outside the box's staff while the box hides its member count (ADR-890). */
+                            member_count: number | null;
                             members?: {
                                 /** CommunityAuthor */
                                 person: {
@@ -100214,7 +100231,8 @@ export interface operations {
                             id: string;
                             /** @enum {string} */
                             join_policy: "open" | "approval";
-                            member_count: number;
+                            /** @description ADR-990: active members. Null for people outside the box's staff while the box hides its member count (ADR-890). */
+                            member_count: number | null;
                             members?: {
                                 /** CommunityAuthor */
                                 person: {
@@ -100304,7 +100322,8 @@ export interface operations {
                             id: string;
                             /** @enum {string} */
                             join_policy: "open" | "approval";
-                            member_count: number;
+                            /** @description ADR-990: active members. Null for people outside the box's staff while the box hides its member count (ADR-890). */
+                            member_count: number | null;
                             members?: {
                                 /** CommunityAuthor */
                                 person: {
@@ -100405,7 +100424,8 @@ export interface operations {
                             id: string;
                             /** @enum {string} */
                             join_policy: "open" | "approval";
-                            member_count: number;
+                            /** @description ADR-990: active members. Null for people outside the box's staff while the box hides its member count (ADR-890). */
+                            member_count: number | null;
                             members?: {
                                 /** CommunityAuthor */
                                 person: {
@@ -100522,7 +100542,8 @@ export interface operations {
                             id: string;
                             /** @enum {string} */
                             join_policy: "open" | "approval";
-                            member_count: number;
+                            /** @description ADR-990: active members. Null for people outside the box's staff while the box hides its member count (ADR-890). */
+                            member_count: number | null;
                             members?: {
                                 /** CommunityAuthor */
                                 person: {
@@ -100619,7 +100640,8 @@ export interface operations {
                             id: string;
                             /** @enum {string} */
                             join_policy: "open" | "approval";
-                            member_count: number;
+                            /** @description ADR-990: active members. Null for people outside the box's staff while the box hides its member count (ADR-890). */
+                            member_count: number | null;
                             members?: {
                                 /** CommunityAuthor */
                                 person: {
@@ -179915,7 +179937,8 @@ export interface operations {
                             id: string;
                             /** @enum {string} */
                             join_policy: "open" | "approval";
-                            member_count: number;
+                            /** @description ADR-990: active members. Null for people outside the box's staff while the box hides its member count (ADR-890). */
+                            member_count: number | null;
                             members?: {
                                 /** CommunityAuthor */
                                 person: {

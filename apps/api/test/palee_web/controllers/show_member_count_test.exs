@@ -151,6 +151,88 @@ defmodule PaleeWeb.ShowMemberCountTest do
     assert is_integer(count) and count >= 1
   end
 
+  test "an open club's size hides with the box's member count, except for its staff", ctx do
+    %{organization: organization, owner: owner} =
+      business("Open Κάουντ #{System.unique_integer([:positive])}")
+
+    member = user_fixture()
+    join(organization, member, :member)
+    outsider = user_fixture()
+
+    staff_clubs = "/api/org/#{organization.slug}/admin/community/clubs"
+
+    %{"club" => %{"id" => club_id}} =
+      ctx.as.(owner)
+      |> post(staff_clubs, %{name: "Κάουντ runners", join_policy: "open"})
+      |> json_response(201)
+
+    %{"club" => %{"id" => empty_id}} =
+      ctx.as.(owner)
+      |> post(staff_clubs, %{name: "Κάουντ empty", join_policy: "open"})
+      |> json_response(201)
+
+    for person <- [member, outsider] do
+      ctx.as.(person) |> post("/api/me/open-clubs/#{club_id}/membership") |> json_response(200)
+    end
+
+    sizes = fn ->
+      shown = fn person ->
+        ctx.as.(person) |> get("/api/me/open-clubs/#{club_id}") |> json_response(200)
+      end
+
+      %{
+        member: shown.(member)["club"]["member_count"],
+        outsider: shown.(outsider)["club"]["member_count"],
+        discover:
+          ctx.as.(member)
+          |> get("/api/me/community/discover?q=runners")
+          |> json_response(200)
+          |> Map.fetch!("clubs")
+          |> Enum.map(& &1["member_count"]),
+        public_page:
+          organization
+          |> public_page()
+          |> Map.fetch!("open_clubs")
+          |> Map.new(&{&1["id"], &1["member_count"]}),
+        tab:
+          ctx.as.(outsider)
+          |> get("/api/me/clubs/#{club_id}/members")
+          |> json_response(200)
+          |> Map.fetch!("count"),
+        staff:
+          ctx.as.(owner)
+          |> get(staff_clubs)
+          |> json_response(200)
+          |> Map.fetch!("clubs")
+          |> Map.new(&{&1["id"], &1["member_count"]})
+      }
+    end
+
+    # Off (the default): no member-facing answer carries a size; staff keep theirs.
+    assert %{
+             member: nil,
+             outsider: nil,
+             discover: [nil],
+             public_page: %{^club_id => nil, ^empty_id => nil},
+             tab: nil,
+             staff: %{^club_id => 2, ^empty_id => 0}
+           } = sizes.()
+
+    ctx.as.(owner)
+    |> patch(settings_path(organization), %{public_page: %{show_member_count: true}})
+    |> json_response(200)
+
+    # On: everyone sees it, and an empty club says 0 rather than nothing.
+    assert %{
+             member: 2,
+             outsider: 2,
+             discover: [2],
+             public_page: %{^club_id => 2, ^empty_id => 0},
+             tab: 1,
+             staff: %{^club_id => 2, ^empty_id => 0}
+           } = sizes.()
+  end
+
   test "only staff who manage settings change it", ctx do
     %{organization: organization} = business("Άδεια Box #{System.unique_integer([:positive])}")
     member = user_fixture()

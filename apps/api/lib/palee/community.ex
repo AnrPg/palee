@@ -98,6 +98,7 @@ defmodule Palee.Community do
   defdelegate open_club_memberships_of(context, user_id), to: OpenClubs, as: :memberships_of
   defdelegate list_open_clubs(context, filter), to: OpenClubs, as: :list
   defdelegate open_club_member_counts(context, ids), to: OpenClubs, as: :member_counts
+  defdelegate staff_open_club_counts(context, ids), to: OpenClubs, as: :staff_counts
   defdelegate list_clubs_by_ids(context, ids), to: OpenClubs, as: :by_ids
   defdelegate open_club_role(gym_role, membership_status), to: ClubPolicy, as: :role
   def open_club_join_policies, do: ClubPolicy.join_policies()

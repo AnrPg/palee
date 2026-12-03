@@ -22840,9 +22840,9 @@
     "title": "Openbare pagina",
     "description": "Wat bezoekers zien op je openbare pagina en je kaarten",
     "showMemberCount": "Aantal boxleden tonen",
-    "showMemberCountHint": "Het aantal staat op de openbare pagina van de box, op haar kaarten in zoeken en In de buurt, en in de app bij Leden van de club. Uit, staat het nergens. Staff en gasten tellen niet mee.",
+    "showMemberCountHint": "Het aantal staat op de openbare pagina van de box, op haar kaarten in zoeken en In de buurt, en in de app bij Leden van de club en bij haar open clubs. Uit, staat het nergens. Staff en gasten tellen niet mee.",
     "showClientCount": "Aantal klanten tonen",
-    "showClientCountHint": "Het aantal staat op je openbare pagina, op je kaarten in zoeken en In de buurt, en in de app bij Leden van je club. Uit, staat het nergens. Al je klanten tellen mee, ter plaatse en online."
+    "showClientCountHint": "Het aantal staat op je openbare pagina, op je kaarten in zoeken en In de buurt, en in de app bij Leden van je club en bij je open clubs. Uit, staat het nergens. Al je klanten tellen mee, ter plaatse en online."
   },
   "WodArchive": {
     "title": "WOD-archief",

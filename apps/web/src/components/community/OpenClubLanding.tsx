@@ -65,7 +65,7 @@ function Landing({ club }: { club: OpenClub }) {
       ) : null}
       <HubCard>
         <p className="text-xs font-bold uppercase tracking-[0.18em]" style={{ color: "var(--dim)" }}>
-          {t("openClub")} · {t("clubMembers", { count: club.member_count })}
+          {[t("openClub"), typeof club.member_count === "number" ? t("clubMembers", { count: club.member_count }) : null].filter(Boolean).join(" · ")}
         </p>
         {club.box?.name ? (
           <p className="mt-1 text-sm" style={{ color: "var(--text-soft)" }}>

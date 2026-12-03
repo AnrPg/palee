@@ -5,9 +5,10 @@ defmodule Palee.Application.ClubMembers do
   active members; an open club's are its active memberships. Each row says
   whether the viewer follows that person.
 
-  ADR-890: a gym club's `count` is the business's member count, so it follows
-  the business's «Εμφάνιση αριθμού μελών» setting like every other place that
-  shows it: `nil` while the business keeps it hidden. Open clubs always count.
+  ADR-890/990: a club's `count` follows the «Εμφάνιση αριθμού μελών» setting
+  of the business that runs it: `nil` while the business keeps it hidden. A
+  gym club's count is the business's member count, and an open club's size
+  would give it away just as well, so both hide.
   """
 
   alias Palee.Application.{ClubScope, CommunityPeople}
@@ -38,7 +39,7 @@ defmodule Palee.Application.ClubMembers do
       {:ok,
        %{
          club_id: club.id,
-         count: if(count_shown?(context, club), do: length(rows)),
+         count: if(count_shown?(club), do: length(rows)),
          members: Enum.take(rows, @limit)
        }}
     end
@@ -59,10 +60,8 @@ defmodule Palee.Application.ClubMembers do
     |> Enum.map(& &1.user_id)
   end
 
-  defp count_shown?(context, %{kind: "gym"} = club),
-    do: Organizations.member_count_shown?(ClubScope.write_context(club, context))
-
-  defp count_shown?(_context, _club), do: true
+  defp count_shown?(%{organization_id: organization_id}),
+    do: Organizations.member_count_shown?(organization_id)
 
   defp matches?(_nickname, query) when query in [nil, ""], do: true
 
