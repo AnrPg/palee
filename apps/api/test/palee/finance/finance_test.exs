@@ -1,5 +1,5 @@
 defmodule Palee.FinanceTest do
-  use Palee.DataCase
+  use Palee.DataCase, async: true
 
   alias Palee.{Finance, Organizations}
   alias Palee.Finance.Domain.ExpiryWindow

@@ -1,5 +1,5 @@
 defmodule Palee.Application.TenantStaffRecipientsTest do
-  use Palee.DataCase, async: false
+  use Palee.DataCase, async: true
 
   import Palee.TestFixtures
 

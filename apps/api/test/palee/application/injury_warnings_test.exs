@@ -5,7 +5,7 @@ defmodule Palee.Application.InjuryWarningsTest do
   path, analytics segmentation and completion facts. Runs as the
   RLS-enforcing runtime role; fixtures model pre-existing data.
   """
-  use Palee.DataCase, async: false
+  use Palee.DataCase, async: true
 
   @moduletag :rls_enforced
 

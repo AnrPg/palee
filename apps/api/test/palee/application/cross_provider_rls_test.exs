@@ -7,7 +7,7 @@ defmodule Palee.Application.CrossProviderRLSTest do
   from that day while the member keeps the history, labelled former.
   """
 
-  use Palee.DataCase, async: false
+  use Palee.DataCase, async: true
 
   @moduletag :rls_enforced
 

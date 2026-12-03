@@ -1,6 +1,6 @@
 defmodule Palee.Application.EmailChangeTest do
   @moduledoc "ADR-207: an email change waits for its link; revert locks further changes."
-  use Palee.DataCase, async: false
+  use Palee.DataCase, async: true
   use Palee.EmailCase
 
   import Ecto.Query

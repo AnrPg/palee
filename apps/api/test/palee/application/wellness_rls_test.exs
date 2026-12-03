@@ -6,7 +6,7 @@ defmodule Palee.Application.WellnessRLSTest do
   preferences are the owner's alone.
   """
 
-  use Palee.DataCase, async: false
+  use Palee.DataCase, async: true
 
   @moduletag :rls_enforced
 

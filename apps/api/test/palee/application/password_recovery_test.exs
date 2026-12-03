@@ -1,5 +1,5 @@
 defmodule Palee.Application.PasswordRecoveryTest do
-  use Palee.DataCase, async: false
+  use Palee.DataCase, async: true
 
   import Palee.AnalyticsHelpers, only: [organization_fixture: 0, add_membership: 3]
 

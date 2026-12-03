@@ -4,7 +4,7 @@ defmodule Palee.Application.PersonalizedMemberProgrammingTest do
   Service calls run as the RLS-enforcing runtime role; fixtures model
   pre-existing data and run as the test superuser.
   """
-  use Palee.DataCase, async: false
+  use Palee.DataCase, async: true
 
   import Ecto.Query
   import Palee.DataCase, only: [with_runtime_role: 1]

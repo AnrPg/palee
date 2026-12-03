@@ -1,6 +1,6 @@
 defmodule Palee.Application.WorkoutGoalsTest do
   @moduledoc "ADR-163: WOD goal and «τι ένιωσες» use cases."
-  use Palee.DataCase, async: false
+  use Palee.DataCase, async: true
 
   import Ecto.Query
   import Palee.AnalyticsHelpers

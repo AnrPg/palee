@@ -5,7 +5,7 @@ defmodule Palee.Application.PRVisibilityRLSTest do
   the RLS-enforcing runtime role through the real application services.
   """
 
-  use Palee.DataCase, async: false
+  use Palee.DataCase, async: true
 
   @moduletag :rls_enforced
 

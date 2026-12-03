@@ -1,6 +1,6 @@
 defmodule Palee.Application.TrainingLogEntryTest do
   @moduledoc "ADR-118 integration tests: application services + Ecto store."
-  use Palee.DataCase, async: false
+  use Palee.DataCase, async: true
 
   import Ecto.Query
 
