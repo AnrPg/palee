@@ -314,6 +314,10 @@ jobs:
         uses: http://gitea-http-internal.tenant-4kq.svc.cluster.local:3000/athalabs/actions/docker-build@main
         with:
           context: ${{ matrix.context }}
+          # Its own builder, not the one every repository on the runner
+          # shares: the web build keeps webpack's cache in a cache mount,
+          # which belongs to the builder.
+          builder: palee
           username: ${{ secrets.OCI_USERNAME }}
           password: ${{ secrets.OCI_PASSWORD }}
           tags: |

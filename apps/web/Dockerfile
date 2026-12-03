@@ -24,7 +24,12 @@ ENV NEXT_PUBLIC_SUPPORT_EMAIL=${NEXT_PUBLIC_SUPPORT_EMAIL}
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 
-RUN npm run build && npm run check:browsers
+# webpack's persistent cache (.next/cache) is kept in a BuildKit cache mount:
+# the next build on the same builder recompiles only what changed, and the
+# cache stays out of the image layer, which made the layer slow to export.
+# The id is explicit because the CI builder is shared with other repositories,
+# and a mount without one is keyed by its path alone.
+RUN --mount=type=cache,id=palee-web-next-cache,target=/app/.next/cache npm run build && npm run check:browsers
 
 FROM node:22-alpine AS runner
 
