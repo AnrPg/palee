@@ -22949,7 +22949,7 @@
   "PlatformWeeklyThemes": {
     "back": "Platform",
     "title": "Weekthema's",
-    "intro": "Eén thema per week voor het Palee-tabblad van de Feed. Schrijf het in het Grieks en Engels; andere talen tonen het Engels. Begin met een sjabloon als je wilt.",
+    "intro": "Eén thema per week voor het Palee-tabblad van de Feed. Schrijf het in het Grieks en Engels. Een sjabloon brengt ook de andere talen mee; herschrijf je beide teksten, dan tonen de andere talen het Engels.",
     "weeks": "Volgende 12 weken",
     "weekOf": "Week van {date}",
     "noTheme": "Nog geen thema",
@@ -22969,6 +22969,7 @@
     "storyEl": "Het verhaal (Grieks)",
     "storyEn": "Het verhaal (Engels)",
     "storyHint": "Vraag het de atleet eerst. Het verhaal verschijnt alleen samen met een atleet.",
+    "storyFeat": "Vervang {placeholder} door wat de atleet deed, bv. „10 pull-ups”.",
     "error": "Niet opgeslagen. Probeer het opnieuw.",
     "saved": "Opgeslagen.",
     "saving": "Opslaan…",

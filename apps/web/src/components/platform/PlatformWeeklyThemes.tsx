@@ -17,9 +17,9 @@ import { useSession } from "@/components/session-provider";
 import { BackLink } from "@/components/ui/BackLink";
 import { ErrorNotice } from "@/components/ui/ErrorNotice";
 import { Select } from "@/components/ui/Select";
+import { FEAT, hasFeat, mergeTexts, type Texts } from "@/components/platform/weekly-theme-texts";
 
 type Templates = components["schemas"]["WeeklyThemeTemplates"];
-type Texts = Record<string, string>;
 
 const UUID = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
 const field = "w-full rounded-xl px-3 py-2 text-sm";
@@ -42,7 +42,20 @@ export function athleteIdFrom(value: string): string | null {
   return value.match(UUID)?.[0]?.toLowerCase() ?? null;
 }
 
-type Draft = { starts_on: string; title_el: string; title_en: string; prompt_el: string; prompt_en: string; athlete: string; story_el: string; story_en: string };
+/** Where a field's other locales come from: the picked template or the saved week (null: written from scratch). */
+type Sources = { title: Texts | null; prompt: Texts | null; story: Texts | null };
+
+type Draft = {
+  starts_on: string;
+  title_el: string;
+  title_en: string;
+  prompt_el: string;
+  prompt_en: string;
+  athlete: string;
+  story_el: string;
+  story_en: string;
+  sources: Sources;
+};
 
 function utcDay(iso: string): Date {
   const [year, month, day] = iso.split("-").map(Number);
@@ -50,7 +63,17 @@ function utcDay(iso: string): Date {
 }
 
 function emptyDraft(starts_on: string): Draft {
-  return { starts_on, title_el: "", title_en: "", prompt_el: "", prompt_en: "", athlete: "", story_el: "", story_en: "" };
+  return {
+    starts_on,
+    title_el: "",
+    title_en: "",
+    prompt_el: "",
+    prompt_en: "",
+    athlete: "",
+    story_el: "",
+    story_en: "",
+    sources: { title: null, prompt: null, story: null },
+  };
 }
 
 function draftOf(theme: AdminWeeklyTheme): Draft {
@@ -66,19 +89,29 @@ function draftOf(theme: AdminWeeklyTheme): Draft {
     athlete: theme.athlete_user_id ?? "",
     story_el: story.el ?? "",
     story_en: story.en ?? "",
+    sources: { title, prompt, story: theme.athlete_story ? story : null },
   };
 }
 
-function texts(el: string, en: string): Texts {
-  return Object.fromEntries(Object.entries({ el: el.trim(), en: en.trim() }).filter(([, value]) => value !== ""));
+/** The week to save: Greek and English as typed, the other locales kept from the source (weekly-theme-texts). */
+export function themeToSave(draft: Draft, athleteId: string | null) {
+  const story = mergeTexts(draft.story_el, draft.story_en, draft.sources.story);
+  return {
+    starts_on: draft.starts_on,
+    title: mergeTexts(draft.title_el, draft.title_en, draft.sources.title),
+    prompt: mergeTexts(draft.prompt_el, draft.prompt_en, draft.sources.prompt),
+    athlete_user_id: athleteId,
+    athlete_story: athleteId && Object.keys(story).length > 0 ? story : null,
+  };
 }
 
 /**
  * ADR-1000: the Palee team's weekly themes for the Feed's «Palee» tier. A
- * week (from its Monday) has a title and a prompt in Greek and English
- * (other languages read English) and, optionally, an athlete of the week
- * with their story. Start from a template or write one; the same Monday
- * replaces that week.
+ * week (from its Monday) has a title and a prompt in every app locale the
+ * team has: Greek and English are edited here, a template or the saved week
+ * brings the rest (missing ones read English) and, optionally, an athlete
+ * of the week with their story. Start from a template or write one; the
+ * same Monday replaces that week.
  */
 export function PlatformWeeklyThemes() {
   const t = useTranslations("PlatformWeeklyThemes");
@@ -102,17 +135,7 @@ export function PlatformWeeklyThemes() {
   });
 
   const save = useMutation({
-    mutationFn: () => {
-      const athlete = athleteIdFrom(draft.athlete);
-      const story = texts(draft.story_el, draft.story_en);
-      return saveAdminWeeklyTheme(token!, {
-        starts_on: draft.starts_on,
-        title: texts(draft.title_el, draft.title_en),
-        prompt: texts(draft.prompt_el, draft.prompt_en),
-        athlete_user_id: athlete,
-        athlete_story: athlete && Object.keys(story).length > 0 ? story : null,
-      });
-    },
+    mutationFn: () => saveAdminWeeklyTheme(token!, themeToSave(draft, athleteIdFrom(draft.athlete))),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ADMIN_WEEKLY_THEMES_KEY }),
   });
   const remove = useMutation({
@@ -123,12 +146,14 @@ export function PlatformWeeklyThemes() {
   const byMonday = new Map((themes.data ?? []).map((theme) => [theme.starts_on, theme]));
   const set = (key: keyof Draft) => (event: { target: { value: string } }) =>
     setDraft((current) => ({ ...current, [key]: event.target.value }));
+  const storyNeedsFeat = athleteIdFrom(draft.athlete) !== null && (hasFeat(draft.story_el) || hasFeat(draft.story_en));
   const canSave =
     Boolean(token) &&
     !save.isPending &&
     (draft.title_el.trim() || draft.title_en.trim()) !== "" &&
     (draft.prompt_el.trim() || draft.prompt_en.trim()) !== "" &&
-    (draft.athlete.trim() === "" || athleteIdFrom(draft.athlete) !== null);
+    (draft.athlete.trim() === "" || athleteIdFrom(draft.athlete) !== null) &&
+    !storyNeedsFeat;
   const weekLabel = (iso: string) =>
     new Intl.DateTimeFormat(locale, { day: "numeric", month: "long", timeZone: "UTC" }).format(utcDay(iso));
 
@@ -213,6 +238,7 @@ export function PlatformWeeklyThemes() {
                       title_en: (template.title as Texts).en ?? "",
                       prompt_el: (template.prompt as Texts).el ?? "",
                       prompt_en: (template.prompt as Texts).en ?? "",
+                      sources: { ...current.sources, title: template.title as Texts, prompt: template.prompt as Texts },
                     }))
                   }
                   className="rounded-full px-3 py-1.5 text-xs font-semibold"
@@ -250,6 +276,7 @@ export function PlatformWeeklyThemes() {
                       ...current,
                       story_el: (story.story as Texts).el ?? "",
                       story_en: (story.story as Texts).en ?? "",
+                      sources: { ...current.sources, story: story.story as Texts },
                     }))
                   }
                   className="rounded-full px-3 py-1.5 text-xs"
@@ -264,6 +291,9 @@ export function PlatformWeeklyThemes() {
             <textarea className={field} style={fieldStyle} value={draft.story_el} onChange={set("story_el")} maxLength={400} rows={2} placeholder={t("storyEl")} aria-label={t("storyEl")} />
             <textarea className={field} style={fieldStyle} value={draft.story_en} onChange={set("story_en")} maxLength={400} rows={2} placeholder={t("storyEn")} aria-label={t("storyEn")} />
           </div>
+          {storyNeedsFeat ? (
+            <p className="text-xs" style={{ color: "var(--danger)" }}>{t("storyFeat", { placeholder: FEAT })}</p>
+          ) : null}
           <p className="text-xs" style={{ color: "var(--dim)" }}>{t("storyHint")}</p>
         </div>
 
