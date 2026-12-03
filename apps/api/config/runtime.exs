@@ -2,6 +2,14 @@ import Config
 
 config :palee, :app_env, config_env()
 
+# The test pool scales with the machine's cores. Set here, at boot, and not in
+# config/test.exs: Mix compares the compile-time config with the one a build was
+# made with, and a core count in it made a build cached on an 8-core CI runner
+# recompile all of the app on the 12-core one.
+if config_env() == :test do
+  config :palee, Palee.Repo, pool_size: System.schedulers_online() * 2
+end
+
 # ADR-261: Palee's Stripe Connect platform (one-button connection of a
 # business's own Stripe account). Unset: businesses paste their own keys.
 stripe_connect =
