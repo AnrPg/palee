@@ -12,7 +12,7 @@ defmodule Palee.Application.AssignWorkoutToAthletes do
 
   alias Palee.Application.{
     AssignWorkout,
-    AuthorizeProgramming,
+    AuthorizeWodDelivery,
     FileWorkoutCopy,
     ListAthletes,
     WorkoutLibraryFolders
@@ -24,8 +24,14 @@ defmodule Palee.Application.AssignWorkoutToAthletes do
 
     with false <- class_variant?(params),
          {:ok, athletes} <- tenant_athletes(context, athlete_ids),
-         # ADR-225: before any copy is filed, so a refusal leaves no orphan.
-         :ok <- AuthorizeProgramming.call(context, Enum.map(athletes, & &1.id)) do
+         # ADR-998: the one WOD rule, before any copy is filed, so a refusal
+         # leaves no orphan (each copy's assignment charges as usual).
+         {:ok, _grants} <-
+           AuthorizeWodDelivery.authorize(
+             context,
+             Enum.map(athletes, & &1.id),
+             value(params, :scheduled_for)
+           ) do
       assign_each(context, params, workout_id, athletes)
     else
       true ->

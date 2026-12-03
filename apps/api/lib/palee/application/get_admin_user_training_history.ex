@@ -41,14 +41,14 @@ defmodule Palee.Application.GetAdminUserTrainingHistory do
   end
 
   # Assignments are tenant data: read them in the dossier's tenant (ADR-133).
-  defp assigned_workouts(context, %{role: :athlete, id: id}) do
+  # ADR-998: every client's assigned WODs (members get personal ones too);
+  # the drill-down decides who is a client here, not the account role.
+  defp assigned_workouts(context, %{id: id}) do
     case GetCoachingAthleteDrillDown.call(context, id, %{}) do
       {:ok, %{drill_down: drill_down}} -> drill_down.assigned_workouts
       _ -> []
     end
   end
-
-  defp assigned_workouts(_context, _user), do: []
 
   defp execution_summary(execution) do
     %{

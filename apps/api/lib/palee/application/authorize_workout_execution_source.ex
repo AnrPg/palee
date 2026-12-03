@@ -59,7 +59,7 @@ defmodule Palee.Application.AuthorizeWorkoutExecutionSource do
     |> Organizations.list_memberships()
     |> Enum.any?(fn %{membership: membership, organization: organization} ->
       organization.id == organization_id and membership.status == :active and
-        membership.role in @self_selection_roles
+        Enum.any?(TenantAuthorization.roles(membership), &(&1 in @self_selection_roles))
     end)
   end
 

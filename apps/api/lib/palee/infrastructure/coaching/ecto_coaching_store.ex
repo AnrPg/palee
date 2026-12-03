@@ -56,7 +56,7 @@ defmodule Palee.Infrastructure.Coaching.EctoCoachingStore do
                FROM organization_memberships membership
                WHERE membership.organization_id = $1::uuid
                  AND membership.status = 'active'
-                 AND membership.role = 'athlete'
+                 AND 'athlete' = ANY(membership.roles)
                  AND membership.user_id = ANY($2::uuid[])
              ), recent AS (
                SELECT athlete.user_id,

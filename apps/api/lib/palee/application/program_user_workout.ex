@@ -22,11 +22,10 @@ defmodule Palee.Application.ProgramUserWorkout do
   class variants in `Variations for member/<nickname>` (still hidden from the
   shared library, ADR-125).
 
-  Athletes need online programming or personal training in the package
-  (ADR-225); a member's `personal` WOD (ADR-805) needs a class booked that
-  day or a class visit to use (`AuthorizeMemberDayWod`), else online
-  programming or personal training. Both are checked before the library copy
-  is made so a denial leaves no orphan. Changing a booked class's WOD (`class_workout`) programs
+  Athletes and a member's `personal` WOD follow the one WOD rule (ADR-998,
+  `AuthorizeWodDelivery`: online programming or personal training, or for a
+  member a class booked that day or a class visit), checked before the
+  library copy is made so a denial leaves no orphan. Changing a booked class's WOD (`class_workout`) programs
   the class, not the person, and is not checked.
 
   ADR-785 (ANR, 2026-11-28): a `class_variant` is part of the class, so it
@@ -41,14 +40,14 @@ defmodule Palee.Application.ProgramUserWorkout do
 
   alias Palee.Application.{
     AssignWorkout,
-    AuthorizeMemberDayWod,
-    AuthorizeProgramming,
+    AuthorizeWodDelivery,
     DuplicateWorkout,
     FileWorkoutCopy,
     WorkoutLibraryFolders
   }
 
   alias Palee.{Identity, Organizations, Scheduling, Workouts}
+  alias Palee.Organizations.Domain.TenantAuthorization
   alias Palee.Scheduling.Domain.ClassWorkouts
   alias Palee.Workouts.Domain.{AssignmentAudiencePolicy, ClassVariant}
 
@@ -77,14 +76,13 @@ defmodule Palee.Application.ProgramUserWorkout do
 
   defp programming_mode(_role, _params), do: {:error, :unsupported_role}
 
-  # ADR-225: checked before the library copy is made, so a refusal leaves no orphan.
-  defp validate_target(context, :athlete, %{id: athlete_id}, _params),
-    do: AuthorizeProgramming.call(context, [athlete_id])
-
-  # ADR-805: a member's own day WOD follows a booking's rules, not ADR-225.
-  defp validate_target(context, :personal, %{id: member_id}, params) do
-    with {:ok, _grant} <-
-           AuthorizeMemberDayWod.grant(context, member_id, value(params, :scheduled_for)),
+  # ADR-998: the one WOD rule (online programming, or a member's booked class
+  # or class visit), checked before the library copy is made so a refusal
+  # leaves no orphan.
+  defp validate_target(context, mode, %{id: person_id}, params)
+       when mode in [:athlete, :personal] do
+    with {:ok, _grants} <-
+           AuthorizeWodDelivery.authorize(context, [person_id], value(params, :scheduled_for)),
          do: :ok
   end
 
@@ -354,12 +352,22 @@ defmodule Palee.Application.ProgramUserWorkout do
       organization.id == organization_id and membership.status == :active
     end)
     |> case do
-      %{membership: %{role: role}} -> {:ok, role}
+      # ADR-997: from the role set; someone who is a member (also an
+      # athlete) gets the member's modes, an athlete only the athlete's.
+      %{membership: membership} -> client_mode_role(TenantAuthorization.roles(membership))
       _missing -> {:error, :unsupported_role}
     end
   end
 
   defp tenant_role(_context, _user_id), do: {:error, :organization_context_required}
+
+  defp client_mode_role(roles) do
+    cond do
+      :member in roles -> {:ok, :member}
+      :athlete in roles -> {:ok, :athlete}
+      true -> {:error, :unsupported_role}
+    end
+  end
 
   defp date(%Date{} = date), do: {:ok, date}
   defp date(value) when is_binary(value), do: Date.from_iso8601(value)

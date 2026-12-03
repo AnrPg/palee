@@ -22,6 +22,7 @@ defmodule Palee.Application.PlaceMemberInClass do
   freed place run only after the transaction commits.
   """
 
+  alias Palee.Organizations.Domain.TenantAuthorization
   alias Palee.Application.{ClassPlacementAccess, SubmitBooking, WithdrawBooking}
   alias Palee.{ActivityLog, Identity, Organizations, Scheduling}
   alias Palee.Scheduling.Domain.BookingPolicy
@@ -128,7 +129,7 @@ defmodule Palee.Application.PlaceMemberInClass do
       |> Organizations.list_memberships()
       |> Enum.any?(fn %{membership: membership, organization: organization} ->
         organization.id == organization_id and membership.status == :active and
-          membership.role == :member
+          :member in TenantAuthorization.roles(membership)
       end)
 
     if member?, do: :ok, else: {:error, :class_placement_requires_member}
