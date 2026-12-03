@@ -65,6 +65,13 @@ defmodule Palee.Workouts.Ports.WorkoutStore do
   @callback folder_contents(binary()) :: %{folders: [binary()], workouts: [binary()]}
   @doc "ADR-860: `id => %{folder_id, library_visibility, awaiting_filing}` of the given WODs."
   @callback library_places([binary()]) :: %{binary() => map()}
+  @doc """
+  The people of the given assignments, for naming their training chats:
+  `id => %{assigned_by_user_id, athlete_ids}` (archived athletes left out).
+  """
+  @callback assignment_people([binary()]) :: %{
+              binary() => %{assigned_by_user_id: binary() | nil, athlete_ids: [binary()]}
+            }
   @callback update_library_metadata(binary(), map()) :: {:ok, map()} | {:error, term()}
   @callback list_scale_levels() :: [map()]
   @callback replace_scale_levels([map()]) ::

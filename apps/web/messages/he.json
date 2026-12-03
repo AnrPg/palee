@@ -13179,6 +13179,7 @@
     "loading": "טוען הודעות…",
     "emptySegment": "אין כאן שיחות עדיין.",
     "workoutThread": "שיחת אימון",
+    "workoutThreadWith": "שיחת אימון עם {name}{others, plural, =0 {} one { ועוד 1} other { ועוד #}}",
     "classThread": "שיחת שיעור",
     "searchAtGym": "במכון שלך"
   },

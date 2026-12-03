@@ -13179,6 +13179,7 @@
     "loading": "Φόρτωση μηνυμάτων…",
     "emptySegment": "Δεν υπάρχουν συνομιλίες εδώ ακόμα.",
     "workoutThread": "Συνομιλία προπόνησης",
+    "workoutThreadWith": "Συνομιλία προπόνησης με {name}{others, plural, =0 {} one { και 1 ακόμα} other { και # ακόμα}}",
     "classThread": "Συνομιλία τμήματος",
     "searchAtGym": "Στο box σου"
   },

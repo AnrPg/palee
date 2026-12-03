@@ -370,6 +370,9 @@ defmodule Palee.Workouts do
   @doc "ADR-860: where WODs are in the library (folder, visibility, awaiting filing)."
   def library_places(context, ids), do: WorkoutStore.library_places(context, ids)
 
+  @doc "Who each assignment is between: `id => %{assigned_by_user_id, athlete_ids}`."
+  def assignment_people(context, ids), do: WorkoutStore.assignment_people(context, ids)
+
   def update_library_metadata(id, params),
     do: Palee.Workouts.WorkoutStore.update_library_metadata(id, params)
 

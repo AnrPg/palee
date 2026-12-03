@@ -13179,6 +13179,7 @@
     "loading": "Cargando mensajes…",
     "emptySegment": "Todavía no hay conversaciones aquí.",
     "workoutThread": "Conversación del entrenamiento",
+    "workoutThreadWith": "Conversación del entrenamiento con {name}{others, plural, =0 {} one { y 1 más} other { y # más}}",
     "classThread": "Conversación de la clase",
     "searchAtGym": "En tu box"
   },

@@ -641,6 +641,34 @@ defmodule Palee.Infrastructure.Workouts.EctoWorkoutStore do
   end
 
   @impl true
+  def assignment_people([]), do: %{}
+
+  def assignment_people(ids) do
+    AssignedWorkout
+    |> scoped_to_tenant()
+    |> where([assignment], assignment.id in ^ids)
+    |> join(:left, [assignment], link in AssignedWorkoutAthlete,
+      on:
+        link.assigned_workout_id == assignment.id and
+          (is_nil(link.athlete_status) or link.athlete_status != :archived)
+    )
+    |> order_by([_assignment, link], asc: link.inserted_at, asc: link.athlete_id)
+    |> select(
+      [assignment, link],
+      {assignment.id, assignment.assigned_by_user_id, link.athlete_id}
+    )
+    |> Repo.all()
+    |> Enum.group_by(fn {id, coach_id, _athlete_id} -> {id, coach_id} end, &elem(&1, 2))
+    |> Map.new(fn {{id, coach_id}, athlete_ids} ->
+      {id,
+       %{
+         assigned_by_user_id: coach_id,
+         athlete_ids: athlete_ids |> Enum.reject(&is_nil/1) |> Enum.uniq()
+       }}
+    end)
+  end
+
+  @impl true
   def update_library_metadata(id, params) do
     case MasterWorkout |> scoped_to_tenant() |> Repo.get(id) do
       nil ->

@@ -48,6 +48,7 @@ defmodule Palee.Application.AssignWorkout do
       when is_binary(organization_id) do
     assignee_ids = athlete_ids(params)
     source_slot_id = source_slot_id(params)
+    params = put_assigner(params, context)
 
     # ADR-186 §8: the programme is valid at the chosen branches, inside the
     # acting coach's own.
@@ -229,6 +230,15 @@ defmodule Palee.Application.AssignWorkout do
   end
 
   defp drop_keys(params, keys), do: Map.drop(params, keys)
+
+  # Who assigned it: the training chat names the coach for the athlete.
+  defp put_assigner(params, %{user_id: user_id}) when is_binary(user_id) do
+    if Map.get(params, :assigned_by_user_id, Map.get(params, "assigned_by_user_id")),
+      do: params,
+      else: Map.put(params, :assigned_by_user_id, user_id)
+  end
+
+  defp put_assigner(params, _context), do: params
 
   defp athlete_ids(params) do
     params

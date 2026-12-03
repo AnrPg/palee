@@ -13179,6 +13179,7 @@
     "loading": "جارٍ تحميل الرسائل…",
     "emptySegment": "لا توجد محادثات هنا بعد.",
     "workoutThread": "محادثة التمرين",
+    "workoutThreadWith": "محادثة التمرين مع {name}{others, plural, =0 {} one { وشخص آخر} two { وشخصان آخران} few { و# آخرين} many { و# آخرين} other { و# آخرين}}",
     "classThread": "محادثة الحصة",
     "searchAtGym": "في ناديك"
   },

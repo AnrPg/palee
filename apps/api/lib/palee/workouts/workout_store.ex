@@ -141,6 +141,9 @@ defmodule Palee.Workouts.WorkoutStore do
   def library_places(context, ids),
     do: within_tenant(context, fn -> adapter().library_places(ids) end)
 
+  def assignment_people(context, ids),
+    do: within_tenant(context, fn -> adapter().assignment_people(ids) end)
+
   def update_library_metadata(context, id, params),
     do: within_tenant(context, fn -> update_library_metadata(id, params) end)
 

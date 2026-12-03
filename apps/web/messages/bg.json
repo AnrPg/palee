@@ -13179,6 +13179,7 @@
     "loading": "Зареждане на съобщенията…",
     "emptySegment": "Все още няма разговори тук.",
     "workoutThread": "Разговор за тренировка",
+    "workoutThreadWith": "Разговор за тренировка с {name}{others, plural, =0 {} one { и още 1} other { и още #}}",
     "classThread": "Разговор за занятие",
     "searchAtGym": "Във вашата зала"
   },

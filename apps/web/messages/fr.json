@@ -13179,6 +13179,7 @@
     "loading": "Chargement des messages…",
     "emptySegment": "Aucune conversation ici pour l’instant.",
     "workoutThread": "Discussion de l’entraînement",
+    "workoutThreadWith": "Discussion de l’entraînement avec {name}{others, plural, =0 {} one { et 1 autre} other { et # autres}}",
     "classThread": "Discussion du cours",
     "searchAtGym": "Dans ta box"
   },
