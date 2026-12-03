@@ -140,6 +140,63 @@ defmodule PaleeWeb.MessagingControllerTest do
       |> json_response(403)
     end
 
+    test "a training chat names the coach for the athlete and the athlete for the coach",
+         %{conn: conn} do
+      admin = admin_fixture()
+      coach = user_fixture()
+      athlete = user_fixture(%{role: :athlete})
+
+      organization =
+        create_org_with_members([{admin, :owner}, {coach, :coach}, {athlete, :athlete}])
+
+      {:ok, context} = Organizations.resolve_tenant_context(admin, organization.slug)
+      workout = RepoContext.run(context, fn -> workout_fixture(admin) end)
+
+      {:ok, assigned} =
+        Palee.Workouts.assign_workout(context, %{
+          master_workout_id: workout.id,
+          athlete_ids: [athlete.id],
+          scheduled_for: Date.utc_today(),
+          assigned_by_user_id: coach.id
+        })
+
+      # Older assignments record no coach: whoever on the staff opened the chat stands in.
+      {:ok, unrecorded} =
+        Palee.Workouts.assign_workout(context, %{
+          master_workout_id: workout.id,
+          athlete_ids: [athlete.id],
+          scheduled_for: Date.add(Date.utc_today(), 1)
+        })
+
+      for assignment <- [assigned, unrecorded] do
+        conn
+        |> put_bearer_token(admin)
+        |> post("/api/org/#{organization.slug}/me/threads", %{
+          context_type: "assignment",
+          context_id: assignment.id
+        })
+        |> json_response(200)
+      end
+
+      people = fn user ->
+        conn
+        |> put_bearer_token(user)
+        |> get("/api/org/#{organization.slug}/me/threads?context_type=assignment")
+        |> json_response(200)
+        |> Map.fetch!("threads")
+        |> Map.new(&{&1["context_id"], &1["assignment_people"]})
+      end
+
+      for_athlete = people.(athlete)
+      assert for_athlete[assigned.id]["coach"]["id"] == coach.id
+      assert for_athlete[unrecorded.id]["coach"]["id"] == admin.id
+
+      for_admin = people.(admin)
+      assert [%{"id" => athlete_id, "nickname" => nickname}] = for_admin[assigned.id]["athletes"]
+      assert athlete_id == athlete.id
+      assert nickname == athlete.nickname
+    end
+
     test "foreign users cannot create or join a class thread", %{conn: conn} do
       admin = admin_fixture()
       member = user_fixture()

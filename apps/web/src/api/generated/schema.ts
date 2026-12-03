@@ -156646,6 +156646,21 @@ export interface operations {
                 content: {
                     "application/json": {
                         threads: {
+                            /** @description In a training (assignment) thread, the coach who assigned it and its athletes, so each side can name the chat after the other */
+                            assignment_people?: {
+                                athletes: {
+                                    avatar_url: string | null;
+                                    /** Format: uuid */
+                                    id: string;
+                                    nickname: string | null;
+                                }[];
+                                coach: {
+                                    avatar_url: string | null;
+                                    /** Format: uuid */
+                                    id: string;
+                                    nickname: string | null;
+                                } | null;
+                            } | null;
                             /** @description ADR-282: in a box thread, whether the person is a newcomer and blocked */
                             box_person?: {
                                 blocked: boolean;
@@ -156725,6 +156740,21 @@ export interface operations {
                 content: {
                     "application/json": {
                         thread: {
+                            /** @description In a training (assignment) thread, the coach who assigned it and its athletes, so each side can name the chat after the other */
+                            assignment_people?: {
+                                athletes: {
+                                    avatar_url: string | null;
+                                    /** Format: uuid */
+                                    id: string;
+                                    nickname: string | null;
+                                }[];
+                                coach: {
+                                    avatar_url: string | null;
+                                    /** Format: uuid */
+                                    id: string;
+                                    nickname: string | null;
+                                } | null;
+                            } | null;
                             /** @description ADR-282: in a box thread, whether the person is a newcomer and blocked */
                             box_person?: {
                                 blocked: boolean;
@@ -156812,6 +156842,21 @@ export interface operations {
                 content: {
                     "application/json": {
                         thread: {
+                            /** @description In a training (assignment) thread, the coach who assigned it and its athletes, so each side can name the chat after the other */
+                            assignment_people?: {
+                                athletes: {
+                                    avatar_url: string | null;
+                                    /** Format: uuid */
+                                    id: string;
+                                    nickname: string | null;
+                                }[];
+                                coach: {
+                                    avatar_url: string | null;
+                                    /** Format: uuid */
+                                    id: string;
+                                    nickname: string | null;
+                                } | null;
+                            } | null;
                             /** @description ADR-282: in a box thread, whether the person is a newcomer and blocked */
                             box_person?: {
                                 blocked: boolean;
@@ -157021,6 +157066,21 @@ export interface operations {
                 content: {
                     "application/json": {
                         thread: {
+                            /** @description In a training (assignment) thread, the coach who assigned it and its athletes, so each side can name the chat after the other */
+                            assignment_people?: {
+                                athletes: {
+                                    avatar_url: string | null;
+                                    /** Format: uuid */
+                                    id: string;
+                                    nickname: string | null;
+                                }[];
+                                coach: {
+                                    avatar_url: string | null;
+                                    /** Format: uuid */
+                                    id: string;
+                                    nickname: string | null;
+                                } | null;
+                            } | null;
                             /** @description ADR-282: in a box thread, whether the person is a newcomer and blocked */
                             box_person?: {
                                 blocked: boolean;

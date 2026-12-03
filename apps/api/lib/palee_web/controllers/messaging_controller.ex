@@ -39,6 +39,16 @@ defmodule PaleeWeb.MessagingController do
        [json_render_error_v2: true]
        when action in [:create_thread, :send_message, :mark_read, :bring_coach]
 
+  @thread_person_schema %Schema{
+    type: :object,
+    properties: %{
+      id: %Schema{type: :string, format: :uuid},
+      nickname: %Schema{type: :string, nullable: true},
+      avatar_url: %Schema{type: :string, nullable: true}
+    },
+    required: [:id, :nickname, :avatar_url]
+  }
+
   @thread_schema %Schema{
     type: :object,
     properties: %{
@@ -85,6 +95,17 @@ defmodule PaleeWeb.MessagingController do
         description: "ADR-282: in a box thread, whether the person is a newcomer and blocked",
         properties: %{newcomer: %Schema{type: :boolean}, blocked: %Schema{type: :boolean}},
         required: [:blocked, :newcomer]
+      },
+      assignment_people: %Schema{
+        type: :object,
+        nullable: true,
+        description:
+          "In a training (assignment) thread, the coach who assigned it and its athletes, so each side can name the chat after the other",
+        properties: %{
+          coach: Map.put(@thread_person_schema, :nullable, true),
+          athletes: %Schema{type: :array, items: @thread_person_schema}
+        },
+        required: [:coach, :athletes]
       }
     },
     required: [:id, :context_type, :context_id, :created_by_id, :inserted_at, :participants]
@@ -560,7 +581,8 @@ defmodule PaleeWeb.MessagingController do
       inserted_at: thread.inserted_at,
       participants: Enum.map(thread.participants || [], &serialize_participant/1),
       last_message: last_message(thread),
-      box_person: Map.get(thread, :box_person)
+      box_person: Map.get(thread, :box_person),
+      assignment_people: Map.get(thread, :assignment_people)
     }
   end
 

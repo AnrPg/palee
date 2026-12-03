@@ -13171,6 +13171,7 @@
     "loading": "A carregar mensagens…",
     "emptySegment": "Ainda não há conversas aqui.",
     "workoutThread": "Conversa do treino",
+    "workoutThreadWith": "Conversa do treino com {name}{others, plural, =0 {} one { e mais 1} other { e mais #}}",
     "classThread": "Conversa da aula",
     "searchAtGym": "No teu ginásio"
   },

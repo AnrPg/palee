@@ -13171,6 +13171,7 @@
     "loading": "Berichten laden…",
     "emptySegment": "Hier zijn nog geen gesprekken.",
     "workoutThread": "Trainingsgesprek",
+    "workoutThreadWith": "Trainingsgesprek met {name}{others, plural, =0 {} one { en 1 andere} other { en # anderen}}",
     "classThread": "Lesgesprek",
     "searchAtGym": "Bij jouw gym"
   },

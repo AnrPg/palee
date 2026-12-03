@@ -13171,6 +13171,7 @@
     "loading": "Nachrichten werden geladen …",
     "emptySegment": "Hier gibt es noch keine Unterhaltungen.",
     "workoutThread": "Workout-Chat",
+    "workoutThreadWith": "Workout-Chat mit {name}{others, plural, =0 {} one { und 1 weitere Person} other { und # weitere}}",
     "classThread": "Kurs-Chat",
     "searchAtGym": "In deiner Box"
   },

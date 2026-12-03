@@ -396463,6 +396463,65 @@
                     "threads": {
                       "items": {
                         "properties": {
+                          "assignment_people": {
+                            "description": "In a training (assignment) thread, the coach who assigned it and its athletes, so each side can name the chat after the other",
+                            "nullable": true,
+                            "properties": {
+                              "athletes": {
+                                "items": {
+                                  "properties": {
+                                    "avatar_url": {
+                                      "nullable": true,
+                                      "type": "string"
+                                    },
+                                    "id": {
+                                      "format": "uuid",
+                                      "type": "string"
+                                    },
+                                    "nickname": {
+                                      "nullable": true,
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "id",
+                                    "nickname",
+                                    "avatar_url"
+                                  ],
+                                  "type": "object"
+                                },
+                                "type": "array"
+                              },
+                              "coach": {
+                                "nullable": true,
+                                "properties": {
+                                  "avatar_url": {
+                                    "nullable": true,
+                                    "type": "string"
+                                  },
+                                  "id": {
+                                    "format": "uuid",
+                                    "type": "string"
+                                  },
+                                  "nickname": {
+                                    "nullable": true,
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "nickname",
+                                  "avatar_url"
+                                ],
+                                "type": "object"
+                              }
+                            },
+                            "required": [
+                              "coach",
+                              "athletes"
+                            ],
+                            "type": "object"
+                          },
                           "box_person": {
                             "description": "ADR-282: in a box thread, whether the person is a newcomer and blocked",
                             "nullable": true,
@@ -396668,6 +396727,65 @@
                   "properties": {
                     "thread": {
                       "properties": {
+                        "assignment_people": {
+                          "description": "In a training (assignment) thread, the coach who assigned it and its athletes, so each side can name the chat after the other",
+                          "nullable": true,
+                          "properties": {
+                            "athletes": {
+                              "items": {
+                                "properties": {
+                                  "avatar_url": {
+                                    "nullable": true,
+                                    "type": "string"
+                                  },
+                                  "id": {
+                                    "format": "uuid",
+                                    "type": "string"
+                                  },
+                                  "nickname": {
+                                    "nullable": true,
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "nickname",
+                                  "avatar_url"
+                                ],
+                                "type": "object"
+                              },
+                              "type": "array"
+                            },
+                            "coach": {
+                              "nullable": true,
+                              "properties": {
+                                "avatar_url": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "id": {
+                                  "format": "uuid",
+                                  "type": "string"
+                                },
+                                "nickname": {
+                                  "nullable": true,
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "nickname",
+                                "avatar_url"
+                              ],
+                              "type": "object"
+                            }
+                          },
+                          "required": [
+                            "coach",
+                            "athletes"
+                          ],
+                          "type": "object"
+                        },
                         "box_person": {
                           "description": "ADR-282: in a box thread, whether the person is a newcomer and blocked",
                           "nullable": true,
@@ -396880,6 +396998,65 @@
                   "properties": {
                     "thread": {
                       "properties": {
+                        "assignment_people": {
+                          "description": "In a training (assignment) thread, the coach who assigned it and its athletes, so each side can name the chat after the other",
+                          "nullable": true,
+                          "properties": {
+                            "athletes": {
+                              "items": {
+                                "properties": {
+                                  "avatar_url": {
+                                    "nullable": true,
+                                    "type": "string"
+                                  },
+                                  "id": {
+                                    "format": "uuid",
+                                    "type": "string"
+                                  },
+                                  "nickname": {
+                                    "nullable": true,
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "nickname",
+                                  "avatar_url"
+                                ],
+                                "type": "object"
+                              },
+                              "type": "array"
+                            },
+                            "coach": {
+                              "nullable": true,
+                              "properties": {
+                                "avatar_url": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "id": {
+                                  "format": "uuid",
+                                  "type": "string"
+                                },
+                                "nickname": {
+                                  "nullable": true,
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "nickname",
+                                "avatar_url"
+                              ],
+                              "type": "object"
+                            }
+                          },
+                          "required": [
+                            "coach",
+                            "athletes"
+                          ],
+                          "type": "object"
+                        },
                         "box_person": {
                           "description": "ADR-282: in a box thread, whether the person is a newcomer and blocked",
                           "nullable": true,
@@ -397327,6 +397504,65 @@
                   "properties": {
                     "thread": {
                       "properties": {
+                        "assignment_people": {
+                          "description": "In a training (assignment) thread, the coach who assigned it and its athletes, so each side can name the chat after the other",
+                          "nullable": true,
+                          "properties": {
+                            "athletes": {
+                              "items": {
+                                "properties": {
+                                  "avatar_url": {
+                                    "nullable": true,
+                                    "type": "string"
+                                  },
+                                  "id": {
+                                    "format": "uuid",
+                                    "type": "string"
+                                  },
+                                  "nickname": {
+                                    "nullable": true,
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "nickname",
+                                  "avatar_url"
+                                ],
+                                "type": "object"
+                              },
+                              "type": "array"
+                            },
+                            "coach": {
+                              "nullable": true,
+                              "properties": {
+                                "avatar_url": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "id": {
+                                  "format": "uuid",
+                                  "type": "string"
+                                },
+                                "nickname": {
+                                  "nullable": true,
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "nickname",
+                                "avatar_url"
+                              ],
+                              "type": "object"
+                            }
+                          },
+                          "required": [
+                            "coach",
+                            "athletes"
+                          ],
+                          "type": "object"
+                        },
                         "box_person": {
                           "description": "ADR-282: in a box thread, whether the person is a newcomer and blocked",
                           "nullable": true,

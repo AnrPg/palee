@@ -104,3 +104,18 @@ export function boxInboxThreads(threads: ChatThread[], filter: BoxFilter) {
 function lastActivity(thread: ChatThread) {
   return thread.last_message?.inserted_at ?? thread.inserted_at;
 }
+
+type ThreadPerson = NonNullable<ChatThread["assignment_people"]>["athletes"][number];
+
+/**
+ * Who a training (assignment) chat is with, for its title (ANR 2026-12-03):
+ * an athlete sees the coach who assigned the workout; the coach and the box's
+ * staff see its athletes. Never the reader themself.
+ */
+export function workoutThreadCounterparts(thread: ChatThread, currentUserId: string | null | undefined): ThreadPerson[] {
+  const people = thread.assignment_people;
+  if (!people) return [];
+  const isAthlete = people.athletes.some((person) => person.id === currentUserId);
+  const candidates = isAthlete ? (people.coach ? [people.coach] : []) : people.athletes;
+  return candidates.filter((person) => person.id !== currentUserId && Boolean(person.nickname));
+}

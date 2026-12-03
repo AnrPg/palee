@@ -13171,6 +13171,7 @@
     "loading": "Загрузка сообщений…",
     "emptySegment": "Здесь пока нет разговоров.",
     "workoutThread": "Обсуждение тренировки",
+    "workoutThreadWith": "Обсуждение тренировки с {name}{others, plural, =0 {} one { и ещё #} few { и ещё #} many { и ещё #} other { и ещё #}}",
     "classThread": "Обсуждение занятия",
     "searchAtGym": "В твоём боксе"
   },

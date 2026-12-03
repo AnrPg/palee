@@ -13171,6 +13171,7 @@
     "loading": "Loading messages…",
     "emptySegment": "No conversations here yet.",
     "workoutThread": "Workout thread",
+    "workoutThreadWith": "Workout thread with {name}{others, plural, =0 {} one { and 1 more} other { and # more}}",
     "classThread": "Class thread",
     "searchAtGym": "At your box"
   },
