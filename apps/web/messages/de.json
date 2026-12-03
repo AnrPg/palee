@@ -6280,9 +6280,9 @@
           "title": "Mit dem Timer trainieren",
           "body": "Starte ein Workout und folge ihm Schritt für Schritt mit dem eingebauten Timer."
         },
-        "records": {
-          "title": "Fortschritt verfolgen",
-          "body": "Deine persönlichen Rekorde und Serien sammeln sich im {pantheon}."
+        "journal": {
+          "title": "Journal",
+          "body": "Deine Geschichte, WOD für WOD"
         },
         "account": {
           "title": "Abrechnung & Profil",
@@ -6302,9 +6302,9 @@
           "title": "Mit dem Timer trainieren",
           "body": "Öffne ein Workout und tippe auf „Start“. Der Timer führt dich durch jeden Block."
         },
-        "records": {
-          "title": "Fortschritt verfolgen",
-          "body": "Deine persönlichen Rekorde und Serien sammeln sich im {pantheon}."
+        "journal": {
+          "title": "Journal",
+          "body": "Deine Geschichte, WOD für WOD"
         },
         "account": {
           "title": "Abrechnung & Profil",
@@ -13240,6 +13240,10 @@
       "class_after": {
         "title": "Danach: «Wie war's?»",
         "hint": "15′ nach der Stunde: ein Tipp, wie es war, gespeichert in deinem Journal"
+      },
+      "journal_reminders": {
+        "title": "Journal-Erinnerungen",
+        "hint": "Ein sanfter Anstoß zum Schreiben und sonntags deine Woche"
       }
     },
     "bookingEmail": {
@@ -22941,5 +22945,137 @@
     "pickPackage": "Paket wählen",
     "moveOne": "Verschieben",
     "moveAll": "{count, plural, one {# verschieben} other {Alle # verschieben}}"
+  },
+  "PlatformWeeklyThemes": {
+    "back": "Plattform",
+    "title": "Wochenthemen",
+    "intro": "Ein Thema pro Woche für den Palee-Tab im Feed. Schreib es auf Griechisch und Englisch; andere Sprachen zeigen das Englische. Starte gern mit einer Vorlage.",
+    "weeks": "Nächste 12 Wochen",
+    "weekOf": "Woche ab {date}",
+    "noTheme": "Noch kein Thema",
+    "edit": "Bearbeiten",
+    "write": "Schreiben",
+    "remove": "Löschen",
+    "form": "Thema",
+    "week": "Woche",
+    "templates": "Mit einer Vorlage starten",
+    "titleEl": "Titel (Griechisch)",
+    "titleEn": "Titel (Englisch)",
+    "promptEl": "Frage (Griechisch)",
+    "promptEn": "Frage (Englisch)",
+    "athlete": "Athlet der Woche (freiwillig)",
+    "athleteLink": "Link zu seinem Profil oder seine ID",
+    "athleteInvalid": "Das sieht nicht nach einem Profillink aus.",
+    "storyEl": "Seine Geschichte (Griechisch)",
+    "storyEn": "Seine Geschichte (Englisch)",
+    "storyHint": "Frag zuerst den Athleten. Die Geschichte erscheint nur zusammen mit einem Athleten.",
+    "error": "Nicht gespeichert. Versuch es noch einmal.",
+    "saved": "Gespeichert.",
+    "saving": "Wird gespeichert…",
+    "save": "Speichern"
+  },
+  "JournalPromo": {
+    "tour": {
+      "title": "Journal",
+      "subtitle": "Deine Geschichte, WOD für WOD",
+      "body": "Dein Journal hält jedes Training, jeden PR und jedes Gefühl an einem Ort fest, damit du siehst, wie weit du gekommen bist.",
+      "point1": "Trainings und PRs landen von selbst hier",
+      "point2": "Eine Zeile dazu, wie du dich gefühlt hast, dauert zehn Sekunden",
+      "point3": "Einmal pro Woche siehst du deinen Fortschritt auf einen Blick",
+      "where": "Du findest es unten in der Leiste unter <b>Journal</b>",
+      "cta": "Schreib deine erste Seite",
+      "privacy": "Du entscheidest, was du teilst.",
+      "question": "Wie fühlst du dich heute?",
+      "questionHint": "Ein Tippen genügt. Text ist freiwillig."
+    },
+    "entry": {
+      "done": "Im Journal gespeichert ✓",
+      "starters": "Ideen für den Anfang",
+      "starter": {
+        "felt": "Heute habe ich mich gefühlt",
+        "want": "Ich möchte",
+        "hard": "Schwer war"
+      },
+      "textLabel": "Ein paar Worte (freiwillig)",
+      "placeholder": "Ein paar Worte, wenn du magst…",
+      "error": "Nicht gespeichert. Versuch es noch einmal.",
+      "saving": "Wird gespeichert…",
+      "save": "Speichern"
+    },
+    "card": {
+      "label": "Für dich heute",
+      "kickerFeed": "Teile es",
+      "kickerJournal": "Dein Journal",
+      "close": "Bis morgen schließen",
+      "pr": {
+        "title": "Neuer PR: {name} {score} {unit}",
+        "body": "Teile ihn mit deinen Freunden, sie feuern dich an.",
+        "cta": "Teilen"
+      },
+      "hello": {
+        "title": "Sag hallo 👋",
+        "body": "Erzähl, wer du bist und was du trainierst. Dein erster Beitrag bekommt immer eine Antwort.",
+        "cta": "Schreib deinen ersten Beitrag",
+        "opening": "Hallo! Ich bin neu hier und trainiere "
+      },
+      "class": {
+        "title": "Wie war {class}?",
+        "titlePlain": "Wie war die Stunde?",
+        "hint": "Ein Tippen und es steht in deinem Journal."
+      },
+      "day": {
+        "hint": "Ein Tippen genügt.",
+        "day_feel": "Wie fühlst du dich heute?",
+        "day_sleep": "Wie hast du geschlafen?",
+        "day_goal": "Was ist dein Ziel diese Woche?",
+        "day_body": "Wie fühlt sich dein Körper an?",
+        "day_win": "Was lief heute gut?",
+        "day_grateful": "Wofür bist du heute dankbar?",
+        "day_plan": "Was trainierst du morgen?"
+      }
+    },
+    "tiers": {
+      "label": "Feed",
+      "friends": "Freunde",
+      "box": "Box",
+      "palee": "Palee",
+      "emptyBox": "Noch keine Beiträge aus deiner Box.",
+      "emptyFriends": "Noch keine Beiträge von Freunden. Folge Leuten, um ihre hier zu sehen.",
+      "emptyPalee": "Noch keine öffentlichen Beiträge. Sei der Erste!"
+    },
+    "theme": {
+      "kicker": "Thema der Woche",
+      "cta": "Schreib darüber",
+      "athlete": "Athlet der Woche"
+    },
+    "summary": {
+      "label": "Deine Woche",
+      "streak": "Wochenserie",
+      "weeks": "{count, plural, one {# Woche} other {# Wochen}}",
+      "passLeft": "Diesen Monat bleibt dir 1 Joker",
+      "passUsed": "Der Joker dieses Monats ist verbraucht",
+      "thisWeek": "{count}/{goal} diese Woche",
+      "week": "Diese Woche",
+      "stat": {
+        "entries": "Einträge",
+        "workouts": "Trainings",
+        "prs": "PRs",
+        "posts": "Beiträge"
+      },
+      "shareWeek": "Teile deine Woche",
+      "shareText": "Meine Woche: {workouts} Trainings, {entries} Journal-Einträge, {prs} PRs 💪",
+      "memory": {
+        "month": "Vor einem Monat",
+        "year": "Vor einem Jahr"
+      }
+    },
+    "reminders": {
+      "label": "Wie oft",
+      "often": "Oft",
+      "few": "Ein paar Mal pro Woche",
+      "never": "Nie",
+      "error": "Nicht gespeichert. Versuch es noch einmal."
+    },
+    "share": "Im Feed teilen"
   }
 }

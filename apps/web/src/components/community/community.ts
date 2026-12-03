@@ -143,6 +143,9 @@ export function initialComposeTarget(
         : group.channels.some((channel) => channel.id === target.channelId),
     );
   if (!clubId && remembered && offered(remembered)) return remembered;
+  // ADR-1000 (ANR 2026-12-03): without a club in view, a post goes to «Φίλοι»
+  // (the person's followers) by default.
+  if (!clubId) return { kind: "profile", audience: "followers" };
   const fallback = defaultChannelId(clubs, clubId);
   return fallback ? { kind: "channel", channelId: fallback, public: false } : { kind: "profile", audience: "followers" };
 }

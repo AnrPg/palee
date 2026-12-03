@@ -23,6 +23,7 @@ import { usePushNotifications } from "@/hooks/usePushNotifications";
 import { useOrganizationMemberships } from "@/lib/membership-role";
 import { hasStaffRole } from "@/lib/role-navigation";
 import { ErrorNotice } from "@/components/ui/ErrorNotice";
+import { JournalReminderFrequency } from "@/components/journal-promo/JournalReminderFrequency";
 
 // The columns; the booking email (ADR-392) is its own switch under its row.
 const CHANNELS: NotificationChannel[] = ["in_app", "push"];
@@ -200,6 +201,7 @@ function CategoryRow({
           </div>
         )}
       </div>
+      {row.category === "journal_reminders" ? <JournalReminderFrequency /> : null}
       {email ? (
         // ADR-392: «Email κράτησης με ημερολόγιο», one switch, on by default.
         <div className="flex items-center justify-between gap-3 pb-3 ps-3" data-testid="booking-email-switch">

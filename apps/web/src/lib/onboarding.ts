@@ -13,18 +13,20 @@ export const TOUR_STEPS: Record<TourAudience, TourStep[]> = {
     { id: "people", icon: "👥", href: "/admin/users" },
     { id: "config", icon: "⚙️", href: "/admin/settings" },
   ],
+  // ADR-1000 (ANR 2026-12-03): Journal is step 2, written in right there;
+  // PRs live in the Journal, so it replaces the old «records» step.
   member: [
     { id: "welcome", icon: "👋" },
+    { id: "journal", icon: "📓", href: "/journal" },
     { id: "schedule", icon: "🗓️", href: "/box/schedule" },
     { id: "train", icon: "⏱️", href: "/workouts" },
-    { id: "records", icon: "🏆", href: "/journal/progress#prs" },
     { id: "account", icon: "💳", href: "/me/payments" },
   ],
   athlete: [
     { id: "welcome", icon: "👋" },
+    { id: "journal", icon: "📓", href: "/journal" },
     { id: "programme", icon: "📋", href: "/box/workouts" },
     { id: "train", icon: "⏱️" },
-    { id: "records", icon: "🏆", href: "/journal/progress#prs" },
     { id: "account", icon: "💳", href: "/me/payments" },
   ],
 };

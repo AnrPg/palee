@@ -56,6 +56,8 @@ import { latestCommentBody, sortComments } from "@/lib/journal-comments";
 import { effectiveJournalFilter, journalFilterCount, journalFilterKey, parseJournalFilter } from "@/lib/journal-filter";
 import { SeasonTag } from "@/components/seasons/SeasonTag";
 import { ErrorNotice } from "@/components/ui/ErrorNotice";
+import { JournalSummaryCard } from "@/components/journal-promo/JournalSummaryCard";
+import { ShareToFeedButton } from "@/components/journal-promo/ShareToFeedButton";
 
 const PAGE_SIZE = 30;
 
@@ -134,6 +136,7 @@ export function JournalFlow() {
         />
         <SourceLabel source={item.source} directory={directory} />
         <EntryAudienceNote item={item} />
+        <ShareToFeedButton item={item} />
       </span>
     );
   }
@@ -143,6 +146,8 @@ export function JournalFlow() {
       title={tNav("journalFlow")}
       intro={i18n("clHistoryIntro")}
     >
+      {/* ADR-1000: the weekly streak, «Η εβδομάδα σου» and memories. */}
+      <JournalSummaryCard />
       <DeviceJournalCard token={token} locale={locale} />
 
       {filter ? <JournalFilters filter={filter} onChange={setFilter} /> : null}
