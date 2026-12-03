@@ -187,15 +187,32 @@ jobs:
           elixir -v
       - run: npm ci
         working-directory: apps/web
-      # `npm run check` step by step, without two of its parts: check:contract
-      # runs in the API job, and the production build is the one the e2e job
-      # makes and serves. Keep in step with the "check" script in package.json.
-      - run: npm run lint
+      # `npm run check` without two of its parts: check:contract runs in the
+      # API job, and the production build is the one the e2e job makes and
+      # serves. Keep in step with the "check" script in package.json.
+      # The three side by side: they share nothing, and one after another they
+      # took 11 minutes, eslint and tsc on one core each. Vitest gets the cores
+      # those two leave. Each one's output is printed once all three have ended.
+      - name: Lint, type-check and unit tests
         working-directory: apps/web
-      - run: npm run type-check
-        working-directory: apps/web
-      - run: npm run test
-        working-directory: apps/web
+        run: |
+          npm run lint > /tmp/lint.log 2>&1 &
+          lint=$!
+          npm run type-check > /tmp/type-check.log 2>&1 &
+          types=$!
+          npm run test -- --maxWorkers=$(( $(nproc) > 3 ? $(nproc) - 2 : 1 )) > /tmp/test.log 2>&1 &
+          tests=$!
+          failed=""
+          for check in lint:$lint type-check:$types test:$tests; do
+            name=${check%%:*}
+            wait "${check#*:}" || failed="$failed $name"
+            echo "===== npm run $name ====="
+            cat "/tmp/$name.log"
+          done
+          if [ -n "$failed" ]; then
+            echo "Failed:$failed (their output is above)"
+            exit 1
+          fi
 
   web-e2e:
     name: E2E web
