@@ -6,7 +6,6 @@ defmodule PaleeWeb.PlatformWeeklyThemeController do
 
   alias OpenApiSpex.{MediaType, Parameter, RequestBody, Schema}
   alias Palee.Application.WeeklyThemes
-  alias Palee.Journal.Domain.ThemeTemplates
   alias PaleeWeb.Schemas.JournalNudges, as: Schemas
 
   action_fallback PaleeWeb.FallbackController
@@ -31,12 +30,7 @@ defmodule PaleeWeb.PlatformWeeklyThemeController do
     responses: [ok: {"Templates", "application/json", Schemas.theme_templates()}]
   )
 
-  def templates(conn, _params),
-    do:
-      json(conn, %{
-        themes: ThemeTemplates.list(),
-        athlete_stories: ThemeTemplates.athlete_stories()
-      })
+  def templates(conn, _params), do: json(conn, WeeklyThemes.templates())
 
   operation(:upsert,
     summary: "Write a week's theme (the same Monday replaces it)",

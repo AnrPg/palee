@@ -7,6 +7,7 @@ defmodule Palee.Application.WeeklyThemes do
 
   alias Palee.Identity.UserStore
   alias Palee.Journal.{NudgeStore, WeeklyTheme}
+  alias Palee.Journal.Domain.ThemeTemplates
   alias Palee.TimeZones.ZonedTime
 
   @doc "This week's theme for the person, in their language, or nil."
@@ -66,4 +67,9 @@ defmodule Palee.Application.WeeklyThemes do
   end
 
   def delete(id), do: NudgeStore.delete_theme(id)
+
+  @doc "Ready themes and athlete-story patterns the Palee team starts a week from."
+  @spec templates() :: %{themes: [map()], athlete_stories: [map()]}
+  def templates,
+    do: %{themes: ThemeTemplates.list(), athlete_stories: ThemeTemplates.athlete_stories()}
 end
