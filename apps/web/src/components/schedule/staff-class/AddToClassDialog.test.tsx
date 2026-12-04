@@ -48,9 +48,14 @@ function renderDialog(slot: ScheduleSlot, onAdded = vi.fn()) {
   return { onAdded };
 }
 
+// The search waits 250 ms before asking the server, and a cold first render on
+// a loaded CI runner can take a few seconds more: the 1 s findBy default is too
+// tight there, so every wait below allows 5 s.
+const WAIT = { timeout: 5_000 };
+
 async function pickMaria() {
   fireEvent.change(screen.getByTestId("add-to-class-search"), { target: { value: "Μαρ" } });
-  fireEvent.click(await screen.findByRole("button", { name: "Μαρία" }));
+  fireEvent.click(await screen.findByRole("button", { name: "Μαρία" }, WAIT));
 }
 
 describe("AddToClassDialog: staff add a member at any time (ANR 2026-12-02)", () => {
@@ -66,22 +71,22 @@ describe("AddToClassDialog: staff add a member at any time (ANR 2026-12-02)", ()
 
     await pickMaria();
 
-    expect(await screen.findByTestId("add-to-class-ended")).toHaveTextContent(el.StaffWaitlist.endedHint);
+    expect(await screen.findByTestId("add-to-class-ended", {}, WAIT)).toHaveTextContent(el.StaffWaitlist.endedHint);
     const confirm = screen.getByTestId("add-to-class-confirm");
-    await waitFor(() => expect(confirm).toBeEnabled());
+    await waitFor(() => expect(confirm).toBeEnabled(), WAIT);
     fireEvent.click(confirm);
 
-    await waitFor(() => expect(onAdded).toHaveBeenCalled());
+    await waitFor(() => expect(onAdded).toHaveBeenCalled(), WAIT);
     expect(api.place).toHaveBeenCalledWith("token", "member-1", { slot_id: "slot-1", from_booking_id: null });
     expect(api.waitlist).not.toHaveBeenCalled();
-  });
+  }, 20_000);
 
   it("keeps the usual hint for a class that has not ended", async () => {
     renderDialog(slotAt(new Date(Date.now() + 3 * 3_600_000).toISOString()));
 
     await pickMaria();
 
-    expect(await screen.findByText(el.StaffWaitlist.bookHint)).toBeInTheDocument();
+    expect(await screen.findByText(el.StaffWaitlist.bookHint, {}, WAIT)).toBeInTheDocument();
     expect(screen.queryByTestId("add-to-class-ended")).not.toBeInTheDocument();
-  });
+  }, 20_000);
 });
