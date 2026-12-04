@@ -49,6 +49,7 @@ function board(overrides: Partial<WorkoutLeaderboard> = {}): WorkoutLeaderboard 
     me,
     rows: [row({ user_id: "u1" }), me],
     total: 12,
+    discreet: false,
     profile: { division: "women", birth_year: 1989 },
     options: {
       age_groups: ["35_39"],
@@ -121,6 +122,15 @@ describe("WodLeaderboard (ADR-356, mockup d2 A)", () => {
     renderBoard();
     expect(await screen.findByText("lbNoScore")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "lbProfileLink" })).toHaveAttribute("href", "/me/sharing#leaderboard");
+  });
+
+  it("a discreet board (ADR-1011) past the half shows no share and never «too few results»", async () => {
+    const me = row({ user_id: "me", me: true, nickname: "Maria", rank: 40, percentile: null, top_percent: null, value: "6:30" });
+    fetchWorkoutLeaderboard.mockResolvedValue(board({ discreet: true, total: null, me, rows: [row({ user_id: "u1" }), me] }));
+    renderBoard();
+    const own = await screen.findByTestId("wod-leaderboard-me");
+    expect(own).not.toHaveTextContent("lbFewResults");
+    expect(own).not.toHaveTextContent("lbTopPercent");
   });
 
   describe("«Όλο το Palee» (ADR-394, option A)", () => {

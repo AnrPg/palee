@@ -88,7 +88,8 @@ defmodule PaleeWeb.TrainingFloorControllerTest do
 
       for {user, time} <- Enum.zip(people, times), do: log(as, base, user, workout, time)
       [fast, second | rest] = people
-      path = "#{base}/workouts/#{workout.id}/leaderboard?window=all"
+      # A week: the long windows are discreet while the box hides its size (ADR-1011).
+      path = "#{base}/workouts/#{workout.id}/leaderboard?window=week"
 
       # Not opted in: their own result, no rank, no comparison.
       assert %{"opted_in" => false, "rows" => [], "me" => %{"rank" => nil, "value" => "3:00"}} =
@@ -131,6 +132,45 @@ defmodule PaleeWeb.TrainingFloorControllerTest do
 
       assert %{"code" => "invalid_leaderboard_filter", "field" => "location_id"} =
                as.(second) |> get(path <> "&scope=branch") |> json_response(422)
+    end
+  end
+
+  describe "ADR-1011 discreet long-window board" do
+    test "«Όλα» gives no total, no exact share and at most the first places while the size is hidden",
+         ctx do
+      %{as: as, base: base, coach: coach, person: person, owner: owner, slug: slug} = ctx
+      workout = fran(coach)
+      people = for _ <- 1..6, do: person.(:member)
+      times = ["3:00", "3:30", "4:00", "4:30", "5:00", "5:30"]
+
+      for {user, time} <- Enum.zip(people, times) do
+        log(as, base, user, workout, time)
+        opt_in(as, base, user)
+      end
+
+      path = "#{base}/workouts/#{workout.id}/leaderboard?window=all"
+      last = List.last(people)
+
+      board = as.(last) |> get(path) |> json_response(200)
+      assert %{"total" => nil, "discreet" => true, "rows" => rows} = board
+      assert length(rows) == 6
+      assert [%{"rank" => 1, "percentile" => nil, "top_percent" => 25} | _] = rows
+      # Rank 6 of 6 is past the half: no share at all.
+      assert %{"rank" => 6, "percentile" => nil, "top_percent" => nil} = board["me"]
+
+      # Staff see the whole board.
+      opt_in(as, base, coach)
+      assert %{"total" => 6, "discreet" => false} = as.(coach) |> get(path) |> json_response(200)
+
+      # Shown size: everyone sees the whole board again.
+      as.(owner)
+      |> send_json(:patch, "/api/org/#{slug}/admin/settings", %{
+        public_page: %{show_member_count: true}
+      })
+      |> json_response(200)
+
+      assert %{"total" => 6, "rows" => [%{"percentile" => 100, "top_percent" => 17} | _]} =
+               as.(last) |> get(path) |> json_response(200)
     end
   end
 

@@ -41,4 +41,8 @@ defmodule Palee.Organizations.PublicProfileStore do
   @impl true
   def member_count_shown_ids(organization_ids),
     do: adapter().member_count_shown_ids(organization_ids)
+
+  @impl true
+  def follower_count_shown_ids(organization_ids),
+    do: adapter().follower_count_shown_ids(organization_ids)
 end

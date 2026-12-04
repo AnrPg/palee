@@ -53,7 +53,7 @@ interface SearchResult {
   id: string;
   nickname: string;
   handle?: string | null;
-  role: string;
+  role?: string | null;
 }
 
 const EMPTY: ReadonlySet<string> = new Set();
@@ -470,9 +470,11 @@ export function InboxView({
                     <Initial letter={u.nickname[0]} />
                     <div className="min-w-0">
                       <PersonName name={u.nickname} handle={u.handle} />
-                      <p className="text-xs" style={{ color: "var(--dim)" }}>
-                        <SemanticLabel value={u.role} />
-                      </p>
+                      {u.role ? (
+                        <p className="text-xs" style={{ color: "var(--dim)" }}>
+                          <SemanticLabel value={u.role} />
+                        </p>
+                      ) : null}
                     </div>
                   </button>
                 ))}

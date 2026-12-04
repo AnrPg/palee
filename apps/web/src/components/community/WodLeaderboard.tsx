@@ -145,13 +145,14 @@ export function WodLeaderboard({
       {data.rows.length === 0 && data.me ? (
         <p className="text-sm" style={{ color: "var(--dim)" }}>{t("lbEmpty")}</p>
       ) : (
-        <ol className="flex flex-col gap-1" aria-label={t("lbListAria", { count: data.total })} aria-busy={board.isFetching}>
+        <ol className="flex flex-col gap-1" aria-label={t("lbListAria", { count: data.total ?? data.rows.length })} aria-busy={board.isFetching}>
           {data.rows.map((row, index) => (
             <Row
               key={row.user_id ?? `${row.rank}-${index}`}
               row={row}
               scale={row.scale_level_slug ? scaleLabel(data, row.scale_level_slug) : null}
               paleeTotal={palee ? data.total : null}
+              discreet={data.discreet}
             />
           ))}
           {data.me && !meListed ? (
@@ -161,6 +162,7 @@ export function WodLeaderboard({
                 row={data.me}
                 scale={data.me.scale_level_slug ? scaleLabel(data, data.me.scale_level_slug) : null}
                 paleeTotal={palee ? data.total : null}
+                discreet={data.discreet}
               />
             </>
           ) : null}
@@ -296,16 +298,19 @@ function Row({
   row,
   scale,
   paleeTotal,
+  discreet,
 }: {
   row: WorkoutLeaderboardRow;
   scale: string | null;
   /** On the Palee-wide board: how many scores the slice holds. */
   paleeTotal: number | null;
+  /** ADR-1011: a discreet board drops «top X%» past half, which is not «too few results». */
+  discreet?: boolean;
 }) {
   const t = useTranslations("TrainingFloor");
   const name = row.me ? t("lbYou") : (row.nickname ?? "?");
   const value = [row.value, row.unit].filter(Boolean).join(" ");
-  const fewResults = row.me && row.rank !== null && row.top_percent === null;
+  const fewResults = !discreet && row.me && row.rank !== null && row.top_percent === null;
 
   return (
     <li

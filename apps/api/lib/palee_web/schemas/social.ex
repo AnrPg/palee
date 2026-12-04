@@ -129,7 +129,12 @@ defmodule PaleeWeb.Schemas.Social do
         box: box(),
         profile: profile(),
         published_at: %Schema{type: :string, format: :"date-time", nullable: true},
-        followers_count: %Schema{type: :integer},
+        followers_count: %Schema{
+          type: :integer,
+          nullable: true,
+          description:
+            "ADR-1011: null unless the business shows how many people follow it (follows show_member_count until set)"
+        },
         member_count: @member_count,
         joining: %Schema{
           type: :object,

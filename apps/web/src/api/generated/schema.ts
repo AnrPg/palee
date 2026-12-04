@@ -51608,7 +51608,8 @@ export interface components {
                 /** @description Canonical slug; redirect when it differs */
                 slug: string;
             };
-            followers_count: number;
+            /** @description ADR-1011: null unless the business shows how many people follow it (follows show_member_count until set) */
+            followers_count: number | null;
             /** @description Where «Γίνε μέλος» leads for a non-member: packages, else the member join link, else a message */
             joining: {
                 /** @description The member join link is on */
@@ -63733,6 +63734,8 @@ export interface components {
                 /** @enum {string} */
                 unit: "kg" | "reps" | "mins_secs";
             } | null;
+            /** @description ADR-1011: first places plus the reader only, no total, «top X%» rounded to 1/5/10/25/50 (none past 50) */
+            discreet: boolean;
             filters: {
                 age_group?: string | null;
                 buddies: boolean;
@@ -63821,7 +63824,8 @@ export interface components {
             section?: {
                 [key: string]: unknown;
             } | null;
-            total: number;
+            /** @description ADR-1011: null on a discreet board («Έτος»/«Όλα» while the box hides its member count, reader not staff) */
+            total: number | null;
             workout: {
                 /** Format: uuid */
                 id: string;
@@ -89234,7 +89238,8 @@ export interface operations {
                             /** Format: uuid */
                             id?: string;
                             nickname?: string;
-                            role?: string;
+                            /** @description ADR-1011: null unless the searcher is staff of the box or a platform vendor */
+                            role?: string | null;
                         }[];
                     };
                 };
@@ -133852,8 +133857,10 @@ export interface operations {
                             /** @enum {string} */
                             kind: "gym" | "coach" | "organiser";
                         };
-                        /** @description ADR-890: what the public page shows of the business itself */
+                        /** @description ADR-890/1011: what the public page shows of the business itself */
                         public_page: {
+                            /** @description ADR-1011: visitors see how many people follow the business. Until set it follows show_member_count; staff always see it on their own screens. */
+                            show_follower_count: boolean;
                             /** @description ADR-890: visitors see how many clients the business has (box members of a box; every client of an independent coach) on its public page and cards. Off by default. */
                             show_member_count: boolean;
                         };
@@ -133936,6 +133943,8 @@ export interface operations {
                         kind?: "gym" | "coach";
                     };
                     public_page?: {
+                        /** @description ADR-1011: visitors see how many people follow the business. Until set it follows show_member_count; staff always see it on their own screens. */
+                        show_follower_count?: boolean;
                         /** @description ADR-890: visitors see how many clients the business has (box members of a box; every client of an independent coach) on its public page and cards. Off by default. */
                         show_member_count?: boolean;
                     };
@@ -134016,8 +134025,10 @@ export interface operations {
                             /** @enum {string} */
                             kind: "gym" | "coach" | "organiser";
                         };
-                        /** @description ADR-890: what the public page shows of the business itself */
+                        /** @description ADR-890/1011: what the public page shows of the business itself */
                         public_page: {
+                            /** @description ADR-1011: visitors see how many people follow the business. Until set it follows show_member_count; staff always see it on their own screens. */
+                            show_follower_count: boolean;
                             /** @description ADR-890: visitors see how many clients the business has (box members of a box; every client of an independent coach) on its public page and cards. Off by default. */
                             show_member_count: boolean;
                         };
@@ -157290,7 +157301,8 @@ export interface operations {
                             /** Format: uuid */
                             id?: string;
                             nickname?: string;
-                            role?: string;
+                            /** @description ADR-1011: null unless the searcher is staff of the box or a platform vendor */
+                            role?: string | null;
                         }[];
                     };
                 };
@@ -172043,6 +172055,8 @@ export interface operations {
                             /** @enum {string} */
                             unit: "kg" | "reps" | "mins_secs";
                         } | null;
+                        /** @description ADR-1011: first places plus the reader only, no total, «top X%» rounded to 1/5/10/25/50 (none past 50) */
+                        discreet: boolean;
                         filters: {
                             age_group?: string | null;
                             buddies: boolean;
@@ -172131,7 +172145,8 @@ export interface operations {
                         section?: {
                             [key: string]: unknown;
                         } | null;
-                        total: number;
+                        /** @description ADR-1011: null on a discreet board («Έτος»/«Όλα» while the box hides its member count, reader not staff) */
+                        total: number | null;
                         workout: {
                             /** Format: uuid */
                             id: string;
@@ -182986,7 +183001,8 @@ export interface operations {
                             /** @description Canonical slug; redirect when it differs */
                             slug: string;
                         };
-                        followers_count: number;
+                        /** @description ADR-1011: null unless the business shows how many people follow it (follows show_member_count until set) */
+                        followers_count: number | null;
                         /** @description Where «Γίνε μέλος» leads for a non-member: packages, else the member join link, else a message */
                         joining: {
                             /** @description The member join link is on */

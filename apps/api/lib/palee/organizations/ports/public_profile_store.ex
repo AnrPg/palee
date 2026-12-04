@@ -25,4 +25,5 @@ defmodule Palee.Organizations.Ports.PublicProfileStore do
   # ADR-990: which of these businesses show their member count, whoever asks
   # (published or not); in-app surfaces gate their counts on it.
   @callback member_count_shown_ids(organization_ids :: [String.t()]) :: MapSet.t(String.t())
+  @callback follower_count_shown_ids(organization_ids :: [String.t()]) :: MapSet.t(String.t())
 end

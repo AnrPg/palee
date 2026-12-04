@@ -1,6 +1,6 @@
 defmodule Palee.Organizations.Queries.GetPublicPageSettings do
   @moduledoc """
-  ADR-890: what the public page shows of the business itself. Readable by
+  ADR-890/1011: what the public page shows of the business itself. Readable by
   its staff; visitors never read the setting, only the counts
   `Palee.Organizations.public_member_counts/1` answers for.
   """
@@ -18,8 +18,14 @@ defmodule Palee.Organizations.Queries.GetPublicPageSettings do
     do: organization_id |> OrganizationStore.get_organization_settings() |> present()
 
   @doc "The settings as the API shows them (off while the business has no settings row)."
-  def present(%OrganizationSetting{show_member_count: show}),
-    do: %{show_member_count: show == true}
+  def present(%OrganizationSetting{show_member_count: members, show_follower_count: followers}) do
+    members = members == true
+    # ADR-1011: unset, the followers count follows the member count.
+    %{
+      show_member_count: members,
+      show_follower_count: if(is_nil(followers), do: members, else: followers)
+    }
+  end
 
-  def present(_none), do: %{show_member_count: false}
+  def present(_none), do: %{show_member_count: false, show_follower_count: false}
 end

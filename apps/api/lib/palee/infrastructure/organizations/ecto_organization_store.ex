@@ -956,14 +956,14 @@ defmodule Palee.Infrastructure.Organizations.EctoOrganizationStore do
   end
 
   @impl true
-  def put_show_member_count(organization_id, show) when is_boolean(show) do
+  def put_public_page_settings(organization_id, changes) when is_map(changes) do
     case Repo.get_by(OrganizationSetting, organization_id: organization_id) do
       nil ->
         {:error, :not_found}
 
       settings ->
         settings
-        |> OrganizationSetting.public_page_changeset(%{show_member_count: show})
+        |> OrganizationSetting.public_page_changeset(changes)
         |> Repo.update()
     end
   end

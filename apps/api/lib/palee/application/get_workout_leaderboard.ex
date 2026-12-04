@@ -19,10 +19,16 @@ defmodule Palee.Application.GetWorkoutLeaderboard do
   ranks it across every box (`PaleeBenchmarkLeaderboard`); it needs a
   benchmark (`422 invalid_leaderboard_filter`, field `scope`) and an answer
   (`409 palee_leaderboard_consent_required`).
+
+  ADR-1011: a box board over «Έτος» or «Όλα» is discreet
+  (`DiscreetLeaderboard`) while the box hides its member count and the
+  reader is not its staff: first places plus the reader, no `total`, coarse
+  «top X%».
   """
 
   alias Palee.{Buddies, Execution, Gamification, Identity, Organizations, Workouts}
   alias Palee.Application.{PaleeBenchmarkLeaderboard, SetWorkoutBenchmark, WorkoutDayLeaderboard}
+  alias Palee.Gamification.Domain.DiscreetLeaderboard
 
   @max_rows 200
   @all_since ~U[2000-01-01 00:00:00Z]
@@ -70,6 +76,7 @@ defmodule Palee.Application.GetWorkoutLeaderboard do
          filters: Gamification.present_leaderboard_filters(filters),
          options: options(context),
          total: board.total,
+         discreet: false,
          rows: board.rows,
          me: board.me
        }}
@@ -95,6 +102,17 @@ defmodule Palee.Application.GetWorkoutLeaderboard do
         []
       end
 
+    me = me(rows, results, section, viewer_id, viewer_opted_in)
+
+    discreet? = discreet?(context, filters)
+
+    {total, shown, me} =
+      if discreet? do
+        {nil, DiscreetLeaderboard.rows(rows), DiscreetLeaderboard.coarse(me)}
+      else
+        {length(rows), Enum.take(rows, @max_rows), me}
+      end
+
     {:ok,
      %{
        workout: %{id: workout.id, title: workout.title},
@@ -105,10 +123,21 @@ defmodule Palee.Application.GetWorkoutLeaderboard do
        profile: Map.get(profiles, viewer_id),
        filters: Gamification.present_leaderboard_filters(filters),
        options: options(context),
-       total: length(rows),
-       rows: Enum.take(rows, @max_rows),
-       me: me(rows, results, section, viewer_id, viewer_opted_in)
+       total: total,
+       discreet: discreet?,
+       rows: shown,
+       me: me
      }}
+  end
+
+  # ADR-1011: cheap checks first; the setting is one indexed read.
+  defp discreet?(context, filters) do
+    DiscreetLeaderboard.long_window?(filters) and
+      DiscreetLeaderboard.applies?(
+        filters,
+        Organizations.member_count_shown?(context.organization_id),
+        Organizations.staff?(context)
+      )
   end
 
   defp section_of(nil), do: nil

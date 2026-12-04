@@ -22888,9 +22888,11 @@
     "title": "Öffentliche Seite",
     "description": "Was Besucher auf deiner öffentlichen Seite und deinen Karten sehen",
     "showMemberCount": "Anzahl der Box-Mitglieder zeigen",
-    "showMemberCountHint": "Die Zahl erscheint auf der öffentlichen Seite der Box, auf ihren Karten in der Suche und in „In meiner Nähe“ und in der App unter „Mitglieder“ des Clubs und bei ihren offenen Clubs. Aus, erscheint sie nirgends. Staff und Gäste zählen nicht.",
+    "showMemberCountHint": "Die Zahl erscheint auf der öffentlichen Seite der Box, auf ihren Karten in der Suche und in „In meiner Nähe“ und in der App unter „Mitglieder“ des Clubs und bei ihren offenen Clubs. Aus, erscheint sie nirgends. Staff und Gäste zählen nicht. Aus, sehen Mitglieder unter „Mitglieder“ und in der Suche nur Personen, denen sie folgen.",
     "showClientCount": "Anzahl der Kund:innen zeigen",
-    "showClientCountHint": "Die Zahl erscheint auf deiner öffentlichen Seite, auf deinen Karten in der Suche und in „In meiner Nähe“ und in der App unter „Mitglieder“ deines Clubs und bei deinen offenen Clubs. Aus, erscheint sie nirgends. Alle Kund:innen zählen, vor Ort und online."
+    "showClientCountHint": "Die Zahl erscheint auf deiner öffentlichen Seite, auf deinen Karten in der Suche und in „In meiner Nähe“ und in der App unter „Mitglieder“ deines Clubs und bei deinen offenen Clubs. Aus, erscheint sie nirgends. Alle Kund:innen zählen, vor Ort und online. Aus, sehen Mitglieder unter „Mitglieder“ und in der Suche nur Personen, denen sie folgen.",
+    "showFollowerCount": "Anzahl der Follower zeigen",
+    "showFollowerCountHint": "Wie viele folgen, auf der öffentlichen Seite. Bis du es änderst, folgt es der Auswahl oben. Staff sieht sie immer."
   },
   "WodArchive": {
     "title": "WOD-Archiv",

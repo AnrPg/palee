@@ -27,6 +27,8 @@ defmodule Palee.Setup.Domain.SettingsCatalog do
     {"branding.primary_color", :derive, nil, false},
     {"provider.kind", :derive, "gym", true},
     {"public_page.show_member_count", :basic, false, false},
+    # ADR-1011: nil follows show_member_count.
+    {"public_page.show_follower_count", :basic, nil, false},
     {"access.role_grants", :advanced, %{}, true},
     {"join_link.member", :basic, false, false},
     {"join_link.athlete", :advanced, false, false},

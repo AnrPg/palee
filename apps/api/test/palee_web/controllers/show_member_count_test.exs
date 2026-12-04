@@ -294,6 +294,124 @@ defmodule PaleeWeb.ShowMemberCountTest do
            } = sizes.()
   end
 
+  test "ADR-1011: in-box people search gives no count away and keeps opted-out people out",
+       ctx do
+    %{organization: organization, owner: owner} =
+      business("Αναζήτηση Κάουντ #{System.unique_integer([:positive])}")
+
+    tag = "srch#{System.unique_integer([:positive])}"
+    reader = user_fixture()
+    join(organization, reader, :member)
+
+    people =
+      for n <- 1..10 do
+        person = user_fixture(%{nickname: "#{tag}_p#{n}"})
+        join(organization, person, :member)
+        person
+      end
+
+    [friend, opted_out | _] = people
+
+    ctx.as.(reader)
+    |> post("/api/me/follows", %{target_type: "user", target_id: friend.id})
+    |> json_response(200)
+
+    ctx.as.(opted_out)
+    |> put_req_header("content-type", "application/json")
+    |> put("/api/me/social/member-visibility", Jason.encode!(%{hidden: true}))
+    |> json_response(200)
+
+    found = fn person, q ->
+      ctx.as.(person)
+      |> put_req_header("x-organization-slug", organization.slug)
+      |> get("/api/me/search/users?q=#{URI.encode_www_form(q)}")
+      |> json_response(200)
+      |> Map.fetch!("users")
+    end
+
+    ids = fn users -> users |> Enum.map(& &1["id"]) |> MapSet.new() end
+
+    # Hidden count (the default): nothing typed → only people you follow.
+    assert ids.(found.(reader, "")) == MapSet.new([friend.id])
+    # Fewer than 3 characters → nothing.
+    assert found.(reader, "sr") == []
+    # A real query: at most 8, never the opted-out person, never a role.
+    results = found.(reader, tag)
+    assert length(results) == 8
+    refute MapSet.member?(ids.(results), opted_out.id)
+    assert Enum.all?(results, &is_nil(&1["role"]))
+
+    # Staff search as before: everyone, roles included.
+    staff_results = found.(owner, tag)
+    assert MapSet.subset?(MapSet.new(Enum.map(people, & &1.id)), ids.(staff_results))
+    assert Enum.all?(staff_results, &is_binary(&1["role"]))
+
+    # Count shown: no length or size limit beyond the usual 20, opt-out still holds.
+    ctx.as.(owner)
+    |> patch(settings_path(organization), %{public_page: %{show_member_count: true}})
+    |> json_response(200)
+
+    shown = found.(reader, tag)
+    assert length(shown) == 9
+    refute MapSet.member?(ids.(shown), opted_out.id)
+    assert Enum.all?(shown, &is_nil(&1["role"]))
+    assert length(found.(reader, "")) > 1
+  end
+
+  test "ADR-1011: the followers count has its own switch that follows the member count until set",
+       ctx do
+    %{organization: organization, owner: owner} =
+      business("Ακόλουθοι Κάουντ #{System.unique_integer([:positive])}")
+
+    fan = user_fixture()
+
+    ctx.as.(fan)
+    |> post("/api/me/follows", %{target_type: "organization", target_id: organization.id})
+    |> json_response(200)
+
+    settings = fn ->
+      ctx.as.(owner)
+      |> get(settings_path(organization))
+      |> json_response(200)
+      |> Map.fetch!("public_page")
+    end
+
+    set = fn changes ->
+      ctx.as.(owner)
+      |> patch(settings_path(organization), %{public_page: changes})
+      |> json_response(200)
+      |> Map.fetch!("public_page")
+    end
+
+    followers = fn -> public_page(organization)["followers_count"] end
+
+    # Discreet by default: neither number is public.
+    assert %{"show_member_count" => false, "show_follower_count" => false} = settings.()
+    assert followers.() == nil
+
+    # Unset, it follows the member count.
+    assert %{"show_member_count" => true, "show_follower_count" => true} =
+             set.(%{show_member_count: true})
+
+    assert followers.() == 1
+
+    # Its own choice wins either way.
+    assert %{"show_member_count" => true, "show_follower_count" => false} =
+             set.(%{show_follower_count: false})
+
+    assert followers.() == nil
+
+    assert %{"show_member_count" => false, "show_follower_count" => true} =
+             set.(%{show_member_count: false, show_follower_count: true})
+
+    assert followers.() == 1
+    assert %{"member_count" => nil} = public_page(organization)
+
+    assert ctx.as.(owner)
+           |> patch(settings_path(organization), %{public_page: %{show_follower_count: "maybe"}})
+           |> json_response(422)
+  end
+
   test "only staff who manage settings change it", ctx do
     %{organization: organization} = business("Άδεια Box #{System.unique_integer([:positive])}")
     member = user_fixture()

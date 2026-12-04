@@ -22888,9 +22888,11 @@
     "title": "Pagina pubblica",
     "description": "Cosa vedono i visitatori sulla tua pagina pubblica e sulle tue schede",
     "showMemberCount": "Mostra il numero di membri del box",
-    "showMemberCountHint": "Il numero appare sulla pagina pubblica del box, sulle sue schede nella ricerca e in Intorno a me, e nell'app in Membri del club e nei suoi club aperti. Spento, non appare da nessuna parte. Lo staff e gli ospiti non contano.",
+    "showMemberCountHint": "Il numero appare sulla pagina pubblica del box, sulle sue schede nella ricerca e in Intorno a me, e nell'app in Membri del club e nei suoi club aperti. Spento, non appare da nessuna parte. Lo staff e gli ospiti non contano. Disattivato, i membri vedono in «Membri» e nella ricerca solo le persone che seguono.",
     "showClientCount": "Mostra il numero di clienti",
-    "showClientCountHint": "Il numero appare sulla tua pagina pubblica, sulle tue schede nella ricerca e in Intorno a me, e nell'app in Membri del tuo club e nei tuoi club aperti. Spento, non appare da nessuna parte. Contano tutti i tuoi clienti, in presenza e online."
+    "showClientCountHint": "Il numero appare sulla tua pagina pubblica, sulle tue schede nella ricerca e in Intorno a me, e nell'app in Membri del tuo club e nei tuoi club aperti. Spento, non appare da nessuna parte. Contano tutti i tuoi clienti, in presenza e online. Disattivato, i membri vedono in «Membri» e nella ricerca solo le persone che seguono.",
+    "showFollowerCount": "Mostra il numero di follower",
+    "showFollowerCountHint": "Quante persone seguono, sulla pagina pubblica. Finché non lo cambi, segue la scelta qui sopra. Lo staff lo vede sempre."
   },
   "WodArchive": {
     "title": "Archivio WOD",

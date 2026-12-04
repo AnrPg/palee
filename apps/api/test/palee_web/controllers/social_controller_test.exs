@@ -96,7 +96,8 @@ defmodule Palee.Web.SocialControllerTest do
                  "languages" => ["el", "en"],
                  "coaches" => [%{"id" => coach_id, "class_types" => []}]
                },
-               "followers_count" => 0
+               # ADR-1011: hidden while the box keeps its member count hidden (the default).
+               "followers_count" => nil
              } = ctx.anonymous |> get("/api/public/boxes/#{slug}") |> json_response(200)
 
       assert coach_id == ctx.coach.id
@@ -249,7 +250,8 @@ defmodule Palee.Web.SocialControllerTest do
       assert %{"posts" => posts} = as.(ctx.member) |> get("/api/me/feed") |> json_response(200)
       assert Enum.sort(Enum.map(posts, & &1["id"])) == Enum.sort([public_id, club_only_id])
 
-      assert %{"followers_count" => 1} =
+      # ADR-1011: the box keeps its numbers hidden by default (see show_member_count_test).
+      assert %{"followers_count" => nil} =
                ctx.anonymous
                |> get("/api/public/boxes/#{ctx.organization.slug}")
                |> json_response(200)
