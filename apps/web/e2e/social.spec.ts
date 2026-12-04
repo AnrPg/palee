@@ -385,7 +385,7 @@ test.describe("social", () => {
     await expect(page.getByTestId("profile-bio")).toHaveCount(0);
     await page.getByRole("button", { name: "Edit profile" }).click();
     const edit = page.getByTestId("edit-profile-dialog");
-    await edit.getByRole("textbox", { name: "Bio" }).fill("Lifting at dawn.");
+    await edit.getByRole("combobox", { name: "Bio" }).fill("Lifting at dawn.");
     await edit.getByRole("button", { name: "Save" }).click();
     await expect(edit).toHaveCount(0);
     expect(cardPuts.at(-1)).toEqual({ bio: "Lifting at dawn." });
