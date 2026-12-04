@@ -86,7 +86,7 @@ export function QueuesTab({ locationIds }: { locationIds?: string } = {}) {
     queryKey: ["admin", "finance", "queues", locationIds ?? "all"],
     enabled: Boolean(token),
     queryFn: () =>
-      fetchFinanceQueues(token!, { expires_within_days: "30", ...(locationIds ? { location_ids: locationIds } : {}) }),
+      fetchFinanceQueues(token!, locationIds ? { location_ids: locationIds } : {}),
   });
 
   const queues = (queuesQuery.data?.queues ?? {}) as Record<string, FinanceRecord[]>;

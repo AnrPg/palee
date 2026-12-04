@@ -16,6 +16,10 @@ defmodule Palee.Finance.Domain.ExpiryWindowTest do
     refute ExpiryWindow.expiring?(~D[2026-12-24], @today)
   end
 
+  test "staff dashboards plan 15 days ahead" do
+    assert ExpiryWindow.planning_days() == 15
+  end
+
   test "days left within the window" do
     assert ExpiryWindow.within?(0)
     assert ExpiryWindow.within?(7)

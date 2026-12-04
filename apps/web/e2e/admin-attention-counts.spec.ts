@@ -45,7 +45,7 @@ async function stubApi(page: Page, locale: string, counts: { expiring: number; o
   await page.route("**/api/org/*/admin/onboarding", (route) =>
     route.fulfill(json({ audience: "gym", steps: [], completed_count: 0, total: 0, finished: true, dismissed: true, tour_completed: true })),
   );
-  await page.route("**/admin/finance/summary**", (route) => route.fulfill(json({ totals: { expiring_memberships: counts.expiring } })));
+  await page.route("**/admin/finance/summary**", (route) => route.fulfill(json({ totals: { expiring_memberships: counts.expiring, expiring_within_days: 15 } })));
   await page.route("**/admin/finance/queues**", (route) =>
     route.fulfill(json({ queues: { overdue_invoices: rows(counts.overdue), pending_payments: rows(counts.pending), pending_referral_rewards: [] } })),
   );
@@ -61,7 +61,7 @@ test.describe("staff home attention counts", () => {
     await stubApi(page, "el", { expiring: 1, overdue: 1, pending: 3, notReported: 2 });
     await page.goto("/org/kypseli/admin");
 
-    await expect(page.getByRole("link", { name: "1 συνδρομή λήγει μέσα σε 30 ημέρες" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "1 συνδρομή λήγει μέσα σε 15 ημέρες" })).toBeVisible();
     await expect(page.getByRole("link", { name: "1 ληξιπρόθεσμο τιμολόγιο" })).toBeVisible();
     await expect(page.getByRole("link", { name: "3 εκκρεμείς πληρωμές" })).toBeVisible();
     await expect(page.getByRole("link", { name: "2 παραστατικά δεν έφτασαν στην ΑΑΔΕ" })).toHaveAttribute(
@@ -75,7 +75,7 @@ test.describe("staff home attention counts", () => {
     await stubApi(page, "en", { expiring: 2, overdue: 1, pending: 0 });
     await page.goto("/org/kypseli/admin");
 
-    await expect(page.getByRole("link", { name: "2 memberships expire within 30 days" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "2 memberships expire within 15 days" })).toBeVisible();
     await expect(page.getByRole("link", { name: "1 overdue invoice" })).toBeVisible();
     await expect(page.getByText("pending payment")).toHaveCount(0);
   });
@@ -99,13 +99,13 @@ test.describe("staff home attention counts", () => {
       ),
     );
     await page.route("**/admin/finance/summary**", (route) =>
-      route.fulfill(json({ totals: { expiring_memberships: 1, overdue_invoice_balance_cents: 5000 } })),
+      route.fulfill(json({ totals: { expiring_memberships: 1, expiring_within_days: 15, overdue_invoice_balance_cents: 5000 } })),
     );
     await page.route("**/admin/finance/package-catalog", (route) => route.fulfill(json({ types: [], modules: [] })));
     await page.route("**/admin/finance/members**", (route) => route.fulfill(json({ members: [], meta: {} })));
     await page.goto("/org/kypseli/admin");
 
-    const expiring = page.getByRole("link", { name: /1 membership expires within 30 days/ });
+    const expiring = page.getByRole("link", { name: /1 membership expires within 15 days/ });
     await expect(expiring).toContainText("Expires Nov 28, 2026");
     await expect(expiring).toHaveAttribute("href", "/org/kypseli/admin/finance?tab=queues&queue=expiring");
     const overdue = page.getByRole("link", { name: /1 overdue invoice/ });
