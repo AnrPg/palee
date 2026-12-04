@@ -28,7 +28,7 @@ config :palee, Palee.Repo,
   port: String.to_integer(System.get_env("DB_PORT", "5432")),
   database: System.get_env("DB_NAME", "palee_test#{System.get_env("MIX_TEST_PARTITION")}"),
   pool: Ecto.Adapters.SQL.Sandbox,
-  pool_size: System.schedulers_online() * 2,
+  # pool_size: in config/runtime.exs, as it depends on the machine.
   queue_target: 5_000,
   queue_interval: 5_000
 
