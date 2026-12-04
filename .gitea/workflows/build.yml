@@ -214,9 +214,16 @@ jobs:
             exit 1
           fi
 
+  # One job per Playwright project, side by side on two runners: the two
+  # projects run the same specs, so each job is half the suite. Each job makes
+  # its own production build (warm from the webpack cache).
   web-e2e:
-    name: E2E web
+    name: E2E web (${{ matrix.project }})
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        project: [chromium, mobile-chrome]
     container: cimg/elixir:1.18.1-erlang-27.2.2-browsers
     env:
       CACHE_IMAGE: oci.4kq.net/proj-palee_palee/ci-cache:web-e2e
@@ -254,7 +261,7 @@ jobs:
       # Three workers, each with its own server of the one build and its own
       # stub API port (playwright.config.ts). The runner nodes have 8 cores and
       # other tenants; one worker used about two of them for 36 minutes.
-      - run: npm run test:e2e
+      - run: npm run test:e2e -- --project=${{ matrix.project }}
         working-directory: apps/web
         env:
           PLAYWRIGHT_SERVER: production
@@ -262,9 +269,10 @@ jobs:
           PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH: /usr/bin/google-chrome
       # Saved also when tests failed (the build is what is cached, and it
       # succeeded if the cache exists), but only on main, so no pull request
-      # changes what the other runs restore.
+      # changes what the other runs restore. By one of the two jobs only: both
+      # built the same thing.
       - name: Save webpack cache
-        if: always() && github.event_name == 'push' && github.ref == 'refs/heads/main'
+        if: always() && github.event_name == 'push' && github.ref == 'refs/heads/main' && matrix.project == 'chromium'
         env:
           OCI_USERNAME: ${{ secrets.OCI_USERNAME }}
           OCI_PASSWORD: ${{ secrets.OCI_PASSWORD }}
@@ -290,7 +298,7 @@ jobs:
         continue-on-error: true
         uses: actions/upload-artifact@v3
         with:
-          name: e2e-test-results
+          name: e2e-test-results-${{ matrix.project }}
           path: apps/web/test-results
           retention-days: 7
 
