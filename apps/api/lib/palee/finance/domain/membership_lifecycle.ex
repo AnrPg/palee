@@ -1,7 +1,8 @@
 defmodule Palee.Finance.Domain.MembershipLifecycle do
+  alias Palee.Finance.Domain.ExpiryWindow
+
   @manual_statuses ["cancelled", "paused"]
   @date_driven_statuses ["active", "trial", "expiring", "expired"]
-  @expiring_window_days 30
 
   def derive_status(status, _starts_on, expires_on, %Date{} = today) do
     expires_on = parse_date(expires_on)
@@ -14,11 +15,16 @@ defmodule Palee.Finance.Domain.MembershipLifecycle do
         "expired"
 
       (status in @date_driven_statuses and expires_on) &&
-          Date.diff(expires_on, today) <= @expiring_window_days ->
+          ExpiryWindow.expiring?(expires_on, today) ->
         "expiring"
 
       status == "expired" ->
         "expired"
+
+      # A stored «expiring» saved under a wider window, or one whose end
+      # moved later, is active again outside the window.
+      status == "expiring" ->
+        "active"
 
       true ->
         status || "trial"

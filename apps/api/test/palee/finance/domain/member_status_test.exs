@@ -117,9 +117,13 @@ defmodule Palee.Finance.Domain.MemberStatusTest do
              })
   end
 
-  test "ending soon: an end date within 30 days, or renewal turned off" do
+  test "ending soon: an end date within 7 days, or renewal turned off" do
     assert %{status: "expiring"} =
-             derive(%{subscriptions: [subscription(%{ends_on: ~D[2026-11-20]})]})
+             derive(%{subscriptions: [subscription(%{ends_on: ~D[2026-11-05]})]})
+
+    # 20 days left on a monthly package is not «Λήγει σύντομα» (ANR, 2026-12-04).
+    assert %{status: "active"} =
+             derive(%{subscriptions: [subscription(%{ends_on: ~D[2026-11-18]})]})
 
     assert %{status: "active"} =
              derive(%{subscriptions: [subscription(%{ends_on: ~D[2027-01-20]})]})
@@ -145,6 +149,9 @@ defmodule Palee.Finance.Domain.MemberStatusTest do
     assert %{status: "no_package"} = derive(%{subscriptions: []})
 
     assert %{status: "expiring", lifecycle: "expiring"} =
+             derive(%{subscriptions: [], membership_expires_on: ~D[2026-11-04]})
+
+    assert %{status: "no_package"} =
              derive(%{subscriptions: [], membership_expires_on: ~D[2026-11-10]})
 
     assert %{status: "expired", lifecycle: "expired"} =

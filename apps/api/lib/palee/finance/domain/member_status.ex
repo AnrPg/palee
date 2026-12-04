@@ -30,9 +30,9 @@ defmodule Palee.Finance.Domain.MemberStatus do
   `Palee.Finance.Domain.ValueOverride` for how that is kept and when it ends.
   """
 
+  alias Palee.Finance.Domain.ExpiryWindow
   alias Palee.Finance.Domain.MemberBenefits
 
-  @expiring_window_days 30
   @statuses ~w(active trial comped unpaid overdue leaving expiring paused expired cancelled former no_package)
   @lifecycles ~w(active trial comped expiring paused expired cancelled)
   @overridable ~w(active trial comped paused expired cancelled)
@@ -194,7 +194,7 @@ defmodule Palee.Finance.Domain.MemberStatus do
       %Date{} = ends ->
         cond do
           Date.compare(ends, today) == :lt -> "expired"
-          Date.diff(ends, today) <= @expiring_window_days -> "expiring"
+          ExpiryWindow.expiring?(ends, today) -> "expiring"
           true -> "no_package"
         end
 
@@ -260,7 +260,7 @@ defmodule Palee.Finance.Domain.MemberStatus do
 
   defp expiring?(subscription, today) do
     case last_day(subscription) do
-      %Date{} = ends -> Date.diff(ends, today) <= @expiring_window_days
+      %Date{} = ends -> ExpiryWindow.expiring?(ends, today)
       nil -> false
     end
   end

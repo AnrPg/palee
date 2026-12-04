@@ -1,7 +1,7 @@
 defmodule Palee.Finance.Domain.MemberDrillDown do
   @moduledoc false
 
-  @expiring_window_days 30
+  alias Palee.Finance.Domain.ExpiryWindow
 
   def build(user, profile, %Date{} = today) do
     profile = normalize_profile(profile)
@@ -264,21 +264,22 @@ defmodule Palee.Finance.Domain.MemberDrillDown do
           | items
         ]
 
-      days when days <= @expiring_window_days ->
-        [
-          %{
-            type: "membership_expiring",
-            severity: if(days <= 7, do: "high", else: "medium"),
-            reason: "membership_expiring",
-            title: "Membership expiring",
-            due_date: expires_on,
-            days_until_expiry: days
-          }
-          | items
-        ]
-
-      _days ->
-        items
+      days ->
+        if ExpiryWindow.within?(days) do
+          [
+            %{
+              type: "membership_expiring",
+              severity: "high",
+              reason: "membership_expiring",
+              title: "Membership expiring",
+              due_date: expires_on,
+              days_until_expiry: days
+            }
+            | items
+          ]
+        else
+          items
+        end
     end
   end
 
@@ -346,9 +347,8 @@ defmodule Palee.Finance.Domain.MemberDrillDown do
   defp urgency(_membership_status, entitlement, days_until_expiry) do
     cond do
       (field(entitlement, :overdue_invoice_count) || 0) > 0 -> "urgent"
-      is_integer(days_until_expiry) and days_until_expiry <= 7 -> "urgent"
+      is_integer(days_until_expiry) and ExpiryWindow.within?(days_until_expiry) -> "urgent"
       (field(entitlement, :open_invoice_count) || 0) > 0 -> "attention"
-      is_integer(days_until_expiry) and days_until_expiry <= @expiring_window_days -> "attention"
       true -> "normal"
     end
   end

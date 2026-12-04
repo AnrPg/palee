@@ -8,6 +8,10 @@ defmodule Palee.Finance.Domain.MembershipLifecycleTest do
 
     assert MembershipLifecycle.derive_status("active", nil, ~D[2026-06-10], today) == "expired"
     assert MembershipLifecycle.derive_status("active", nil, ~D[2026-06-18], today) == "expiring"
+    assert MembershipLifecycle.derive_status("active", nil, ~D[2026-06-19], today) == "active"
+    assert MembershipLifecycle.derive_status("active", nil, ~D[2026-07-01], today) == "active"
+    assert MembershipLifecycle.derive_status("expiring", nil, ~D[2026-07-01], today) == "active"
+    assert MembershipLifecycle.derive_status("expiring", nil, nil, today) == "active"
     assert MembershipLifecycle.derive_status("active", nil, ~D[2026-08-01], today) == "active"
   end
 
