@@ -11,12 +11,18 @@ export function sourceLabels(request: Pick<PasswordResetRequest, "sources" | "or
   return Array.from(new Set(labels.filter(Boolean)));
 }
 
-export function claimerName(request: Pick<PasswordResetRequest, "claimed_by">, t: Translate) {
-  const claimer = request.claimed_by;
-  return claimer?.display_name || (claimer?.handle ? `@${claimer.handle}` : t("someone"));
+type Named = { display_name?: string | null; handle?: string | null } | null | undefined;
+
+/** A handler's name as people see it: display name, else @handle, else "someone else". */
+export function personName(person: Named, t: Translate) {
+  return person?.display_name || (person?.handle ? `@${person.handle}` : t("someone"));
 }
 
-/** The vendor may take over a request someone else holds. */
-export function canTakeOver(request: Pick<PasswordResetRequest, "sources">) {
-  return request.sources.includes("vendor");
+export function claimerName(request: Pick<PasswordResetRequest, "claimed_by">, t: Translate) {
+  return personName(request.claimed_by, t);
+}
+
+/** ADR-1030: any handler may take over a request someone else holds; the API says when. */
+export function canTakeOver(request: Pick<PasswordResetRequest, "can_take_over">) {
+  return request.can_take_over;
 }

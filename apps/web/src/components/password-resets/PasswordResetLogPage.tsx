@@ -9,26 +9,16 @@ import { PASSWORD_RESET_LOG_KEY, fetchPasswordResetLog } from "@/api/password-re
 import { useSession } from "@/components/session-provider";
 import { ErrorNotice } from "@/components/ui/ErrorNotice";
 import { BackLink } from "@/components/ui/BackLink";
+import { logEventLabel, logPreviousLabel } from "@/components/password-resets/log-labels";
 import { formatClock } from "@/lib/clock";
 
-const EVENTS = new Set([
-  "requested",
-  "claimed",
-  "released",
-  "link_issued",
-  "completed",
-  "rejected",
-  "dismissed",
-  "recovery_code_used",
-]);
-
-/** ADR-206: steps of the automatic reset email, labelled in the `passwordReset` namespace. */
-const EMAIL_EVENTS = new Set(["link_emailed", "throttled"]);
-
-/** ADR-187: the vendor's security log of every password reset step, newest first. */
+/**
+ * ADR-187: the vendor's security log of every password reset step, newest
+ * first. ADR-1030: a line that belongs to a request opens it (archived or
+ * closed too), where it can be reopened.
+ */
 export function PasswordResetLogPage() {
   const t = useTranslations("passwordResets");
-  const pr = useTranslations("passwordReset");
   const locale = useLocale();
   const { tokens } = useSession();
   const token = tokens?.access_token;
@@ -76,17 +66,30 @@ export function PasswordResetLogPage() {
             {entries.map((entry) => (
               <tr
                 key={entry.id}
-                className="grid grid-cols-2 gap-x-3 border-t border-[var(--border)] py-3 sm:table-row sm:py-0"
+                className={`relative grid grid-cols-2 gap-x-3 border-t border-[var(--border)] py-3 sm:table-row sm:py-0 ${
+                  entry.request_id ? "transition-colors hover:bg-[var(--panel-muted)]" : ""
+                }`}
               >
                 <td className="col-span-2 text-xs text-[var(--dim)] sm:py-3 sm:pe-3 sm:text-sm sm:whitespace-nowrap">
                   <time dateTime={entry.inserted_at}>{when(entry.inserted_at)}</time>
                 </td>
                 <td className="col-span-2 font-semibold text-[var(--text)] sm:py-3 sm:pe-3">
-                  {EVENTS.has(entry.event)
-                    ? t(`event_${entry.event}`)
-                    : EMAIL_EVENTS.has(entry.event)
-                      ? pr(`event_${entry.event}`)
-                      : entry.event}
+                  {entry.request_id ? (
+                    <Link
+                      href={`/password-resets?request=${encodeURIComponent(entry.request_id)}&from=log`}
+                      aria-label={t("logOpenNamed", { event: logEventLabel(entry.event, t), handle: entry.handle ?? "" })}
+                      className="underline-offset-4 after:absolute after:inset-0 hover:underline"
+                    >
+                      {logEventLabel(entry.event, t)}
+                    </Link>
+                  ) : (
+                    logEventLabel(entry.event, t)
+                  )}
+                  {entry.previous_handler_handle ? (
+                    <span className="block text-xs font-normal text-[var(--dim)]">
+                      {logPreviousLabel(entry.event, entry.previous_handler_handle, t)}
+                    </span>
+                  ) : null}
                 </td>
                 <td className="truncate text-[var(--text-soft)] sm:py-3 sm:pe-3">
                   {entry.handle ? `@${entry.handle}` : "—"}

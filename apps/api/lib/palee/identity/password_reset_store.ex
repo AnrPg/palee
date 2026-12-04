@@ -23,17 +23,19 @@ defmodule Palee.Identity.PasswordResetStore do
   @impl true
   def update_request_locked(id, fun), do: impl().update_request_locked(id, fun)
   @impl true
-  def delete_request(id), do: impl().delete_request(id)
-  @impl true
   def inbox(viewer_id), do: impl().inbox(viewer_id)
   @impl true
   def inbox_entry(viewer_id, request_id), do: impl().inbox_entry(viewer_id, request_id)
   @impl true
-  def hide(request_id, viewer_id), do: impl().hide(request_id, viewer_id)
+  def archive(request_id, viewer_id), do: impl().archive(request_id, viewer_id)
+  @impl true
+  def unarchive(request_id, viewer_id), do: impl().unarchive(request_id, viewer_id)
   @impl true
   def log(params), do: impl().log(params)
   @impl true
   def list_log(limit), do: impl().list_log(limit)
+  @impl true
+  def request_log(request_id), do: impl().request_log(request_id)
   @impl true
   def replace_recovery_codes(login_id, hashes),
     do: impl().replace_recovery_codes(login_id, hashes)

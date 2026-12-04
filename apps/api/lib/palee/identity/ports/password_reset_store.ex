@@ -14,12 +14,18 @@ defmodule Palee.Identity.Ports.PasswordResetStore do
           request: PasswordResetRequest.t(),
           person: map(),
           claimer: map() | nil,
+          link_issuer: map() | nil,
+          previous_link_issuer: map() | nil,
+          taken_over_from: map() | nil,
+          closed_by: map() | nil,
+          archived: boolean(),
           sources: [String.t()],
           organizations: [String.t()]
         }
 
   @callback handlers(Ecto.UUID.t()) :: [handler()]
   @callback get_request(Ecto.UUID.t()) :: PasswordResetRequest.t() | nil
+  @doc "The login's request that is still open (ADR-1030: closed ones stay stored)."
   @callback get_request_for_login(Ecto.UUID.t()) :: PasswordResetRequest.t() | nil
   @callback get_request_by_token_hash(binary()) :: PasswordResetRequest.t() | nil
   @doc "ADR-206: the request holding the link, locked for the rest of the transaction."
@@ -37,12 +43,18 @@ defmodule Palee.Identity.Ports.PasswordResetStore do
               Ecto.UUID.t(),
               (PasswordResetRequest.t() -> {:ok, map()} | {:error, term()})
             ) :: {:ok, PasswordResetRequest.t()} | {:error, term()}
-  @callback delete_request(Ecto.UUID.t()) :: :ok
+  @doc "The open requests the viewer can handle, archived ones flagged."
   @callback inbox(Ecto.UUID.t()) :: [inbox_entry()]
+  @doc "One request the viewer can handle, open or closed (ADR-1030)."
   @callback inbox_entry(Ecto.UUID.t(), Ecto.UUID.t()) :: inbox_entry() | nil
-  @callback hide(Ecto.UUID.t(), Ecto.UUID.t()) :: :ok
+  @doc "ADR-1030: files the request in the viewer's own archive; `:already` if it was."
+  @callback archive(Ecto.UUID.t(), Ecto.UUID.t()) :: :ok | :already
+  @doc "ADR-1030: takes the request out of the viewer's archive; `:already` if it was not in."
+  @callback unarchive(Ecto.UUID.t(), Ecto.UUID.t()) :: :ok | :already
   @callback log(map()) :: :ok
   @callback list_log(pos_integer()) :: [map()]
+  @doc "ADR-1030: the log lines of one request, newest first."
+  @callback request_log(Ecto.UUID.t()) :: [map()]
   @callback replace_recovery_codes(Ecto.UUID.t(), [binary()]) :: :ok
   @callback count_recovery_codes(Ecto.UUID.t()) :: %{
               total: non_neg_integer(),

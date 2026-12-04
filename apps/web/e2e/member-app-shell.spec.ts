@@ -628,12 +628,19 @@ test.describe("member app shell", () => {
     // ADR-196/554: the old list rows live behind the ☰, «Only for you»; tour and first steps live in Help & tour.
     await expect(page.getByRole("link", { name: /Payments & receipts/ })).toHaveCount(0);
     await expect(page.getByRole("button", { name: "Take the tour" })).toHaveCount(0);
+    // The ☰ sits in the top bar, right next to the bell (ANR, 2026-12-04).
+    const top = page.getByTestId("member-top-bar");
+    await expect(top.getByTestId("me-sheet-button")).toBeVisible();
+    await expect(top.getByRole("button", { name: "Notifications" })).toBeVisible();
+    await expect(page.getByTestId("person-profile").getByTestId("me-sheet-button")).toHaveCount(0);
     await page.getByTestId("me-sheet-button").click();
     const sheet = page.getByTestId("me-sheet");
     await expect(sheet).toBeVisible();
     await expect(sheet.getByRole("link", { name: /Payments & receipts/ })).toHaveAttribute("href", "/me/payments");
     await expect(sheet.getByRole("link", { name: /^Settings/ })).toHaveAttribute("href", "/me/settings");
     await expect(sheet.getByRole("button", { name: "Sign out" })).toBeVisible();
+    // One profile on this login: no «Switch profile» row.
+    await expect(sheet.getByTestId("me-sheet-switch-profile")).toHaveCount(0);
     await sheet.getByRole("link", { name: /Help & tour/ }).click();
     await expect(page).toHaveURL(/\/me\/help$/);
     await expect(page.getByRole("button", { name: "How visibility works" })).toBeVisible();

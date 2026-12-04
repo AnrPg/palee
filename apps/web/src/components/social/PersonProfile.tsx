@@ -15,6 +15,7 @@ import { MY_RANKS_HREF, MyRanksCard } from "@/components/body-devices/MyRanksCar
 import { PostCard } from "@/components/community/PostCard";
 import { MessageButton } from "@/components/conversations/MessageButton";
 import { MeSheetButton } from "@/components/member-app/me/MeSheet";
+import { TopBarActions } from "@/components/nav/top-bar-slot";
 import { SharedPRCard } from "@/components/pantheon/SharedPRsSection";
 import { useSession } from "@/components/session-provider";
 import { FollowButton } from "@/components/social/FollowButton";
@@ -71,7 +72,12 @@ function Profile({ profile }: { profile: Person }) {
           {profile.private ? <PadlockMark label={t("privateAccount")} /> : null}
           {profile.handle ?? profile.nickname ?? "?"}
         </h1>
-        {mine ? <MeSheetButton /> : null}
+        {/* The ☰ goes next to the bell in the top bar (ANR, 2026-12-04). */}
+        {mine ? (
+          <TopBarActions>
+            <MeSheetButton />
+          </TopBarActions>
+        ) : null}
       </div>
 
       <ProfileHeader profile={profile} />

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 
+import { useAccountProfiles, useSwitchProfile } from "@/components/account/use-account-profiles";
 import { CountBadge } from "@/components/buddy/BuddyBits";
 import { activeBuddies, recipientNames, unreadTotal } from "@/components/buddy/buddy-model";
 import { useBuddies } from "@/components/buddy/use-buddies";
@@ -10,7 +11,9 @@ import { HubList, HubListRow } from "@/components/member-app/HubParts";
 import { useOpenConsole } from "@/components/member-app/me/use-open-console";
 import { usePasswordResets } from "@/components/member-app/me/use-password-resets";
 import { useSession } from "@/components/session-provider";
+import { PersonAvatar } from "@/components/social/PersonAvatar";
 import { Dialog } from "@/components/ui/Dialog";
+import { ErrorNotice } from "@/components/ui/ErrorNotice";
 import { useHasBillingProviders } from "@/lib/billing-providers";
 import { useSelectedMembershipRole } from "@/lib/membership-role";
 import { useFeatureAtAnyBusiness } from "@/lib/use-business-features";
@@ -20,9 +23,11 @@ import { useFeatureAtAnyBusiness } from "@/lib/use-business-features";
  * don't see. It opens «Μόνο για σένα», the things you do rather than show:
  * Φέρε φίλο (when a box runs referrals) · Φιλαράκι στήριξης · Πληρωμές &
  * αποδείξεις · Ρυθμίσεις · Βοήθεια & ξενάγηση · (staff) Διαχείριση ·
- * Αποσύνδεση. Language, profiles, sharing & visibility, connected devices and
+ * (more than one profile) Αλλαγή προφίλ · Αποσύνδεση. Language, profiles, sharing & visibility, connected devices and
  * the per-club notifications live in Ρυθμίσεις (ANR's comment on the
- * mockup). A dot on the ☰ says something inside waits for you.
+ * mockup). A dot on the ☰ says something inside waits for you. The ☰ sits
+ * in the member top bar, next to the bell (ANR, 2026-12-04), through
+ * <TopBarActions>; without a top bar it stays beside the handle.
  */
 export function MeSheetButton() {
   const t = useTranslations("MemberApp");
@@ -93,6 +98,7 @@ function MeSheet({ onClose }: { onClose: () => void }) {
           />
           {/* ADR-196 (amended): staff switch back to the console in one tap. */}
           {openConsole ? <HubListRow onClick={openConsole} label={t("meConsole")} detail={t("meConsoleHint")} /> : null}
+          <SwitchProfileRows />
         </HubList>
         <button
           type="button"
@@ -104,5 +110,77 @@ function MeSheet({ onClose }: { onClose: () => void }) {
         </button>
       </div>
     </Dialog>
+  );
+}
+
+/**
+ * ADR-187 in «Μόνο για σένα» (ANR, 2026-12-04): «Αλλαγή προφίλ» shows only
+ * when the login holds more than one profile. The row names the others; a
+ * tap lists them right under it, and a tap on one switches to it. Canonical
+ * term (ontology §4.1): these are profiles of one account, so «προφίλ».
+ */
+function SwitchProfileRows() {
+  const t = useTranslations("accountProfiles");
+  const { currentUser } = useSession();
+  const hasOthers = (currentUser?.profile_count ?? 1) > 1;
+  const profiles = useAccountProfiles(hasOthers);
+  const { switchTo, switchingTo, failed } = useSwitchProfile();
+  const [expanded, setExpanded] = useState(false);
+
+  if (!hasOthers) return null;
+  const others = (profiles.data?.profiles ?? []).filter((profile) => !profile.current);
+  if (others.length === 0) return null;
+
+  return (
+    <div data-testid="me-sheet-switch-profile">
+      <button
+        type="button"
+        aria-expanded={expanded}
+        onClick={() => setExpanded((value) => !value)}
+        className="flex min-h-12 w-full items-center justify-between gap-3 px-5 py-3 text-start"
+        style={{ borderTop: "1px solid var(--border)" }}
+      >
+        <span className="flex min-w-0 flex-1 flex-col">
+          <span className="text-sm font-semibold" style={{ color: "var(--text)" }}>
+            {t("switchTo")}
+          </span>
+          <span className="truncate text-xs" style={{ color: "var(--dim)" }} dir="ltr">
+            {others.map((profile) => `@${profile.handle}`).join(" · ")}
+          </span>
+        </span>
+        <span aria-hidden="true" className="transition-transform" style={{ color: "var(--dim)", transform: expanded ? "rotate(90deg)" : "none" }}>
+          ›
+        </span>
+      </button>
+      {expanded ? (
+        <ul className="flex flex-col pb-2">
+          {others.map((profile) => (
+            <li key={profile.id}>
+              <button
+                type="button"
+                disabled={Boolean(switchingTo)}
+                onClick={() => void switchTo(profile.id)}
+                className="flex min-h-12 w-full items-center gap-3 px-5 py-2 text-start disabled:opacity-50"
+              >
+                <PersonAvatar name={profile.display_name} url={profile.avatar_url} size={32} />
+                <span className="flex min-w-0 flex-1 flex-col">
+                  <span className="truncate text-sm font-semibold" style={{ color: "var(--text)" }}>
+                    {switchingTo === profile.id ? t("switching") : profile.display_name}
+                  </span>
+                  <span className="truncate text-xs" style={{ color: "var(--dim)" }} dir="ltr">
+                    @{profile.handle}
+                  </span>
+                </span>
+              </button>
+            </li>
+          ))}
+          {failed ? (
+            <li className="px-5">
+              <ErrorNotice variant="field">{t("switchError")}</ErrorNotice>
+            </li>
+          ) : null}
+        </ul>
+      ) : null}
+    </div>
   );
 }
