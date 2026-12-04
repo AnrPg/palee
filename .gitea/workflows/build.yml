@@ -218,10 +218,33 @@ jobs:
     name: E2E web
     runs-on: ubuntu-latest
     container: cimg/elixir:1.18.1-erlang-27.2.2-browsers
+    env:
+      CACHE_IMAGE: oci.4kq.net/proj-palee_palee/ci-cache:web-e2e
     steps:
       - uses: actions/checkout@v4
       - run: npm ci
         working-directory: apps/web
+      # webpack's cache from the last run on main, kept as an image in the
+      # registry like the API job's (see "Restore build cache" there): the
+      # production build below compiled everything from nothing on every run,
+      # about 7 minutes of this job. Its own cache, not the image build's: the
+      # e2e build has another dist dir, other env and another path, all of
+      # which webpack keys its cache on. A missing cache only means a cold build.
+      - name: Restore webpack cache
+        env:
+          OCI_USERNAME: ${{ secrets.OCI_USERNAME }}
+          OCI_PASSWORD: ${{ secrets.OCI_PASSWORD }}
+        run: |
+          restore() {
+            printf '%s' "$OCI_PASSWORD" | sudo docker login oci.4kq.net -u "$OCI_USERNAME" --password-stdin &&
+              sudo docker pull -q "$CACHE_IMAGE" &&
+              container=$(sudo docker create "$CACHE_IMAGE" true) &&
+              sudo docker export "$container" | tar -xf - apps/web/.next-playwright/cache
+          }
+          restore && echo "Restored $CACHE_IMAGE" || echo "::warning::No webpack cache restored: the build starts cold"
+          sudo docker rm "$container" > /dev/null 2>&1 || true
+          sudo docker rmi "$CACHE_IMAGE" > /dev/null 2>&1 || true
+          sudo docker logout oci.4kq.net > /dev/null 2>&1 || true
       # Against a production build (PLAYWRIGHT_SERVER, see playwright.config.ts):
       # the dev server compiled each route on its first request, which took the
       # suite to an hour and timed tests out while a route compiled.
@@ -237,6 +260,28 @@ jobs:
           PLAYWRIGHT_SERVER: production
           PLAYWRIGHT_WORKERS: 3
           PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH: /usr/bin/google-chrome
+      # Saved also when tests failed (the build is what is cached, and it
+      # succeeded if the cache exists), but only on main, so no pull request
+      # changes what the other runs restore.
+      - name: Save webpack cache
+        if: always() && github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          OCI_USERNAME: ${{ secrets.OCI_USERNAME }}
+          OCI_PASSWORD: ${{ secrets.OCI_PASSWORD }}
+        run: |
+          if [ ! -d apps/web/.next-playwright/cache/webpack ]; then
+            echo "No webpack cache (the build did not run): the previous one stays"
+            exit 0
+          fi
+          du -sh apps/web/.next-playwright/cache
+          save() {
+            printf '%s' "$OCI_PASSWORD" | sudo docker login oci.4kq.net -u "$OCI_USERNAME" --password-stdin &&
+              tar -cf - apps/web/.next-playwright/cache | sudo docker import - "$CACHE_IMAGE" > /dev/null &&
+              sudo docker push -q "$CACHE_IMAGE"
+          }
+          save && echo "Saved $CACHE_IMAGE" || echo "::warning::webpack cache not saved"
+          sudo docker rmi "$CACHE_IMAGE" > /dev/null 2>&1 || true
+          sudo docker logout oci.4kq.net > /dev/null 2>&1 || true
       # The traces of failed e2e tests (what the page showed, step by step),
       # so a CI-only failure can be read instead of guessed at.
       # The runner cannot always resolve the Gitea host for uploads; a failed
