@@ -265,3 +265,4 @@ Run `mix precommit` on its own: dialyzer gets OOM-killed next to `next build`.
   - `/platform/mention-limits` (GET/PUT, vendor) + page `/platform/mention-limits`, linked from the platform console.
   - Tests: mention_guest_view_test, social_controller_test (filter), platform_mention_limits_controller_test.
   - Next: phase 6 (ADR-1040 doc, vision note, e2e specs, precommit).
+- 2026-12-04: **phase 6 done.** `docs/adr/ADR-1040-mentions.md` (+ README row), vision §7.1a note, `apps/web/e2e/mentions.spec.ts` (composer pick → token, guest view card, profile filter; written, not run per project rule). Static checks: credo --strict, palee.architecture, format, gettext catalogs, dialyzer, tsc, eslint clean; 236 API tests over the touched areas pass. **ADR-1040 is complete**; the e2e specs run with the next full suite.
