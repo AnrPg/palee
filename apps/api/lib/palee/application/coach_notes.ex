@@ -126,6 +126,7 @@ defmodule Palee.Application.CoachNotes do
     Mentions.prepare(context, "staff_note", note_id, body,
       organization_id: context.organization_id,
       informed?: &MapSet.member?(staff, &1),
+      expand: Mentions.group_expander(context.organization_id),
       url: "/org/#{context.organization.slug}/admin/users/#{client_id}"
     )
   end

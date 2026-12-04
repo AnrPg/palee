@@ -23137,6 +23137,10 @@
     "policy_nobody": "אף אחד",
     "policyHint_everyone": "כל אחד יכול לתייג אותך בפוסטים, תגובות ואירועים, מלבד מי שחסמת.",
     "policyHint_following": "רק אנשים שאתה עוקב אחריהם יכולים לתייג אותך.",
-    "policyHint_nobody": "אף אחד לא יכול לתייג אותך."
+    "policyHint_nobody": "אף אחד לא יכול לתייג אותך.",
+    "kind_box": "Box",
+    "kind_coach": "מאמן עצמאי",
+    "classToday": "היום",
+    "classTomorrow": "מחר"
   }
 }

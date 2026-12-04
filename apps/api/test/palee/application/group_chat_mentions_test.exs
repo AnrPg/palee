@@ -8,11 +8,14 @@ defmodule Palee.Application.GroupChatMentionsTest do
   use Palee.DataCase, async: false
 
   import Palee.AnalyticsHelpers
+  import Palee.TestFixtures
   import Ecto.Query
 
   alias Palee.Application.{GetOrCreateMessagingThread, SendMessage}
   alias Palee.{Messaging, Organizations, Repo}
   alias Palee.Notifications.Notification
+  alias Palee.Scheduling.{Booking, ScheduledClass}
+  alias Palee.Infrastructure.Tenancy.RepoContext
 
   defp send!(user, organization, thread, body) do
     {:ok, context} = Organizations.resolve_tenant_context(user, organization.slug)
@@ -77,5 +80,85 @@ defmodule Palee.Application.GroupChatMentionsTest do
     assert {:ok, _all} = send!(c.owner, c.organization, c.thread, "@[all] αύριο 7")
     assert length(mentioned(c.member)) == 1
     assert length(mentioned(c.third)) == 2
+  end
+
+  defp class_with(organization, people) do
+    RepoContext.run(%{organization_id: organization.id}, fn ->
+      class_type = class_type_fixture(%{tenant_context: %{organization_id: organization.id}})
+
+      slot =
+        Repo.insert!(%ScheduledClass{
+          organization_id: organization.id,
+          class_type_id: class_type.id,
+          name: "18:00 WOD",
+          scheduled_at: DateTime.utc_now() |> DateTime.add(3600) |> DateTime.truncate(:second),
+          capacity: 10
+        })
+
+      for person <- people do
+        Repo.insert!(%Booking{
+          organization_id: organization.id,
+          scheduled_class_id: slot.id,
+          user_id: person.id,
+          status: :approved
+        })
+      end
+
+      slot
+    end)
+  end
+
+  test "@class reaches the class's people and only someone in it may write it", c do
+    {:ok, owner_context} = Organizations.resolve_tenant_context(c.owner, c.organization.slug)
+
+    {:ok, _} =
+      Messaging.with_tenant_context(owner_context, fn ->
+        Messaging.add_participant(c.thread.id, c.third.id)
+      end)
+
+    {booked, _context} = member_context(c.organization)
+    slot = class_with(c.organization, [c.member, booked])
+    tag = "@[class:#{slot.id}]"
+
+    assert {:error, :mention_special_not_allowed} =
+             send!(c.third, c.organization, c.thread, "#{tag} ποιος έρχεται;")
+
+    assert {:ok, %{classes: [offered]}} =
+             Palee.Application.Mentions.suggest(%{user_id: c.member.id}, "",
+               kind: "group_message",
+               organization_slug: c.organization.slug
+             )
+
+    assert offered.token == tag
+    assert offered.local_time =~ ~r/^\d\d:\d\d$/
+
+    assert {:ok, %{classes: []}} =
+             Palee.Application.Mentions.suggest(%{user_id: c.third.id}, "",
+               kind: "group_message",
+               organization_slug: c.organization.slug
+             )
+
+    assert {:ok, _message} = send!(c.member, c.organization, c.thread, "#{tag} φέρτε σχοινιά")
+    assert [_] = mentioned(booked)
+    assert mentioned(c.third) == []
+
+    # The owner, staff of the box, may speak to any of its classes.
+    assert {:ok, _message} = send!(c.owner, c.organization, c.thread, "#{tag} αλλαγή ώρας")
+    assert length(mentioned(c.member)) == 1
+  end
+
+  test "@coaches reaches the box's coaches", c do
+    {coach, _context} = member_context(c.organization, :coach)
+
+    {:ok, owner_context} = Organizations.resolve_tenant_context(c.owner, c.organization.slug)
+
+    {:ok, _} =
+      Messaging.with_tenant_context(owner_context, fn ->
+        Messaging.add_participant(c.thread.id, c.third.id)
+      end)
+
+    assert {:ok, _message} = send!(c.member, c.organization, c.thread, "@[coaches] scaling;")
+    assert [_] = mentioned(coach)
+    assert mentioned(c.third) == []
   end
 end

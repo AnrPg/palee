@@ -25,6 +25,10 @@ defmodule Palee.Scheduling.SchedulingStore do
     do: tenant_call(context, :record_class_cancel_releases, [slot_id, user_ids])
 
   @impl true
+  def class_booked_user_ids(context, slot_id),
+    do: tenant_call(context, :class_booked_user_ids, [slot_id])
+
+  @impl true
   def class_cancel_releases(context, user_id, slot_ids),
     do: tenant_call(context, :class_cancel_releases, [user_id, slot_ids])
 

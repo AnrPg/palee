@@ -249,6 +249,10 @@ export function ComposeSheet({
         <MentionField
           draft={draft}
           kind={target.kind === "profile" ? "profile_post" : "club_post"}
+          context={{
+            all: Boolean(channelTarget?.channel.can_moderate),
+            organizationSlug: channelTarget?.club.organization_slug ?? null,
+          }}
           id="compose-body"
           label={t("composePlaceholder")}
           maxLength={5000}

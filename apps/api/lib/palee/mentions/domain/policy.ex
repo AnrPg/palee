@@ -24,6 +24,7 @@ defmodule Palee.Mentions.Domain.Policy do
           optional(:admitting) => MapSet.t(),
           optional(:known) => MapSet.t(),
           optional(:may_all?) => boolean(),
+          optional(:classes) => MapSet.t(),
           optional(:all_today) => non_neg_integer(),
           optional(:all_daily_limit) => pos_integer()
         }
@@ -68,13 +69,16 @@ defmodule Palee.Mentions.Domain.Policy do
       else: :ok
   end
 
-  defp check_token(%{kind: :special, special: special}, facts) do
+  defp check_token(%{kind: :special, special: special} = token, facts) do
     cond do
       not Source.special_allowed?(facts.source_kind, special) ->
         {:error, :mention_special_not_allowed}
 
       special == "all" and not Map.get(facts, :may_all?, false) ->
         {:error, :mention_all_not_allowed}
+
+      special == "class" and not class_allowed?(token, facts) ->
+        {:error, :mention_special_not_allowed}
 
       special == "all" and
           Map.get(facts, :all_today, 0) >= Map.get(facts, :all_daily_limit, 3) ->
@@ -97,6 +101,11 @@ defmodule Palee.Mentions.Domain.Policy do
       true -> :ok
     end
   end
+
+  # `@class` only for a class the author may speak to: one they hold a place
+  # in, or any class of the box when they are its staff.
+  defp class_allowed?(%{class_id: class_id}, facts),
+    do: facts |> Map.get(:classes, MapSet.new()) |> MapSet.member?(class_id)
 
   defp known?(id, facts), do: facts |> Map.get(:known, MapSet.new()) |> MapSet.member?(id)
 

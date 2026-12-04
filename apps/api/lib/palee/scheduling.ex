@@ -52,6 +52,9 @@ defmodule Palee.Scheduling do
   defdelegate record_class_cancel_releases(context, slot_id, user_ids),
     to: Palee.Scheduling.SchedulingStore
 
+  @doc "ADR-1040: who holds an approved place in one class (`@class`)."
+  defdelegate class_booked_user_ids(context, slot_id), to: Palee.Scheduling.SchedulingStore
+
   @doc "ADR-920: of `slot_ids`, the cancelled classes that released this person's place."
   defdelegate class_cancel_releases(context, user_id, slot_ids),
     to: Palee.Scheduling.SchedulingStore

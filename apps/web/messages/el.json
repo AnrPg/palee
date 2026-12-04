@@ -23137,6 +23137,10 @@
     "policy_nobody": "Κανείς",
     "policyHint_everyone": "Όλοι μπορούν να σε κάνουν tag σε posts, σχόλια και εκδηλώσεις, εκτός από όσους έχεις μπλοκάρει.",
     "policyHint_following": "Μόνο όσοι ακολουθείς μπορούν να σε κάνουν tag.",
-    "policyHint_nobody": "Κανείς δεν μπορεί να σε κάνει tag."
+    "policyHint_nobody": "Κανείς δεν μπορεί να σε κάνει tag.",
+    "kind_box": "Box",
+    "kind_coach": "Ανεξάρτητος coach",
+    "classToday": "Σήμερα",
+    "classTomorrow": "Αύριο"
   }
 }

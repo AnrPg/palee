@@ -23137,6 +23137,10 @@
     "policy_nobody": "Niemand",
     "policyHint_everyone": "Alle können dich in Beiträgen, Kommentaren und Events markieren, außer Personen, die du blockiert hast.",
     "policyHint_following": "Nur Personen, denen du folgst, können dich markieren.",
-    "policyHint_nobody": "Niemand kann dich markieren."
+    "policyHint_nobody": "Niemand kann dich markieren.",
+    "kind_box": "Box",
+    "kind_coach": "Unabhängiger Coach",
+    "classToday": "Heute",
+    "classTomorrow": "Morgen"
   }
 }

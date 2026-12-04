@@ -23137,6 +23137,10 @@
     "policy_nobody": "لا أحد",
     "policyHint_everyone": "يمكن لأي شخص الإشارة إليك في المنشورات والتعليقات والفعاليات، باستثناء من حظرتهم.",
     "policyHint_following": "يمكن فقط لمن تتابعهم الإشارة إليك.",
-    "policyHint_nobody": "لا يمكن لأحد الإشارة إليك."
+    "policyHint_nobody": "لا يمكن لأحد الإشارة إليك.",
+    "kind_box": "Box",
+    "kind_coach": "مدرب مستقل",
+    "classToday": "اليوم",
+    "classTomorrow": "غدًا"
   }
 }

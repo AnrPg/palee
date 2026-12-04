@@ -18,6 +18,8 @@ export type MentionInfo = {
   handle?: string | null;
   avatar_url?: string | null;
   href?: string | null;
+  /** `@class`: its start on the box's clock (HH:MM). */
+  local_time?: string | null;
   removed: boolean;
 };
 
@@ -34,6 +36,7 @@ const SPECIAL = /^@\[(all|coaches|staff)\]$/;
 export function mentionLabel(token: string, mention: MentionInfo | null | undefined, fallback: string): string {
   const special = SPECIAL.exec(token);
   if (special) return `@${special[1]}`;
+  if (mention?.kind === "special" && mention.name === "class" && mention.local_time) return `@class ${mention.local_time}`;
   if (mention?.kind === "special" && mention.name) return `@${mention.name}`;
   if (mention?.name) return `@${mention.name}`;
   return fallback;

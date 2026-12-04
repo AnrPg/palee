@@ -43,10 +43,11 @@ defmodule Palee.Application.SendMessage do
         Map.get(params, :body),
         organization_id: thread.organization_id,
         may_all?: true,
-        expand: fn
-          %{special: "all"} -> other_participants(thread, sender.id)
-          _token -> []
-        end
+        may_class?: Mentions.class_rule(thread.organization_id, sender.id),
+        expand:
+          Mentions.group_expander(thread.organization_id, fn ->
+            other_participants(thread, sender.id)
+          end)
       )
     else
       {:ok, nil}

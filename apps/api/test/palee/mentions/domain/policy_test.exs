@@ -70,6 +70,21 @@ defmodule Palee.Mentions.Domain.PolicyTest do
              {:error, :mention_all_daily_limit}
   end
 
+  test "@class only for a class the author may speak to" do
+    class_id = "55555555-5555-4555-8555-555555555555"
+    class = tokens("@[class:#{class_id}]")
+
+    assert Policy.check(class, class, facts()) == {:error, :mention_special_not_allowed}
+    assert Policy.check(class, class, facts(%{classes: MapSet.new([class_id])})) == :ok
+
+    assert Policy.check(
+             class,
+             class,
+             facts(%{source_kind: "event", classes: MapSet.new([class_id])})
+           ) ==
+             {:error, :mention_special_not_allowed}
+  end
+
   test "staff notes take @staff, club posts don't" do
     staff = tokens("@[staff]")
     assert Policy.check(staff, staff, facts(%{source_kind: "staff_note"})) == :ok

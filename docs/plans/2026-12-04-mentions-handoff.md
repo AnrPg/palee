@@ -246,3 +246,13 @@ Run `mix precommit` on its own: dialyzer gets OOM-killed next to `next build`.
   - Staff notes: `CoachNotes` for `audience = staff` (`staff_note`): staff tagged get a push without text, members are never told (`informed?` = the box's staff from `member_roles_by_user`); notes carry `mentions`; web `CoachNotesPanel` (MentionField for staff notes, edit keeps tokens).
   - `MentionField` is now `useMentionSuggestions(ref, target, kind, enabled)` + `MentionMenu` (contexts are read only while the list shows, so plain fields need no providers).
   - `staff_message` kind stays reserved: there is no staff-only chat yet.
+- 2026-12-04: **phase 4 done.**
+  - Box and coach tags (`@[o:<id>]`): only boxes and independent coaches with a published page can be tagged (`Organizations.public_boxes`). Readers get name, logo and `/b/<slug>`. The tag tells the box's owners, admins and front desk (`member_roles_by_user`); an independent coach is the owner of their business, so they are told.
+  - `Mentions.group_expander(organization_id, all_fun)`: `@coaches` = the box's coaches, `@staff` = staff and admin roles, `@class` = people with an approved booking (`Scheduling.class_booked_user_ids`), `@all` = what the field passes.
+  - `@all`: club posts and comments → the club's members (a member group → its members), only for people who moderate the channel (`can_moderate`). Events → people going (managers only, set at commit since the event must exist). Group chats → everyone else in the chat.
+  - `@class` (club posts, group chats): `Mentions.class_rule/2`, i.e. someone booked in that class, or the box's staff for any of its classes. Otherwise `mention_special_not_allowed`. Readers get `local_time` (the box's clock) and see «@class 18:00».
+  - Staff notes: `@coaches` and `@staff` expand; only staff are ever told.
+  - Suggest: `GET /api/mentions/suggest?q&kind&all&organization_slug` adds `organizations` (from 2 letters, not in staff notes) and `classes` (the next 36 hours: all of the box's classes for staff, otherwise the person's own bookings).
+  - Web: `MentionField`/`useMentionSuggestions` take a `context` (`{all, organizationSlug}`); the list shows boxes/coaches and classes («Σήμερα/Αύριο»); an edited text keeps its group tags as tokens. Wired in ComposeSheet (channel's can_moderate), PostCard comments, BasicsStep (events), MessageComposer (group chats, current box).
+  - Tests: community_controller_test (`@all` rights, box tag), group_chat_mentions_test (`@class`, `@coaches`, class suggestions), policy_test, mentions.test.ts.
+  - Next: phase 5 (guest view, `?post=` opening, «Με αναφέρουν» filter, /platform limits form, weekly theme wording).

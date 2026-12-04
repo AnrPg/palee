@@ -17,7 +17,10 @@ import { useTranslations } from "next-intl";
 import {
   fetchMentionSuggestions,
   mentionSuggestKey,
+  type MentionContext,
   type MentionSourceKind,
+  type MentionSuggestionBox,
+  type MentionSuggestionClass,
   type MentionSuggestionPerson,
 } from "@/api/mentions";
 import type { PeopleSearchPerson } from "@/api/social";
@@ -28,6 +31,7 @@ import { Popover } from "@/components/ui/Popover";
 import {
   activeMention,
   insertMention,
+  mentionLabel,
   mentionPlainText,
   serializeMentions,
   type MentionInfo,
@@ -41,10 +45,12 @@ import {
 export function useMentionDraft(initial = "", mentions: readonly MentionInfo[] = []) {
   // An existing text opens with today's names; its tokens are remembered as picks.
   const [text, setText] = useState(() => mentionPlainText(initial, mentions));
+  // Group tags too, so an edit sends `@all` or `@class 18:00` back as tokens.
   const [picks, setPicks] = useState<MentionPick[]>(() =>
     mentions
-      .filter((mention) => mention.kind !== "special" && mention.name && !mention.removed)
-      .map((mention) => ({ label: mention.name!, token: mention.token })),
+      .filter((mention) => !mention.removed)
+      .map((mention) => ({ label: mentionLabel(mention.token, mention, "").slice(1), token: mention.token }))
+      .filter((pick) => pick.label !== ""),
   );
   return {
     text,
@@ -64,7 +70,9 @@ export type MentionDraft = ReturnType<typeof useMentionDraft>;
 
 type Option =
   | { key: string; type: "person"; label: string; token: string; person: MentionSuggestionPerson }
-  | { key: string; type: "special"; label: string; token: string; special: string };
+  | { key: string; type: "box"; label: string; token: string; box: MentionSuggestionBox }
+  | { key: string; type: "special"; label: string; token: string; special: string }
+  | { key: string; type: "class"; label: string; token: string; slot: MentionSuggestionClass };
 
 const DEBOUNCE_MS = 200;
 
@@ -85,6 +93,7 @@ export function useMentionSuggestions(
   draft: MentionTarget,
   kind: MentionSourceKind,
   enabled = true,
+  context: MentionContext = {},
 ) {
   const listId = useId();
   const [mention, setMention] = useState<{ start: number; query: string } | null>(null);
@@ -155,6 +164,7 @@ export function useMentionSuggestions(
       <MentionMenu
         anchorRef={fieldRef}
         kind={kind}
+        context={context}
         query={mention.query}
         listId={listId}
         open={open}
@@ -170,10 +180,11 @@ export function useMentionSuggestions(
   return { open, fieldProps, menu };
 }
 
-/** The people (and group tags) for one `@query`, and the list showing them. */
+/** The people, boxes and group tags for one `@query`, and the list showing them. */
 function MentionMenu({
   anchorRef,
   kind,
+  context,
   query,
   listId,
   open,
@@ -186,6 +197,7 @@ function MentionMenu({
 }: {
   anchorRef: RefObject<FieldElement | null>;
   kind: MentionSourceKind;
+  context: MentionContext;
   query: string;
   listId: string;
   open: boolean;
@@ -198,6 +210,7 @@ function MentionMenu({
 }) {
   const t = useTranslations("Mentions");
   const tSocial = useTranslations("Social");
+  const today = useBoxDays();
   const { tokens } = useSession();
   const token = tokens?.access_token ?? null;
   const [asked, setAsked] = useState<string | null>(null);
@@ -208,9 +221,9 @@ function MentionMenu({
   }, [query]);
 
   const suggestions = useQuery({
-    queryKey: mentionSuggestKey(kind, asked ?? ""),
+    queryKey: mentionSuggestKey(kind, asked ?? "", context),
     enabled: Boolean(token) && asked !== null,
-    queryFn: () => fetchMentionSuggestions(token!, kind, asked ?? ""),
+    queryFn: () => fetchMentionSuggestions(token!, kind, asked ?? "", context),
     placeholderData: keepPreviousData,
     staleTime: 30_000,
   });
@@ -227,6 +240,9 @@ function MentionMenu({
           person,
         }),
       ),
+      ...(data?.organizations ?? []).map(
+        (box): Option => ({ key: `o:${box.id}`, type: "box", label: box.name, token: box.token, box }),
+      ),
       ...(data?.specials ?? []).map(
         (special): Option => ({
           key: `s:${special.special}`,
@@ -234,6 +250,15 @@ function MentionMenu({
           label: special.special,
           token: special.token,
           special: special.special,
+        }),
+      ),
+      ...(data?.classes ?? []).map(
+        (slot): Option => ({
+          key: `c:${slot.class_id}`,
+          type: "class",
+          label: `class ${slot.local_time}`,
+          token: slot.token,
+          slot,
         }),
       ),
     ]);
@@ -281,6 +306,25 @@ function MentionMenu({
                 </span>
               </span>
             </>
+          ) : option.type === "box" ? (
+            <>
+              <BoxMark name={option.label} url={option.box.avatar_url} />
+              <span className="min-w-0">
+                <span className="block truncate font-semibold">{option.label}</span>
+                <span className="block truncate text-xs" style={{ color: "var(--dim)" }}>
+                  {option.box.provider_kind === "coach" ? t("kind_coach") : t("kind_box")}
+                </span>
+              </span>
+            </>
+          ) : option.type === "class" ? (
+            <span className="min-w-0">
+              <span className="block font-semibold">@{option.label}</span>
+              <span className="block truncate text-xs" style={{ color: "var(--dim)" }}>
+                {[today(option.slot.local_date) === "today" ? t("classToday") : today(option.slot.local_date) === "tomorrow" ? t("classTomorrow") : null, option.slot.name, t("special_class")]
+                  .filter(Boolean)
+                  .join(" · ")}
+              </span>
+            </span>
           ) : (
             <span className="min-w-0">
               <span className="block font-semibold">@{option.special}</span>
@@ -293,10 +337,43 @@ function MentionMenu({
   );
 }
 
+/** A box's or coach's logo in the list (its initial without one). */
+function BoxMark({ name, url }: { name: string; url?: string | null }) {
+  return url ? (
+    // eslint-disable-next-line @next/next/no-img-element -- a small logo from the box's own page
+    <img src={url} alt="" width={32} height={32} className="h-8 w-8 shrink-0 rounded-lg object-cover" />
+  ) : (
+    <span
+      aria-hidden="true"
+      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-sm font-bold"
+      style={{ background: "var(--panel-raised)", color: "var(--text-soft)", border: "1px solid var(--border)" }}
+    >
+      {name.slice(0, 1).toUpperCase()}
+    </span>
+  );
+}
+
+/**
+ * Whether a box day (YYYY-MM-DD) is today or tomorrow. The list only offers
+ * classes of the next day and a half, so the device's date is close enough.
+ */
+function useBoxDays() {
+  return (day: string): "today" | "tomorrow" | null => {
+    const now = new Date();
+    const iso = (date: Date) =>
+      `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+    if (day === iso(now)) return "today";
+    const next = new Date(now);
+    next.setDate(now.getDate() + 1);
+    return day === iso(next) ? "tomorrow" : null;
+  };
+}
+
 /** A textarea (or one-line field) with the @-list (`useMentionSuggestions`). */
 export function MentionField({
   draft,
   kind,
+  context,
   id,
   label,
   placeholder,
@@ -309,6 +386,8 @@ export function MentionField({
   /** A `useMentionDraft()`, or a form's own text with how it remembers picks. */
   draft: MentionTarget;
   kind: MentionSourceKind;
+  /** May the text take `@all`; the box whose classes `@class` offers. */
+  context?: MentionContext;
   id: string;
   label: string;
   placeholder?: string;
@@ -319,7 +398,7 @@ export function MentionField({
   style?: CSSProperties;
 }) {
   const fieldRef = useRef<HTMLTextAreaElement & HTMLInputElement>(null);
-  const { fieldProps, menu } = useMentionSuggestions(fieldRef, draft, kind);
+  const { fieldProps, menu } = useMentionSuggestions(fieldRef, draft, kind, true, context);
 
   const shared = {
     ...fieldProps,
