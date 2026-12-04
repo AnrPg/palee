@@ -187,7 +187,10 @@ defmodule Palee.Application.JournalFeed do
     do: Enum.map(reviews, &Journal.feed_item("review", &1, utc(&1.inserted_at)))
 
   defp items(notes, "note"),
-    do: Enum.map(notes, &Journal.feed_item("note", &1, &1.written_at, tz: &1.written_tz))
+    do:
+      notes
+      |> Palee.Application.JournalNotes.with_mentions()
+      |> Enum.map(&Journal.feed_item("note", &1, &1.written_at, tz: &1.written_tz))
 
   defp items(check_ins, "check_in"),
     do:

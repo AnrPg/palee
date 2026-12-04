@@ -7,6 +7,8 @@ import { OutboxFailureControls } from "@/components/outbox/OutboxFailureControls
 import type { DisplayChatMessage } from "@/lib/offline-message-outbox";
 import { formatClock } from "@/lib/clock";
 import { useUiLocale } from "@/i18n/use-ui-locale";
+import { MentionText } from "@/components/mentions/MentionText";
+import type { MentionInfo } from "@/lib/mentions";
 
 interface MessageBubbleProps {
   message: ChatMessage | DisplayChatMessage;
@@ -73,7 +75,7 @@ export function MessageBubble({
             {kindLabel}
           </span>
         )}
-        {message.body}
+        <MentionText text={message.body} mentions={(message as { mentions?: MentionInfo[] }).mentions} />
       </div>
       <span className="text-[10px] px-1" style={{ color: "var(--dim)" }}>
         {time}

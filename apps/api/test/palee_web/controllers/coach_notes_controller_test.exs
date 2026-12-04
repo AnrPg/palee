@@ -48,6 +48,33 @@ defmodule PaleeWeb.CoachNotesControllerTest do
     |> dispatch(@endpoint, method, path, Jason.encode!(body))
   end
 
+  test "ADR-1040: a staff note tells tagged staff without its text and never the member", ctx do
+    %{as: as, coach: coach, athlete: athlete, other_coach: other_coach, base: base} = ctx
+    notes_path = "#{base}/clients/#{athlete.id}/coach-notes"
+    body = "Πρόσεξε το γόνατο @[u:#{other_coach.id}] και @[u:#{athlete.id}]"
+
+    assert %{"note" => %{"mentions" => mentions}} =
+             as.(coach)
+             |> send_json(:post, notes_path, %{body: body, audience: "staff"})
+             |> json_response(201)
+
+    assert mentions |> Enum.map(& &1["id"]) |> Enum.sort() ==
+             Enum.sort([other_coach.id, athlete.id])
+
+    tagged = fn user ->
+      as.(user)
+      |> get("/api/notifications")
+      |> json_response(200)
+      |> Map.fetch!("notifications")
+      |> Enum.filter(&(&1["type"] == "mentioned"))
+    end
+
+    assert [%{"payload" => payload}] = tagged.(other_coach)
+    assert payload["source_kind"] == "staff_note"
+    refute payload["excerpt"]
+    assert tagged.(athlete) == []
+  end
+
   test "owners read notes quietly, admins only when allowed and the coach is told", ctx do
     %{as: as, coach: coach, athlete: athlete, base: base} = ctx
     notes_path = "#{base}/clients/#{athlete.id}/coach-notes"

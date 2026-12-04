@@ -169,6 +169,20 @@ defmodule Palee.Application.MentionsTest do
              SocialProfile.put_card(ctx, %{bio: String.duplicate("x", 151)})
   end
 
+  test "Journal notes: tags link, tell nobody, and go with the note", %{ctx: ctx} = c do
+    alias Palee.Application.JournalNotes
+
+    assert {:ok, %{id: note_id, mentions: [%{id: maria_id}]}} =
+             JournalNotes.create(ctx, %{"topic" => "thought", "body" => "Με #{tag(c.maria)}"})
+
+    assert maria_id == c.maria.id
+    assert mentions_of(c.maria) == []
+    assert [_] = Palee.Mentions.mentions_of_me(c.maria.id, ["journal_note"], nil, 10)
+
+    assert :ok = JournalNotes.delete(ctx, note_id)
+    assert [] = Palee.Mentions.mentions_of_me(c.maria.id, ["journal_note"], nil, 10)
+  end
+
   test "a group tag the field doesn't take, and the Palee team's limit", %{ctx: ctx} = c do
     assert {:error, :mention_special_not_allowed} = save(ctx, nil, "@[all]")
 

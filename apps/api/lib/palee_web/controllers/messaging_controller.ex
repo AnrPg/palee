@@ -9,7 +9,8 @@ defmodule PaleeWeb.MessagingController do
     GetOrCreateMessagingThread,
     ListMessagingMessages,
     ListMessagingThreads,
-    MarkMessagingThreadRead
+    MarkMessagingThreadRead,
+    Mentions
   }
 
   alias Palee.Application.SendMessage, as: SendMessageUseCase
@@ -148,6 +149,10 @@ defmodule PaleeWeb.MessagingController do
         enum: ["chat", "coaching_message", "box_message", "system"]
       },
       topic: %Schema{type: :string, enum: @topics, nullable: true},
+      mentions: %{
+        PaleeWeb.Schemas.Mentions.mentions()
+        | description: "What each @token in the body stands for today (ADR-1040, group chats)"
+      },
       client_operation_id: %Schema{type: :string, format: :uuid, nullable: true},
       inserted_at: %Schema{type: :string, format: :"date-time"}
     },
@@ -418,7 +423,8 @@ defmodule PaleeWeb.MessagingController do
         |> maybe_put(:before_id, ParamExtractor.get(params, "before_id"))
 
       with {:ok, messages} <- ListMessagingMessages.call(thread_id, list_params) do
-        json(conn, %{messages: Enum.map(messages, &serialize_message/1)})
+        mentions = Mentions.present("group_message", messages)
+        json(conn, %{messages: Enum.map(messages, &serialize_message(&1, mentions))})
       end
     end
   end
@@ -440,7 +446,9 @@ defmodule PaleeWeb.MessagingController do
            }) do
       conn
       |> put_status(:created)
-      |> json(%{message: serialize_message(message)})
+      |> json(%{
+        message: serialize_message(message, Mentions.present("group_message", [message]))
+      })
     end
   end
 
@@ -586,8 +594,12 @@ defmodule PaleeWeb.MessagingController do
     }
   end
 
-  defp last_message(%{messages: [%{} = message | _rest]}),
-    do: Map.take(message, [:id, :sender_id, :body, :message_type, :topic, :inserted_at])
+  # ADR-1040: the preview reads @mentions as names.
+  defp last_message(%{messages: [%{} = message | _rest]}) do
+    message
+    |> Map.take([:id, :sender_id, :body, :message_type, :topic, :inserted_at])
+    |> Map.update!(:body, &Mentions.plain_text/1)
+  end
 
   defp last_message(_thread), do: nil
 
@@ -601,12 +613,13 @@ defmodule PaleeWeb.MessagingController do
     }
   end
 
-  defp serialize_message(message) do
+  defp serialize_message(message, mentions) do
     %{
       id: message.id,
       thread_id: message.thread_id,
       sender_id: message.sender_id,
       body: message.body,
+      mentions: Map.get(mentions, message.id, []),
       message_type: message.message_type,
       client_operation_id: message.client_operation_id,
       subject_kind: message.subject_kind,

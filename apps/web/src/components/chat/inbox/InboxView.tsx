@@ -268,7 +268,7 @@ export function InboxView({
   const activeOther = activeThread ? otherParticipant(activeThread) : undefined;
   const canCoach = activeThread?.context_type === "direct" && Boolean(activeOther && clientIds.has(activeOther.user_id));
 
-  const handleSend = async () => {
+  const handleSend = async (body: string = input) => {
     const draft = input;
     if (!draft.trim() || isSending) return;
 
@@ -276,7 +276,7 @@ export function InboxView({
     setSendError(null);
 
     try {
-      await sendMessage(draft, fromBox ? "box_message" : canCoach && asCoaching ? "coaching_message" : "chat", fromBox ? topic : null);
+      await sendMessage(body.trim() ? body : draft, fromBox ? "box_message" : canCoach && asCoaching ? "coaching_message" : "chat", fromBox ? topic : null);
       setInput((current) => (current === draft ? "" : current));
       sendTypingStop();
     } catch (error) {
@@ -387,7 +387,8 @@ export function InboxView({
             }}
             onFocus={sendTypingStart}
             onBlur={sendTypingStop}
-            onSend={() => void handleSend()}
+            onSend={(body) => void handleSend(body)}
+            mentions={(activeThread?.participants.length ?? 0) > 2}
             sendLabel={i18n("send9bc2575")}
             sending={isSending}
             sendingLabel={i18n("sendingcf76551")}

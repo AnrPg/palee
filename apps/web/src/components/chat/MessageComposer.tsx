@@ -1,11 +1,18 @@
 "use client";
 
+import { useRef, useState } from "react";
+
+import { useMentionSuggestions } from "@/components/mentions/MentionField";
 import { ErrorNotice } from "@/components/ui/ErrorNotice";
+import { serializeMentions, type MentionPick } from "@/lib/mentions";
 
 type MessageComposerProps = {
   value: string;
   onChange: (value: string) => void;
-  onSend: () => void;
+  /** Called with the text to send: picked @names already turned into tokens. */
+  onSend: (body: string) => void;
+  /** ADR-1040: a group chat (more than two people) offers people to tag after `@`. */
+  mentions?: boolean;
   onFocus?: () => void;
   onBlur?: () => void;
   placeholder: string;
@@ -26,8 +33,22 @@ export function MessageComposer({
   sendingLabel,
   sending = false,
   error,
+  mentions = false,
 }: MessageComposerProps) {
   const sendDisabled = !value.trim() || sending;
+  const fieldRef = useRef<HTMLTextAreaElement>(null);
+  const [picks, setPicks] = useState<MentionPick[]>([]);
+  const tagging = useMentionSuggestions(
+    fieldRef,
+    { text: value, setText: onChange, addPick: (pick) => setPicks((current) => [...current, pick]) },
+    "group_message",
+    mentions,
+  );
+
+  function send() {
+    onSend(mentions ? serializeMentions(value, picks) : value);
+    setPicks([]);
+  }
 
   return (
     <div>
@@ -38,6 +59,8 @@ export function MessageComposer({
       ) : null}
       <div className="flex items-end gap-2">
         <textarea
+          {...(mentions ? tagging.fieldProps : {})}
+          ref={fieldRef}
           className="min-h-20 max-h-48 flex-1 resize-y rounded-[1rem] px-3 py-2 text-sm leading-5 outline-none"
           style={{
             background: "var(--card)",
@@ -47,13 +70,20 @@ export function MessageComposer({
           placeholder={placeholder}
           rows={3}
           value={value}
-          onBlur={onBlur}
-          onChange={(event) => onChange(event.target.value)}
+          onBlur={() => {
+            tagging.fieldProps.onBlur();
+            onBlur?.();
+          }}
+          onChange={(event) => {
+            onChange(event.target.value);
+            tagging.fieldProps.onChange(event);
+          }}
           onFocus={onFocus}
         />
+        {tagging.menu}
         <button
           type="button"
-          onClick={onSend}
+          onClick={send}
           disabled={sendDisabled}
           className="rounded-full px-3 py-2 text-xs font-semibold"
           style={{

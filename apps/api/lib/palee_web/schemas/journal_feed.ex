@@ -123,6 +123,10 @@ defmodule PaleeWeb.Schemas.JournalFeed do
           written_tz: %Schema{type: :string},
           journal_visibility: %Schema{type: :string},
           lock_version: %Schema{type: :integer},
+          mentions: %{
+            PaleeWeb.Schemas.Mentions.mentions()
+            | description: "What each @token in the body stands for today (ADR-1040)"
+          },
           feel: %Schema{
             type: :integer,
             minimum: 1,
