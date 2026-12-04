@@ -20219,6 +20219,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/password-resets/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One request (open, archived or closed); the vendor also gets its log */
+        get: operations["PaleeWeb.PasswordRecoveryController.show"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/password-resets/{id}/archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Archive a request in your own list (it stays in the log and can be reopened) */
+        post: operations["PaleeWeb.PasswordRecoveryController.archive"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/password-resets/{id}/claim": {
         parameters: {
             query?: never;
@@ -20247,23 +20281,6 @@ export interface paths {
         put?: never;
         /** Clear an expired request */
         post: operations["PaleeWeb.PasswordRecoveryController.dismiss"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/password-resets/{id}/hide": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Hide a request from your own list */
-        post: operations["PaleeWeb.PasswordRecoveryController.hide"];
         delete?: never;
         options?: never;
         head?: never;
@@ -20315,6 +20332,43 @@ export interface paths {
         put?: never;
         /** Let go of a claimed request */
         post: operations["PaleeWeb.PasswordRecoveryController.release"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/password-resets/{id}/reopen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Bring an archived request back, or reopen a rejected or dismissed one */
+        post: operations["PaleeWeb.PasswordRecoveryController.reopen"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/password-resets/{id}/take-over": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Take over a request someone else holds, at once
+         * @description Any handler may take over. `expected_holder_id` is the holder the viewer saw: if the request changed hands since, the answer is 409 `holder_changed`.
+         */
+        post: operations["PaleeWeb.PasswordRecoveryController.take_over"];
         delete?: never;
         options?: never;
         head?: never;
@@ -173537,13 +173591,70 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        requests: {
+                        archived: {
+                            archived: boolean;
+                            can_take_over: boolean;
                             claimed_by?: {
-                                display_name?: string;
-                                handle?: string;
+                                avatar_url?: string | null;
+                                display_name: string;
+                                handle: string;
                                 /** Format: uuid */
-                                user_id?: string;
+                                user_id: string;
                             } | null;
+                            closed?: {
+                                /** Format: date-time */
+                                at: string;
+                                by?: {
+                                    avatar_url?: string | null;
+                                    display_name: string;
+                                    handle: string;
+                                    /** Format: uuid */
+                                    user_id: string;
+                                } | null;
+                                /** @enum {string} */
+                                outcome: "completed" | "rejected" | "dismissed";
+                            } | null;
+                            handling?: {
+                                /** Format: date-time */
+                                at?: string | null;
+                                by?: {
+                                    avatar_url?: string | null;
+                                    display_name: string;
+                                    handle: string;
+                                    /** Format: uuid */
+                                    user_id: string;
+                                } | null;
+                                /** Format: date-time */
+                                link_expires_at?: string | null;
+                                link_issued_by?: {
+                                    avatar_url?: string | null;
+                                    display_name: string;
+                                    handle: string;
+                                    /** Format: uuid */
+                                    user_id: string;
+                                } | null;
+                                previous?: {
+                                    avatar_url?: string | null;
+                                    display_name: string;
+                                    handle: string;
+                                    /** Format: uuid */
+                                    user_id: string;
+                                } | null;
+                                /** @enum {string} */
+                                stage: "opened" | "link_sent" | "link_regenerated" | "taken_over";
+                            } | null;
+                            history?: {
+                                event: string;
+                                handle?: string | null;
+                                handler_handle?: string | null;
+                                /** Format: uuid */
+                                id: string;
+                                /** Format: date-time */
+                                inserted_at: string;
+                                previous_handler_handle?: string | null;
+                                /** Format: uuid */
+                                request_id?: string | null;
+                            }[];
                             /** Format: uuid */
                             id: string;
                             /** Format: date-time */
@@ -173559,14 +173670,254 @@ export interface operations {
                                 /** Format: uuid */
                                 user_id: string;
                             };
+                            reopenable: boolean;
                             /** Format: date-time */
                             requested_at: string;
                             sources: string[];
                             /** @enum {string} */
-                            state: "open" | "mine" | "taken" | "link_sent" | "expired";
+                            state: "open" | "mine" | "taken" | "link_sent" | "expired" | "closed";
+                            unverified_email?: {
+                                email: string;
+                                /** Format: date-time */
+                                sent_at: string;
+                            } | null;
+                        }[];
+                        requests: {
+                            archived: boolean;
+                            can_take_over: boolean;
+                            claimed_by?: {
+                                avatar_url?: string | null;
+                                display_name: string;
+                                handle: string;
+                                /** Format: uuid */
+                                user_id: string;
+                            } | null;
+                            closed?: {
+                                /** Format: date-time */
+                                at: string;
+                                by?: {
+                                    avatar_url?: string | null;
+                                    display_name: string;
+                                    handle: string;
+                                    /** Format: uuid */
+                                    user_id: string;
+                                } | null;
+                                /** @enum {string} */
+                                outcome: "completed" | "rejected" | "dismissed";
+                            } | null;
+                            handling?: {
+                                /** Format: date-time */
+                                at?: string | null;
+                                by?: {
+                                    avatar_url?: string | null;
+                                    display_name: string;
+                                    handle: string;
+                                    /** Format: uuid */
+                                    user_id: string;
+                                } | null;
+                                /** Format: date-time */
+                                link_expires_at?: string | null;
+                                link_issued_by?: {
+                                    avatar_url?: string | null;
+                                    display_name: string;
+                                    handle: string;
+                                    /** Format: uuid */
+                                    user_id: string;
+                                } | null;
+                                previous?: {
+                                    avatar_url?: string | null;
+                                    display_name: string;
+                                    handle: string;
+                                    /** Format: uuid */
+                                    user_id: string;
+                                } | null;
+                                /** @enum {string} */
+                                stage: "opened" | "link_sent" | "link_regenerated" | "taken_over";
+                            } | null;
+                            history?: {
+                                event: string;
+                                handle?: string | null;
+                                handler_handle?: string | null;
+                                /** Format: uuid */
+                                id: string;
+                                /** Format: date-time */
+                                inserted_at: string;
+                                previous_handler_handle?: string | null;
+                                /** Format: uuid */
+                                request_id?: string | null;
+                            }[];
+                            /** Format: uuid */
+                            id: string;
+                            /** Format: date-time */
+                            link_expires_at?: string | null;
+                            /** Format: date-time */
+                            link_issued_at?: string | null;
+                            organizations: string[];
+                            person: {
+                                avatar_url?: string | null;
+                                display_name: string;
+                                email?: string | null;
+                                handle: string;
+                                /** Format: uuid */
+                                user_id: string;
+                            };
+                            reopenable: boolean;
+                            /** Format: date-time */
+                            requested_at: string;
+                            sources: string[];
+                            /** @enum {string} */
+                            state: "open" | "mine" | "taken" | "link_sent" | "expired" | "closed";
+                            unverified_email?: {
+                                email: string;
+                                /** Format: date-time */
+                                sent_at: string;
+                            } | null;
                         }[];
                     };
                 };
+            };
+        };
+    };
+    "PaleeWeb.PasswordRecoveryController.show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Request */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        request: {
+                            archived: boolean;
+                            can_take_over: boolean;
+                            claimed_by?: {
+                                avatar_url?: string | null;
+                                display_name: string;
+                                handle: string;
+                                /** Format: uuid */
+                                user_id: string;
+                            } | null;
+                            closed?: {
+                                /** Format: date-time */
+                                at: string;
+                                by?: {
+                                    avatar_url?: string | null;
+                                    display_name: string;
+                                    handle: string;
+                                    /** Format: uuid */
+                                    user_id: string;
+                                } | null;
+                                /** @enum {string} */
+                                outcome: "completed" | "rejected" | "dismissed";
+                            } | null;
+                            handling?: {
+                                /** Format: date-time */
+                                at?: string | null;
+                                by?: {
+                                    avatar_url?: string | null;
+                                    display_name: string;
+                                    handle: string;
+                                    /** Format: uuid */
+                                    user_id: string;
+                                } | null;
+                                /** Format: date-time */
+                                link_expires_at?: string | null;
+                                link_issued_by?: {
+                                    avatar_url?: string | null;
+                                    display_name: string;
+                                    handle: string;
+                                    /** Format: uuid */
+                                    user_id: string;
+                                } | null;
+                                previous?: {
+                                    avatar_url?: string | null;
+                                    display_name: string;
+                                    handle: string;
+                                    /** Format: uuid */
+                                    user_id: string;
+                                } | null;
+                                /** @enum {string} */
+                                stage: "opened" | "link_sent" | "link_regenerated" | "taken_over";
+                            } | null;
+                            history?: {
+                                event: string;
+                                handle?: string | null;
+                                handler_handle?: string | null;
+                                /** Format: uuid */
+                                id: string;
+                                /** Format: date-time */
+                                inserted_at: string;
+                                previous_handler_handle?: string | null;
+                                /** Format: uuid */
+                                request_id?: string | null;
+                            }[];
+                            /** Format: uuid */
+                            id: string;
+                            /** Format: date-time */
+                            link_expires_at?: string | null;
+                            /** Format: date-time */
+                            link_issued_at?: string | null;
+                            organizations: string[];
+                            person: {
+                                avatar_url?: string | null;
+                                display_name: string;
+                                email?: string | null;
+                                handle: string;
+                                /** Format: uuid */
+                                user_id: string;
+                            };
+                            reopenable: boolean;
+                            /** Format: date-time */
+                            requested_at: string;
+                            sources: string[];
+                            /** @enum {string} */
+                            state: "open" | "mine" | "taken" | "link_sent" | "expired" | "closed";
+                            unverified_email?: {
+                                email: string;
+                                /** Format: date-time */
+                                sent_at: string;
+                            } | null;
+                        };
+                    };
+                };
+            };
+            /** @description Not a request you can handle */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+        };
+    };
+    "PaleeWeb.PasswordRecoveryController.archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Done */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -173589,12 +173940,69 @@ export interface operations {
                 content: {
                     "application/json": {
                         request: {
+                            archived: boolean;
+                            can_take_over: boolean;
                             claimed_by?: {
-                                display_name?: string;
-                                handle?: string;
+                                avatar_url?: string | null;
+                                display_name: string;
+                                handle: string;
                                 /** Format: uuid */
-                                user_id?: string;
+                                user_id: string;
                             } | null;
+                            closed?: {
+                                /** Format: date-time */
+                                at: string;
+                                by?: {
+                                    avatar_url?: string | null;
+                                    display_name: string;
+                                    handle: string;
+                                    /** Format: uuid */
+                                    user_id: string;
+                                } | null;
+                                /** @enum {string} */
+                                outcome: "completed" | "rejected" | "dismissed";
+                            } | null;
+                            handling?: {
+                                /** Format: date-time */
+                                at?: string | null;
+                                by?: {
+                                    avatar_url?: string | null;
+                                    display_name: string;
+                                    handle: string;
+                                    /** Format: uuid */
+                                    user_id: string;
+                                } | null;
+                                /** Format: date-time */
+                                link_expires_at?: string | null;
+                                link_issued_by?: {
+                                    avatar_url?: string | null;
+                                    display_name: string;
+                                    handle: string;
+                                    /** Format: uuid */
+                                    user_id: string;
+                                } | null;
+                                previous?: {
+                                    avatar_url?: string | null;
+                                    display_name: string;
+                                    handle: string;
+                                    /** Format: uuid */
+                                    user_id: string;
+                                } | null;
+                                /** @enum {string} */
+                                stage: "opened" | "link_sent" | "link_regenerated" | "taken_over";
+                            } | null;
+                            history?: {
+                                event: string;
+                                handle?: string | null;
+                                handler_handle?: string | null;
+                                /** Format: uuid */
+                                id: string;
+                                /** Format: date-time */
+                                inserted_at: string;
+                                previous_handler_handle?: string | null;
+                                /** Format: uuid */
+                                request_id?: string | null;
+                            }[];
                             /** Format: uuid */
                             id: string;
                             /** Format: date-time */
@@ -173610,11 +174018,17 @@ export interface operations {
                                 /** Format: uuid */
                                 user_id: string;
                             };
+                            reopenable: boolean;
                             /** Format: date-time */
                             requested_at: string;
                             sources: string[];
                             /** @enum {string} */
-                            state: "open" | "mine" | "taken" | "link_sent" | "expired";
+                            state: "open" | "mine" | "taken" | "link_sent" | "expired" | "closed";
+                            unverified_email?: {
+                                email: string;
+                                /** Format: date-time */
+                                sent_at: string;
+                            } | null;
                         };
                     };
                 };
@@ -173631,26 +174045,6 @@ export interface operations {
         };
     };
     "PaleeWeb.PasswordRecoveryController.dismiss": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Done */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    "PaleeWeb.PasswordRecoveryController.hide": {
         parameters: {
             query?: never;
             header?: never;
@@ -173692,12 +174086,69 @@ export interface operations {
                         /** Format: date-time */
                         expires_at: string;
                         request: {
+                            archived: boolean;
+                            can_take_over: boolean;
                             claimed_by?: {
-                                display_name?: string;
-                                handle?: string;
+                                avatar_url?: string | null;
+                                display_name: string;
+                                handle: string;
                                 /** Format: uuid */
-                                user_id?: string;
+                                user_id: string;
                             } | null;
+                            closed?: {
+                                /** Format: date-time */
+                                at: string;
+                                by?: {
+                                    avatar_url?: string | null;
+                                    display_name: string;
+                                    handle: string;
+                                    /** Format: uuid */
+                                    user_id: string;
+                                } | null;
+                                /** @enum {string} */
+                                outcome: "completed" | "rejected" | "dismissed";
+                            } | null;
+                            handling?: {
+                                /** Format: date-time */
+                                at?: string | null;
+                                by?: {
+                                    avatar_url?: string | null;
+                                    display_name: string;
+                                    handle: string;
+                                    /** Format: uuid */
+                                    user_id: string;
+                                } | null;
+                                /** Format: date-time */
+                                link_expires_at?: string | null;
+                                link_issued_by?: {
+                                    avatar_url?: string | null;
+                                    display_name: string;
+                                    handle: string;
+                                    /** Format: uuid */
+                                    user_id: string;
+                                } | null;
+                                previous?: {
+                                    avatar_url?: string | null;
+                                    display_name: string;
+                                    handle: string;
+                                    /** Format: uuid */
+                                    user_id: string;
+                                } | null;
+                                /** @enum {string} */
+                                stage: "opened" | "link_sent" | "link_regenerated" | "taken_over";
+                            } | null;
+                            history?: {
+                                event: string;
+                                handle?: string | null;
+                                handler_handle?: string | null;
+                                /** Format: uuid */
+                                id: string;
+                                /** Format: date-time */
+                                inserted_at: string;
+                                previous_handler_handle?: string | null;
+                                /** Format: uuid */
+                                request_id?: string | null;
+                            }[];
                             /** Format: uuid */
                             id: string;
                             /** Format: date-time */
@@ -173713,11 +174164,17 @@ export interface operations {
                                 /** Format: uuid */
                                 user_id: string;
                             };
+                            reopenable: boolean;
                             /** Format: date-time */
                             requested_at: string;
                             sources: string[];
                             /** @enum {string} */
-                            state: "open" | "mine" | "taken" | "link_sent" | "expired";
+                            state: "open" | "mine" | "taken" | "link_sent" | "expired" | "closed";
+                            unverified_email?: {
+                                email: string;
+                                /** Format: date-time */
+                                sent_at: string;
+                            } | null;
                         };
                         token: string;
                     };
@@ -173773,12 +174230,69 @@ export interface operations {
                 content: {
                     "application/json": {
                         request: {
+                            archived: boolean;
+                            can_take_over: boolean;
                             claimed_by?: {
-                                display_name?: string;
-                                handle?: string;
+                                avatar_url?: string | null;
+                                display_name: string;
+                                handle: string;
                                 /** Format: uuid */
-                                user_id?: string;
+                                user_id: string;
                             } | null;
+                            closed?: {
+                                /** Format: date-time */
+                                at: string;
+                                by?: {
+                                    avatar_url?: string | null;
+                                    display_name: string;
+                                    handle: string;
+                                    /** Format: uuid */
+                                    user_id: string;
+                                } | null;
+                                /** @enum {string} */
+                                outcome: "completed" | "rejected" | "dismissed";
+                            } | null;
+                            handling?: {
+                                /** Format: date-time */
+                                at?: string | null;
+                                by?: {
+                                    avatar_url?: string | null;
+                                    display_name: string;
+                                    handle: string;
+                                    /** Format: uuid */
+                                    user_id: string;
+                                } | null;
+                                /** Format: date-time */
+                                link_expires_at?: string | null;
+                                link_issued_by?: {
+                                    avatar_url?: string | null;
+                                    display_name: string;
+                                    handle: string;
+                                    /** Format: uuid */
+                                    user_id: string;
+                                } | null;
+                                previous?: {
+                                    avatar_url?: string | null;
+                                    display_name: string;
+                                    handle: string;
+                                    /** Format: uuid */
+                                    user_id: string;
+                                } | null;
+                                /** @enum {string} */
+                                stage: "opened" | "link_sent" | "link_regenerated" | "taken_over";
+                            } | null;
+                            history?: {
+                                event: string;
+                                handle?: string | null;
+                                handler_handle?: string | null;
+                                /** Format: uuid */
+                                id: string;
+                                /** Format: date-time */
+                                inserted_at: string;
+                                previous_handler_handle?: string | null;
+                                /** Format: uuid */
+                                request_id?: string | null;
+                            }[];
                             /** Format: uuid */
                             id: string;
                             /** Format: date-time */
@@ -173794,16 +174308,275 @@ export interface operations {
                                 /** Format: uuid */
                                 user_id: string;
                             };
+                            reopenable: boolean;
                             /** Format: date-time */
                             requested_at: string;
                             sources: string[];
                             /** @enum {string} */
-                            state: "open" | "mine" | "taken" | "link_sent" | "expired";
+                            state: "open" | "mine" | "taken" | "link_sent" | "expired" | "closed";
+                            unverified_email?: {
+                                email: string;
+                                /** Format: date-time */
+                                sent_at: string;
+                            } | null;
                         };
                     };
                 };
             };
             /** @description Not yours */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+        };
+    };
+    "PaleeWeb.PasswordRecoveryController.reopen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Request */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        request: {
+                            archived: boolean;
+                            can_take_over: boolean;
+                            claimed_by?: {
+                                avatar_url?: string | null;
+                                display_name: string;
+                                handle: string;
+                                /** Format: uuid */
+                                user_id: string;
+                            } | null;
+                            closed?: {
+                                /** Format: date-time */
+                                at: string;
+                                by?: {
+                                    avatar_url?: string | null;
+                                    display_name: string;
+                                    handle: string;
+                                    /** Format: uuid */
+                                    user_id: string;
+                                } | null;
+                                /** @enum {string} */
+                                outcome: "completed" | "rejected" | "dismissed";
+                            } | null;
+                            handling?: {
+                                /** Format: date-time */
+                                at?: string | null;
+                                by?: {
+                                    avatar_url?: string | null;
+                                    display_name: string;
+                                    handle: string;
+                                    /** Format: uuid */
+                                    user_id: string;
+                                } | null;
+                                /** Format: date-time */
+                                link_expires_at?: string | null;
+                                link_issued_by?: {
+                                    avatar_url?: string | null;
+                                    display_name: string;
+                                    handle: string;
+                                    /** Format: uuid */
+                                    user_id: string;
+                                } | null;
+                                previous?: {
+                                    avatar_url?: string | null;
+                                    display_name: string;
+                                    handle: string;
+                                    /** Format: uuid */
+                                    user_id: string;
+                                } | null;
+                                /** @enum {string} */
+                                stage: "opened" | "link_sent" | "link_regenerated" | "taken_over";
+                            } | null;
+                            history?: {
+                                event: string;
+                                handle?: string | null;
+                                handler_handle?: string | null;
+                                /** Format: uuid */
+                                id: string;
+                                /** Format: date-time */
+                                inserted_at: string;
+                                previous_handler_handle?: string | null;
+                                /** Format: uuid */
+                                request_id?: string | null;
+                            }[];
+                            /** Format: uuid */
+                            id: string;
+                            /** Format: date-time */
+                            link_expires_at?: string | null;
+                            /** Format: date-time */
+                            link_issued_at?: string | null;
+                            organizations: string[];
+                            person: {
+                                avatar_url?: string | null;
+                                display_name: string;
+                                email?: string | null;
+                                handle: string;
+                                /** Format: uuid */
+                                user_id: string;
+                            };
+                            reopenable: boolean;
+                            /** Format: date-time */
+                            requested_at: string;
+                            sources: string[];
+                            /** @enum {string} */
+                            state: "open" | "mine" | "taken" | "link_sent" | "expired" | "closed";
+                            unverified_email?: {
+                                email: string;
+                                /** Format: date-time */
+                                sent_at: string;
+                            } | null;
+                        };
+                    };
+                };
+            };
+            /** @description Cannot be reopened */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+        };
+    };
+    "PaleeWeb.PasswordRecoveryController.take_over": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    expected_holder_id?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Request */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        request: {
+                            archived: boolean;
+                            can_take_over: boolean;
+                            claimed_by?: {
+                                avatar_url?: string | null;
+                                display_name: string;
+                                handle: string;
+                                /** Format: uuid */
+                                user_id: string;
+                            } | null;
+                            closed?: {
+                                /** Format: date-time */
+                                at: string;
+                                by?: {
+                                    avatar_url?: string | null;
+                                    display_name: string;
+                                    handle: string;
+                                    /** Format: uuid */
+                                    user_id: string;
+                                } | null;
+                                /** @enum {string} */
+                                outcome: "completed" | "rejected" | "dismissed";
+                            } | null;
+                            handling?: {
+                                /** Format: date-time */
+                                at?: string | null;
+                                by?: {
+                                    avatar_url?: string | null;
+                                    display_name: string;
+                                    handle: string;
+                                    /** Format: uuid */
+                                    user_id: string;
+                                } | null;
+                                /** Format: date-time */
+                                link_expires_at?: string | null;
+                                link_issued_by?: {
+                                    avatar_url?: string | null;
+                                    display_name: string;
+                                    handle: string;
+                                    /** Format: uuid */
+                                    user_id: string;
+                                } | null;
+                                previous?: {
+                                    avatar_url?: string | null;
+                                    display_name: string;
+                                    handle: string;
+                                    /** Format: uuid */
+                                    user_id: string;
+                                } | null;
+                                /** @enum {string} */
+                                stage: "opened" | "link_sent" | "link_regenerated" | "taken_over";
+                            } | null;
+                            history?: {
+                                event: string;
+                                handle?: string | null;
+                                handler_handle?: string | null;
+                                /** Format: uuid */
+                                id: string;
+                                /** Format: date-time */
+                                inserted_at: string;
+                                previous_handler_handle?: string | null;
+                                /** Format: uuid */
+                                request_id?: string | null;
+                            }[];
+                            /** Format: uuid */
+                            id: string;
+                            /** Format: date-time */
+                            link_expires_at?: string | null;
+                            /** Format: date-time */
+                            link_issued_at?: string | null;
+                            organizations: string[];
+                            person: {
+                                avatar_url?: string | null;
+                                display_name: string;
+                                email?: string | null;
+                                handle: string;
+                                /** Format: uuid */
+                                user_id: string;
+                            };
+                            reopenable: boolean;
+                            /** Format: date-time */
+                            requested_at: string;
+                            sources: string[];
+                            /** @enum {string} */
+                            state: "open" | "mine" | "taken" | "link_sent" | "expired" | "closed";
+                            unverified_email?: {
+                                email: string;
+                                /** Format: date-time */
+                                sent_at: string;
+                            } | null;
+                        };
+                    };
+                };
+            };
+            /** @description Changed hands or closed */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -177756,6 +178529,9 @@ export interface operations {
                             id: string;
                             /** Format: date-time */
                             inserted_at: string;
+                            previous_handler_handle?: string | null;
+                            /** Format: uuid */
+                            request_id?: string | null;
                         }[];
                     };
                 };

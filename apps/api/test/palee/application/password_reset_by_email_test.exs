@@ -26,7 +26,7 @@ defmodule Palee.Application.PasswordResetByEmailTest do
     token
   end
 
-  defp requests, do: Repo.all(PasswordResetRequest)
+  defp requests, do: Repo.all(from r in PasswordResetRequest, where: is_nil(r.closed_at))
 
   defp log_events, do: PasswordResetLogEntry |> Repo.all() |> Enum.map(& &1.event)
 
@@ -86,15 +86,38 @@ defmodule Palee.Application.PasswordResetByEmailTest do
       assert message.subject =~ "Επαναφορά κωδικού"
     end
 
-    test "an unverified email goes to the handlers, as before" do
+    test "an unverified email gets the link too, and the handlers see where it went" do
       person = TestFixtures.user_fixture(%{nickname: "unsure", email: "unsure@example.com"})
-      {organization, _owner, _context} = organization_fixture()
+      {organization, owner, _context} = organization_fixture()
       add_membership(organization, person, :member)
 
       assert :ok = PasswordRecovery.request("unsure")
-      refute_email_enqueued(kind: :password_reset)
-      assert [%{login_id: login_id}] = requests()
+      message = assert_email_enqueued(kind: :password_reset, to: "unsure@example.com")
+      assert [%{login_id: login_id, id: id}] = requests()
       assert login_id == person.login_id
+
+      assert [%{unverified_email: %{email: "unsure@example.com", sent_at: %DateTime{}}}] =
+               PasswordRecovery.inbox(owner)
+
+      assert "link_emailed_unverified" in log_events()
+
+      # Using it proves the address and closes the handlers' request.
+      assert :ok = PasswordRecovery.complete(token_from(message), "new pass")
+      assert Identity.email_verified?(Identity.find_by_id(person.id))
+      assert requests() == []
+      assert %{closed_outcome: "completed"} = Repo.get(PasswordResetRequest, id)
+    end
+
+    test "an unverified email over the email limits still reaches the handlers" do
+      person = TestFixtures.user_fixture(%{nickname: "unsure", email: "unsure@example.com"})
+      {organization, owner, _context} = organization_fixture()
+      add_membership(organization, person, :member)
+
+      :ok = PasswordRecovery.request("unsure")
+      :ok = PasswordRecovery.request("unsure")
+      assert length(enqueued_emails(kind: :password_reset)) == 1
+      assert [_request] = requests()
+      assert [%{unverified_email: %{email: "unsure@example.com"}}] = PasswordRecovery.inbox(owner)
     end
 
     test "\"I can't access my email\" goes to the handlers even when verified", ctx do
@@ -110,7 +133,8 @@ defmodule Palee.Application.PasswordResetByEmailTest do
 
       assert :ok = PasswordRecovery.request("forgetful")
       refute_email_enqueued(kind: :password_reset)
-      assert [_request] = requests()
+      assert [request] = requests()
+      assert is_nil(request.unverified_email_link_at)
     end
 
     test "an unknown account sends nothing and files nothing" do

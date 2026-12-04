@@ -45,28 +45,99 @@ defmodule PaleeWeb.PasswordRecoveryController do
     required: [:user_id, :handle, :display_name]
   }
 
+  @handler_schema %Schema{
+    type: :object,
+    nullable: true,
+    properties: %{
+      user_id: %Schema{type: :string, format: :uuid},
+      handle: %Schema{type: :string},
+      display_name: %Schema{type: :string},
+      avatar_url: %Schema{type: :string, nullable: true}
+    },
+    required: [:user_id, :handle, :display_name]
+  }
+
+  @log_entry_schema %Schema{
+    type: :object,
+    properties: %{
+      id: %Schema{type: :string, format: :uuid},
+      request_id: %Schema{type: :string, format: :uuid, nullable: true},
+      event: %Schema{type: :string},
+      handle: %Schema{type: :string, nullable: true},
+      handler_handle: %Schema{type: :string, nullable: true},
+      previous_handler_handle: %Schema{type: :string, nullable: true},
+      inserted_at: %Schema{type: :string, format: :"date-time"}
+    },
+    required: [:id, :event, :inserted_at]
+  }
+
   @request_schema %Schema{
     type: :object,
     properties: %{
       id: %Schema{type: :string, format: :uuid},
-      state: %Schema{type: :string, enum: ["open", "mine", "taken", "link_sent", "expired"]},
+      state: %Schema{
+        type: :string,
+        enum: ["open", "mine", "taken", "link_sent", "expired", "closed"]
+      },
       person: @person_schema,
-      claimed_by: %Schema{
+      claimed_by: @handler_schema,
+      # ADR-1030: what the holder did so far, for the other handlers.
+      handling: %Schema{
         type: :object,
         nullable: true,
         properties: %{
-          user_id: %Schema{type: :string, format: :uuid},
-          handle: %Schema{type: :string},
-          display_name: %Schema{type: :string}
-        }
+          stage: %Schema{
+            type: :string,
+            enum: ["opened", "link_sent", "link_regenerated", "taken_over"]
+          },
+          by: @handler_schema,
+          at: %Schema{type: :string, format: :"date-time", nullable: true},
+          previous: @handler_schema,
+          link_issued_by: @handler_schema,
+          link_expires_at: %Schema{type: :string, format: :"date-time", nullable: true}
+        },
+        required: [:stage]
       },
+      can_take_over: %Schema{type: :boolean},
+      archived: %Schema{type: :boolean},
+      reopenable: %Schema{type: :boolean},
+      unverified_email: %Schema{
+        type: :object,
+        nullable: true,
+        properties: %{
+          email: %Schema{type: :string},
+          sent_at: %Schema{type: :string, format: :"date-time"}
+        },
+        required: [:email, :sent_at]
+      },
+      closed: %Schema{
+        type: :object,
+        nullable: true,
+        properties: %{
+          outcome: %Schema{type: :string, enum: ["completed", "rejected", "dismissed"]},
+          at: %Schema{type: :string, format: :"date-time"},
+          by: @handler_schema
+        },
+        required: [:outcome, :at]
+      },
+      history: %Schema{type: :array, items: @log_entry_schema},
       sources: %Schema{type: :array, items: %Schema{type: :string}},
       organizations: %Schema{type: :array, items: %Schema{type: :string}},
       requested_at: %Schema{type: :string, format: :"date-time"},
       link_issued_at: %Schema{type: :string, format: :"date-time", nullable: true},
       link_expires_at: %Schema{type: :string, format: :"date-time", nullable: true}
     },
-    required: [:id, :state, :person, :sources, :organizations, :requested_at]
+    required: [
+      :id,
+      :state,
+      :person,
+      :can_take_over,
+      :archived,
+      :reopenable,
+      :sources,
+      :organizations,
+      :requested_at
+    ]
   }
 
   @request_envelope %Schema{
@@ -77,7 +148,14 @@ defmodule PaleeWeb.PasswordRecoveryController do
 
   plug OpenApiSpex.Plug.CastAndValidate,
        [json_render_error_v2: true]
-       when action in [:request, :inspect_link, :complete, :redeem_code, :generate_codes]
+       when action in [
+              :request,
+              :inspect_link,
+              :complete,
+              :redeem_code,
+              :generate_codes,
+              :take_over
+            ]
 
   operation(:request,
     summary: "Ask for a password reset (always answered the same way)",
@@ -191,9 +269,56 @@ defmodule PaleeWeb.PasswordRecoveryController do
         {"Requests", "application/json",
          %Schema{
            type: :object,
-           properties: %{requests: %Schema{type: :array, items: @request_schema}},
-           required: [:requests]
+           properties: %{
+             requests: %Schema{type: :array, items: @request_schema},
+             archived: %Schema{type: :array, items: @request_schema}
+           },
+           required: [:requests, :archived]
          }}
+    ]
+  )
+
+  operation(:show,
+    summary: "One request (open, archived or closed); the vendor also gets its log",
+    security: [%{"bearerAuth" => []}],
+    parameters: [id: [in: :path, type: :string, required: true]],
+    responses: [
+      ok: {"Request", "application/json", @request_envelope},
+      not_found: {"Not a request you can handle", "application/json", %Schema{type: :object}}
+    ]
+  )
+
+  operation(:take_over,
+    summary: "Take over a request someone else holds, at once",
+    description:
+      "Any handler may take over. `expected_holder_id` is the holder the viewer saw: " <>
+        "if the request changed hands since, the answer is 409 `holder_changed`.",
+    security: [%{"bearerAuth" => []}],
+    parameters: [id: [in: :path, type: :string, required: true]],
+    request_body: %OpenApiSpex.RequestBody{
+      required: false,
+      content: %{
+        "application/json" => %OpenApiSpex.MediaType{
+          schema: %Schema{
+            type: :object,
+            properties: %{expected_holder_id: %Schema{type: :string, format: :uuid}}
+          }
+        }
+      }
+    },
+    responses: [
+      ok: {"Request", "application/json", @request_envelope},
+      conflict: {"Changed hands or closed", "application/json", %Schema{type: :object}}
+    ]
+  )
+
+  operation(:reopen,
+    summary: "Bring an archived request back, or reopen a rejected or dismissed one",
+    security: [%{"bearerAuth" => []}],
+    parameters: [id: [in: :path, type: :string, required: true]],
+    responses: [
+      ok: {"Request", "application/json", @request_envelope},
+      conflict: {"Cannot be reopened", "application/json", %Schema{type: :object}}
     ]
   )
 
@@ -252,8 +377,8 @@ defmodule PaleeWeb.PasswordRecoveryController do
     responses: [no_content: "Done"]
   )
 
-  operation(:hide,
-    summary: "Hide a request from your own list",
+  operation(:archive,
+    summary: "Archive a request in your own list (it stays in the log and can be reopened)",
     security: [%{"bearerAuth" => []}],
     parameters: [id: [in: :path, type: :string, required: true]],
     responses: [no_content: "Done"]
@@ -270,17 +395,7 @@ defmodule PaleeWeb.PasswordRecoveryController do
            properties: %{
              entries: %Schema{
                type: :array,
-               items: %Schema{
-                 type: :object,
-                 properties: %{
-                   id: %Schema{type: :string, format: :uuid},
-                   event: %Schema{type: :string},
-                   handle: %Schema{type: :string, nullable: true},
-                   handler_handle: %Schema{type: :string, nullable: true},
-                   inserted_at: %Schema{type: :string, format: :"date-time"}
-                 },
-                 required: [:id, :event, :inserted_at]
-               }
+               items: @log_entry_schema
              }
            },
            required: [:entries]
@@ -346,8 +461,30 @@ defmodule PaleeWeb.PasswordRecoveryController do
   end
 
   def inbox(conn, _params) do
-    json(conn, %{requests: PasswordRecovery.inbox(GuardianPlug.current_resource(conn))})
+    viewer = GuardianPlug.current_resource(conn)
+    now = DateTime.utc_now()
+
+    json(conn, %{
+      requests: PasswordRecovery.inbox(viewer, now),
+      archived: PasswordRecovery.archived(viewer, now)
+    })
   end
+
+  def show(conn, %{"id" => id}),
+    do: respond(conn, PasswordRecovery.get(GuardianPlug.current_resource(conn), id))
+
+  def take_over(conn, %{id: id}) do
+    expected =
+      case conn.body_params do
+        %{expected_holder_id: holder} when is_binary(holder) -> holder
+        _none -> nil
+      end
+
+    respond(conn, PasswordRecovery.take_over(GuardianPlug.current_resource(conn), id, expected))
+  end
+
+  def reopen(conn, %{"id" => id}),
+    do: respond(conn, PasswordRecovery.reopen(GuardianPlug.current_resource(conn), id))
 
   def claim(conn, %{"id" => id}),
     do: respond(conn, PasswordRecovery.claim(GuardianPlug.current_resource(conn), id))
@@ -364,8 +501,8 @@ defmodule PaleeWeb.PasswordRecoveryController do
   def reject(conn, %{"id" => id}), do: close(conn, id, :rejected)
   def dismiss(conn, %{"id" => id}), do: close(conn, id, :dismissed)
 
-  def hide(conn, %{"id" => id}) do
-    with :ok <- PasswordRecovery.hide(GuardianPlug.current_resource(conn), id) do
+  def archive(conn, %{"id" => id}) do
+    with :ok <- PasswordRecovery.archive(GuardianPlug.current_resource(conn), id) do
       send_resp(conn, :no_content, "")
     end
   end

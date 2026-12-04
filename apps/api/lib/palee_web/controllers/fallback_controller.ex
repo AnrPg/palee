@@ -1099,7 +1099,11 @@ defmodule PaleeWeb.FallbackController do
              :invalid_recovery_code,
              :weak_password,
              :claimed_by_other,
-             :not_claimed
+             :not_claimed,
+             :holder_changed,
+             :request_closed,
+             :cannot_reopen,
+             :already_open
            ] do
     {status, message} =
       case reason do
@@ -1124,6 +1128,18 @@ defmodule PaleeWeb.FallbackController do
 
         :not_claimed ->
           {:conflict, "You are not handling this request"}
+
+        :holder_changed ->
+          {:conflict, "This request changed hands since you opened it"}
+
+        :request_closed ->
+          {:conflict, "This request is closed"}
+
+        :cannot_reopen ->
+          {:conflict, "A completed request cannot be reopened"}
+
+        :already_open ->
+          {:conflict, "This person already has another open request"}
       end
 
     conn
