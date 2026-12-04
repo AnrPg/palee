@@ -35501,6 +35501,56 @@
             "format": "date-time",
             "type": "string"
           },
+          "mentions": {
+            "description": "What each @token of a staff note stands for today (ADR-1040); staff only",
+            "items": {
+              "description": "One `@[…]` token of the text: `user` (a person), `organization` (a box\nor coach) or `special` (`@all`, `@coaches`, `@staff`, `@class`).\n`removed`: its person took the tag off («Αφαίρεση tag»); show the name\nas plain text, without a link.\n",
+              "properties": {
+                "avatar_url": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "handle": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "href": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "id": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "kind": {
+                  "enum": [
+                    "user",
+                    "organization",
+                    "special"
+                  ],
+                  "type": "string"
+                },
+                "name": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "removed": {
+                  "type": "boolean"
+                },
+                "token": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "token",
+                "kind",
+                "removed"
+              ],
+              "title": "Mention",
+              "type": "object"
+            },
+            "type": "array"
+          },
           "subject_id": {
             "format": "uuid",
             "nullable": true,
@@ -64902,6 +64952,56 @@
           },
           "lock_version": {
             "type": "integer"
+          },
+          "mentions": {
+            "description": "What each @token in the body stands for today (ADR-1040)",
+            "items": {
+              "description": "One `@[…]` token of the text: `user` (a person), `organization` (a box\nor coach) or `special` (`@all`, `@coaches`, `@staff`, `@class`).\n`removed`: its person took the tag off («Αφαίρεση tag»); show the name\nas plain text, without a link.\n",
+              "properties": {
+                "avatar_url": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "handle": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "href": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "id": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "kind": {
+                  "enum": [
+                    "user",
+                    "organization",
+                    "special"
+                  ],
+                  "type": "string"
+                },
+                "name": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "removed": {
+                  "type": "boolean"
+                },
+                "token": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "token",
+                "kind",
+                "removed"
+              ],
+              "title": "Mention",
+              "type": "object"
+            },
+            "type": "array"
           },
           "organization_id": {
             "format": "uuid",
@@ -404268,6 +404368,56 @@
                             "format": "date-time",
                             "type": "string"
                           },
+                          "mentions": {
+                            "description": "What each @token in the body stands for today (ADR-1040, group chats)",
+                            "items": {
+                              "description": "One `@[…]` token of the text: `user` (a person), `organization` (a box\nor coach) or `special` (`@all`, `@coaches`, `@staff`, `@class`).\n`removed`: its person took the tag off («Αφαίρεση tag»); show the name\nas plain text, without a link.\n",
+                              "properties": {
+                                "avatar_url": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "handle": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "href": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "id": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "kind": {
+                                  "enum": [
+                                    "user",
+                                    "organization",
+                                    "special"
+                                  ],
+                                  "type": "string"
+                                },
+                                "name": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "removed": {
+                                  "type": "boolean"
+                                },
+                                "token": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "token",
+                                "kind",
+                                "removed"
+                              ],
+                              "title": "Mention",
+                              "type": "object"
+                            },
+                            "type": "array"
+                          },
                           "message_type": {
                             "enum": [
                               "chat",
@@ -404431,6 +404581,56 @@
                         "inserted_at": {
                           "format": "date-time",
                           "type": "string"
+                        },
+                        "mentions": {
+                          "description": "What each @token in the body stands for today (ADR-1040, group chats)",
+                          "items": {
+                            "description": "One `@[…]` token of the text: `user` (a person), `organization` (a box\nor coach) or `special` (`@all`, `@coaches`, `@staff`, `@class`).\n`removed`: its person took the tag off («Αφαίρεση tag»); show the name\nas plain text, without a link.\n",
+                            "properties": {
+                              "avatar_url": {
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "handle": {
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "href": {
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "id": {
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "kind": {
+                                "enum": [
+                                  "user",
+                                  "organization",
+                                  "special"
+                                ],
+                                "type": "string"
+                              },
+                              "name": {
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "removed": {
+                                "type": "boolean"
+                              },
+                              "token": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "token",
+                              "kind",
+                              "removed"
+                            ],
+                            "title": "Mention",
+                            "type": "object"
+                          },
+                          "type": "array"
                         },
                         "message_type": {
                           "enum": [
@@ -412026,6 +412226,56 @@
                             "format": "date-time",
                             "type": "string"
                           },
+                          "mentions": {
+                            "description": "What each @token of a staff note stands for today (ADR-1040); staff only",
+                            "items": {
+                              "description": "One `@[…]` token of the text: `user` (a person), `organization` (a box\nor coach) or `special` (`@all`, `@coaches`, `@staff`, `@class`).\n`removed`: its person took the tag off («Αφαίρεση tag»); show the name\nas plain text, without a link.\n",
+                              "properties": {
+                                "avatar_url": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "handle": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "href": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "id": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "kind": {
+                                  "enum": [
+                                    "user",
+                                    "organization",
+                                    "special"
+                                  ],
+                                  "type": "string"
+                                },
+                                "name": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "removed": {
+                                  "type": "boolean"
+                                },
+                                "token": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "token",
+                                "kind",
+                                "removed"
+                              ],
+                              "title": "Mention",
+                              "type": "object"
+                            },
+                            "type": "array"
+                          },
                           "subject_id": {
                             "format": "uuid",
                             "nullable": true,
@@ -412175,6 +412425,56 @@
                         "inserted_at": {
                           "format": "date-time",
                           "type": "string"
+                        },
+                        "mentions": {
+                          "description": "What each @token of a staff note stands for today (ADR-1040); staff only",
+                          "items": {
+                            "description": "One `@[…]` token of the text: `user` (a person), `organization` (a box\nor coach) or `special` (`@all`, `@coaches`, `@staff`, `@class`).\n`removed`: its person took the tag off («Αφαίρεση tag»); show the name\nas plain text, without a link.\n",
+                            "properties": {
+                              "avatar_url": {
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "handle": {
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "href": {
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "id": {
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "kind": {
+                                "enum": [
+                                  "user",
+                                  "organization",
+                                  "special"
+                                ],
+                                "type": "string"
+                              },
+                              "name": {
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "removed": {
+                                "type": "boolean"
+                              },
+                              "token": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "token",
+                              "kind",
+                              "removed"
+                            ],
+                            "title": "Mention",
+                            "type": "object"
+                          },
+                          "type": "array"
                         },
                         "subject_id": {
                           "format": "uuid",
@@ -415545,6 +415845,56 @@
                         "inserted_at": {
                           "format": "date-time",
                           "type": "string"
+                        },
+                        "mentions": {
+                          "description": "What each @token of a staff note stands for today (ADR-1040); staff only",
+                          "items": {
+                            "description": "One `@[…]` token of the text: `user` (a person), `organization` (a box\nor coach) or `special` (`@all`, `@coaches`, `@staff`, `@class`).\n`removed`: its person took the tag off («Αφαίρεση tag»); show the name\nas plain text, without a link.\n",
+                            "properties": {
+                              "avatar_url": {
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "handle": {
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "href": {
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "id": {
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "kind": {
+                                "enum": [
+                                  "user",
+                                  "organization",
+                                  "special"
+                                ],
+                                "type": "string"
+                              },
+                              "name": {
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "removed": {
+                                "type": "boolean"
+                              },
+                              "token": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "token",
+                              "kind",
+                              "removed"
+                            ],
+                            "title": "Mention",
+                            "type": "object"
+                          },
+                          "type": "array"
                         },
                         "subject_id": {
                           "format": "uuid",

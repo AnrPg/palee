@@ -89,14 +89,14 @@ export function ChatSection({
     }
   }, [messages, isExpanded]);
 
-  const handleSend = async () => {
+  const handleSend = async (body: string = input) => {
     const draft = input;
     if (!draft.trim() || isSending) return;
 
     setIsSending(true);
     setSendError(null);
     try {
-      await sendMessage(draft, messageType);
+      await sendMessage(body.trim() ? body : draft, messageType);
       setInput((current) => (current === draft ? "" : current));
       sendTypingStop();
     } catch (error) {
@@ -159,7 +159,8 @@ export function ChatSection({
                 }}
                 onFocus={sendTypingStart}
                 onBlur={sendTypingStop}
-                onSend={() => void handleSend()}
+                onSend={(body) => void handleSend(body)}
+                mentions={(thread?.participants.length ?? 0) > 2}
                 sendLabel={i18n("send9bc2575")}
                 sending={isSending}
                 sendingLabel={i18n("sendingcf76551")}

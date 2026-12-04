@@ -33174,6 +33174,18 @@ export interface components {
             id: string;
             /** Format: date-time */
             inserted_at?: string;
+            /** @description What each @token of a staff note stands for today (ADR-1040); staff only */
+            mentions?: {
+                avatar_url?: string | null;
+                handle?: string | null;
+                href?: string | null;
+                id?: string | null;
+                /** @enum {string} */
+                kind: "user" | "organization" | "special";
+                name?: string | null;
+                removed: boolean;
+                token: string;
+            }[];
             /** Format: uuid */
             subject_id?: string | null;
             /** @enum {string|null} */
@@ -42433,6 +42445,18 @@ export interface components {
             /** @enum {string|null} */
             linked_kind?: "execution" | "training_log" | "workout" | null;
             lock_version: number;
+            /** @description What each @token in the body stands for today (ADR-1040) */
+            mentions?: {
+                avatar_url?: string | null;
+                handle?: string | null;
+                href?: string | null;
+                id?: string | null;
+                /** @enum {string} */
+                kind: "user" | "organization" | "special";
+                name?: string | null;
+                removed: boolean;
+                token: string;
+            }[];
             /** Format: uuid */
             organization_id?: string | null;
             /** @enum {string} */
@@ -159194,6 +159218,18 @@ export interface operations {
                             id: string;
                             /** Format: date-time */
                             inserted_at: string;
+                            /** @description What each @token in the body stands for today (ADR-1040, group chats) */
+                            mentions?: {
+                                avatar_url?: string | null;
+                                handle?: string | null;
+                                href?: string | null;
+                                id?: string | null;
+                                /** @enum {string} */
+                                kind: "user" | "organization" | "special";
+                                name?: string | null;
+                                removed: boolean;
+                                token: string;
+                            }[];
                             /** @enum {string} */
                             message_type: "chat" | "coaching_message" | "box_message" | "system";
                             /** Format: uuid */
@@ -159263,6 +159299,18 @@ export interface operations {
                             id: string;
                             /** Format: date-time */
                             inserted_at: string;
+                            /** @description What each @token in the body stands for today (ADR-1040, group chats) */
+                            mentions?: {
+                                avatar_url?: string | null;
+                                handle?: string | null;
+                                href?: string | null;
+                                id?: string | null;
+                                /** @enum {string} */
+                                kind: "user" | "organization" | "special";
+                                name?: string | null;
+                                removed: boolean;
+                                token: string;
+                            }[];
                             /** @enum {string} */
                             message_type: "chat" | "coaching_message" | "box_message" | "system";
                             /** Format: uuid */
@@ -162284,6 +162332,18 @@ export interface operations {
                             id: string;
                             /** Format: date-time */
                             inserted_at?: string;
+                            /** @description What each @token of a staff note stands for today (ADR-1040); staff only */
+                            mentions?: {
+                                avatar_url?: string | null;
+                                handle?: string | null;
+                                href?: string | null;
+                                id?: string | null;
+                                /** @enum {string} */
+                                kind: "user" | "organization" | "special";
+                                name?: string | null;
+                                removed: boolean;
+                                token: string;
+                            }[];
                             /** Format: uuid */
                             subject_id?: string | null;
                             /** @enum {string|null} */
@@ -162346,6 +162406,18 @@ export interface operations {
                             id: string;
                             /** Format: date-time */
                             inserted_at?: string;
+                            /** @description What each @token of a staff note stands for today (ADR-1040); staff only */
+                            mentions?: {
+                                avatar_url?: string | null;
+                                handle?: string | null;
+                                href?: string | null;
+                                id?: string | null;
+                                /** @enum {string} */
+                                kind: "user" | "organization" | "special";
+                                name?: string | null;
+                                removed: boolean;
+                                token: string;
+                            }[];
                             /** Format: uuid */
                             subject_id?: string | null;
                             /** @enum {string|null} */
@@ -163539,6 +163611,18 @@ export interface operations {
                             id: string;
                             /** Format: date-time */
                             inserted_at?: string;
+                            /** @description What each @token of a staff note stands for today (ADR-1040); staff only */
+                            mentions?: {
+                                avatar_url?: string | null;
+                                handle?: string | null;
+                                href?: string | null;
+                                id?: string | null;
+                                /** @enum {string} */
+                                kind: "user" | "organization" | "special";
+                                name?: string | null;
+                                removed: boolean;
+                                token: string;
+                            }[];
                             /** Format: uuid */
                             subject_id?: string | null;
                             /** @enum {string|null} */

@@ -193,7 +193,9 @@ defmodule Palee.Repo.Migrations.CreateMentions do
 
     rewrite_notification_types(&(&1 -- @types))
 
-    execute("UPDATE community_profile_cards SET bio = left(bio, 150) WHERE char_length(bio) > 150")
+    execute(
+      "UPDATE community_profile_cards SET bio = left(bio, 150) WHERE char_length(bio) > 150"
+    )
 
     alter table(:community_profile_cards) do
       modify :bio, :string, size: 150, from: {:string, size: 900}

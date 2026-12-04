@@ -71,7 +71,7 @@ describe("CoachNotesPanel audience (ADR-359, mockup e5 A)", () => {
     expect(await screen.findByRole("radio", { name: "noteAudiencePrivate" })).toBeChecked();
     fireEvent.click(screen.getByRole("radio", { name: "noteAudienceStaff" }));
     expect(screen.getByText("noteStaffHint")).toBeInTheDocument();
-    fireEvent.change(screen.getByRole("textbox", { name: "rhNewNote" }), { target: { value: "Knee: no box jumps" } });
+    fireEvent.change(screen.getByLabelText("rhNewNote"), { target: { value: "Knee: no box jumps" } });
     fireEvent.click(screen.getByRole("button", { name: "rhAddNote" }));
     await waitFor(() => expect(createCoachNote).toHaveBeenCalledWith("tok", "client-1", "Knee: no box jumps", null, "staff"));
   });
@@ -81,7 +81,7 @@ describe("CoachNotesPanel audience (ADR-359, mockup e5 A)", () => {
     renderPanel();
     expect(await screen.findByText("noteStaffOnly")).toBeInTheDocument();
     expect(screen.queryByRole("radiogroup")).toBeNull();
-    fireEvent.change(screen.getByRole("textbox", { name: "rhNewNote" }), { target: { value: "Paid cash" } });
+    fireEvent.change(screen.getByLabelText("rhNewNote"), { target: { value: "Paid cash" } });
     fireEvent.click(screen.getByRole("button", { name: "rhAddNote" }));
     await waitFor(() => expect(createCoachNote).toHaveBeenCalledWith("tok", "client-1", "Paid cash", null, "staff"));
   });

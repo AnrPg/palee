@@ -60,6 +60,7 @@ import { JournalSummaryCard } from "@/components/journal-promo/JournalSummaryCar
 import { ComposeSheet } from "@/components/community/ComposeSheet";
 import { useMyClubs } from "@/components/community/use-community";
 import { ShareToFeedButton } from "@/components/journal-promo/ShareToFeedButton";
+import { MentionText } from "@/components/mentions/MentionText";
 
 const PAGE_SIZE = 30;
 
@@ -378,7 +379,11 @@ function FeedCard({
       break;
     case "note":
       title = t(`noteTopic.${item.entry.topic}`);
-      detail = <span className="whitespace-pre-wrap">{item.entry.body}</span>;
+      detail = (
+        <span className="whitespace-pre-wrap">
+          <MentionText text={item.entry.body} mentions={item.entry.mentions} />
+        </span>
+      );
       actions = (
         <button
           type="button"

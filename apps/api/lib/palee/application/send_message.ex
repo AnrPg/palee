@@ -10,9 +10,12 @@ defmodule Palee.Application.SendMessage do
     (`message_from_box`) in the gym's thread with the member; not metered;
     optional topic.
   * **Chat**: everything else.
+
+  ADR-1040: in a group chat (more than two people) a message may tag people;
+  `@all` reaches everyone else in the chat.
   """
 
-  alias Palee.Application.{BoxInbox, TrackMessagingAnalytics}
+  alias Palee.Application.{BoxInbox, Mentions, TrackMessagingAnalytics}
   alias Palee.{Coaching, Finance, Messaging, Organizations}
   alias Palee.Messaging.Domain.BoxInboxPolicy
 
@@ -23,10 +26,51 @@ defmodule Palee.Application.SendMessage do
   """
   def call(sender, params, opts \\ []) do
     with {:ok, thread} <- Messaging.get_thread(params.thread_id, sender.id),
-         {:ok, kind} <- kind(sender, thread, params) do
-      deliver(kind, thread, sender, Map.put(params, :notify, Keyword.get(opts, :notify, true)))
+         {:ok, kind} <- kind(sender, thread, params),
+         {:ok, mentions} <- prepare_mentions(sender, thread, params) do
+      kind
+      |> deliver(thread, sender, Map.put(params, :notify, Keyword.get(opts, :notify, true)))
+      |> commit_mentions(sender, thread, mentions)
     end
   end
+
+  defp prepare_mentions(sender, thread, params) do
+    if group?(thread) do
+      Mentions.prepare(
+        mention_scope(sender, thread),
+        "group_message",
+        nil,
+        Map.get(params, :body),
+        organization_id: thread.organization_id,
+        may_all?: true,
+        expand: fn
+          %{special: "all"} -> other_participants(thread, sender.id)
+          _token -> []
+        end
+      )
+    else
+      {:ok, nil}
+    end
+  end
+
+  defp commit_mentions({:ok, %{id: id}} = result, sender, thread, %{} = plan) do
+    url = "/messages?thread=#{thread.id}"
+    plan = %{plan | opts: Keyword.put(plan.opts, :url, url)}
+    :ok = Mentions.commit(mention_scope(sender, thread), plan, id)
+    result
+  end
+
+  defp commit_mentions(result, _sender, _thread, _plan), do: result
+
+  defp group?(%{participants: participants}) when is_list(participants),
+    do: length(participants) > 2
+
+  defp group?(_thread), do: false
+
+  defp mention_scope(sender, %{organization_id: organization_id}) when is_binary(organization_id),
+    do: %{user_id: sender.id, organization_id: organization_id}
+
+  defp mention_scope(sender, _thread), do: %{user_id: sender.id}
 
   defp delivery(params), do: %{reservations: [], notify: Map.get(params, :notify, true)}
 

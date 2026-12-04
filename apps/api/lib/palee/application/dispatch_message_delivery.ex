@@ -2,6 +2,7 @@ defmodule Palee.Application.DispatchMessageDelivery do
   alias Palee.Application.{
     BoxInbox,
     InvalidateLandingPages,
+    Mentions,
     RealtimePublisher,
     RecordCommunicationMessage
   }
@@ -103,7 +104,7 @@ defmodule Palee.Application.DispatchMessageDelivery do
              context_id: thread.context_id,
              message_id: message.id,
              sender_id: message.sender_id,
-             body: String.slice(message.body, 0, 100),
+             body: message.body |> Mentions.plain_text() |> String.slice(0, 100),
              url: thread_url(thread, participant.user_id)
            }) do
         :ok -> {:cont, :ok}

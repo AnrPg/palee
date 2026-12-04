@@ -16,6 +16,7 @@ import {
   type JournalNoteTopic,
 } from "@/api/journal";
 import { needsQuestion } from "@/components/journal/visibility";
+import { useMentionDraft } from "@/components/mentions/MentionField";
 import { ExerciseSuggestingTextarea } from "@/components/exercises/ExerciseSuggestingTextarea";
 import { VisibilityChoices } from "@/components/journal/VisibilityBadge";
 import { PRGymField, prGymSlugForSubmit, usePRGymOptions } from "@/components/pantheon/PRGymField";
@@ -48,7 +49,9 @@ export function NoteSheet({
   const token = tokens?.access_token ?? null;
   const { gyms, defaultGymSlug } = usePRGymOptions();
   const [topic, setTopic] = useState<JournalNoteTopic>(note?.topic ?? "thought");
-  const [body, setBody] = useState(note?.body ?? "");
+  // ADR-1040: the note shows today's names; picked @names go back as tokens.
+  const draft = useMentionDraft(note?.body ?? "", note?.mentions ?? []);
+  const body = draft.text;
   const [gymSlug, setGymSlug] = useState(defaultGymSlug);
   const [rung, setRung] = useState<ChoosableVisibility>("private");
   const [question, setQuestion] = useState("");
@@ -62,14 +65,14 @@ export function NoteSheet({
       if (note) {
         const updated = await updateJournalNote(token!, note.id, {
           topic,
-          body: body.trim(),
+          body: draft.toSend(),
           lock_version: note.lock_version,
         });
         return { note: updated, moveFailed: null };
       }
       const created = await createJournalNote(token!, {
         topic,
-        body: body.trim(),
+        body: draft.toSend(),
         organization_slug: prGymSlugForSubmit(gymSlug),
         written_at: new Date().toISOString(),
         written_tz: Intl.DateTimeFormat().resolvedOptions().timeZone,
@@ -167,7 +170,8 @@ export function NoteSheet({
           {t("note.bodyLabel")}
           <ExerciseSuggestingTextarea
             value={body}
-            onValueChange={setBody}
+            onValueChange={draft.setText}
+            mentions={{ kind: "journal_note", addPick: draft.addPick }}
             maxLength={BODY_MAX}
             rows={5}
             placeholder={t("note.bodyPlaceholder")}

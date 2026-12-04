@@ -17,7 +17,10 @@ import {
 import { notesAbout } from "@/components/admin/users/member-profile-tabs";
 import { roleErrorKey } from "@/components/admin/staff-home";
 import { formatDateTime } from "@/components/client/format";
+import { MentionField, useMentionDraft } from "@/components/mentions/MentionField";
+import { MentionText } from "@/components/mentions/MentionText";
 import { useSession } from "@/components/session-provider";
+import { mentionPlainText, serializeMentions, type MentionPick } from "@/lib/mentions";
 import {
   dangerButtonStyle,
   inputClass,
@@ -86,10 +89,11 @@ export function CoachNotesPanel({
   const chosenAudience: NoteAudience = canWritePrivate ? audience : "staff";
   const notesKey = ["staff", "coach-notes", userId];
 
-  const [draft, setDraft] = useState("");
+  // ADR-1040: a staff note may tag staff and members (picked @names go as tokens).
+  const draft = useMentionDraft();
   const [subjectKey, setSubjectKey] = useState("");
   const subjectFor = (key: string) => subjects.find((item) => `${item.kind}:${item.id}` === key) ?? null;
-  const [editing, setEditing] = useState<{ id: string; body: string } | null>(null);
+  const [editing, setEditing] = useState<{ id: string; body: string; picks: MentionPick[] } | null>(null);
 
   const notes = useQuery({ queryKey: notesKey, enabled: Boolean(token), queryFn: () => fetchCoachNotes(token!, userId) });
   const reads = useQuery({
@@ -101,17 +105,19 @@ export function CoachNotesPanel({
   const create = useMutation({
     mutationFn: () => {
       const subject = subjectFor(subjectKey);
-      return createCoachNote(token!, userId, draft.trim(), subject ? { kind: subject.kind, id: subject.id } : null, chosenAudience);
+      const body = chosenAudience === "staff" ? draft.toSend() : draft.text.trim();
+      return createCoachNote(token!, userId, body, subject ? { kind: subject.kind, id: subject.id } : null, chosenAudience);
     },
     onSuccess: async () => {
-      setDraft("");
+      draft.reset();
       setSubjectKey("");
       setAudience(null);
       await refresh();
     },
   });
   const update = useMutation({
-    mutationFn: (note: { id: string; body: string }) => updateCoachNote(token!, note.id, note.body.trim()),
+    mutationFn: (note: { id: string; body: string; picks: MentionPick[] }) =>
+      updateCoachNote(token!, note.id, serializeMentions(note.body.trim(), note.picks)),
     onSuccess: async () => {
       setEditing(null);
       await refresh();
@@ -174,7 +180,7 @@ export function CoachNotesPanel({
                     className={`${inputClass} min-h-20`}
                     style={inputStyle}
                     value={editing.body}
-                    onChange={(event) => setEditing({ id: note.id, body: event.target.value })}
+                    onChange={(event) => setEditing({ ...editing, body: event.target.value })}
                   />
                   <div className="flex flex-wrap gap-2">
                     <button type="submit" disabled={update.isPending || !editing.body.trim()} className={secondaryButtonClass} style={primaryButtonStyle}>
@@ -186,11 +192,21 @@ export function CoachNotesPanel({
                   </div>
                 </form>
               ) : (
-                <p className="mt-1 whitespace-pre-wrap" style={{ color: "var(--text)" }}>{note.body}</p>
+                <p className="mt-1 whitespace-pre-wrap" style={{ color: "var(--text)" }}>
+                  <MentionText text={note.body} mentions={note.mentions} />
+                </p>
               )}
               {own(note) && editing?.id !== note.id ? (
                 <div className="mt-2 flex flex-wrap gap-2">
-                  <button type="button" className={secondaryButtonClass} style={secondaryButtonStyle} onClick={() => setEditing({ id: note.id, body: note.body })}>
+                  <button type="button" className={secondaryButtonClass} style={secondaryButtonStyle} onClick={() =>
+                      setEditing({
+                        id: note.id,
+                        body: mentionPlainText(note.body, note.mentions ?? []),
+                        picks: (note.mentions ?? [])
+                          .filter((mention) => mention.kind !== "special" && mention.name && !mention.removed)
+                          .map((mention) => ({ label: mention.name!, token: mention.token })),
+                      })
+                    }>
                     {i18n("edit5301648")}
                   </button>
                   <button
@@ -219,14 +235,26 @@ export function CoachNotesPanel({
             create.mutate();
           }}
         >
-          <textarea
-            aria-label={i18n("rhNewNote")}
-            placeholder={i18n("rhNewNotePlaceholder")}
-            className={`${inputClass} min-h-20`}
-            style={inputStyle}
-            value={draft}
-            onChange={(event) => setDraft(event.target.value)}
-          />
+          {chosenAudience === "staff" ? (
+            <MentionField
+              draft={draft}
+              kind="staff_note"
+              id={`staff-note-${userId}`}
+              label={i18n("rhNewNote")}
+              placeholder={i18n("rhNewNotePlaceholder")}
+              className={`${inputClass} min-h-20`}
+              style={inputStyle}
+            />
+          ) : (
+            <textarea
+              aria-label={i18n("rhNewNote")}
+              placeholder={i18n("rhNewNotePlaceholder")}
+              className={`${inputClass} min-h-20`}
+              style={inputStyle}
+              value={draft.text}
+              onChange={(event) => draft.setText(event.target.value)}
+            />
+          )}
           {canWritePrivate ? (
             <AudiencePicker value={audience} onChange={setAudience} adminsMayRead={visibleToAdmins} />
           ) : (
@@ -252,7 +280,7 @@ export function CoachNotesPanel({
           ) : null}
           <button
             type="submit"
-            disabled={create.isPending || !draft.trim() || (Boolean(kinds) && !subjectKey)}
+            disabled={create.isPending || !draft.text.trim() || (Boolean(kinds) && !subjectKey)}
             className={primaryButtonClass}
             style={primaryButtonStyle}
           >
@@ -296,7 +324,7 @@ export function CoachNotesPanel({
                       reader: read.reader_nickname ?? i18n("rhAnAdmin"),
                       time: formatDateTime(read.read_at, locale),
                     })}
-                    {note ? <span style={{ color: "var(--dim)" }}> · “{note.body.slice(0, 40)}{note.body.length > 40 ? "…" : ""}”</span> : null}
+                    {note ? <NotePreview body={mentionPlainText(note.body, note.mentions ?? [])} /> : null}
                   </li>
                 );
               })}
@@ -306,6 +334,10 @@ export function CoachNotesPanel({
       ) : null}
     </div>
   );
+}
+
+function NotePreview({ body }: { body: string }) {
+  return <span style={{ color: "var(--dim)" }}> · “{body.slice(0, 40)}{body.length > 40 ? "…" : ""}”</span>;
 }
 
 /** A note written before ADR-359 has no audience: it is private. */

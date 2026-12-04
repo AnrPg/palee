@@ -4,10 +4,14 @@ defmodule Palee.Application.CoachNotes do
   their own clients; owners read every note; admins read a coach's notes
   while the coach allows it. Every read by someone other than the author is
   logged, and the coach is notified when an admin read one of their notes.
+
+  ADR-1040: a staff note («Σημείωση για το staff») may tag staff and members.
+  Tagged staff get a push without the note's text; a tagged member is a link
+  for staff only and is never told.
   """
 
   alias Palee.{Coaching, Identity, Notifications, Organizations}
-  alias Palee.Application.{AuthorizeClientAccess, UndoOperations}
+  alias Palee.Application.{AuthorizeClientAccess, Mentions, UndoOperations}
   alias Palee.Coaching.Domain.CoachNotePolicy
 
   def list(context, client_id, now \\ DateTime.utc_now()) do
@@ -58,7 +62,8 @@ defmodule Palee.Application.CoachNotes do
     do: {:error, :invalid_note_audience}
 
   defp insert(context, client_id, body, subject, audience) do
-    with {:ok, note} <-
+    with {:ok, mentions} <- prepare_mentions(context, audience, nil, body, client_id),
+         {:ok, note} <-
            Coaching.create_note(context, %{
              coach_user_id: context.user_id,
              client_user_id: client_id,
@@ -67,19 +72,25 @@ defmodule Palee.Application.CoachNotes do
              subject_id: subject && subject.id,
              audience: audience
            }) do
+      commit_mentions(context, mentions, note)
+
       offer_undo(
         note,
         {"coach_note.delete", %{id: note.id, body: note.body}},
         {"coach_note.create", Palee.Application.Undo.Training.note_args(note)}
       )
 
-      {:ok, note}
+      {:ok, hd(with_mentions([note]))}
     end
   end
 
   def update(context, id, body) do
     with {:ok, note} <- own_note(context, id),
+         {:ok, mentions} <-
+           prepare_mentions(context, note.audience, note.id, body, note.client_user_id),
          {:ok, updated} <- Coaching.update_note(context, note.id, %{body: body}) do
+      commit_mentions(context, mentions, updated)
+
       # ADR-860: the text before comes back, if nobody changed it since.
       offer_undo(
         note,
@@ -87,13 +98,15 @@ defmodule Palee.Application.CoachNotes do
         {"coach_note.update", %{id: note.id, body: updated.body, expect: note.body}}
       )
 
-      {:ok, updated}
+      {:ok, hd(with_mentions([updated]))}
     end
   end
 
   def delete(context, id) do
     with {:ok, note} <- own_note(context, id),
          :ok <- Coaching.delete_note(context, note.id) do
+      :ok = Mentions.forget(context, "staff_note", note.id)
+
       # ADR-860: brought back as a new note with the same text.
       offer_undo(
         note,
@@ -104,6 +117,33 @@ defmodule Palee.Application.CoachNotes do
       :ok
     end
   end
+
+  # Only notes the box's staff read take tags; a coach's private note does not.
+  defp prepare_mentions(context, "staff", note_id, body, client_id) do
+    # The box's staff are looked up only when the note tags someone.
+    staff = if String.contains?(body || "", "@["), do: staff_ids(context), else: MapSet.new()
+
+    Mentions.prepare(context, "staff_note", note_id, body,
+      organization_id: context.organization_id,
+      informed?: &MapSet.member?(staff, &1),
+      url: "/org/#{context.organization.slug}/admin/users/#{client_id}"
+    )
+  end
+
+  defp prepare_mentions(_context, _audience, _note_id, _body, _client_id), do: {:ok, nil}
+
+  # Everyone holding a staff or admin role at the box (front desk included).
+  defp staff_ids(context) do
+    staff_roles = Organizations.staff_and_admin_roles()
+
+    context
+    |> Organizations.member_roles_by_user()
+    |> Enum.filter(fn {_user_id, facts} -> Enum.any?(facts.roles, &(&1 in staff_roles)) end)
+    |> MapSet.new(fn {user_id, _facts} -> user_id end)
+  end
+
+  defp commit_mentions(_context, nil, _note), do: :ok
+  defp commit_mentions(context, plan, note), do: :ok = Mentions.commit(context, plan, note.id)
 
   defp offer_undo(note, undo, redo) do
     Palee.Undo.offer(%{
@@ -202,6 +242,14 @@ defmodule Palee.Application.CoachNotes do
       |> Identity.list_by_ids()
       |> Map.new(&{&1.id, &1.nickname})
 
-    Enum.map(notes, &Map.put(&1, :coach_nickname, Map.get(nicknames, &1.coach_user_id)))
+    notes
+    |> Enum.map(&Map.put(&1, :coach_nickname, Map.get(nicknames, &1.coach_user_id)))
+    |> with_mentions()
+  end
+
+  # ADR-1040: what each @token of a staff note stands for, for the staff reading it.
+  defp with_mentions(notes) do
+    mentions = Mentions.present("staff_note", notes)
+    Enum.map(notes, &Map.put(&1, :mentions, Map.get(mentions, &1.id, [])))
   end
 end

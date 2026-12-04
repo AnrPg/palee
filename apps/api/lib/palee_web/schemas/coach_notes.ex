@@ -24,6 +24,11 @@ defmodule PaleeWeb.Schemas.CoachNotes do
           enum: ~w(private staff),
           description: "ADR-359: private coach note (ADR-101) or a note every staff member reads"
         },
+        mentions: %{
+          PaleeWeb.Schemas.Mentions.mentions()
+          | description:
+              "What each @token of a staff note stands for today (ADR-1040); staff only"
+        },
         inserted_at: %Schema{type: :string, format: :"date-time"},
         updated_at: %Schema{type: :string, format: :"date-time"}
       },
