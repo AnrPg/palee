@@ -192,6 +192,33 @@ jobs:
           elixir -v
       - run: npm ci
         working-directory: apps/web
+      # eslint's cache and tsc's incremental build info from the last run on
+      # main, kept as an image in the registry like the API job's build (see
+      # "Restore build cache" there). Without them both start from nothing on
+      # every run: eslint took 7 minutes on a busy runner (50 s on a laptop,
+      # 2 s with its cache), tsc 79 s on a laptop (3 s with its build info).
+      # Both survive a fresh checkout: eslint's cache is keyed by content
+      # (--cache-strategy content), tsc's build info by file hashes. The tag
+      # carries a hash of package-lock.json, so a new eslint plugin or
+      # TypeScript starts from nothing instead of trusting old results.
+      - name: Restore lint and type-check caches
+        working-directory: apps/web
+        env:
+          OCI_USERNAME: ${{ secrets.OCI_USERNAME }}
+          OCI_PASSWORD: ${{ secrets.OCI_PASSWORD }}
+        run: |
+          image="oci.4kq.net/proj-palee_palee/ci-cache:web-verify-$(sha256sum package-lock.json | cut -c1-12)"
+          echo "CACHE_IMAGE=$image" >> "$GITHUB_ENV"
+          restore() {
+            printf '%s' "$OCI_PASSWORD" | sudo docker login oci.4kq.net -u "$OCI_USERNAME" --password-stdin &&
+              sudo docker pull -q "$image" &&
+              container=$(sudo docker create "$image" true) &&
+              sudo docker export "$container" | tar -xf - .eslintcache tsconfig.tsbuildinfo
+          }
+          restore && echo "Restored $image" || echo "::warning::No lint or type-check cache restored: both start from nothing"
+          sudo docker rm "$container" > /dev/null 2>&1 || true
+          sudo docker rmi "$image" > /dev/null 2>&1 || true
+          sudo docker logout oci.4kq.net > /dev/null 2>&1 || true
       # `npm run check` without two of its parts: check:contract runs in the
       # API job, and the production build is the one the e2e job makes and
       # serves. Keep in step with the "check" script in package.json.
@@ -201,7 +228,7 @@ jobs:
       - name: Lint, type-check and unit tests
         working-directory: apps/web
         run: |
-          npm run lint > /tmp/lint.log 2>&1 &
+          npm run lint -- --cache --cache-strategy content --cache-location .eslintcache > /tmp/lint.log 2>&1 &
           lint=$!
           npm run type-check > /tmp/type-check.log 2>&1 &
           types=$!
@@ -218,6 +245,28 @@ jobs:
             echo "Failed:$failed (their output is above)"
             exit 1
           fi
+      # Also when a check failed: both caches keep failing files' results too,
+      # so they are reported again. Only on main, so no pull request changes
+      # what the other runs restore.
+      - name: Save lint and type-check caches
+        if: always() && github.event_name == 'push' && github.ref == 'refs/heads/main'
+        working-directory: apps/web
+        env:
+          OCI_USERNAME: ${{ secrets.OCI_USERNAME }}
+          OCI_PASSWORD: ${{ secrets.OCI_PASSWORD }}
+        run: |
+          if [ ! -f .eslintcache ] || [ ! -f tsconfig.tsbuildinfo ]; then
+            echo "No caches (a check did not run): the previous ones stay"
+            exit 0
+          fi
+          save() {
+            printf '%s' "$OCI_PASSWORD" | sudo docker login oci.4kq.net -u "$OCI_USERNAME" --password-stdin &&
+              tar -cf - .eslintcache tsconfig.tsbuildinfo | sudo docker import - "$CACHE_IMAGE" > /dev/null &&
+              sudo docker push -q "$CACHE_IMAGE"
+          }
+          save && echo "Saved $CACHE_IMAGE" || echo "::warning::lint and type-check caches not saved"
+          sudo docker rmi "$CACHE_IMAGE" > /dev/null 2>&1 || true
+          sudo docker logout oci.4kq.net > /dev/null 2>&1 || true
 
   # Four jobs side by side: each Playwright project (the two run the same
   # specs) in two shards. Playwright shards by spec file, so tests that share
