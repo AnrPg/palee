@@ -46,6 +46,23 @@ defmodule PaleeWeb.CommunityController do
     end
   end
 
+  operation(:set_guest_mentions,
+    summary: "Whether people outside the club may be tagged in its posts (its staff)",
+    parameters: [@id],
+    request_body: S.body(S.guest_mentions_request()),
+    responses: [ok: {"Setting", "application/json", S.guest_mentions_response()}]
+  )
+
+  def set_guest_mentions(conn, %{id: id}) do
+    with {:ok, result} <-
+           CommunityPreferences.set_guest_mentions(
+             conn.assigns.tenant_context,
+             id,
+             conn.body_params.guest_mentions
+           ),
+         do: json(conn, result)
+  end
+
   operation(:join_channel,
     summary: "Join an opt-in channel",
     parameters: [@id],

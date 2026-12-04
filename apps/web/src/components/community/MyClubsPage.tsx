@@ -5,7 +5,14 @@ import Link from "next/link";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 
-import { CLUBS_KEY, NOTIFY_LEVELS, setNotifyLevel, type CommunityClub, type NotifyLevel } from "@/api/community";
+import {
+  CLUBS_KEY,
+  NOTIFY_LEVELS,
+  setGuestMentions,
+  setNotifyLevel,
+  type CommunityClub,
+  type NotifyLevel,
+} from "@/api/community";
 import { clientErrorMessage } from "@/components/client/errors";
 import { clubHref, clubInitials } from "@/components/community/community";
 import { MyGymsCard } from "@/components/community/MyGymsCard";
@@ -64,8 +71,19 @@ function ClubRow({ club }: { club: CommunityClub }) {
     }
   }
 
+  async function changeGuests(on: boolean) {
+    if (!tokens?.access_token) return;
+    setError(null);
+    try {
+      await setGuestMentions(tokens.access_token, club, on);
+      await queryClient.invalidateQueries({ queryKey: CLUBS_KEY });
+    } catch (caught) {
+      setError(clientErrorMessage(caught, tUi));
+    }
+  }
+
   return (
-    <li className="flex items-center gap-3">
+    <li className="flex flex-wrap items-center gap-3">
       <span
         aria-hidden="true"
         className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-sm font-extrabold"
@@ -91,6 +109,22 @@ function ClubRow({ club }: { club: CommunityClub }) {
           <option key={level} value={level}>{t(`notify.${level}`)}</option>
         ))}
       </Select>
+      {/* ADR-1040: the club's staff decide whether people outside it may be tagged in its posts. */}
+      {club.role === "staff" && club.organization_slug ? (
+        <label className="flex min-h-11 w-full items-start gap-2 ps-13 text-xs" style={{ color: "var(--text-soft)" }}>
+          <input
+            type="checkbox"
+            checked={club.guest_mentions !== false}
+            onChange={(event) => void changeGuests(event.target.checked)}
+            className="mt-0.5 h-5 w-5 shrink-0"
+            data-testid="club-guest-mentions"
+          />
+          <span>
+            <span className="block font-semibold" style={{ color: "var(--text)" }}>{t("guestMentionsLabel")}</span>
+            {t("guestMentionsHint")}
+          </span>
+        </label>
+      ) : null}
     </li>
   );
 }

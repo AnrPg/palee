@@ -1,18 +1,26 @@
 "use client";
 
 import Link from "next/link";
-import { type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 
 import { fetchProfilePRs } from "@/api/gamification";
 import { fetchPRsSharedWithMe } from "@/api/pr-sharing";
-import { fetchPerson, fetchPersonPosts, personKey, type PersonProfile as Person } from "@/api/social";
+import {
+  PERSON_POST_FILTERS,
+  fetchPerson,
+  fetchPersonPosts,
+  personKey,
+  type PersonPostFilter,
+  type PersonProfile as Person,
+} from "@/api/social";
 import type { RankColor } from "@/api/body-devices";
 import { Belt } from "@/components/body-devices/Belt";
 import { MY_RANKS_HREF, MyRanksCard } from "@/components/body-devices/MyRanksCard";
 import { PostCard } from "@/components/community/PostCard";
+import { ProfilePostFocus } from "@/components/community/PostFocus";
 import { MentionText } from "@/components/mentions/MentionText";
 import { MessageButton } from "@/components/conversations/MessageButton";
 import { MeSheetButton } from "@/components/member-app/me/MeSheet";
@@ -31,6 +39,7 @@ import { BuddyBadge, LockedNote } from "@/components/social/SocialBits";
 import { StaffMemberLine } from "@/components/social/StaffMemberLine";
 import { countsParts, personTab, postsLockKey, profileTabs, type PersonTab } from "@/components/social/social-model";
 import { ErrorNotice } from "@/components/ui/ErrorNotice";
+import { FunnelIcon } from "@/components/ui/FunnelIcon";
 import { useSelectedMembershipRole } from "@/lib/membership-role";
 
 /**
@@ -82,6 +91,9 @@ function Profile({ profile }: { profile: Person }) {
       </div>
 
       <ProfileHeader profile={profile} />
+
+      {/* ADR-1040: a notification opens one of the posts (`?post=`), above the profile. */}
+      {params.get("post") ? <ProfilePostFocus postId={params.get("post")!} /> : null}
 
       {mine ? null : <StaffMemberLine personId={profile.id} />}
 
@@ -268,15 +280,70 @@ function OwnRankLine() {
   );
 }
 
+/**
+ * ADR-1040 «Όλα · Δικά μου · Με αναφέρουν»: the funnel over a profile's
+ * posts; «Με αναφέρουν» lists the posts the person is tagged in that the
+ * viewer may already read.
+ */
+function PostsFilter({ value, onChange }: { value: PersonPostFilter; onChange: (value: PersonPostFilter) => void }) {
+  const t = useTranslations("Social");
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="flex flex-col items-end gap-2">
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-label={t("postFilter")}
+        onClick={() => setOpen(!open)}
+        className="inline-flex min-h-11 items-center gap-1 rounded-full px-3 text-xs font-bold"
+        style={{
+          background: value === "all" ? "var(--panel-raised)" : "var(--primary)",
+          color: value === "all" ? "var(--text)" : "var(--primary-contrast)",
+        }}
+        data-testid="profile-posts-filter"
+      >
+        <FunnelIcon size={16} />
+        {value === "all" ? null : t(`postFilter_${value}`)}
+        <span aria-hidden="true">▾</span>
+      </button>
+      {open ? (
+        <div role="radiogroup" aria-label={t("postFilter")} className="flex flex-wrap justify-end gap-2">
+          {PERSON_POST_FILTERS.map((option) => (
+            <button
+              key={option}
+              type="button"
+              role="radio"
+              aria-checked={value === option}
+              onClick={() => {
+                onChange(option);
+                setOpen(false);
+              }}
+              className="min-h-11 rounded-full px-4 text-sm font-semibold"
+              style={{
+                background: value === option ? "var(--primary)" : "var(--panel-raised)",
+                color: value === option ? "var(--primary-contrast)" : "var(--text)",
+                border: "1px solid var(--border)",
+              }}
+            >
+              {t(`postFilter_${option}`)}
+            </button>
+          ))}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
 function Posts({ profile }: { profile: Person }) {
   const t = useTranslations("Social");
   const { tokens } = useSession();
   const token = tokens?.access_token ?? null;
+  const [filter, setFilter] = useState<PersonPostFilter>("all");
   const posts = useInfiniteQuery({
-    queryKey: [...personKey(profile.id), "posts"],
+    queryKey: [...personKey(profile.id), "posts", filter],
     enabled: Boolean(token),
     initialPageParam: null as string | null,
-    queryFn: ({ pageParam }) => fetchPersonPosts(token!, profile.id, pageParam),
+    queryFn: ({ pageParam }) => fetchPersonPosts(token!, profile.id, pageParam, filter),
     getNextPageParam: (page) => page.next_cursor ?? null,
   });
   const list = posts.data?.pages.flatMap((page) => page.posts) ?? [];
@@ -284,7 +351,10 @@ function Posts({ profile }: { profile: Person }) {
 
   return (
     <div className="flex flex-col gap-3 px-4">
-      {posts.isSuccess && list.length === 0 && !lock ? <Empty text={t("personPostsEmpty")} /> : null}
+      {lock ? null : <PostsFilter value={filter} onChange={setFilter} />}
+      {posts.isSuccess && list.length === 0 && !lock ? (
+        <Empty text={filter === "mentions" ? t("personPostsEmptyMentions") : t("personPostsEmpty")} />
+      ) : null}
       {list.map((post) => (
         <PostCard key={post.id} post={post} />
       ))}

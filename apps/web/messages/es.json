@@ -7047,7 +7047,15 @@
     "whereBoxPage": "En la página de {club}",
     "whereBoxFollowersFeed": "En el Feed de quienes siguen el box",
     "whereAroundPublished": "En Cerca de mí, mientras la página del box esté publicada",
-    "composePrompt": "Escribe algo en el club…"
+    "composePrompt": "Escribe algo en el club…",
+    "focusWholeClub": "Todo el club «{club}»",
+    "focusGone": "Esta publicación ya no está disponible. Se borró, se quitó tu etiqueta o pasaron 30 días.",
+    "guestNotice": "Te etiquetaron en esta publicación. La ves durante 30 días y puedes responder aquí.",
+    "guestEvents": "Eventos abiertos",
+    "guestJoin": "Hazte miembro",
+    "anonymousMember": "Miembro del club",
+    "guestMentionsLabel": "Etiquetas a personas fuera del club",
+    "guestMentionsHint": "Quien sea etiquetado ve solo esa publicación durante 30 días, con la tarjeta del club."
   },
   "Filters": {
     "filtersCount": "{count, plural, =0 {Filtros} other {Filtros (#)}}",
@@ -7630,7 +7638,12 @@
     "cardBox": "Box: {name}",
     "joinCoach": "Hazlo tu coach",
     "coachBadgeIndependent": "Coach independiente",
-    "coachBadgeAt": "Coach en {box}"
+    "coachBadgeAt": "Coach en {box}",
+    "postFilter": "Filtrar publicaciones",
+    "postFilter_all": "Todas",
+    "postFilter_mine": "Mías",
+    "postFilter_mentions": "Me mencionan",
+    "personPostsEmptyMentions": "Aún no hay publicaciones que lo mencionen."
   },
   "BoxPage": {
     "allWeek": "Toda la semana",
@@ -23142,5 +23155,25 @@
     "kind_coach": "Coach independiente",
     "classToday": "Hoy",
     "classTomorrow": "Mañana"
+  },
+  "PlatformMentionLimits": {
+    "title": "Límites de etiquetas",
+    "intro": "Los cambios se aplican a todos al momento, sin nueva versión.",
+    "back": "Atrás",
+    "save": "Guardar",
+    "saving": "Guardando…",
+    "saved": "Guardado.",
+    "max_per_text": {
+      "label": "Etiquetas por publicación o comentario",
+      "hint": "De {min} a {max}."
+    },
+    "all_daily_limit": {
+      "label": "@all por persona al día",
+      "hint": "De {min} a {max}. 0 desactiva @all."
+    },
+    "hourly_notifications": {
+      "label": "Avisos de etiqueta por persona y hora",
+      "hint": "De {min} a {max}. Después se agrupan en uno."
+    }
   }
 }

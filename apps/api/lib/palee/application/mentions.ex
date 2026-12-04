@@ -59,6 +59,8 @@ defmodule Palee.Application.Mentions do
     * `:informed?` – `fn user_id -> boolean end`, who may hear of a tag at all
       (a staff note tells staff only);
     * `:known_organizations` – box/coach ids that may be tagged;
+    * `:insiders` – `fn -> [user_id] end` when only these people may be
+      tagged (a club that turned off tags to people outside it);
     * `:place`, `:url` – what the notification says and opens.
   """
   @spec prepare(context(), String.t(), Ecto.UUID.t() | nil, String.t() | nil, keyword()) ::
@@ -82,7 +84,8 @@ defmodule Palee.Application.Mentions do
       all_daily_limit: limits.all_daily_limit
     }
 
-    with :ok <- Mentions.check(tokens, added, facts) do
+    with :ok <- Mentions.check(tokens, added, facts),
+         :ok <- check_insiders(added, author_id, Keyword.get(opts, :insiders)) do
       {:ok,
        %{
          kind: kind,
@@ -158,6 +161,31 @@ defmodule Palee.Application.Mentions do
       Notifications.delete_by_dedupe_key(user_id, dedupe_key(kind, source_id))
     else
       _missing -> {:error, :not_found}
+    end
+  end
+
+  @doc "ADR-1040 §2.6: the Palee team's limits in force."
+  @spec limits() :: map()
+  def limits, do: Mentions.limits()
+
+  @doc "ADR-1040 §2.6: the Palee team changes the limits (from /platform, no release)."
+  @spec put_limits(map(), Ecto.UUID.t()) :: {:ok, map()} | {:error, Ecto.Changeset.t()}
+  def put_limits(attrs, by_id) do
+    attrs =
+      attrs
+      |> Map.take([:max_per_text, :all_daily_limit, :hourly_notifications])
+      |> Map.put(:updated_by_id, by_id)
+
+    with {:ok, _setting} <- Mentions.put_limits(Map.merge(Mentions.limits(), attrs)),
+         do: {:ok, Mentions.limits()}
+  end
+
+  @doc "ADR-1040 §2.4: the person's active tags in club posts and comments since `since`."
+  @spec guest_tags(Ecto.UUID.t(), DateTime.t()) :: [map()]
+  def guest_tags(user_id, since) do
+    case Mentions.tags_of_since(user_id, ["club_post", "club_comment"], since) do
+      rows when is_list(rows) -> rows
+      _error -> []
     end
   end
 
@@ -262,6 +290,22 @@ defmodule Palee.Application.Mentions do
       end
     else
       {0, nil}
+    end
+  end
+
+  defp check_insiders(_added, _author_id, nil), do: :ok
+
+  defp check_insiders(added, author_id, insiders) do
+    case for(%{kind: :user, id: id} <- added, id != author_id, do: id) do
+      [] ->
+        :ok
+
+      ids ->
+        inside = MapSet.new(insiders.())
+
+        if Enum.all?(ids, &MapSet.member?(inside, &1)),
+          do: :ok,
+          else: {:error, :mention_not_allowed}
     end
   end
 

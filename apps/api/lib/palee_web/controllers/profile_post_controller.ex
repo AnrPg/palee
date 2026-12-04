@@ -38,6 +38,17 @@ defmodule PaleeWeb.ProfilePostController do
          do: send_resp(conn, :no_content, "")
   end
 
+  operation(:show,
+    summary: "One profile post (a notification's link), if you may read it",
+    parameters: [@id],
+    responses: [ok: {"Post", "application/json", C.post_response()}]
+  )
+
+  def show(conn, %{id: id}) do
+    with {:ok, post} <- ProfilePosts.show(conn.assigns.user_context, id),
+         do: json(conn, %{post: post})
+  end
+
   operation(:kudos,
     summary: "Give or take back kudos",
     parameters: [@id],

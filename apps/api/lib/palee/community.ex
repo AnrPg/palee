@@ -53,6 +53,11 @@ defmodule Palee.Community do
   defdelegate provision_gym_club(context, name), to: ProvisionGymClub, as: :call
   defdelegate list_clubs(context, organization_ids), to: CommunityStore
   defdelegate get_club(context, id), to: CommunityStore
+
+  @doc "ADR-1040: whether people outside `club` may be tagged in its posts."
+  def set_club_guest_mentions(context, club_id, on?) when is_boolean(on?),
+    do: CommunityStore.update_club(context, club_id, %{guest_mentions: on?})
+
   defdelegate get_channel(context, id), to: CommunityStore
   defdelegate joined_channel_ids(context, user_id, channel_ids), to: CommunityStore
   defdelegate notify_levels(context, user_id, club_ids), to: CommunityStore

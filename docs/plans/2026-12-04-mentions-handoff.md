@@ -256,3 +256,12 @@ Run `mix precommit` on its own: dialyzer gets OOM-killed next to `next build`.
   - Web: `MentionField`/`useMentionSuggestions` take a `context` (`{all, organizationSlug}`); the list shows boxes/coaches and classes («Σήμερα/Αύριο»); an edited text keeps its group tags as tokens. Wired in ComposeSheet (channel's can_moderate), PostCard comments, BasicsStep (events), MessageComposer (group chats, current box).
   - Tests: community_controller_test (`@all` rights, box tag), group_chat_mentions_test (`@class`, `@coaches`, class suggestions), policy_test, mentions.test.ts.
   - Next: phase 5 (guest view, `?post=` opening, «Με αναφέρουν» filter, /platform limits form, weekly theme wording).
+- 2026-12-04: **phase 5 done.**
+  - Weekly theme «Η παρέα της προπόνησης» asks to «Κάνε tag» again (reverted 61491355, 12 locales + guide).
+  - Guest view (§2.4): `GET /api/me/community/posts/:id` → `{post, guest, club}`. A member reads it as in the feed; someone with an active tag in the post or one of its comments from the last 30 days reads it as a guest (`CommunityPosts.guest_load`: the person's own mention rows via `Mentions.guest_tags`, the post read in its box's scope, club not archived and `guest_mentions` on). Guests read the comments (private accounts → `author.anonymous`, nil UUID, «Μέλος του club») and reply under that post only; no kudos, no report. Untag or 30 days end it.
+  - Club toggle: `community_clubs.guest_mentions` on `Club`, `PUT /api/org/:slug/community/clubs/:id/guest-mentions` (club staff), shown on /me/clubs for staff. Off → a tag of someone outside the club is refused (`insiders` in `prepare`, `mention_not_allowed`) and guest views close.
+  - `?post=`: `/clubs/<id>?post=` renders `ClubPostFocus` (comments open; guest card with open events, «Γίνε μέλος» + «Ακολούθησε»); `/people/<id>?post=` shows `ProfilePostFocus` above the profile (`GET /api/profile-posts/:id`).
+  - «Όλα · Δικά μου · Με αναφέρουν»: `GET /api/people/:id/posts?filter=all|mine|mentions` (default all). Migration `20271204190000_person_tagged_posts` (definer `palee_person_tagged_posts`, ids only); each post shows only if the viewer may already read it. Web: funnel on the profile's Posts tab.
+  - `/platform/mention-limits` (GET/PUT, vendor) + page `/platform/mention-limits`, linked from the platform console.
+  - Tests: mention_guest_view_test, social_controller_test (filter), platform_mention_limits_controller_test.
+  - Next: phase 6 (ADR-1040 doc, vision note, e2e specs, precommit).

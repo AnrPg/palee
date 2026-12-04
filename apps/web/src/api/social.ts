@@ -134,8 +134,12 @@ export function fetchPerson(token: string, id: string) {
   return apiRequest<PersonProfile>(`/people/${id}`, { token });
 }
 
-export function fetchPersonPosts(token: string, id: string, cursor: string | null = null) {
-  return apiRequest<PersonPostsPage>(paged(`/people/${id}/posts`, cursor), { token });
+/** ADR-1040 «Όλα · Δικά μου · Με αναφέρουν». */
+export const PERSON_POST_FILTERS = ["all", "mine", "mentions"] as const;
+export type PersonPostFilter = (typeof PERSON_POST_FILTERS)[number];
+
+export function fetchPersonPosts(token: string, id: string, cursor: string | null = null, filter: PersonPostFilter = "all") {
+  return apiRequest<PersonPostsPage>(paged(`/people/${id}/posts`, cursor, { filter }), { token });
 }
 
 /** ADR-231: the «Πολυμέσα» grid, their posts with photos or a video, by the same audience rules. */

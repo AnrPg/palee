@@ -8,6 +8,9 @@ defmodule Palee.Application.PostPresenter do
   alias Palee.Application.{CoachBadges, MediaUrls, Mentions}
   alias Palee.{Community, Identity}
 
+  # ADR-1040: who a guest of a post sees instead of a private account.
+  @anonymous_id "00000000-0000-0000-0000-000000000000"
+
   def posts(posts, clubs, viewer_id) do
     authors = authors(Enum.map(posts, & &1.author_id))
     mentions = Mentions.present("club_post", posts)
@@ -61,6 +64,71 @@ defmodule Palee.Application.PostPresenter do
             })
           ]
       end
+    end)
+  end
+
+  @doc """
+  ADR-1040 guest view: one club post as someone tagged in it from outside
+  the club reads it (no channel, nothing to moderate). `club` is the face of
+  the club (id, kind, name, organization_slug, logo_url, primary_color).
+  """
+  def guest_post(post, club, _viewer_id) do
+    authors = authors([post.author_id])
+    mentions = Mentions.present("club_post", [post])
+
+    post
+    |> base(authors, mentions)
+    |> Map.merge(%{
+      origin: "club",
+      club: club,
+      channel: nil,
+      pinned: false,
+      hidden: false,
+      can_delete: false,
+      can_moderate: false,
+      can_pin: false,
+      can_report: false
+    })
+  end
+
+  @doc """
+  ADR-1040 guest view: the comments under that post. Whoever has a private
+  account shows as «Μέλος του club», without name or photo (`anonymous`);
+  the guest's own comments stay theirs to delete.
+  """
+  def guest_comments(comments, viewer_id) do
+    ids = comments |> Enum.map(& &1.author_id) |> Enum.uniq()
+    open = ids |> Community.public_user_ids() |> MapSet.new() |> MapSet.put(viewer_id)
+    authors = authors(Enum.filter(ids, &MapSet.member?(open, &1)))
+    mentions = Mentions.present("club_comment", comments)
+
+    comments
+    |> Enum.filter(&is_nil(Map.get(&1, :hidden_at)))
+    |> Enum.map(fn comment ->
+      anonymous? = not MapSet.member?(open, comment.author_id)
+
+      %{
+        id: comment.id,
+        post_id: comment.post_id,
+        author:
+          if(anonymous?,
+            do: %{
+              id: @anonymous_id,
+              nickname: nil,
+              avatar_url: nil,
+              coach_badge: nil,
+              anonymous: true
+            },
+            else: author(authors, comment.author_id)
+          ),
+        body: comment.body,
+        mentions: Map.get(mentions, comment.id, []),
+        inserted_at: comment.inserted_at,
+        hidden: false,
+        can_delete: comment.author_id == viewer_id,
+        can_moderate: false,
+        can_report: false
+      }
     end)
   end
 

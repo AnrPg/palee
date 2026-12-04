@@ -7047,7 +7047,15 @@
     "whereBoxPage": "On the {club} page",
     "whereBoxFollowersFeed": "In the Feed of the box's followers",
     "whereAroundPublished": "In Around me, while the box page is published",
-    "composePrompt": "Write something to the club…"
+    "composePrompt": "Write something to the club…",
+    "focusWholeClub": "The whole club «{club}»",
+    "focusGone": "This post is no longer available. It may have been deleted, your tag removed, or 30 days have passed.",
+    "guestNotice": "You were tagged in this post. You can see it for 30 days and reply here.",
+    "guestEvents": "Open events",
+    "guestJoin": "Join",
+    "anonymousMember": "Club member",
+    "guestMentionsLabel": "Tags to people outside the club",
+    "guestMentionsHint": "Someone tagged sees only that post for 30 days, with the club's card."
   },
   "Filters": {
     "filtersCount": "{count, plural, =0 {Filters} other {Filters (#)}}",
@@ -7630,7 +7638,12 @@
     "cardBox": "Box: {name}",
     "joinCoach": "Make them your coach",
     "coachBadgeIndependent": "Independent coach",
-    "coachBadgeAt": "Coach at {box}"
+    "coachBadgeAt": "Coach at {box}",
+    "postFilter": "Filter posts",
+    "postFilter_all": "All",
+    "postFilter_mine": "Mine",
+    "postFilter_mentions": "Mentioning me",
+    "personPostsEmptyMentions": "No posts mention them yet."
   },
   "BoxPage": {
     "allWeek": "Whole week",
@@ -23142,5 +23155,25 @@
     "kind_coach": "Independent coach",
     "classToday": "Today",
     "classTomorrow": "Tomorrow"
+  },
+  "PlatformMentionLimits": {
+    "title": "Tag limits",
+    "intro": "Changes apply to everyone at once, without a release.",
+    "back": "Back",
+    "save": "Save",
+    "saving": "Saving…",
+    "saved": "Saved.",
+    "max_per_text": {
+      "label": "Tags per post or comment",
+      "hint": "From {min} to {max}."
+    },
+    "all_daily_limit": {
+      "label": "@all per person per day",
+      "hint": "From {min} to {max}. 0 turns @all off."
+    },
+    "hourly_notifications": {
+      "label": "Tag notifications per person per hour",
+      "hint": "From {min} to {max}. After that they collapse into one."
+    }
   }
 }

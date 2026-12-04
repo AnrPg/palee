@@ -49,7 +49,17 @@ import { ErrorNotice } from "@/components/ui/ErrorNotice";
  * authors delete their own (D8); anyone else reports it with the subtle flag
  * at the card's bottom corner (board 7 Q4, board 12).
  */
-export function PostCard({ post }: { post: CommunityPost }) {
+export function PostCard({
+  post,
+  openComments = false,
+  guest = false,
+}: {
+  post: CommunityPost;
+  /** ADR-1040: a post opened from a notification shows its comments at once. */
+  openComments?: boolean;
+  /** ADR-1040 §2.4: read as a guest tagged in it (no kudos; replies only). */
+  guest?: boolean;
+}) {
   const t = useTranslations("Community");
   const tMentions = useTranslations("Mentions");
   const tUi = useUiTranslations();
@@ -57,7 +67,7 @@ export function PostCard({ post }: { post: CommunityPost }) {
   const { tokens, currentUser } = useSession();
   const token = tokens?.access_token ?? null;
   const queryClient = useQueryClient();
-  const [showComments, setShowComments] = useState(false);
+  const [showComments, setShowComments] = useState(openComments);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [reporting, setReporting] = useState(false);
@@ -77,6 +87,7 @@ export function PostCard({ post }: { post: CommunityPost }) {
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: FEED_KEY }),
         queryClient.invalidateQueries({ queryKey: SOCIAL_KEY }),
+        queryClient.invalidateQueries({ queryKey: ["community", "post"] }),
       ]);
     } catch (caught) {
       setError(clientErrorMessage(caught, tUi));
@@ -139,21 +150,23 @@ export function PostCard({ post }: { post: CommunityPost }) {
       ) : null}
 
       <div className="flex flex-wrap items-center gap-2">
-        <button
-          type="button"
-          aria-pressed={post.kudos_by_me}
-          disabled={busy}
-          onClick={() => void run(() => setKudos(token!, post, !post.kudos_by_me))}
-          className="min-h-11 rounded-full px-4 text-sm font-semibold disabled:opacity-50"
-          style={{
-            // Kudos are emotion: Heat (BRAND.md).
-            background: post.kudos_by_me ? "var(--heat)" : "var(--panel-raised)",
-            color: post.kudos_by_me ? "var(--heat-contrast)" : "var(--text)",
-            border: `1px solid ${post.kudos_by_me ? "var(--heat)" : "var(--border)"}`,
-          }}
-        >
-          {t("kudos", { count: post.kudos_count })}
-        </button>
+        {guest ? null : (
+          <button
+            type="button"
+            aria-pressed={post.kudos_by_me}
+            disabled={busy}
+            onClick={() => void run(() => setKudos(token!, post, !post.kudos_by_me))}
+            className="min-h-11 rounded-full px-4 text-sm font-semibold disabled:opacity-50"
+            style={{
+              // Kudos are emotion: Heat (BRAND.md).
+              background: post.kudos_by_me ? "var(--heat)" : "var(--panel-raised)",
+              color: post.kudos_by_me ? "var(--heat-contrast)" : "var(--text)",
+              border: `1px solid ${post.kudos_by_me ? "var(--heat)" : "var(--border)"}`,
+            }}
+          >
+            {t("kudos", { count: post.kudos_count })}
+          </button>
+        )}
         <button
           type="button"
           aria-expanded={showComments}
@@ -432,7 +445,7 @@ function Comments({ post }: { post: CommunityPost }) {
         {(comments.data ?? []).map((comment) => (
           <li key={comment.id} className="flex items-start gap-1 text-sm" style={{ color: "var(--text)", opacity: comment.hidden ? 0.6 : 1 }}>
             <p className="min-w-0 grow">
-              <b>{comment.author.nickname ?? "?"}</b> <CoachBadges badge={comment.author.coach_badge} className="align-middle" />{" "}
+              <b>{comment.author.anonymous ? t("anonymousMember") : (comment.author.nickname ?? "?")}</b> <CoachBadges badge={comment.author.coach_badge} className="align-middle" />{" "}
               <span className="whitespace-pre-wrap"><MentionText text={comment.body} mentions={comment.mentions} /></span>
               {comment.hidden ? (
                 <span className="ml-2 text-xs font-semibold" style={{ color: "var(--warning)" }}>{t("commentHidden")}</span>

@@ -54,7 +54,15 @@ defmodule PaleeWeb.PeopleController do
     summary: "A person's followers and public posts you may read",
     parameters: [
       @id,
-      %Parameter{name: :cursor, in: :query, required: false, schema: %Schema{type: :string}}
+      %Parameter{name: :cursor, in: :query, required: false, schema: %Schema{type: :string}},
+      %Parameter{
+        name: :filter,
+        in: :query,
+        required: false,
+        schema: %Schema{type: :string, enum: ~w(all mine mentions)},
+        description:
+          "ADR-1040 «Όλα · Δικά μου · Με αναφέρουν»: posts they wrote and/or posts they are tagged in (default all)"
+      }
     ],
     responses: [ok: {"Posts", "application/json", S.person_posts_response()}]
   )

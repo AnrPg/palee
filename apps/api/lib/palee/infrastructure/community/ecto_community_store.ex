@@ -1164,7 +1164,8 @@ defmodule Palee.Infrastructure.Community.EctoCommunityStore do
       :description,
       :cover_media_id,
       :created_by_id,
-      :archived_at
+      :archived_at,
+      :guest_mentions
     ])
     |> Map.put(:channels, channels)
   end

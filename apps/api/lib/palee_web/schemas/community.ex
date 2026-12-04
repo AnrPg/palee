@@ -80,6 +80,10 @@ defmodule PaleeWeb.Schemas.Community do
         primary_color: %Schema{type: :string, nullable: true},
         role: %Schema{type: :string, enum: ~w(member staff)},
         notify_level: %Schema{type: :string, enum: notify_levels()},
+        guest_mentions: %Schema{
+          type: :boolean,
+          description: "ADR-1040: people outside the club may be tagged in its posts"
+        },
         channels: %Schema{type: :array, items: channel()}
       },
       required: [
@@ -120,6 +124,24 @@ defmodule PaleeWeb.Schemas.Community do
       type: :object,
       properties: %{club_id: @uuid, notify_level: %Schema{type: :string, enum: notify_levels()}},
       required: [:club_id, :notify_level]
+    }
+  end
+
+  def guest_mentions_request do
+    %Schema{
+      title: "CommunityGuestMentionsRequest",
+      type: :object,
+      properties: %{guest_mentions: %Schema{type: :boolean}},
+      required: [:guest_mentions]
+    }
+  end
+
+  def guest_mentions_response do
+    %Schema{
+      title: "CommunityGuestMentionsResponse",
+      type: :object,
+      properties: %{club_id: @uuid, guest_mentions: %Schema{type: :boolean}},
+      required: [:club_id, :guest_mentions]
     }
   end
 
@@ -242,10 +264,19 @@ defmodule PaleeWeb.Schemas.Community do
       title: "CommunityAuthor",
       type: :object,
       properties: %{
-        id: @uuid,
+        id: %Schema{
+          type: :string,
+          format: :uuid,
+          description: "The nil UUID for an `anonymous` author"
+        },
         nickname: %Schema{type: :string, nullable: true},
         avatar_url: %Schema{type: :string, nullable: true},
-        coach_badge: PaleeWeb.Schemas.Social.coach_badge()
+        coach_badge: PaleeWeb.Schemas.Social.coach_badge(),
+        anonymous: %Schema{
+          type: :boolean,
+          description:
+            "ADR-1040: a private account seen by a guest of the post; show «Μέλος του club»"
+        }
       },
       required: [:id]
     }
@@ -270,6 +301,48 @@ defmodule PaleeWeb.Schemas.Community do
       type: :object,
       properties: %{post: post()},
       required: [:post]
+    }
+  end
+
+  @doc "ADR-1040: one post, and for a guest of it the club's card."
+  def post_show_response do
+    %Schema{
+      title: "CommunityPostShowResponse",
+      type: :object,
+      properties: %{
+        post: post(),
+        guest: %Schema{
+          type: :boolean,
+          description:
+            "You read it because you were tagged in it, from outside the club (30 days)"
+        },
+        club: %Schema{
+          type: :object,
+          nullable: true,
+          description: "For a guest: what the club already shows publicly",
+          required: [:id, :kind, :name],
+          properties: %{
+            id: @uuid,
+            kind: %Schema{type: :string},
+            name: %Schema{type: :string},
+            description: %Schema{type: :string, nullable: true},
+            join_policy: %Schema{type: :string, nullable: true},
+            box: %Schema{
+              type: :object,
+              nullable: true,
+              required: [:organization_id, :slug, :name],
+              properties: %{
+                organization_id: @uuid,
+                slug: %Schema{type: :string},
+                name: %Schema{type: :string},
+                logo_url: %Schema{type: :string, nullable: true},
+                provider_kind: %Schema{type: :string, nullable: true}
+              }
+            }
+          }
+        }
+      },
+      required: [:post, :guest, :club]
     }
   end
 

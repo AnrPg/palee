@@ -66,6 +66,12 @@ defmodule Palee.Application.ProfilePosts do
     end
   end
 
+  @doc "One post, for whoever may read it (a notification's `?post=`, ADR-1040)."
+  def show(%{user_id: user_id} = context, post_id) do
+    with {:ok, post} <- Community.fetch_profile_post(context, post_id),
+         do: {:ok, present(post, user_id)}
+  end
+
   def kudos(%{user_id: user_id} = context, post_id, on?) do
     with {:ok, post} <- Community.fetch_profile_post(context, post_id),
          :ok <- Community.set_profile_kudos(context, post, on?),

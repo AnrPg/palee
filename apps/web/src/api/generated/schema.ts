@@ -2445,7 +2445,8 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /** One post (a notification's link); a guest tagged in it reads it with the club's card */
+        get: operations["PaleeWeb.ClubPostController.show"];
         put?: never;
         post?: never;
         /** Delete your post (staff and group admins: any post they moderate) */
@@ -15545,6 +15546,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/org/{organization_slug}/community/clubs/{id}/guest-mentions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Whether people outside the club may be tagged in its posts (its staff) */
+        put: operations["PaleeWeb.CommunityController.set_guest_mentions"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/org/{organization_slug}/community/clubs/{id}/notify-level": {
         parameters: {
             query?: never;
@@ -20736,6 +20754,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/platform/mention-limits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The @mention limits in force */
+        get: operations["PaleeWeb.PlatformMentionLimitsController.show"];
+        /** Change the @mention limits; limits not sent stay as they are */
+        put: operations["PaleeWeb.PlatformMentionLimitsController.update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/platform/organization-purges": {
         parameters: {
             query?: never;
@@ -21815,7 +21851,8 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /** One profile post (a notification's link), if you may read it */
+        get: operations["PaleeWeb.ProfilePostController.show"];
         put?: never;
         post?: never;
         /** Delete your post */
@@ -23924,6 +23961,8 @@ export interface components {
                 members?: {
                     /** CommunityAuthor */
                     person: {
+                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                        anonymous?: boolean;
                         avatar_url?: string | null;
                         /** CoachBadge */
                         coach_badge?: {
@@ -23932,7 +23971,10 @@ export interface components {
                             /** @description Owns an independent coach's practice */
                             independent: boolean;
                         } | null;
-                        /** Format: uuid */
+                        /**
+                         * Format: uuid
+                         * @description The nil UUID for an `anonymous` author
+                         */
                         id: string;
                         nickname?: string | null;
                     };
@@ -23948,6 +23990,8 @@ export interface components {
                 requests?: {
                     /** CommunityAuthor */
                     person: {
+                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                        anonymous?: boolean;
                         avatar_url?: string | null;
                         /** CoachBadge */
                         coach_badge?: {
@@ -23956,7 +24000,10 @@ export interface components {
                             /** @description Owns an independent coach's practice */
                             independent: boolean;
                         } | null;
-                        /** Format: uuid */
+                        /**
+                         * Format: uuid
+                         * @description The nil UUID for an `anonymous` author
+                         */
                         id: string;
                         nickname?: string | null;
                     };
@@ -23998,6 +24045,8 @@ export interface components {
                     members?: {
                         /** CommunityAuthor */
                         person: {
+                            /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                            anonymous?: boolean;
                             avatar_url?: string | null;
                             /** CoachBadge */
                             coach_badge?: {
@@ -24006,7 +24055,10 @@ export interface components {
                                 /** @description Owns an independent coach's practice */
                                 independent: boolean;
                             } | null;
-                            /** Format: uuid */
+                            /**
+                             * Format: uuid
+                             * @description The nil UUID for an `anonymous` author
+                             */
                             id: string;
                             nickname?: string | null;
                         };
@@ -24022,6 +24074,8 @@ export interface components {
                     requests?: {
                         /** CommunityAuthor */
                         person: {
+                            /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                            anonymous?: boolean;
                             avatar_url?: string | null;
                             /** CoachBadge */
                             coach_badge?: {
@@ -24030,7 +24084,10 @@ export interface components {
                                 /** @description Owns an independent coach's practice */
                                 independent: boolean;
                             } | null;
-                            /** Format: uuid */
+                            /**
+                             * Format: uuid
+                             * @description The nil UUID for an `anonymous` author
+                             */
                             id: string;
                             nickname?: string | null;
                         };
@@ -24103,6 +24160,8 @@ export interface components {
                 ends_at: string;
                 /** @description Who's going, for people who can see the club (a preview in lists, everyone on the event page); null for everyone else, who see going_count */
                 goers?: {
+                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                    anonymous?: boolean;
                     avatar_url?: string | null;
                     /** CoachBadge */
                     coach_badge?: {
@@ -24111,7 +24170,10 @@ export interface components {
                         /** @description Owns an independent coach's practice */
                         independent: boolean;
                     } | null;
-                    /** Format: uuid */
+                    /**
+                     * Format: uuid
+                     * @description The nil UUID for an `anonymous` author
+                     */
                     id: string;
                     nickname?: string | null;
                 }[] | null;
@@ -24144,6 +24206,8 @@ export interface components {
                      * @description The person hosting their own event
                      */
                     person?: {
+                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                        anonymous?: boolean;
                         avatar_url?: string | null;
                         /** CoachBadge */
                         coach_badge?: {
@@ -24152,7 +24216,10 @@ export interface components {
                             /** @description Owns an independent coach's practice */
                             independent: boolean;
                         } | null;
-                        /** Format: uuid */
+                        /**
+                         * Format: uuid
+                         * @description The nil UUID for an `anonymous` author
+                         */
                         id: string;
                         nickname?: string | null;
                     } | null;
@@ -24167,6 +24234,8 @@ export interface components {
                     host?: boolean;
                     /** CommunityAuthor */
                     inviter: {
+                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                        anonymous?: boolean;
                         avatar_url?: string | null;
                         /** CoachBadge */
                         coach_badge?: {
@@ -24175,7 +24244,10 @@ export interface components {
                             /** @description Owns an independent coach's practice */
                             independent: boolean;
                         } | null;
-                        /** Format: uuid */
+                        /**
+                         * Format: uuid
+                         * @description The nil UUID for an `anonymous` author
+                         */
                         id: string;
                         nickname?: string | null;
                     };
@@ -24321,6 +24393,8 @@ export interface components {
                     ends_at: string;
                     /** @description Who's going, for people who can see the club (a preview in lists, everyone on the event page); null for everyone else, who see going_count */
                     goers?: {
+                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                        anonymous?: boolean;
                         avatar_url?: string | null;
                         /** CoachBadge */
                         coach_badge?: {
@@ -24329,7 +24403,10 @@ export interface components {
                             /** @description Owns an independent coach's practice */
                             independent: boolean;
                         } | null;
-                        /** Format: uuid */
+                        /**
+                         * Format: uuid
+                         * @description The nil UUID for an `anonymous` author
+                         */
                         id: string;
                         nickname?: string | null;
                     }[] | null;
@@ -24362,6 +24439,8 @@ export interface components {
                          * @description The person hosting their own event
                          */
                         person?: {
+                            /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                            anonymous?: boolean;
                             avatar_url?: string | null;
                             /** CoachBadge */
                             coach_badge?: {
@@ -24370,7 +24449,10 @@ export interface components {
                                 /** @description Owns an independent coach's practice */
                                 independent: boolean;
                             } | null;
-                            /** Format: uuid */
+                            /**
+                             * Format: uuid
+                             * @description The nil UUID for an `anonymous` author
+                             */
                             id: string;
                             nickname?: string | null;
                         } | null;
@@ -24385,6 +24467,8 @@ export interface components {
                         host?: boolean;
                         /** CommunityAuthor */
                         inviter: {
+                            /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                            anonymous?: boolean;
                             avatar_url?: string | null;
                             /** CoachBadge */
                             coach_badge?: {
@@ -24393,7 +24477,10 @@ export interface components {
                                 /** @description Owns an independent coach's practice */
                                 independent: boolean;
                             } | null;
-                            /** Format: uuid */
+                            /**
+                             * Format: uuid
+                             * @description The nil UUID for an `anonymous` author
+                             */
                             id: string;
                             nickname?: string | null;
                         };
@@ -24628,6 +24715,8 @@ export interface components {
                     ends_at: string;
                     /** @description Who's going, for people who can see the club (a preview in lists, everyone on the event page); null for everyone else, who see going_count */
                     goers?: {
+                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                        anonymous?: boolean;
                         avatar_url?: string | null;
                         /** CoachBadge */
                         coach_badge?: {
@@ -24636,7 +24725,10 @@ export interface components {
                             /** @description Owns an independent coach's practice */
                             independent: boolean;
                         } | null;
-                        /** Format: uuid */
+                        /**
+                         * Format: uuid
+                         * @description The nil UUID for an `anonymous` author
+                         */
                         id: string;
                         nickname?: string | null;
                     }[] | null;
@@ -24669,6 +24761,8 @@ export interface components {
                          * @description The person hosting their own event
                          */
                         person?: {
+                            /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                            anonymous?: boolean;
                             avatar_url?: string | null;
                             /** CoachBadge */
                             coach_badge?: {
@@ -24677,7 +24771,10 @@ export interface components {
                                 /** @description Owns an independent coach's practice */
                                 independent: boolean;
                             } | null;
-                            /** Format: uuid */
+                            /**
+                             * Format: uuid
+                             * @description The nil UUID for an `anonymous` author
+                             */
                             id: string;
                             nickname?: string | null;
                         } | null;
@@ -24692,6 +24789,8 @@ export interface components {
                         host?: boolean;
                         /** CommunityAuthor */
                         inviter: {
+                            /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                            anonymous?: boolean;
                             avatar_url?: string | null;
                             /** CoachBadge */
                             coach_badge?: {
@@ -24700,7 +24799,10 @@ export interface components {
                                 /** @description Owns an independent coach's practice */
                                 independent: boolean;
                             } | null;
-                            /** Format: uuid */
+                            /**
+                             * Format: uuid
+                             * @description The nil UUID for an `anonymous` author
+                             */
                             id: string;
                             nickname?: string | null;
                         };
@@ -24840,6 +24942,8 @@ export interface components {
                     members?: {
                         /** CommunityAuthor */
                         person: {
+                            /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                            anonymous?: boolean;
                             avatar_url?: string | null;
                             /** CoachBadge */
                             coach_badge?: {
@@ -24848,7 +24952,10 @@ export interface components {
                                 /** @description Owns an independent coach's practice */
                                 independent: boolean;
                             } | null;
-                            /** Format: uuid */
+                            /**
+                             * Format: uuid
+                             * @description The nil UUID for an `anonymous` author
+                             */
                             id: string;
                             nickname?: string | null;
                         };
@@ -24864,6 +24971,8 @@ export interface components {
                     requests?: {
                         /** CommunityAuthor */
                         person: {
+                            /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                            anonymous?: boolean;
                             avatar_url?: string | null;
                             /** CoachBadge */
                             coach_badge?: {
@@ -24872,7 +24981,10 @@ export interface components {
                                 /** @description Owns an independent coach's practice */
                                 independent: boolean;
                             } | null;
-                            /** Format: uuid */
+                            /**
+                             * Format: uuid
+                             * @description The nil UUID for an `anonymous` author
+                             */
                             id: string;
                             nickname?: string | null;
                         };
@@ -24904,6 +25016,8 @@ export interface components {
                     audience: "club_channel" | "followers" | "public";
                     /** CommunityAuthor */
                     author: {
+                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                        anonymous?: boolean;
                         avatar_url?: string | null;
                         /** CoachBadge */
                         coach_badge?: {
@@ -24912,7 +25026,10 @@ export interface components {
                             /** @description Owns an independent coach's practice */
                             independent: boolean;
                         } | null;
-                        /** Format: uuid */
+                        /**
+                         * Format: uuid
+                         * @description The nil UUID for an `anonymous` author
+                         */
                         id: string;
                         nickname?: string | null;
                     };
@@ -24993,6 +25110,8 @@ export interface components {
                         ends_at: string;
                         /** @description Who's going, for people who can see the club (a preview in lists, everyone on the event page); null for everyone else, who see going_count */
                         goers?: {
+                            /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                            anonymous?: boolean;
                             avatar_url?: string | null;
                             /** CoachBadge */
                             coach_badge?: {
@@ -25001,7 +25120,10 @@ export interface components {
                                 /** @description Owns an independent coach's practice */
                                 independent: boolean;
                             } | null;
-                            /** Format: uuid */
+                            /**
+                             * Format: uuid
+                             * @description The nil UUID for an `anonymous` author
+                             */
                             id: string;
                             nickname?: string | null;
                         }[] | null;
@@ -25034,6 +25156,8 @@ export interface components {
                              * @description The person hosting their own event
                              */
                             person?: {
+                                /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                anonymous?: boolean;
                                 avatar_url?: string | null;
                                 /** CoachBadge */
                                 coach_badge?: {
@@ -25042,7 +25166,10 @@ export interface components {
                                     /** @description Owns an independent coach's practice */
                                     independent: boolean;
                                 } | null;
-                                /** Format: uuid */
+                                /**
+                                 * Format: uuid
+                                 * @description The nil UUID for an `anonymous` author
+                                 */
                                 id: string;
                                 nickname?: string | null;
                             } | null;
@@ -25057,6 +25184,8 @@ export interface components {
                             host?: boolean;
                             /** CommunityAuthor */
                             inviter: {
+                                /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                anonymous?: boolean;
                                 avatar_url?: string | null;
                                 /** CoachBadge */
                                 coach_badge?: {
@@ -25065,7 +25194,10 @@ export interface components {
                                     /** @description Owns an independent coach's practice */
                                     independent: boolean;
                                 } | null;
-                                /** Format: uuid */
+                                /**
+                                 * Format: uuid
+                                 * @description The nil UUID for an `anonymous` author
+                                 */
                                 id: string;
                                 nickname?: string | null;
                             };
@@ -25428,6 +25560,8 @@ export interface components {
                 audience: "club_channel" | "followers" | "public";
                 /** CommunityAuthor */
                 author: {
+                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                    anonymous?: boolean;
                     avatar_url?: string | null;
                     /** CoachBadge */
                     coach_badge?: {
@@ -25436,7 +25570,10 @@ export interface components {
                         /** @description Owns an independent coach's practice */
                         independent: boolean;
                     } | null;
-                    /** Format: uuid */
+                    /**
+                     * Format: uuid
+                     * @description The nil UUID for an `anonymous` author
+                     */
                     id: string;
                     nickname?: string | null;
                 };
@@ -25517,6 +25654,8 @@ export interface components {
                     ends_at: string;
                     /** @description Who's going, for people who can see the club (a preview in lists, everyone on the event page); null for everyone else, who see going_count */
                     goers?: {
+                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                        anonymous?: boolean;
                         avatar_url?: string | null;
                         /** CoachBadge */
                         coach_badge?: {
@@ -25525,7 +25664,10 @@ export interface components {
                             /** @description Owns an independent coach's practice */
                             independent: boolean;
                         } | null;
-                        /** Format: uuid */
+                        /**
+                         * Format: uuid
+                         * @description The nil UUID for an `anonymous` author
+                         */
                         id: string;
                         nickname?: string | null;
                     }[] | null;
@@ -25558,6 +25700,8 @@ export interface components {
                          * @description The person hosting their own event
                          */
                         person?: {
+                            /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                            anonymous?: boolean;
                             avatar_url?: string | null;
                             /** CoachBadge */
                             coach_badge?: {
@@ -25566,7 +25710,10 @@ export interface components {
                                 /** @description Owns an independent coach's practice */
                                 independent: boolean;
                             } | null;
-                            /** Format: uuid */
+                            /**
+                             * Format: uuid
+                             * @description The nil UUID for an `anonymous` author
+                             */
                             id: string;
                             nickname?: string | null;
                         } | null;
@@ -25581,6 +25728,8 @@ export interface components {
                         host?: boolean;
                         /** CommunityAuthor */
                         inviter: {
+                            /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                            anonymous?: boolean;
                             avatar_url?: string | null;
                             /** CoachBadge */
                             coach_badge?: {
@@ -25589,7 +25738,10 @@ export interface components {
                                 /** @description Owns an independent coach's practice */
                                 independent: boolean;
                             } | null;
-                            /** Format: uuid */
+                            /**
+                             * Format: uuid
+                             * @description The nil UUID for an `anonymous` author
+                             */
                             id: string;
                             nickname?: string | null;
                         };
@@ -25792,6 +25944,8 @@ export interface components {
                     audience: "club_channel" | "followers" | "public";
                     /** CommunityAuthor */
                     author: {
+                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                        anonymous?: boolean;
                         avatar_url?: string | null;
                         /** CoachBadge */
                         coach_badge?: {
@@ -25800,7 +25954,10 @@ export interface components {
                             /** @description Owns an independent coach's practice */
                             independent: boolean;
                         } | null;
-                        /** Format: uuid */
+                        /**
+                         * Format: uuid
+                         * @description The nil UUID for an `anonymous` author
+                         */
                         id: string;
                         nickname?: string | null;
                     };
@@ -25881,6 +26038,8 @@ export interface components {
                         ends_at: string;
                         /** @description Who's going, for people who can see the club (a preview in lists, everyone on the event page); null for everyone else, who see going_count */
                         goers?: {
+                            /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                            anonymous?: boolean;
                             avatar_url?: string | null;
                             /** CoachBadge */
                             coach_badge?: {
@@ -25889,7 +26048,10 @@ export interface components {
                                 /** @description Owns an independent coach's practice */
                                 independent: boolean;
                             } | null;
-                            /** Format: uuid */
+                            /**
+                             * Format: uuid
+                             * @description The nil UUID for an `anonymous` author
+                             */
                             id: string;
                             nickname?: string | null;
                         }[] | null;
@@ -25922,6 +26084,8 @@ export interface components {
                              * @description The person hosting their own event
                              */
                             person?: {
+                                /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                anonymous?: boolean;
                                 avatar_url?: string | null;
                                 /** CoachBadge */
                                 coach_badge?: {
@@ -25930,7 +26094,10 @@ export interface components {
                                     /** @description Owns an independent coach's practice */
                                     independent: boolean;
                                 } | null;
-                                /** Format: uuid */
+                                /**
+                                 * Format: uuid
+                                 * @description The nil UUID for an `anonymous` author
+                                 */
                                 id: string;
                                 nickname?: string | null;
                             } | null;
@@ -25945,6 +26112,8 @@ export interface components {
                             host?: boolean;
                             /** CommunityAuthor */
                             inviter: {
+                                /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                anonymous?: boolean;
                                 avatar_url?: string | null;
                                 /** CoachBadge */
                                 coach_badge?: {
@@ -25953,7 +26122,10 @@ export interface components {
                                     /** @description Owns an independent coach's practice */
                                     independent: boolean;
                                 } | null;
-                                /** Format: uuid */
+                                /**
+                                 * Format: uuid
+                                 * @description The nil UUID for an `anonymous` author
+                                 */
                                 id: string;
                                 nickname?: string | null;
                             };
@@ -26317,6 +26489,8 @@ export interface components {
                             members?: {
                                 /** CommunityAuthor */
                                 person: {
+                                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                    anonymous?: boolean;
                                     avatar_url?: string | null;
                                     /** CoachBadge */
                                     coach_badge?: {
@@ -26325,7 +26499,10 @@ export interface components {
                                         /** @description Owns an independent coach's practice */
                                         independent: boolean;
                                     } | null;
-                                    /** Format: uuid */
+                                    /**
+                                     * Format: uuid
+                                     * @description The nil UUID for an `anonymous` author
+                                     */
                                     id: string;
                                     nickname?: string | null;
                                 };
@@ -26341,6 +26518,8 @@ export interface components {
                             requests?: {
                                 /** CommunityAuthor */
                                 person: {
+                                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                    anonymous?: boolean;
                                     avatar_url?: string | null;
                                     /** CoachBadge */
                                     coach_badge?: {
@@ -26349,7 +26528,10 @@ export interface components {
                                         /** @description Owns an independent coach's practice */
                                         independent: boolean;
                                     } | null;
-                                    /** Format: uuid */
+                                    /**
+                                     * Format: uuid
+                                     * @description The nil UUID for an `anonymous` author
+                                     */
                                     id: string;
                                     nickname?: string | null;
                                 };
@@ -26423,6 +26605,8 @@ export interface components {
                             ends_at: string;
                             /** @description Who's going, for people who can see the club (a preview in lists, everyone on the event page); null for everyone else, who see going_count */
                             goers?: {
+                                /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                anonymous?: boolean;
                                 avatar_url?: string | null;
                                 /** CoachBadge */
                                 coach_badge?: {
@@ -26431,7 +26615,10 @@ export interface components {
                                     /** @description Owns an independent coach's practice */
                                     independent: boolean;
                                 } | null;
-                                /** Format: uuid */
+                                /**
+                                 * Format: uuid
+                                 * @description The nil UUID for an `anonymous` author
+                                 */
                                 id: string;
                                 nickname?: string | null;
                             }[] | null;
@@ -26464,6 +26651,8 @@ export interface components {
                                  * @description The person hosting their own event
                                  */
                                 person?: {
+                                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                    anonymous?: boolean;
                                     avatar_url?: string | null;
                                     /** CoachBadge */
                                     coach_badge?: {
@@ -26472,7 +26661,10 @@ export interface components {
                                         /** @description Owns an independent coach's practice */
                                         independent: boolean;
                                     } | null;
-                                    /** Format: uuid */
+                                    /**
+                                     * Format: uuid
+                                     * @description The nil UUID for an `anonymous` author
+                                     */
                                     id: string;
                                     nickname?: string | null;
                                 } | null;
@@ -26487,6 +26679,8 @@ export interface components {
                                 host?: boolean;
                                 /** CommunityAuthor */
                                 inviter: {
+                                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                    anonymous?: boolean;
                                     avatar_url?: string | null;
                                     /** CoachBadge */
                                     coach_badge?: {
@@ -26495,7 +26689,10 @@ export interface components {
                                         /** @description Owns an independent coach's practice */
                                         independent: boolean;
                                     } | null;
-                                    /** Format: uuid */
+                                    /**
+                                     * Format: uuid
+                                     * @description The nil UUID for an `anonymous` author
+                                     */
                                     id: string;
                                     nickname?: string | null;
                                 };
@@ -26608,6 +26805,8 @@ export interface components {
                             audience: "club_channel" | "followers" | "public";
                             /** CommunityAuthor */
                             author: {
+                                /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                anonymous?: boolean;
                                 avatar_url?: string | null;
                                 /** CoachBadge */
                                 coach_badge?: {
@@ -26616,7 +26815,10 @@ export interface components {
                                     /** @description Owns an independent coach's practice */
                                     independent: boolean;
                                 } | null;
-                                /** Format: uuid */
+                                /**
+                                 * Format: uuid
+                                 * @description The nil UUID for an `anonymous` author
+                                 */
                                 id: string;
                                 nickname?: string | null;
                             };
@@ -26697,6 +26899,8 @@ export interface components {
                                 ends_at: string;
                                 /** @description Who's going, for people who can see the club (a preview in lists, everyone on the event page); null for everyone else, who see going_count */
                                 goers?: {
+                                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                    anonymous?: boolean;
                                     avatar_url?: string | null;
                                     /** CoachBadge */
                                     coach_badge?: {
@@ -26705,7 +26909,10 @@ export interface components {
                                         /** @description Owns an independent coach's practice */
                                         independent: boolean;
                                     } | null;
-                                    /** Format: uuid */
+                                    /**
+                                     * Format: uuid
+                                     * @description The nil UUID for an `anonymous` author
+                                     */
                                     id: string;
                                     nickname?: string | null;
                                 }[] | null;
@@ -26738,6 +26945,8 @@ export interface components {
                                      * @description The person hosting their own event
                                      */
                                     person?: {
+                                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                        anonymous?: boolean;
                                         avatar_url?: string | null;
                                         /** CoachBadge */
                                         coach_badge?: {
@@ -26746,7 +26955,10 @@ export interface components {
                                             /** @description Owns an independent coach's practice */
                                             independent: boolean;
                                         } | null;
-                                        /** Format: uuid */
+                                        /**
+                                         * Format: uuid
+                                         * @description The nil UUID for an `anonymous` author
+                                         */
                                         id: string;
                                         nickname?: string | null;
                                     } | null;
@@ -26761,6 +26973,8 @@ export interface components {
                                     host?: boolean;
                                     /** CommunityAuthor */
                                     inviter: {
+                                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                        anonymous?: boolean;
                                         avatar_url?: string | null;
                                         /** CoachBadge */
                                         coach_badge?: {
@@ -26769,7 +26983,10 @@ export interface components {
                                             /** @description Owns an independent coach's practice */
                                             independent: boolean;
                                         } | null;
-                                        /** Format: uuid */
+                                        /**
+                                         * Format: uuid
+                                         * @description The nil UUID for an `anonymous` author
+                                         */
                                         id: string;
                                         nickname?: string | null;
                                     };
@@ -27034,6 +27251,8 @@ export interface components {
                         members?: {
                             /** CommunityAuthor */
                             person: {
+                                /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                anonymous?: boolean;
                                 avatar_url?: string | null;
                                 /** CoachBadge */
                                 coach_badge?: {
@@ -27042,7 +27261,10 @@ export interface components {
                                     /** @description Owns an independent coach's practice */
                                     independent: boolean;
                                 } | null;
-                                /** Format: uuid */
+                                /**
+                                 * Format: uuid
+                                 * @description The nil UUID for an `anonymous` author
+                                 */
                                 id: string;
                                 nickname?: string | null;
                             };
@@ -27058,6 +27280,8 @@ export interface components {
                         requests?: {
                             /** CommunityAuthor */
                             person: {
+                                /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                anonymous?: boolean;
                                 avatar_url?: string | null;
                                 /** CoachBadge */
                                 coach_badge?: {
@@ -27066,7 +27290,10 @@ export interface components {
                                     /** @description Owns an independent coach's practice */
                                     independent: boolean;
                                 } | null;
-                                /** Format: uuid */
+                                /**
+                                 * Format: uuid
+                                 * @description The nil UUID for an `anonymous` author
+                                 */
                                 id: string;
                                 nickname?: string | null;
                             };
@@ -27140,6 +27367,8 @@ export interface components {
                         ends_at: string;
                         /** @description Who's going, for people who can see the club (a preview in lists, everyone on the event page); null for everyone else, who see going_count */
                         goers?: {
+                            /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                            anonymous?: boolean;
                             avatar_url?: string | null;
                             /** CoachBadge */
                             coach_badge?: {
@@ -27148,7 +27377,10 @@ export interface components {
                                 /** @description Owns an independent coach's practice */
                                 independent: boolean;
                             } | null;
-                            /** Format: uuid */
+                            /**
+                             * Format: uuid
+                             * @description The nil UUID for an `anonymous` author
+                             */
                             id: string;
                             nickname?: string | null;
                         }[] | null;
@@ -27181,6 +27413,8 @@ export interface components {
                              * @description The person hosting their own event
                              */
                             person?: {
+                                /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                anonymous?: boolean;
                                 avatar_url?: string | null;
                                 /** CoachBadge */
                                 coach_badge?: {
@@ -27189,7 +27423,10 @@ export interface components {
                                     /** @description Owns an independent coach's practice */
                                     independent: boolean;
                                 } | null;
-                                /** Format: uuid */
+                                /**
+                                 * Format: uuid
+                                 * @description The nil UUID for an `anonymous` author
+                                 */
                                 id: string;
                                 nickname?: string | null;
                             } | null;
@@ -27204,6 +27441,8 @@ export interface components {
                             host?: boolean;
                             /** CommunityAuthor */
                             inviter: {
+                                /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                anonymous?: boolean;
                                 avatar_url?: string | null;
                                 /** CoachBadge */
                                 coach_badge?: {
@@ -27212,7 +27451,10 @@ export interface components {
                                     /** @description Owns an independent coach's practice */
                                     independent: boolean;
                                 } | null;
-                                /** Format: uuid */
+                                /**
+                                 * Format: uuid
+                                 * @description The nil UUID for an `anonymous` author
+                                 */
                                 id: string;
                                 nickname?: string | null;
                             };
@@ -27325,6 +27567,8 @@ export interface components {
                         audience: "club_channel" | "followers" | "public";
                         /** CommunityAuthor */
                         author: {
+                            /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                            anonymous?: boolean;
                             avatar_url?: string | null;
                             /** CoachBadge */
                             coach_badge?: {
@@ -27333,7 +27577,10 @@ export interface components {
                                 /** @description Owns an independent coach's practice */
                                 independent: boolean;
                             } | null;
-                            /** Format: uuid */
+                            /**
+                             * Format: uuid
+                             * @description The nil UUID for an `anonymous` author
+                             */
                             id: string;
                             nickname?: string | null;
                         };
@@ -27414,6 +27661,8 @@ export interface components {
                             ends_at: string;
                             /** @description Who's going, for people who can see the club (a preview in lists, everyone on the event page); null for everyone else, who see going_count */
                             goers?: {
+                                /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                anonymous?: boolean;
                                 avatar_url?: string | null;
                                 /** CoachBadge */
                                 coach_badge?: {
@@ -27422,7 +27671,10 @@ export interface components {
                                     /** @description Owns an independent coach's practice */
                                     independent: boolean;
                                 } | null;
-                                /** Format: uuid */
+                                /**
+                                 * Format: uuid
+                                 * @description The nil UUID for an `anonymous` author
+                                 */
                                 id: string;
                                 nickname?: string | null;
                             }[] | null;
@@ -27455,6 +27707,8 @@ export interface components {
                                  * @description The person hosting their own event
                                  */
                                 person?: {
+                                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                    anonymous?: boolean;
                                     avatar_url?: string | null;
                                     /** CoachBadge */
                                     coach_badge?: {
@@ -27463,7 +27717,10 @@ export interface components {
                                         /** @description Owns an independent coach's practice */
                                         independent: boolean;
                                     } | null;
-                                    /** Format: uuid */
+                                    /**
+                                     * Format: uuid
+                                     * @description The nil UUID for an `anonymous` author
+                                     */
                                     id: string;
                                     nickname?: string | null;
                                 } | null;
@@ -27478,6 +27735,8 @@ export interface components {
                                 host?: boolean;
                                 /** CommunityAuthor */
                                 inviter: {
+                                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                    anonymous?: boolean;
                                     avatar_url?: string | null;
                                     /** CoachBadge */
                                     coach_badge?: {
@@ -27486,7 +27745,10 @@ export interface components {
                                         /** @description Owns an independent coach's practice */
                                         independent: boolean;
                                     } | null;
-                                    /** Format: uuid */
+                                    /**
+                                     * Format: uuid
+                                     * @description The nil UUID for an `anonymous` author
+                                     */
                                     id: string;
                                     nickname?: string | null;
                                 };
@@ -33401,6 +33663,8 @@ export interface components {
         };
         /** CommunityAuthor */
         CommunityAuthor: {
+            /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+            anonymous?: boolean;
             avatar_url?: string | null;
             /** CoachBadge */
             coach_badge?: {
@@ -33409,7 +33673,10 @@ export interface components {
                 /** @description Owns an independent coach's practice */
                 independent: boolean;
             } | null;
-            /** Format: uuid */
+            /**
+             * Format: uuid
+             * @description The nil UUID for an `anonymous` author
+             */
             id: string;
             nickname?: string | null;
         };
@@ -33501,6 +33768,8 @@ export interface components {
                 write_policy: "staff" | "members" | "participants" | "system_and_members";
             }[];
             description?: string | null;
+            /** @description ADR-1040: people outside the club may be tagged in its posts */
+            guest_mentions?: boolean;
             /** Format: uuid */
             id: string;
             join_policy?: string;
@@ -33523,6 +33792,8 @@ export interface components {
         CommunityClubMemberRow: {
             /** CommunityAuthor */
             person: {
+                /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                anonymous?: boolean;
                 avatar_url?: string | null;
                 /** CoachBadge */
                 coach_badge?: {
@@ -33531,7 +33802,10 @@ export interface components {
                     /** @description Owns an independent coach's practice */
                     independent: boolean;
                 } | null;
-                /** Format: uuid */
+                /**
+                 * Format: uuid
+                 * @description The nil UUID for an `anonymous` author
+                 */
                 id: string;
                 nickname?: string | null;
             };
@@ -33582,6 +33856,8 @@ export interface components {
                     write_policy: "staff" | "members" | "participants" | "system_and_members";
                 }[];
                 description?: string | null;
+                /** @description ADR-1040: people outside the club may be tagged in its posts */
+                guest_mentions?: boolean;
                 /** Format: uuid */
                 id: string;
                 join_policy?: string;
@@ -33605,6 +33881,8 @@ export interface components {
         CommunityComment: {
             /** CommunityAuthor */
             author: {
+                /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                anonymous?: boolean;
                 avatar_url?: string | null;
                 /** CoachBadge */
                 coach_badge?: {
@@ -33613,7 +33891,10 @@ export interface components {
                     /** @description Owns an independent coach's practice */
                     independent: boolean;
                 } | null;
-                /** Format: uuid */
+                /**
+                 * Format: uuid
+                 * @description The nil UUID for an `anonymous` author
+                 */
                 id: string;
                 nickname?: string | null;
             };
@@ -33659,6 +33940,8 @@ export interface components {
             comment: {
                 /** CommunityAuthor */
                 author: {
+                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                    anonymous?: boolean;
                     avatar_url?: string | null;
                     /** CoachBadge */
                     coach_badge?: {
@@ -33667,7 +33950,10 @@ export interface components {
                         /** @description Owns an independent coach's practice */
                         independent: boolean;
                     } | null;
-                    /** Format: uuid */
+                    /**
+                     * Format: uuid
+                     * @description The nil UUID for an `anonymous` author
+                     */
                     id: string;
                     nickname?: string | null;
                 };
@@ -33709,6 +33995,8 @@ export interface components {
             comments: {
                 /** CommunityAuthor */
                 author: {
+                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                    anonymous?: boolean;
                     avatar_url?: string | null;
                     /** CoachBadge */
                     coach_badge?: {
@@ -33717,7 +34005,10 @@ export interface components {
                         /** @description Owns an independent coach's practice */
                         independent: boolean;
                     } | null;
-                    /** Format: uuid */
+                    /**
+                     * Format: uuid
+                     * @description The nil UUID for an `anonymous` author
+                     */
                     id: string;
                     nickname?: string | null;
                 };
@@ -33781,6 +34072,8 @@ export interface components {
                 members?: {
                     /** CommunityAuthor */
                     person: {
+                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                        anonymous?: boolean;
                         avatar_url?: string | null;
                         /** CoachBadge */
                         coach_badge?: {
@@ -33789,7 +34082,10 @@ export interface components {
                             /** @description Owns an independent coach's practice */
                             independent: boolean;
                         } | null;
-                        /** Format: uuid */
+                        /**
+                         * Format: uuid
+                         * @description The nil UUID for an `anonymous` author
+                         */
                         id: string;
                         nickname?: string | null;
                     };
@@ -33805,6 +34101,8 @@ export interface components {
                 requests?: {
                     /** CommunityAuthor */
                     person: {
+                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                        anonymous?: boolean;
                         avatar_url?: string | null;
                         /** CoachBadge */
                         coach_badge?: {
@@ -33813,7 +34111,10 @@ export interface components {
                             /** @description Owns an independent coach's practice */
                             independent: boolean;
                         } | null;
-                        /** Format: uuid */
+                        /**
+                         * Format: uuid
+                         * @description The nil UUID for an `anonymous` author
+                         */
                         id: string;
                         nickname?: string | null;
                     };
@@ -33852,6 +34153,8 @@ export interface components {
                 members?: {
                     /** CommunityAuthor */
                     person: {
+                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                        anonymous?: boolean;
                         avatar_url?: string | null;
                         /** CoachBadge */
                         coach_badge?: {
@@ -33860,7 +34163,10 @@ export interface components {
                             /** @description Owns an independent coach's practice */
                             independent: boolean;
                         } | null;
-                        /** Format: uuid */
+                        /**
+                         * Format: uuid
+                         * @description The nil UUID for an `anonymous` author
+                         */
                         id: string;
                         nickname?: string | null;
                     };
@@ -33933,6 +34239,8 @@ export interface components {
             ends_at: string;
             /** @description Who's going, for people who can see the club (a preview in lists, everyone on the event page); null for everyone else, who see going_count */
             goers?: {
+                /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                anonymous?: boolean;
                 avatar_url?: string | null;
                 /** CoachBadge */
                 coach_badge?: {
@@ -33941,7 +34249,10 @@ export interface components {
                     /** @description Owns an independent coach's practice */
                     independent: boolean;
                 } | null;
-                /** Format: uuid */
+                /**
+                 * Format: uuid
+                 * @description The nil UUID for an `anonymous` author
+                 */
                 id: string;
                 nickname?: string | null;
             }[] | null;
@@ -33974,6 +34285,8 @@ export interface components {
                  * @description The person hosting their own event
                  */
                 person?: {
+                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                    anonymous?: boolean;
                     avatar_url?: string | null;
                     /** CoachBadge */
                     coach_badge?: {
@@ -33982,7 +34295,10 @@ export interface components {
                         /** @description Owns an independent coach's practice */
                         independent: boolean;
                     } | null;
-                    /** Format: uuid */
+                    /**
+                     * Format: uuid
+                     * @description The nil UUID for an `anonymous` author
+                     */
                     id: string;
                     nickname?: string | null;
                 } | null;
@@ -33997,6 +34313,8 @@ export interface components {
                 host?: boolean;
                 /** CommunityAuthor */
                 inviter: {
+                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                    anonymous?: boolean;
                     avatar_url?: string | null;
                     /** CoachBadge */
                     coach_badge?: {
@@ -34005,7 +34323,10 @@ export interface components {
                         /** @description Owns an independent coach's practice */
                         independent: boolean;
                     } | null;
-                    /** Format: uuid */
+                    /**
+                     * Format: uuid
+                     * @description The nil UUID for an `anonymous` author
+                     */
                     id: string;
                     nickname?: string | null;
                 };
@@ -34181,6 +34502,8 @@ export interface components {
             converted_at?: string | null;
             /** CommunityAuthor */
             invited_by?: {
+                /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                anonymous?: boolean;
                 avatar_url?: string | null;
                 /** CoachBadge */
                 coach_badge?: {
@@ -34189,7 +34512,10 @@ export interface components {
                     /** @description Owns an independent coach's practice */
                     independent: boolean;
                 } | null;
-                /** Format: uuid */
+                /**
+                 * Format: uuid
+                 * @description The nil UUID for an `anonymous` author
+                 */
                 id: string;
                 nickname?: string | null;
             } | null;
@@ -34204,6 +34530,8 @@ export interface components {
             payment_method?: string | null;
             /** CommunityAuthor */
             person: {
+                /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                anonymous?: boolean;
                 avatar_url?: string | null;
                 /** CoachBadge */
                 coach_badge?: {
@@ -34212,7 +34540,10 @@ export interface components {
                     /** @description Owns an independent coach's practice */
                     independent: boolean;
                 } | null;
-                /** Format: uuid */
+                /**
+                 * Format: uuid
+                 * @description The nil UUID for an `anonymous` author
+                 */
                 id: string;
                 nickname?: string | null;
             };
@@ -34230,6 +34561,8 @@ export interface components {
             refunded_at?: string | null;
             /** CommunityAuthor */
             removed_by?: {
+                /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                anonymous?: boolean;
                 avatar_url?: string | null;
                 /** CoachBadge */
                 coach_badge?: {
@@ -34238,7 +34571,10 @@ export interface components {
                     /** @description Owns an independent coach's practice */
                     independent: boolean;
                 } | null;
-                /** Format: uuid */
+                /**
+                 * Format: uuid
+                 * @description The nil UUID for an `anonymous` author
+                 */
                 id: string;
                 nickname?: string | null;
             } | null;
@@ -34261,6 +34597,8 @@ export interface components {
                 converted_at?: string | null;
                 /** CommunityAuthor */
                 invited_by?: {
+                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                    anonymous?: boolean;
                     avatar_url?: string | null;
                     /** CoachBadge */
                     coach_badge?: {
@@ -34269,7 +34607,10 @@ export interface components {
                         /** @description Owns an independent coach's practice */
                         independent: boolean;
                     } | null;
-                    /** Format: uuid */
+                    /**
+                     * Format: uuid
+                     * @description The nil UUID for an `anonymous` author
+                     */
                     id: string;
                     nickname?: string | null;
                 } | null;
@@ -34284,6 +34625,8 @@ export interface components {
                 payment_method?: string | null;
                 /** CommunityAuthor */
                 person: {
+                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                    anonymous?: boolean;
                     avatar_url?: string | null;
                     /** CoachBadge */
                     coach_badge?: {
@@ -34292,7 +34635,10 @@ export interface components {
                         /** @description Owns an independent coach's practice */
                         independent: boolean;
                     } | null;
-                    /** Format: uuid */
+                    /**
+                     * Format: uuid
+                     * @description The nil UUID for an `anonymous` author
+                     */
                     id: string;
                     nickname?: string | null;
                 };
@@ -34310,6 +34656,8 @@ export interface components {
                 refunded_at?: string | null;
                 /** CommunityAuthor */
                 removed_by?: {
+                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                    anonymous?: boolean;
                     avatar_url?: string | null;
                     /** CoachBadge */
                     coach_badge?: {
@@ -34318,7 +34666,10 @@ export interface components {
                         /** @description Owns an independent coach's practice */
                         independent: boolean;
                     } | null;
-                    /** Format: uuid */
+                    /**
+                     * Format: uuid
+                     * @description The nil UUID for an `anonymous` author
+                     */
                     id: string;
                     nickname?: string | null;
                 } | null;
@@ -34339,6 +34690,8 @@ export interface components {
                 converted_at?: string | null;
                 /** CommunityAuthor */
                 invited_by?: {
+                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                    anonymous?: boolean;
                     avatar_url?: string | null;
                     /** CoachBadge */
                     coach_badge?: {
@@ -34347,7 +34700,10 @@ export interface components {
                         /** @description Owns an independent coach's practice */
                         independent: boolean;
                     } | null;
-                    /** Format: uuid */
+                    /**
+                     * Format: uuid
+                     * @description The nil UUID for an `anonymous` author
+                     */
                     id: string;
                     nickname?: string | null;
                 } | null;
@@ -34362,6 +34718,8 @@ export interface components {
                 payment_method?: string | null;
                 /** CommunityAuthor */
                 person: {
+                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                    anonymous?: boolean;
                     avatar_url?: string | null;
                     /** CoachBadge */
                     coach_badge?: {
@@ -34370,7 +34728,10 @@ export interface components {
                         /** @description Owns an independent coach's practice */
                         independent: boolean;
                     } | null;
-                    /** Format: uuid */
+                    /**
+                     * Format: uuid
+                     * @description The nil UUID for an `anonymous` author
+                     */
                     id: string;
                     nickname?: string | null;
                 };
@@ -34388,6 +34749,8 @@ export interface components {
                 refunded_at?: string | null;
                 /** CommunityAuthor */
                 removed_by?: {
+                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                    anonymous?: boolean;
                     avatar_url?: string | null;
                     /** CoachBadge */
                     coach_badge?: {
@@ -34396,7 +34759,10 @@ export interface components {
                         /** @description Owns an independent coach's practice */
                         independent: boolean;
                     } | null;
-                    /** Format: uuid */
+                    /**
+                     * Format: uuid
+                     * @description The nil UUID for an `anonymous` author
+                     */
                     id: string;
                     nickname?: string | null;
                 } | null;
@@ -34417,6 +34783,8 @@ export interface components {
                 converted_at?: string | null;
                 /** CommunityAuthor */
                 invited_by?: {
+                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                    anonymous?: boolean;
                     avatar_url?: string | null;
                     /** CoachBadge */
                     coach_badge?: {
@@ -34425,7 +34793,10 @@ export interface components {
                         /** @description Owns an independent coach's practice */
                         independent: boolean;
                     } | null;
-                    /** Format: uuid */
+                    /**
+                     * Format: uuid
+                     * @description The nil UUID for an `anonymous` author
+                     */
                     id: string;
                     nickname?: string | null;
                 } | null;
@@ -34440,6 +34811,8 @@ export interface components {
                 payment_method?: string | null;
                 /** CommunityAuthor */
                 person: {
+                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                    anonymous?: boolean;
                     avatar_url?: string | null;
                     /** CoachBadge */
                     coach_badge?: {
@@ -34448,7 +34821,10 @@ export interface components {
                         /** @description Owns an independent coach's practice */
                         independent: boolean;
                     } | null;
-                    /** Format: uuid */
+                    /**
+                     * Format: uuid
+                     * @description The nil UUID for an `anonymous` author
+                     */
                     id: string;
                     nickname?: string | null;
                 };
@@ -34466,6 +34842,8 @@ export interface components {
                 refunded_at?: string | null;
                 /** CommunityAuthor */
                 removed_by?: {
+                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                    anonymous?: boolean;
                     avatar_url?: string | null;
                     /** CoachBadge */
                     coach_badge?: {
@@ -34474,7 +34852,10 @@ export interface components {
                         /** @description Owns an independent coach's practice */
                         independent: boolean;
                     } | null;
-                    /** Format: uuid */
+                    /**
+                     * Format: uuid
+                     * @description The nil UUID for an `anonymous` author
+                     */
                     id: string;
                     nickname?: string | null;
                 } | null;
@@ -34752,6 +35133,8 @@ export interface components {
                 ends_at: string;
                 /** @description Who's going, for people who can see the club (a preview in lists, everyone on the event page); null for everyone else, who see going_count */
                 goers?: {
+                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                    anonymous?: boolean;
                     avatar_url?: string | null;
                     /** CoachBadge */
                     coach_badge?: {
@@ -34760,7 +35143,10 @@ export interface components {
                         /** @description Owns an independent coach's practice */
                         independent: boolean;
                     } | null;
-                    /** Format: uuid */
+                    /**
+                     * Format: uuid
+                     * @description The nil UUID for an `anonymous` author
+                     */
                     id: string;
                     nickname?: string | null;
                 }[] | null;
@@ -34793,6 +35179,8 @@ export interface components {
                      * @description The person hosting their own event
                      */
                     person?: {
+                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                        anonymous?: boolean;
                         avatar_url?: string | null;
                         /** CoachBadge */
                         coach_badge?: {
@@ -34801,7 +35189,10 @@ export interface components {
                             /** @description Owns an independent coach's practice */
                             independent: boolean;
                         } | null;
-                        /** Format: uuid */
+                        /**
+                         * Format: uuid
+                         * @description The nil UUID for an `anonymous` author
+                         */
                         id: string;
                         nickname?: string | null;
                     } | null;
@@ -34816,6 +35207,8 @@ export interface components {
                     host?: boolean;
                     /** CommunityAuthor */
                     inviter: {
+                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                        anonymous?: boolean;
                         avatar_url?: string | null;
                         /** CoachBadge */
                         coach_badge?: {
@@ -34824,7 +35217,10 @@ export interface components {
                             /** @description Owns an independent coach's practice */
                             independent: boolean;
                         } | null;
-                        /** Format: uuid */
+                        /**
+                         * Format: uuid
+                         * @description The nil UUID for an `anonymous` author
+                         */
                         id: string;
                         nickname?: string | null;
                     };
@@ -35006,6 +35402,8 @@ export interface components {
              * @description The person hosting their own event
              */
             person?: {
+                /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                anonymous?: boolean;
                 avatar_url?: string | null;
                 /** CoachBadge */
                 coach_badge?: {
@@ -35014,7 +35412,10 @@ export interface components {
                     /** @description Owns an independent coach's practice */
                     independent: boolean;
                 } | null;
-                /** Format: uuid */
+                /**
+                 * Format: uuid
+                 * @description The nil UUID for an `anonymous` author
+                 */
                 id: string;
                 nickname?: string | null;
             } | null;
@@ -35292,6 +35693,8 @@ export interface components {
                 ends_at: string;
                 /** @description Who's going, for people who can see the club (a preview in lists, everyone on the event page); null for everyone else, who see going_count */
                 goers?: {
+                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                    anonymous?: boolean;
                     avatar_url?: string | null;
                     /** CoachBadge */
                     coach_badge?: {
@@ -35300,7 +35703,10 @@ export interface components {
                         /** @description Owns an independent coach's practice */
                         independent: boolean;
                     } | null;
-                    /** Format: uuid */
+                    /**
+                     * Format: uuid
+                     * @description The nil UUID for an `anonymous` author
+                     */
                     id: string;
                     nickname?: string | null;
                 }[] | null;
@@ -35333,6 +35739,8 @@ export interface components {
                      * @description The person hosting their own event
                      */
                     person?: {
+                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                        anonymous?: boolean;
                         avatar_url?: string | null;
                         /** CoachBadge */
                         coach_badge?: {
@@ -35341,7 +35749,10 @@ export interface components {
                             /** @description Owns an independent coach's practice */
                             independent: boolean;
                         } | null;
-                        /** Format: uuid */
+                        /**
+                         * Format: uuid
+                         * @description The nil UUID for an `anonymous` author
+                         */
                         id: string;
                         nickname?: string | null;
                     } | null;
@@ -35356,6 +35767,8 @@ export interface components {
                     host?: boolean;
                     /** CommunityAuthor */
                     inviter: {
+                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                        anonymous?: boolean;
                         avatar_url?: string | null;
                         /** CoachBadge */
                         coach_badge?: {
@@ -35364,7 +35777,10 @@ export interface components {
                             /** @description Owns an independent coach's practice */
                             independent: boolean;
                         } | null;
-                        /** Format: uuid */
+                        /**
+                         * Format: uuid
+                         * @description The nil UUID for an `anonymous` author
+                         */
                         id: string;
                         nickname?: string | null;
                     };
@@ -35612,6 +36028,8 @@ export interface components {
                 ends_at: string;
                 /** @description Who's going, for people who can see the club (a preview in lists, everyone on the event page); null for everyone else, who see going_count */
                 goers?: {
+                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                    anonymous?: boolean;
                     avatar_url?: string | null;
                     /** CoachBadge */
                     coach_badge?: {
@@ -35620,7 +36038,10 @@ export interface components {
                         /** @description Owns an independent coach's practice */
                         independent: boolean;
                     } | null;
-                    /** Format: uuid */
+                    /**
+                     * Format: uuid
+                     * @description The nil UUID for an `anonymous` author
+                     */
                     id: string;
                     nickname?: string | null;
                 }[] | null;
@@ -35653,6 +36074,8 @@ export interface components {
                      * @description The person hosting their own event
                      */
                     person?: {
+                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                        anonymous?: boolean;
                         avatar_url?: string | null;
                         /** CoachBadge */
                         coach_badge?: {
@@ -35661,7 +36084,10 @@ export interface components {
                             /** @description Owns an independent coach's practice */
                             independent: boolean;
                         } | null;
-                        /** Format: uuid */
+                        /**
+                         * Format: uuid
+                         * @description The nil UUID for an `anonymous` author
+                         */
                         id: string;
                         nickname?: string | null;
                     } | null;
@@ -35676,6 +36102,8 @@ export interface components {
                     host?: boolean;
                     /** CommunityAuthor */
                     inviter: {
+                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                        anonymous?: boolean;
                         avatar_url?: string | null;
                         /** CoachBadge */
                         coach_badge?: {
@@ -35684,7 +36112,10 @@ export interface components {
                             /** @description Owns an independent coach's practice */
                             independent: boolean;
                         } | null;
-                        /** Format: uuid */
+                        /**
+                         * Format: uuid
+                         * @description The nil UUID for an `anonymous` author
+                         */
                         id: string;
                         nickname?: string | null;
                     };
@@ -35788,6 +36219,8 @@ export interface components {
                 audience: "club_channel" | "followers" | "public";
                 /** CommunityAuthor */
                 author: {
+                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                    anonymous?: boolean;
                     avatar_url?: string | null;
                     /** CoachBadge */
                     coach_badge?: {
@@ -35796,7 +36229,10 @@ export interface components {
                         /** @description Owns an independent coach's practice */
                         independent: boolean;
                     } | null;
-                    /** Format: uuid */
+                    /**
+                     * Format: uuid
+                     * @description The nil UUID for an `anonymous` author
+                     */
                     id: string;
                     nickname?: string | null;
                 };
@@ -35877,6 +36313,8 @@ export interface components {
                     ends_at: string;
                     /** @description Who's going, for people who can see the club (a preview in lists, everyone on the event page); null for everyone else, who see going_count */
                     goers?: {
+                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                        anonymous?: boolean;
                         avatar_url?: string | null;
                         /** CoachBadge */
                         coach_badge?: {
@@ -35885,7 +36323,10 @@ export interface components {
                             /** @description Owns an independent coach's practice */
                             independent: boolean;
                         } | null;
-                        /** Format: uuid */
+                        /**
+                         * Format: uuid
+                         * @description The nil UUID for an `anonymous` author
+                         */
                         id: string;
                         nickname?: string | null;
                     }[] | null;
@@ -35918,6 +36359,8 @@ export interface components {
                          * @description The person hosting their own event
                          */
                         person?: {
+                            /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                            anonymous?: boolean;
                             avatar_url?: string | null;
                             /** CoachBadge */
                             coach_badge?: {
@@ -35926,7 +36369,10 @@ export interface components {
                                 /** @description Owns an independent coach's practice */
                                 independent: boolean;
                             } | null;
-                            /** Format: uuid */
+                            /**
+                             * Format: uuid
+                             * @description The nil UUID for an `anonymous` author
+                             */
                             id: string;
                             nickname?: string | null;
                         } | null;
@@ -35941,6 +36387,8 @@ export interface components {
                         host?: boolean;
                         /** CommunityAuthor */
                         inviter: {
+                            /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                            anonymous?: boolean;
                             avatar_url?: string | null;
                             /** CoachBadge */
                             coach_badge?: {
@@ -35949,7 +36397,10 @@ export interface components {
                                 /** @description Owns an independent coach's practice */
                                 independent: boolean;
                             } | null;
-                            /** Format: uuid */
+                            /**
+                             * Format: uuid
+                             * @description The nil UUID for an `anonymous` author
+                             */
                             id: string;
                             nickname?: string | null;
                         };
@@ -36142,6 +36593,8 @@ export interface components {
                 audience: "club_channel" | "followers" | "public";
                 /** CommunityAuthor */
                 author: {
+                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                    anonymous?: boolean;
                     avatar_url?: string | null;
                     /** CoachBadge */
                     coach_badge?: {
@@ -36150,7 +36603,10 @@ export interface components {
                         /** @description Owns an independent coach's practice */
                         independent: boolean;
                     } | null;
-                    /** Format: uuid */
+                    /**
+                     * Format: uuid
+                     * @description The nil UUID for an `anonymous` author
+                     */
                     id: string;
                     nickname?: string | null;
                 };
@@ -36231,6 +36687,8 @@ export interface components {
                     ends_at: string;
                     /** @description Who's going, for people who can see the club (a preview in lists, everyone on the event page); null for everyone else, who see going_count */
                     goers?: {
+                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                        anonymous?: boolean;
                         avatar_url?: string | null;
                         /** CoachBadge */
                         coach_badge?: {
@@ -36239,7 +36697,10 @@ export interface components {
                             /** @description Owns an independent coach's practice */
                             independent: boolean;
                         } | null;
-                        /** Format: uuid */
+                        /**
+                         * Format: uuid
+                         * @description The nil UUID for an `anonymous` author
+                         */
                         id: string;
                         nickname?: string | null;
                     }[] | null;
@@ -36272,6 +36733,8 @@ export interface components {
                          * @description The person hosting their own event
                          */
                         person?: {
+                            /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                            anonymous?: boolean;
                             avatar_url?: string | null;
                             /** CoachBadge */
                             coach_badge?: {
@@ -36280,7 +36743,10 @@ export interface components {
                                 /** @description Owns an independent coach's practice */
                                 independent: boolean;
                             } | null;
-                            /** Format: uuid */
+                            /**
+                             * Format: uuid
+                             * @description The nil UUID for an `anonymous` author
+                             */
                             id: string;
                             nickname?: string | null;
                         } | null;
@@ -36295,6 +36761,8 @@ export interface components {
                         host?: boolean;
                         /** CommunityAuthor */
                         inviter: {
+                            /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                            anonymous?: boolean;
                             avatar_url?: string | null;
                             /** CoachBadge */
                             coach_badge?: {
@@ -36303,7 +36771,10 @@ export interface components {
                                 /** @description Owns an independent coach's practice */
                                 independent: boolean;
                             } | null;
-                            /** Format: uuid */
+                            /**
+                             * Format: uuid
+                             * @description The nil UUID for an `anonymous` author
+                             */
                             id: string;
                             nickname?: string | null;
                         };
@@ -36514,6 +36985,8 @@ export interface components {
             members?: {
                 /** CommunityAuthor */
                 person: {
+                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                    anonymous?: boolean;
                     avatar_url?: string | null;
                     /** CoachBadge */
                     coach_badge?: {
@@ -36522,7 +36995,10 @@ export interface components {
                         /** @description Owns an independent coach's practice */
                         independent: boolean;
                     } | null;
-                    /** Format: uuid */
+                    /**
+                     * Format: uuid
+                     * @description The nil UUID for an `anonymous` author
+                     */
                     id: string;
                     nickname?: string | null;
                 };
@@ -36555,6 +37031,8 @@ export interface components {
         CommunityGroupMember: {
             /** CommunityAuthor */
             person: {
+                /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                anonymous?: boolean;
                 avatar_url?: string | null;
                 /** CoachBadge */
                 coach_badge?: {
@@ -36563,7 +37041,10 @@ export interface components {
                     /** @description Owns an independent coach's practice */
                     independent: boolean;
                 } | null;
-                /** Format: uuid */
+                /**
+                 * Format: uuid
+                 * @description The nil UUID for an `anonymous` author
+                 */
                 id: string;
                 nickname?: string | null;
             };
@@ -36620,6 +37101,8 @@ export interface components {
                 members?: {
                     /** CommunityAuthor */
                     person: {
+                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                        anonymous?: boolean;
                         avatar_url?: string | null;
                         /** CoachBadge */
                         coach_badge?: {
@@ -36628,7 +37111,10 @@ export interface components {
                             /** @description Owns an independent coach's practice */
                             independent: boolean;
                         } | null;
-                        /** Format: uuid */
+                        /**
+                         * Format: uuid
+                         * @description The nil UUID for an `anonymous` author
+                         */
                         id: string;
                         nickname?: string | null;
                     };
@@ -36699,6 +37185,8 @@ export interface components {
                 members?: {
                     /** CommunityAuthor */
                     person: {
+                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                        anonymous?: boolean;
                         avatar_url?: string | null;
                         /** CoachBadge */
                         coach_badge?: {
@@ -36707,7 +37195,10 @@ export interface components {
                             /** @description Owns an independent coach's practice */
                             independent: boolean;
                         } | null;
-                        /** Format: uuid */
+                        /**
+                         * Format: uuid
+                         * @description The nil UUID for an `anonymous` author
+                         */
                         id: string;
                         nickname?: string | null;
                     };
@@ -36755,6 +37246,8 @@ export interface components {
                 members?: {
                     /** CommunityAuthor */
                     person: {
+                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                        anonymous?: boolean;
                         avatar_url?: string | null;
                         /** CoachBadge */
                         coach_badge?: {
@@ -36763,7 +37256,10 @@ export interface components {
                             /** @description Owns an independent coach's practice */
                             independent: boolean;
                         } | null;
-                        /** Format: uuid */
+                        /**
+                         * Format: uuid
+                         * @description The nil UUID for an `anonymous` author
+                         */
                         id: string;
                         nickname?: string | null;
                     };
@@ -36794,6 +37290,16 @@ export interface components {
                 member_groups: "none" | "approval" | "free";
                 needs_approval: boolean;
             };
+        };
+        /** CommunityGuestMentionsRequest */
+        CommunityGuestMentionsRequest: {
+            guest_mentions: boolean;
+        };
+        /** CommunityGuestMentionsResponse */
+        CommunityGuestMentionsResponse: {
+            /** Format: uuid */
+            club_id: string;
+            guest_mentions: boolean;
         };
         /** CommunityMember */
         CommunityMember: {
@@ -36861,6 +37367,8 @@ export interface components {
             members?: {
                 /** CommunityAuthor */
                 person: {
+                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                    anonymous?: boolean;
                     avatar_url?: string | null;
                     /** CoachBadge */
                     coach_badge?: {
@@ -36869,7 +37377,10 @@ export interface components {
                         /** @description Owns an independent coach's practice */
                         independent: boolean;
                     } | null;
-                    /** Format: uuid */
+                    /**
+                     * Format: uuid
+                     * @description The nil UUID for an `anonymous` author
+                     */
                     id: string;
                     nickname?: string | null;
                 };
@@ -36885,6 +37396,8 @@ export interface components {
             requests?: {
                 /** CommunityAuthor */
                 person: {
+                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                    anonymous?: boolean;
                     avatar_url?: string | null;
                     /** CoachBadge */
                     coach_badge?: {
@@ -36893,7 +37406,10 @@ export interface components {
                         /** @description Owns an independent coach's practice */
                         independent: boolean;
                     } | null;
-                    /** Format: uuid */
+                    /**
+                     * Format: uuid
+                     * @description The nil UUID for an `anonymous` author
+                     */
                     id: string;
                     nickname?: string | null;
                 };
@@ -36940,6 +37456,8 @@ export interface components {
                 members?: {
                     /** CommunityAuthor */
                     person: {
+                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                        anonymous?: boolean;
                         avatar_url?: string | null;
                         /** CoachBadge */
                         coach_badge?: {
@@ -36948,7 +37466,10 @@ export interface components {
                             /** @description Owns an independent coach's practice */
                             independent: boolean;
                         } | null;
-                        /** Format: uuid */
+                        /**
+                         * Format: uuid
+                         * @description The nil UUID for an `anonymous` author
+                         */
                         id: string;
                         nickname?: string | null;
                     };
@@ -36964,6 +37485,8 @@ export interface components {
                 requests?: {
                     /** CommunityAuthor */
                     person: {
+                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                        anonymous?: boolean;
                         avatar_url?: string | null;
                         /** CoachBadge */
                         coach_badge?: {
@@ -36972,7 +37495,10 @@ export interface components {
                             /** @description Owns an independent coach's practice */
                             independent: boolean;
                         } | null;
-                        /** Format: uuid */
+                        /**
+                         * Format: uuid
+                         * @description The nil UUID for an `anonymous` author
+                         */
                         id: string;
                         nickname?: string | null;
                     };
@@ -37019,6 +37545,8 @@ export interface components {
                 members?: {
                     /** CommunityAuthor */
                     person: {
+                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                        anonymous?: boolean;
                         avatar_url?: string | null;
                         /** CoachBadge */
                         coach_badge?: {
@@ -37027,7 +37555,10 @@ export interface components {
                             /** @description Owns an independent coach's practice */
                             independent: boolean;
                         } | null;
-                        /** Format: uuid */
+                        /**
+                         * Format: uuid
+                         * @description The nil UUID for an `anonymous` author
+                         */
                         id: string;
                         nickname?: string | null;
                     };
@@ -37043,6 +37574,8 @@ export interface components {
                 requests?: {
                     /** CommunityAuthor */
                     person: {
+                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                        anonymous?: boolean;
                         avatar_url?: string | null;
                         /** CoachBadge */
                         coach_badge?: {
@@ -37051,7 +37584,10 @@ export interface components {
                             /** @description Owns an independent coach's practice */
                             independent: boolean;
                         } | null;
-                        /** Format: uuid */
+                        /**
+                         * Format: uuid
+                         * @description The nil UUID for an `anonymous` author
+                         */
                         id: string;
                         nickname?: string | null;
                     };
@@ -37079,6 +37615,8 @@ export interface components {
             audience: "club_channel" | "followers" | "public";
             /** CommunityAuthor */
             author: {
+                /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                anonymous?: boolean;
                 avatar_url?: string | null;
                 /** CoachBadge */
                 coach_badge?: {
@@ -37087,7 +37625,10 @@ export interface components {
                     /** @description Owns an independent coach's practice */
                     independent: boolean;
                 } | null;
-                /** Format: uuid */
+                /**
+                 * Format: uuid
+                 * @description The nil UUID for an `anonymous` author
+                 */
                 id: string;
                 nickname?: string | null;
             };
@@ -37168,6 +37709,8 @@ export interface components {
                 ends_at: string;
                 /** @description Who's going, for people who can see the club (a preview in lists, everyone on the event page); null for everyone else, who see going_count */
                 goers?: {
+                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                    anonymous?: boolean;
                     avatar_url?: string | null;
                     /** CoachBadge */
                     coach_badge?: {
@@ -37176,7 +37719,10 @@ export interface components {
                         /** @description Owns an independent coach's practice */
                         independent: boolean;
                     } | null;
-                    /** Format: uuid */
+                    /**
+                     * Format: uuid
+                     * @description The nil UUID for an `anonymous` author
+                     */
                     id: string;
                     nickname?: string | null;
                 }[] | null;
@@ -37209,6 +37755,8 @@ export interface components {
                      * @description The person hosting their own event
                      */
                     person?: {
+                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                        anonymous?: boolean;
                         avatar_url?: string | null;
                         /** CoachBadge */
                         coach_badge?: {
@@ -37217,7 +37765,10 @@ export interface components {
                             /** @description Owns an independent coach's practice */
                             independent: boolean;
                         } | null;
-                        /** Format: uuid */
+                        /**
+                         * Format: uuid
+                         * @description The nil UUID for an `anonymous` author
+                         */
                         id: string;
                         nickname?: string | null;
                     } | null;
@@ -37232,6 +37783,8 @@ export interface components {
                     host?: boolean;
                     /** CommunityAuthor */
                     inviter: {
+                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                        anonymous?: boolean;
                         avatar_url?: string | null;
                         /** CoachBadge */
                         coach_badge?: {
@@ -37240,7 +37793,10 @@ export interface components {
                             /** @description Owns an independent coach's practice */
                             independent: boolean;
                         } | null;
-                        /** Format: uuid */
+                        /**
+                         * Format: uuid
+                         * @description The nil UUID for an `anonymous` author
+                         */
                         id: string;
                         nickname?: string | null;
                     };
@@ -37494,6 +38050,8 @@ export interface components {
             ends_at: string;
             /** @description Who's going, for people who can see the club (a preview in lists, everyone on the event page); null for everyone else, who see going_count */
             goers?: {
+                /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                anonymous?: boolean;
                 avatar_url?: string | null;
                 /** CoachBadge */
                 coach_badge?: {
@@ -37502,7 +38060,10 @@ export interface components {
                     /** @description Owns an independent coach's practice */
                     independent: boolean;
                 } | null;
-                /** Format: uuid */
+                /**
+                 * Format: uuid
+                 * @description The nil UUID for an `anonymous` author
+                 */
                 id: string;
                 nickname?: string | null;
             }[] | null;
@@ -37535,6 +38096,8 @@ export interface components {
                  * @description The person hosting their own event
                  */
                 person?: {
+                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                    anonymous?: boolean;
                     avatar_url?: string | null;
                     /** CoachBadge */
                     coach_badge?: {
@@ -37543,7 +38106,10 @@ export interface components {
                         /** @description Owns an independent coach's practice */
                         independent: boolean;
                     } | null;
-                    /** Format: uuid */
+                    /**
+                     * Format: uuid
+                     * @description The nil UUID for an `anonymous` author
+                     */
                     id: string;
                     nickname?: string | null;
                 } | null;
@@ -37558,6 +38124,8 @@ export interface components {
                 host?: boolean;
                 /** CommunityAuthor */
                 inviter: {
+                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                    anonymous?: boolean;
                     avatar_url?: string | null;
                     /** CoachBadge */
                     coach_badge?: {
@@ -37566,7 +38134,10 @@ export interface components {
                         /** @description Owns an independent coach's practice */
                         independent: boolean;
                     } | null;
-                    /** Format: uuid */
+                    /**
+                     * Format: uuid
+                     * @description The nil UUID for an `anonymous` author
+                     */
                     id: string;
                     nickname?: string | null;
                 };
@@ -37684,6 +38255,8 @@ export interface components {
                 audience: "club_channel" | "followers" | "public";
                 /** CommunityAuthor */
                 author: {
+                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                    anonymous?: boolean;
                     avatar_url?: string | null;
                     /** CoachBadge */
                     coach_badge?: {
@@ -37692,7 +38265,10 @@ export interface components {
                         /** @description Owns an independent coach's practice */
                         independent: boolean;
                     } | null;
-                    /** Format: uuid */
+                    /**
+                     * Format: uuid
+                     * @description The nil UUID for an `anonymous` author
+                     */
                     id: string;
                     nickname?: string | null;
                 };
@@ -37773,6 +38349,8 @@ export interface components {
                     ends_at: string;
                     /** @description Who's going, for people who can see the club (a preview in lists, everyone on the event page); null for everyone else, who see going_count */
                     goers?: {
+                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                        anonymous?: boolean;
                         avatar_url?: string | null;
                         /** CoachBadge */
                         coach_badge?: {
@@ -37781,7 +38359,10 @@ export interface components {
                             /** @description Owns an independent coach's practice */
                             independent: boolean;
                         } | null;
-                        /** Format: uuid */
+                        /**
+                         * Format: uuid
+                         * @description The nil UUID for an `anonymous` author
+                         */
                         id: string;
                         nickname?: string | null;
                     }[] | null;
@@ -37814,6 +38395,8 @@ export interface components {
                          * @description The person hosting their own event
                          */
                         person?: {
+                            /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                            anonymous?: boolean;
                             avatar_url?: string | null;
                             /** CoachBadge */
                             coach_badge?: {
@@ -37822,7 +38405,10 @@ export interface components {
                                 /** @description Owns an independent coach's practice */
                                 independent: boolean;
                             } | null;
-                            /** Format: uuid */
+                            /**
+                             * Format: uuid
+                             * @description The nil UUID for an `anonymous` author
+                             */
                             id: string;
                             nickname?: string | null;
                         } | null;
@@ -37837,6 +38423,8 @@ export interface components {
                         host?: boolean;
                         /** CommunityAuthor */
                         inviter: {
+                            /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                            anonymous?: boolean;
                             avatar_url?: string | null;
                             /** CoachBadge */
                             coach_badge?: {
@@ -37845,7 +38433,410 @@ export interface components {
                                 /** @description Owns an independent coach's practice */
                                 independent: boolean;
                             } | null;
+                            /**
+                             * Format: uuid
+                             * @description The nil UUID for an `anonymous` author
+                             */
+                            id: string;
+                            nickname?: string | null;
+                        };
+                        /** @enum {string|null} */
+                        reason?: "guests_not_allowed" | "inviter_not_going" | "guest_limit_reached" | "event_cancelled" | "event_started" | null;
+                        usable: boolean;
+                    } | null;
+                    /** @description What each @token in the description stands for today (ADR-1040) */
+                    mentions?: {
+                        avatar_url?: string | null;
+                        /** @description `@class`: its class */
+                        class_name?: string | null;
+                        handle?: string | null;
+                        href?: string | null;
+                        id?: string | null;
+                        /** @enum {string} */
+                        kind: "user" | "organization" | "special";
+                        /** @description `@class`: its start on the box's clock (HH:MM) */
+                        local_time?: string | null;
+                        name?: string | null;
+                        removed: boolean;
+                        /**
+                         * Format: date-time
+                         * @description `@class`: when its class starts
+                         */
+                        starts_at?: string | null;
+                        token: string;
+                    }[];
+                    /**
+                     * CommunityEventMine
+                     * @description Where you stand; null if not on it
+                     */
+                    my?: {
+                        /** Format: uuid */
+                        invited_by_id?: string | null;
+                        late_cancel: boolean;
+                        paid: boolean;
+                        /** @enum {string} */
+                        source: "member" | "open" | "guest";
+                        /** @enum {string} */
+                        status: "going" | "waitlisted" | "cancelled";
+                    } | null;
+                    open_to_non_members: boolean;
+                    /** Format: uuid */
+                    organization_id: string;
+                    /** CommunityEventPlace */
+                    place: {
+                        address: string | null;
+                        city?: string | null;
+                        latitude: number | null;
+                        /**
+                         * Format: uuid
+                         * @description One of the box's locations, or null
+                         */
+                        location_id: string | null;
+                        longitude: number | null;
+                        name: string | null;
+                        neighbourhood?: string | null;
+                    };
+                    /**
+                     * Format: uuid
+                     * @description Its card in the club feed
+                     */
+                    post_id?: string | null;
+                    /** @description 0: free; otherwise paid at the box */
+                    price_cents: number;
+                    /**
+                     * Format: uuid
+                     * @description Shared by every week of a weekly event
+                     */
+                    series_id?: string | null;
+                    /** @description ADR-385: the organiser's SMS switch for this event */
+                    sms_enabled: boolean;
+                    /** @description ADR-385: «Θα έρθω» may ask for SMS (the organiser sends SMS and this event's switch is on) */
+                    sms_offered: boolean;
+                    /** @description Null: no limit */
+                    spots_left?: number | null;
+                    /** Format: date-time */
+                    starts_at: string;
+                    /** @description ADR-179: the zone the event is planned in (its own when it happens away, else its gym's); times show on this clock */
+                    time_zone: string;
+                    /** @description The event or its gym has a confirmed zone (false: a guess, organisers are nudged) */
+                    time_zone_confirmed?: boolean;
+                    title: string;
+                    waitlist_count: number;
+                } | null;
+                hidden: boolean;
+                /** Format: uuid */
+                id: string;
+                /** Format: date-time */
+                inserted_at: string;
+                kudos_by_me: boolean;
+                kudos_count: number;
+                /** @description Up to ten photos or one video, in order (ADR-157) */
+                media: {
+                    alt_text?: string | null;
+                    duration_ms?: number | null;
+                    feed_url?: string | null;
+                    full_url?: string | null;
+                    height?: number | null;
+                    /** Format: uuid */
+                    id: string;
+                    /** @enum {string} */
+                    kind: "image" | "video";
+                    placeholder?: string | null;
+                    /** @enum {string} */
+                    status: "pending" | "processing" | "ready" | "rejected" | "missing";
+                    thumb_url?: string | null;
+                    video_url?: string | null;
+                    width?: number | null;
+                }[];
+                /**
+                 * @description ready for everyone; otherwise only the author (and moderators) get the post: processing («επεξεργάζεται») or failed
+                 * @enum {string}
+                 */
+                media_status: "ready" | "processing" | "failed";
+                /** @description What each @token in the body stands for today (ADR-1040); empty without tokens */
+                mentions?: {
+                    avatar_url?: string | null;
+                    /** @description `@class`: its class */
+                    class_name?: string | null;
+                    handle?: string | null;
+                    href?: string | null;
+                    id?: string | null;
+                    /** @enum {string} */
+                    kind: "user" | "organization" | "special";
+                    /** @description `@class`: its start on the box's clock (HH:MM) */
+                    local_time?: string | null;
+                    name?: string | null;
+                    removed: boolean;
+                    /**
+                     * Format: date-time
+                     * @description `@class`: when its class starts
+                     */
+                    starts_at?: string | null;
+                    token: string;
+                }[];
+                /** @enum {string} */
+                origin: "club" | "profile";
+                pinned: boolean;
+                /**
+                 * ShopProductCard
+                 * @description The promoted product as the reader can buy it now (attachment_type product, ADR-190)
+                 */
+                product?: {
+                    /** @enum {string|null} */
+                    availability?: "in_stock" | "low" | null;
+                    /** @description The in-app product route; an order placed from it sends these params as its attribution */
+                    buy_link?: {
+                        params?: {
+                            promotion_code?: string;
+                            source?: string;
                             /** Format: uuid */
+                            source_ref_id?: string;
+                        };
+                        path?: string;
+                        /** Format: uuid */
+                        product_id?: string;
+                        url?: string;
+                    } | null;
+                    currency?: string | null;
+                    max_price_cents?: number | null;
+                    media_ids?: string[];
+                    price_cents?: number | null;
+                    /** Format: uuid */
+                    product_id: string;
+                    promotion?: {
+                        code?: string;
+                        discount_cents?: number | null;
+                        discount_percent?: number | null;
+                        /** Format: date-time */
+                        ends_at?: string | null;
+                    } | null;
+                    promotion_price_cents?: number | null;
+                    /** @enum {string} */
+                    status: "available" | "sold_out" | "members_only" | "unavailable";
+                    title?: string | null;
+                } | null;
+            };
+        };
+        /** CommunityPostShowResponse */
+        CommunityPostShowResponse: {
+            /** @description For a guest: what the club already shows publicly */
+            club: {
+                box?: {
+                    logo_url?: string | null;
+                    name: string;
+                    /** Format: uuid */
+                    organization_id: string;
+                    provider_kind?: string | null;
+                    slug: string;
+                } | null;
+                description?: string | null;
+                /** Format: uuid */
+                id: string;
+                join_policy?: string | null;
+                kind: string;
+                name: string;
+            } | null;
+            /** @description You read it because you were tagged in it, from outside the club (30 days) */
+            guest: boolean;
+            /**
+             * CommunityPost
+             * @description A club post (origin club: club and channel set; channel null on a box's public post seen from outside the club) or a profile post (origin profile: no club)
+             */
+            post: {
+                /** @description What the attached journal entry showed when it was shared: title, workout_type, scale_level_slug, occurred_at, duration_seconds, section_scores; for a PR title, score, unit, occurred_on */
+                attachment?: {
+                    [key: string]: unknown;
+                } | null;
+                /** Format: uuid */
+                attachment_id?: string | null;
+                /** @enum {string|null} */
+                attachment_type?: "training_log_entry" | "workout_execution" | "pr" | "event" | "product" | null;
+                /** @enum {string} */
+                audience: "club_channel" | "followers" | "public";
+                /** CommunityAuthor */
+                author: {
+                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                    anonymous?: boolean;
+                    avatar_url?: string | null;
+                    /** CoachBadge */
+                    coach_badge?: {
+                        /** @description Names of the published boxes they coach at */
+                        coach_at: string[];
+                        /** @description Owns an independent coach's practice */
+                        independent: boolean;
+                    } | null;
+                    /**
+                     * Format: uuid
+                     * @description The nil UUID for an `anonymous` author
+                     */
+                    id: string;
+                    nickname?: string | null;
+                };
+                body?: string | null;
+                can_delete: boolean;
+                can_moderate: boolean;
+                can_pin: boolean;
+                can_report?: boolean;
+                channel: {
+                    /** Format: uuid */
+                    id: string;
+                    kind?: string | null;
+                    name?: string | null;
+                } | null;
+                club: {
+                    /** Format: uuid */
+                    id: string;
+                    kind?: string;
+                    logo_url?: string | null;
+                    name: string;
+                    organization_slug?: string | null;
+                    primary_color?: string | null;
+                } | null;
+                comment_count: number;
+                /**
+                 * CommunityPostEvent
+                 * @description The event as you see it now, when the post is an event card (attachment_type event)
+                 */
+                event?: {
+                    /**
+                     * @description ADR-185: who it is for: a member group only, the club (and its co-hosts), or open to everyone
+                     * @enum {string}
+                     */
+                    audience: "group" | "club" | "open";
+                    /** CommunityEventBox */
+                    box: {
+                        logo_url?: string | null;
+                        name?: string | null;
+                        slug?: string | null;
+                    };
+                    /** @description You run events at this box */
+                    can_manage: boolean;
+                    can_rsvp: boolean;
+                    cancel_reason?: string | null;
+                    cancelled: boolean;
+                    /** Format: date-time */
+                    cancelled_at?: string | null;
+                    /** @description Null: no limit */
+                    capacity?: number | null;
+                    /**
+                     * Format: uuid
+                     * @description The member group this event belongs to; null for a club event
+                     */
+                    channel_id?: string | null;
+                    /** CommunityEventClub */
+                    club: {
+                        /** Format: uuid */
+                        id: string;
+                        kind?: string | null;
+                        name?: string | null;
+                    };
+                    /** Format: uuid */
+                    club_id: string;
+                    /** @description ADR-185: boxes that co-host it (accepted) */
+                    cohosts: {
+                        logo_url?: string | null;
+                        name?: string | null;
+                        /** Format: uuid */
+                        organization_id: string;
+                        slug?: string | null;
+                    }[];
+                    /** Format: uuid */
+                    cover_media_id?: string | null;
+                    cover_url?: string | null;
+                    currency: string;
+                    description?: string | null;
+                    /** Format: date-time */
+                    ends_at: string;
+                    /** @description Who's going, for people who can see the club (a preview in lists, everyone on the event page); null for everyone else, who see going_count */
+                    goers?: {
+                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                        anonymous?: boolean;
+                        avatar_url?: string | null;
+                        /** CoachBadge */
+                        coach_badge?: {
+                            /** @description Names of the published boxes they coach at */
+                            coach_at: string[];
+                            /** @description Owns an independent coach's practice */
+                            independent: boolean;
+                        } | null;
+                        /**
+                         * Format: uuid
+                         * @description The nil UUID for an `anonymous` author
+                         */
+                        id: string;
+                        nickname?: string | null;
+                    }[] | null;
+                    going_count: number;
+                    /** @description Staff tagged it «Καλό για φίλους»: it comes first on Φέρε φίλο */
+                    good_for_friends: boolean;
+                    /**
+                     * CommunityEventGroup
+                     * @description The member group of a group event (free, for its members only)
+                     */
+                    group?: {
+                        /** Format: uuid */
+                        id: string;
+                        name?: string | null;
+                    } | null;
+                    guest_pass_allowed: boolean;
+                    /** @description Event page: guests you can still bring (going, guest passes on) */
+                    guests_left?: number | null;
+                    guests_per_member: number;
+                    /** CommunityEventHost */
+                    host: {
+                        /** @enum {string} */
+                        kind: "person" | "business";
+                        logo_url?: string | null;
+                        name?: string | null;
+                        /** Format: uuid */
+                        organization_id: string;
+                        /**
+                         * CommunityAuthor
+                         * @description The person hosting their own event
+                         */
+                        person?: {
+                            /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                            anonymous?: boolean;
+                            avatar_url?: string | null;
+                            /** CoachBadge */
+                            coach_badge?: {
+                                /** @description Names of the published boxes they coach at */
+                                coach_at: string[];
+                                /** @description Owns an independent coach's practice */
+                                independent: boolean;
+                            } | null;
+                            /**
+                             * Format: uuid
+                             * @description The nil UUID for an `anonymous` author
+                             */
+                            id: string;
+                            nickname?: string | null;
+                        } | null;
+                        /** @description The business's box page; null for a person */
+                        slug?: string | null;
+                    };
+                    /** Format: uuid */
+                    id: string;
+                    /** @description Event page opened with an invitation link */
+                    invitation?: {
+                        /** @description ADR-185: the host's own invitation */
+                        host?: boolean;
+                        /** CommunityAuthor */
+                        inviter: {
+                            /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                            anonymous?: boolean;
+                            avatar_url?: string | null;
+                            /** CoachBadge */
+                            coach_badge?: {
+                                /** @description Names of the published boxes they coach at */
+                                coach_at: string[];
+                                /** @description Owns an independent coach's practice */
+                                independent: boolean;
+                            } | null;
+                            /**
+                             * Format: uuid
+                             * @description The nil UUID for an `anonymous` author
+                             */
                             id: string;
                             nickname?: string | null;
                         };
@@ -38063,6 +39054,8 @@ export interface components {
         /** CommunityReportRow */
         CommunityReportRow: {
             author?: {
+                /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                anonymous?: boolean;
                 avatar_url?: string | null;
                 /** CoachBadge */
                 coach_badge?: {
@@ -38071,7 +39064,10 @@ export interface components {
                     /** @description Owns an independent coach's practice */
                     independent: boolean;
                 } | null;
-                /** Format: uuid */
+                /**
+                 * Format: uuid
+                 * @description The nil UUID for an `anonymous` author
+                 */
                 id: string;
                 nickname?: string | null;
             } | null;
@@ -38123,6 +39119,8 @@ export interface components {
         CommunityReportsResponse: {
             reports: {
                 author?: {
+                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                    anonymous?: boolean;
                     avatar_url?: string | null;
                     /** CoachBadge */
                     coach_badge?: {
@@ -38131,7 +39129,10 @@ export interface components {
                         /** @description Owns an independent coach's practice */
                         independent: boolean;
                     } | null;
-                    /** Format: uuid */
+                    /**
+                     * Format: uuid
+                     * @description The nil UUID for an `anonymous` author
+                     */
                     id: string;
                     nickname?: string | null;
                 } | null;
@@ -38202,6 +39203,8 @@ export interface components {
             /** Format: date-time */
             archived_at?: string | null;
             created_by?: {
+                /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                anonymous?: boolean;
                 avatar_url?: string | null;
                 /** CoachBadge */
                 coach_badge?: {
@@ -38210,7 +39213,10 @@ export interface components {
                     /** @description Owns an independent coach's practice */
                     independent: boolean;
                 } | null;
-                /** Format: uuid */
+                /**
+                 * Format: uuid
+                 * @description The nil UUID for an `anonymous` author
+                 */
                 id: string;
                 nickname?: string | null;
             } | null;
@@ -38237,6 +39243,8 @@ export interface components {
                 /** Format: date-time */
                 archived_at?: string | null;
                 created_by?: {
+                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                    anonymous?: boolean;
                     avatar_url?: string | null;
                     /** CoachBadge */
                     coach_badge?: {
@@ -38245,7 +39253,10 @@ export interface components {
                         /** @description Owns an independent coach's practice */
                         independent: boolean;
                     } | null;
-                    /** Format: uuid */
+                    /**
+                     * Format: uuid
+                     * @description The nil UUID for an `anonymous` author
+                     */
                     id: string;
                     nickname?: string | null;
                 } | null;
@@ -38272,6 +39283,8 @@ export interface components {
                 /** Format: date-time */
                 archived_at?: string | null;
                 created_by?: {
+                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                    anonymous?: boolean;
                     avatar_url?: string | null;
                     /** CoachBadge */
                     coach_badge?: {
@@ -38280,7 +39293,10 @@ export interface components {
                         /** @description Owns an independent coach's practice */
                         independent: boolean;
                     } | null;
-                    /** Format: uuid */
+                    /**
+                     * Format: uuid
+                     * @description The nil UUID for an `anonymous` author
+                     */
                     id: string;
                     nickname?: string | null;
                 } | null;
@@ -38304,6 +39320,8 @@ export interface components {
                 /** Format: date-time */
                 archived_at?: string | null;
                 created_by?: {
+                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                    anonymous?: boolean;
                     avatar_url?: string | null;
                     /** CoachBadge */
                     coach_badge?: {
@@ -38312,7 +39330,10 @@ export interface components {
                         /** @description Owns an independent coach's practice */
                         independent: boolean;
                     } | null;
-                    /** Format: uuid */
+                    /**
+                     * Format: uuid
+                     * @description The nil UUID for an `anonymous` author
+                     */
                     id: string;
                     nickname?: string | null;
                 } | null;
@@ -38336,6 +39357,8 @@ export interface components {
                 /** Format: date-time */
                 archived_at?: string | null;
                 created_by?: {
+                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                    anonymous?: boolean;
                     avatar_url?: string | null;
                     /** CoachBadge */
                     coach_badge?: {
@@ -38344,7 +39367,10 @@ export interface components {
                         /** @description Owns an independent coach's practice */
                         independent: boolean;
                     } | null;
-                    /** Format: uuid */
+                    /**
+                     * Format: uuid
+                     * @description The nil UUID for an `anonymous` author
+                     */
                     id: string;
                     nickname?: string | null;
                 } | null;
@@ -43694,6 +44720,18 @@ export interface components {
             starts_at?: string | null;
             token: string;
         };
+        /** MentionLimits */
+        MentionLimits: {
+            all_daily_limit: number;
+            hourly_notifications: number;
+            max_per_text: number;
+        };
+        /** MentionLimitsRequest */
+        MentionLimitsRequest: {
+            all_daily_limit?: number;
+            hourly_notifications?: number;
+            max_per_text?: number;
+        };
         /** MentionSuggestions */
         MentionSuggestions: {
             /** @description `@class`: classes of the next day and a half you may speak to */
@@ -47585,6 +48623,8 @@ export interface components {
                 audience: "club_channel" | "followers" | "public";
                 /** CommunityAuthor */
                 author: {
+                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                    anonymous?: boolean;
                     avatar_url?: string | null;
                     /** CoachBadge */
                     coach_badge?: {
@@ -47593,7 +48633,10 @@ export interface components {
                         /** @description Owns an independent coach's practice */
                         independent: boolean;
                     } | null;
-                    /** Format: uuid */
+                    /**
+                     * Format: uuid
+                     * @description The nil UUID for an `anonymous` author
+                     */
                     id: string;
                     nickname?: string | null;
                 };
@@ -47674,6 +48717,8 @@ export interface components {
                     ends_at: string;
                     /** @description Who's going, for people who can see the club (a preview in lists, everyone on the event page); null for everyone else, who see going_count */
                     goers?: {
+                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                        anonymous?: boolean;
                         avatar_url?: string | null;
                         /** CoachBadge */
                         coach_badge?: {
@@ -47682,7 +48727,10 @@ export interface components {
                             /** @description Owns an independent coach's practice */
                             independent: boolean;
                         } | null;
-                        /** Format: uuid */
+                        /**
+                         * Format: uuid
+                         * @description The nil UUID for an `anonymous` author
+                         */
                         id: string;
                         nickname?: string | null;
                     }[] | null;
@@ -47715,6 +48763,8 @@ export interface components {
                          * @description The person hosting their own event
                          */
                         person?: {
+                            /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                            anonymous?: boolean;
                             avatar_url?: string | null;
                             /** CoachBadge */
                             coach_badge?: {
@@ -47723,7 +48773,10 @@ export interface components {
                                 /** @description Owns an independent coach's practice */
                                 independent: boolean;
                             } | null;
-                            /** Format: uuid */
+                            /**
+                             * Format: uuid
+                             * @description The nil UUID for an `anonymous` author
+                             */
                             id: string;
                             nickname?: string | null;
                         } | null;
@@ -47738,6 +48791,8 @@ export interface components {
                         host?: boolean;
                         /** CommunityAuthor */
                         inviter: {
+                            /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                            anonymous?: boolean;
                             avatar_url?: string | null;
                             /** CoachBadge */
                             coach_badge?: {
@@ -47746,7 +48801,10 @@ export interface components {
                                 /** @description Owns an independent coach's practice */
                                 independent: boolean;
                             } | null;
-                            /** Format: uuid */
+                            /**
+                             * Format: uuid
+                             * @description The nil UUID for an `anonymous` author
+                             */
                             id: string;
                             nickname?: string | null;
                         };
@@ -51135,6 +52193,8 @@ export interface components {
             club_id: string;
             /** CommunityAuthor */
             coach: {
+                /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                anonymous?: boolean;
                 avatar_url?: string | null;
                 /** CoachBadge */
                 coach_badge?: {
@@ -51143,7 +52203,10 @@ export interface components {
                     /** @description Owns an independent coach's practice */
                     independent: boolean;
                 } | null;
-                /** Format: uuid */
+                /**
+                 * Format: uuid
+                 * @description The nil UUID for an `anonymous` author
+                 */
                 id: string;
                 nickname?: string | null;
             };
@@ -51157,6 +52220,8 @@ export interface components {
             members?: {
                 /** CommunityAuthor */
                 person: {
+                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                    anonymous?: boolean;
                     avatar_url?: string | null;
                     /** CoachBadge */
                     coach_badge?: {
@@ -51165,7 +52230,10 @@ export interface components {
                         /** @description Owns an independent coach's practice */
                         independent: boolean;
                     } | null;
-                    /** Format: uuid */
+                    /**
+                     * Format: uuid
+                     * @description The nil UUID for an `anonymous` author
+                     */
                     id: string;
                     nickname?: string | null;
                 };
@@ -51201,6 +52269,8 @@ export interface components {
         PtSquadMember: {
             /** CommunityAuthor */
             person: {
+                /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                anonymous?: boolean;
                 avatar_url?: string | null;
                 /** CoachBadge */
                 coach_badge?: {
@@ -51209,7 +52279,10 @@ export interface components {
                     /** @description Owns an independent coach's practice */
                     independent: boolean;
                 } | null;
-                /** Format: uuid */
+                /**
+                 * Format: uuid
+                 * @description The nil UUID for an `anonymous` author
+                 */
                 id: string;
                 nickname?: string | null;
             };
@@ -51236,6 +52309,8 @@ export interface components {
                 club_id: string;
                 /** CommunityAuthor */
                 coach: {
+                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                    anonymous?: boolean;
                     avatar_url?: string | null;
                     /** CoachBadge */
                     coach_badge?: {
@@ -51244,7 +52319,10 @@ export interface components {
                         /** @description Owns an independent coach's practice */
                         independent: boolean;
                     } | null;
-                    /** Format: uuid */
+                    /**
+                     * Format: uuid
+                     * @description The nil UUID for an `anonymous` author
+                     */
                     id: string;
                     nickname?: string | null;
                 };
@@ -51258,6 +52336,8 @@ export interface components {
                 members?: {
                     /** CommunityAuthor */
                     person: {
+                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                        anonymous?: boolean;
                         avatar_url?: string | null;
                         /** CoachBadge */
                         coach_badge?: {
@@ -51266,7 +52346,10 @@ export interface components {
                             /** @description Owns an independent coach's practice */
                             independent: boolean;
                         } | null;
-                        /** Format: uuid */
+                        /**
+                         * Format: uuid
+                         * @description The nil UUID for an `anonymous` author
+                         */
                         id: string;
                         nickname?: string | null;
                     };
@@ -51295,6 +52378,8 @@ export interface components {
                 club_id: string;
                 /** CommunityAuthor */
                 coach: {
+                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                    anonymous?: boolean;
                     avatar_url?: string | null;
                     /** CoachBadge */
                     coach_badge?: {
@@ -51303,7 +52388,10 @@ export interface components {
                         /** @description Owns an independent coach's practice */
                         independent: boolean;
                     } | null;
-                    /** Format: uuid */
+                    /**
+                     * Format: uuid
+                     * @description The nil UUID for an `anonymous` author
+                     */
                     id: string;
                     nickname?: string | null;
                 };
@@ -51317,6 +52405,8 @@ export interface components {
                 members?: {
                     /** CommunityAuthor */
                     person: {
+                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                        anonymous?: boolean;
                         avatar_url?: string | null;
                         /** CoachBadge */
                         coach_badge?: {
@@ -51325,7 +52415,10 @@ export interface components {
                             /** @description Owns an independent coach's practice */
                             independent: boolean;
                         } | null;
-                        /** Format: uuid */
+                        /**
+                         * Format: uuid
+                         * @description The nil UUID for an `anonymous` author
+                         */
                         id: string;
                         nickname?: string | null;
                     };
@@ -51341,6 +52434,8 @@ export interface components {
             /** @description Whether you coach here */
             can_create: boolean;
             clients: {
+                /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                anonymous?: boolean;
                 avatar_url?: string | null;
                 /** CoachBadge */
                 coach_badge?: {
@@ -51349,7 +52444,10 @@ export interface components {
                     /** @description Owns an independent coach's practice */
                     independent: boolean;
                 } | null;
-                /** Format: uuid */
+                /**
+                 * Format: uuid
+                 * @description The nil UUID for an `anonymous` author
+                 */
                 id: string;
                 nickname?: string | null;
             }[];
@@ -51361,6 +52459,8 @@ export interface components {
                 club_id: string;
                 /** CommunityAuthor */
                 coach: {
+                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                    anonymous?: boolean;
                     avatar_url?: string | null;
                     /** CoachBadge */
                     coach_badge?: {
@@ -51369,7 +52469,10 @@ export interface components {
                         /** @description Owns an independent coach's practice */
                         independent: boolean;
                     } | null;
-                    /** Format: uuid */
+                    /**
+                     * Format: uuid
+                     * @description The nil UUID for an `anonymous` author
+                     */
                     id: string;
                     nickname?: string | null;
                 };
@@ -51383,6 +52486,8 @@ export interface components {
                 members?: {
                     /** CommunityAuthor */
                     person: {
+                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                        anonymous?: boolean;
                         avatar_url?: string | null;
                         /** CoachBadge */
                         coach_badge?: {
@@ -51391,7 +52496,10 @@ export interface components {
                             /** @description Owns an independent coach's practice */
                             independent: boolean;
                         } | null;
-                        /** Format: uuid */
+                        /**
+                         * Format: uuid
+                         * @description The nil UUID for an `anonymous` author
+                         */
                         id: string;
                         nickname?: string | null;
                     };
@@ -51412,6 +52520,8 @@ export interface components {
                 club_id: string;
                 /** CommunityAuthor */
                 coach: {
+                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                    anonymous?: boolean;
                     avatar_url?: string | null;
                     /** CoachBadge */
                     coach_badge?: {
@@ -51420,7 +52530,10 @@ export interface components {
                         /** @description Owns an independent coach's practice */
                         independent: boolean;
                     } | null;
-                    /** Format: uuid */
+                    /**
+                     * Format: uuid
+                     * @description The nil UUID for an `anonymous` author
+                     */
                     id: string;
                     nickname?: string | null;
                 };
@@ -51434,6 +52547,8 @@ export interface components {
                 members?: {
                     /** CommunityAuthor */
                     person: {
+                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                        anonymous?: boolean;
                         avatar_url?: string | null;
                         /** CoachBadge */
                         coach_badge?: {
@@ -51442,7 +52557,10 @@ export interface components {
                             /** @description Owns an independent coach's practice */
                             independent: boolean;
                         } | null;
-                        /** Format: uuid */
+                        /**
+                         * Format: uuid
+                         * @description The nil UUID for an `anonymous` author
+                         */
                         id: string;
                         nickname?: string | null;
                     };
@@ -51463,6 +52581,8 @@ export interface components {
                 club_id: string;
                 /** CommunityAuthor */
                 coach: {
+                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                    anonymous?: boolean;
                     avatar_url?: string | null;
                     /** CoachBadge */
                     coach_badge?: {
@@ -51471,7 +52591,10 @@ export interface components {
                         /** @description Owns an independent coach's practice */
                         independent: boolean;
                     } | null;
-                    /** Format: uuid */
+                    /**
+                     * Format: uuid
+                     * @description The nil UUID for an `anonymous` author
+                     */
                     id: string;
                     nickname?: string | null;
                 };
@@ -51485,6 +52608,8 @@ export interface components {
                 members?: {
                     /** CommunityAuthor */
                     person: {
+                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                        anonymous?: boolean;
                         avatar_url?: string | null;
                         /** CoachBadge */
                         coach_badge?: {
@@ -51493,7 +52618,10 @@ export interface components {
                             /** @description Owns an independent coach's practice */
                             independent: boolean;
                         } | null;
-                        /** Format: uuid */
+                        /**
+                         * Format: uuid
+                         * @description The nil UUID for an `anonymous` author
+                         */
                         id: string;
                         nickname?: string | null;
                     };
@@ -51627,6 +52755,8 @@ export interface components {
                 audience: "club_channel" | "followers" | "public";
                 /** CommunityAuthor */
                 author: {
+                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                    anonymous?: boolean;
                     avatar_url?: string | null;
                     /** CoachBadge */
                     coach_badge?: {
@@ -51635,7 +52765,10 @@ export interface components {
                         /** @description Owns an independent coach's practice */
                         independent: boolean;
                     } | null;
-                    /** Format: uuid */
+                    /**
+                     * Format: uuid
+                     * @description The nil UUID for an `anonymous` author
+                     */
                     id: string;
                     nickname?: string | null;
                 };
@@ -51716,6 +52849,8 @@ export interface components {
                     ends_at: string;
                     /** @description Who's going, for people who can see the club (a preview in lists, everyone on the event page); null for everyone else, who see going_count */
                     goers?: {
+                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                        anonymous?: boolean;
                         avatar_url?: string | null;
                         /** CoachBadge */
                         coach_badge?: {
@@ -51724,7 +52859,10 @@ export interface components {
                             /** @description Owns an independent coach's practice */
                             independent: boolean;
                         } | null;
-                        /** Format: uuid */
+                        /**
+                         * Format: uuid
+                         * @description The nil UUID for an `anonymous` author
+                         */
                         id: string;
                         nickname?: string | null;
                     }[] | null;
@@ -51757,6 +52895,8 @@ export interface components {
                          * @description The person hosting their own event
                          */
                         person?: {
+                            /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                            anonymous?: boolean;
                             avatar_url?: string | null;
                             /** CoachBadge */
                             coach_badge?: {
@@ -51765,7 +52905,10 @@ export interface components {
                                 /** @description Owns an independent coach's practice */
                                 independent: boolean;
                             } | null;
-                            /** Format: uuid */
+                            /**
+                             * Format: uuid
+                             * @description The nil UUID for an `anonymous` author
+                             */
                             id: string;
                             nickname?: string | null;
                         } | null;
@@ -51780,6 +52923,8 @@ export interface components {
                         host?: boolean;
                         /** CommunityAuthor */
                         inviter: {
+                            /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                            anonymous?: boolean;
                             avatar_url?: string | null;
                             /** CoachBadge */
                             coach_badge?: {
@@ -51788,7 +52933,10 @@ export interface components {
                                 /** @description Owns an independent coach's practice */
                                 independent: boolean;
                             } | null;
-                            /** Format: uuid */
+                            /**
+                             * Format: uuid
+                             * @description The nil UUID for an `anonymous` author
+                             */
                             id: string;
                             nickname?: string | null;
                         };
@@ -52074,6 +53222,8 @@ export interface components {
                 members?: {
                     /** CommunityAuthor */
                     person: {
+                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                        anonymous?: boolean;
                         avatar_url?: string | null;
                         /** CoachBadge */
                         coach_badge?: {
@@ -52082,7 +53232,10 @@ export interface components {
                             /** @description Owns an independent coach's practice */
                             independent: boolean;
                         } | null;
-                        /** Format: uuid */
+                        /**
+                         * Format: uuid
+                         * @description The nil UUID for an `anonymous` author
+                         */
                         id: string;
                         nickname?: string | null;
                     };
@@ -52098,6 +53251,8 @@ export interface components {
                 requests?: {
                     /** CommunityAuthor */
                     person: {
+                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                        anonymous?: boolean;
                         avatar_url?: string | null;
                         /** CoachBadge */
                         coach_badge?: {
@@ -52106,7 +53261,10 @@ export interface components {
                             /** @description Owns an independent coach's practice */
                             independent: boolean;
                         } | null;
-                        /** Format: uuid */
+                        /**
+                         * Format: uuid
+                         * @description The nil UUID for an `anonymous` author
+                         */
                         id: string;
                         nickname?: string | null;
                     };
@@ -57783,6 +58941,8 @@ export interface components {
                     converted_at?: string | null;
                     /** CommunityAuthor */
                     invited_by?: {
+                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                        anonymous?: boolean;
                         avatar_url?: string | null;
                         /** CoachBadge */
                         coach_badge?: {
@@ -57791,7 +58951,10 @@ export interface components {
                             /** @description Owns an independent coach's practice */
                             independent: boolean;
                         } | null;
-                        /** Format: uuid */
+                        /**
+                         * Format: uuid
+                         * @description The nil UUID for an `anonymous` author
+                         */
                         id: string;
                         nickname?: string | null;
                     } | null;
@@ -57806,6 +58969,8 @@ export interface components {
                     payment_method?: string | null;
                     /** CommunityAuthor */
                     person: {
+                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                        anonymous?: boolean;
                         avatar_url?: string | null;
                         /** CoachBadge */
                         coach_badge?: {
@@ -57814,7 +58979,10 @@ export interface components {
                             /** @description Owns an independent coach's practice */
                             independent: boolean;
                         } | null;
-                        /** Format: uuid */
+                        /**
+                         * Format: uuid
+                         * @description The nil UUID for an `anonymous` author
+                         */
                         id: string;
                         nickname?: string | null;
                     };
@@ -57832,6 +59000,8 @@ export interface components {
                     refunded_at?: string | null;
                     /** CommunityAuthor */
                     removed_by?: {
+                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                        anonymous?: boolean;
                         avatar_url?: string | null;
                         /** CoachBadge */
                         coach_badge?: {
@@ -57840,7 +59010,10 @@ export interface components {
                             /** @description Owns an independent coach's practice */
                             independent: boolean;
                         } | null;
-                        /** Format: uuid */
+                        /**
+                         * Format: uuid
+                         * @description The nil UUID for an `anonymous` author
+                         */
                         id: string;
                         nickname?: string | null;
                     } | null;
@@ -57861,6 +59034,8 @@ export interface components {
                     converted_at?: string | null;
                     /** CommunityAuthor */
                     invited_by?: {
+                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                        anonymous?: boolean;
                         avatar_url?: string | null;
                         /** CoachBadge */
                         coach_badge?: {
@@ -57869,7 +59044,10 @@ export interface components {
                             /** @description Owns an independent coach's practice */
                             independent: boolean;
                         } | null;
-                        /** Format: uuid */
+                        /**
+                         * Format: uuid
+                         * @description The nil UUID for an `anonymous` author
+                         */
                         id: string;
                         nickname?: string | null;
                     } | null;
@@ -57884,6 +59062,8 @@ export interface components {
                     payment_method?: string | null;
                     /** CommunityAuthor */
                     person: {
+                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                        anonymous?: boolean;
                         avatar_url?: string | null;
                         /** CoachBadge */
                         coach_badge?: {
@@ -57892,7 +59072,10 @@ export interface components {
                             /** @description Owns an independent coach's practice */
                             independent: boolean;
                         } | null;
-                        /** Format: uuid */
+                        /**
+                         * Format: uuid
+                         * @description The nil UUID for an `anonymous` author
+                         */
                         id: string;
                         nickname?: string | null;
                     };
@@ -57910,6 +59093,8 @@ export interface components {
                     refunded_at?: string | null;
                     /** CommunityAuthor */
                     removed_by?: {
+                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                        anonymous?: boolean;
                         avatar_url?: string | null;
                         /** CoachBadge */
                         coach_badge?: {
@@ -57918,7 +59103,10 @@ export interface components {
                             /** @description Owns an independent coach's practice */
                             independent: boolean;
                         } | null;
-                        /** Format: uuid */
+                        /**
+                         * Format: uuid
+                         * @description The nil UUID for an `anonymous` author
+                         */
                         id: string;
                         nickname?: string | null;
                     } | null;
@@ -57939,6 +59127,8 @@ export interface components {
                     converted_at?: string | null;
                     /** CommunityAuthor */
                     invited_by?: {
+                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                        anonymous?: boolean;
                         avatar_url?: string | null;
                         /** CoachBadge */
                         coach_badge?: {
@@ -57947,7 +59137,10 @@ export interface components {
                             /** @description Owns an independent coach's practice */
                             independent: boolean;
                         } | null;
-                        /** Format: uuid */
+                        /**
+                         * Format: uuid
+                         * @description The nil UUID for an `anonymous` author
+                         */
                         id: string;
                         nickname?: string | null;
                     } | null;
@@ -57962,6 +59155,8 @@ export interface components {
                     payment_method?: string | null;
                     /** CommunityAuthor */
                     person: {
+                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                        anonymous?: boolean;
                         avatar_url?: string | null;
                         /** CoachBadge */
                         coach_badge?: {
@@ -57970,7 +59165,10 @@ export interface components {
                             /** @description Owns an independent coach's practice */
                             independent: boolean;
                         } | null;
-                        /** Format: uuid */
+                        /**
+                         * Format: uuid
+                         * @description The nil UUID for an `anonymous` author
+                         */
                         id: string;
                         nickname?: string | null;
                     };
@@ -57988,6 +59186,8 @@ export interface components {
                     refunded_at?: string | null;
                     /** CommunityAuthor */
                     removed_by?: {
+                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                        anonymous?: boolean;
                         avatar_url?: string | null;
                         /** CoachBadge */
                         coach_badge?: {
@@ -57996,7 +59196,10 @@ export interface components {
                             /** @description Owns an independent coach's practice */
                             independent: boolean;
                         } | null;
-                        /** Format: uuid */
+                        /**
+                         * Format: uuid
+                         * @description The nil UUID for an `anonymous` author
+                         */
                         id: string;
                         nickname?: string | null;
                     } | null;
@@ -58059,6 +59262,8 @@ export interface components {
             ends_at: string;
             /** @description Who's going, for people who can see the club (a preview in lists, everyone on the event page); null for everyone else, who see going_count */
             goers?: {
+                /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                anonymous?: boolean;
                 avatar_url?: string | null;
                 /** CoachBadge */
                 coach_badge?: {
@@ -58067,7 +59272,10 @@ export interface components {
                     /** @description Owns an independent coach's practice */
                     independent: boolean;
                 } | null;
-                /** Format: uuid */
+                /**
+                 * Format: uuid
+                 * @description The nil UUID for an `anonymous` author
+                 */
                 id: string;
                 nickname?: string | null;
             }[] | null;
@@ -58100,6 +59308,8 @@ export interface components {
                  * @description The person hosting their own event
                  */
                 person?: {
+                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                    anonymous?: boolean;
                     avatar_url?: string | null;
                     /** CoachBadge */
                     coach_badge?: {
@@ -58108,7 +59318,10 @@ export interface components {
                         /** @description Owns an independent coach's practice */
                         independent: boolean;
                     } | null;
-                    /** Format: uuid */
+                    /**
+                     * Format: uuid
+                     * @description The nil UUID for an `anonymous` author
+                     */
                     id: string;
                     nickname?: string | null;
                 } | null;
@@ -58123,6 +59336,8 @@ export interface components {
                 host?: boolean;
                 /** CommunityAuthor */
                 inviter: {
+                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                    anonymous?: boolean;
                     avatar_url?: string | null;
                     /** CoachBadge */
                     coach_badge?: {
@@ -58131,7 +59346,10 @@ export interface components {
                         /** @description Owns an independent coach's practice */
                         independent: boolean;
                     } | null;
-                    /** Format: uuid */
+                    /**
+                     * Format: uuid
+                     * @description The nil UUID for an `anonymous` author
+                     */
                     id: string;
                     nickname?: string | null;
                 };
@@ -58264,6 +59482,8 @@ export interface components {
                         converted_at?: string | null;
                         /** CommunityAuthor */
                         invited_by?: {
+                            /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                            anonymous?: boolean;
                             avatar_url?: string | null;
                             /** CoachBadge */
                             coach_badge?: {
@@ -58272,7 +59492,10 @@ export interface components {
                                 /** @description Owns an independent coach's practice */
                                 independent: boolean;
                             } | null;
-                            /** Format: uuid */
+                            /**
+                             * Format: uuid
+                             * @description The nil UUID for an `anonymous` author
+                             */
                             id: string;
                             nickname?: string | null;
                         } | null;
@@ -58287,6 +59510,8 @@ export interface components {
                         payment_method?: string | null;
                         /** CommunityAuthor */
                         person: {
+                            /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                            anonymous?: boolean;
                             avatar_url?: string | null;
                             /** CoachBadge */
                             coach_badge?: {
@@ -58295,7 +59520,10 @@ export interface components {
                                 /** @description Owns an independent coach's practice */
                                 independent: boolean;
                             } | null;
-                            /** Format: uuid */
+                            /**
+                             * Format: uuid
+                             * @description The nil UUID for an `anonymous` author
+                             */
                             id: string;
                             nickname?: string | null;
                         };
@@ -58313,6 +59541,8 @@ export interface components {
                         refunded_at?: string | null;
                         /** CommunityAuthor */
                         removed_by?: {
+                            /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                            anonymous?: boolean;
                             avatar_url?: string | null;
                             /** CoachBadge */
                             coach_badge?: {
@@ -58321,7 +59551,10 @@ export interface components {
                                 /** @description Owns an independent coach's practice */
                                 independent: boolean;
                             } | null;
-                            /** Format: uuid */
+                            /**
+                             * Format: uuid
+                             * @description The nil UUID for an `anonymous` author
+                             */
                             id: string;
                             nickname?: string | null;
                         } | null;
@@ -58342,6 +59575,8 @@ export interface components {
                         converted_at?: string | null;
                         /** CommunityAuthor */
                         invited_by?: {
+                            /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                            anonymous?: boolean;
                             avatar_url?: string | null;
                             /** CoachBadge */
                             coach_badge?: {
@@ -58350,7 +59585,10 @@ export interface components {
                                 /** @description Owns an independent coach's practice */
                                 independent: boolean;
                             } | null;
-                            /** Format: uuid */
+                            /**
+                             * Format: uuid
+                             * @description The nil UUID for an `anonymous` author
+                             */
                             id: string;
                             nickname?: string | null;
                         } | null;
@@ -58365,6 +59603,8 @@ export interface components {
                         payment_method?: string | null;
                         /** CommunityAuthor */
                         person: {
+                            /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                            anonymous?: boolean;
                             avatar_url?: string | null;
                             /** CoachBadge */
                             coach_badge?: {
@@ -58373,7 +59613,10 @@ export interface components {
                                 /** @description Owns an independent coach's practice */
                                 independent: boolean;
                             } | null;
-                            /** Format: uuid */
+                            /**
+                             * Format: uuid
+                             * @description The nil UUID for an `anonymous` author
+                             */
                             id: string;
                             nickname?: string | null;
                         };
@@ -58391,6 +59634,8 @@ export interface components {
                         refunded_at?: string | null;
                         /** CommunityAuthor */
                         removed_by?: {
+                            /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                            anonymous?: boolean;
                             avatar_url?: string | null;
                             /** CoachBadge */
                             coach_badge?: {
@@ -58399,7 +59644,10 @@ export interface components {
                                 /** @description Owns an independent coach's practice */
                                 independent: boolean;
                             } | null;
-                            /** Format: uuid */
+                            /**
+                             * Format: uuid
+                             * @description The nil UUID for an `anonymous` author
+                             */
                             id: string;
                             nickname?: string | null;
                         } | null;
@@ -58420,6 +59668,8 @@ export interface components {
                         converted_at?: string | null;
                         /** CommunityAuthor */
                         invited_by?: {
+                            /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                            anonymous?: boolean;
                             avatar_url?: string | null;
                             /** CoachBadge */
                             coach_badge?: {
@@ -58428,7 +59678,10 @@ export interface components {
                                 /** @description Owns an independent coach's practice */
                                 independent: boolean;
                             } | null;
-                            /** Format: uuid */
+                            /**
+                             * Format: uuid
+                             * @description The nil UUID for an `anonymous` author
+                             */
                             id: string;
                             nickname?: string | null;
                         } | null;
@@ -58443,6 +59696,8 @@ export interface components {
                         payment_method?: string | null;
                         /** CommunityAuthor */
                         person: {
+                            /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                            anonymous?: boolean;
                             avatar_url?: string | null;
                             /** CoachBadge */
                             coach_badge?: {
@@ -58451,7 +59706,10 @@ export interface components {
                                 /** @description Owns an independent coach's practice */
                                 independent: boolean;
                             } | null;
-                            /** Format: uuid */
+                            /**
+                             * Format: uuid
+                             * @description The nil UUID for an `anonymous` author
+                             */
                             id: string;
                             nickname?: string | null;
                         };
@@ -58469,6 +59727,8 @@ export interface components {
                         refunded_at?: string | null;
                         /** CommunityAuthor */
                         removed_by?: {
+                            /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                            anonymous?: boolean;
                             avatar_url?: string | null;
                             /** CoachBadge */
                             coach_badge?: {
@@ -58477,7 +59737,10 @@ export interface components {
                                 /** @description Owns an independent coach's practice */
                                 independent: boolean;
                             } | null;
-                            /** Format: uuid */
+                            /**
+                             * Format: uuid
+                             * @description The nil UUID for an `anonymous` author
+                             */
                             id: string;
                             nickname?: string | null;
                         } | null;
@@ -58540,6 +59803,8 @@ export interface components {
                 ends_at: string;
                 /** @description Who's going, for people who can see the club (a preview in lists, everyone on the event page); null for everyone else, who see going_count */
                 goers?: {
+                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                    anonymous?: boolean;
                     avatar_url?: string | null;
                     /** CoachBadge */
                     coach_badge?: {
@@ -58548,7 +59813,10 @@ export interface components {
                         /** @description Owns an independent coach's practice */
                         independent: boolean;
                     } | null;
-                    /** Format: uuid */
+                    /**
+                     * Format: uuid
+                     * @description The nil UUID for an `anonymous` author
+                     */
                     id: string;
                     nickname?: string | null;
                 }[] | null;
@@ -58581,6 +59849,8 @@ export interface components {
                      * @description The person hosting their own event
                      */
                     person?: {
+                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                        anonymous?: boolean;
                         avatar_url?: string | null;
                         /** CoachBadge */
                         coach_badge?: {
@@ -58589,7 +59859,10 @@ export interface components {
                             /** @description Owns an independent coach's practice */
                             independent: boolean;
                         } | null;
-                        /** Format: uuid */
+                        /**
+                         * Format: uuid
+                         * @description The nil UUID for an `anonymous` author
+                         */
                         id: string;
                         nickname?: string | null;
                     } | null;
@@ -58604,6 +59877,8 @@ export interface components {
                     host?: boolean;
                     /** CommunityAuthor */
                     inviter: {
+                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                        anonymous?: boolean;
                         avatar_url?: string | null;
                         /** CoachBadge */
                         coach_badge?: {
@@ -58612,7 +59887,10 @@ export interface components {
                             /** @description Owns an independent coach's practice */
                             independent: boolean;
                         } | null;
-                        /** Format: uuid */
+                        /**
+                         * Format: uuid
+                         * @description The nil UUID for an `anonymous` author
+                         */
                         id: string;
                         nickname?: string | null;
                     };
@@ -58795,6 +60073,8 @@ export interface components {
                         converted_at?: string | null;
                         /** CommunityAuthor */
                         invited_by?: {
+                            /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                            anonymous?: boolean;
                             avatar_url?: string | null;
                             /** CoachBadge */
                             coach_badge?: {
@@ -58803,7 +60083,10 @@ export interface components {
                                 /** @description Owns an independent coach's practice */
                                 independent: boolean;
                             } | null;
-                            /** Format: uuid */
+                            /**
+                             * Format: uuid
+                             * @description The nil UUID for an `anonymous` author
+                             */
                             id: string;
                             nickname?: string | null;
                         } | null;
@@ -58818,6 +60101,8 @@ export interface components {
                         payment_method?: string | null;
                         /** CommunityAuthor */
                         person: {
+                            /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                            anonymous?: boolean;
                             avatar_url?: string | null;
                             /** CoachBadge */
                             coach_badge?: {
@@ -58826,7 +60111,10 @@ export interface components {
                                 /** @description Owns an independent coach's practice */
                                 independent: boolean;
                             } | null;
-                            /** Format: uuid */
+                            /**
+                             * Format: uuid
+                             * @description The nil UUID for an `anonymous` author
+                             */
                             id: string;
                             nickname?: string | null;
                         };
@@ -58844,6 +60132,8 @@ export interface components {
                         refunded_at?: string | null;
                         /** CommunityAuthor */
                         removed_by?: {
+                            /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                            anonymous?: boolean;
                             avatar_url?: string | null;
                             /** CoachBadge */
                             coach_badge?: {
@@ -58852,7 +60142,10 @@ export interface components {
                                 /** @description Owns an independent coach's practice */
                                 independent: boolean;
                             } | null;
-                            /** Format: uuid */
+                            /**
+                             * Format: uuid
+                             * @description The nil UUID for an `anonymous` author
+                             */
                             id: string;
                             nickname?: string | null;
                         } | null;
@@ -58873,6 +60166,8 @@ export interface components {
                         converted_at?: string | null;
                         /** CommunityAuthor */
                         invited_by?: {
+                            /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                            anonymous?: boolean;
                             avatar_url?: string | null;
                             /** CoachBadge */
                             coach_badge?: {
@@ -58881,7 +60176,10 @@ export interface components {
                                 /** @description Owns an independent coach's practice */
                                 independent: boolean;
                             } | null;
-                            /** Format: uuid */
+                            /**
+                             * Format: uuid
+                             * @description The nil UUID for an `anonymous` author
+                             */
                             id: string;
                             nickname?: string | null;
                         } | null;
@@ -58896,6 +60194,8 @@ export interface components {
                         payment_method?: string | null;
                         /** CommunityAuthor */
                         person: {
+                            /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                            anonymous?: boolean;
                             avatar_url?: string | null;
                             /** CoachBadge */
                             coach_badge?: {
@@ -58904,7 +60204,10 @@ export interface components {
                                 /** @description Owns an independent coach's practice */
                                 independent: boolean;
                             } | null;
-                            /** Format: uuid */
+                            /**
+                             * Format: uuid
+                             * @description The nil UUID for an `anonymous` author
+                             */
                             id: string;
                             nickname?: string | null;
                         };
@@ -58922,6 +60225,8 @@ export interface components {
                         refunded_at?: string | null;
                         /** CommunityAuthor */
                         removed_by?: {
+                            /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                            anonymous?: boolean;
                             avatar_url?: string | null;
                             /** CoachBadge */
                             coach_badge?: {
@@ -58930,7 +60235,10 @@ export interface components {
                                 /** @description Owns an independent coach's practice */
                                 independent: boolean;
                             } | null;
-                            /** Format: uuid */
+                            /**
+                             * Format: uuid
+                             * @description The nil UUID for an `anonymous` author
+                             */
                             id: string;
                             nickname?: string | null;
                         } | null;
@@ -58951,6 +60259,8 @@ export interface components {
                         converted_at?: string | null;
                         /** CommunityAuthor */
                         invited_by?: {
+                            /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                            anonymous?: boolean;
                             avatar_url?: string | null;
                             /** CoachBadge */
                             coach_badge?: {
@@ -58959,7 +60269,10 @@ export interface components {
                                 /** @description Owns an independent coach's practice */
                                 independent: boolean;
                             } | null;
-                            /** Format: uuid */
+                            /**
+                             * Format: uuid
+                             * @description The nil UUID for an `anonymous` author
+                             */
                             id: string;
                             nickname?: string | null;
                         } | null;
@@ -58974,6 +60287,8 @@ export interface components {
                         payment_method?: string | null;
                         /** CommunityAuthor */
                         person: {
+                            /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                            anonymous?: boolean;
                             avatar_url?: string | null;
                             /** CoachBadge */
                             coach_badge?: {
@@ -58982,7 +60297,10 @@ export interface components {
                                 /** @description Owns an independent coach's practice */
                                 independent: boolean;
                             } | null;
-                            /** Format: uuid */
+                            /**
+                             * Format: uuid
+                             * @description The nil UUID for an `anonymous` author
+                             */
                             id: string;
                             nickname?: string | null;
                         };
@@ -59000,6 +60318,8 @@ export interface components {
                         refunded_at?: string | null;
                         /** CommunityAuthor */
                         removed_by?: {
+                            /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                            anonymous?: boolean;
                             avatar_url?: string | null;
                             /** CoachBadge */
                             coach_badge?: {
@@ -59008,7 +60328,10 @@ export interface components {
                                 /** @description Owns an independent coach's practice */
                                 independent: boolean;
                             } | null;
-                            /** Format: uuid */
+                            /**
+                             * Format: uuid
+                             * @description The nil UUID for an `anonymous` author
+                             */
                             id: string;
                             nickname?: string | null;
                         } | null;
@@ -59071,6 +60394,8 @@ export interface components {
                 ends_at: string;
                 /** @description Who's going, for people who can see the club (a preview in lists, everyone on the event page); null for everyone else, who see going_count */
                 goers?: {
+                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                    anonymous?: boolean;
                     avatar_url?: string | null;
                     /** CoachBadge */
                     coach_badge?: {
@@ -59079,7 +60404,10 @@ export interface components {
                         /** @description Owns an independent coach's practice */
                         independent: boolean;
                     } | null;
-                    /** Format: uuid */
+                    /**
+                     * Format: uuid
+                     * @description The nil UUID for an `anonymous` author
+                     */
                     id: string;
                     nickname?: string | null;
                 }[] | null;
@@ -59112,6 +60440,8 @@ export interface components {
                      * @description The person hosting their own event
                      */
                     person?: {
+                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                        anonymous?: boolean;
                         avatar_url?: string | null;
                         /** CoachBadge */
                         coach_badge?: {
@@ -59120,7 +60450,10 @@ export interface components {
                             /** @description Owns an independent coach's practice */
                             independent: boolean;
                         } | null;
-                        /** Format: uuid */
+                        /**
+                         * Format: uuid
+                         * @description The nil UUID for an `anonymous` author
+                         */
                         id: string;
                         nickname?: string | null;
                     } | null;
@@ -59135,6 +60468,8 @@ export interface components {
                     host?: boolean;
                     /** CommunityAuthor */
                     inviter: {
+                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                        anonymous?: boolean;
                         avatar_url?: string | null;
                         /** CoachBadge */
                         coach_badge?: {
@@ -59143,7 +60478,10 @@ export interface components {
                             /** @description Owns an independent coach's practice */
                             independent: boolean;
                         } | null;
-                        /** Format: uuid */
+                        /**
+                         * Format: uuid
+                         * @description The nil UUID for an `anonymous` author
+                         */
                         id: string;
                         nickname?: string | null;
                     };
@@ -59308,6 +60646,8 @@ export interface components {
             ends_at: string;
             /** @description Who's going, for people who can see the club (a preview in lists, everyone on the event page); null for everyone else, who see going_count */
             goers?: {
+                /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                anonymous?: boolean;
                 avatar_url?: string | null;
                 /** CoachBadge */
                 coach_badge?: {
@@ -59316,7 +60656,10 @@ export interface components {
                     /** @description Owns an independent coach's practice */
                     independent: boolean;
                 } | null;
-                /** Format: uuid */
+                /**
+                 * Format: uuid
+                 * @description The nil UUID for an `anonymous` author
+                 */
                 id: string;
                 nickname?: string | null;
             }[] | null;
@@ -59349,6 +60692,8 @@ export interface components {
                  * @description The person hosting their own event
                  */
                 person?: {
+                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                    anonymous?: boolean;
                     avatar_url?: string | null;
                     /** CoachBadge */
                     coach_badge?: {
@@ -59357,7 +60702,10 @@ export interface components {
                         /** @description Owns an independent coach's practice */
                         independent: boolean;
                     } | null;
-                    /** Format: uuid */
+                    /**
+                     * Format: uuid
+                     * @description The nil UUID for an `anonymous` author
+                     */
                     id: string;
                     nickname?: string | null;
                 } | null;
@@ -59372,6 +60720,8 @@ export interface components {
                 host?: boolean;
                 /** CommunityAuthor */
                 inviter: {
+                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                    anonymous?: boolean;
                     avatar_url?: string | null;
                     /** CoachBadge */
                     coach_badge?: {
@@ -59380,7 +60730,10 @@ export interface components {
                         /** @description Owns an independent coach's practice */
                         independent: boolean;
                     } | null;
-                    /** Format: uuid */
+                    /**
+                     * Format: uuid
+                     * @description The nil UUID for an `anonymous` author
+                     */
                     id: string;
                     nickname?: string | null;
                 };
@@ -59537,6 +60890,8 @@ export interface components {
                 ends_at: string;
                 /** @description Who's going, for people who can see the club (a preview in lists, everyone on the event page); null for everyone else, who see going_count */
                 goers?: {
+                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                    anonymous?: boolean;
                     avatar_url?: string | null;
                     /** CoachBadge */
                     coach_badge?: {
@@ -59545,7 +60900,10 @@ export interface components {
                         /** @description Owns an independent coach's practice */
                         independent: boolean;
                     } | null;
-                    /** Format: uuid */
+                    /**
+                     * Format: uuid
+                     * @description The nil UUID for an `anonymous` author
+                     */
                     id: string;
                     nickname?: string | null;
                 }[] | null;
@@ -59578,6 +60936,8 @@ export interface components {
                      * @description The person hosting their own event
                      */
                     person?: {
+                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                        anonymous?: boolean;
                         avatar_url?: string | null;
                         /** CoachBadge */
                         coach_badge?: {
@@ -59586,7 +60946,10 @@ export interface components {
                             /** @description Owns an independent coach's practice */
                             independent: boolean;
                         } | null;
-                        /** Format: uuid */
+                        /**
+                         * Format: uuid
+                         * @description The nil UUID for an `anonymous` author
+                         */
                         id: string;
                         nickname?: string | null;
                     } | null;
@@ -59601,6 +60964,8 @@ export interface components {
                     host?: boolean;
                     /** CommunityAuthor */
                     inviter: {
+                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                        anonymous?: boolean;
                         avatar_url?: string | null;
                         /** CoachBadge */
                         coach_badge?: {
@@ -59609,7 +60974,10 @@ export interface components {
                             /** @description Owns an independent coach's practice */
                             independent: boolean;
                         } | null;
-                        /** Format: uuid */
+                        /**
+                         * Format: uuid
+                         * @description The nil UUID for an `anonymous` author
+                         */
                         id: string;
                         nickname?: string | null;
                     };
@@ -64804,6 +66172,8 @@ export interface operations {
                                         members?: {
                                             /** CommunityAuthor */
                                             person: {
+                                                /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                                anonymous?: boolean;
                                                 avatar_url?: string | null;
                                                 /** CoachBadge */
                                                 coach_badge?: {
@@ -64812,7 +66182,10 @@ export interface operations {
                                                     /** @description Owns an independent coach's practice */
                                                     independent: boolean;
                                                 } | null;
-                                                /** Format: uuid */
+                                                /**
+                                                 * Format: uuid
+                                                 * @description The nil UUID for an `anonymous` author
+                                                 */
                                                 id: string;
                                                 nickname?: string | null;
                                             };
@@ -64828,6 +66201,8 @@ export interface operations {
                                         requests?: {
                                             /** CommunityAuthor */
                                             person: {
+                                                /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                                anonymous?: boolean;
                                                 avatar_url?: string | null;
                                                 /** CoachBadge */
                                                 coach_badge?: {
@@ -64836,7 +66211,10 @@ export interface operations {
                                                     /** @description Owns an independent coach's practice */
                                                     independent: boolean;
                                                 } | null;
-                                                /** Format: uuid */
+                                                /**
+                                                 * Format: uuid
+                                                 * @description The nil UUID for an `anonymous` author
+                                                 */
                                                 id: string;
                                                 nickname?: string | null;
                                             };
@@ -64910,6 +66288,8 @@ export interface operations {
                                         ends_at: string;
                                         /** @description Who's going, for people who can see the club (a preview in lists, everyone on the event page); null for everyone else, who see going_count */
                                         goers?: {
+                                            /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                            anonymous?: boolean;
                                             avatar_url?: string | null;
                                             /** CoachBadge */
                                             coach_badge?: {
@@ -64918,7 +66298,10 @@ export interface operations {
                                                 /** @description Owns an independent coach's practice */
                                                 independent: boolean;
                                             } | null;
-                                            /** Format: uuid */
+                                            /**
+                                             * Format: uuid
+                                             * @description The nil UUID for an `anonymous` author
+                                             */
                                             id: string;
                                             nickname?: string | null;
                                         }[] | null;
@@ -64951,6 +66334,8 @@ export interface operations {
                                              * @description The person hosting their own event
                                              */
                                             person?: {
+                                                /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                                anonymous?: boolean;
                                                 avatar_url?: string | null;
                                                 /** CoachBadge */
                                                 coach_badge?: {
@@ -64959,7 +66344,10 @@ export interface operations {
                                                     /** @description Owns an independent coach's practice */
                                                     independent: boolean;
                                                 } | null;
-                                                /** Format: uuid */
+                                                /**
+                                                 * Format: uuid
+                                                 * @description The nil UUID for an `anonymous` author
+                                                 */
                                                 id: string;
                                                 nickname?: string | null;
                                             } | null;
@@ -64974,6 +66362,8 @@ export interface operations {
                                             host?: boolean;
                                             /** CommunityAuthor */
                                             inviter: {
+                                                /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                                anonymous?: boolean;
                                                 avatar_url?: string | null;
                                                 /** CoachBadge */
                                                 coach_badge?: {
@@ -64982,7 +66372,10 @@ export interface operations {
                                                     /** @description Owns an independent coach's practice */
                                                     independent: boolean;
                                                 } | null;
-                                                /** Format: uuid */
+                                                /**
+                                                 * Format: uuid
+                                                 * @description The nil UUID for an `anonymous` author
+                                                 */
                                                 id: string;
                                                 nickname?: string | null;
                                             };
@@ -65095,6 +66488,8 @@ export interface operations {
                                         audience: "club_channel" | "followers" | "public";
                                         /** CommunityAuthor */
                                         author: {
+                                            /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                            anonymous?: boolean;
                                             avatar_url?: string | null;
                                             /** CoachBadge */
                                             coach_badge?: {
@@ -65103,7 +66498,10 @@ export interface operations {
                                                 /** @description Owns an independent coach's practice */
                                                 independent: boolean;
                                             } | null;
-                                            /** Format: uuid */
+                                            /**
+                                             * Format: uuid
+                                             * @description The nil UUID for an `anonymous` author
+                                             */
                                             id: string;
                                             nickname?: string | null;
                                         };
@@ -65184,6 +66582,8 @@ export interface operations {
                                             ends_at: string;
                                             /** @description Who's going, for people who can see the club (a preview in lists, everyone on the event page); null for everyone else, who see going_count */
                                             goers?: {
+                                                /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                                anonymous?: boolean;
                                                 avatar_url?: string | null;
                                                 /** CoachBadge */
                                                 coach_badge?: {
@@ -65192,7 +66592,10 @@ export interface operations {
                                                     /** @description Owns an independent coach's practice */
                                                     independent: boolean;
                                                 } | null;
-                                                /** Format: uuid */
+                                                /**
+                                                 * Format: uuid
+                                                 * @description The nil UUID for an `anonymous` author
+                                                 */
                                                 id: string;
                                                 nickname?: string | null;
                                             }[] | null;
@@ -65225,6 +66628,8 @@ export interface operations {
                                                  * @description The person hosting their own event
                                                  */
                                                 person?: {
+                                                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                                    anonymous?: boolean;
                                                     avatar_url?: string | null;
                                                     /** CoachBadge */
                                                     coach_badge?: {
@@ -65233,7 +66638,10 @@ export interface operations {
                                                         /** @description Owns an independent coach's practice */
                                                         independent: boolean;
                                                     } | null;
-                                                    /** Format: uuid */
+                                                    /**
+                                                     * Format: uuid
+                                                     * @description The nil UUID for an `anonymous` author
+                                                     */
                                                     id: string;
                                                     nickname?: string | null;
                                                 } | null;
@@ -65248,6 +66656,8 @@ export interface operations {
                                                 host?: boolean;
                                                 /** CommunityAuthor */
                                                 inviter: {
+                                                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                                    anonymous?: boolean;
                                                     avatar_url?: string | null;
                                                     /** CoachBadge */
                                                     coach_badge?: {
@@ -65256,7 +66666,10 @@ export interface operations {
                                                         /** @description Owns an independent coach's practice */
                                                         independent: boolean;
                                                     } | null;
-                                                    /** Format: uuid */
+                                                    /**
+                                                     * Format: uuid
+                                                     * @description The nil UUID for an `anonymous` author
+                                                     */
                                                     id: string;
                                                     nickname?: string | null;
                                                 };
@@ -65586,6 +66999,8 @@ export interface operations {
                                 ends_at: string;
                                 /** @description Who's going, for people who can see the club (a preview in lists, everyone on the event page); null for everyone else, who see going_count */
                                 goers?: {
+                                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                    anonymous?: boolean;
                                     avatar_url?: string | null;
                                     /** CoachBadge */
                                     coach_badge?: {
@@ -65594,7 +67009,10 @@ export interface operations {
                                         /** @description Owns an independent coach's practice */
                                         independent: boolean;
                                     } | null;
-                                    /** Format: uuid */
+                                    /**
+                                     * Format: uuid
+                                     * @description The nil UUID for an `anonymous` author
+                                     */
                                     id: string;
                                     nickname?: string | null;
                                 }[] | null;
@@ -65627,6 +67045,8 @@ export interface operations {
                                      * @description The person hosting their own event
                                      */
                                     person?: {
+                                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                        anonymous?: boolean;
                                         avatar_url?: string | null;
                                         /** CoachBadge */
                                         coach_badge?: {
@@ -65635,7 +67055,10 @@ export interface operations {
                                             /** @description Owns an independent coach's practice */
                                             independent: boolean;
                                         } | null;
-                                        /** Format: uuid */
+                                        /**
+                                         * Format: uuid
+                                         * @description The nil UUID for an `anonymous` author
+                                         */
                                         id: string;
                                         nickname?: string | null;
                                     } | null;
@@ -65650,6 +67073,8 @@ export interface operations {
                                     host?: boolean;
                                     /** CommunityAuthor */
                                     inviter: {
+                                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                        anonymous?: boolean;
                                         avatar_url?: string | null;
                                         /** CoachBadge */
                                         coach_badge?: {
@@ -65658,7 +67083,10 @@ export interface operations {
                                             /** @description Owns an independent coach's practice */
                                             independent: boolean;
                                         } | null;
-                                        /** Format: uuid */
+                                        /**
+                                         * Format: uuid
+                                         * @description The nil UUID for an `anonymous` author
+                                         */
                                         id: string;
                                         nickname?: string | null;
                                     };
@@ -65798,6 +67226,8 @@ export interface operations {
                                 members?: {
                                     /** CommunityAuthor */
                                     person: {
+                                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                        anonymous?: boolean;
                                         avatar_url?: string | null;
                                         /** CoachBadge */
                                         coach_badge?: {
@@ -65806,7 +67236,10 @@ export interface operations {
                                             /** @description Owns an independent coach's practice */
                                             independent: boolean;
                                         } | null;
-                                        /** Format: uuid */
+                                        /**
+                                         * Format: uuid
+                                         * @description The nil UUID for an `anonymous` author
+                                         */
                                         id: string;
                                         nickname?: string | null;
                                     };
@@ -65822,6 +67255,8 @@ export interface operations {
                                 requests?: {
                                     /** CommunityAuthor */
                                     person: {
+                                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                        anonymous?: boolean;
                                         avatar_url?: string | null;
                                         /** CoachBadge */
                                         coach_badge?: {
@@ -65830,7 +67265,10 @@ export interface operations {
                                             /** @description Owns an independent coach's practice */
                                             independent: boolean;
                                         } | null;
-                                        /** Format: uuid */
+                                        /**
+                                         * Format: uuid
+                                         * @description The nil UUID for an `anonymous` author
+                                         */
                                         id: string;
                                         nickname?: string | null;
                                     };
@@ -65862,6 +67300,8 @@ export interface operations {
                                 audience: "club_channel" | "followers" | "public";
                                 /** CommunityAuthor */
                                 author: {
+                                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                    anonymous?: boolean;
                                     avatar_url?: string | null;
                                     /** CoachBadge */
                                     coach_badge?: {
@@ -65870,7 +67310,10 @@ export interface operations {
                                         /** @description Owns an independent coach's practice */
                                         independent: boolean;
                                     } | null;
-                                    /** Format: uuid */
+                                    /**
+                                     * Format: uuid
+                                     * @description The nil UUID for an `anonymous` author
+                                     */
                                     id: string;
                                     nickname?: string | null;
                                 };
@@ -65951,6 +67394,8 @@ export interface operations {
                                     ends_at: string;
                                     /** @description Who's going, for people who can see the club (a preview in lists, everyone on the event page); null for everyone else, who see going_count */
                                     goers?: {
+                                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                        anonymous?: boolean;
                                         avatar_url?: string | null;
                                         /** CoachBadge */
                                         coach_badge?: {
@@ -65959,7 +67404,10 @@ export interface operations {
                                             /** @description Owns an independent coach's practice */
                                             independent: boolean;
                                         } | null;
-                                        /** Format: uuid */
+                                        /**
+                                         * Format: uuid
+                                         * @description The nil UUID for an `anonymous` author
+                                         */
                                         id: string;
                                         nickname?: string | null;
                                     }[] | null;
@@ -65992,6 +67440,8 @@ export interface operations {
                                          * @description The person hosting their own event
                                          */
                                         person?: {
+                                            /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                            anonymous?: boolean;
                                             avatar_url?: string | null;
                                             /** CoachBadge */
                                             coach_badge?: {
@@ -66000,7 +67450,10 @@ export interface operations {
                                                 /** @description Owns an independent coach's practice */
                                                 independent: boolean;
                                             } | null;
-                                            /** Format: uuid */
+                                            /**
+                                             * Format: uuid
+                                             * @description The nil UUID for an `anonymous` author
+                                             */
                                             id: string;
                                             nickname?: string | null;
                                         } | null;
@@ -66015,6 +67468,8 @@ export interface operations {
                                         host?: boolean;
                                         /** CommunityAuthor */
                                         inviter: {
+                                            /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                            anonymous?: boolean;
                                             avatar_url?: string | null;
                                             /** CoachBadge */
                                             coach_badge?: {
@@ -66023,7 +67478,10 @@ export interface operations {
                                                 /** @description Owns an independent coach's practice */
                                                 independent: boolean;
                                             } | null;
-                                            /** Format: uuid */
+                                            /**
+                                             * Format: uuid
+                                             * @description The nil UUID for an `anonymous` author
+                                             */
                                             id: string;
                                             nickname?: string | null;
                                         };
@@ -69239,6 +70697,8 @@ export interface operations {
                             ends_at: string;
                             /** @description Who's going, for people who can see the club (a preview in lists, everyone on the event page); null for everyone else, who see going_count */
                             goers?: {
+                                /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                anonymous?: boolean;
                                 avatar_url?: string | null;
                                 /** CoachBadge */
                                 coach_badge?: {
@@ -69247,7 +70707,10 @@ export interface operations {
                                     /** @description Owns an independent coach's practice */
                                     independent: boolean;
                                 } | null;
-                                /** Format: uuid */
+                                /**
+                                 * Format: uuid
+                                 * @description The nil UUID for an `anonymous` author
+                                 */
                                 id: string;
                                 nickname?: string | null;
                             }[] | null;
@@ -69280,6 +70743,8 @@ export interface operations {
                                  * @description The person hosting their own event
                                  */
                                 person?: {
+                                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                    anonymous?: boolean;
                                     avatar_url?: string | null;
                                     /** CoachBadge */
                                     coach_badge?: {
@@ -69288,7 +70753,10 @@ export interface operations {
                                         /** @description Owns an independent coach's practice */
                                         independent: boolean;
                                     } | null;
-                                    /** Format: uuid */
+                                    /**
+                                     * Format: uuid
+                                     * @description The nil UUID for an `anonymous` author
+                                     */
                                     id: string;
                                     nickname?: string | null;
                                 } | null;
@@ -69303,6 +70771,8 @@ export interface operations {
                                 host?: boolean;
                                 /** CommunityAuthor */
                                 inviter: {
+                                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                    anonymous?: boolean;
                                     avatar_url?: string | null;
                                     /** CoachBadge */
                                     coach_badge?: {
@@ -69311,7 +70781,10 @@ export interface operations {
                                         /** @description Owns an independent coach's practice */
                                         independent: boolean;
                                     } | null;
-                                    /** Format: uuid */
+                                    /**
+                                     * Format: uuid
+                                     * @description The nil UUID for an `anonymous` author
+                                     */
                                     id: string;
                                     nickname?: string | null;
                                 };
@@ -69799,6 +71272,8 @@ export interface operations {
                             audience: "club_channel" | "followers" | "public";
                             /** CommunityAuthor */
                             author: {
+                                /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                anonymous?: boolean;
                                 avatar_url?: string | null;
                                 /** CoachBadge */
                                 coach_badge?: {
@@ -69807,7 +71282,10 @@ export interface operations {
                                     /** @description Owns an independent coach's practice */
                                     independent: boolean;
                                 } | null;
-                                /** Format: uuid */
+                                /**
+                                 * Format: uuid
+                                 * @description The nil UUID for an `anonymous` author
+                                 */
                                 id: string;
                                 nickname?: string | null;
                             };
@@ -69888,6 +71366,8 @@ export interface operations {
                                 ends_at: string;
                                 /** @description Who's going, for people who can see the club (a preview in lists, everyone on the event page); null for everyone else, who see going_count */
                                 goers?: {
+                                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                    anonymous?: boolean;
                                     avatar_url?: string | null;
                                     /** CoachBadge */
                                     coach_badge?: {
@@ -69896,7 +71376,10 @@ export interface operations {
                                         /** @description Owns an independent coach's practice */
                                         independent: boolean;
                                     } | null;
-                                    /** Format: uuid */
+                                    /**
+                                     * Format: uuid
+                                     * @description The nil UUID for an `anonymous` author
+                                     */
                                     id: string;
                                     nickname?: string | null;
                                 }[] | null;
@@ -69929,6 +71412,8 @@ export interface operations {
                                      * @description The person hosting their own event
                                      */
                                     person?: {
+                                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                        anonymous?: boolean;
                                         avatar_url?: string | null;
                                         /** CoachBadge */
                                         coach_badge?: {
@@ -69937,7 +71422,10 @@ export interface operations {
                                             /** @description Owns an independent coach's practice */
                                             independent: boolean;
                                         } | null;
-                                        /** Format: uuid */
+                                        /**
+                                         * Format: uuid
+                                         * @description The nil UUID for an `anonymous` author
+                                         */
                                         id: string;
                                         nickname?: string | null;
                                     } | null;
@@ -69952,6 +71440,8 @@ export interface operations {
                                     host?: boolean;
                                     /** CommunityAuthor */
                                     inviter: {
+                                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                        anonymous?: boolean;
                                         avatar_url?: string | null;
                                         /** CoachBadge */
                                         coach_badge?: {
@@ -69960,7 +71450,10 @@ export interface operations {
                                             /** @description Owns an independent coach's practice */
                                             independent: boolean;
                                         } | null;
-                                        /** Format: uuid */
+                                        /**
+                                         * Format: uuid
+                                         * @description The nil UUID for an `anonymous` author
+                                         */
                                         id: string;
                                         nickname?: string | null;
                                     };
@@ -74040,6 +75533,8 @@ export interface operations {
                             audience: "club_channel" | "followers" | "public";
                             /** CommunityAuthor */
                             author: {
+                                /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                anonymous?: boolean;
                                 avatar_url?: string | null;
                                 /** CoachBadge */
                                 coach_badge?: {
@@ -74048,7 +75543,10 @@ export interface operations {
                                     /** @description Owns an independent coach's practice */
                                     independent: boolean;
                                 } | null;
-                                /** Format: uuid */
+                                /**
+                                 * Format: uuid
+                                 * @description The nil UUID for an `anonymous` author
+                                 */
                                 id: string;
                                 nickname?: string | null;
                             };
@@ -74129,6 +75627,8 @@ export interface operations {
                                 ends_at: string;
                                 /** @description Who's going, for people who can see the club (a preview in lists, everyone on the event page); null for everyone else, who see going_count */
                                 goers?: {
+                                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                    anonymous?: boolean;
                                     avatar_url?: string | null;
                                     /** CoachBadge */
                                     coach_badge?: {
@@ -74137,7 +75637,10 @@ export interface operations {
                                         /** @description Owns an independent coach's practice */
                                         independent: boolean;
                                     } | null;
-                                    /** Format: uuid */
+                                    /**
+                                     * Format: uuid
+                                     * @description The nil UUID for an `anonymous` author
+                                     */
                                     id: string;
                                     nickname?: string | null;
                                 }[] | null;
@@ -74170,6 +75673,8 @@ export interface operations {
                                      * @description The person hosting their own event
                                      */
                                     person?: {
+                                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                        anonymous?: boolean;
                                         avatar_url?: string | null;
                                         /** CoachBadge */
                                         coach_badge?: {
@@ -74178,7 +75683,10 @@ export interface operations {
                                             /** @description Owns an independent coach's practice */
                                             independent: boolean;
                                         } | null;
-                                        /** Format: uuid */
+                                        /**
+                                         * Format: uuid
+                                         * @description The nil UUID for an `anonymous` author
+                                         */
                                         id: string;
                                         nickname?: string | null;
                                     } | null;
@@ -74193,6 +75701,8 @@ export interface operations {
                                     host?: boolean;
                                     /** CommunityAuthor */
                                     inviter: {
+                                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                        anonymous?: boolean;
                                         avatar_url?: string | null;
                                         /** CoachBadge */
                                         coach_badge?: {
@@ -74201,7 +75711,10 @@ export interface operations {
                                             /** @description Owns an independent coach's practice */
                                             independent: boolean;
                                         } | null;
-                                        /** Format: uuid */
+                                        /**
+                                         * Format: uuid
+                                         * @description The nil UUID for an `anonymous` author
+                                         */
                                         id: string;
                                         nickname?: string | null;
                                     };
@@ -76276,6 +77789,8 @@ export interface operations {
                                 write_policy: "staff" | "members" | "participants" | "system_and_members";
                             }[];
                             description?: string | null;
+                            /** @description ADR-1040: people outside the club may be tagged in its posts */
+                            guest_mentions?: boolean;
                             /** Format: uuid */
                             id: string;
                             join_policy?: string;
@@ -76412,6 +77927,8 @@ export interface operations {
                             ends_at: string;
                             /** @description Who's going, for people who can see the club (a preview in lists, everyone on the event page); null for everyone else, who see going_count */
                             goers?: {
+                                /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                anonymous?: boolean;
                                 avatar_url?: string | null;
                                 /** CoachBadge */
                                 coach_badge?: {
@@ -76420,7 +77937,10 @@ export interface operations {
                                     /** @description Owns an independent coach's practice */
                                     independent: boolean;
                                 } | null;
-                                /** Format: uuid */
+                                /**
+                                 * Format: uuid
+                                 * @description The nil UUID for an `anonymous` author
+                                 */
                                 id: string;
                                 nickname?: string | null;
                             }[] | null;
@@ -76453,6 +77973,8 @@ export interface operations {
                                  * @description The person hosting their own event
                                  */
                                 person?: {
+                                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                    anonymous?: boolean;
                                     avatar_url?: string | null;
                                     /** CoachBadge */
                                     coach_badge?: {
@@ -76461,7 +77983,10 @@ export interface operations {
                                         /** @description Owns an independent coach's practice */
                                         independent: boolean;
                                     } | null;
-                                    /** Format: uuid */
+                                    /**
+                                     * Format: uuid
+                                     * @description The nil UUID for an `anonymous` author
+                                     */
                                     id: string;
                                     nickname?: string | null;
                                 } | null;
@@ -76476,6 +78001,8 @@ export interface operations {
                                 host?: boolean;
                                 /** CommunityAuthor */
                                 inviter: {
+                                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                    anonymous?: boolean;
                                     avatar_url?: string | null;
                                     /** CoachBadge */
                                     coach_badge?: {
@@ -76484,7 +78011,10 @@ export interface operations {
                                         /** @description Owns an independent coach's practice */
                                         independent: boolean;
                                     } | null;
-                                    /** Format: uuid */
+                                    /**
+                                     * Format: uuid
+                                     * @description The nil UUID for an `anonymous` author
+                                     */
                                     id: string;
                                     nickname?: string | null;
                                 };
@@ -76707,6 +78237,8 @@ export interface operations {
                             ends_at: string;
                             /** @description Who's going, for people who can see the club (a preview in lists, everyone on the event page); null for everyone else, who see going_count */
                             goers?: {
+                                /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                anonymous?: boolean;
                                 avatar_url?: string | null;
                                 /** CoachBadge */
                                 coach_badge?: {
@@ -76715,7 +78247,10 @@ export interface operations {
                                     /** @description Owns an independent coach's practice */
                                     independent: boolean;
                                 } | null;
-                                /** Format: uuid */
+                                /**
+                                 * Format: uuid
+                                 * @description The nil UUID for an `anonymous` author
+                                 */
                                 id: string;
                                 nickname?: string | null;
                             }[] | null;
@@ -76748,6 +78283,8 @@ export interface operations {
                                  * @description The person hosting their own event
                                  */
                                 person?: {
+                                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                    anonymous?: boolean;
                                     avatar_url?: string | null;
                                     /** CoachBadge */
                                     coach_badge?: {
@@ -76756,7 +78293,10 @@ export interface operations {
                                         /** @description Owns an independent coach's practice */
                                         independent: boolean;
                                     } | null;
-                                    /** Format: uuid */
+                                    /**
+                                     * Format: uuid
+                                     * @description The nil UUID for an `anonymous` author
+                                     */
                                     id: string;
                                     nickname?: string | null;
                                 } | null;
@@ -76771,6 +78311,8 @@ export interface operations {
                                 host?: boolean;
                                 /** CommunityAuthor */
                                 inviter: {
+                                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                    anonymous?: boolean;
                                     avatar_url?: string | null;
                                     /** CoachBadge */
                                     coach_badge?: {
@@ -76779,7 +78321,10 @@ export interface operations {
                                         /** @description Owns an independent coach's practice */
                                         independent: boolean;
                                     } | null;
-                                    /** Format: uuid */
+                                    /**
+                                     * Format: uuid
+                                     * @description The nil UUID for an `anonymous` author
+                                     */
                                     id: string;
                                     nickname?: string | null;
                                 };
@@ -76966,6 +78511,8 @@ export interface operations {
                             members?: {
                                 /** CommunityAuthor */
                                 person: {
+                                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                    anonymous?: boolean;
                                     avatar_url?: string | null;
                                     /** CoachBadge */
                                     coach_badge?: {
@@ -76974,7 +78521,10 @@ export interface operations {
                                         /** @description Owns an independent coach's practice */
                                         independent: boolean;
                                     } | null;
-                                    /** Format: uuid */
+                                    /**
+                                     * Format: uuid
+                                     * @description The nil UUID for an `anonymous` author
+                                     */
                                     id: string;
                                     nickname?: string | null;
                                 };
@@ -76990,6 +78540,8 @@ export interface operations {
                             requests?: {
                                 /** CommunityAuthor */
                                 person: {
+                                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                    anonymous?: boolean;
                                     avatar_url?: string | null;
                                     /** CoachBadge */
                                     coach_badge?: {
@@ -76998,7 +78550,10 @@ export interface operations {
                                         /** @description Owns an independent coach's practice */
                                         independent: boolean;
                                     } | null;
-                                    /** Format: uuid */
+                                    /**
+                                     * Format: uuid
+                                     * @description The nil UUID for an `anonymous` author
+                                     */
                                     id: string;
                                     nickname?: string | null;
                                 };
@@ -77037,6 +78592,8 @@ export interface operations {
                             members?: {
                                 /** CommunityAuthor */
                                 person: {
+                                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                    anonymous?: boolean;
                                     avatar_url?: string | null;
                                     /** CoachBadge */
                                     coach_badge?: {
@@ -77045,7 +78602,10 @@ export interface operations {
                                         /** @description Owns an independent coach's practice */
                                         independent: boolean;
                                     } | null;
-                                    /** Format: uuid */
+                                    /**
+                                     * Format: uuid
+                                     * @description The nil UUID for an `anonymous` author
+                                     */
                                     id: string;
                                     nickname?: string | null;
                                 };
@@ -77137,6 +78697,8 @@ export interface operations {
                             ends_at: string;
                             /** @description Who's going, for people who can see the club (a preview in lists, everyone on the event page); null for everyone else, who see going_count */
                             goers?: {
+                                /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                anonymous?: boolean;
                                 avatar_url?: string | null;
                                 /** CoachBadge */
                                 coach_badge?: {
@@ -77145,7 +78707,10 @@ export interface operations {
                                     /** @description Owns an independent coach's practice */
                                     independent: boolean;
                                 } | null;
-                                /** Format: uuid */
+                                /**
+                                 * Format: uuid
+                                 * @description The nil UUID for an `anonymous` author
+                                 */
                                 id: string;
                                 nickname?: string | null;
                             }[] | null;
@@ -77178,6 +78743,8 @@ export interface operations {
                                  * @description The person hosting their own event
                                  */
                                 person?: {
+                                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                    anonymous?: boolean;
                                     avatar_url?: string | null;
                                     /** CoachBadge */
                                     coach_badge?: {
@@ -77186,7 +78753,10 @@ export interface operations {
                                         /** @description Owns an independent coach's practice */
                                         independent: boolean;
                                     } | null;
-                                    /** Format: uuid */
+                                    /**
+                                     * Format: uuid
+                                     * @description The nil UUID for an `anonymous` author
+                                     */
                                     id: string;
                                     nickname?: string | null;
                                 } | null;
@@ -77201,6 +78771,8 @@ export interface operations {
                                 host?: boolean;
                                 /** CommunityAuthor */
                                 inviter: {
+                                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                    anonymous?: boolean;
                                     avatar_url?: string | null;
                                     /** CoachBadge */
                                     coach_badge?: {
@@ -77209,7 +78781,10 @@ export interface operations {
                                         /** @description Owns an independent coach's practice */
                                         independent: boolean;
                                     } | null;
-                                    /** Format: uuid */
+                                    /**
+                                     * Format: uuid
+                                     * @description The nil UUID for an `anonymous` author
+                                     */
                                     id: string;
                                     nickname?: string | null;
                                 };
@@ -77354,6 +78929,8 @@ export interface operations {
                             audience: "club_channel" | "followers" | "public";
                             /** CommunityAuthor */
                             author: {
+                                /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                anonymous?: boolean;
                                 avatar_url?: string | null;
                                 /** CoachBadge */
                                 coach_badge?: {
@@ -77362,7 +78939,10 @@ export interface operations {
                                     /** @description Owns an independent coach's practice */
                                     independent: boolean;
                                 } | null;
-                                /** Format: uuid */
+                                /**
+                                 * Format: uuid
+                                 * @description The nil UUID for an `anonymous` author
+                                 */
                                 id: string;
                                 nickname?: string | null;
                             };
@@ -77443,6 +79023,8 @@ export interface operations {
                                 ends_at: string;
                                 /** @description Who's going, for people who can see the club (a preview in lists, everyone on the event page); null for everyone else, who see going_count */
                                 goers?: {
+                                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                    anonymous?: boolean;
                                     avatar_url?: string | null;
                                     /** CoachBadge */
                                     coach_badge?: {
@@ -77451,7 +79033,10 @@ export interface operations {
                                         /** @description Owns an independent coach's practice */
                                         independent: boolean;
                                     } | null;
-                                    /** Format: uuid */
+                                    /**
+                                     * Format: uuid
+                                     * @description The nil UUID for an `anonymous` author
+                                     */
                                     id: string;
                                     nickname?: string | null;
                                 }[] | null;
@@ -77484,6 +79069,8 @@ export interface operations {
                                      * @description The person hosting their own event
                                      */
                                     person?: {
+                                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                        anonymous?: boolean;
                                         avatar_url?: string | null;
                                         /** CoachBadge */
                                         coach_badge?: {
@@ -77492,7 +79079,10 @@ export interface operations {
                                             /** @description Owns an independent coach's practice */
                                             independent: boolean;
                                         } | null;
-                                        /** Format: uuid */
+                                        /**
+                                         * Format: uuid
+                                         * @description The nil UUID for an `anonymous` author
+                                         */
                                         id: string;
                                         nickname?: string | null;
                                     } | null;
@@ -77507,6 +79097,8 @@ export interface operations {
                                     host?: boolean;
                                     /** CommunityAuthor */
                                     inviter: {
+                                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                        anonymous?: boolean;
                                         avatar_url?: string | null;
                                         /** CoachBadge */
                                         coach_badge?: {
@@ -77515,7 +79107,430 @@ export interface operations {
                                             /** @description Owns an independent coach's practice */
                                             independent: boolean;
                                         } | null;
+                                        /**
+                                         * Format: uuid
+                                         * @description The nil UUID for an `anonymous` author
+                                         */
+                                        id: string;
+                                        nickname?: string | null;
+                                    };
+                                    /** @enum {string|null} */
+                                    reason?: "guests_not_allowed" | "inviter_not_going" | "guest_limit_reached" | "event_cancelled" | "event_started" | null;
+                                    usable: boolean;
+                                } | null;
+                                /** @description What each @token in the description stands for today (ADR-1040) */
+                                mentions?: {
+                                    avatar_url?: string | null;
+                                    /** @description `@class`: its class */
+                                    class_name?: string | null;
+                                    handle?: string | null;
+                                    href?: string | null;
+                                    id?: string | null;
+                                    /** @enum {string} */
+                                    kind: "user" | "organization" | "special";
+                                    /** @description `@class`: its start on the box's clock (HH:MM) */
+                                    local_time?: string | null;
+                                    name?: string | null;
+                                    removed: boolean;
+                                    /**
+                                     * Format: date-time
+                                     * @description `@class`: when its class starts
+                                     */
+                                    starts_at?: string | null;
+                                    token: string;
+                                }[];
+                                /**
+                                 * CommunityEventMine
+                                 * @description Where you stand; null if not on it
+                                 */
+                                my?: {
+                                    /** Format: uuid */
+                                    invited_by_id?: string | null;
+                                    late_cancel: boolean;
+                                    paid: boolean;
+                                    /** @enum {string} */
+                                    source: "member" | "open" | "guest";
+                                    /** @enum {string} */
+                                    status: "going" | "waitlisted" | "cancelled";
+                                } | null;
+                                open_to_non_members: boolean;
+                                /** Format: uuid */
+                                organization_id: string;
+                                /** CommunityEventPlace */
+                                place: {
+                                    address: string | null;
+                                    city?: string | null;
+                                    latitude: number | null;
+                                    /**
+                                     * Format: uuid
+                                     * @description One of the box's locations, or null
+                                     */
+                                    location_id: string | null;
+                                    longitude: number | null;
+                                    name: string | null;
+                                    neighbourhood?: string | null;
+                                };
+                                /**
+                                 * Format: uuid
+                                 * @description Its card in the club feed
+                                 */
+                                post_id?: string | null;
+                                /** @description 0: free; otherwise paid at the box */
+                                price_cents: number;
+                                /**
+                                 * Format: uuid
+                                 * @description Shared by every week of a weekly event
+                                 */
+                                series_id?: string | null;
+                                /** @description ADR-385: the organiser's SMS switch for this event */
+                                sms_enabled: boolean;
+                                /** @description ADR-385: «Θα έρθω» may ask for SMS (the organiser sends SMS and this event's switch is on) */
+                                sms_offered: boolean;
+                                /** @description Null: no limit */
+                                spots_left?: number | null;
+                                /** Format: date-time */
+                                starts_at: string;
+                                /** @description ADR-179: the zone the event is planned in (its own when it happens away, else its gym's); times show on this clock */
+                                time_zone: string;
+                                /** @description The event or its gym has a confirmed zone (false: a guess, organisers are nudged) */
+                                time_zone_confirmed?: boolean;
+                                title: string;
+                                waitlist_count: number;
+                            } | null;
+                            hidden: boolean;
+                            /** Format: uuid */
+                            id: string;
+                            /** Format: date-time */
+                            inserted_at: string;
+                            kudos_by_me: boolean;
+                            kudos_count: number;
+                            /** @description Up to ten photos or one video, in order (ADR-157) */
+                            media: {
+                                alt_text?: string | null;
+                                duration_ms?: number | null;
+                                feed_url?: string | null;
+                                full_url?: string | null;
+                                height?: number | null;
+                                /** Format: uuid */
+                                id: string;
+                                /** @enum {string} */
+                                kind: "image" | "video";
+                                placeholder?: string | null;
+                                /** @enum {string} */
+                                status: "pending" | "processing" | "ready" | "rejected" | "missing";
+                                thumb_url?: string | null;
+                                video_url?: string | null;
+                                width?: number | null;
+                            }[];
+                            /**
+                             * @description ready for everyone; otherwise only the author (and moderators) get the post: processing («επεξεργάζεται») or failed
+                             * @enum {string}
+                             */
+                            media_status: "ready" | "processing" | "failed";
+                            /** @description What each @token in the body stands for today (ADR-1040); empty without tokens */
+                            mentions?: {
+                                avatar_url?: string | null;
+                                /** @description `@class`: its class */
+                                class_name?: string | null;
+                                handle?: string | null;
+                                href?: string | null;
+                                id?: string | null;
+                                /** @enum {string} */
+                                kind: "user" | "organization" | "special";
+                                /** @description `@class`: its start on the box's clock (HH:MM) */
+                                local_time?: string | null;
+                                name?: string | null;
+                                removed: boolean;
+                                /**
+                                 * Format: date-time
+                                 * @description `@class`: when its class starts
+                                 */
+                                starts_at?: string | null;
+                                token: string;
+                            }[];
+                            /** @enum {string} */
+                            origin: "club" | "profile";
+                            pinned: boolean;
+                            /**
+                             * ShopProductCard
+                             * @description The promoted product as the reader can buy it now (attachment_type product, ADR-190)
+                             */
+                            product?: {
+                                /** @enum {string|null} */
+                                availability?: "in_stock" | "low" | null;
+                                /** @description The in-app product route; an order placed from it sends these params as its attribution */
+                                buy_link?: {
+                                    params?: {
+                                        promotion_code?: string;
+                                        source?: string;
                                         /** Format: uuid */
+                                        source_ref_id?: string;
+                                    };
+                                    path?: string;
+                                    /** Format: uuid */
+                                    product_id?: string;
+                                    url?: string;
+                                } | null;
+                                currency?: string | null;
+                                max_price_cents?: number | null;
+                                media_ids?: string[];
+                                price_cents?: number | null;
+                                /** Format: uuid */
+                                product_id: string;
+                                promotion?: {
+                                    code?: string;
+                                    discount_cents?: number | null;
+                                    discount_percent?: number | null;
+                                    /** Format: date-time */
+                                    ends_at?: string | null;
+                                } | null;
+                                promotion_price_cents?: number | null;
+                                /** @enum {string} */
+                                status: "available" | "sold_out" | "members_only" | "unavailable";
+                                title?: string | null;
+                            } | null;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    "PaleeWeb.ClubPostController.show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Post */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description For a guest: what the club already shows publicly */
+                        club: {
+                            box?: {
+                                logo_url?: string | null;
+                                name: string;
+                                /** Format: uuid */
+                                organization_id: string;
+                                provider_kind?: string | null;
+                                slug: string;
+                            } | null;
+                            description?: string | null;
+                            /** Format: uuid */
+                            id: string;
+                            join_policy?: string | null;
+                            kind: string;
+                            name: string;
+                        } | null;
+                        /** @description You read it because you were tagged in it, from outside the club (30 days) */
+                        guest: boolean;
+                        /**
+                         * CommunityPost
+                         * @description A club post (origin club: club and channel set; channel null on a box's public post seen from outside the club) or a profile post (origin profile: no club)
+                         */
+                        post: {
+                            /** @description What the attached journal entry showed when it was shared: title, workout_type, scale_level_slug, occurred_at, duration_seconds, section_scores; for a PR title, score, unit, occurred_on */
+                            attachment?: {
+                                [key: string]: unknown;
+                            } | null;
+                            /** Format: uuid */
+                            attachment_id?: string | null;
+                            /** @enum {string|null} */
+                            attachment_type?: "training_log_entry" | "workout_execution" | "pr" | "event" | "product" | null;
+                            /** @enum {string} */
+                            audience: "club_channel" | "followers" | "public";
+                            /** CommunityAuthor */
+                            author: {
+                                /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                anonymous?: boolean;
+                                avatar_url?: string | null;
+                                /** CoachBadge */
+                                coach_badge?: {
+                                    /** @description Names of the published boxes they coach at */
+                                    coach_at: string[];
+                                    /** @description Owns an independent coach's practice */
+                                    independent: boolean;
+                                } | null;
+                                /**
+                                 * Format: uuid
+                                 * @description The nil UUID for an `anonymous` author
+                                 */
+                                id: string;
+                                nickname?: string | null;
+                            };
+                            body?: string | null;
+                            can_delete: boolean;
+                            can_moderate: boolean;
+                            can_pin: boolean;
+                            can_report?: boolean;
+                            channel: {
+                                /** Format: uuid */
+                                id: string;
+                                kind?: string | null;
+                                name?: string | null;
+                            } | null;
+                            club: {
+                                /** Format: uuid */
+                                id: string;
+                                kind?: string;
+                                logo_url?: string | null;
+                                name: string;
+                                organization_slug?: string | null;
+                                primary_color?: string | null;
+                            } | null;
+                            comment_count: number;
+                            /**
+                             * CommunityPostEvent
+                             * @description The event as you see it now, when the post is an event card (attachment_type event)
+                             */
+                            event?: {
+                                /**
+                                 * @description ADR-185: who it is for: a member group only, the club (and its co-hosts), or open to everyone
+                                 * @enum {string}
+                                 */
+                                audience: "group" | "club" | "open";
+                                /** CommunityEventBox */
+                                box: {
+                                    logo_url?: string | null;
+                                    name?: string | null;
+                                    slug?: string | null;
+                                };
+                                /** @description You run events at this box */
+                                can_manage: boolean;
+                                can_rsvp: boolean;
+                                cancel_reason?: string | null;
+                                cancelled: boolean;
+                                /** Format: date-time */
+                                cancelled_at?: string | null;
+                                /** @description Null: no limit */
+                                capacity?: number | null;
+                                /**
+                                 * Format: uuid
+                                 * @description The member group this event belongs to; null for a club event
+                                 */
+                                channel_id?: string | null;
+                                /** CommunityEventClub */
+                                club: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    kind?: string | null;
+                                    name?: string | null;
+                                };
+                                /** Format: uuid */
+                                club_id: string;
+                                /** @description ADR-185: boxes that co-host it (accepted) */
+                                cohosts: {
+                                    logo_url?: string | null;
+                                    name?: string | null;
+                                    /** Format: uuid */
+                                    organization_id: string;
+                                    slug?: string | null;
+                                }[];
+                                /** Format: uuid */
+                                cover_media_id?: string | null;
+                                cover_url?: string | null;
+                                currency: string;
+                                description?: string | null;
+                                /** Format: date-time */
+                                ends_at: string;
+                                /** @description Who's going, for people who can see the club (a preview in lists, everyone on the event page); null for everyone else, who see going_count */
+                                goers?: {
+                                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                    anonymous?: boolean;
+                                    avatar_url?: string | null;
+                                    /** CoachBadge */
+                                    coach_badge?: {
+                                        /** @description Names of the published boxes they coach at */
+                                        coach_at: string[];
+                                        /** @description Owns an independent coach's practice */
+                                        independent: boolean;
+                                    } | null;
+                                    /**
+                                     * Format: uuid
+                                     * @description The nil UUID for an `anonymous` author
+                                     */
+                                    id: string;
+                                    nickname?: string | null;
+                                }[] | null;
+                                going_count: number;
+                                /** @description Staff tagged it «Καλό για φίλους»: it comes first on Φέρε φίλο */
+                                good_for_friends: boolean;
+                                /**
+                                 * CommunityEventGroup
+                                 * @description The member group of a group event (free, for its members only)
+                                 */
+                                group?: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    name?: string | null;
+                                } | null;
+                                guest_pass_allowed: boolean;
+                                /** @description Event page: guests you can still bring (going, guest passes on) */
+                                guests_left?: number | null;
+                                guests_per_member: number;
+                                /** CommunityEventHost */
+                                host: {
+                                    /** @enum {string} */
+                                    kind: "person" | "business";
+                                    logo_url?: string | null;
+                                    name?: string | null;
+                                    /** Format: uuid */
+                                    organization_id: string;
+                                    /**
+                                     * CommunityAuthor
+                                     * @description The person hosting their own event
+                                     */
+                                    person?: {
+                                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                        anonymous?: boolean;
+                                        avatar_url?: string | null;
+                                        /** CoachBadge */
+                                        coach_badge?: {
+                                            /** @description Names of the published boxes they coach at */
+                                            coach_at: string[];
+                                            /** @description Owns an independent coach's practice */
+                                            independent: boolean;
+                                        } | null;
+                                        /**
+                                         * Format: uuid
+                                         * @description The nil UUID for an `anonymous` author
+                                         */
+                                        id: string;
+                                        nickname?: string | null;
+                                    } | null;
+                                    /** @description The business's box page; null for a person */
+                                    slug?: string | null;
+                                };
+                                /** Format: uuid */
+                                id: string;
+                                /** @description Event page opened with an invitation link */
+                                invitation?: {
+                                    /** @description ADR-185: the host's own invitation */
+                                    host?: boolean;
+                                    /** CommunityAuthor */
+                                    inviter: {
+                                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                        anonymous?: boolean;
+                                        avatar_url?: string | null;
+                                        /** CoachBadge */
+                                        coach_badge?: {
+                                            /** @description Names of the published boxes they coach at */
+                                            coach_at: string[];
+                                            /** @description Owns an independent coach's practice */
+                                            independent: boolean;
+                                        } | null;
+                                        /**
+                                         * Format: uuid
+                                         * @description The nil UUID for an `anonymous` author
+                                         */
                                         id: string;
                                         nickname?: string | null;
                                     };
@@ -77743,6 +79758,8 @@ export interface operations {
                         comments: {
                             /** CommunityAuthor */
                             author: {
+                                /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                anonymous?: boolean;
                                 avatar_url?: string | null;
                                 /** CoachBadge */
                                 coach_badge?: {
@@ -77751,7 +79768,10 @@ export interface operations {
                                     /** @description Owns an independent coach's practice */
                                     independent: boolean;
                                 } | null;
-                                /** Format: uuid */
+                                /**
+                                 * Format: uuid
+                                 * @description The nil UUID for an `anonymous` author
+                                 */
                                 id: string;
                                 nickname?: string | null;
                             };
@@ -77820,6 +79840,8 @@ export interface operations {
                         comment: {
                             /** CommunityAuthor */
                             author: {
+                                /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                anonymous?: boolean;
                                 avatar_url?: string | null;
                                 /** CoachBadge */
                                 coach_badge?: {
@@ -77828,7 +79850,10 @@ export interface operations {
                                     /** @description Owns an independent coach's practice */
                                     independent: boolean;
                                 } | null;
-                                /** Format: uuid */
+                                /**
+                                 * Format: uuid
+                                 * @description The nil UUID for an `anonymous` author
+                                 */
                                 id: string;
                                 nickname?: string | null;
                             };
@@ -77910,6 +79935,8 @@ export interface operations {
                             audience: "club_channel" | "followers" | "public";
                             /** CommunityAuthor */
                             author: {
+                                /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                anonymous?: boolean;
                                 avatar_url?: string | null;
                                 /** CoachBadge */
                                 coach_badge?: {
@@ -77918,7 +79945,10 @@ export interface operations {
                                     /** @description Owns an independent coach's practice */
                                     independent: boolean;
                                 } | null;
-                                /** Format: uuid */
+                                /**
+                                 * Format: uuid
+                                 * @description The nil UUID for an `anonymous` author
+                                 */
                                 id: string;
                                 nickname?: string | null;
                             };
@@ -77999,6 +80029,8 @@ export interface operations {
                                 ends_at: string;
                                 /** @description Who's going, for people who can see the club (a preview in lists, everyone on the event page); null for everyone else, who see going_count */
                                 goers?: {
+                                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                    anonymous?: boolean;
                                     avatar_url?: string | null;
                                     /** CoachBadge */
                                     coach_badge?: {
@@ -78007,7 +80039,10 @@ export interface operations {
                                         /** @description Owns an independent coach's practice */
                                         independent: boolean;
                                     } | null;
-                                    /** Format: uuid */
+                                    /**
+                                     * Format: uuid
+                                     * @description The nil UUID for an `anonymous` author
+                                     */
                                     id: string;
                                     nickname?: string | null;
                                 }[] | null;
@@ -78040,6 +80075,8 @@ export interface operations {
                                      * @description The person hosting their own event
                                      */
                                     person?: {
+                                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                        anonymous?: boolean;
                                         avatar_url?: string | null;
                                         /** CoachBadge */
                                         coach_badge?: {
@@ -78048,7 +80085,10 @@ export interface operations {
                                             /** @description Owns an independent coach's practice */
                                             independent: boolean;
                                         } | null;
-                                        /** Format: uuid */
+                                        /**
+                                         * Format: uuid
+                                         * @description The nil UUID for an `anonymous` author
+                                         */
                                         id: string;
                                         nickname?: string | null;
                                     } | null;
@@ -78063,6 +80103,8 @@ export interface operations {
                                     host?: boolean;
                                     /** CommunityAuthor */
                                     inviter: {
+                                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                        anonymous?: boolean;
                                         avatar_url?: string | null;
                                         /** CoachBadge */
                                         coach_badge?: {
@@ -78071,7 +80113,10 @@ export interface operations {
                                             /** @description Owns an independent coach's practice */
                                             independent: boolean;
                                         } | null;
-                                        /** Format: uuid */
+                                        /**
+                                         * Format: uuid
+                                         * @description The nil UUID for an `anonymous` author
+                                         */
                                         id: string;
                                         nickname?: string | null;
                                     };
@@ -78297,6 +80342,8 @@ export interface operations {
                             audience: "club_channel" | "followers" | "public";
                             /** CommunityAuthor */
                             author: {
+                                /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                anonymous?: boolean;
                                 avatar_url?: string | null;
                                 /** CoachBadge */
                                 coach_badge?: {
@@ -78305,7 +80352,10 @@ export interface operations {
                                     /** @description Owns an independent coach's practice */
                                     independent: boolean;
                                 } | null;
-                                /** Format: uuid */
+                                /**
+                                 * Format: uuid
+                                 * @description The nil UUID for an `anonymous` author
+                                 */
                                 id: string;
                                 nickname?: string | null;
                             };
@@ -78386,6 +80436,8 @@ export interface operations {
                                 ends_at: string;
                                 /** @description Who's going, for people who can see the club (a preview in lists, everyone on the event page); null for everyone else, who see going_count */
                                 goers?: {
+                                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                    anonymous?: boolean;
                                     avatar_url?: string | null;
                                     /** CoachBadge */
                                     coach_badge?: {
@@ -78394,7 +80446,10 @@ export interface operations {
                                         /** @description Owns an independent coach's practice */
                                         independent: boolean;
                                     } | null;
-                                    /** Format: uuid */
+                                    /**
+                                     * Format: uuid
+                                     * @description The nil UUID for an `anonymous` author
+                                     */
                                     id: string;
                                     nickname?: string | null;
                                 }[] | null;
@@ -78427,6 +80482,8 @@ export interface operations {
                                      * @description The person hosting their own event
                                      */
                                     person?: {
+                                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                        anonymous?: boolean;
                                         avatar_url?: string | null;
                                         /** CoachBadge */
                                         coach_badge?: {
@@ -78435,7 +80492,10 @@ export interface operations {
                                             /** @description Owns an independent coach's practice */
                                             independent: boolean;
                                         } | null;
-                                        /** Format: uuid */
+                                        /**
+                                         * Format: uuid
+                                         * @description The nil UUID for an `anonymous` author
+                                         */
                                         id: string;
                                         nickname?: string | null;
                                     } | null;
@@ -78450,6 +80510,8 @@ export interface operations {
                                     host?: boolean;
                                     /** CommunityAuthor */
                                     inviter: {
+                                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                        anonymous?: boolean;
                                         avatar_url?: string | null;
                                         /** CoachBadge */
                                         coach_badge?: {
@@ -78458,7 +80520,10 @@ export interface operations {
                                             /** @description Owns an independent coach's practice */
                                             independent: boolean;
                                         } | null;
-                                        /** Format: uuid */
+                                        /**
+                                         * Format: uuid
+                                         * @description The nil UUID for an `anonymous` author
+                                         */
                                         id: string;
                                         nickname?: string | null;
                                     };
@@ -78684,6 +80749,8 @@ export interface operations {
                             audience: "club_channel" | "followers" | "public";
                             /** CommunityAuthor */
                             author: {
+                                /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                anonymous?: boolean;
                                 avatar_url?: string | null;
                                 /** CoachBadge */
                                 coach_badge?: {
@@ -78692,7 +80759,10 @@ export interface operations {
                                     /** @description Owns an independent coach's practice */
                                     independent: boolean;
                                 } | null;
-                                /** Format: uuid */
+                                /**
+                                 * Format: uuid
+                                 * @description The nil UUID for an `anonymous` author
+                                 */
                                 id: string;
                                 nickname?: string | null;
                             };
@@ -78773,6 +80843,8 @@ export interface operations {
                                 ends_at: string;
                                 /** @description Who's going, for people who can see the club (a preview in lists, everyone on the event page); null for everyone else, who see going_count */
                                 goers?: {
+                                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                    anonymous?: boolean;
                                     avatar_url?: string | null;
                                     /** CoachBadge */
                                     coach_badge?: {
@@ -78781,7 +80853,10 @@ export interface operations {
                                         /** @description Owns an independent coach's practice */
                                         independent: boolean;
                                     } | null;
-                                    /** Format: uuid */
+                                    /**
+                                     * Format: uuid
+                                     * @description The nil UUID for an `anonymous` author
+                                     */
                                     id: string;
                                     nickname?: string | null;
                                 }[] | null;
@@ -78814,6 +80889,8 @@ export interface operations {
                                      * @description The person hosting their own event
                                      */
                                     person?: {
+                                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                        anonymous?: boolean;
                                         avatar_url?: string | null;
                                         /** CoachBadge */
                                         coach_badge?: {
@@ -78822,7 +80899,10 @@ export interface operations {
                                             /** @description Owns an independent coach's practice */
                                             independent: boolean;
                                         } | null;
-                                        /** Format: uuid */
+                                        /**
+                                         * Format: uuid
+                                         * @description The nil UUID for an `anonymous` author
+                                         */
                                         id: string;
                                         nickname?: string | null;
                                     } | null;
@@ -78837,6 +80917,8 @@ export interface operations {
                                     host?: boolean;
                                     /** CommunityAuthor */
                                     inviter: {
+                                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                        anonymous?: boolean;
                                         avatar_url?: string | null;
                                         /** CoachBadge */
                                         coach_badge?: {
@@ -78845,7 +80927,10 @@ export interface operations {
                                             /** @description Owns an independent coach's practice */
                                             independent: boolean;
                                         } | null;
-                                        /** Format: uuid */
+                                        /**
+                                         * Format: uuid
+                                         * @description The nil UUID for an `anonymous` author
+                                         */
                                         id: string;
                                         nickname?: string | null;
                                     };
@@ -81638,6 +83723,8 @@ export interface operations {
                             ends_at: string;
                             /** @description Who's going, for people who can see the club (a preview in lists, everyone on the event page); null for everyone else, who see going_count */
                             goers?: {
+                                /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                anonymous?: boolean;
                                 avatar_url?: string | null;
                                 /** CoachBadge */
                                 coach_badge?: {
@@ -81646,7 +83733,10 @@ export interface operations {
                                     /** @description Owns an independent coach's practice */
                                     independent: boolean;
                                 } | null;
-                                /** Format: uuid */
+                                /**
+                                 * Format: uuid
+                                 * @description The nil UUID for an `anonymous` author
+                                 */
                                 id: string;
                                 nickname?: string | null;
                             }[] | null;
@@ -81679,6 +83769,8 @@ export interface operations {
                                  * @description The person hosting their own event
                                  */
                                 person?: {
+                                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                    anonymous?: boolean;
                                     avatar_url?: string | null;
                                     /** CoachBadge */
                                     coach_badge?: {
@@ -81687,7 +83779,10 @@ export interface operations {
                                         /** @description Owns an independent coach's practice */
                                         independent: boolean;
                                     } | null;
-                                    /** Format: uuid */
+                                    /**
+                                     * Format: uuid
+                                     * @description The nil UUID for an `anonymous` author
+                                     */
                                     id: string;
                                     nickname?: string | null;
                                 } | null;
@@ -81702,6 +83797,8 @@ export interface operations {
                                 host?: boolean;
                                 /** CommunityAuthor */
                                 inviter: {
+                                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                    anonymous?: boolean;
                                     avatar_url?: string | null;
                                     /** CoachBadge */
                                     coach_badge?: {
@@ -81710,7 +83807,10 @@ export interface operations {
                                         /** @description Owns an independent coach's practice */
                                         independent: boolean;
                                     } | null;
-                                    /** Format: uuid */
+                                    /**
+                                     * Format: uuid
+                                     * @description The nil UUID for an `anonymous` author
+                                     */
                                     id: string;
                                     nickname?: string | null;
                                 };
@@ -81938,6 +84038,8 @@ export interface operations {
                             ends_at: string;
                             /** @description Who's going, for people who can see the club (a preview in lists, everyone on the event page); null for everyone else, who see going_count */
                             goers?: {
+                                /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                anonymous?: boolean;
                                 avatar_url?: string | null;
                                 /** CoachBadge */
                                 coach_badge?: {
@@ -81946,7 +84048,10 @@ export interface operations {
                                     /** @description Owns an independent coach's practice */
                                     independent: boolean;
                                 } | null;
-                                /** Format: uuid */
+                                /**
+                                 * Format: uuid
+                                 * @description The nil UUID for an `anonymous` author
+                                 */
                                 id: string;
                                 nickname?: string | null;
                             }[] | null;
@@ -81979,6 +84084,8 @@ export interface operations {
                                  * @description The person hosting their own event
                                  */
                                 person?: {
+                                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                    anonymous?: boolean;
                                     avatar_url?: string | null;
                                     /** CoachBadge */
                                     coach_badge?: {
@@ -81987,7 +84094,10 @@ export interface operations {
                                         /** @description Owns an independent coach's practice */
                                         independent: boolean;
                                     } | null;
-                                    /** Format: uuid */
+                                    /**
+                                     * Format: uuid
+                                     * @description The nil UUID for an `anonymous` author
+                                     */
                                     id: string;
                                     nickname?: string | null;
                                 } | null;
@@ -82002,6 +84112,8 @@ export interface operations {
                                 host?: boolean;
                                 /** CommunityAuthor */
                                 inviter: {
+                                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                    anonymous?: boolean;
                                     avatar_url?: string | null;
                                     /** CoachBadge */
                                     coach_badge?: {
@@ -82010,7 +84122,10 @@ export interface operations {
                                         /** @description Owns an independent coach's practice */
                                         independent: boolean;
                                     } | null;
-                                    /** Format: uuid */
+                                    /**
+                                     * Format: uuid
+                                     * @description The nil UUID for an `anonymous` author
+                                     */
                                     id: string;
                                     nickname?: string | null;
                                 };
@@ -82178,6 +84293,8 @@ export interface operations {
                             ends_at: string;
                             /** @description Who's going, for people who can see the club (a preview in lists, everyone on the event page); null for everyone else, who see going_count */
                             goers?: {
+                                /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                anonymous?: boolean;
                                 avatar_url?: string | null;
                                 /** CoachBadge */
                                 coach_badge?: {
@@ -82186,7 +84303,10 @@ export interface operations {
                                     /** @description Owns an independent coach's practice */
                                     independent: boolean;
                                 } | null;
-                                /** Format: uuid */
+                                /**
+                                 * Format: uuid
+                                 * @description The nil UUID for an `anonymous` author
+                                 */
                                 id: string;
                                 nickname?: string | null;
                             }[] | null;
@@ -82219,6 +84339,8 @@ export interface operations {
                                  * @description The person hosting their own event
                                  */
                                 person?: {
+                                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                    anonymous?: boolean;
                                     avatar_url?: string | null;
                                     /** CoachBadge */
                                     coach_badge?: {
@@ -82227,7 +84349,10 @@ export interface operations {
                                         /** @description Owns an independent coach's practice */
                                         independent: boolean;
                                     } | null;
-                                    /** Format: uuid */
+                                    /**
+                                     * Format: uuid
+                                     * @description The nil UUID for an `anonymous` author
+                                     */
                                     id: string;
                                     nickname?: string | null;
                                 } | null;
@@ -82242,6 +84367,8 @@ export interface operations {
                                 host?: boolean;
                                 /** CommunityAuthor */
                                 inviter: {
+                                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                    anonymous?: boolean;
                                     avatar_url?: string | null;
                                     /** CoachBadge */
                                     coach_badge?: {
@@ -82250,7 +84377,10 @@ export interface operations {
                                         /** @description Owns an independent coach's practice */
                                         independent: boolean;
                                     } | null;
-                                    /** Format: uuid */
+                                    /**
+                                     * Format: uuid
+                                     * @description The nil UUID for an `anonymous` author
+                                     */
                                     id: string;
                                     nickname?: string | null;
                                 };
@@ -82460,6 +84590,8 @@ export interface operations {
                             ends_at: string;
                             /** @description Who's going, for people who can see the club (a preview in lists, everyone on the event page); null for everyone else, who see going_count */
                             goers?: {
+                                /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                anonymous?: boolean;
                                 avatar_url?: string | null;
                                 /** CoachBadge */
                                 coach_badge?: {
@@ -82468,7 +84600,10 @@ export interface operations {
                                     /** @description Owns an independent coach's practice */
                                     independent: boolean;
                                 } | null;
-                                /** Format: uuid */
+                                /**
+                                 * Format: uuid
+                                 * @description The nil UUID for an `anonymous` author
+                                 */
                                 id: string;
                                 nickname?: string | null;
                             }[] | null;
@@ -82501,6 +84636,8 @@ export interface operations {
                                  * @description The person hosting their own event
                                  */
                                 person?: {
+                                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                    anonymous?: boolean;
                                     avatar_url?: string | null;
                                     /** CoachBadge */
                                     coach_badge?: {
@@ -82509,7 +84646,10 @@ export interface operations {
                                         /** @description Owns an independent coach's practice */
                                         independent: boolean;
                                     } | null;
-                                    /** Format: uuid */
+                                    /**
+                                     * Format: uuid
+                                     * @description The nil UUID for an `anonymous` author
+                                     */
                                     id: string;
                                     nickname?: string | null;
                                 } | null;
@@ -82524,6 +84664,8 @@ export interface operations {
                                 host?: boolean;
                                 /** CommunityAuthor */
                                 inviter: {
+                                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                    anonymous?: boolean;
                                     avatar_url?: string | null;
                                     /** CoachBadge */
                                     coach_badge?: {
@@ -82532,7 +84674,10 @@ export interface operations {
                                         /** @description Owns an independent coach's practice */
                                         independent: boolean;
                                     } | null;
-                                    /** Format: uuid */
+                                    /**
+                                     * Format: uuid
+                                     * @description The nil UUID for an `anonymous` author
+                                     */
                                     id: string;
                                     nickname?: string | null;
                                 };
@@ -82706,6 +84851,8 @@ export interface operations {
                             ends_at: string;
                             /** @description Who's going, for people who can see the club (a preview in lists, everyone on the event page); null for everyone else, who see going_count */
                             goers?: {
+                                /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                anonymous?: boolean;
                                 avatar_url?: string | null;
                                 /** CoachBadge */
                                 coach_badge?: {
@@ -82714,7 +84861,10 @@ export interface operations {
                                     /** @description Owns an independent coach's practice */
                                     independent: boolean;
                                 } | null;
-                                /** Format: uuid */
+                                /**
+                                 * Format: uuid
+                                 * @description The nil UUID for an `anonymous` author
+                                 */
                                 id: string;
                                 nickname?: string | null;
                             }[] | null;
@@ -82747,6 +84897,8 @@ export interface operations {
                                  * @description The person hosting their own event
                                  */
                                 person?: {
+                                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                    anonymous?: boolean;
                                     avatar_url?: string | null;
                                     /** CoachBadge */
                                     coach_badge?: {
@@ -82755,7 +84907,10 @@ export interface operations {
                                         /** @description Owns an independent coach's practice */
                                         independent: boolean;
                                     } | null;
-                                    /** Format: uuid */
+                                    /**
+                                     * Format: uuid
+                                     * @description The nil UUID for an `anonymous` author
+                                     */
                                     id: string;
                                     nickname?: string | null;
                                 } | null;
@@ -82770,6 +84925,8 @@ export interface operations {
                                 host?: boolean;
                                 /** CommunityAuthor */
                                 inviter: {
+                                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                    anonymous?: boolean;
                                     avatar_url?: string | null;
                                     /** CoachBadge */
                                     coach_badge?: {
@@ -82778,7 +84935,10 @@ export interface operations {
                                         /** @description Owns an independent coach's practice */
                                         independent: boolean;
                                     } | null;
-                                    /** Format: uuid */
+                                    /**
+                                     * Format: uuid
+                                     * @description The nil UUID for an `anonymous` author
+                                     */
                                     id: string;
                                     nickname?: string | null;
                                 };
@@ -82988,6 +85148,8 @@ export interface operations {
                             ends_at: string;
                             /** @description Who's going, for people who can see the club (a preview in lists, everyone on the event page); null for everyone else, who see going_count */
                             goers?: {
+                                /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                anonymous?: boolean;
                                 avatar_url?: string | null;
                                 /** CoachBadge */
                                 coach_badge?: {
@@ -82996,7 +85158,10 @@ export interface operations {
                                     /** @description Owns an independent coach's practice */
                                     independent: boolean;
                                 } | null;
-                                /** Format: uuid */
+                                /**
+                                 * Format: uuid
+                                 * @description The nil UUID for an `anonymous` author
+                                 */
                                 id: string;
                                 nickname?: string | null;
                             }[] | null;
@@ -83029,6 +85194,8 @@ export interface operations {
                                  * @description The person hosting their own event
                                  */
                                 person?: {
+                                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                    anonymous?: boolean;
                                     avatar_url?: string | null;
                                     /** CoachBadge */
                                     coach_badge?: {
@@ -83037,7 +85204,10 @@ export interface operations {
                                         /** @description Owns an independent coach's practice */
                                         independent: boolean;
                                     } | null;
-                                    /** Format: uuid */
+                                    /**
+                                     * Format: uuid
+                                     * @description The nil UUID for an `anonymous` author
+                                     */
                                     id: string;
                                     nickname?: string | null;
                                 } | null;
@@ -83052,6 +85222,8 @@ export interface operations {
                                 host?: boolean;
                                 /** CommunityAuthor */
                                 inviter: {
+                                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                    anonymous?: boolean;
                                     avatar_url?: string | null;
                                     /** CoachBadge */
                                     coach_badge?: {
@@ -83060,7 +85232,10 @@ export interface operations {
                                         /** @description Owns an independent coach's practice */
                                         independent: boolean;
                                     } | null;
-                                    /** Format: uuid */
+                                    /**
+                                     * Format: uuid
+                                     * @description The nil UUID for an `anonymous` author
+                                     */
                                     id: string;
                                     nickname?: string | null;
                                 };
@@ -83296,6 +85471,8 @@ export interface operations {
                             audience: "club_channel" | "followers" | "public";
                             /** CommunityAuthor */
                             author: {
+                                /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                anonymous?: boolean;
                                 avatar_url?: string | null;
                                 /** CoachBadge */
                                 coach_badge?: {
@@ -83304,7 +85481,10 @@ export interface operations {
                                     /** @description Owns an independent coach's practice */
                                     independent: boolean;
                                 } | null;
-                                /** Format: uuid */
+                                /**
+                                 * Format: uuid
+                                 * @description The nil UUID for an `anonymous` author
+                                 */
                                 id: string;
                                 nickname?: string | null;
                             };
@@ -83385,6 +85565,8 @@ export interface operations {
                                 ends_at: string;
                                 /** @description Who's going, for people who can see the club (a preview in lists, everyone on the event page); null for everyone else, who see going_count */
                                 goers?: {
+                                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                    anonymous?: boolean;
                                     avatar_url?: string | null;
                                     /** CoachBadge */
                                     coach_badge?: {
@@ -83393,7 +85575,10 @@ export interface operations {
                                         /** @description Owns an independent coach's practice */
                                         independent: boolean;
                                     } | null;
-                                    /** Format: uuid */
+                                    /**
+                                     * Format: uuid
+                                     * @description The nil UUID for an `anonymous` author
+                                     */
                                     id: string;
                                     nickname?: string | null;
                                 }[] | null;
@@ -83426,6 +85611,8 @@ export interface operations {
                                      * @description The person hosting their own event
                                      */
                                     person?: {
+                                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                        anonymous?: boolean;
                                         avatar_url?: string | null;
                                         /** CoachBadge */
                                         coach_badge?: {
@@ -83434,7 +85621,10 @@ export interface operations {
                                             /** @description Owns an independent coach's practice */
                                             independent: boolean;
                                         } | null;
-                                        /** Format: uuid */
+                                        /**
+                                         * Format: uuid
+                                         * @description The nil UUID for an `anonymous` author
+                                         */
                                         id: string;
                                         nickname?: string | null;
                                     } | null;
@@ -83449,6 +85639,8 @@ export interface operations {
                                     host?: boolean;
                                     /** CommunityAuthor */
                                     inviter: {
+                                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                        anonymous?: boolean;
                                         avatar_url?: string | null;
                                         /** CoachBadge */
                                         coach_badge?: {
@@ -83457,7 +85649,10 @@ export interface operations {
                                             /** @description Owns an independent coach's practice */
                                             independent: boolean;
                                         } | null;
-                                        /** Format: uuid */
+                                        /**
+                                         * Format: uuid
+                                         * @description The nil UUID for an `anonymous` author
+                                         */
                                         id: string;
                                         nickname?: string | null;
                                     };
@@ -83650,6 +85845,8 @@ export interface operations {
                             audience: "club_channel" | "followers" | "public";
                             /** CommunityAuthor */
                             author: {
+                                /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                anonymous?: boolean;
                                 avatar_url?: string | null;
                                 /** CoachBadge */
                                 coach_badge?: {
@@ -83658,7 +85855,10 @@ export interface operations {
                                     /** @description Owns an independent coach's practice */
                                     independent: boolean;
                                 } | null;
-                                /** Format: uuid */
+                                /**
+                                 * Format: uuid
+                                 * @description The nil UUID for an `anonymous` author
+                                 */
                                 id: string;
                                 nickname?: string | null;
                             };
@@ -83739,6 +85939,8 @@ export interface operations {
                                 ends_at: string;
                                 /** @description Who's going, for people who can see the club (a preview in lists, everyone on the event page); null for everyone else, who see going_count */
                                 goers?: {
+                                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                    anonymous?: boolean;
                                     avatar_url?: string | null;
                                     /** CoachBadge */
                                     coach_badge?: {
@@ -83747,7 +85949,10 @@ export interface operations {
                                         /** @description Owns an independent coach's practice */
                                         independent: boolean;
                                     } | null;
-                                    /** Format: uuid */
+                                    /**
+                                     * Format: uuid
+                                     * @description The nil UUID for an `anonymous` author
+                                     */
                                     id: string;
                                     nickname?: string | null;
                                 }[] | null;
@@ -83780,6 +85985,8 @@ export interface operations {
                                      * @description The person hosting their own event
                                      */
                                     person?: {
+                                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                        anonymous?: boolean;
                                         avatar_url?: string | null;
                                         /** CoachBadge */
                                         coach_badge?: {
@@ -83788,7 +85995,10 @@ export interface operations {
                                             /** @description Owns an independent coach's practice */
                                             independent: boolean;
                                         } | null;
-                                        /** Format: uuid */
+                                        /**
+                                         * Format: uuid
+                                         * @description The nil UUID for an `anonymous` author
+                                         */
                                         id: string;
                                         nickname?: string | null;
                                     } | null;
@@ -83803,6 +86013,8 @@ export interface operations {
                                     host?: boolean;
                                     /** CommunityAuthor */
                                     inviter: {
+                                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                        anonymous?: boolean;
                                         avatar_url?: string | null;
                                         /** CoachBadge */
                                         coach_badge?: {
@@ -83811,7 +86023,10 @@ export interface operations {
                                             /** @description Owns an independent coach's practice */
                                             independent: boolean;
                                         } | null;
-                                        /** Format: uuid */
+                                        /**
+                                         * Format: uuid
+                                         * @description The nil UUID for an `anonymous` author
+                                         */
                                         id: string;
                                         nickname?: string | null;
                                     };
@@ -87146,6 +89361,8 @@ export interface operations {
                             members?: {
                                 /** CommunityAuthor */
                                 person: {
+                                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                    anonymous?: boolean;
                                     avatar_url?: string | null;
                                     /** CoachBadge */
                                     coach_badge?: {
@@ -87154,7 +89371,10 @@ export interface operations {
                                         /** @description Owns an independent coach's practice */
                                         independent: boolean;
                                     } | null;
-                                    /** Format: uuid */
+                                    /**
+                                     * Format: uuid
+                                     * @description The nil UUID for an `anonymous` author
+                                     */
                                     id: string;
                                     nickname?: string | null;
                                 };
@@ -87170,6 +89390,8 @@ export interface operations {
                             requests?: {
                                 /** CommunityAuthor */
                                 person: {
+                                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                    anonymous?: boolean;
                                     avatar_url?: string | null;
                                     /** CoachBadge */
                                     coach_badge?: {
@@ -87178,7 +89400,10 @@ export interface operations {
                                         /** @description Owns an independent coach's practice */
                                         independent: boolean;
                                     } | null;
-                                    /** Format: uuid */
+                                    /**
+                                     * Format: uuid
+                                     * @description The nil UUID for an `anonymous` author
+                                     */
                                     id: string;
                                     nickname?: string | null;
                                 };
@@ -87237,6 +89462,8 @@ export interface operations {
                             members?: {
                                 /** CommunityAuthor */
                                 person: {
+                                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                    anonymous?: boolean;
                                     avatar_url?: string | null;
                                     /** CoachBadge */
                                     coach_badge?: {
@@ -87245,7 +89472,10 @@ export interface operations {
                                         /** @description Owns an independent coach's practice */
                                         independent: boolean;
                                     } | null;
-                                    /** Format: uuid */
+                                    /**
+                                     * Format: uuid
+                                     * @description The nil UUID for an `anonymous` author
+                                     */
                                     id: string;
                                     nickname?: string | null;
                                 };
@@ -87261,6 +89491,8 @@ export interface operations {
                             requests?: {
                                 /** CommunityAuthor */
                                 person: {
+                                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                    anonymous?: boolean;
                                     avatar_url?: string | null;
                                     /** CoachBadge */
                                     coach_badge?: {
@@ -87269,7 +89501,10 @@ export interface operations {
                                         /** @description Owns an independent coach's practice */
                                         independent: boolean;
                                     } | null;
-                                    /** Format: uuid */
+                                    /**
+                                     * Format: uuid
+                                     * @description The nil UUID for an `anonymous` author
+                                     */
                                     id: string;
                                     nickname?: string | null;
                                 };
@@ -87328,6 +89563,8 @@ export interface operations {
                             members?: {
                                 /** CommunityAuthor */
                                 person: {
+                                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                    anonymous?: boolean;
                                     avatar_url?: string | null;
                                     /** CoachBadge */
                                     coach_badge?: {
@@ -87336,7 +89573,10 @@ export interface operations {
                                         /** @description Owns an independent coach's practice */
                                         independent: boolean;
                                     } | null;
-                                    /** Format: uuid */
+                                    /**
+                                     * Format: uuid
+                                     * @description The nil UUID for an `anonymous` author
+                                     */
                                     id: string;
                                     nickname?: string | null;
                                 };
@@ -87352,6 +89592,8 @@ export interface operations {
                             requests?: {
                                 /** CommunityAuthor */
                                 person: {
+                                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                    anonymous?: boolean;
                                     avatar_url?: string | null;
                                     /** CoachBadge */
                                     coach_badge?: {
@@ -87360,7 +89602,10 @@ export interface operations {
                                         /** @description Owns an independent coach's practice */
                                         independent: boolean;
                                     } | null;
-                                    /** Format: uuid */
+                                    /**
+                                     * Format: uuid
+                                     * @description The nil UUID for an `anonymous` author
+                                     */
                                     id: string;
                                     nickname?: string | null;
                                 };
@@ -102707,6 +104952,8 @@ export interface operations {
                             members?: {
                                 /** CommunityAuthor */
                                 person: {
+                                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                    anonymous?: boolean;
                                     avatar_url?: string | null;
                                     /** CoachBadge */
                                     coach_badge?: {
@@ -102715,7 +104962,10 @@ export interface operations {
                                         /** @description Owns an independent coach's practice */
                                         independent: boolean;
                                     } | null;
-                                    /** Format: uuid */
+                                    /**
+                                     * Format: uuid
+                                     * @description The nil UUID for an `anonymous` author
+                                     */
                                     id: string;
                                     nickname?: string | null;
                                 };
@@ -102731,6 +104981,8 @@ export interface operations {
                             requests?: {
                                 /** CommunityAuthor */
                                 person: {
+                                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                    anonymous?: boolean;
                                     avatar_url?: string | null;
                                     /** CoachBadge */
                                     coach_badge?: {
@@ -102739,7 +104991,10 @@ export interface operations {
                                         /** @description Owns an independent coach's practice */
                                         independent: boolean;
                                     } | null;
-                                    /** Format: uuid */
+                                    /**
+                                     * Format: uuid
+                                     * @description The nil UUID for an `anonymous` author
+                                     */
                                     id: string;
                                     nickname?: string | null;
                                 };
@@ -102807,6 +105062,8 @@ export interface operations {
                             members?: {
                                 /** CommunityAuthor */
                                 person: {
+                                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                    anonymous?: boolean;
                                     avatar_url?: string | null;
                                     /** CoachBadge */
                                     coach_badge?: {
@@ -102815,7 +105072,10 @@ export interface operations {
                                         /** @description Owns an independent coach's practice */
                                         independent: boolean;
                                     } | null;
-                                    /** Format: uuid */
+                                    /**
+                                     * Format: uuid
+                                     * @description The nil UUID for an `anonymous` author
+                                     */
                                     id: string;
                                     nickname?: string | null;
                                 };
@@ -102831,6 +105091,8 @@ export interface operations {
                             requests?: {
                                 /** CommunityAuthor */
                                 person: {
+                                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                    anonymous?: boolean;
                                     avatar_url?: string | null;
                                     /** CoachBadge */
                                     coach_badge?: {
@@ -102839,7 +105101,10 @@ export interface operations {
                                         /** @description Owns an independent coach's practice */
                                         independent: boolean;
                                     } | null;
-                                    /** Format: uuid */
+                                    /**
+                                     * Format: uuid
+                                     * @description The nil UUID for an `anonymous` author
+                                     */
                                     id: string;
                                     nickname?: string | null;
                                 };
@@ -102898,6 +105163,8 @@ export interface operations {
                             members?: {
                                 /** CommunityAuthor */
                                 person: {
+                                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                    anonymous?: boolean;
                                     avatar_url?: string | null;
                                     /** CoachBadge */
                                     coach_badge?: {
@@ -102906,7 +105173,10 @@ export interface operations {
                                         /** @description Owns an independent coach's practice */
                                         independent: boolean;
                                     } | null;
-                                    /** Format: uuid */
+                                    /**
+                                     * Format: uuid
+                                     * @description The nil UUID for an `anonymous` author
+                                     */
                                     id: string;
                                     nickname?: string | null;
                                 };
@@ -102922,6 +105192,8 @@ export interface operations {
                             requests?: {
                                 /** CommunityAuthor */
                                 person: {
+                                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                    anonymous?: boolean;
                                     avatar_url?: string | null;
                                     /** CoachBadge */
                                     coach_badge?: {
@@ -102930,7 +105202,10 @@ export interface operations {
                                         /** @description Owns an independent coach's practice */
                                         independent: boolean;
                                     } | null;
-                                    /** Format: uuid */
+                                    /**
+                                     * Format: uuid
+                                     * @description The nil UUID for an `anonymous` author
+                                     */
                                     id: string;
                                     nickname?: string | null;
                                 };
@@ -103000,6 +105275,8 @@ export interface operations {
                             members?: {
                                 /** CommunityAuthor */
                                 person: {
+                                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                    anonymous?: boolean;
                                     avatar_url?: string | null;
                                     /** CoachBadge */
                                     coach_badge?: {
@@ -103008,7 +105285,10 @@ export interface operations {
                                         /** @description Owns an independent coach's practice */
                                         independent: boolean;
                                     } | null;
-                                    /** Format: uuid */
+                                    /**
+                                     * Format: uuid
+                                     * @description The nil UUID for an `anonymous` author
+                                     */
                                     id: string;
                                     nickname?: string | null;
                                 };
@@ -103024,6 +105304,8 @@ export interface operations {
                             requests?: {
                                 /** CommunityAuthor */
                                 person: {
+                                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                    anonymous?: boolean;
                                     avatar_url?: string | null;
                                     /** CoachBadge */
                                     coach_badge?: {
@@ -103032,7 +105314,10 @@ export interface operations {
                                         /** @description Owns an independent coach's practice */
                                         independent: boolean;
                                     } | null;
-                                    /** Format: uuid */
+                                    /**
+                                     * Format: uuid
+                                     * @description The nil UUID for an `anonymous` author
+                                     */
                                     id: string;
                                     nickname?: string | null;
                                 };
@@ -103118,6 +105403,8 @@ export interface operations {
                             members?: {
                                 /** CommunityAuthor */
                                 person: {
+                                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                    anonymous?: boolean;
                                     avatar_url?: string | null;
                                     /** CoachBadge */
                                     coach_badge?: {
@@ -103126,7 +105413,10 @@ export interface operations {
                                         /** @description Owns an independent coach's practice */
                                         independent: boolean;
                                     } | null;
-                                    /** Format: uuid */
+                                    /**
+                                     * Format: uuid
+                                     * @description The nil UUID for an `anonymous` author
+                                     */
                                     id: string;
                                     nickname?: string | null;
                                 };
@@ -103142,6 +105432,8 @@ export interface operations {
                             requests?: {
                                 /** CommunityAuthor */
                                 person: {
+                                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                    anonymous?: boolean;
                                     avatar_url?: string | null;
                                     /** CoachBadge */
                                     coach_badge?: {
@@ -103150,7 +105442,10 @@ export interface operations {
                                         /** @description Owns an independent coach's practice */
                                         independent: boolean;
                                     } | null;
-                                    /** Format: uuid */
+                                    /**
+                                     * Format: uuid
+                                     * @description The nil UUID for an `anonymous` author
+                                     */
                                     id: string;
                                     nickname?: string | null;
                                 };
@@ -103216,6 +105511,8 @@ export interface operations {
                             members?: {
                                 /** CommunityAuthor */
                                 person: {
+                                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                    anonymous?: boolean;
                                     avatar_url?: string | null;
                                     /** CoachBadge */
                                     coach_badge?: {
@@ -103224,7 +105521,10 @@ export interface operations {
                                         /** @description Owns an independent coach's practice */
                                         independent: boolean;
                                     } | null;
-                                    /** Format: uuid */
+                                    /**
+                                     * Format: uuid
+                                     * @description The nil UUID for an `anonymous` author
+                                     */
                                     id: string;
                                     nickname?: string | null;
                                 };
@@ -103240,6 +105540,8 @@ export interface operations {
                             requests?: {
                                 /** CommunityAuthor */
                                 person: {
+                                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                    anonymous?: boolean;
                                     avatar_url?: string | null;
                                     /** CoachBadge */
                                     coach_badge?: {
@@ -103248,7 +105550,10 @@ export interface operations {
                                         /** @description Owns an independent coach's practice */
                                         independent: boolean;
                                     } | null;
-                                    /** Format: uuid */
+                                    /**
+                                     * Format: uuid
+                                     * @description The nil UUID for an `anonymous` author
+                                     */
                                     id: string;
                                     nickname?: string | null;
                                 };
@@ -103604,6 +105909,8 @@ export interface operations {
                             ends_at: string;
                             /** @description Who's going, for people who can see the club (a preview in lists, everyone on the event page); null for everyone else, who see going_count */
                             goers?: {
+                                /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                anonymous?: boolean;
                                 avatar_url?: string | null;
                                 /** CoachBadge */
                                 coach_badge?: {
@@ -103612,7 +105919,10 @@ export interface operations {
                                     /** @description Owns an independent coach's practice */
                                     independent: boolean;
                                 } | null;
-                                /** Format: uuid */
+                                /**
+                                 * Format: uuid
+                                 * @description The nil UUID for an `anonymous` author
+                                 */
                                 id: string;
                                 nickname?: string | null;
                             }[] | null;
@@ -103645,6 +105955,8 @@ export interface operations {
                                  * @description The person hosting their own event
                                  */
                                 person?: {
+                                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                    anonymous?: boolean;
                                     avatar_url?: string | null;
                                     /** CoachBadge */
                                     coach_badge?: {
@@ -103653,7 +105965,10 @@ export interface operations {
                                         /** @description Owns an independent coach's practice */
                                         independent: boolean;
                                     } | null;
-                                    /** Format: uuid */
+                                    /**
+                                     * Format: uuid
+                                     * @description The nil UUID for an `anonymous` author
+                                     */
                                     id: string;
                                     nickname?: string | null;
                                 } | null;
@@ -103668,6 +105983,8 @@ export interface operations {
                                 host?: boolean;
                                 /** CommunityAuthor */
                                 inviter: {
+                                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                    anonymous?: boolean;
                                     avatar_url?: string | null;
                                     /** CoachBadge */
                                     coach_badge?: {
@@ -103676,7 +105993,10 @@ export interface operations {
                                         /** @description Owns an independent coach's practice */
                                         independent: boolean;
                                     } | null;
-                                    /** Format: uuid */
+                                    /**
+                                     * Format: uuid
+                                     * @description The nil UUID for an `anonymous` author
+                                     */
                                     id: string;
                                     nickname?: string | null;
                                 };
@@ -103876,6 +106196,8 @@ export interface operations {
                                     converted_at?: string | null;
                                     /** CommunityAuthor */
                                     invited_by?: {
+                                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                        anonymous?: boolean;
                                         avatar_url?: string | null;
                                         /** CoachBadge */
                                         coach_badge?: {
@@ -103884,7 +106206,10 @@ export interface operations {
                                             /** @description Owns an independent coach's practice */
                                             independent: boolean;
                                         } | null;
-                                        /** Format: uuid */
+                                        /**
+                                         * Format: uuid
+                                         * @description The nil UUID for an `anonymous` author
+                                         */
                                         id: string;
                                         nickname?: string | null;
                                     } | null;
@@ -103899,6 +106224,8 @@ export interface operations {
                                     payment_method?: string | null;
                                     /** CommunityAuthor */
                                     person: {
+                                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                        anonymous?: boolean;
                                         avatar_url?: string | null;
                                         /** CoachBadge */
                                         coach_badge?: {
@@ -103907,7 +106234,10 @@ export interface operations {
                                             /** @description Owns an independent coach's practice */
                                             independent: boolean;
                                         } | null;
-                                        /** Format: uuid */
+                                        /**
+                                         * Format: uuid
+                                         * @description The nil UUID for an `anonymous` author
+                                         */
                                         id: string;
                                         nickname?: string | null;
                                     };
@@ -103925,6 +106255,8 @@ export interface operations {
                                     refunded_at?: string | null;
                                     /** CommunityAuthor */
                                     removed_by?: {
+                                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                        anonymous?: boolean;
                                         avatar_url?: string | null;
                                         /** CoachBadge */
                                         coach_badge?: {
@@ -103933,7 +106265,10 @@ export interface operations {
                                             /** @description Owns an independent coach's practice */
                                             independent: boolean;
                                         } | null;
-                                        /** Format: uuid */
+                                        /**
+                                         * Format: uuid
+                                         * @description The nil UUID for an `anonymous` author
+                                         */
                                         id: string;
                                         nickname?: string | null;
                                     } | null;
@@ -103954,6 +106289,8 @@ export interface operations {
                                     converted_at?: string | null;
                                     /** CommunityAuthor */
                                     invited_by?: {
+                                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                        anonymous?: boolean;
                                         avatar_url?: string | null;
                                         /** CoachBadge */
                                         coach_badge?: {
@@ -103962,7 +106299,10 @@ export interface operations {
                                             /** @description Owns an independent coach's practice */
                                             independent: boolean;
                                         } | null;
-                                        /** Format: uuid */
+                                        /**
+                                         * Format: uuid
+                                         * @description The nil UUID for an `anonymous` author
+                                         */
                                         id: string;
                                         nickname?: string | null;
                                     } | null;
@@ -103977,6 +106317,8 @@ export interface operations {
                                     payment_method?: string | null;
                                     /** CommunityAuthor */
                                     person: {
+                                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                        anonymous?: boolean;
                                         avatar_url?: string | null;
                                         /** CoachBadge */
                                         coach_badge?: {
@@ -103985,7 +106327,10 @@ export interface operations {
                                             /** @description Owns an independent coach's practice */
                                             independent: boolean;
                                         } | null;
-                                        /** Format: uuid */
+                                        /**
+                                         * Format: uuid
+                                         * @description The nil UUID for an `anonymous` author
+                                         */
                                         id: string;
                                         nickname?: string | null;
                                     };
@@ -104003,6 +106348,8 @@ export interface operations {
                                     refunded_at?: string | null;
                                     /** CommunityAuthor */
                                     removed_by?: {
+                                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                        anonymous?: boolean;
                                         avatar_url?: string | null;
                                         /** CoachBadge */
                                         coach_badge?: {
@@ -104011,7 +106358,10 @@ export interface operations {
                                             /** @description Owns an independent coach's practice */
                                             independent: boolean;
                                         } | null;
-                                        /** Format: uuid */
+                                        /**
+                                         * Format: uuid
+                                         * @description The nil UUID for an `anonymous` author
+                                         */
                                         id: string;
                                         nickname?: string | null;
                                     } | null;
@@ -104032,6 +106382,8 @@ export interface operations {
                                     converted_at?: string | null;
                                     /** CommunityAuthor */
                                     invited_by?: {
+                                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                        anonymous?: boolean;
                                         avatar_url?: string | null;
                                         /** CoachBadge */
                                         coach_badge?: {
@@ -104040,7 +106392,10 @@ export interface operations {
                                             /** @description Owns an independent coach's practice */
                                             independent: boolean;
                                         } | null;
-                                        /** Format: uuid */
+                                        /**
+                                         * Format: uuid
+                                         * @description The nil UUID for an `anonymous` author
+                                         */
                                         id: string;
                                         nickname?: string | null;
                                     } | null;
@@ -104055,6 +106410,8 @@ export interface operations {
                                     payment_method?: string | null;
                                     /** CommunityAuthor */
                                     person: {
+                                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                        anonymous?: boolean;
                                         avatar_url?: string | null;
                                         /** CoachBadge */
                                         coach_badge?: {
@@ -104063,7 +106420,10 @@ export interface operations {
                                             /** @description Owns an independent coach's practice */
                                             independent: boolean;
                                         } | null;
-                                        /** Format: uuid */
+                                        /**
+                                         * Format: uuid
+                                         * @description The nil UUID for an `anonymous` author
+                                         */
                                         id: string;
                                         nickname?: string | null;
                                     };
@@ -104081,6 +106441,8 @@ export interface operations {
                                     refunded_at?: string | null;
                                     /** CommunityAuthor */
                                     removed_by?: {
+                                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                        anonymous?: boolean;
                                         avatar_url?: string | null;
                                         /** CoachBadge */
                                         coach_badge?: {
@@ -104089,7 +106451,10 @@ export interface operations {
                                             /** @description Owns an independent coach's practice */
                                             independent: boolean;
                                         } | null;
-                                        /** Format: uuid */
+                                        /**
+                                         * Format: uuid
+                                         * @description The nil UUID for an `anonymous` author
+                                         */
                                         id: string;
                                         nickname?: string | null;
                                     } | null;
@@ -104152,6 +106517,8 @@ export interface operations {
                             ends_at: string;
                             /** @description Who's going, for people who can see the club (a preview in lists, everyone on the event page); null for everyone else, who see going_count */
                             goers?: {
+                                /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                anonymous?: boolean;
                                 avatar_url?: string | null;
                                 /** CoachBadge */
                                 coach_badge?: {
@@ -104160,7 +106527,10 @@ export interface operations {
                                     /** @description Owns an independent coach's practice */
                                     independent: boolean;
                                 } | null;
-                                /** Format: uuid */
+                                /**
+                                 * Format: uuid
+                                 * @description The nil UUID for an `anonymous` author
+                                 */
                                 id: string;
                                 nickname?: string | null;
                             }[] | null;
@@ -104193,6 +106563,8 @@ export interface operations {
                                  * @description The person hosting their own event
                                  */
                                 person?: {
+                                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                    anonymous?: boolean;
                                     avatar_url?: string | null;
                                     /** CoachBadge */
                                     coach_badge?: {
@@ -104201,7 +106573,10 @@ export interface operations {
                                         /** @description Owns an independent coach's practice */
                                         independent: boolean;
                                     } | null;
-                                    /** Format: uuid */
+                                    /**
+                                     * Format: uuid
+                                     * @description The nil UUID for an `anonymous` author
+                                     */
                                     id: string;
                                     nickname?: string | null;
                                 } | null;
@@ -104216,6 +106591,8 @@ export interface operations {
                                 host?: boolean;
                                 /** CommunityAuthor */
                                 inviter: {
+                                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                    anonymous?: boolean;
                                     avatar_url?: string | null;
                                     /** CoachBadge */
                                     coach_badge?: {
@@ -104224,7 +106601,10 @@ export interface operations {
                                         /** @description Owns an independent coach's practice */
                                         independent: boolean;
                                     } | null;
-                                    /** Format: uuid */
+                                    /**
+                                     * Format: uuid
+                                     * @description The nil UUID for an `anonymous` author
+                                     */
                                     id: string;
                                     nickname?: string | null;
                                 };
@@ -104373,6 +106753,8 @@ export interface operations {
                                     converted_at?: string | null;
                                     /** CommunityAuthor */
                                     invited_by?: {
+                                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                        anonymous?: boolean;
                                         avatar_url?: string | null;
                                         /** CoachBadge */
                                         coach_badge?: {
@@ -104381,7 +106763,10 @@ export interface operations {
                                             /** @description Owns an independent coach's practice */
                                             independent: boolean;
                                         } | null;
-                                        /** Format: uuid */
+                                        /**
+                                         * Format: uuid
+                                         * @description The nil UUID for an `anonymous` author
+                                         */
                                         id: string;
                                         nickname?: string | null;
                                     } | null;
@@ -104396,6 +106781,8 @@ export interface operations {
                                     payment_method?: string | null;
                                     /** CommunityAuthor */
                                     person: {
+                                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                        anonymous?: boolean;
                                         avatar_url?: string | null;
                                         /** CoachBadge */
                                         coach_badge?: {
@@ -104404,7 +106791,10 @@ export interface operations {
                                             /** @description Owns an independent coach's practice */
                                             independent: boolean;
                                         } | null;
-                                        /** Format: uuid */
+                                        /**
+                                         * Format: uuid
+                                         * @description The nil UUID for an `anonymous` author
+                                         */
                                         id: string;
                                         nickname?: string | null;
                                     };
@@ -104422,6 +106812,8 @@ export interface operations {
                                     refunded_at?: string | null;
                                     /** CommunityAuthor */
                                     removed_by?: {
+                                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                        anonymous?: boolean;
                                         avatar_url?: string | null;
                                         /** CoachBadge */
                                         coach_badge?: {
@@ -104430,7 +106822,10 @@ export interface operations {
                                             /** @description Owns an independent coach's practice */
                                             independent: boolean;
                                         } | null;
-                                        /** Format: uuid */
+                                        /**
+                                         * Format: uuid
+                                         * @description The nil UUID for an `anonymous` author
+                                         */
                                         id: string;
                                         nickname?: string | null;
                                     } | null;
@@ -104451,6 +106846,8 @@ export interface operations {
                                     converted_at?: string | null;
                                     /** CommunityAuthor */
                                     invited_by?: {
+                                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                        anonymous?: boolean;
                                         avatar_url?: string | null;
                                         /** CoachBadge */
                                         coach_badge?: {
@@ -104459,7 +106856,10 @@ export interface operations {
                                             /** @description Owns an independent coach's practice */
                                             independent: boolean;
                                         } | null;
-                                        /** Format: uuid */
+                                        /**
+                                         * Format: uuid
+                                         * @description The nil UUID for an `anonymous` author
+                                         */
                                         id: string;
                                         nickname?: string | null;
                                     } | null;
@@ -104474,6 +106874,8 @@ export interface operations {
                                     payment_method?: string | null;
                                     /** CommunityAuthor */
                                     person: {
+                                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                        anonymous?: boolean;
                                         avatar_url?: string | null;
                                         /** CoachBadge */
                                         coach_badge?: {
@@ -104482,7 +106884,10 @@ export interface operations {
                                             /** @description Owns an independent coach's practice */
                                             independent: boolean;
                                         } | null;
-                                        /** Format: uuid */
+                                        /**
+                                         * Format: uuid
+                                         * @description The nil UUID for an `anonymous` author
+                                         */
                                         id: string;
                                         nickname?: string | null;
                                     };
@@ -104500,6 +106905,8 @@ export interface operations {
                                     refunded_at?: string | null;
                                     /** CommunityAuthor */
                                     removed_by?: {
+                                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                        anonymous?: boolean;
                                         avatar_url?: string | null;
                                         /** CoachBadge */
                                         coach_badge?: {
@@ -104508,7 +106915,10 @@ export interface operations {
                                             /** @description Owns an independent coach's practice */
                                             independent: boolean;
                                         } | null;
-                                        /** Format: uuid */
+                                        /**
+                                         * Format: uuid
+                                         * @description The nil UUID for an `anonymous` author
+                                         */
                                         id: string;
                                         nickname?: string | null;
                                     } | null;
@@ -104529,6 +106939,8 @@ export interface operations {
                                     converted_at?: string | null;
                                     /** CommunityAuthor */
                                     invited_by?: {
+                                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                        anonymous?: boolean;
                                         avatar_url?: string | null;
                                         /** CoachBadge */
                                         coach_badge?: {
@@ -104537,7 +106949,10 @@ export interface operations {
                                             /** @description Owns an independent coach's practice */
                                             independent: boolean;
                                         } | null;
-                                        /** Format: uuid */
+                                        /**
+                                         * Format: uuid
+                                         * @description The nil UUID for an `anonymous` author
+                                         */
                                         id: string;
                                         nickname?: string | null;
                                     } | null;
@@ -104552,6 +106967,8 @@ export interface operations {
                                     payment_method?: string | null;
                                     /** CommunityAuthor */
                                     person: {
+                                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                        anonymous?: boolean;
                                         avatar_url?: string | null;
                                         /** CoachBadge */
                                         coach_badge?: {
@@ -104560,7 +106977,10 @@ export interface operations {
                                             /** @description Owns an independent coach's practice */
                                             independent: boolean;
                                         } | null;
-                                        /** Format: uuid */
+                                        /**
+                                         * Format: uuid
+                                         * @description The nil UUID for an `anonymous` author
+                                         */
                                         id: string;
                                         nickname?: string | null;
                                     };
@@ -104578,6 +106998,8 @@ export interface operations {
                                     refunded_at?: string | null;
                                     /** CommunityAuthor */
                                     removed_by?: {
+                                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                        anonymous?: boolean;
                                         avatar_url?: string | null;
                                         /** CoachBadge */
                                         coach_badge?: {
@@ -104586,7 +107008,10 @@ export interface operations {
                                             /** @description Owns an independent coach's practice */
                                             independent: boolean;
                                         } | null;
-                                        /** Format: uuid */
+                                        /**
+                                         * Format: uuid
+                                         * @description The nil UUID for an `anonymous` author
+                                         */
                                         id: string;
                                         nickname?: string | null;
                                     } | null;
@@ -104649,6 +107074,8 @@ export interface operations {
                             ends_at: string;
                             /** @description Who's going, for people who can see the club (a preview in lists, everyone on the event page); null for everyone else, who see going_count */
                             goers?: {
+                                /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                anonymous?: boolean;
                                 avatar_url?: string | null;
                                 /** CoachBadge */
                                 coach_badge?: {
@@ -104657,7 +107084,10 @@ export interface operations {
                                     /** @description Owns an independent coach's practice */
                                     independent: boolean;
                                 } | null;
-                                /** Format: uuid */
+                                /**
+                                 * Format: uuid
+                                 * @description The nil UUID for an `anonymous` author
+                                 */
                                 id: string;
                                 nickname?: string | null;
                             }[] | null;
@@ -104690,6 +107120,8 @@ export interface operations {
                                  * @description The person hosting their own event
                                  */
                                 person?: {
+                                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                    anonymous?: boolean;
                                     avatar_url?: string | null;
                                     /** CoachBadge */
                                     coach_badge?: {
@@ -104698,7 +107130,10 @@ export interface operations {
                                         /** @description Owns an independent coach's practice */
                                         independent: boolean;
                                     } | null;
-                                    /** Format: uuid */
+                                    /**
+                                     * Format: uuid
+                                     * @description The nil UUID for an `anonymous` author
+                                     */
                                     id: string;
                                     nickname?: string | null;
                                 } | null;
@@ -104713,6 +107148,8 @@ export interface operations {
                                 host?: boolean;
                                 /** CommunityAuthor */
                                 inviter: {
+                                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                    anonymous?: boolean;
                                     avatar_url?: string | null;
                                     /** CoachBadge */
                                     coach_badge?: {
@@ -104721,7 +107158,10 @@ export interface operations {
                                         /** @description Owns an independent coach's practice */
                                         independent: boolean;
                                     } | null;
-                                    /** Format: uuid */
+                                    /**
+                                     * Format: uuid
+                                     * @description The nil UUID for an `anonymous` author
+                                     */
                                     id: string;
                                     nickname?: string | null;
                                 };
@@ -104916,6 +107356,8 @@ export interface operations {
                                     converted_at?: string | null;
                                     /** CommunityAuthor */
                                     invited_by?: {
+                                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                        anonymous?: boolean;
                                         avatar_url?: string | null;
                                         /** CoachBadge */
                                         coach_badge?: {
@@ -104924,7 +107366,10 @@ export interface operations {
                                             /** @description Owns an independent coach's practice */
                                             independent: boolean;
                                         } | null;
-                                        /** Format: uuid */
+                                        /**
+                                         * Format: uuid
+                                         * @description The nil UUID for an `anonymous` author
+                                         */
                                         id: string;
                                         nickname?: string | null;
                                     } | null;
@@ -104939,6 +107384,8 @@ export interface operations {
                                     payment_method?: string | null;
                                     /** CommunityAuthor */
                                     person: {
+                                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                        anonymous?: boolean;
                                         avatar_url?: string | null;
                                         /** CoachBadge */
                                         coach_badge?: {
@@ -104947,7 +107394,10 @@ export interface operations {
                                             /** @description Owns an independent coach's practice */
                                             independent: boolean;
                                         } | null;
-                                        /** Format: uuid */
+                                        /**
+                                         * Format: uuid
+                                         * @description The nil UUID for an `anonymous` author
+                                         */
                                         id: string;
                                         nickname?: string | null;
                                     };
@@ -104965,6 +107415,8 @@ export interface operations {
                                     refunded_at?: string | null;
                                     /** CommunityAuthor */
                                     removed_by?: {
+                                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                        anonymous?: boolean;
                                         avatar_url?: string | null;
                                         /** CoachBadge */
                                         coach_badge?: {
@@ -104973,7 +107425,10 @@ export interface operations {
                                             /** @description Owns an independent coach's practice */
                                             independent: boolean;
                                         } | null;
-                                        /** Format: uuid */
+                                        /**
+                                         * Format: uuid
+                                         * @description The nil UUID for an `anonymous` author
+                                         */
                                         id: string;
                                         nickname?: string | null;
                                     } | null;
@@ -104994,6 +107449,8 @@ export interface operations {
                                     converted_at?: string | null;
                                     /** CommunityAuthor */
                                     invited_by?: {
+                                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                        anonymous?: boolean;
                                         avatar_url?: string | null;
                                         /** CoachBadge */
                                         coach_badge?: {
@@ -105002,7 +107459,10 @@ export interface operations {
                                             /** @description Owns an independent coach's practice */
                                             independent: boolean;
                                         } | null;
-                                        /** Format: uuid */
+                                        /**
+                                         * Format: uuid
+                                         * @description The nil UUID for an `anonymous` author
+                                         */
                                         id: string;
                                         nickname?: string | null;
                                     } | null;
@@ -105017,6 +107477,8 @@ export interface operations {
                                     payment_method?: string | null;
                                     /** CommunityAuthor */
                                     person: {
+                                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                        anonymous?: boolean;
                                         avatar_url?: string | null;
                                         /** CoachBadge */
                                         coach_badge?: {
@@ -105025,7 +107487,10 @@ export interface operations {
                                             /** @description Owns an independent coach's practice */
                                             independent: boolean;
                                         } | null;
-                                        /** Format: uuid */
+                                        /**
+                                         * Format: uuid
+                                         * @description The nil UUID for an `anonymous` author
+                                         */
                                         id: string;
                                         nickname?: string | null;
                                     };
@@ -105043,6 +107508,8 @@ export interface operations {
                                     refunded_at?: string | null;
                                     /** CommunityAuthor */
                                     removed_by?: {
+                                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                        anonymous?: boolean;
                                         avatar_url?: string | null;
                                         /** CoachBadge */
                                         coach_badge?: {
@@ -105051,7 +107518,10 @@ export interface operations {
                                             /** @description Owns an independent coach's practice */
                                             independent: boolean;
                                         } | null;
-                                        /** Format: uuid */
+                                        /**
+                                         * Format: uuid
+                                         * @description The nil UUID for an `anonymous` author
+                                         */
                                         id: string;
                                         nickname?: string | null;
                                     } | null;
@@ -105072,6 +107542,8 @@ export interface operations {
                                     converted_at?: string | null;
                                     /** CommunityAuthor */
                                     invited_by?: {
+                                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                        anonymous?: boolean;
                                         avatar_url?: string | null;
                                         /** CoachBadge */
                                         coach_badge?: {
@@ -105080,7 +107552,10 @@ export interface operations {
                                             /** @description Owns an independent coach's practice */
                                             independent: boolean;
                                         } | null;
-                                        /** Format: uuid */
+                                        /**
+                                         * Format: uuid
+                                         * @description The nil UUID for an `anonymous` author
+                                         */
                                         id: string;
                                         nickname?: string | null;
                                     } | null;
@@ -105095,6 +107570,8 @@ export interface operations {
                                     payment_method?: string | null;
                                     /** CommunityAuthor */
                                     person: {
+                                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                        anonymous?: boolean;
                                         avatar_url?: string | null;
                                         /** CoachBadge */
                                         coach_badge?: {
@@ -105103,7 +107580,10 @@ export interface operations {
                                             /** @description Owns an independent coach's practice */
                                             independent: boolean;
                                         } | null;
-                                        /** Format: uuid */
+                                        /**
+                                         * Format: uuid
+                                         * @description The nil UUID for an `anonymous` author
+                                         */
                                         id: string;
                                         nickname?: string | null;
                                     };
@@ -105121,6 +107601,8 @@ export interface operations {
                                     refunded_at?: string | null;
                                     /** CommunityAuthor */
                                     removed_by?: {
+                                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                        anonymous?: boolean;
                                         avatar_url?: string | null;
                                         /** CoachBadge */
                                         coach_badge?: {
@@ -105129,7 +107611,10 @@ export interface operations {
                                             /** @description Owns an independent coach's practice */
                                             independent: boolean;
                                         } | null;
-                                        /** Format: uuid */
+                                        /**
+                                         * Format: uuid
+                                         * @description The nil UUID for an `anonymous` author
+                                         */
                                         id: string;
                                         nickname?: string | null;
                                     } | null;
@@ -105192,6 +107677,8 @@ export interface operations {
                             ends_at: string;
                             /** @description Who's going, for people who can see the club (a preview in lists, everyone on the event page); null for everyone else, who see going_count */
                             goers?: {
+                                /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                anonymous?: boolean;
                                 avatar_url?: string | null;
                                 /** CoachBadge */
                                 coach_badge?: {
@@ -105200,7 +107687,10 @@ export interface operations {
                                     /** @description Owns an independent coach's practice */
                                     independent: boolean;
                                 } | null;
-                                /** Format: uuid */
+                                /**
+                                 * Format: uuid
+                                 * @description The nil UUID for an `anonymous` author
+                                 */
                                 id: string;
                                 nickname?: string | null;
                             }[] | null;
@@ -105233,6 +107723,8 @@ export interface operations {
                                  * @description The person hosting their own event
                                  */
                                 person?: {
+                                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                    anonymous?: boolean;
                                     avatar_url?: string | null;
                                     /** CoachBadge */
                                     coach_badge?: {
@@ -105241,7 +107733,10 @@ export interface operations {
                                         /** @description Owns an independent coach's practice */
                                         independent: boolean;
                                     } | null;
-                                    /** Format: uuid */
+                                    /**
+                                     * Format: uuid
+                                     * @description The nil UUID for an `anonymous` author
+                                     */
                                     id: string;
                                     nickname?: string | null;
                                 } | null;
@@ -105256,6 +107751,8 @@ export interface operations {
                                 host?: boolean;
                                 /** CommunityAuthor */
                                 inviter: {
+                                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                    anonymous?: boolean;
                                     avatar_url?: string | null;
                                     /** CoachBadge */
                                     coach_badge?: {
@@ -105264,7 +107761,10 @@ export interface operations {
                                         /** @description Owns an independent coach's practice */
                                         independent: boolean;
                                     } | null;
-                                    /** Format: uuid */
+                                    /**
+                                     * Format: uuid
+                                     * @description The nil UUID for an `anonymous` author
+                                     */
                                     id: string;
                                     nickname?: string | null;
                                 };
@@ -105413,6 +107913,8 @@ export interface operations {
                                     converted_at?: string | null;
                                     /** CommunityAuthor */
                                     invited_by?: {
+                                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                        anonymous?: boolean;
                                         avatar_url?: string | null;
                                         /** CoachBadge */
                                         coach_badge?: {
@@ -105421,7 +107923,10 @@ export interface operations {
                                             /** @description Owns an independent coach's practice */
                                             independent: boolean;
                                         } | null;
-                                        /** Format: uuid */
+                                        /**
+                                         * Format: uuid
+                                         * @description The nil UUID for an `anonymous` author
+                                         */
                                         id: string;
                                         nickname?: string | null;
                                     } | null;
@@ -105436,6 +107941,8 @@ export interface operations {
                                     payment_method?: string | null;
                                     /** CommunityAuthor */
                                     person: {
+                                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                        anonymous?: boolean;
                                         avatar_url?: string | null;
                                         /** CoachBadge */
                                         coach_badge?: {
@@ -105444,7 +107951,10 @@ export interface operations {
                                             /** @description Owns an independent coach's practice */
                                             independent: boolean;
                                         } | null;
-                                        /** Format: uuid */
+                                        /**
+                                         * Format: uuid
+                                         * @description The nil UUID for an `anonymous` author
+                                         */
                                         id: string;
                                         nickname?: string | null;
                                     };
@@ -105462,6 +107972,8 @@ export interface operations {
                                     refunded_at?: string | null;
                                     /** CommunityAuthor */
                                     removed_by?: {
+                                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                        anonymous?: boolean;
                                         avatar_url?: string | null;
                                         /** CoachBadge */
                                         coach_badge?: {
@@ -105470,7 +107982,10 @@ export interface operations {
                                             /** @description Owns an independent coach's practice */
                                             independent: boolean;
                                         } | null;
-                                        /** Format: uuid */
+                                        /**
+                                         * Format: uuid
+                                         * @description The nil UUID for an `anonymous` author
+                                         */
                                         id: string;
                                         nickname?: string | null;
                                     } | null;
@@ -105491,6 +108006,8 @@ export interface operations {
                                     converted_at?: string | null;
                                     /** CommunityAuthor */
                                     invited_by?: {
+                                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                        anonymous?: boolean;
                                         avatar_url?: string | null;
                                         /** CoachBadge */
                                         coach_badge?: {
@@ -105499,7 +108016,10 @@ export interface operations {
                                             /** @description Owns an independent coach's practice */
                                             independent: boolean;
                                         } | null;
-                                        /** Format: uuid */
+                                        /**
+                                         * Format: uuid
+                                         * @description The nil UUID for an `anonymous` author
+                                         */
                                         id: string;
                                         nickname?: string | null;
                                     } | null;
@@ -105514,6 +108034,8 @@ export interface operations {
                                     payment_method?: string | null;
                                     /** CommunityAuthor */
                                     person: {
+                                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                        anonymous?: boolean;
                                         avatar_url?: string | null;
                                         /** CoachBadge */
                                         coach_badge?: {
@@ -105522,7 +108044,10 @@ export interface operations {
                                             /** @description Owns an independent coach's practice */
                                             independent: boolean;
                                         } | null;
-                                        /** Format: uuid */
+                                        /**
+                                         * Format: uuid
+                                         * @description The nil UUID for an `anonymous` author
+                                         */
                                         id: string;
                                         nickname?: string | null;
                                     };
@@ -105540,6 +108065,8 @@ export interface operations {
                                     refunded_at?: string | null;
                                     /** CommunityAuthor */
                                     removed_by?: {
+                                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                        anonymous?: boolean;
                                         avatar_url?: string | null;
                                         /** CoachBadge */
                                         coach_badge?: {
@@ -105548,7 +108075,10 @@ export interface operations {
                                             /** @description Owns an independent coach's practice */
                                             independent: boolean;
                                         } | null;
-                                        /** Format: uuid */
+                                        /**
+                                         * Format: uuid
+                                         * @description The nil UUID for an `anonymous` author
+                                         */
                                         id: string;
                                         nickname?: string | null;
                                     } | null;
@@ -105569,6 +108099,8 @@ export interface operations {
                                     converted_at?: string | null;
                                     /** CommunityAuthor */
                                     invited_by?: {
+                                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                        anonymous?: boolean;
                                         avatar_url?: string | null;
                                         /** CoachBadge */
                                         coach_badge?: {
@@ -105577,7 +108109,10 @@ export interface operations {
                                             /** @description Owns an independent coach's practice */
                                             independent: boolean;
                                         } | null;
-                                        /** Format: uuid */
+                                        /**
+                                         * Format: uuid
+                                         * @description The nil UUID for an `anonymous` author
+                                         */
                                         id: string;
                                         nickname?: string | null;
                                     } | null;
@@ -105592,6 +108127,8 @@ export interface operations {
                                     payment_method?: string | null;
                                     /** CommunityAuthor */
                                     person: {
+                                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                        anonymous?: boolean;
                                         avatar_url?: string | null;
                                         /** CoachBadge */
                                         coach_badge?: {
@@ -105600,7 +108137,10 @@ export interface operations {
                                             /** @description Owns an independent coach's practice */
                                             independent: boolean;
                                         } | null;
-                                        /** Format: uuid */
+                                        /**
+                                         * Format: uuid
+                                         * @description The nil UUID for an `anonymous` author
+                                         */
                                         id: string;
                                         nickname?: string | null;
                                     };
@@ -105618,6 +108158,8 @@ export interface operations {
                                     refunded_at?: string | null;
                                     /** CommunityAuthor */
                                     removed_by?: {
+                                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                        anonymous?: boolean;
                                         avatar_url?: string | null;
                                         /** CoachBadge */
                                         coach_badge?: {
@@ -105626,7 +108168,10 @@ export interface operations {
                                             /** @description Owns an independent coach's practice */
                                             independent: boolean;
                                         } | null;
-                                        /** Format: uuid */
+                                        /**
+                                         * Format: uuid
+                                         * @description The nil UUID for an `anonymous` author
+                                         */
                                         id: string;
                                         nickname?: string | null;
                                     } | null;
@@ -105689,6 +108234,8 @@ export interface operations {
                             ends_at: string;
                             /** @description Who's going, for people who can see the club (a preview in lists, everyone on the event page); null for everyone else, who see going_count */
                             goers?: {
+                                /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                anonymous?: boolean;
                                 avatar_url?: string | null;
                                 /** CoachBadge */
                                 coach_badge?: {
@@ -105697,7 +108244,10 @@ export interface operations {
                                     /** @description Owns an independent coach's practice */
                                     independent: boolean;
                                 } | null;
-                                /** Format: uuid */
+                                /**
+                                 * Format: uuid
+                                 * @description The nil UUID for an `anonymous` author
+                                 */
                                 id: string;
                                 nickname?: string | null;
                             }[] | null;
@@ -105730,6 +108280,8 @@ export interface operations {
                                  * @description The person hosting their own event
                                  */
                                 person?: {
+                                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                    anonymous?: boolean;
                                     avatar_url?: string | null;
                                     /** CoachBadge */
                                     coach_badge?: {
@@ -105738,7 +108290,10 @@ export interface operations {
                                         /** @description Owns an independent coach's practice */
                                         independent: boolean;
                                     } | null;
-                                    /** Format: uuid */
+                                    /**
+                                     * Format: uuid
+                                     * @description The nil UUID for an `anonymous` author
+                                     */
                                     id: string;
                                     nickname?: string | null;
                                 } | null;
@@ -105753,6 +108308,8 @@ export interface operations {
                                 host?: boolean;
                                 /** CommunityAuthor */
                                 inviter: {
+                                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                    anonymous?: boolean;
                                     avatar_url?: string | null;
                                     /** CoachBadge */
                                     coach_badge?: {
@@ -105761,7 +108318,10 @@ export interface operations {
                                         /** @description Owns an independent coach's practice */
                                         independent: boolean;
                                     } | null;
-                                    /** Format: uuid */
+                                    /**
+                                     * Format: uuid
+                                     * @description The nil UUID for an `anonymous` author
+                                     */
                                     id: string;
                                     nickname?: string | null;
                                 };
@@ -105916,6 +108476,8 @@ export interface operations {
                                     converted_at?: string | null;
                                     /** CommunityAuthor */
                                     invited_by?: {
+                                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                        anonymous?: boolean;
                                         avatar_url?: string | null;
                                         /** CoachBadge */
                                         coach_badge?: {
@@ -105924,7 +108486,10 @@ export interface operations {
                                             /** @description Owns an independent coach's practice */
                                             independent: boolean;
                                         } | null;
-                                        /** Format: uuid */
+                                        /**
+                                         * Format: uuid
+                                         * @description The nil UUID for an `anonymous` author
+                                         */
                                         id: string;
                                         nickname?: string | null;
                                     } | null;
@@ -105939,6 +108504,8 @@ export interface operations {
                                     payment_method?: string | null;
                                     /** CommunityAuthor */
                                     person: {
+                                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                        anonymous?: boolean;
                                         avatar_url?: string | null;
                                         /** CoachBadge */
                                         coach_badge?: {
@@ -105947,7 +108514,10 @@ export interface operations {
                                             /** @description Owns an independent coach's practice */
                                             independent: boolean;
                                         } | null;
-                                        /** Format: uuid */
+                                        /**
+                                         * Format: uuid
+                                         * @description The nil UUID for an `anonymous` author
+                                         */
                                         id: string;
                                         nickname?: string | null;
                                     };
@@ -105965,6 +108535,8 @@ export interface operations {
                                     refunded_at?: string | null;
                                     /** CommunityAuthor */
                                     removed_by?: {
+                                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                        anonymous?: boolean;
                                         avatar_url?: string | null;
                                         /** CoachBadge */
                                         coach_badge?: {
@@ -105973,7 +108545,10 @@ export interface operations {
                                             /** @description Owns an independent coach's practice */
                                             independent: boolean;
                                         } | null;
-                                        /** Format: uuid */
+                                        /**
+                                         * Format: uuid
+                                         * @description The nil UUID for an `anonymous` author
+                                         */
                                         id: string;
                                         nickname?: string | null;
                                     } | null;
@@ -105994,6 +108569,8 @@ export interface operations {
                                     converted_at?: string | null;
                                     /** CommunityAuthor */
                                     invited_by?: {
+                                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                        anonymous?: boolean;
                                         avatar_url?: string | null;
                                         /** CoachBadge */
                                         coach_badge?: {
@@ -106002,7 +108579,10 @@ export interface operations {
                                             /** @description Owns an independent coach's practice */
                                             independent: boolean;
                                         } | null;
-                                        /** Format: uuid */
+                                        /**
+                                         * Format: uuid
+                                         * @description The nil UUID for an `anonymous` author
+                                         */
                                         id: string;
                                         nickname?: string | null;
                                     } | null;
@@ -106017,6 +108597,8 @@ export interface operations {
                                     payment_method?: string | null;
                                     /** CommunityAuthor */
                                     person: {
+                                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                        anonymous?: boolean;
                                         avatar_url?: string | null;
                                         /** CoachBadge */
                                         coach_badge?: {
@@ -106025,7 +108607,10 @@ export interface operations {
                                             /** @description Owns an independent coach's practice */
                                             independent: boolean;
                                         } | null;
-                                        /** Format: uuid */
+                                        /**
+                                         * Format: uuid
+                                         * @description The nil UUID for an `anonymous` author
+                                         */
                                         id: string;
                                         nickname?: string | null;
                                     };
@@ -106043,6 +108628,8 @@ export interface operations {
                                     refunded_at?: string | null;
                                     /** CommunityAuthor */
                                     removed_by?: {
+                                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                        anonymous?: boolean;
                                         avatar_url?: string | null;
                                         /** CoachBadge */
                                         coach_badge?: {
@@ -106051,7 +108638,10 @@ export interface operations {
                                             /** @description Owns an independent coach's practice */
                                             independent: boolean;
                                         } | null;
-                                        /** Format: uuid */
+                                        /**
+                                         * Format: uuid
+                                         * @description The nil UUID for an `anonymous` author
+                                         */
                                         id: string;
                                         nickname?: string | null;
                                     } | null;
@@ -106072,6 +108662,8 @@ export interface operations {
                                     converted_at?: string | null;
                                     /** CommunityAuthor */
                                     invited_by?: {
+                                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                        anonymous?: boolean;
                                         avatar_url?: string | null;
                                         /** CoachBadge */
                                         coach_badge?: {
@@ -106080,7 +108672,10 @@ export interface operations {
                                             /** @description Owns an independent coach's practice */
                                             independent: boolean;
                                         } | null;
-                                        /** Format: uuid */
+                                        /**
+                                         * Format: uuid
+                                         * @description The nil UUID for an `anonymous` author
+                                         */
                                         id: string;
                                         nickname?: string | null;
                                     } | null;
@@ -106095,6 +108690,8 @@ export interface operations {
                                     payment_method?: string | null;
                                     /** CommunityAuthor */
                                     person: {
+                                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                        anonymous?: boolean;
                                         avatar_url?: string | null;
                                         /** CoachBadge */
                                         coach_badge?: {
@@ -106103,7 +108700,10 @@ export interface operations {
                                             /** @description Owns an independent coach's practice */
                                             independent: boolean;
                                         } | null;
-                                        /** Format: uuid */
+                                        /**
+                                         * Format: uuid
+                                         * @description The nil UUID for an `anonymous` author
+                                         */
                                         id: string;
                                         nickname?: string | null;
                                     };
@@ -106121,6 +108721,8 @@ export interface operations {
                                     refunded_at?: string | null;
                                     /** CommunityAuthor */
                                     removed_by?: {
+                                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                        anonymous?: boolean;
                                         avatar_url?: string | null;
                                         /** CoachBadge */
                                         coach_badge?: {
@@ -106129,7 +108731,10 @@ export interface operations {
                                             /** @description Owns an independent coach's practice */
                                             independent: boolean;
                                         } | null;
-                                        /** Format: uuid */
+                                        /**
+                                         * Format: uuid
+                                         * @description The nil UUID for an `anonymous` author
+                                         */
                                         id: string;
                                         nickname?: string | null;
                                     } | null;
@@ -106192,6 +108797,8 @@ export interface operations {
                             ends_at: string;
                             /** @description Who's going, for people who can see the club (a preview in lists, everyone on the event page); null for everyone else, who see going_count */
                             goers?: {
+                                /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                anonymous?: boolean;
                                 avatar_url?: string | null;
                                 /** CoachBadge */
                                 coach_badge?: {
@@ -106200,7 +108807,10 @@ export interface operations {
                                     /** @description Owns an independent coach's practice */
                                     independent: boolean;
                                 } | null;
-                                /** Format: uuid */
+                                /**
+                                 * Format: uuid
+                                 * @description The nil UUID for an `anonymous` author
+                                 */
                                 id: string;
                                 nickname?: string | null;
                             }[] | null;
@@ -106233,6 +108843,8 @@ export interface operations {
                                  * @description The person hosting their own event
                                  */
                                 person?: {
+                                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                    anonymous?: boolean;
                                     avatar_url?: string | null;
                                     /** CoachBadge */
                                     coach_badge?: {
@@ -106241,7 +108853,10 @@ export interface operations {
                                         /** @description Owns an independent coach's practice */
                                         independent: boolean;
                                     } | null;
-                                    /** Format: uuid */
+                                    /**
+                                     * Format: uuid
+                                     * @description The nil UUID for an `anonymous` author
+                                     */
                                     id: string;
                                     nickname?: string | null;
                                 } | null;
@@ -106256,6 +108871,8 @@ export interface operations {
                                 host?: boolean;
                                 /** CommunityAuthor */
                                 inviter: {
+                                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                    anonymous?: boolean;
                                     avatar_url?: string | null;
                                     /** CoachBadge */
                                     coach_badge?: {
@@ -106264,7 +108881,10 @@ export interface operations {
                                         /** @description Owns an independent coach's practice */
                                         independent: boolean;
                                     } | null;
-                                    /** Format: uuid */
+                                    /**
+                                     * Format: uuid
+                                     * @description The nil UUID for an `anonymous` author
+                                     */
                                     id: string;
                                     nickname?: string | null;
                                 };
@@ -106420,6 +109040,8 @@ export interface operations {
                                     converted_at?: string | null;
                                     /** CommunityAuthor */
                                     invited_by?: {
+                                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                        anonymous?: boolean;
                                         avatar_url?: string | null;
                                         /** CoachBadge */
                                         coach_badge?: {
@@ -106428,7 +109050,10 @@ export interface operations {
                                             /** @description Owns an independent coach's practice */
                                             independent: boolean;
                                         } | null;
-                                        /** Format: uuid */
+                                        /**
+                                         * Format: uuid
+                                         * @description The nil UUID for an `anonymous` author
+                                         */
                                         id: string;
                                         nickname?: string | null;
                                     } | null;
@@ -106443,6 +109068,8 @@ export interface operations {
                                     payment_method?: string | null;
                                     /** CommunityAuthor */
                                     person: {
+                                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                        anonymous?: boolean;
                                         avatar_url?: string | null;
                                         /** CoachBadge */
                                         coach_badge?: {
@@ -106451,7 +109078,10 @@ export interface operations {
                                             /** @description Owns an independent coach's practice */
                                             independent: boolean;
                                         } | null;
-                                        /** Format: uuid */
+                                        /**
+                                         * Format: uuid
+                                         * @description The nil UUID for an `anonymous` author
+                                         */
                                         id: string;
                                         nickname?: string | null;
                                     };
@@ -106469,6 +109099,8 @@ export interface operations {
                                     refunded_at?: string | null;
                                     /** CommunityAuthor */
                                     removed_by?: {
+                                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                        anonymous?: boolean;
                                         avatar_url?: string | null;
                                         /** CoachBadge */
                                         coach_badge?: {
@@ -106477,7 +109109,10 @@ export interface operations {
                                             /** @description Owns an independent coach's practice */
                                             independent: boolean;
                                         } | null;
-                                        /** Format: uuid */
+                                        /**
+                                         * Format: uuid
+                                         * @description The nil UUID for an `anonymous` author
+                                         */
                                         id: string;
                                         nickname?: string | null;
                                     } | null;
@@ -106498,6 +109133,8 @@ export interface operations {
                                     converted_at?: string | null;
                                     /** CommunityAuthor */
                                     invited_by?: {
+                                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                        anonymous?: boolean;
                                         avatar_url?: string | null;
                                         /** CoachBadge */
                                         coach_badge?: {
@@ -106506,7 +109143,10 @@ export interface operations {
                                             /** @description Owns an independent coach's practice */
                                             independent: boolean;
                                         } | null;
-                                        /** Format: uuid */
+                                        /**
+                                         * Format: uuid
+                                         * @description The nil UUID for an `anonymous` author
+                                         */
                                         id: string;
                                         nickname?: string | null;
                                     } | null;
@@ -106521,6 +109161,8 @@ export interface operations {
                                     payment_method?: string | null;
                                     /** CommunityAuthor */
                                     person: {
+                                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                        anonymous?: boolean;
                                         avatar_url?: string | null;
                                         /** CoachBadge */
                                         coach_badge?: {
@@ -106529,7 +109171,10 @@ export interface operations {
                                             /** @description Owns an independent coach's practice */
                                             independent: boolean;
                                         } | null;
-                                        /** Format: uuid */
+                                        /**
+                                         * Format: uuid
+                                         * @description The nil UUID for an `anonymous` author
+                                         */
                                         id: string;
                                         nickname?: string | null;
                                     };
@@ -106547,6 +109192,8 @@ export interface operations {
                                     refunded_at?: string | null;
                                     /** CommunityAuthor */
                                     removed_by?: {
+                                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                        anonymous?: boolean;
                                         avatar_url?: string | null;
                                         /** CoachBadge */
                                         coach_badge?: {
@@ -106555,7 +109202,10 @@ export interface operations {
                                             /** @description Owns an independent coach's practice */
                                             independent: boolean;
                                         } | null;
-                                        /** Format: uuid */
+                                        /**
+                                         * Format: uuid
+                                         * @description The nil UUID for an `anonymous` author
+                                         */
                                         id: string;
                                         nickname?: string | null;
                                     } | null;
@@ -106576,6 +109226,8 @@ export interface operations {
                                     converted_at?: string | null;
                                     /** CommunityAuthor */
                                     invited_by?: {
+                                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                        anonymous?: boolean;
                                         avatar_url?: string | null;
                                         /** CoachBadge */
                                         coach_badge?: {
@@ -106584,7 +109236,10 @@ export interface operations {
                                             /** @description Owns an independent coach's practice */
                                             independent: boolean;
                                         } | null;
-                                        /** Format: uuid */
+                                        /**
+                                         * Format: uuid
+                                         * @description The nil UUID for an `anonymous` author
+                                         */
                                         id: string;
                                         nickname?: string | null;
                                     } | null;
@@ -106599,6 +109254,8 @@ export interface operations {
                                     payment_method?: string | null;
                                     /** CommunityAuthor */
                                     person: {
+                                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                        anonymous?: boolean;
                                         avatar_url?: string | null;
                                         /** CoachBadge */
                                         coach_badge?: {
@@ -106607,7 +109264,10 @@ export interface operations {
                                             /** @description Owns an independent coach's practice */
                                             independent: boolean;
                                         } | null;
-                                        /** Format: uuid */
+                                        /**
+                                         * Format: uuid
+                                         * @description The nil UUID for an `anonymous` author
+                                         */
                                         id: string;
                                         nickname?: string | null;
                                     };
@@ -106625,6 +109285,8 @@ export interface operations {
                                     refunded_at?: string | null;
                                     /** CommunityAuthor */
                                     removed_by?: {
+                                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                        anonymous?: boolean;
                                         avatar_url?: string | null;
                                         /** CoachBadge */
                                         coach_badge?: {
@@ -106633,7 +109295,10 @@ export interface operations {
                                             /** @description Owns an independent coach's practice */
                                             independent: boolean;
                                         } | null;
-                                        /** Format: uuid */
+                                        /**
+                                         * Format: uuid
+                                         * @description The nil UUID for an `anonymous` author
+                                         */
                                         id: string;
                                         nickname?: string | null;
                                     } | null;
@@ -106696,6 +109361,8 @@ export interface operations {
                             ends_at: string;
                             /** @description Who's going, for people who can see the club (a preview in lists, everyone on the event page); null for everyone else, who see going_count */
                             goers?: {
+                                /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                anonymous?: boolean;
                                 avatar_url?: string | null;
                                 /** CoachBadge */
                                 coach_badge?: {
@@ -106704,7 +109371,10 @@ export interface operations {
                                     /** @description Owns an independent coach's practice */
                                     independent: boolean;
                                 } | null;
-                                /** Format: uuid */
+                                /**
+                                 * Format: uuid
+                                 * @description The nil UUID for an `anonymous` author
+                                 */
                                 id: string;
                                 nickname?: string | null;
                             }[] | null;
@@ -106737,6 +109407,8 @@ export interface operations {
                                  * @description The person hosting their own event
                                  */
                                 person?: {
+                                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                    anonymous?: boolean;
                                     avatar_url?: string | null;
                                     /** CoachBadge */
                                     coach_badge?: {
@@ -106745,7 +109417,10 @@ export interface operations {
                                         /** @description Owns an independent coach's practice */
                                         independent: boolean;
                                     } | null;
-                                    /** Format: uuid */
+                                    /**
+                                     * Format: uuid
+                                     * @description The nil UUID for an `anonymous` author
+                                     */
                                     id: string;
                                     nickname?: string | null;
                                 } | null;
@@ -106760,6 +109435,8 @@ export interface operations {
                                 host?: boolean;
                                 /** CommunityAuthor */
                                 inviter: {
+                                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                    anonymous?: boolean;
                                     avatar_url?: string | null;
                                     /** CoachBadge */
                                     coach_badge?: {
@@ -106768,7 +109445,10 @@ export interface operations {
                                         /** @description Owns an independent coach's practice */
                                         independent: boolean;
                                     } | null;
-                                    /** Format: uuid */
+                                    /**
+                                     * Format: uuid
+                                     * @description The nil UUID for an `anonymous` author
+                                     */
                                     id: string;
                                     nickname?: string | null;
                                 };
@@ -106924,6 +109604,8 @@ export interface operations {
                                     converted_at?: string | null;
                                     /** CommunityAuthor */
                                     invited_by?: {
+                                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                        anonymous?: boolean;
                                         avatar_url?: string | null;
                                         /** CoachBadge */
                                         coach_badge?: {
@@ -106932,7 +109614,10 @@ export interface operations {
                                             /** @description Owns an independent coach's practice */
                                             independent: boolean;
                                         } | null;
-                                        /** Format: uuid */
+                                        /**
+                                         * Format: uuid
+                                         * @description The nil UUID for an `anonymous` author
+                                         */
                                         id: string;
                                         nickname?: string | null;
                                     } | null;
@@ -106947,6 +109632,8 @@ export interface operations {
                                     payment_method?: string | null;
                                     /** CommunityAuthor */
                                     person: {
+                                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                        anonymous?: boolean;
                                         avatar_url?: string | null;
                                         /** CoachBadge */
                                         coach_badge?: {
@@ -106955,7 +109642,10 @@ export interface operations {
                                             /** @description Owns an independent coach's practice */
                                             independent: boolean;
                                         } | null;
-                                        /** Format: uuid */
+                                        /**
+                                         * Format: uuid
+                                         * @description The nil UUID for an `anonymous` author
+                                         */
                                         id: string;
                                         nickname?: string | null;
                                     };
@@ -106973,6 +109663,8 @@ export interface operations {
                                     refunded_at?: string | null;
                                     /** CommunityAuthor */
                                     removed_by?: {
+                                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                        anonymous?: boolean;
                                         avatar_url?: string | null;
                                         /** CoachBadge */
                                         coach_badge?: {
@@ -106981,7 +109673,10 @@ export interface operations {
                                             /** @description Owns an independent coach's practice */
                                             independent: boolean;
                                         } | null;
-                                        /** Format: uuid */
+                                        /**
+                                         * Format: uuid
+                                         * @description The nil UUID for an `anonymous` author
+                                         */
                                         id: string;
                                         nickname?: string | null;
                                     } | null;
@@ -107002,6 +109697,8 @@ export interface operations {
                                     converted_at?: string | null;
                                     /** CommunityAuthor */
                                     invited_by?: {
+                                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                        anonymous?: boolean;
                                         avatar_url?: string | null;
                                         /** CoachBadge */
                                         coach_badge?: {
@@ -107010,7 +109707,10 @@ export interface operations {
                                             /** @description Owns an independent coach's practice */
                                             independent: boolean;
                                         } | null;
-                                        /** Format: uuid */
+                                        /**
+                                         * Format: uuid
+                                         * @description The nil UUID for an `anonymous` author
+                                         */
                                         id: string;
                                         nickname?: string | null;
                                     } | null;
@@ -107025,6 +109725,8 @@ export interface operations {
                                     payment_method?: string | null;
                                     /** CommunityAuthor */
                                     person: {
+                                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                        anonymous?: boolean;
                                         avatar_url?: string | null;
                                         /** CoachBadge */
                                         coach_badge?: {
@@ -107033,7 +109735,10 @@ export interface operations {
                                             /** @description Owns an independent coach's practice */
                                             independent: boolean;
                                         } | null;
-                                        /** Format: uuid */
+                                        /**
+                                         * Format: uuid
+                                         * @description The nil UUID for an `anonymous` author
+                                         */
                                         id: string;
                                         nickname?: string | null;
                                     };
@@ -107051,6 +109756,8 @@ export interface operations {
                                     refunded_at?: string | null;
                                     /** CommunityAuthor */
                                     removed_by?: {
+                                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                        anonymous?: boolean;
                                         avatar_url?: string | null;
                                         /** CoachBadge */
                                         coach_badge?: {
@@ -107059,7 +109766,10 @@ export interface operations {
                                             /** @description Owns an independent coach's practice */
                                             independent: boolean;
                                         } | null;
-                                        /** Format: uuid */
+                                        /**
+                                         * Format: uuid
+                                         * @description The nil UUID for an `anonymous` author
+                                         */
                                         id: string;
                                         nickname?: string | null;
                                     } | null;
@@ -107080,6 +109790,8 @@ export interface operations {
                                     converted_at?: string | null;
                                     /** CommunityAuthor */
                                     invited_by?: {
+                                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                        anonymous?: boolean;
                                         avatar_url?: string | null;
                                         /** CoachBadge */
                                         coach_badge?: {
@@ -107088,7 +109800,10 @@ export interface operations {
                                             /** @description Owns an independent coach's practice */
                                             independent: boolean;
                                         } | null;
-                                        /** Format: uuid */
+                                        /**
+                                         * Format: uuid
+                                         * @description The nil UUID for an `anonymous` author
+                                         */
                                         id: string;
                                         nickname?: string | null;
                                     } | null;
@@ -107103,6 +109818,8 @@ export interface operations {
                                     payment_method?: string | null;
                                     /** CommunityAuthor */
                                     person: {
+                                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                        anonymous?: boolean;
                                         avatar_url?: string | null;
                                         /** CoachBadge */
                                         coach_badge?: {
@@ -107111,7 +109828,10 @@ export interface operations {
                                             /** @description Owns an independent coach's practice */
                                             independent: boolean;
                                         } | null;
-                                        /** Format: uuid */
+                                        /**
+                                         * Format: uuid
+                                         * @description The nil UUID for an `anonymous` author
+                                         */
                                         id: string;
                                         nickname?: string | null;
                                     };
@@ -107129,6 +109849,8 @@ export interface operations {
                                     refunded_at?: string | null;
                                     /** CommunityAuthor */
                                     removed_by?: {
+                                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                        anonymous?: boolean;
                                         avatar_url?: string | null;
                                         /** CoachBadge */
                                         coach_badge?: {
@@ -107137,7 +109859,10 @@ export interface operations {
                                             /** @description Owns an independent coach's practice */
                                             independent: boolean;
                                         } | null;
-                                        /** Format: uuid */
+                                        /**
+                                         * Format: uuid
+                                         * @description The nil UUID for an `anonymous` author
+                                         */
                                         id: string;
                                         nickname?: string | null;
                                     } | null;
@@ -107200,6 +109925,8 @@ export interface operations {
                             ends_at: string;
                             /** @description Who's going, for people who can see the club (a preview in lists, everyone on the event page); null for everyone else, who see going_count */
                             goers?: {
+                                /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                anonymous?: boolean;
                                 avatar_url?: string | null;
                                 /** CoachBadge */
                                 coach_badge?: {
@@ -107208,7 +109935,10 @@ export interface operations {
                                     /** @description Owns an independent coach's practice */
                                     independent: boolean;
                                 } | null;
-                                /** Format: uuid */
+                                /**
+                                 * Format: uuid
+                                 * @description The nil UUID for an `anonymous` author
+                                 */
                                 id: string;
                                 nickname?: string | null;
                             }[] | null;
@@ -107241,6 +109971,8 @@ export interface operations {
                                  * @description The person hosting their own event
                                  */
                                 person?: {
+                                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                    anonymous?: boolean;
                                     avatar_url?: string | null;
                                     /** CoachBadge */
                                     coach_badge?: {
@@ -107249,7 +109981,10 @@ export interface operations {
                                         /** @description Owns an independent coach's practice */
                                         independent: boolean;
                                     } | null;
-                                    /** Format: uuid */
+                                    /**
+                                     * Format: uuid
+                                     * @description The nil UUID for an `anonymous` author
+                                     */
                                     id: string;
                                     nickname?: string | null;
                                 } | null;
@@ -107264,6 +109999,8 @@ export interface operations {
                                 host?: boolean;
                                 /** CommunityAuthor */
                                 inviter: {
+                                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                    anonymous?: boolean;
                                     avatar_url?: string | null;
                                     /** CoachBadge */
                                     coach_badge?: {
@@ -107272,7 +110009,10 @@ export interface operations {
                                         /** @description Owns an independent coach's practice */
                                         independent: boolean;
                                     } | null;
-                                    /** Format: uuid */
+                                    /**
+                                     * Format: uuid
+                                     * @description The nil UUID for an `anonymous` author
+                                     */
                                     id: string;
                                     nickname?: string | null;
                                 };
@@ -107431,6 +110171,8 @@ export interface operations {
                                     converted_at?: string | null;
                                     /** CommunityAuthor */
                                     invited_by?: {
+                                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                        anonymous?: boolean;
                                         avatar_url?: string | null;
                                         /** CoachBadge */
                                         coach_badge?: {
@@ -107439,7 +110181,10 @@ export interface operations {
                                             /** @description Owns an independent coach's practice */
                                             independent: boolean;
                                         } | null;
-                                        /** Format: uuid */
+                                        /**
+                                         * Format: uuid
+                                         * @description The nil UUID for an `anonymous` author
+                                         */
                                         id: string;
                                         nickname?: string | null;
                                     } | null;
@@ -107454,6 +110199,8 @@ export interface operations {
                                     payment_method?: string | null;
                                     /** CommunityAuthor */
                                     person: {
+                                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                        anonymous?: boolean;
                                         avatar_url?: string | null;
                                         /** CoachBadge */
                                         coach_badge?: {
@@ -107462,7 +110209,10 @@ export interface operations {
                                             /** @description Owns an independent coach's practice */
                                             independent: boolean;
                                         } | null;
-                                        /** Format: uuid */
+                                        /**
+                                         * Format: uuid
+                                         * @description The nil UUID for an `anonymous` author
+                                         */
                                         id: string;
                                         nickname?: string | null;
                                     };
@@ -107480,6 +110230,8 @@ export interface operations {
                                     refunded_at?: string | null;
                                     /** CommunityAuthor */
                                     removed_by?: {
+                                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                        anonymous?: boolean;
                                         avatar_url?: string | null;
                                         /** CoachBadge */
                                         coach_badge?: {
@@ -107488,7 +110240,10 @@ export interface operations {
                                             /** @description Owns an independent coach's practice */
                                             independent: boolean;
                                         } | null;
-                                        /** Format: uuid */
+                                        /**
+                                         * Format: uuid
+                                         * @description The nil UUID for an `anonymous` author
+                                         */
                                         id: string;
                                         nickname?: string | null;
                                     } | null;
@@ -107509,6 +110264,8 @@ export interface operations {
                                     converted_at?: string | null;
                                     /** CommunityAuthor */
                                     invited_by?: {
+                                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                        anonymous?: boolean;
                                         avatar_url?: string | null;
                                         /** CoachBadge */
                                         coach_badge?: {
@@ -107517,7 +110274,10 @@ export interface operations {
                                             /** @description Owns an independent coach's practice */
                                             independent: boolean;
                                         } | null;
-                                        /** Format: uuid */
+                                        /**
+                                         * Format: uuid
+                                         * @description The nil UUID for an `anonymous` author
+                                         */
                                         id: string;
                                         nickname?: string | null;
                                     } | null;
@@ -107532,6 +110292,8 @@ export interface operations {
                                     payment_method?: string | null;
                                     /** CommunityAuthor */
                                     person: {
+                                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                        anonymous?: boolean;
                                         avatar_url?: string | null;
                                         /** CoachBadge */
                                         coach_badge?: {
@@ -107540,7 +110302,10 @@ export interface operations {
                                             /** @description Owns an independent coach's practice */
                                             independent: boolean;
                                         } | null;
-                                        /** Format: uuid */
+                                        /**
+                                         * Format: uuid
+                                         * @description The nil UUID for an `anonymous` author
+                                         */
                                         id: string;
                                         nickname?: string | null;
                                     };
@@ -107558,6 +110323,8 @@ export interface operations {
                                     refunded_at?: string | null;
                                     /** CommunityAuthor */
                                     removed_by?: {
+                                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                        anonymous?: boolean;
                                         avatar_url?: string | null;
                                         /** CoachBadge */
                                         coach_badge?: {
@@ -107566,7 +110333,10 @@ export interface operations {
                                             /** @description Owns an independent coach's practice */
                                             independent: boolean;
                                         } | null;
-                                        /** Format: uuid */
+                                        /**
+                                         * Format: uuid
+                                         * @description The nil UUID for an `anonymous` author
+                                         */
                                         id: string;
                                         nickname?: string | null;
                                     } | null;
@@ -107587,6 +110357,8 @@ export interface operations {
                                     converted_at?: string | null;
                                     /** CommunityAuthor */
                                     invited_by?: {
+                                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                        anonymous?: boolean;
                                         avatar_url?: string | null;
                                         /** CoachBadge */
                                         coach_badge?: {
@@ -107595,7 +110367,10 @@ export interface operations {
                                             /** @description Owns an independent coach's practice */
                                             independent: boolean;
                                         } | null;
-                                        /** Format: uuid */
+                                        /**
+                                         * Format: uuid
+                                         * @description The nil UUID for an `anonymous` author
+                                         */
                                         id: string;
                                         nickname?: string | null;
                                     } | null;
@@ -107610,6 +110385,8 @@ export interface operations {
                                     payment_method?: string | null;
                                     /** CommunityAuthor */
                                     person: {
+                                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                        anonymous?: boolean;
                                         avatar_url?: string | null;
                                         /** CoachBadge */
                                         coach_badge?: {
@@ -107618,7 +110395,10 @@ export interface operations {
                                             /** @description Owns an independent coach's practice */
                                             independent: boolean;
                                         } | null;
-                                        /** Format: uuid */
+                                        /**
+                                         * Format: uuid
+                                         * @description The nil UUID for an `anonymous` author
+                                         */
                                         id: string;
                                         nickname?: string | null;
                                     };
@@ -107636,6 +110416,8 @@ export interface operations {
                                     refunded_at?: string | null;
                                     /** CommunityAuthor */
                                     removed_by?: {
+                                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                        anonymous?: boolean;
                                         avatar_url?: string | null;
                                         /** CoachBadge */
                                         coach_badge?: {
@@ -107644,7 +110426,10 @@ export interface operations {
                                             /** @description Owns an independent coach's practice */
                                             independent: boolean;
                                         } | null;
-                                        /** Format: uuid */
+                                        /**
+                                         * Format: uuid
+                                         * @description The nil UUID for an `anonymous` author
+                                         */
                                         id: string;
                                         nickname?: string | null;
                                     } | null;
@@ -107707,6 +110492,8 @@ export interface operations {
                             ends_at: string;
                             /** @description Who's going, for people who can see the club (a preview in lists, everyone on the event page); null for everyone else, who see going_count */
                             goers?: {
+                                /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                anonymous?: boolean;
                                 avatar_url?: string | null;
                                 /** CoachBadge */
                                 coach_badge?: {
@@ -107715,7 +110502,10 @@ export interface operations {
                                     /** @description Owns an independent coach's practice */
                                     independent: boolean;
                                 } | null;
-                                /** Format: uuid */
+                                /**
+                                 * Format: uuid
+                                 * @description The nil UUID for an `anonymous` author
+                                 */
                                 id: string;
                                 nickname?: string | null;
                             }[] | null;
@@ -107748,6 +110538,8 @@ export interface operations {
                                  * @description The person hosting their own event
                                  */
                                 person?: {
+                                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                    anonymous?: boolean;
                                     avatar_url?: string | null;
                                     /** CoachBadge */
                                     coach_badge?: {
@@ -107756,7 +110548,10 @@ export interface operations {
                                         /** @description Owns an independent coach's practice */
                                         independent: boolean;
                                     } | null;
-                                    /** Format: uuid */
+                                    /**
+                                     * Format: uuid
+                                     * @description The nil UUID for an `anonymous` author
+                                     */
                                     id: string;
                                     nickname?: string | null;
                                 } | null;
@@ -107771,6 +110566,8 @@ export interface operations {
                                 host?: boolean;
                                 /** CommunityAuthor */
                                 inviter: {
+                                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                    anonymous?: boolean;
                                     avatar_url?: string | null;
                                     /** CoachBadge */
                                     coach_badge?: {
@@ -107779,7 +110576,10 @@ export interface operations {
                                         /** @description Owns an independent coach's practice */
                                         independent: boolean;
                                     } | null;
-                                    /** Format: uuid */
+                                    /**
+                                     * Format: uuid
+                                     * @description The nil UUID for an `anonymous` author
+                                     */
                                     id: string;
                                     nickname?: string | null;
                                 };
@@ -108104,6 +110904,8 @@ export interface operations {
                             /** Format: date-time */
                             archived_at?: string | null;
                             created_by?: {
+                                /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                anonymous?: boolean;
                                 avatar_url?: string | null;
                                 /** CoachBadge */
                                 coach_badge?: {
@@ -108112,7 +110914,10 @@ export interface operations {
                                     /** @description Owns an independent coach's practice */
                                     independent: boolean;
                                 } | null;
-                                /** Format: uuid */
+                                /**
+                                 * Format: uuid
+                                 * @description The nil UUID for an `anonymous` author
+                                 */
                                 id: string;
                                 nickname?: string | null;
                             } | null;
@@ -108136,6 +110941,8 @@ export interface operations {
                             /** Format: date-time */
                             archived_at?: string | null;
                             created_by?: {
+                                /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                anonymous?: boolean;
                                 avatar_url?: string | null;
                                 /** CoachBadge */
                                 coach_badge?: {
@@ -108144,7 +110951,10 @@ export interface operations {
                                     /** @description Owns an independent coach's practice */
                                     independent: boolean;
                                 } | null;
-                                /** Format: uuid */
+                                /**
+                                 * Format: uuid
+                                 * @description The nil UUID for an `anonymous` author
+                                 */
                                 id: string;
                                 nickname?: string | null;
                             } | null;
@@ -108168,6 +110978,8 @@ export interface operations {
                             /** Format: date-time */
                             archived_at?: string | null;
                             created_by?: {
+                                /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                anonymous?: boolean;
                                 avatar_url?: string | null;
                                 /** CoachBadge */
                                 coach_badge?: {
@@ -108176,7 +110988,10 @@ export interface operations {
                                     /** @description Owns an independent coach's practice */
                                     independent: boolean;
                                 } | null;
-                                /** Format: uuid */
+                                /**
+                                 * Format: uuid
+                                 * @description The nil UUID for an `anonymous` author
+                                 */
                                 id: string;
                                 nickname?: string | null;
                             } | null;
@@ -108243,6 +111058,8 @@ export interface operations {
                             /** Format: date-time */
                             archived_at?: string | null;
                             created_by?: {
+                                /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                anonymous?: boolean;
                                 avatar_url?: string | null;
                                 /** CoachBadge */
                                 coach_badge?: {
@@ -108251,7 +111068,10 @@ export interface operations {
                                     /** @description Owns an independent coach's practice */
                                     independent: boolean;
                                 } | null;
-                                /** Format: uuid */
+                                /**
+                                 * Format: uuid
+                                 * @description The nil UUID for an `anonymous` author
+                                 */
                                 id: string;
                                 nickname?: string | null;
                             } | null;
@@ -108299,6 +111119,8 @@ export interface operations {
                             /** Format: date-time */
                             archived_at?: string | null;
                             created_by?: {
+                                /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                anonymous?: boolean;
                                 avatar_url?: string | null;
                                 /** CoachBadge */
                                 coach_badge?: {
@@ -108307,7 +111129,10 @@ export interface operations {
                                     /** @description Owns an independent coach's practice */
                                     independent: boolean;
                                 } | null;
-                                /** Format: uuid */
+                                /**
+                                 * Format: uuid
+                                 * @description The nil UUID for an `anonymous` author
+                                 */
                                 id: string;
                                 nickname?: string | null;
                             } | null;
@@ -108348,6 +111173,8 @@ export interface operations {
                     "application/json": {
                         reports: {
                             author?: {
+                                /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                anonymous?: boolean;
                                 avatar_url?: string | null;
                                 /** CoachBadge */
                                 coach_badge?: {
@@ -108356,7 +111183,10 @@ export interface operations {
                                     /** @description Owns an independent coach's practice */
                                     independent: boolean;
                                 } | null;
-                                /** Format: uuid */
+                                /**
+                                 * Format: uuid
+                                 * @description The nil UUID for an `anonymous` author
+                                 */
                                 id: string;
                                 nickname?: string | null;
                             } | null;
@@ -148373,6 +151203,38 @@ export interface operations {
             };
         };
     };
+    "PaleeWeb.CommunityController.set_guest_mentions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    guest_mentions: boolean;
+                };
+            };
+        };
+        responses: {
+            /** @description Setting */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        club_id: string;
+                        guest_mentions: boolean;
+                    };
+                };
+            };
+        };
+    };
     "PaleeWeb.CommunityController.set_notify_level": {
         parameters: {
             query?: never;
@@ -148503,6 +151365,8 @@ export interface operations {
                             members?: {
                                 /** CommunityAuthor */
                                 person: {
+                                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                    anonymous?: boolean;
                                     avatar_url?: string | null;
                                     /** CoachBadge */
                                     coach_badge?: {
@@ -148511,7 +151375,10 @@ export interface operations {
                                         /** @description Owns an independent coach's practice */
                                         independent: boolean;
                                     } | null;
-                                    /** Format: uuid */
+                                    /**
+                                     * Format: uuid
+                                     * @description The nil UUID for an `anonymous` author
+                                     */
                                     id: string;
                                     nickname?: string | null;
                                 };
@@ -148559,6 +151426,8 @@ export interface operations {
                             members?: {
                                 /** CommunityAuthor */
                                 person: {
+                                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                    anonymous?: boolean;
                                     avatar_url?: string | null;
                                     /** CoachBadge */
                                     coach_badge?: {
@@ -148567,7 +151436,10 @@ export interface operations {
                                         /** @description Owns an independent coach's practice */
                                         independent: boolean;
                                     } | null;
-                                    /** Format: uuid */
+                                    /**
+                                     * Format: uuid
+                                     * @description The nil UUID for an `anonymous` author
+                                     */
                                     id: string;
                                     nickname?: string | null;
                                 };
@@ -148658,6 +151530,8 @@ export interface operations {
                             members?: {
                                 /** CommunityAuthor */
                                 person: {
+                                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                    anonymous?: boolean;
                                     avatar_url?: string | null;
                                     /** CoachBadge */
                                     coach_badge?: {
@@ -148666,7 +151540,10 @@ export interface operations {
                                         /** @description Owns an independent coach's practice */
                                         independent: boolean;
                                     } | null;
-                                    /** Format: uuid */
+                                    /**
+                                     * Format: uuid
+                                     * @description The nil UUID for an `anonymous` author
+                                     */
                                     id: string;
                                     nickname?: string | null;
                                 };
@@ -148738,6 +151615,8 @@ export interface operations {
                             members?: {
                                 /** CommunityAuthor */
                                 person: {
+                                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                    anonymous?: boolean;
                                     avatar_url?: string | null;
                                     /** CoachBadge */
                                     coach_badge?: {
@@ -148746,7 +151625,10 @@ export interface operations {
                                         /** @description Owns an independent coach's practice */
                                         independent: boolean;
                                     } | null;
-                                    /** Format: uuid */
+                                    /**
+                                     * Format: uuid
+                                     * @description The nil UUID for an `anonymous` author
+                                     */
                                     id: string;
                                     nickname?: string | null;
                                 };
@@ -148827,6 +151709,8 @@ export interface operations {
                             members?: {
                                 /** CommunityAuthor */
                                 person: {
+                                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                    anonymous?: boolean;
                                     avatar_url?: string | null;
                                     /** CoachBadge */
                                     coach_badge?: {
@@ -148835,7 +151719,10 @@ export interface operations {
                                         /** @description Owns an independent coach's practice */
                                         independent: boolean;
                                     } | null;
-                                    /** Format: uuid */
+                                    /**
+                                     * Format: uuid
+                                     * @description The nil UUID for an `anonymous` author
+                                     */
                                     id: string;
                                     nickname?: string | null;
                                 };
@@ -148914,6 +151801,8 @@ export interface operations {
                             members?: {
                                 /** CommunityAuthor */
                                 person: {
+                                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                    anonymous?: boolean;
                                     avatar_url?: string | null;
                                     /** CoachBadge */
                                     coach_badge?: {
@@ -148922,7 +151811,10 @@ export interface operations {
                                         /** @description Owns an independent coach's practice */
                                         independent: boolean;
                                     } | null;
-                                    /** Format: uuid */
+                                    /**
+                                     * Format: uuid
+                                     * @description The nil UUID for an `anonymous` author
+                                     */
                                     id: string;
                                     nickname?: string | null;
                                 };
@@ -149022,6 +151914,8 @@ export interface operations {
                             members?: {
                                 /** CommunityAuthor */
                                 person: {
+                                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                    anonymous?: boolean;
                                     avatar_url?: string | null;
                                     /** CoachBadge */
                                     coach_badge?: {
@@ -149030,7 +151924,10 @@ export interface operations {
                                         /** @description Owns an independent coach's practice */
                                         independent: boolean;
                                     } | null;
-                                    /** Format: uuid */
+                                    /**
+                                     * Format: uuid
+                                     * @description The nil UUID for an `anonymous` author
+                                     */
                                     id: string;
                                     nickname?: string | null;
                                 };
@@ -149102,6 +151999,8 @@ export interface operations {
                             members?: {
                                 /** CommunityAuthor */
                                 person: {
+                                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                    anonymous?: boolean;
                                     avatar_url?: string | null;
                                     /** CoachBadge */
                                     coach_badge?: {
@@ -149110,7 +152009,10 @@ export interface operations {
                                         /** @description Owns an independent coach's practice */
                                         independent: boolean;
                                     } | null;
-                                    /** Format: uuid */
+                                    /**
+                                     * Format: uuid
+                                     * @description The nil UUID for an `anonymous` author
+                                     */
                                     id: string;
                                     nickname?: string | null;
                                 };
@@ -149209,6 +152111,8 @@ export interface operations {
                             members?: {
                                 /** CommunityAuthor */
                                 person: {
+                                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                    anonymous?: boolean;
                                     avatar_url?: string | null;
                                     /** CoachBadge */
                                     coach_badge?: {
@@ -149217,7 +152121,10 @@ export interface operations {
                                         /** @description Owns an independent coach's practice */
                                         independent: boolean;
                                     } | null;
-                                    /** Format: uuid */
+                                    /**
+                                     * Format: uuid
+                                     * @description The nil UUID for an `anonymous` author
+                                     */
                                     id: string;
                                     nickname?: string | null;
                                 };
@@ -149296,6 +152203,8 @@ export interface operations {
                             members?: {
                                 /** CommunityAuthor */
                                 person: {
+                                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                    anonymous?: boolean;
                                     avatar_url?: string | null;
                                     /** CoachBadge */
                                     coach_badge?: {
@@ -149304,7 +152213,10 @@ export interface operations {
                                         /** @description Owns an independent coach's practice */
                                         independent: boolean;
                                     } | null;
-                                    /** Format: uuid */
+                                    /**
+                                     * Format: uuid
+                                     * @description The nil UUID for an `anonymous` author
+                                     */
                                     id: string;
                                     nickname?: string | null;
                                 };
@@ -149381,6 +152293,8 @@ export interface operations {
                             audience: "club_channel" | "followers" | "public";
                             /** CommunityAuthor */
                             author: {
+                                /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                anonymous?: boolean;
                                 avatar_url?: string | null;
                                 /** CoachBadge */
                                 coach_badge?: {
@@ -149389,7 +152303,10 @@ export interface operations {
                                     /** @description Owns an independent coach's practice */
                                     independent: boolean;
                                 } | null;
-                                /** Format: uuid */
+                                /**
+                                 * Format: uuid
+                                 * @description The nil UUID for an `anonymous` author
+                                 */
                                 id: string;
                                 nickname?: string | null;
                             };
@@ -149470,6 +152387,8 @@ export interface operations {
                                 ends_at: string;
                                 /** @description Who's going, for people who can see the club (a preview in lists, everyone on the event page); null for everyone else, who see going_count */
                                 goers?: {
+                                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                    anonymous?: boolean;
                                     avatar_url?: string | null;
                                     /** CoachBadge */
                                     coach_badge?: {
@@ -149478,7 +152397,10 @@ export interface operations {
                                         /** @description Owns an independent coach's practice */
                                         independent: boolean;
                                     } | null;
-                                    /** Format: uuid */
+                                    /**
+                                     * Format: uuid
+                                     * @description The nil UUID for an `anonymous` author
+                                     */
                                     id: string;
                                     nickname?: string | null;
                                 }[] | null;
@@ -149511,6 +152433,8 @@ export interface operations {
                                      * @description The person hosting their own event
                                      */
                                     person?: {
+                                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                        anonymous?: boolean;
                                         avatar_url?: string | null;
                                         /** CoachBadge */
                                         coach_badge?: {
@@ -149519,7 +152443,10 @@ export interface operations {
                                             /** @description Owns an independent coach's practice */
                                             independent: boolean;
                                         } | null;
-                                        /** Format: uuid */
+                                        /**
+                                         * Format: uuid
+                                         * @description The nil UUID for an `anonymous` author
+                                         */
                                         id: string;
                                         nickname?: string | null;
                                     } | null;
@@ -149534,6 +152461,8 @@ export interface operations {
                                     host?: boolean;
                                     /** CommunityAuthor */
                                     inviter: {
+                                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                        anonymous?: boolean;
                                         avatar_url?: string | null;
                                         /** CoachBadge */
                                         coach_badge?: {
@@ -149542,7 +152471,10 @@ export interface operations {
                                             /** @description Owns an independent coach's practice */
                                             independent: boolean;
                                         } | null;
-                                        /** Format: uuid */
+                                        /**
+                                         * Format: uuid
+                                         * @description The nil UUID for an `anonymous` author
+                                         */
                                         id: string;
                                         nickname?: string | null;
                                     };
@@ -149770,6 +152702,8 @@ export interface operations {
                         comments: {
                             /** CommunityAuthor */
                             author: {
+                                /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                anonymous?: boolean;
                                 avatar_url?: string | null;
                                 /** CoachBadge */
                                 coach_badge?: {
@@ -149778,7 +152712,10 @@ export interface operations {
                                     /** @description Owns an independent coach's practice */
                                     independent: boolean;
                                 } | null;
-                                /** Format: uuid */
+                                /**
+                                 * Format: uuid
+                                 * @description The nil UUID for an `anonymous` author
+                                 */
                                 id: string;
                                 nickname?: string | null;
                             };
@@ -149847,6 +152784,8 @@ export interface operations {
                         comment: {
                             /** CommunityAuthor */
                             author: {
+                                /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                anonymous?: boolean;
                                 avatar_url?: string | null;
                                 /** CoachBadge */
                                 coach_badge?: {
@@ -149855,7 +152794,10 @@ export interface operations {
                                     /** @description Owns an independent coach's practice */
                                     independent: boolean;
                                 } | null;
-                                /** Format: uuid */
+                                /**
+                                 * Format: uuid
+                                 * @description The nil UUID for an `anonymous` author
+                                 */
                                 id: string;
                                 nickname?: string | null;
                             };
@@ -149937,6 +152879,8 @@ export interface operations {
                             audience: "club_channel" | "followers" | "public";
                             /** CommunityAuthor */
                             author: {
+                                /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                anonymous?: boolean;
                                 avatar_url?: string | null;
                                 /** CoachBadge */
                                 coach_badge?: {
@@ -149945,7 +152889,10 @@ export interface operations {
                                     /** @description Owns an independent coach's practice */
                                     independent: boolean;
                                 } | null;
-                                /** Format: uuid */
+                                /**
+                                 * Format: uuid
+                                 * @description The nil UUID for an `anonymous` author
+                                 */
                                 id: string;
                                 nickname?: string | null;
                             };
@@ -150026,6 +152973,8 @@ export interface operations {
                                 ends_at: string;
                                 /** @description Who's going, for people who can see the club (a preview in lists, everyone on the event page); null for everyone else, who see going_count */
                                 goers?: {
+                                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                    anonymous?: boolean;
                                     avatar_url?: string | null;
                                     /** CoachBadge */
                                     coach_badge?: {
@@ -150034,7 +152983,10 @@ export interface operations {
                                         /** @description Owns an independent coach's practice */
                                         independent: boolean;
                                     } | null;
-                                    /** Format: uuid */
+                                    /**
+                                     * Format: uuid
+                                     * @description The nil UUID for an `anonymous` author
+                                     */
                                     id: string;
                                     nickname?: string | null;
                                 }[] | null;
@@ -150067,6 +153019,8 @@ export interface operations {
                                      * @description The person hosting their own event
                                      */
                                     person?: {
+                                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                        anonymous?: boolean;
                                         avatar_url?: string | null;
                                         /** CoachBadge */
                                         coach_badge?: {
@@ -150075,7 +153029,10 @@ export interface operations {
                                             /** @description Owns an independent coach's practice */
                                             independent: boolean;
                                         } | null;
-                                        /** Format: uuid */
+                                        /**
+                                         * Format: uuid
+                                         * @description The nil UUID for an `anonymous` author
+                                         */
                                         id: string;
                                         nickname?: string | null;
                                     } | null;
@@ -150090,6 +153047,8 @@ export interface operations {
                                     host?: boolean;
                                     /** CommunityAuthor */
                                     inviter: {
+                                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                        anonymous?: boolean;
                                         avatar_url?: string | null;
                                         /** CoachBadge */
                                         coach_badge?: {
@@ -150098,7 +153057,10 @@ export interface operations {
                                             /** @description Owns an independent coach's practice */
                                             independent: boolean;
                                         } | null;
-                                        /** Format: uuid */
+                                        /**
+                                         * Format: uuid
+                                         * @description The nil UUID for an `anonymous` author
+                                         */
                                         id: string;
                                         nickname?: string | null;
                                     };
@@ -150324,6 +153286,8 @@ export interface operations {
                             audience: "club_channel" | "followers" | "public";
                             /** CommunityAuthor */
                             author: {
+                                /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                anonymous?: boolean;
                                 avatar_url?: string | null;
                                 /** CoachBadge */
                                 coach_badge?: {
@@ -150332,7 +153296,10 @@ export interface operations {
                                     /** @description Owns an independent coach's practice */
                                     independent: boolean;
                                 } | null;
-                                /** Format: uuid */
+                                /**
+                                 * Format: uuid
+                                 * @description The nil UUID for an `anonymous` author
+                                 */
                                 id: string;
                                 nickname?: string | null;
                             };
@@ -150413,6 +153380,8 @@ export interface operations {
                                 ends_at: string;
                                 /** @description Who's going, for people who can see the club (a preview in lists, everyone on the event page); null for everyone else, who see going_count */
                                 goers?: {
+                                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                    anonymous?: boolean;
                                     avatar_url?: string | null;
                                     /** CoachBadge */
                                     coach_badge?: {
@@ -150421,7 +153390,10 @@ export interface operations {
                                         /** @description Owns an independent coach's practice */
                                         independent: boolean;
                                     } | null;
-                                    /** Format: uuid */
+                                    /**
+                                     * Format: uuid
+                                     * @description The nil UUID for an `anonymous` author
+                                     */
                                     id: string;
                                     nickname?: string | null;
                                 }[] | null;
@@ -150454,6 +153426,8 @@ export interface operations {
                                      * @description The person hosting their own event
                                      */
                                     person?: {
+                                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                        anonymous?: boolean;
                                         avatar_url?: string | null;
                                         /** CoachBadge */
                                         coach_badge?: {
@@ -150462,7 +153436,10 @@ export interface operations {
                                             /** @description Owns an independent coach's practice */
                                             independent: boolean;
                                         } | null;
-                                        /** Format: uuid */
+                                        /**
+                                         * Format: uuid
+                                         * @description The nil UUID for an `anonymous` author
+                                         */
                                         id: string;
                                         nickname?: string | null;
                                     } | null;
@@ -150477,6 +153454,8 @@ export interface operations {
                                     host?: boolean;
                                     /** CommunityAuthor */
                                     inviter: {
+                                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                        anonymous?: boolean;
                                         avatar_url?: string | null;
                                         /** CoachBadge */
                                         coach_badge?: {
@@ -150485,7 +153464,10 @@ export interface operations {
                                             /** @description Owns an independent coach's practice */
                                             independent: boolean;
                                         } | null;
-                                        /** Format: uuid */
+                                        /**
+                                         * Format: uuid
+                                         * @description The nil UUID for an `anonymous` author
+                                         */
                                         id: string;
                                         nickname?: string | null;
                                     };
@@ -150711,6 +153693,8 @@ export interface operations {
                             audience: "club_channel" | "followers" | "public";
                             /** CommunityAuthor */
                             author: {
+                                /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                anonymous?: boolean;
                                 avatar_url?: string | null;
                                 /** CoachBadge */
                                 coach_badge?: {
@@ -150719,7 +153703,10 @@ export interface operations {
                                     /** @description Owns an independent coach's practice */
                                     independent: boolean;
                                 } | null;
-                                /** Format: uuid */
+                                /**
+                                 * Format: uuid
+                                 * @description The nil UUID for an `anonymous` author
+                                 */
                                 id: string;
                                 nickname?: string | null;
                             };
@@ -150800,6 +153787,8 @@ export interface operations {
                                 ends_at: string;
                                 /** @description Who's going, for people who can see the club (a preview in lists, everyone on the event page); null for everyone else, who see going_count */
                                 goers?: {
+                                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                    anonymous?: boolean;
                                     avatar_url?: string | null;
                                     /** CoachBadge */
                                     coach_badge?: {
@@ -150808,7 +153797,10 @@ export interface operations {
                                         /** @description Owns an independent coach's practice */
                                         independent: boolean;
                                     } | null;
-                                    /** Format: uuid */
+                                    /**
+                                     * Format: uuid
+                                     * @description The nil UUID for an `anonymous` author
+                                     */
                                     id: string;
                                     nickname?: string | null;
                                 }[] | null;
@@ -150841,6 +153833,8 @@ export interface operations {
                                      * @description The person hosting their own event
                                      */
                                     person?: {
+                                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                        anonymous?: boolean;
                                         avatar_url?: string | null;
                                         /** CoachBadge */
                                         coach_badge?: {
@@ -150849,7 +153843,10 @@ export interface operations {
                                             /** @description Owns an independent coach's practice */
                                             independent: boolean;
                                         } | null;
-                                        /** Format: uuid */
+                                        /**
+                                         * Format: uuid
+                                         * @description The nil UUID for an `anonymous` author
+                                         */
                                         id: string;
                                         nickname?: string | null;
                                     } | null;
@@ -150864,6 +153861,8 @@ export interface operations {
                                     host?: boolean;
                                     /** CommunityAuthor */
                                     inviter: {
+                                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                        anonymous?: boolean;
                                         avatar_url?: string | null;
                                         /** CoachBadge */
                                         coach_badge?: {
@@ -150872,7 +153871,10 @@ export interface operations {
                                             /** @description Owns an independent coach's practice */
                                             independent: boolean;
                                         } | null;
-                                        /** Format: uuid */
+                                        /**
+                                         * Format: uuid
+                                         * @description The nil UUID for an `anonymous` author
+                                         */
                                         id: string;
                                         nickname?: string | null;
                                     };
@@ -151081,6 +154083,8 @@ export interface operations {
                             club_id: string;
                             /** CommunityAuthor */
                             coach: {
+                                /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                anonymous?: boolean;
                                 avatar_url?: string | null;
                                 /** CoachBadge */
                                 coach_badge?: {
@@ -151089,7 +154093,10 @@ export interface operations {
                                     /** @description Owns an independent coach's practice */
                                     independent: boolean;
                                 } | null;
-                                /** Format: uuid */
+                                /**
+                                 * Format: uuid
+                                 * @description The nil UUID for an `anonymous` author
+                                 */
                                 id: string;
                                 nickname?: string | null;
                             };
@@ -151103,6 +154110,8 @@ export interface operations {
                             members?: {
                                 /** CommunityAuthor */
                                 person: {
+                                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                    anonymous?: boolean;
                                     avatar_url?: string | null;
                                     /** CoachBadge */
                                     coach_badge?: {
@@ -151111,7 +154120,10 @@ export interface operations {
                                         /** @description Owns an independent coach's practice */
                                         independent: boolean;
                                     } | null;
-                                    /** Format: uuid */
+                                    /**
+                                     * Format: uuid
+                                     * @description The nil UUID for an `anonymous` author
+                                     */
                                     id: string;
                                     nickname?: string | null;
                                 };
@@ -151127,6 +154139,8 @@ export interface operations {
                         /** @description Whether you coach here */
                         can_create: boolean;
                         clients: {
+                            /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                            anonymous?: boolean;
                             avatar_url?: string | null;
                             /** CoachBadge */
                             coach_badge?: {
@@ -151135,7 +154149,10 @@ export interface operations {
                                 /** @description Owns an independent coach's practice */
                                 independent: boolean;
                             } | null;
-                            /** Format: uuid */
+                            /**
+                             * Format: uuid
+                             * @description The nil UUID for an `anonymous` author
+                             */
                             id: string;
                             nickname?: string | null;
                         }[];
@@ -151147,6 +154164,8 @@ export interface operations {
                             club_id: string;
                             /** CommunityAuthor */
                             coach: {
+                                /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                anonymous?: boolean;
                                 avatar_url?: string | null;
                                 /** CoachBadge */
                                 coach_badge?: {
@@ -151155,7 +154174,10 @@ export interface operations {
                                     /** @description Owns an independent coach's practice */
                                     independent: boolean;
                                 } | null;
-                                /** Format: uuid */
+                                /**
+                                 * Format: uuid
+                                 * @description The nil UUID for an `anonymous` author
+                                 */
                                 id: string;
                                 nickname?: string | null;
                             };
@@ -151169,6 +154191,8 @@ export interface operations {
                             members?: {
                                 /** CommunityAuthor */
                                 person: {
+                                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                    anonymous?: boolean;
                                     avatar_url?: string | null;
                                     /** CoachBadge */
                                     coach_badge?: {
@@ -151177,7 +154201,10 @@ export interface operations {
                                         /** @description Owns an independent coach's practice */
                                         independent: boolean;
                                     } | null;
-                                    /** Format: uuid */
+                                    /**
+                                     * Format: uuid
+                                     * @description The nil UUID for an `anonymous` author
+                                     */
                                     id: string;
                                     nickname?: string | null;
                                 };
@@ -151198,6 +154225,8 @@ export interface operations {
                             club_id: string;
                             /** CommunityAuthor */
                             coach: {
+                                /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                anonymous?: boolean;
                                 avatar_url?: string | null;
                                 /** CoachBadge */
                                 coach_badge?: {
@@ -151206,7 +154235,10 @@ export interface operations {
                                     /** @description Owns an independent coach's practice */
                                     independent: boolean;
                                 } | null;
-                                /** Format: uuid */
+                                /**
+                                 * Format: uuid
+                                 * @description The nil UUID for an `anonymous` author
+                                 */
                                 id: string;
                                 nickname?: string | null;
                             };
@@ -151220,6 +154252,8 @@ export interface operations {
                             members?: {
                                 /** CommunityAuthor */
                                 person: {
+                                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                    anonymous?: boolean;
                                     avatar_url?: string | null;
                                     /** CoachBadge */
                                     coach_badge?: {
@@ -151228,7 +154262,10 @@ export interface operations {
                                         /** @description Owns an independent coach's practice */
                                         independent: boolean;
                                     } | null;
-                                    /** Format: uuid */
+                                    /**
+                                     * Format: uuid
+                                     * @description The nil UUID for an `anonymous` author
+                                     */
                                     id: string;
                                     nickname?: string | null;
                                 };
@@ -151249,6 +154286,8 @@ export interface operations {
                             club_id: string;
                             /** CommunityAuthor */
                             coach: {
+                                /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                anonymous?: boolean;
                                 avatar_url?: string | null;
                                 /** CoachBadge */
                                 coach_badge?: {
@@ -151257,7 +154296,10 @@ export interface operations {
                                     /** @description Owns an independent coach's practice */
                                     independent: boolean;
                                 } | null;
-                                /** Format: uuid */
+                                /**
+                                 * Format: uuid
+                                 * @description The nil UUID for an `anonymous` author
+                                 */
                                 id: string;
                                 nickname?: string | null;
                             };
@@ -151271,6 +154313,8 @@ export interface operations {
                             members?: {
                                 /** CommunityAuthor */
                                 person: {
+                                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                    anonymous?: boolean;
                                     avatar_url?: string | null;
                                     /** CoachBadge */
                                     coach_badge?: {
@@ -151279,7 +154323,10 @@ export interface operations {
                                         /** @description Owns an independent coach's practice */
                                         independent: boolean;
                                     } | null;
-                                    /** Format: uuid */
+                                    /**
+                                     * Format: uuid
+                                     * @description The nil UUID for an `anonymous` author
+                                     */
                                     id: string;
                                     nickname?: string | null;
                                 };
@@ -151337,6 +154384,8 @@ export interface operations {
                             club_id: string;
                             /** CommunityAuthor */
                             coach: {
+                                /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                anonymous?: boolean;
                                 avatar_url?: string | null;
                                 /** CoachBadge */
                                 coach_badge?: {
@@ -151345,7 +154394,10 @@ export interface operations {
                                     /** @description Owns an independent coach's practice */
                                     independent: boolean;
                                 } | null;
-                                /** Format: uuid */
+                                /**
+                                 * Format: uuid
+                                 * @description The nil UUID for an `anonymous` author
+                                 */
                                 id: string;
                                 nickname?: string | null;
                             };
@@ -151359,6 +154411,8 @@ export interface operations {
                             members?: {
                                 /** CommunityAuthor */
                                 person: {
+                                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                    anonymous?: boolean;
                                     avatar_url?: string | null;
                                     /** CoachBadge */
                                     coach_badge?: {
@@ -151367,7 +154421,10 @@ export interface operations {
                                         /** @description Owns an independent coach's practice */
                                         independent: boolean;
                                     } | null;
-                                    /** Format: uuid */
+                                    /**
+                                     * Format: uuid
+                                     * @description The nil UUID for an `anonymous` author
+                                     */
                                     id: string;
                                     nickname?: string | null;
                                 };
@@ -151412,6 +154469,8 @@ export interface operations {
                             club_id: string;
                             /** CommunityAuthor */
                             coach: {
+                                /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                anonymous?: boolean;
                                 avatar_url?: string | null;
                                 /** CoachBadge */
                                 coach_badge?: {
@@ -151420,7 +154479,10 @@ export interface operations {
                                     /** @description Owns an independent coach's practice */
                                     independent: boolean;
                                 } | null;
-                                /** Format: uuid */
+                                /**
+                                 * Format: uuid
+                                 * @description The nil UUID for an `anonymous` author
+                                 */
                                 id: string;
                                 nickname?: string | null;
                             };
@@ -151434,6 +154496,8 @@ export interface operations {
                             members?: {
                                 /** CommunityAuthor */
                                 person: {
+                                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                    anonymous?: boolean;
                                     avatar_url?: string | null;
                                     /** CoachBadge */
                                     coach_badge?: {
@@ -151442,7 +154506,10 @@ export interface operations {
                                         /** @description Owns an independent coach's practice */
                                         independent: boolean;
                                     } | null;
-                                    /** Format: uuid */
+                                    /**
+                                     * Format: uuid
+                                     * @description The nil UUID for an `anonymous` author
+                                     */
                                     id: string;
                                     nickname?: string | null;
                                 };
@@ -151494,6 +154561,8 @@ export interface operations {
                             club_id: string;
                             /** CommunityAuthor */
                             coach: {
+                                /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                anonymous?: boolean;
                                 avatar_url?: string | null;
                                 /** CoachBadge */
                                 coach_badge?: {
@@ -151502,7 +154571,10 @@ export interface operations {
                                     /** @description Owns an independent coach's practice */
                                     independent: boolean;
                                 } | null;
-                                /** Format: uuid */
+                                /**
+                                 * Format: uuid
+                                 * @description The nil UUID for an `anonymous` author
+                                 */
                                 id: string;
                                 nickname?: string | null;
                             };
@@ -151516,6 +154588,8 @@ export interface operations {
                             members?: {
                                 /** CommunityAuthor */
                                 person: {
+                                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                    anonymous?: boolean;
                                     avatar_url?: string | null;
                                     /** CoachBadge */
                                     coach_badge?: {
@@ -151524,7 +154598,10 @@ export interface operations {
                                         /** @description Owns an independent coach's practice */
                                         independent: boolean;
                                     } | null;
-                                    /** Format: uuid */
+                                    /**
+                                     * Format: uuid
+                                     * @description The nil UUID for an `anonymous` author
+                                     */
                                     id: string;
                                     nickname?: string | null;
                                 };
@@ -151602,6 +154679,8 @@ export interface operations {
                             club_id: string;
                             /** CommunityAuthor */
                             coach: {
+                                /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                anonymous?: boolean;
                                 avatar_url?: string | null;
                                 /** CoachBadge */
                                 coach_badge?: {
@@ -151610,7 +154689,10 @@ export interface operations {
                                     /** @description Owns an independent coach's practice */
                                     independent: boolean;
                                 } | null;
-                                /** Format: uuid */
+                                /**
+                                 * Format: uuid
+                                 * @description The nil UUID for an `anonymous` author
+                                 */
                                 id: string;
                                 nickname?: string | null;
                             };
@@ -151624,6 +154706,8 @@ export interface operations {
                             members?: {
                                 /** CommunityAuthor */
                                 person: {
+                                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                    anonymous?: boolean;
                                     avatar_url?: string | null;
                                     /** CoachBadge */
                                     coach_badge?: {
@@ -151632,7 +154716,10 @@ export interface operations {
                                         /** @description Owns an independent coach's practice */
                                         independent: boolean;
                                     } | null;
-                                    /** Format: uuid */
+                                    /**
+                                     * Format: uuid
+                                     * @description The nil UUID for an `anonymous` author
+                                     */
                                     id: string;
                                     nickname?: string | null;
                                 };
@@ -151688,6 +154775,8 @@ export interface operations {
                             club_id: string;
                             /** CommunityAuthor */
                             coach: {
+                                /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                anonymous?: boolean;
                                 avatar_url?: string | null;
                                 /** CoachBadge */
                                 coach_badge?: {
@@ -151696,7 +154785,10 @@ export interface operations {
                                     /** @description Owns an independent coach's practice */
                                     independent: boolean;
                                 } | null;
-                                /** Format: uuid */
+                                /**
+                                 * Format: uuid
+                                 * @description The nil UUID for an `anonymous` author
+                                 */
                                 id: string;
                                 nickname?: string | null;
                             };
@@ -151710,6 +154802,8 @@ export interface operations {
                             members?: {
                                 /** CommunityAuthor */
                                 person: {
+                                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                    anonymous?: boolean;
                                     avatar_url?: string | null;
                                     /** CoachBadge */
                                     coach_badge?: {
@@ -151718,7 +154812,10 @@ export interface operations {
                                         /** @description Owns an independent coach's practice */
                                         independent: boolean;
                                     } | null;
-                                    /** Format: uuid */
+                                    /**
+                                     * Format: uuid
+                                     * @description The nil UUID for an `anonymous` author
+                                     */
                                     id: string;
                                     nickname?: string | null;
                                 };
@@ -151764,6 +154861,8 @@ export interface operations {
                             club_id: string;
                             /** CommunityAuthor */
                             coach: {
+                                /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                anonymous?: boolean;
                                 avatar_url?: string | null;
                                 /** CoachBadge */
                                 coach_badge?: {
@@ -151772,7 +154871,10 @@ export interface operations {
                                     /** @description Owns an independent coach's practice */
                                     independent: boolean;
                                 } | null;
-                                /** Format: uuid */
+                                /**
+                                 * Format: uuid
+                                 * @description The nil UUID for an `anonymous` author
+                                 */
                                 id: string;
                                 nickname?: string | null;
                             };
@@ -151786,6 +154888,8 @@ export interface operations {
                             members?: {
                                 /** CommunityAuthor */
                                 person: {
+                                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                    anonymous?: boolean;
                                     avatar_url?: string | null;
                                     /** CoachBadge */
                                     coach_badge?: {
@@ -151794,7 +154898,10 @@ export interface operations {
                                         /** @description Owns an independent coach's practice */
                                         independent: boolean;
                                     } | null;
-                                    /** Format: uuid */
+                                    /**
+                                     * Format: uuid
+                                     * @description The nil UUID for an `anonymous` author
+                                     */
                                     id: string;
                                     nickname?: string | null;
                                 };
@@ -151866,6 +154973,8 @@ export interface operations {
                             club_id: string;
                             /** CommunityAuthor */
                             coach: {
+                                /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                anonymous?: boolean;
                                 avatar_url?: string | null;
                                 /** CoachBadge */
                                 coach_badge?: {
@@ -151874,7 +154983,10 @@ export interface operations {
                                     /** @description Owns an independent coach's practice */
                                     independent: boolean;
                                 } | null;
-                                /** Format: uuid */
+                                /**
+                                 * Format: uuid
+                                 * @description The nil UUID for an `anonymous` author
+                                 */
                                 id: string;
                                 nickname?: string | null;
                             };
@@ -151888,6 +155000,8 @@ export interface operations {
                             members?: {
                                 /** CommunityAuthor */
                                 person: {
+                                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                    anonymous?: boolean;
                                     avatar_url?: string | null;
                                     /** CoachBadge */
                                     coach_badge?: {
@@ -151896,7 +155010,10 @@ export interface operations {
                                         /** @description Owns an independent coach's practice */
                                         independent: boolean;
                                     } | null;
-                                    /** Format: uuid */
+                                    /**
+                                     * Format: uuid
+                                     * @description The nil UUID for an `anonymous` author
+                                     */
                                     id: string;
                                     nickname?: string | null;
                                 };
@@ -169295,6 +172412,8 @@ export interface operations {
                             audience: "club_channel" | "followers" | "public";
                             /** CommunityAuthor */
                             author: {
+                                /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                anonymous?: boolean;
                                 avatar_url?: string | null;
                                 /** CoachBadge */
                                 coach_badge?: {
@@ -169303,7 +172422,10 @@ export interface operations {
                                     /** @description Owns an independent coach's practice */
                                     independent: boolean;
                                 } | null;
-                                /** Format: uuid */
+                                /**
+                                 * Format: uuid
+                                 * @description The nil UUID for an `anonymous` author
+                                 */
                                 id: string;
                                 nickname?: string | null;
                             };
@@ -169384,6 +172506,8 @@ export interface operations {
                                 ends_at: string;
                                 /** @description Who's going, for people who can see the club (a preview in lists, everyone on the event page); null for everyone else, who see going_count */
                                 goers?: {
+                                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                    anonymous?: boolean;
                                     avatar_url?: string | null;
                                     /** CoachBadge */
                                     coach_badge?: {
@@ -169392,7 +172516,10 @@ export interface operations {
                                         /** @description Owns an independent coach's practice */
                                         independent: boolean;
                                     } | null;
-                                    /** Format: uuid */
+                                    /**
+                                     * Format: uuid
+                                     * @description The nil UUID for an `anonymous` author
+                                     */
                                     id: string;
                                     nickname?: string | null;
                                 }[] | null;
@@ -169425,6 +172552,8 @@ export interface operations {
                                      * @description The person hosting their own event
                                      */
                                     person?: {
+                                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                        anonymous?: boolean;
                                         avatar_url?: string | null;
                                         /** CoachBadge */
                                         coach_badge?: {
@@ -169433,7 +172562,10 @@ export interface operations {
                                             /** @description Owns an independent coach's practice */
                                             independent: boolean;
                                         } | null;
-                                        /** Format: uuid */
+                                        /**
+                                         * Format: uuid
+                                         * @description The nil UUID for an `anonymous` author
+                                         */
                                         id: string;
                                         nickname?: string | null;
                                     } | null;
@@ -169448,6 +172580,8 @@ export interface operations {
                                     host?: boolean;
                                     /** CommunityAuthor */
                                     inviter: {
+                                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                        anonymous?: boolean;
                                         avatar_url?: string | null;
                                         /** CoachBadge */
                                         coach_badge?: {
@@ -169456,7 +172590,10 @@ export interface operations {
                                             /** @description Owns an independent coach's practice */
                                             independent: boolean;
                                         } | null;
-                                        /** Format: uuid */
+                                        /**
+                                         * Format: uuid
+                                         * @description The nil UUID for an `anonymous` author
+                                         */
                                         id: string;
                                         nickname?: string | null;
                                     };
@@ -177271,6 +180408,8 @@ export interface operations {
                             audience: "club_channel" | "followers" | "public";
                             /** CommunityAuthor */
                             author: {
+                                /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                anonymous?: boolean;
                                 avatar_url?: string | null;
                                 /** CoachBadge */
                                 coach_badge?: {
@@ -177279,7 +180418,10 @@ export interface operations {
                                     /** @description Owns an independent coach's practice */
                                     independent: boolean;
                                 } | null;
-                                /** Format: uuid */
+                                /**
+                                 * Format: uuid
+                                 * @description The nil UUID for an `anonymous` author
+                                 */
                                 id: string;
                                 nickname?: string | null;
                             };
@@ -177360,6 +180502,8 @@ export interface operations {
                                 ends_at: string;
                                 /** @description Who's going, for people who can see the club (a preview in lists, everyone on the event page); null for everyone else, who see going_count */
                                 goers?: {
+                                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                    anonymous?: boolean;
                                     avatar_url?: string | null;
                                     /** CoachBadge */
                                     coach_badge?: {
@@ -177368,7 +180512,10 @@ export interface operations {
                                         /** @description Owns an independent coach's practice */
                                         independent: boolean;
                                     } | null;
-                                    /** Format: uuid */
+                                    /**
+                                     * Format: uuid
+                                     * @description The nil UUID for an `anonymous` author
+                                     */
                                     id: string;
                                     nickname?: string | null;
                                 }[] | null;
@@ -177401,6 +180548,8 @@ export interface operations {
                                      * @description The person hosting their own event
                                      */
                                     person?: {
+                                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                        anonymous?: boolean;
                                         avatar_url?: string | null;
                                         /** CoachBadge */
                                         coach_badge?: {
@@ -177409,7 +180558,10 @@ export interface operations {
                                             /** @description Owns an independent coach's practice */
                                             independent: boolean;
                                         } | null;
-                                        /** Format: uuid */
+                                        /**
+                                         * Format: uuid
+                                         * @description The nil UUID for an `anonymous` author
+                                         */
                                         id: string;
                                         nickname?: string | null;
                                     } | null;
@@ -177424,6 +180576,8 @@ export interface operations {
                                     host?: boolean;
                                     /** CommunityAuthor */
                                     inviter: {
+                                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                        anonymous?: boolean;
                                         avatar_url?: string | null;
                                         /** CoachBadge */
                                         coach_badge?: {
@@ -177432,7 +180586,10 @@ export interface operations {
                                             /** @description Owns an independent coach's practice */
                                             independent: boolean;
                                         } | null;
-                                        /** Format: uuid */
+                                        /**
+                                         * Format: uuid
+                                         * @description The nil UUID for an `anonymous` author
+                                         */
                                         id: string;
                                         nickname?: string | null;
                                     };
@@ -177621,6 +180778,8 @@ export interface operations {
         parameters: {
             query?: {
                 cursor?: string;
+                /** @description ADR-1040 «Όλα · Δικά μου · Με αναφέρουν»: posts they wrote and/or posts they are tagged in (default all) */
+                filter?: "all" | "mine" | "mentions";
             };
             header?: never;
             path: {
@@ -177651,6 +180810,8 @@ export interface operations {
                             audience: "club_channel" | "followers" | "public";
                             /** CommunityAuthor */
                             author: {
+                                /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                anonymous?: boolean;
                                 avatar_url?: string | null;
                                 /** CoachBadge */
                                 coach_badge?: {
@@ -177659,7 +180820,10 @@ export interface operations {
                                     /** @description Owns an independent coach's practice */
                                     independent: boolean;
                                 } | null;
-                                /** Format: uuid */
+                                /**
+                                 * Format: uuid
+                                 * @description The nil UUID for an `anonymous` author
+                                 */
                                 id: string;
                                 nickname?: string | null;
                             };
@@ -177740,6 +180904,8 @@ export interface operations {
                                 ends_at: string;
                                 /** @description Who's going, for people who can see the club (a preview in lists, everyone on the event page); null for everyone else, who see going_count */
                                 goers?: {
+                                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                    anonymous?: boolean;
                                     avatar_url?: string | null;
                                     /** CoachBadge */
                                     coach_badge?: {
@@ -177748,7 +180914,10 @@ export interface operations {
                                         /** @description Owns an independent coach's practice */
                                         independent: boolean;
                                     } | null;
-                                    /** Format: uuid */
+                                    /**
+                                     * Format: uuid
+                                     * @description The nil UUID for an `anonymous` author
+                                     */
                                     id: string;
                                     nickname?: string | null;
                                 }[] | null;
@@ -177781,6 +180950,8 @@ export interface operations {
                                      * @description The person hosting their own event
                                      */
                                     person?: {
+                                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                        anonymous?: boolean;
                                         avatar_url?: string | null;
                                         /** CoachBadge */
                                         coach_badge?: {
@@ -177789,7 +180960,10 @@ export interface operations {
                                             /** @description Owns an independent coach's practice */
                                             independent: boolean;
                                         } | null;
-                                        /** Format: uuid */
+                                        /**
+                                         * Format: uuid
+                                         * @description The nil UUID for an `anonymous` author
+                                         */
                                         id: string;
                                         nickname?: string | null;
                                     } | null;
@@ -177804,6 +180978,8 @@ export interface operations {
                                     host?: boolean;
                                     /** CommunityAuthor */
                                     inviter: {
+                                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                        anonymous?: boolean;
                                         avatar_url?: string | null;
                                         /** CoachBadge */
                                         coach_badge?: {
@@ -177812,7 +180988,10 @@ export interface operations {
                                             /** @description Owns an independent coach's practice */
                                             independent: boolean;
                                         } | null;
-                                        /** Format: uuid */
+                                        /**
+                                         * Format: uuid
+                                         * @description The nil UUID for an `anonymous` author
+                                         */
                                         id: string;
                                         nickname?: string | null;
                                     };
@@ -178801,6 +181980,63 @@ export interface operations {
                             last_seen_on: string;
                             scans: number;
                         }[];
+                    };
+                };
+            };
+        };
+    };
+    "PaleeWeb.PlatformMentionLimitsController.show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Limits */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        all_daily_limit: number;
+                        hourly_notifications: number;
+                        max_per_text: number;
+                    };
+                };
+            };
+        };
+    };
+    "PaleeWeb.PlatformMentionLimitsController.update": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Limits */
+        requestBody?: {
+            content: {
+                "application/json": {
+                    all_daily_limit?: number;
+                    hourly_notifications?: number;
+                    max_per_text?: number;
+                };
+            };
+        };
+        responses: {
+            /** @description Limits */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        all_daily_limit: number;
+                        hourly_notifications: number;
+                        max_per_text: number;
                     };
                 };
             };
@@ -182858,6 +186094,8 @@ export interface operations {
                             audience: "club_channel" | "followers" | "public";
                             /** CommunityAuthor */
                             author: {
+                                /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                anonymous?: boolean;
                                 avatar_url?: string | null;
                                 /** CoachBadge */
                                 coach_badge?: {
@@ -182866,7 +186104,10 @@ export interface operations {
                                     /** @description Owns an independent coach's practice */
                                     independent: boolean;
                                 } | null;
-                                /** Format: uuid */
+                                /**
+                                 * Format: uuid
+                                 * @description The nil UUID for an `anonymous` author
+                                 */
                                 id: string;
                                 nickname?: string | null;
                             };
@@ -182947,6 +186188,8 @@ export interface operations {
                                 ends_at: string;
                                 /** @description Who's going, for people who can see the club (a preview in lists, everyone on the event page); null for everyone else, who see going_count */
                                 goers?: {
+                                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                    anonymous?: boolean;
                                     avatar_url?: string | null;
                                     /** CoachBadge */
                                     coach_badge?: {
@@ -182955,7 +186198,10 @@ export interface operations {
                                         /** @description Owns an independent coach's practice */
                                         independent: boolean;
                                     } | null;
-                                    /** Format: uuid */
+                                    /**
+                                     * Format: uuid
+                                     * @description The nil UUID for an `anonymous` author
+                                     */
                                     id: string;
                                     nickname?: string | null;
                                 }[] | null;
@@ -182988,6 +186234,8 @@ export interface operations {
                                      * @description The person hosting their own event
                                      */
                                     person?: {
+                                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                        anonymous?: boolean;
                                         avatar_url?: string | null;
                                         /** CoachBadge */
                                         coach_badge?: {
@@ -182996,7 +186244,10 @@ export interface operations {
                                             /** @description Owns an independent coach's practice */
                                             independent: boolean;
                                         } | null;
-                                        /** Format: uuid */
+                                        /**
+                                         * Format: uuid
+                                         * @description The nil UUID for an `anonymous` author
+                                         */
                                         id: string;
                                         nickname?: string | null;
                                     } | null;
@@ -183011,6 +186262,8 @@ export interface operations {
                                     host?: boolean;
                                     /** CommunityAuthor */
                                     inviter: {
+                                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                        anonymous?: boolean;
                                         avatar_url?: string | null;
                                         /** CoachBadge */
                                         coach_badge?: {
@@ -183019,7 +186272,411 @@ export interface operations {
                                             /** @description Owns an independent coach's practice */
                                             independent: boolean;
                                         } | null;
+                                        /**
+                                         * Format: uuid
+                                         * @description The nil UUID for an `anonymous` author
+                                         */
+                                        id: string;
+                                        nickname?: string | null;
+                                    };
+                                    /** @enum {string|null} */
+                                    reason?: "guests_not_allowed" | "inviter_not_going" | "guest_limit_reached" | "event_cancelled" | "event_started" | null;
+                                    usable: boolean;
+                                } | null;
+                                /** @description What each @token in the description stands for today (ADR-1040) */
+                                mentions?: {
+                                    avatar_url?: string | null;
+                                    /** @description `@class`: its class */
+                                    class_name?: string | null;
+                                    handle?: string | null;
+                                    href?: string | null;
+                                    id?: string | null;
+                                    /** @enum {string} */
+                                    kind: "user" | "organization" | "special";
+                                    /** @description `@class`: its start on the box's clock (HH:MM) */
+                                    local_time?: string | null;
+                                    name?: string | null;
+                                    removed: boolean;
+                                    /**
+                                     * Format: date-time
+                                     * @description `@class`: when its class starts
+                                     */
+                                    starts_at?: string | null;
+                                    token: string;
+                                }[];
+                                /**
+                                 * CommunityEventMine
+                                 * @description Where you stand; null if not on it
+                                 */
+                                my?: {
+                                    /** Format: uuid */
+                                    invited_by_id?: string | null;
+                                    late_cancel: boolean;
+                                    paid: boolean;
+                                    /** @enum {string} */
+                                    source: "member" | "open" | "guest";
+                                    /** @enum {string} */
+                                    status: "going" | "waitlisted" | "cancelled";
+                                } | null;
+                                open_to_non_members: boolean;
+                                /** Format: uuid */
+                                organization_id: string;
+                                /** CommunityEventPlace */
+                                place: {
+                                    address: string | null;
+                                    city?: string | null;
+                                    latitude: number | null;
+                                    /**
+                                     * Format: uuid
+                                     * @description One of the box's locations, or null
+                                     */
+                                    location_id: string | null;
+                                    longitude: number | null;
+                                    name: string | null;
+                                    neighbourhood?: string | null;
+                                };
+                                /**
+                                 * Format: uuid
+                                 * @description Its card in the club feed
+                                 */
+                                post_id?: string | null;
+                                /** @description 0: free; otherwise paid at the box */
+                                price_cents: number;
+                                /**
+                                 * Format: uuid
+                                 * @description Shared by every week of a weekly event
+                                 */
+                                series_id?: string | null;
+                                /** @description ADR-385: the organiser's SMS switch for this event */
+                                sms_enabled: boolean;
+                                /** @description ADR-385: «Θα έρθω» may ask for SMS (the organiser sends SMS and this event's switch is on) */
+                                sms_offered: boolean;
+                                /** @description Null: no limit */
+                                spots_left?: number | null;
+                                /** Format: date-time */
+                                starts_at: string;
+                                /** @description ADR-179: the zone the event is planned in (its own when it happens away, else its gym's); times show on this clock */
+                                time_zone: string;
+                                /** @description The event or its gym has a confirmed zone (false: a guess, organisers are nudged) */
+                                time_zone_confirmed?: boolean;
+                                title: string;
+                                waitlist_count: number;
+                            } | null;
+                            hidden: boolean;
+                            /** Format: uuid */
+                            id: string;
+                            /** Format: date-time */
+                            inserted_at: string;
+                            kudos_by_me: boolean;
+                            kudos_count: number;
+                            /** @description Up to ten photos or one video, in order (ADR-157) */
+                            media: {
+                                alt_text?: string | null;
+                                duration_ms?: number | null;
+                                feed_url?: string | null;
+                                full_url?: string | null;
+                                height?: number | null;
+                                /** Format: uuid */
+                                id: string;
+                                /** @enum {string} */
+                                kind: "image" | "video";
+                                placeholder?: string | null;
+                                /** @enum {string} */
+                                status: "pending" | "processing" | "ready" | "rejected" | "missing";
+                                thumb_url?: string | null;
+                                video_url?: string | null;
+                                width?: number | null;
+                            }[];
+                            /**
+                             * @description ready for everyone; otherwise only the author (and moderators) get the post: processing («επεξεργάζεται») or failed
+                             * @enum {string}
+                             */
+                            media_status: "ready" | "processing" | "failed";
+                            /** @description What each @token in the body stands for today (ADR-1040); empty without tokens */
+                            mentions?: {
+                                avatar_url?: string | null;
+                                /** @description `@class`: its class */
+                                class_name?: string | null;
+                                handle?: string | null;
+                                href?: string | null;
+                                id?: string | null;
+                                /** @enum {string} */
+                                kind: "user" | "organization" | "special";
+                                /** @description `@class`: its start on the box's clock (HH:MM) */
+                                local_time?: string | null;
+                                name?: string | null;
+                                removed: boolean;
+                                /**
+                                 * Format: date-time
+                                 * @description `@class`: when its class starts
+                                 */
+                                starts_at?: string | null;
+                                token: string;
+                            }[];
+                            /** @enum {string} */
+                            origin: "club" | "profile";
+                            pinned: boolean;
+                            /**
+                             * ShopProductCard
+                             * @description The promoted product as the reader can buy it now (attachment_type product, ADR-190)
+                             */
+                            product?: {
+                                /** @enum {string|null} */
+                                availability?: "in_stock" | "low" | null;
+                                /** @description The in-app product route; an order placed from it sends these params as its attribution */
+                                buy_link?: {
+                                    params?: {
+                                        promotion_code?: string;
+                                        source?: string;
                                         /** Format: uuid */
+                                        source_ref_id?: string;
+                                    };
+                                    path?: string;
+                                    /** Format: uuid */
+                                    product_id?: string;
+                                    url?: string;
+                                } | null;
+                                currency?: string | null;
+                                max_price_cents?: number | null;
+                                media_ids?: string[];
+                                price_cents?: number | null;
+                                /** Format: uuid */
+                                product_id: string;
+                                promotion?: {
+                                    code?: string;
+                                    discount_cents?: number | null;
+                                    discount_percent?: number | null;
+                                    /** Format: date-time */
+                                    ends_at?: string | null;
+                                } | null;
+                                promotion_price_cents?: number | null;
+                                /** @enum {string} */
+                                status: "available" | "sold_out" | "members_only" | "unavailable";
+                                title?: string | null;
+                            } | null;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    "PaleeWeb.ProfilePostController.show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Post */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * CommunityPost
+                         * @description A club post (origin club: club and channel set; channel null on a box's public post seen from outside the club) or a profile post (origin profile: no club)
+                         */
+                        post: {
+                            /** @description What the attached journal entry showed when it was shared: title, workout_type, scale_level_slug, occurred_at, duration_seconds, section_scores; for a PR title, score, unit, occurred_on */
+                            attachment?: {
+                                [key: string]: unknown;
+                            } | null;
+                            /** Format: uuid */
+                            attachment_id?: string | null;
+                            /** @enum {string|null} */
+                            attachment_type?: "training_log_entry" | "workout_execution" | "pr" | "event" | "product" | null;
+                            /** @enum {string} */
+                            audience: "club_channel" | "followers" | "public";
+                            /** CommunityAuthor */
+                            author: {
+                                /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                anonymous?: boolean;
+                                avatar_url?: string | null;
+                                /** CoachBadge */
+                                coach_badge?: {
+                                    /** @description Names of the published boxes they coach at */
+                                    coach_at: string[];
+                                    /** @description Owns an independent coach's practice */
+                                    independent: boolean;
+                                } | null;
+                                /**
+                                 * Format: uuid
+                                 * @description The nil UUID for an `anonymous` author
+                                 */
+                                id: string;
+                                nickname?: string | null;
+                            };
+                            body?: string | null;
+                            can_delete: boolean;
+                            can_moderate: boolean;
+                            can_pin: boolean;
+                            can_report?: boolean;
+                            channel: {
+                                /** Format: uuid */
+                                id: string;
+                                kind?: string | null;
+                                name?: string | null;
+                            } | null;
+                            club: {
+                                /** Format: uuid */
+                                id: string;
+                                kind?: string;
+                                logo_url?: string | null;
+                                name: string;
+                                organization_slug?: string | null;
+                                primary_color?: string | null;
+                            } | null;
+                            comment_count: number;
+                            /**
+                             * CommunityPostEvent
+                             * @description The event as you see it now, when the post is an event card (attachment_type event)
+                             */
+                            event?: {
+                                /**
+                                 * @description ADR-185: who it is for: a member group only, the club (and its co-hosts), or open to everyone
+                                 * @enum {string}
+                                 */
+                                audience: "group" | "club" | "open";
+                                /** CommunityEventBox */
+                                box: {
+                                    logo_url?: string | null;
+                                    name?: string | null;
+                                    slug?: string | null;
+                                };
+                                /** @description You run events at this box */
+                                can_manage: boolean;
+                                can_rsvp: boolean;
+                                cancel_reason?: string | null;
+                                cancelled: boolean;
+                                /** Format: date-time */
+                                cancelled_at?: string | null;
+                                /** @description Null: no limit */
+                                capacity?: number | null;
+                                /**
+                                 * Format: uuid
+                                 * @description The member group this event belongs to; null for a club event
+                                 */
+                                channel_id?: string | null;
+                                /** CommunityEventClub */
+                                club: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    kind?: string | null;
+                                    name?: string | null;
+                                };
+                                /** Format: uuid */
+                                club_id: string;
+                                /** @description ADR-185: boxes that co-host it (accepted) */
+                                cohosts: {
+                                    logo_url?: string | null;
+                                    name?: string | null;
+                                    /** Format: uuid */
+                                    organization_id: string;
+                                    slug?: string | null;
+                                }[];
+                                /** Format: uuid */
+                                cover_media_id?: string | null;
+                                cover_url?: string | null;
+                                currency: string;
+                                description?: string | null;
+                                /** Format: date-time */
+                                ends_at: string;
+                                /** @description Who's going, for people who can see the club (a preview in lists, everyone on the event page); null for everyone else, who see going_count */
+                                goers?: {
+                                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                    anonymous?: boolean;
+                                    avatar_url?: string | null;
+                                    /** CoachBadge */
+                                    coach_badge?: {
+                                        /** @description Names of the published boxes they coach at */
+                                        coach_at: string[];
+                                        /** @description Owns an independent coach's practice */
+                                        independent: boolean;
+                                    } | null;
+                                    /**
+                                     * Format: uuid
+                                     * @description The nil UUID for an `anonymous` author
+                                     */
+                                    id: string;
+                                    nickname?: string | null;
+                                }[] | null;
+                                going_count: number;
+                                /** @description Staff tagged it «Καλό για φίλους»: it comes first on Φέρε φίλο */
+                                good_for_friends: boolean;
+                                /**
+                                 * CommunityEventGroup
+                                 * @description The member group of a group event (free, for its members only)
+                                 */
+                                group?: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    name?: string | null;
+                                } | null;
+                                guest_pass_allowed: boolean;
+                                /** @description Event page: guests you can still bring (going, guest passes on) */
+                                guests_left?: number | null;
+                                guests_per_member: number;
+                                /** CommunityEventHost */
+                                host: {
+                                    /** @enum {string} */
+                                    kind: "person" | "business";
+                                    logo_url?: string | null;
+                                    name?: string | null;
+                                    /** Format: uuid */
+                                    organization_id: string;
+                                    /**
+                                     * CommunityAuthor
+                                     * @description The person hosting their own event
+                                     */
+                                    person?: {
+                                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                        anonymous?: boolean;
+                                        avatar_url?: string | null;
+                                        /** CoachBadge */
+                                        coach_badge?: {
+                                            /** @description Names of the published boxes they coach at */
+                                            coach_at: string[];
+                                            /** @description Owns an independent coach's practice */
+                                            independent: boolean;
+                                        } | null;
+                                        /**
+                                         * Format: uuid
+                                         * @description The nil UUID for an `anonymous` author
+                                         */
+                                        id: string;
+                                        nickname?: string | null;
+                                    } | null;
+                                    /** @description The business's box page; null for a person */
+                                    slug?: string | null;
+                                };
+                                /** Format: uuid */
+                                id: string;
+                                /** @description Event page opened with an invitation link */
+                                invitation?: {
+                                    /** @description ADR-185: the host's own invitation */
+                                    host?: boolean;
+                                    /** CommunityAuthor */
+                                    inviter: {
+                                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                        anonymous?: boolean;
+                                        avatar_url?: string | null;
+                                        /** CoachBadge */
+                                        coach_badge?: {
+                                            /** @description Names of the published boxes they coach at */
+                                            coach_at: string[];
+                                            /** @description Owns an independent coach's practice */
+                                            independent: boolean;
+                                        } | null;
+                                        /**
+                                         * Format: uuid
+                                         * @description The nil UUID for an `anonymous` author
+                                         */
                                         id: string;
                                         nickname?: string | null;
                                     };
@@ -183247,6 +186904,8 @@ export interface operations {
                         comments: {
                             /** CommunityAuthor */
                             author: {
+                                /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                anonymous?: boolean;
                                 avatar_url?: string | null;
                                 /** CoachBadge */
                                 coach_badge?: {
@@ -183255,7 +186914,10 @@ export interface operations {
                                     /** @description Owns an independent coach's practice */
                                     independent: boolean;
                                 } | null;
-                                /** Format: uuid */
+                                /**
+                                 * Format: uuid
+                                 * @description The nil UUID for an `anonymous` author
+                                 */
                                 id: string;
                                 nickname?: string | null;
                             };
@@ -183324,6 +186986,8 @@ export interface operations {
                         comment: {
                             /** CommunityAuthor */
                             author: {
+                                /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                anonymous?: boolean;
                                 avatar_url?: string | null;
                                 /** CoachBadge */
                                 coach_badge?: {
@@ -183332,7 +186996,10 @@ export interface operations {
                                     /** @description Owns an independent coach's practice */
                                     independent: boolean;
                                 } | null;
-                                /** Format: uuid */
+                                /**
+                                 * Format: uuid
+                                 * @description The nil UUID for an `anonymous` author
+                                 */
                                 id: string;
                                 nickname?: string | null;
                             };
@@ -183414,6 +187081,8 @@ export interface operations {
                             audience: "club_channel" | "followers" | "public";
                             /** CommunityAuthor */
                             author: {
+                                /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                anonymous?: boolean;
                                 avatar_url?: string | null;
                                 /** CoachBadge */
                                 coach_badge?: {
@@ -183422,7 +187091,10 @@ export interface operations {
                                     /** @description Owns an independent coach's practice */
                                     independent: boolean;
                                 } | null;
-                                /** Format: uuid */
+                                /**
+                                 * Format: uuid
+                                 * @description The nil UUID for an `anonymous` author
+                                 */
                                 id: string;
                                 nickname?: string | null;
                             };
@@ -183503,6 +187175,8 @@ export interface operations {
                                 ends_at: string;
                                 /** @description Who's going, for people who can see the club (a preview in lists, everyone on the event page); null for everyone else, who see going_count */
                                 goers?: {
+                                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                    anonymous?: boolean;
                                     avatar_url?: string | null;
                                     /** CoachBadge */
                                     coach_badge?: {
@@ -183511,7 +187185,10 @@ export interface operations {
                                         /** @description Owns an independent coach's practice */
                                         independent: boolean;
                                     } | null;
-                                    /** Format: uuid */
+                                    /**
+                                     * Format: uuid
+                                     * @description The nil UUID for an `anonymous` author
+                                     */
                                     id: string;
                                     nickname?: string | null;
                                 }[] | null;
@@ -183544,6 +187221,8 @@ export interface operations {
                                      * @description The person hosting their own event
                                      */
                                     person?: {
+                                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                        anonymous?: boolean;
                                         avatar_url?: string | null;
                                         /** CoachBadge */
                                         coach_badge?: {
@@ -183552,7 +187231,10 @@ export interface operations {
                                             /** @description Owns an independent coach's practice */
                                             independent: boolean;
                                         } | null;
-                                        /** Format: uuid */
+                                        /**
+                                         * Format: uuid
+                                         * @description The nil UUID for an `anonymous` author
+                                         */
                                         id: string;
                                         nickname?: string | null;
                                     } | null;
@@ -183567,6 +187249,8 @@ export interface operations {
                                     host?: boolean;
                                     /** CommunityAuthor */
                                     inviter: {
+                                        /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                        anonymous?: boolean;
                                         avatar_url?: string | null;
                                         /** CoachBadge */
                                         coach_badge?: {
@@ -183575,7 +187259,10 @@ export interface operations {
                                             /** @description Owns an independent coach's practice */
                                             independent: boolean;
                                         } | null;
-                                        /** Format: uuid */
+                                        /**
+                                         * Format: uuid
+                                         * @description The nil UUID for an `anonymous` author
+                                         */
                                         id: string;
                                         nickname?: string | null;
                                     };
@@ -184253,6 +187940,8 @@ export interface operations {
                             members?: {
                                 /** CommunityAuthor */
                                 person: {
+                                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                    anonymous?: boolean;
                                     avatar_url?: string | null;
                                     /** CoachBadge */
                                     coach_badge?: {
@@ -184261,7 +187950,10 @@ export interface operations {
                                         /** @description Owns an independent coach's practice */
                                         independent: boolean;
                                     } | null;
-                                    /** Format: uuid */
+                                    /**
+                                     * Format: uuid
+                                     * @description The nil UUID for an `anonymous` author
+                                     */
                                     id: string;
                                     nickname?: string | null;
                                 };
@@ -184277,6 +187969,8 @@ export interface operations {
                             requests?: {
                                 /** CommunityAuthor */
                                 person: {
+                                    /** @description ADR-1040: a private account seen by a guest of the post; show «Μέλος του club» */
+                                    anonymous?: boolean;
                                     avatar_url?: string | null;
                                     /** CoachBadge */
                                     coach_badge?: {
@@ -184285,7 +187979,10 @@ export interface operations {
                                         /** @description Owns an independent coach's practice */
                                         independent: boolean;
                                     } | null;
-                                    /** Format: uuid */
+                                    /**
+                                     * Format: uuid
+                                     * @description The nil UUID for an `anonymous` author
+                                     */
                                     id: string;
                                     nickname?: string | null;
                                 };

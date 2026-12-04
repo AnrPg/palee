@@ -7047,7 +7047,15 @@
     "whereBoxPage": "Sulla pagina di {club}",
     "whereBoxFollowersFeed": "Nel Feed di chi segue il box",
     "whereAroundPublished": "In Intorno a me, finché la pagina del box è pubblicata",
-    "composePrompt": "Scrivi qualcosa nel club…"
+    "composePrompt": "Scrivi qualcosa nel club…",
+    "focusWholeClub": "Tutto il club «{club}»",
+    "focusGone": "Questo post non è più disponibile. È stato eliminato, il tuo tag rimosso o sono passati 30 giorni.",
+    "guestNotice": "Sei stato taggato in questo post. Lo vedi per 30 giorni e puoi rispondere qui.",
+    "guestEvents": "Eventi aperti",
+    "guestJoin": "Diventa membro",
+    "anonymousMember": "Membro del club",
+    "guestMentionsLabel": "Tag a persone fuori dal club",
+    "guestMentionsHint": "Chi viene taggato vede solo quel post per 30 giorni, con la scheda del club."
   },
   "Filters": {
     "filtersCount": "{count, plural, =0 {Filtri} other {Filtri (#)}}",
@@ -7630,7 +7638,12 @@
     "cardBox": "Box: {name}",
     "joinCoach": "Rendilo il tuo coach",
     "coachBadgeIndependent": "Coach indipendente",
-    "coachBadgeAt": "Coach presso {box}"
+    "coachBadgeAt": "Coach presso {box}",
+    "postFilter": "Filtra post",
+    "postFilter_all": "Tutti",
+    "postFilter_mine": "Miei",
+    "postFilter_mentions": "Mi menzionano",
+    "personPostsEmptyMentions": "Ancora nessun post che lo menziona."
   },
   "BoxPage": {
     "allWeek": "Tutta la settimana",
@@ -23142,5 +23155,25 @@
     "kind_coach": "Coach indipendente",
     "classToday": "Oggi",
     "classTomorrow": "Domani"
+  },
+  "PlatformMentionLimits": {
+    "title": "Limiti dei tag",
+    "intro": "Le modifiche valgono subito per tutti, senza rilascio.",
+    "back": "Indietro",
+    "save": "Salva",
+    "saving": "Salvataggio…",
+    "saved": "Salvato.",
+    "max_per_text": {
+      "label": "Tag per post o commento",
+      "hint": "Da {min} a {max}."
+    },
+    "all_daily_limit": {
+      "label": "@all per persona al giorno",
+      "hint": "Da {min} a {max}. 0 disattiva @all."
+    },
+    "hourly_notifications": {
+      "label": "Notifiche di tag per persona all'ora",
+      "hint": "Da {min} a {max}. Poi si raggruppano in una."
+    }
   }
 }

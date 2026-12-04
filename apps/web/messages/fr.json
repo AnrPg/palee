@@ -7047,7 +7047,15 @@
     "whereBoxPage": "Sur la page de {club}",
     "whereBoxFollowersFeed": "Dans le Fil des abonnés de la box",
     "whereAroundPublished": "Dans Autour de moi, tant que la page de la box est publiée",
-    "composePrompt": "Écris quelque chose dans le club…"
+    "composePrompt": "Écris quelque chose dans le club…",
+    "focusWholeClub": "Tout le club «{club}»",
+    "focusGone": "Cette publication n'est plus disponible. Elle a été supprimée, ton identification retirée ou 30 jours sont passés.",
+    "guestNotice": "Tu as été identifié·e dans cette publication. Tu la vois pendant 30 jours et tu peux répondre ici.",
+    "guestEvents": "Événements ouverts",
+    "guestJoin": "Devenir membre",
+    "anonymousMember": "Membre du club",
+    "guestMentionsLabel": "Identifier des personnes hors du club",
+    "guestMentionsHint": "La personne identifiée voit seulement cette publication pendant 30 jours, avec la carte du club."
   },
   "Filters": {
     "filtersCount": "{count, plural, =0 {Filtres} other {Filtres (#)}}",
@@ -7630,7 +7638,12 @@
     "cardBox": "Box : {name}",
     "joinCoach": "Fais-en ton coach",
     "coachBadgeIndependent": "Coach indépendant",
-    "coachBadgeAt": "Coach chez {box}"
+    "coachBadgeAt": "Coach chez {box}",
+    "postFilter": "Filtrer les publications",
+    "postFilter_all": "Toutes",
+    "postFilter_mine": "Les miennes",
+    "postFilter_mentions": "Me mentionnent",
+    "personPostsEmptyMentions": "Aucune publication ne la mentionne encore."
   },
   "BoxPage": {
     "allWeek": "Toute la semaine",
@@ -23142,5 +23155,25 @@
     "kind_coach": "Coach indépendant",
     "classToday": "Aujourd’hui",
     "classTomorrow": "Demain"
+  },
+  "PlatformMentionLimits": {
+    "title": "Limites des identifications",
+    "intro": "Les changements s'appliquent à tous tout de suite, sans nouvelle version.",
+    "back": "Retour",
+    "save": "Enregistrer",
+    "saving": "Enregistrement…",
+    "saved": "Enregistré.",
+    "max_per_text": {
+      "label": "Identifications par publication ou commentaire",
+      "hint": "De {min} à {max}."
+    },
+    "all_daily_limit": {
+      "label": "@all par personne et par jour",
+      "hint": "De {min} à {max}. 0 désactive @all."
+    },
+    "hourly_notifications": {
+      "label": "Notifications d'identification par personne et par heure",
+      "hint": "De {min} à {max}. Ensuite elles sont regroupées."
+    }
   }
 }

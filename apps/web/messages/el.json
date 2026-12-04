@@ -7047,7 +7047,15 @@
     "whereBoxPage": "Στη σελίδα του {club}",
     "whereBoxFollowersFeed": "Στο Feed όσων ακολουθούν το box",
     "whereAroundPublished": "Στο Γύρω μου, όσο η σελίδα του box είναι δημοσιευμένη",
-    "composePrompt": "Γράψε κάτι στο club…"
+    "composePrompt": "Γράψε κάτι στο club…",
+    "focusWholeClub": "Όλο το club «{club}»",
+    "focusGone": "Αυτό το post δεν είναι πια διαθέσιμο. Ίσως σβήστηκε, αφαιρέθηκε το tag σου ή πέρασαν 30 μέρες.",
+    "guestNotice": "Σε έκαναν tag σε αυτό το post. Το βλέπεις για 30 μέρες και μπορείς να απαντήσεις εδώ.",
+    "guestEvents": "Ανοιχτά events",
+    "guestJoin": "Γίνε μέλος",
+    "anonymousMember": "Μέλος του club",
+    "guestMentionsLabel": "Tags σε άτομα εκτός club",
+    "guestMentionsHint": "Όποιος γίνει tag βλέπει μόνο εκείνο το post για 30 μέρες, μαζί με την κάρτα του club."
   },
   "Filters": {
     "filtersCount": "{count, plural, =0 {Φίλτρα} other {Φίλτρα (#)}}",
@@ -7630,7 +7638,12 @@
     "cardBox": "Box: {name}",
     "joinCoach": "Κάνε τον coach σου",
     "coachBadgeIndependent": "Ανεξάρτητος coach",
-    "coachBadgeAt": "Coach στο {box}"
+    "coachBadgeAt": "Coach στο {box}",
+    "postFilter": "Φίλτρο posts",
+    "postFilter_all": "Όλα",
+    "postFilter_mine": "Δικά μου",
+    "postFilter_mentions": "Με αναφέρουν",
+    "personPostsEmptyMentions": "Κανένα post με αναφορά ακόμα."
   },
   "BoxPage": {
     "allWeek": "Όλη η εβδομάδα",
@@ -23142,5 +23155,25 @@
     "kind_coach": "Ανεξάρτητος coach",
     "classToday": "Σήμερα",
     "classTomorrow": "Αύριο"
+  },
+  "PlatformMentionLimits": {
+    "title": "Όρια για tags",
+    "intro": "Αλλάζουν αμέσως για όλους, χωρίς νέα έκδοση.",
+    "back": "Πίσω",
+    "save": "Αποθήκευση",
+    "saving": "Αποθήκευση…",
+    "saved": "Αποθηκεύτηκε.",
+    "max_per_text": {
+      "label": "Tags ανά post ή σχόλιο",
+      "hint": "Από {min} έως {max}."
+    },
+    "all_daily_limit": {
+      "label": "@all ανά άτομο τη μέρα",
+      "hint": "Από {min} έως {max}. Το 0 κλείνει το @all."
+    },
+    "hourly_notifications": {
+      "label": "Ειδοποιήσεις tag ανά άτομο την ώρα",
+      "hint": "Από {min} έως {max}. Μετά μαζεύονται σε μία."
+    }
   }
 }
