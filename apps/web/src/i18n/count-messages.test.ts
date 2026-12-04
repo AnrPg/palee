@@ -64,10 +64,11 @@ describe("count messages", () => {
 
   it("formats the staff home alerts with a space and the right plural", () => {
     const format = (locale: string, key: string, count: number) =>
-      new IntlMessageFormat(catalog(locale)[key]!, locale).format({ count }) as string;
+      new IntlMessageFormat(catalog(locale)[key]!, locale).format({ count, days: 15 }) as string;
 
-    expect(format("el", "adminAlertExpiringMemberships", 1)).toBe("1 συνδρομή λήγει μέσα σε 30 ημέρες");
-    expect(format("el", "adminAlertExpiringMemberships", 3)).toBe("3 συνδρομές λήγουν μέσα σε 30 ημέρες");
+    // The horizon comes from the API (`expiring_within_days`, 15 days).
+    expect(format("el", "adminAlertExpiringMemberships", 1)).toBe("1 συνδρομή λήγει μέσα σε 15 ημέρες");
+    expect(format("el", "adminAlertExpiringMemberships", 3)).toBe("3 συνδρομές λήγουν μέσα σε 15 ημέρες");
     expect(format("el", "adminAlertOverdueInvoices", 1)).toBe("1 ληξιπρόθεσμο τιμολόγιο");
     expect(format("en", "adminAlertOverdueInvoices", 2)).toBe("2 overdue invoices");
     expect(format("ru", "adminAlertOverdueInvoices", 5)).toBe("5 просроченных счетов");

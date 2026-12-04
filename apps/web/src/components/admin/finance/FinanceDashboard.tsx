@@ -18,6 +18,7 @@ import { fetchFinanceAnalyticsSummary, fetchFinanceQueues, fetchFinanceSummary, 
 import { AnalyticsFilterBar } from "@/components/admin/analytics/AnalyticsFilterBar";
 import { KpiSections } from "@/components/admin/analytics/KpiWidgets";
 import { MetricHelp } from "@/components/admin/analytics/MetricHelp";
+import { expiringWithinDays } from "@/components/admin/finance/finance-queues";
 import { useAnalyticsDirectory } from "@/components/admin/analytics/use-analytics-directory";
 import { useAnalyticsFilter } from "@/components/admin/analytics/use-analytics-filter";
 import type { AnalyticsDimension } from "@/lib/analytics-filter";
@@ -90,17 +91,18 @@ export function FinanceDashboard({ analyticsMode = false }: { analyticsMode?: bo
     queryKey: ["admin", "finance", "queues", locationIds ?? "all"],
     enabled,
     queryFn: () =>
-      fetchFinanceQueues(token!, { expires_within_days: "30", ...(locationIds ? { location_ids: locationIds } : {}) }),
+      fetchFinanceQueues(token!, locationIds ? { location_ids: locationIds } : {}),
   });
 
   const totals = (summaryQuery.data?.totals ?? {}) as FinanceRecord;
+  const expiringDays = expiringWithinDays(totals);
   const monthlyRevenue = (summaryQuery.data?.monthly_revenue ?? []) as FinanceRecord[];
   const queues = (queuesQuery.data?.queues ?? {}) as Record<string, FinanceRecord[]>;
 
   // [label, value, link, help path (Στατιστικά only)]
   const kpis: Array<[string, string, string, string]> = [
     [i18n("activeMemberships0d117fb"), String(totals.active_memberships ?? 0), adminHref("/admin/finance", organizationSlug), "active_memberships"],
-    [i18n("expiring30Daysbfdf986"), String(totals.expiring_memberships ?? 0), adminHref("/admin/finance?tab=queues", organizationSlug), "expiring"],
+    [i18n("expiringWithinDays", { days: expiringDays }), String(totals.expiring_memberships ?? 0), adminHref("/admin/finance?tab=queues", organizationSlug), "expiring"],
     [analyticsMode ? i18n("paidRevenue64c34e5") : i18n("revenueMtd3ffc292"), money(uiLocale, totals.paid_revenue_cents), adminHref("/admin/metrics/finance", organizationSlug), "revenue"],
     [i18n("creditBalance471f025"), money(uiLocale, totals.credit_balance_cents), adminHref("/admin/finance", organizationSlug), "credit_balance"],
     [i18n("pendingInvoices12d9ca8"), money(uiLocale, totals.outstanding_invoice_balance_cents), adminHref("/admin/finance?tab=queues", organizationSlug), "pending_invoices"],
@@ -109,7 +111,7 @@ export function FinanceDashboard({ analyticsMode = false }: { analyticsMode?: bo
     [i18n("invoiceCreditOffsets9fc1210"), money(uiLocale, totals.invoice_credit_offset_cents), adminHref("/admin/metrics/finance", organizationSlug), "credit_offsets"],
   ];
   const widgetHelp = (name: string, label: string) =>
-    analyticsMode ? <MetricHelp label={label} path={`widgets.finance.${name}`} /> : null;
+    analyticsMode ? <MetricHelp label={label} path={`widgets.finance.${name}`} values={{ days: expiringDays }} /> : null;
 
   const loading = summaryQuery.isLoading;
 
@@ -221,8 +223,8 @@ export function FinanceDashboard({ analyticsMode = false }: { analyticsMode?: bo
         {/* Queue panels 2x2 */}
         <section className="grid gap-6 md:grid-cols-2">
           <QueuePanel
-            title={i18n("expiringSoon50b61e0")}
-            help={widgetHelp("expiring_soon", i18n("expiringSoon50b61e0"))}
+            title={i18n("expiringWithinDays", { days: expiringDays })}
+            help={widgetHelp("expiring_soon", i18n("expiringWithinDays", { days: expiringDays }))}
             href={adminHref("/admin/finance?tab=queues", organizationSlug)}
             rows={queues.expiring_memberships ?? []}
             renderRow={(row) => (

@@ -1,6 +1,13 @@
 import { describe, expect, test } from "vitest";
 
-import { FINANCE_QUEUES, financeQueueHref, offeredQueues, parseFinanceQueue } from "./finance-queues";
+import {
+  EXPIRING_WITHIN_DAYS_FALLBACK,
+  expiringWithinDays,
+  FINANCE_QUEUES,
+  financeQueueHref,
+  offeredQueues,
+  parseFinanceQueue,
+} from "./finance-queues";
 
 describe("finance queue addresses", () => {
   test("every list has an address that reads back as the same list", () => {
@@ -59,5 +66,19 @@ describe("lists offered for this business (ADR-470)", () => {
       "rewards",
       "promos",
     ]);
+  });
+});
+
+describe("expiringWithinDays", () => {
+  test("reads the horizon the API sends with the totals", () => {
+    expect(expiringWithinDays({ expiring_within_days: 15 })).toBe(15);
+    expect(expiringWithinDays({ expiring_within_days: 21 })).toBe(21);
+  });
+
+  test("falls back to 15 days until the figures arrive", () => {
+    expect(EXPIRING_WITHIN_DAYS_FALLBACK).toBe(15);
+    expect(expiringWithinDays(undefined)).toBe(15);
+    expect(expiringWithinDays({})).toBe(15);
+    expect(expiringWithinDays({ expiring_within_days: "x" })).toBe(15);
   });
 });

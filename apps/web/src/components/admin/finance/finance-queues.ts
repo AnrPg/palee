@@ -9,6 +9,19 @@ import { featureOn, showsWork, type BusinessFeatureState } from "@/lib/business-
 export const FINANCE_QUEUES = ["debts", "awaiting", "expiring", "failed", "rewards", "promos"] as const;
 export type FinanceQueue = (typeof FINANCE_QUEUES)[number];
 
+/**
+ * How far ahead «Λήγουν σε ≤N ημ.» looks. The API owns the number
+ * (`Finance.Domain.ExpiryWindow.planning_days/0`, 15 days) and sends it with
+ * the totals as `expiring_within_days`; the queues use the same default. The
+ * fallback only covers the moment before the figures arrive.
+ */
+export const EXPIRING_WITHIN_DAYS_FALLBACK = 15;
+
+export function expiringWithinDays(totals: Record<string, unknown> | null | undefined): number {
+  const days = Number(totals?.expiring_within_days);
+  return Number.isInteger(days) && days > 0 ? days : EXPIRING_WITHIN_DAYS_FALLBACK;
+}
+
 /** Addresses written before the list ids settled (staff notices already sent). */
 const QUEUE_ALIASES: Record<string, FinanceQueue> = {
   failed_charges: "failed",

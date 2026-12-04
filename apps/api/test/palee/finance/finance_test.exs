@@ -2,6 +2,7 @@ defmodule Palee.FinanceTest do
   use Palee.DataCase
 
   alias Palee.{Finance, Organizations}
+  alias Palee.Finance.Domain.ExpiryWindow
   alias Palee.TestFixtures
 
   setup do
@@ -1323,11 +1324,26 @@ defmodule Palee.FinanceTest do
                expires_on: Date.add(gym_today(), -7)
              })
 
-    queues = Finance.operational_queues(%{"expires_within_days" => "30", "limit" => "10"})
+    later_user = TestFixtures.user_fixture(%{role: :member})
+
+    assert {:ok, later_membership} =
+             Finance.upsert_membership(later_user.id, %{
+               user_type_snapshot: "member",
+               status: "active",
+               signup_source: "direct",
+               expires_on: Date.add(gym_today(), 20)
+             })
+
+    # The default horizon is the staff planning window (15 days).
+    queues = Finance.operational_queues(%{"limit" => "10"})
 
     assert Enum.any?(queues.expiring_memberships, &(&1.id == membership.id))
     refute Enum.any?(queues.expiring_memberships, &(&1.id == expired_membership.id))
+    refute Enum.any?(queues.expiring_memberships, &(&1.id == later_membership.id))
     assert Enum.any?(queues.pending_payments, &(&1.id == payment.id))
+
+    assert Finance.financial_summary().totals.expiring_within_days ==
+             ExpiryWindow.planning_days()
   end
 
   test "creates promotion codes and records redemptions against memberships" do

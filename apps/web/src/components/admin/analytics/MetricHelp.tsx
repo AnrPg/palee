@@ -15,6 +15,8 @@ import { useSelectedMembershipRole } from "@/lib/membership-role";
 import { can } from "@/lib/role-navigation";
 
 export type HelpContent = { what: string; how?: string; good?: string; change?: string };
+/** Numbers a help text names, e.g. `{days}` of «Λήγουν σε ≤{days} ημ.». */
+export type HelpValues = Record<string, number | string>;
 
 const PARTS = ["what", "how", "good", "change"] as const;
 
@@ -26,8 +28,8 @@ const PARTS = ["what", "how", "good", "change"] as const;
  */
 export function useHelpContent() {
   const t = useTranslations("StaffAnalytics");
-  return (path: string): HelpContent => {
-    const part = (name: (typeof PARTS)[number]) => (t.has(`${path}.${name}`) ? t(`${path}.${name}`) : undefined);
+  return (path: string, values?: HelpValues): HelpContent => {
+    const part = (name: (typeof PARTS)[number]) => (t.has(`${path}.${name}`) ? t(`${path}.${name}`, values) : undefined);
     return { what: part("what") ?? "", how: part("how"), good: part("good"), change: part("change") };
   };
 }
@@ -53,6 +55,7 @@ export function MetricHelp({
   path,
   content,
   metricKey,
+  values,
 }: {
   label: string;
   /** Where the help lives in `StaffAnalytics`. */
@@ -61,10 +64,12 @@ export function MetricHelp({
   content?: HelpContent;
   /** The registry key, for the reset in the footer. */
   metricKey?: string;
+  /** Values the help text names (`{days}`). */
+  values?: HelpValues;
 }) {
   const t = useTranslations("StaffAnalytics");
   const resolve = useHelpContent();
-  const help = content ?? (path ? resolve(path) : { what: "" });
+  const help = content ?? (path ? resolve(path, values) : { what: "" });
   const canReset = useCanResetAnalytics() && Boolean(metricKey) && isResettable(metricKey!);
   const [confirming, setConfirming] = useState(false);
 

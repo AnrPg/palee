@@ -15,6 +15,7 @@ import { fetchAdminAnalyticsSummary } from "@/api/analytics";
 import { fetchFinanceSummary } from "@/api/finance";
 import { useSession } from "@/components/session-provider";
 import { adminHref, useOrganizationSlug } from "@/lib/organization-slug";
+import { expiringWithinDays } from "@/components/admin/finance/finance-queues";
 
 export function AdminHome() {
   const uiLocale = useUiLocale();
@@ -93,7 +94,7 @@ export function AdminHome() {
             <DashboardTab
               cards={[
                 [i18n("activeMemberships0d117fb"), financeTotals.active_memberships],
-                [i18n("expiringSoon74bbe75"), financeTotals.expiring_memberships],
+                [i18n("expiringWithinDays", { days: expiringWithinDays(financeTotals) }), financeTotals.expiring_memberships],
                 [i18n("paidRevenue64c34e5"), cents(uiLocale, financeTotals.paid_revenue_cents)],
               ]}
               links={[

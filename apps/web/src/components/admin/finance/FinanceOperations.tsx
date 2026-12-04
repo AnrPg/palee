@@ -107,7 +107,7 @@ export function FinanceOperations() {
     queryKey: ["admin", "finance", "queues", locationIds ?? "all"],
     enabled: Boolean(token),
     queryFn: () =>
-      fetchFinanceQueues(token!, { expires_within_days: "30", ...(locationIds ? { location_ids: locationIds } : {}) }),
+      fetchFinanceQueues(token!, locationIds ? { location_ids: locationIds } : {}),
   });
 
   const totals = (summaryQuery.data?.totals ?? {}) as FinanceRecord;

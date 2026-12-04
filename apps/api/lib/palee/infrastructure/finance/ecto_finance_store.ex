@@ -40,6 +40,7 @@ defmodule Palee.Infrastructure.Finance.EctoFinanceStore do
     CreditLedger,
     EntitlementPlan,
     EntitlementPolicy,
+    ExpiryWindow,
     InvoiceLifecycle,
     InvoiceNumber,
     MemberBenefits,
@@ -4527,7 +4528,7 @@ defmodule Palee.Infrastructure.Finance.EctoFinanceStore do
 
   defp list_expiring_memberships(days, users) do
     today = GymClock.today()
-    cutoff = Date.add(GymClock.today(), parse_integer(days, 30))
+    cutoff = Date.add(today, parse_integer(days, ExpiryWindow.planning_days()))
 
     profiles =
       Membership
@@ -4614,7 +4615,10 @@ defmodule Palee.Infrastructure.Finance.EctoFinanceStore do
   def operational_queues(params) do
     params = string_key_map(params)
     limit = parse_integer(params["limit"], 25)
-    expiring_within_days = parse_integer(params["expires_within_days"], 30)
+
+    expiring_within_days =
+      parse_integer(params["expires_within_days"], ExpiryWindow.planning_days())
+
     # ADR-186 §7: a branch filter arrives as the users whose home branch it is.
     users = branch_users(params)
 
@@ -4698,7 +4702,9 @@ defmodule Palee.Infrastructure.Finance.EctoFinanceStore do
       period: %{since: since, days: parse_integer(params["days"], 30)},
       totals: %{
         active_memberships: active_membership_count(users),
-        expiring_memberships: length(list_expiring_memberships(30, users)),
+        expiring_memberships:
+          length(list_expiring_memberships(ExpiryWindow.planning_days(), users)),
+        expiring_within_days: ExpiryWindow.planning_days(),
         paid_revenue_cents: total_paid_revenue_cents(since, window_scope),
         revenue_by_stream: streams.net_by_stream,
         credit_balance_cents: total_credit_balance_cents(users),

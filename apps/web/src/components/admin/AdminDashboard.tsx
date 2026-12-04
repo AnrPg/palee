@@ -51,7 +51,7 @@ import {
 } from "@/components/admin/DashboardWidgets";
 import { clockFormat } from "@/lib/clock";
 import { earliestDateKey, formatDateKey } from "@/lib/local-date";
-import { financeQueueHref } from "@/components/admin/finance/finance-queues";
+import { expiringWithinDays, financeQueueHref } from "@/components/admin/finance/finance-queues";
 import { useBusinessFeatures } from "@/lib/use-business-features";
 import { FitFigure } from "@/components/ui/FitFigure";
 
@@ -315,7 +315,7 @@ export function AdminDashboard({
   const queuesQuery = useQuery({
     queryKey: ["admin", "dashboard", "queues"],
     enabled: enabled && canFinanceReports,
-    queryFn: () => fetchFinanceQueues(token!, { expires_within_days: "30" }),
+    queryFn: () => fetchFinanceQueues(token!),
   });
 
   // ADR-452: documents the tax authority refused or that ran out of attempts.
@@ -395,6 +395,7 @@ export function AdminDashboard({
   });
 
   const totals = (financeQuery.data?.totals ?? {}) as FinanceRecord;
+  const expiringDays = expiringWithinDays(totals);
   const queues = (queuesQuery.data?.queues ?? {}) as Record<string, FinanceRecord[]>;
   const coaching = ((analyticsQuery.data as FinanceRecord)?.coaching ?? {}) as FinanceRecord;
   const slots = scheduleQuery.data?.slots ?? [];
@@ -413,7 +414,7 @@ export function AdminDashboard({
   const financeKpis: Array<[string, string, boolean, string]> = [
     [i18n("activeMembersa17ecbe"), String(totals.active_memberships ?? 0), false, "/admin/finance"],
     [i18n("revenueMtd3ffc292"), money(uiLocale, totals.paid_revenue_cents), false, "/admin/metrics/finance"],
-    [i18n("expiring30d1d039ba"), String(totals.expiring_memberships ?? 0), Number(totals.expiring_memberships ?? 0) > 0, financeQueueHref("expiring")],
+    [i18n("expiringWithinDaysShort", { days: expiringDays }), String(totals.expiring_memberships ?? 0), Number(totals.expiring_memberships ?? 0) > 0, financeQueueHref("expiring")],
     [i18n("overdueInvoices747a2d8"), money(uiLocale, totals.overdue_invoice_balance_cents), Number(totals.overdue_invoice_balance_cents ?? 0) > 0, financeQueueHref("debts")],
   ];
 
@@ -433,9 +434,11 @@ export function AdminDashboard({
   // picked, and a money alert names its nearest date («λήξη 28 Οκτ 2026»).
   type DashboardAlert = { text: string; href: string; detail?: string | null; urgent?: boolean };
   const alertsFor = (
-    rows: Array<[count: number, key: AlertMessageKey, href: string, detail?: string | null]>,
+    rows: Array<[count: number, key: AlertMessageKey, href: string, detail?: string | null, values?: Record<string, number>]>,
   ): DashboardAlert[] =>
-    rows.filter(([count]) => count > 0).map(([count, key, href, detail]) => ({ text: i18n(key, { count }), href, detail }));
+    rows
+      .filter(([count]) => count > 0)
+      .map(([count, key, href, detail, values]) => ({ text: i18n(key, { ...values, count }), href, detail }));
   const dueSince = (rows: FinanceRecord[] | undefined, field: string) => {
     const date = formatDateKey(uiLocale, earliestDateKey((rows ?? []).map((row) => row[field])));
     return date ? standingT("dueSince", { date }) : null;
@@ -446,7 +449,7 @@ export function AdminDashboard({
   };
 
   const financeAlerts = alertsFor([
-    [Number(totals.expiring_memberships ?? 0), "adminAlertExpiringMemberships", financeQueueHref("expiring"), expiresOn(queues.expiring_memberships)],
+    [Number(totals.expiring_memberships ?? 0), "adminAlertExpiringMemberships", financeQueueHref("expiring"), expiresOn(queues.expiring_memberships), { days: expiringDays }],
     [(queues.overdue_invoices ?? []).length, "adminAlertOverdueInvoices", financeQueueHref("debts"), dueSince(queues.overdue_invoices, "due_date")],
     [(queues.pending_payments ?? []).length, "adminAlertPendingPayments", financeQueueHref("debts")],
     [notReportedCount(transmissionsQuery.data), "adminAlertFiscalNotReported", "/admin/finance?tab=documents"],
