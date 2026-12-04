@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import { Field, inputStyle } from "@/components/community/ProposeGroupSheet";
 import { ErrorLine } from "@/components/community/Sheet";
 import { SmallButton } from "@/components/community/GroupPage";
+import { MentionField } from "@/components/mentions/MentionField";
 import { useSession } from "@/components/session-provider";
 import { BoxPhotoUploadError, uploadBoxPhoto } from "@/lib/box-photo-upload";
 
@@ -83,11 +84,17 @@ export function BasicsStep({
       ) : null}
 
       <Field label={t("fieldDescription")}>
-        <textarea
-          value={form.description}
+        <MentionField
+          draft={{
+            text: form.description,
+            setText: (description) => set({ description }),
+            addPick: (pick) => set({ descriptionPicks: [...(form.descriptionPicks ?? []), pick] }),
+          }}
+          kind="event"
+          id="event-description"
+          label={t("fieldDescription")}
           maxLength={2000}
           rows={4}
-          onChange={(event) => set({ description: event.target.value })}
           placeholder={t("fieldDescriptionPlaceholder")}
           className="w-full rounded-2xl px-3 py-2 text-sm font-normal"
           style={inputStyle}

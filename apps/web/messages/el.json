@@ -5742,7 +5742,13 @@
     "pkgFieldBookingWodVisibility_after_free_cancellation": "Όταν λήξει η δωρεάν ακύρωση",
     "pkgFieldBookingWodVisibilityHint": "Πότε βλέπουν τα μέλη με αυτό το πακέτο το WOD ενός τμήματος. Αυτόματα: με απεριόριστες επισκέψεις ή online προγραμματισμό το βλέπουν πάντα· με μετρημένες επισκέψεις το βλέπουν όταν λήξει η δωρεάν ακύρωση (του πακέτου, αλλιώς του box, αλλιώς 30 λεπτά πριν) και μόνο αν έχουν θέση στο τμήμα.",
     "apiErrorCode_package_in_use": "Αυτό το πακέτο το έχει ή το είχε κάποιος, γι' αυτό δεν διαγράφεται. Μπορείς να το αποσύρεις.",
-    "apiErrorCode_package_copy_source_not_found": "Το πακέτο που αντιγράφεις δεν υπάρχει πια. Φόρτωσε ξανά τη λίστα."
+    "apiErrorCode_package_copy_source_not_found": "Το πακέτο που αντιγράφεις δεν υπάρχει πια. Φόρτωσε ξανά τη λίστα.",
+    "apiErrorCode_too_many_mentions": "Πάρα πολλά tags σε ένα κείμενο. Βγάλε μερικά και ξαναδοκίμασε.",
+    "apiErrorCode_mention_not_allowed": "Κάποιο άτομο που έκανες tag δεν δέχεται tags από εσένα. Βγάλε το tag και ξαναδοκίμασε.",
+    "apiErrorCode_mention_target_not_found": "Κάποιο άτομο που έκανες tag δεν έχει πια λογαριασμό. Βγάλε το tag και ξαναδοκίμασε.",
+    "apiErrorCode_mention_special_not_allowed": "Αυτό το ομαδικό tag δεν μπαίνει εδώ. Βγάλε το και ξαναδοκίμασε.",
+    "apiErrorCode_mention_all_not_allowed": "Εδώ μόνο το staff μπορεί να κάνει tag σε όλους.",
+    "apiErrorCode_mention_all_daily_limit": "Έκανες tag σε όλους αρκετές φορές σήμερα. Ξαναδοκίμασε αύριο."
   },
   "PrSharing": {
     "gymLabel": "Πού πέτυχες αυτό το PR;",
@@ -23116,5 +23122,21 @@
       "error": "Δεν αποθηκεύτηκε. Δοκίμασε ξανά."
     },
     "share": "Μοιράσου στο Palee"
+  },
+  "Mentions": {
+    "listLabel": "Άτομα για tag",
+    "special_all": "όλοι εδώ",
+    "special_coaches": "οι coaches",
+    "special_staff": "όλο το staff",
+    "special_class": "όσοι έκλεισαν θέση στο τμήμα",
+    "untag": "Αφαίρεση tag",
+    "unknown": "@κάποιος",
+    "policyLabel": "Ποιος μπορεί να με κάνει tag",
+    "policy_everyone": "Όλοι",
+    "policy_following": "Όσοι ακολουθώ",
+    "policy_nobody": "Κανείς",
+    "policyHint_everyone": "Όλοι μπορούν να σε κάνουν tag σε posts, σχόλια και εκδηλώσεις, εκτός από όσους έχεις μπλοκάρει.",
+    "policyHint_following": "Μόνο όσοι ακολουθείς μπορούν να σε κάνουν tag.",
+    "policyHint_nobody": "Κανείς δεν μπορεί να σε κάνει tag."
   }
 }

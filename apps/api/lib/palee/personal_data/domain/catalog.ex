@@ -208,6 +208,8 @@ defmodule Palee.PersonalData.Domain.Catalog do
       account("community", "community_profile_post_comments", @me),
       account("community", "community_profile_post_reactions", @me),
       account("community", "community_follows", @me),
+      # ADR-1040: the tags the person wrote (whom they tagged is their own text).
+      account("community", "mentions", @me),
       account("community", "community_user_blocks", @me, drop: ~w(blocked_user_id)),
       account("community", "partner_profiles", @me),
       account("community", "partner_swipes", {:eq, "swiper_id"}, drop: ~w(target_id)),

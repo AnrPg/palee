@@ -11,6 +11,7 @@ defmodule Palee.Application.ProfilePosts do
 
   alias Palee.Application.{
     FirstPostWelcome,
+    Mentions,
     PostAttachment,
     PostMedia,
     PostPresenter,
@@ -31,9 +32,11 @@ defmodule Palee.Application.ProfilePosts do
              body: param(params, :body),
              client_operation_id: param(params, :client_operation_id)
            }),
+         {:ok, mentions} <- Mentions.prepare(context, "profile_post", nil, attrs.body),
          {:ok, post} <- Community.create_profile_post(context, audience, attrs),
          :ok <- attach_media(media, context, post),
          {:ok, post} <- Community.fetch_profile_post(context, post.id) do
+      :ok = Mentions.commit(context, put_url(mentions, post), post.id)
       _ = PostAttachment.mark_posted(user_id, post)
       announce(post, "post_created")
       _ = FirstPostWelcome.enqueue(user_id, post.id)
@@ -55,6 +58,7 @@ defmodule Palee.Application.ProfilePosts do
   def delete(%{user_id: user_id} = context, post_id, now \\ DateTime.utc_now()) do
     with {:ok, post} <- Community.fetch_profile_post(context, post_id),
          :ok <- Community.delete_profile_post(context, post, now) do
+      :ok = Mentions.forget(context, "profile_post", post.id)
       PostAttachment.restore(user_id, post)
       :ok = PostMedia.release(post)
       announce(post, "post_deleted")
@@ -82,15 +86,24 @@ defmodule Palee.Application.ProfilePosts do
 
   def comment(%{user_id: user_id} = context, post_id, body) do
     with {:ok, post} <- Community.fetch_profile_post(context, post_id),
+         {:ok, mentions} <- Mentions.prepare(context, "profile_comment", nil, body),
          {:ok, comment} <- Community.add_profile_comment(context, post, body) do
+      :ok = Mentions.commit(context, put_url(mentions, post), comment.id)
       announce(post, "post_updated")
       [presented] = PostPresenter.profile_comments([comment], post, user_id)
       {:ok, presented}
     end
   end
 
-  def delete_comment(context, comment_id, now \\ DateTime.utc_now()),
-    do: Community.delete_profile_comment(context, comment_id, now)
+  def delete_comment(context, comment_id, now \\ DateTime.utc_now()) do
+    with :ok <- Community.delete_profile_comment(context, comment_id, now) do
+      Mentions.forget(context, "profile_comment", comment_id)
+    end
+  end
+
+  # ADR-1040: a tag's notification opens the post on its author's profile.
+  defp put_url(plan, post),
+    do: %{plan | opts: Keyword.put(plan.opts, :url, "/people/#{post.author_id}?post=#{post.id}")}
 
   defp present(post, viewer_id), do: hd(PostPresenter.profile_posts([post], viewer_id))
 

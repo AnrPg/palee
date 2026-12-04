@@ -5742,7 +5742,13 @@
     "pkgFieldBookingWodVisibility_after_free_cancellation": "Quando acaba o cancelamento gratuito",
     "pkgFieldBookingWodVisibilityHint": "Quando os membros com este pacote veem o WOD de uma aula. Automática: com visitas ilimitadas ou programação online veem sempre; com visitas contadas veem quando acaba o cancelamento gratuito (o do pacote, senão o do box, senão 30 minutos antes), e só com lugar na aula.",
     "apiErrorCode_package_in_use": "Alguém tem ou teve este pacote, por isso não pode ser eliminado. Podes retirá-lo.",
-    "apiErrorCode_package_copy_source_not_found": "O pacote que estás a duplicar já não existe. Recarrega a lista."
+    "apiErrorCode_package_copy_source_not_found": "O pacote que estás a duplicar já não existe. Recarrega a lista.",
+    "apiErrorCode_too_many_mentions": "Demasiadas menções num texto. Retira algumas e tenta de novo.",
+    "apiErrorCode_mention_not_allowed": "Alguém que mencionaste não aceita menções tuas. Retira a menção e tenta de novo.",
+    "apiErrorCode_mention_target_not_found": "Alguém que mencionaste já não tem conta. Retira a menção e tenta de novo.",
+    "apiErrorCode_mention_special_not_allowed": "Esta menção de grupo não pode ser usada aqui. Retira-a e tenta de novo.",
+    "apiErrorCode_mention_all_not_allowed": "Aqui só a equipa pode mencionar todos.",
+    "apiErrorCode_mention_all_daily_limit": "Hoje já mencionaste todos vezes suficientes. Tenta de novo amanhã."
   },
   "PrSharing": {
     "gymLabel": "Onde fizeste este PR?",
@@ -23116,5 +23122,21 @@
       "error": "Não ficou guardado. Tenta outra vez."
     },
     "share": "Partilhar no Palee"
+  },
+  "Mentions": {
+    "listLabel": "Pessoas para identificar",
+    "special_all": "todos aqui",
+    "special_coaches": "os coaches",
+    "special_staff": "todo o staff",
+    "special_class": "os inscritos na aula",
+    "untag": "Remover identificação",
+    "unknown": "@alguém",
+    "policyLabel": "Quem me pode identificar",
+    "policy_everyone": "Todos",
+    "policy_following": "Pessoas que sigo",
+    "policy_nobody": "Ninguém",
+    "policyHint_everyone": "Qualquer pessoa te pode identificar em publicações, comentários e eventos, exceto quem bloqueaste.",
+    "policyHint_following": "Só as pessoas que segues te podem identificar.",
+    "policyHint_nobody": "Ninguém te pode identificar."
   }
 }

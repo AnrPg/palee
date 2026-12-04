@@ -1306,3 +1306,30 @@ msgstr "Primeira publicação de %{name} 👋"
 
 msgid "Say hi and make them feel welcome."
 msgstr "Diz olá e dá as boas-vindas."
+
+msgid "%{name} mentioned you"
+msgstr "%{name} mencionou-te"
+
+msgid "%{name} mentioned %{box}"
+msgstr "%{name} mencionou %{box}"
+
+msgid "In a post."
+msgstr "Numa publicação."
+
+msgid "In a post in %{place}."
+msgstr "Numa publicação em %{place}."
+
+msgid "In a comment."
+msgstr "Num comentário."
+
+msgid "In an event."
+msgstr "Num evento."
+
+msgid "In a group chat."
+msgstr "Numa conversa de grupo."
+
+msgid "In a staff chat."
+msgstr "Numa conversa da equipa."
+
+msgid "In a staff note."
+msgstr "Numa nota para a equipa."

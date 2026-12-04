@@ -1,4 +1,5 @@
 import { ApiError } from "@/api/client";
+import { mentionPlainText, serializeMentions, type MentionPick } from "@/lib/mentions";
 import type { CommunityEvent, EventDraft, EventPlace } from "@/api/events";
 import {
   dateKeyInZone,
@@ -149,6 +150,8 @@ export function optimisticRsvp<T extends CommunityEvent>(event: T, going: boolea
 export type EventForm = {
   title: string;
   description: string;
+  /** ADR-1040: the @names picked in the description and the token each stands for. */
+  descriptionPicks?: MentionPick[];
   date: string; // yyyy-mm-dd, local
   time: string; // HH:mm, local
   durationMinutes: number;
@@ -262,7 +265,7 @@ export function eventRequest(
       : { location_id: null, place_name: form.place.name.trim() || null, address: form.place.address.trim() || null };
   const body: Omit<EventDraft, "channel_id"> = {
     title: form.title.trim(),
-    description: form.description.trim() || null,
+    description: serializeMentions(form.description.trim(), form.descriptionPicks ?? []) || null,
     starts_at: start.toISOString(),
     ends_at: end.toISOString(),
     ...place,
@@ -291,7 +294,10 @@ export function formFromEvent(event: CommunityEvent): EventForm {
   const minutes = Math.max(15, Math.round((new Date(event.ends_at).getTime() - new Date(event.starts_at).getTime()) / 60_000));
   return {
     title: event.title,
-    description: event.description ?? "",
+    description: mentionPlainText(event.description ?? "", event.mentions ?? []),
+    descriptionPicks: (event.mentions ?? [])
+      .filter((mention) => mention.kind !== "special" && mention.name && !mention.removed)
+      .map((mention) => ({ label: mention.name!, token: mention.token })),
     date,
     time,
     durationMinutes: minutes,

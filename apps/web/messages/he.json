@@ -5742,7 +5742,13 @@
     "pkgFieldBookingWodVisibility_after_free_cancellation": "כשהביטול החינמי מסתיים",
     "pkgFieldBookingWodVisibilityHint": "מתי חברים עם החבילה הזו רואים את ה-WOD של שיעור. אוטומטי: עם כניסות ללא הגבלה או תכנות אונליין רואים תמיד; עם כניסות נספרות רואים כשהביטול החינמי מסתיים (של החבילה, אחרת של ה-box, אחרת 30 דקות לפני), ורק עם מקום בשיעור.",
     "apiErrorCode_package_in_use": "למישהו יש או הייתה החבילה הזו, ולכן אי אפשר למחוק אותה. אפשר להוציא אותה משימוש.",
-    "apiErrorCode_package_copy_source_not_found": "החבילה שאתה משכפל כבר לא קיימת. טען מחדש את הרשימה."
+    "apiErrorCode_package_copy_source_not_found": "החבילה שאתה משכפל כבר לא קיימת. טען מחדש את הרשימה.",
+    "apiErrorCode_too_many_mentions": "יותר מדי תיוגים בטקסט אחד. הסר כמה ונסה שוב.",
+    "apiErrorCode_mention_not_allowed": "מישהו שתייגת לא מקבל ממך תיוגים. הסר את התיוג ונסה שוב.",
+    "apiErrorCode_mention_target_not_found": "למישהו שתייגת כבר אין חשבון. הסר את התיוג ונסה שוב.",
+    "apiErrorCode_mention_special_not_allowed": "אי אפשר להשתמש כאן בתיוג הקבוצתי הזה. הסר אותו ונסה שוב.",
+    "apiErrorCode_mention_all_not_allowed": "כאן רק הצוות יכול לתייג את כולם.",
+    "apiErrorCode_mention_all_daily_limit": "תייגת את כולם מספיק פעמים היום. נסה שוב מחר."
   },
   "PrSharing": {
     "gymLabel": "איפה קבעת את השיא הזה?",
@@ -23116,5 +23122,21 @@
       "error": "לא נשמר. נסה שוב."
     },
     "share": "שתף ב-Palee"
+  },
+  "Mentions": {
+    "listLabel": "אנשים לתיוג",
+    "special_all": "כולם כאן",
+    "special_coaches": "המאמנים",
+    "special_staff": "כל הצוות",
+    "special_class": "כל הרשומים לשיעור",
+    "untag": "הסרת תיוג",
+    "unknown": "@מישהו",
+    "policyLabel": "מי יכול לתייג אותי",
+    "policy_everyone": "כולם",
+    "policy_following": "אנשים שאני עוקב אחריהם",
+    "policy_nobody": "אף אחד",
+    "policyHint_everyone": "כל אחד יכול לתייג אותך בפוסטים, תגובות ואירועים, מלבד מי שחסמת.",
+    "policyHint_following": "רק אנשים שאתה עוקב אחריהם יכולים לתייג אותך.",
+    "policyHint_nobody": "אף אחד לא יכול לתייג אותך."
   }
 }

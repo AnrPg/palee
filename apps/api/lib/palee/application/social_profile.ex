@@ -7,7 +7,7 @@ defmodule Palee.Application.SocialProfile do
   only those with photos or a video (ADR-231, the «Πολυμέσα» grid).
   """
 
-  alias Palee.Application.PostPresenter
+  alias Palee.Application.{Mentions, PostPresenter}
   alias Palee.{Community, Gamification, Identity, Organizations, Places}
   alias Palee.Community.Domain.ProfileTabs
 
@@ -47,7 +47,10 @@ defmodule Palee.Application.SocialProfile do
       private_account: if(settings, do: settings.private_account, else: false),
       searchable: if(settings, do: settings.searchable, else: true),
       show_follow_suggestions: if(settings, do: settings.show_follow_suggestions, else: true),
-      box_invites: if(settings, do: settings.box_invites, else: true)
+      box_invites: if(settings, do: settings.box_invites, else: true),
+      # ADR-1040: «Ποιος μπορεί να με κάνει tag».
+      mention_policy:
+        (settings && settings.mention_policy) || Palee.Mentions.default_mention_policy()
     }
   end
 
@@ -58,6 +61,7 @@ defmodule Palee.Application.SocialProfile do
       |> Map.take([:private_account, :searchable, :show_follow_suggestions, :box_invites])
       |> Enum.filter(fn {_key, value} -> is_boolean(value) end)
       |> Map.new()
+      |> put_mention_policy(Map.get(attrs, :mention_policy))
 
     with true <- changes != %{} || {:error, :bad_request},
          {:ok, _settings} <- Community.put_social_settings(context, user_id, changes) do
@@ -66,6 +70,14 @@ defmodule Palee.Application.SocialProfile do
 
       {:ok, privacy(context, user_id)}
     end
+  end
+
+  defp put_mention_policy(changes, nil), do: changes
+
+  defp put_mention_policy(changes, policy) do
+    if Palee.Mentions.valid_mention_policy?(policy),
+      do: Map.put(changes, :mention_policy, policy),
+      else: changes
   end
 
   @doc "Board 7 Q1: whether the member shows in their clubs' «Μέλη» (shown unless they hide)."
@@ -175,9 +187,13 @@ defmodule Palee.Application.SocialProfile do
   """
   def card(context, user_id, mine \\ true) do
     stored = Community.profile_card(context, user_id)
+    bio = stored && stored.bio
 
     %{
-      bio: stored && stored.bio,
+      bio: bio,
+      # ADR-1040: what each @token in «Λίγα λόγια» stands for (links only, nobody is told).
+      bio_mentions:
+        "bio" |> Mentions.present([%{id: user_id, body: bio}]) |> Map.get(user_id, []),
       tabs: ProfileTabs.shown(stored && stored.tabs),
       # The owner's own choices, for «Επεξεργασία προφίλ»; others see the result.
       box_id: if(mine, do: stored && stored.box_id),
@@ -222,9 +238,18 @@ defmodule Palee.Application.SocialProfile do
 
     with true <- changes != %{} || {:error, :bad_request},
          :ok <- member_of(changes, user_id),
-         {:ok, _card} <- Community.put_profile_card(context, user_id, changes),
-         do: {:ok, card(context, user_id)}
+         {:ok, mentions} <- prepare_bio_mentions(context, changes),
+         {:ok, _card} <- Community.put_profile_card(context, user_id, changes) do
+      if mentions, do: :ok = Mentions.commit(context, mentions, user_id)
+      {:ok, card(context, user_id)}
+    end
   end
+
+  # «Λίγα λόγια» is one text per person: its mentions hang off the person's id.
+  defp prepare_bio_mentions(%{user_id: user_id} = context, %{bio: bio}),
+    do: Mentions.prepare(context, "bio", user_id, bio)
+
+  defp prepare_bio_mentions(_context, _changes), do: {:ok, nil}
 
   # A box can be shown only while the owner is an active member of it.
   defp member_of(%{box_id: box_id}, user_id) when is_binary(box_id) do

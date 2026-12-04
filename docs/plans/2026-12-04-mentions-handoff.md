@@ -230,4 +230,12 @@ Run `mix precommit` on its own: dialyzer gets OOM-killed next to `next build`.
 
 ## 6. Status (update after every commit)
 
-- 2026-12-04: decisions final; this plan written. Nothing implemented yet.
+- 2026-12-04: decisions final; this plan written.
+- 2026-12-04: **phases 1 and 2 done** (one commit on main).
+  - Core: migration `20271204170000_create_mentions` (table `mentions` with columns `user_id` = author and `tag` = token, because the audit wants `user_id` and the PersonalData scan flags a column named `token`; the schema maps them to `author_id`/`token`), definer functions `palee_removed_mention_tokens`, `palee_untag_me`, `palee_mention_admitting`, `mention_platform_settings`, `community_social_settings.mention_policy`, `community_clubs.guest_mentions`, notification type `mentioned` (push text in 12 locales; the in-app card uses the server's `title`/`body`/`url`, no web change needed).
+  - API: `GET /api/mentions/suggest?q=&kind=`, `DELETE /api/mentions/:kind/:source_id` («Αφαίρεση tag», by text, not by mention id: the reader never sees mention ids), `mention_policy` in `/me/social/privacy`.
+  - Wired: club posts and comments (`CommunityPosts.create/comment/delete/delete_comment`, scope = the box running the club), profile posts and comments (`ProfilePosts`). Every presented post and comment has `mentions` (`PostPresenter`).
+  - Notification URLs: club post `/clubs/<club>?post=<post>`, profile post `/people/<author>?post=<post>` (the `?post=` opening is still TODO on the web, phase 5 with the guest view).
+  - Web: `src/lib/mentions.ts` (+ test), `src/api/mentions.ts`, `components/mentions/MentionField.tsx` (`useMentionDraft` + field; list under the field) and `MentionText.tsx`; used in `ComposeSheet`, `PostCard` (body, caption, comments, comment input, «Αφαίρεση tag» on post and comment); «Ποιος μπορεί να με κάνει tag» in `AccountPrivacy.tsx`. Messages namespace `Mentions` in 12 locales.
+  - Group tags are accepted where Source allows them but nobody is notified yet (`expand` comes in phase 4); `may_all?` is false everywhere for now.
+  - Next: phase 3.

@@ -5742,7 +5742,13 @@
     "pkgFieldBookingWodVisibility_after_free_cancellation": "عند انتهاء الإلغاء المجاني",
     "pkgFieldBookingWodVisibilityHint": "متى يرى الأعضاء بهذه الباقة WOD الحصة. تلقائي: مع زيارات غير محدودة أو برمجة عبر الإنترنت يرونه دائمًا؛ مع زيارات محسوبة يرونه عند انتهاء الإلغاء المجاني (للباقة، وإلا للـ box، وإلا قبل 30 دقيقة)، وفقط مع مكان في الحصة.",
     "apiErrorCode_package_in_use": "شخص ما يملك هذه الباقة أو ملكها، لذا لا يمكن حذفها. يمكنك سحبها بدلًا من ذلك.",
-    "apiErrorCode_package_copy_source_not_found": "الباقة التي تنسخها لم تعد موجودة. أعد تحميل القائمة."
+    "apiErrorCode_package_copy_source_not_found": "الباقة التي تنسخها لم تعد موجودة. أعد تحميل القائمة.",
+    "apiErrorCode_too_many_mentions": "إشارات كثيرة جدًا في نص واحد. احذف بعضها وحاول مجددًا.",
+    "apiErrorCode_mention_not_allowed": "شخص أشرت إليه لا يقبل الإشارات منك. احذف الإشارة وحاول مجددًا.",
+    "apiErrorCode_mention_target_not_found": "شخص أشرت إليه لم يعد لديه حساب. احذف الإشارة وحاول مجددًا.",
+    "apiErrorCode_mention_special_not_allowed": "لا يمكن استخدام إشارة المجموعة هذه هنا. احذفها وحاول مجددًا.",
+    "apiErrorCode_mention_all_not_allowed": "هنا يمكن للطاقم فقط الإشارة إلى الجميع.",
+    "apiErrorCode_mention_all_daily_limit": "لقد أشرت إلى الجميع مرات كافية اليوم. حاول غدًا."
   },
   "PrSharing": {
     "gymLabel": "أين حققت هذا الرقم القياسي؟",
@@ -23116,5 +23122,21 @@
       "error": "لم يُحفظ. حاول مرة أخرى."
     },
     "share": "شارك في Palee"
+  },
+  "Mentions": {
+    "listLabel": "أشخاص للإشارة إليهم",
+    "special_all": "الجميع هنا",
+    "special_coaches": "المدربون",
+    "special_staff": "كل الطاقم",
+    "special_class": "كل المحجوزين في الحصة",
+    "untag": "إزالة الإشارة",
+    "unknown": "@شخص ما",
+    "policyLabel": "من يمكنه الإشارة إليّ",
+    "policy_everyone": "الجميع",
+    "policy_following": "من أتابعهم",
+    "policy_nobody": "لا أحد",
+    "policyHint_everyone": "يمكن لأي شخص الإشارة إليك في المنشورات والتعليقات والفعاليات، باستثناء من حظرتهم.",
+    "policyHint_following": "يمكن فقط لمن تتابعهم الإشارة إليك.",
+    "policyHint_nobody": "لا يمكن لأحد الإشارة إليك."
   }
 }

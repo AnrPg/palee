@@ -1310,3 +1310,30 @@ msgstr "أول منشور من %{name} 👋"
 
 msgid "Say hi and make them feel welcome."
 msgstr "قل مرحبًا ورحّب به."
+
+msgid "%{name} mentioned you"
+msgstr "أشار إليك %{name}"
+
+msgid "%{name} mentioned %{box}"
+msgstr "أشار %{name} إلى %{box}"
+
+msgid "In a post."
+msgstr "في منشور."
+
+msgid "In a post in %{place}."
+msgstr "في منشور في %{place}."
+
+msgid "In a comment."
+msgstr "في تعليق."
+
+msgid "In an event."
+msgstr "في فعالية."
+
+msgid "In a group chat."
+msgstr "في محادثة جماعية."
+
+msgid "In a staff chat."
+msgstr "في محادثة الطاقم."
+
+msgid "In a staff note."
+msgstr "في ملاحظة للطاقم."

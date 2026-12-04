@@ -5,7 +5,15 @@ defmodule Palee.Notifications.Ports.NotificationStore do
   @doc "ADR-860: whether the person already got the notification with this key."
   @callback has_dedupe_key?(Ecto.UUID.t(), String.t()) :: boolean()
   @callback recent_of_type(Ecto.UUID.t(), atom(), DateTime.t()) :: [map()]
-  @optional_callbacks has_dedupe_key?: 2, recent_of_type: 3
+  @doc "ADR-1040: how many live notifications of `type` the person got since `since`."
+  @callback count_of_type_since(Ecto.UUID.t(), atom(), DateTime.t()) :: non_neg_integer()
+  @doc "ADR-1040: soft-deletes the person's live notifications with this key; how many."
+  @callback soft_delete_by_dedupe_key(Ecto.UUID.t(), String.t(), DateTime.t()) ::
+              non_neg_integer()
+  @optional_callbacks has_dedupe_key?: 2,
+                      recent_of_type: 3,
+                      count_of_type_since: 3,
+                      soft_delete_by_dedupe_key: 3
   @callback list_inbox_page(Ecto.UUID.t(), keyword()) :: %{
               notifications: [map()],
               next_cursor: String.t() | nil

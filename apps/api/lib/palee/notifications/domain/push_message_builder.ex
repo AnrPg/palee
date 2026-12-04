@@ -952,6 +952,27 @@ defmodule Palee.Notifications.Domain.PushMessageBuilder do
     }
   end
 
+  # ADR-1040: who tagged the person (or their box), and where; the excerpt
+  # only where the text may travel (never a staff note).
+  def build("mentioned", payload, localize) do
+    name = payload["person_nickname"] || ""
+
+    title =
+      case payload["box_name"] do
+        box when is_binary(box) and box != "" ->
+          localize.("%{name} mentioned %{box}", %{name: name, box: box})
+
+        _person ->
+          localize.("%{name} mentioned you", %{name: name})
+      end
+
+    %{
+      title: title,
+      body: mention_body(payload, localize),
+      url: payload["url"] || "/"
+    }
+  end
+
   # ADR-162: the export holds the whole journal, so the push says nothing more.
   def build("journal_export_ready", payload, localize) do
     %{
@@ -2436,4 +2457,36 @@ defmodule Palee.Notifications.Domain.PushMessageBuilder do
     do:
       {l.("How was your day?", %{}),
        l.("Training, rest or neither: one line in your Journal.", %{})}
+
+  defp mention_body(%{"excerpt" => excerpt}, _localize) when is_binary(excerpt) and excerpt != "",
+    do: excerpt
+
+  defp mention_body(payload, localize) do
+    case {payload["source_kind"], payload["place"]} do
+      {kind, place}
+      when kind in ["club_post", "profile_post"] and is_binary(place) and place != "" ->
+        localize.("In a post in %{place}.", %{place: place})
+
+      {kind, _place} when kind in ["club_post", "profile_post"] ->
+        localize.("In a post.", %{})
+
+      {kind, _place} when kind in ["club_comment", "profile_comment"] ->
+        localize.("In a comment.", %{})
+
+      {"event", _place} ->
+        localize.("In an event.", %{})
+
+      {"group_message", _place} ->
+        localize.("In a group chat.", %{})
+
+      {"staff_message", _place} ->
+        localize.("In a staff chat.", %{})
+
+      {"staff_note", _place} ->
+        localize.("In a staff note.", %{})
+
+      _other ->
+        localize.("In a post.", %{})
+    end
+  end
 end

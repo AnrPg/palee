@@ -7,6 +7,12 @@
 export const API_ERROR_CODE_PREFIX = "apiErrorCode_";
 
 export const API_ERROR_CODES: ReadonlySet<string> = new Set([
+  "too_many_mentions",
+  "mention_not_allowed",
+  "mention_target_not_found",
+  "mention_special_not_allowed",
+  "mention_all_not_allowed",
+  "mention_all_daily_limit",
   "online_athlete_books_no_classes",
   "online_athlete_books_no_appointments",
   "booking_has_attendance",

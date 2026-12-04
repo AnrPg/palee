@@ -5742,7 +5742,13 @@
     "pkgFieldBookingWodVisibility_after_free_cancellation": "Cuando termina la cancelación gratuita",
     "pkgFieldBookingWodVisibilityHint": "Cuándo ven el WOD de una clase los miembros con este paquete. Automática: con visitas ilimitadas o programación online lo ven siempre; con visitas contadas lo ven cuando termina la cancelación gratuita (la del paquete, si no la del box, si no 30 minutos antes), y solo con plaza en la clase.",
     "apiErrorCode_package_in_use": "Alguien tiene o tuvo este paquete, así que no se puede eliminar. Puedes retirarlo.",
-    "apiErrorCode_package_copy_source_not_found": "El paquete que duplicas ya no existe. Vuelve a cargar la lista."
+    "apiErrorCode_package_copy_source_not_found": "El paquete que duplicas ya no existe. Vuelve a cargar la lista.",
+    "apiErrorCode_too_many_mentions": "Demasiadas etiquetas en un texto. Quita algunas y vuelve a intentarlo.",
+    "apiErrorCode_mention_not_allowed": "Alguien a quien etiquetaste no acepta etiquetas tuyas. Quita la etiqueta y vuelve a intentarlo.",
+    "apiErrorCode_mention_target_not_found": "Alguien a quien etiquetaste ya no tiene cuenta. Quita la etiqueta y vuelve a intentarlo.",
+    "apiErrorCode_mention_special_not_allowed": "Esta etiqueta de grupo no se puede usar aquí. Quítala y vuelve a intentarlo.",
+    "apiErrorCode_mention_all_not_allowed": "Aquí solo el equipo puede etiquetar a todos.",
+    "apiErrorCode_mention_all_daily_limit": "Hoy ya etiquetaste a todos bastantes veces. Vuelve a intentarlo mañana."
   },
   "PrSharing": {
     "gymLabel": "¿Dónde conseguiste este PR?",
@@ -23116,5 +23122,21 @@
       "error": "No se guardó. Inténtalo de nuevo."
     },
     "share": "Compartir en Palee"
+  },
+  "Mentions": {
+    "listLabel": "Personas para etiquetar",
+    "special_all": "todos aquí",
+    "special_coaches": "los coaches",
+    "special_staff": "todo el staff",
+    "special_class": "los inscritos en la clase",
+    "untag": "Quitar etiqueta",
+    "unknown": "@alguien",
+    "policyLabel": "Quién puede etiquetarme",
+    "policy_everyone": "Todos",
+    "policy_following": "Personas que sigo",
+    "policy_nobody": "Nadie",
+    "policyHint_everyone": "Cualquiera puede etiquetarte en publicaciones, comentarios y eventos, salvo las personas que bloqueaste.",
+    "policyHint_following": "Solo las personas que sigues pueden etiquetarte.",
+    "policyHint_nobody": "Nadie puede etiquetarte."
   }
 }

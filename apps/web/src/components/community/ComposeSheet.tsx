@@ -30,6 +30,7 @@ import {
   writeStored,
 } from "@/components/community/publish-target";
 import { ComposeMediaPicker } from "@/components/media/ComposeMediaPicker";
+import { MentionField, useMentionDraft } from "@/components/mentions/MentionField";
 import { useComposeMedia } from "@/components/media/useComposeMedia";
 import { formatScore } from "@/components/pantheon/PantheonCard";
 import { useSession } from "@/components/session-provider";
@@ -156,7 +157,8 @@ export function ComposeSheet({
   );
   const [picking, setPicking] = useState(false);
   const [publicNoteSeen, setPublicNoteSeen] = useState(() => readStored<boolean>(PUBLIC_NOTE_KEY) === true);
-  const [body, setBody] = useState(initialBody);
+  const draft = useMentionDraft(initialBody);
+  const body = draft.text;
   const [attachment, setAttachment] = useState<{ type: AttachmentType; id: string } | null>(initialAttachment ?? null);
   const [operationId] = useState(newOperationId);
   const [busy, setBusy] = useState(false);
@@ -194,7 +196,7 @@ export function ComposeSheet({
     setBusy(true);
     setError(null);
     const content = {
-      body: body.trim() || undefined,
+      body: draft.toSend() || undefined,
       attachment_type: attachment?.type,
       attachment_id: attachment?.id,
       media_ids: media.mediaIds.length ? media.mediaIds : undefined,
@@ -244,13 +246,13 @@ export function ComposeSheet({
         }
       >
         <ComposeMediaPicker media={media} />
-        <label className="sr-only" htmlFor="compose-body">{t("composePlaceholder")}</label>
-        <textarea
+        <MentionField
+          draft={draft}
+          kind={target.kind === "profile" ? "profile_post" : "club_post"}
           id="compose-body"
-          value={body}
+          label={t("composePlaceholder")}
           maxLength={5000}
           rows={4}
-          onChange={(event) => setBody(event.target.value)}
           placeholder={t("composePlaceholder")}
           className="rounded-2xl p-3 text-sm"
           style={{ background: "var(--panel-raised)", border: "1px solid var(--border)", color: "var(--text)" }}

@@ -19,6 +19,7 @@ defmodule Palee.Application.CommunityPosts do
   alias Palee.Application.{
     ClubScope,
     FirstPostWelcome,
+    Mentions,
     PostAttachment,
     PostMedia,
     PostPresenter,
@@ -44,9 +45,12 @@ defmodule Palee.Application.CommunityPosts do
              client_operation_id: param(params, :client_operation_id)
            }),
          write = ClubScope.write_context(club, context),
+         {:ok, mentions} <-
+           Mentions.prepare(write, "club_post", nil, attrs.body, mention_opts(club)),
          {:ok, post} <-
            Community.create_post(write, channel, club.role, channel.participant, attrs),
          :ok <- attach_media(media, context, write, club, channel, post) do
+      :ok = Mentions.commit(write, put_url(mentions, club, post.id), post.id)
       _ = PostAttachment.mark_posted(user_id, post)
       announce(club, "post_created", post)
       _ = FirstPostWelcome.enqueue(user_id, post.id, club.organization_id)
@@ -71,6 +75,7 @@ defmodule Palee.Application.CommunityPosts do
     with {:ok, club, channel, post} <- load(context, post_id),
          {:ok, _deleted} <-
            Community.delete_post(write(club, context), post, role(club, channel), now) do
+      :ok = Mentions.forget(write(club, context), "club_post", post.id)
       PostAttachment.restore(post.author_id, post)
       :ok = PostMedia.release(post)
       announce(club, "post_deleted", post)
@@ -129,7 +134,11 @@ defmodule Palee.Application.CommunityPosts do
   def comment(%{user_id: user_id} = context, post_id, body) do
     with {:ok, club, channel, post} <- load(context, post_id),
          :ok <- can_comment(channel),
-         {:ok, comment} <- Community.add_comment(write(club, context), post, body) do
+         write = write(club, context),
+         {:ok, mentions} <-
+           Mentions.prepare(write, "club_comment", nil, body, mention_opts(club)),
+         {:ok, comment} <- Community.add_comment(write, post, body) do
+      :ok = Mentions.commit(write, put_url(mentions, club, post.id), comment.id)
       announce(club, "post_updated", post)
       moderator? = Community.can_moderate?(role(club, channel))
       [presented] = PostPresenter.comments([comment], club, user_id, moderator?)
@@ -141,6 +150,7 @@ defmodule Palee.Application.CommunityPosts do
     with {:ok, club, channel, post, comment} <- load_comment(context, comment_id),
          :ok <-
            Community.delete_comment(write(club, context), comment.id, role(club, channel), now) do
+      :ok = Mentions.forget(write(club, context), "club_comment", comment.id)
       announce(club, "post_updated", post)
       :ok
     end
@@ -191,6 +201,15 @@ defmodule Palee.Application.CommunityPosts do
     (is_nil(post.hidden_at) and Community.post_media_visible?(post, user_id)) or
       post.author_id == user_id or Community.can_moderate?(role(club, channel))
   end
+
+  # ADR-1040: tags in a club's texts belong to the box that runs the club;
+  # the notification names the club and opens the post.
+  defp mention_opts(club), do: [organization_id: club.organization_id, place: club.name]
+
+  defp put_url(plan, club, post_id),
+    do: %{plan | opts: Keyword.put(plan.opts, :url, post_url(club, post_id))}
+
+  defp post_url(club, post_id), do: "/clubs/#{club.id}?post=#{post_id}"
 
   defp role(club, channel), do: Community.channel_role(club.role, channel)
   defp write(club, context), do: ClubScope.write_context(club, context)

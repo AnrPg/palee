@@ -463,9 +463,16 @@ defmodule PaleeWeb.Schemas.Social do
           type: :boolean,
           description:
             "ADR-580: boxes you follow may see you and invite you to become a box member"
-        }
+        },
+        mention_policy: mention_policy()
       },
-      required: [:box_invites, :private_account, :searchable, :show_follow_suggestions]
+      required: [
+        :box_invites,
+        :mention_policy,
+        :private_account,
+        :searchable,
+        :show_follow_suggestions
+      ]
     }
   end
 
@@ -484,6 +491,10 @@ defmodule PaleeWeb.Schemas.Social do
       description: "ADR-554: «Λίγα λόγια» and the tabs a profile shows",
       properties: %{
         bio: %Schema{type: :string, nullable: true},
+        bio_mentions: %{
+          PaleeWeb.Schemas.Mentions.mentions()
+          | description: "What each @token in «Λίγα λόγια» stands for today (ADR-1040)"
+        },
         tabs: profile_tabs(),
         box_id: %{@uuid | nullable: true, description: "Your own choice only; null for others"},
         show_rank: %Schema{type: :boolean, description: "Your own choice only; false for others"}
@@ -497,7 +508,13 @@ defmodule PaleeWeb.Schemas.Social do
       title: "ProfileCardRequest",
       type: :object,
       properties: %{
-        bio: %Schema{type: :string, nullable: true, maxLength: 150},
+        bio: %Schema{
+          type: :string,
+          nullable: true,
+          maxLength: 900,
+          description:
+            "«Λίγα λόγια»: at most 150 characters as read; an @mention token counts as 12 (ADR-1040)"
+        },
         tabs: %Schema{
           type: :array,
           description: "The optional tabs, in order (the fixed ones are always shown)",
@@ -626,8 +643,18 @@ defmodule PaleeWeb.Schemas.Social do
         private_account: %Schema{type: :boolean},
         searchable: %Schema{type: :boolean},
         show_follow_suggestions: %Schema{type: :boolean},
-        box_invites: %Schema{type: :boolean}
+        box_invites: %Schema{type: :boolean},
+        mention_policy: mention_policy()
       }
+    }
+  end
+
+  defp mention_policy do
+    %Schema{
+      type: :string,
+      enum: ["everyone", "following", "nobody"],
+      description:
+        "ADR-1040: «Ποιος μπορεί να με κάνει tag»: everyone, only people you follow, or nobody"
     }
   end
 
@@ -805,6 +832,10 @@ defmodule PaleeWeb.Schemas.Social do
         follows_me: %Schema{type: :boolean},
         buddy: %Schema{type: :boolean, description: "ADR-193: you follow each other"},
         bio: %Schema{type: :string, nullable: true, description: "ADR-554: «Λίγα λόγια»"},
+        bio_mentions: %{
+          PaleeWeb.Schemas.Mentions.mentions()
+          | description: "What each @token in «Λίγα λόγια» stands for today (ADR-1040)"
+        },
         tabs: profile_tabs(),
         box_id: %{@uuid | nullable: true, description: "Your own choice only; null for others"},
         show_rank: %Schema{type: :boolean, description: "Your own choice only; false for others"},

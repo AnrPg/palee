@@ -74,6 +74,10 @@ defmodule PaleeWeb.Schemas.CommunityEvents do
         post_id: %{@nullable_uuid | description: "Its card in the club feed"},
         title: string(),
         description: string(nullable: true),
+        mentions: %{
+          PaleeWeb.Schemas.Mentions.mentions()
+          | description: "What each @token in the description stands for today (ADR-1040)"
+        },
         starts_at: @datetime,
         ends_at: @datetime,
         place: place(),

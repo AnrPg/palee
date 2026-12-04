@@ -810,6 +810,7 @@ config :palee,
 
 # ADR-1000: Journal reminders, the Feed card and the Palee tier's themes.
 config :palee, :journal_nudge_store, Palee.Infrastructure.Journal.EctoNudgeStore
+config :palee, :mention_store, Palee.Infrastructure.Mentions.EctoMentionStore
 config :palee, :journal_nudge_scheduler, Palee.Infrastructure.Journal.ObanNudgeScheduler
 
 config :palee, :body_store, Palee.Infrastructure.Body.EctoBodyStore

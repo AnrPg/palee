@@ -95,6 +95,7 @@ defmodule PaleeWeb.PersonConversationsControllerTest do
 
     assert summary["privacy"] == %{
              "box_invites" => true,
+             "mention_policy" => "everyone",
              "private_account" => true,
              "searchable" => true,
              "show_follow_suggestions" => true
@@ -204,6 +205,7 @@ defmodule PaleeWeb.PersonConversationsControllerTest do
     assert json_response(get(ctx.as.(eli), "/api/me/social"), 200)["privacy"] ==
              %{
                "box_invites" => true,
+               "mention_policy" => "everyone",
                "private_account" => false,
                "searchable" => true,
                "show_follow_suggestions" => true
@@ -225,6 +227,7 @@ defmodule PaleeWeb.PersonConversationsControllerTest do
              200
            ) == %{
              "box_invites" => true,
+             "mention_policy" => "everyone",
              "private_account" => false,
              "searchable" => true,
              "show_follow_suggestions" => true

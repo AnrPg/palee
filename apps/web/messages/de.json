@@ -5742,7 +5742,13 @@
     "pkgFieldBookingWodVisibility_after_free_cancellation": "Wenn die kostenlose Stornierung endet",
     "pkgFieldBookingWodVisibilityHint": "Wann Mitglieder mit diesem Paket das WOD eines Kurses sehen. Automatisch: Unbegrenzte Besuche oder Online-Programmierung sehen es immer; gezählte Besuche sehen es, wenn die kostenlose Stornierung endet (die des Pakets, sonst der Box, sonst 30 Minuten vorher), und nur mit einem Platz im Kurs.",
     "apiErrorCode_package_in_use": "Jemand hat oder hatte dieses Paket, daher kann es nicht gelöscht werden. Du kannst es stattdessen zurückziehen.",
-    "apiErrorCode_package_copy_source_not_found": "Das Paket, das du duplizierst, gibt es nicht mehr. Lade die Liste neu."
+    "apiErrorCode_package_copy_source_not_found": "Das Paket, das du duplizierst, gibt es nicht mehr. Lade die Liste neu.",
+    "apiErrorCode_too_many_mentions": "Zu viele Markierungen in einem Text. Entferne ein paar und versuch es noch einmal.",
+    "apiErrorCode_mention_not_allowed": "Jemand, den du markiert hast, nimmt keine Markierungen von dir an. Entferne die Markierung und versuch es noch einmal.",
+    "apiErrorCode_mention_target_not_found": "Jemand, den du markiert hast, hat kein Konto mehr. Entferne die Markierung und versuch es noch einmal.",
+    "apiErrorCode_mention_special_not_allowed": "Diese Gruppenmarkierung geht hier nicht. Entferne sie und versuch es noch einmal.",
+    "apiErrorCode_mention_all_not_allowed": "Hier kann nur das Team alle markieren.",
+    "apiErrorCode_mention_all_daily_limit": "Du hast heute oft genug alle markiert. Versuch es morgen wieder."
   },
   "PrSharing": {
     "gymLabel": "Wo hast du diesen PR aufgestellt?",
@@ -23116,5 +23122,21 @@
       "error": "Nicht gespeichert. Versuch es noch einmal."
     },
     "share": "In Palee teilen"
+  },
+  "Mentions": {
+    "listLabel": "Personen zum Markieren",
+    "special_all": "alle hier",
+    "special_coaches": "die Coaches",
+    "special_staff": "das ganze Staff",
+    "special_class": "alle, die im Kurs gebucht sind",
+    "untag": "Markierung entfernen",
+    "unknown": "@jemand",
+    "policyLabel": "Wer mich markieren darf",
+    "policy_everyone": "Alle",
+    "policy_following": "Personen, denen ich folge",
+    "policy_nobody": "Niemand",
+    "policyHint_everyone": "Alle können dich in Beiträgen, Kommentaren und Events markieren, außer Personen, die du blockiert hast.",
+    "policyHint_following": "Nur Personen, denen du folgst, können dich markieren.",
+    "policyHint_nobody": "Niemand kann dich markieren."
   }
 }

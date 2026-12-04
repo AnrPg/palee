@@ -1306,3 +1306,30 @@ msgstr "Eerste post van %{name} 👋"
 
 msgid "Say hi and make them feel welcome."
 msgstr "Zeg hallo en heet ze welkom."
+
+msgid "%{name} mentioned you"
+msgstr "%{name} heeft je genoemd"
+
+msgid "%{name} mentioned %{box}"
+msgstr "%{name} heeft %{box} genoemd"
+
+msgid "In a post."
+msgstr "In een bericht."
+
+msgid "In a post in %{place}."
+msgstr "In een bericht in %{place}."
+
+msgid "In a comment."
+msgstr "In een reactie."
+
+msgid "In an event."
+msgstr "In een evenement."
+
+msgid "In a group chat."
+msgstr "In een groepschat."
+
+msgid "In a staff chat."
+msgstr "In een teamchat."
+
+msgid "In a staff note."
+msgstr "In een notitie voor het team."

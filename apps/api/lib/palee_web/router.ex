@@ -2909,6 +2909,8 @@ defmodule PaleeWeb.Router do
     # ADR-193: Buddies, privacy and person-to-person conversations.
     get("/me/buddies-list", FollowController, :buddies)
     put("/me/social/privacy", FollowController, :privacy)
+    # ADR-1040: «Αφαίρεση tag».
+    delete("/mentions/:kind/:source_id", MentionController, :untag)
     get("/me/conversations", PersonConversationController, :index)
     get("/me/conversations/unread-count", PersonConversationController, :unread_count)
     post("/me/conversations", PersonConversationController, :create)
@@ -3383,6 +3385,8 @@ defmodule PaleeWeb.Router do
     ])
 
     get("/people-search", PeopleController, :search)
+    # ADR-1040: the @mention list under the caret.
+    get("/mentions/suggest", MentionController, :suggest)
     # ADR-221: boxes and independent coaches by name.
     get("/box-search", BoxSearchController, :index)
   end

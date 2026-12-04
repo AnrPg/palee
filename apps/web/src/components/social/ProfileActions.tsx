@@ -13,6 +13,7 @@ import { OPTIONAL_PROFILE_TABS, toggleProfileTab, type PersonTab } from "@/compo
 import { Dialog } from "@/components/ui/Dialog";
 import { Select } from "@/components/ui/Select";
 import { ErrorNotice } from "@/components/ui/ErrorNotice";
+import { MentionField, useMentionDraft } from "@/components/mentions/MentionField";
 import { useUiTranslations } from "@/i18n/ui";
 import { useSelectedMembershipRole } from "@/lib/membership-role";
 
@@ -58,7 +59,7 @@ export function EditProfileButton({ profile }: { profile: PersonProfile }) {
 function EditProfileDialog({ profile, onClose }: { profile: PersonProfile; onClose: () => void }) {
   const t = useTranslations("Social");
   const tUi = useUiTranslations();
-  const [bio, setBio] = useState(profile.bio ?? "");
+  const bio = useMentionDraft(profile.bio ?? "", profile.bio_mentions ?? []);
   const { memberships } = useSelectedMembershipRole();
   const boxes = memberships.map((entry) => entry.organization);
   const [boxId, setBoxId] = useState(profile.box_id ?? NO_BOX);
@@ -71,7 +72,7 @@ function EditProfileDialog({ profile, onClose }: { profile: PersonProfile; onClo
     const box = boxId === NO_BOX ? null : boxId;
     const rank = Boolean(box) && showRank;
     const boxChanged = box !== (profile.box_id ?? null) || rank !== profile.show_rank;
-    save.mutate(boxChanged ? { bio: bio.trim() || null, box_id: box, show_rank: rank } : { bio: bio.trim() || null }, {
+    save.mutate(boxChanged ? { bio: bio.toSend() || null, box_id: box, show_rank: rank } : { bio: bio.toSend() || null }, {
       onSuccess: () => {
         // The box line comes with the profile: read it again.
         if (boxChanged) void queryClient.invalidateQueries({ queryKey: personKey(profile.id), exact: true });
@@ -100,21 +101,23 @@ function EditProfileDialog({ profile, onClose }: { profile: PersonProfile; onClo
       }
     >
       <div className="flex flex-col gap-4">
-        <label className="flex flex-col gap-1.5">
-          <span className="text-sm font-semibold" style={{ color: "var(--text)" }}>{t("bioLabel")}</span>
-          <textarea
-            value={bio}
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor="profile-bio" className="text-sm font-semibold" style={{ color: "var(--text)" }}>{t("bioLabel")}</label>
+          <MentionField
+            draft={bio}
+            kind="bio"
+            id="profile-bio"
+            label={t("bioLabel")}
             maxLength={BIO_MAX}
             rows={3}
-            onChange={(event) => setBio(event.target.value)}
             placeholder={t("bioPlaceholder")}
             className="w-full resize-none rounded-xl px-3 py-2 text-sm outline-none"
             style={{ background: "var(--panel-muted)", border: "1px solid var(--border)", color: "var(--text)" }}
           />
           <span className="self-end text-xs tabular-nums" style={{ color: "var(--dim)" }}>
-            {bio.length}/{BIO_MAX}
+            {bio.text.length}/{BIO_MAX}
           </span>
-        </label>
+        </div>
         {boxes.length > 0 ? (
           <div className="flex flex-col gap-1.5">
             <span className="text-sm font-semibold" style={{ color: "var(--text)" }}>{t("boxLabel")}</span>

@@ -1306,3 +1306,30 @@ msgstr "First post from %{name} 👋"
 
 msgid "Say hi and make them feel welcome."
 msgstr "Say hi and make them feel welcome."
+
+msgid "%{name} mentioned you"
+msgstr "%{name} mentioned you"
+
+msgid "%{name} mentioned %{box}"
+msgstr "%{name} mentioned %{box}"
+
+msgid "In a post."
+msgstr "In a post."
+
+msgid "In a post in %{place}."
+msgstr "In a post in %{place}."
+
+msgid "In a comment."
+msgstr "In a comment."
+
+msgid "In an event."
+msgstr "In an event."
+
+msgid "In a group chat."
+msgstr "In a group chat."
+
+msgid "In a staff chat."
+msgstr "In a staff chat."
+
+msgid "In a staff note."
+msgstr "In a staff note."

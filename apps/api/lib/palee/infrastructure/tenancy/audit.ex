@@ -139,6 +139,7 @@ defmodule Palee.Infrastructure.Tenancy.Audit do
     status_component_states status_daily_samples status_incidents
     status_incident_updates status_subscribers
     palee_weekly_themes
+    mention_platform_settings
   )
 
   # Materialized views carry denormalized tenant data but cannot have RLS
@@ -181,7 +182,7 @@ defmodule Palee.Infrastructure.Tenancy.Audit do
   # person's own account-level rows (user_id), each under its own forced
   # policy. A row with neither is unmapped. ADR-461: `exercise_names` holds a
   # box's names (scope org) and a person's own names (scope user).
-  @ready_mixed_tables ~w(analytics_metric_resets exercise_names)
+  @ready_mixed_tables ~w(analytics_metric_resets exercise_names mentions)
 
   def report do
     %{

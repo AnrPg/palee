@@ -5,17 +5,18 @@ defmodule Palee.Application.PostPresenter do
   audience, its author, its media (ADR-157), and what the viewer may do with it.
   """
 
-  alias Palee.Application.{CoachBadges, MediaUrls}
+  alias Palee.Application.{CoachBadges, MediaUrls, Mentions}
   alias Palee.{Community, Identity}
 
   def posts(posts, clubs, viewer_id) do
     authors = authors(Enum.map(posts, & &1.author_id))
+    mentions = Mentions.present("club_post", posts)
     clubs_by_id = Map.new(clubs, &{&1.id, &1})
 
     Enum.flat_map(posts, fn post ->
       case Map.get(clubs_by_id, post.club_id) do
         nil -> []
-        club -> [present(post, club, authors, viewer_id)]
+        club -> [present(post, club, authors, mentions, viewer_id)]
       end
     end)
   end
@@ -26,6 +27,7 @@ defmodule Palee.Application.PostPresenter do
   """
   def public_box_posts(posts, boxes) do
     authors = authors(Enum.map(posts, & &1.author_id))
+    mentions = Mentions.present("club_post", posts)
     boxes_by_id = Map.new(boxes, &{&1.organization_id, &1})
 
     Enum.flat_map(posts, fn post ->
@@ -45,7 +47,7 @@ defmodule Palee.Application.PostPresenter do
 
           [
             post
-            |> base(authors)
+            |> base(authors, mentions)
             |> Map.merge(%{
               origin: "club",
               club: club,
@@ -65,10 +67,11 @@ defmodule Palee.Application.PostPresenter do
   @doc "Posts to followers or to everyone, by their authors (ADR-142)."
   def profile_posts(posts, viewer_id) do
     authors = authors(Enum.map(posts, & &1.author_id))
+    mentions = Mentions.present("profile_post", posts)
 
     Enum.map(posts, fn post ->
       post
-      |> base(authors)
+      |> base(authors, mentions)
       |> Map.merge(%{
         origin: "profile",
         club: nil,
@@ -86,6 +89,7 @@ defmodule Palee.Application.PostPresenter do
   @doc "Comments on a profile post: their author or the post's author removes them."
   def profile_comments(comments, post, viewer_id) do
     authors = authors(Enum.map(comments, & &1.author_id))
+    mentions = Mentions.present("profile_comment", comments)
 
     Enum.map(comments, fn comment ->
       %{
@@ -93,6 +97,7 @@ defmodule Palee.Application.PostPresenter do
         post_id: comment.post_id,
         author: author(authors, comment.author_id),
         body: comment.body,
+        mentions: Map.get(mentions, comment.id, []),
         inserted_at: comment.inserted_at,
         can_delete: viewer_id in [comment.author_id, post.author_id]
       }
@@ -102,6 +107,7 @@ defmodule Palee.Application.PostPresenter do
   @doc "Comments on a club post; `moderator?` is the viewer's standing in its channel."
   def comments(comments, club, viewer_id, moderator? \\ nil) do
     authors = authors(Enum.map(comments, & &1.author_id))
+    mentions = Mentions.present("club_comment", comments)
     moderator? = if is_nil(moderator?), do: Community.can_moderate?(club.role), else: moderator?
 
     Enum.map(comments, fn comment ->
@@ -110,6 +116,7 @@ defmodule Palee.Application.PostPresenter do
         post_id: comment.post_id,
         author: author(authors, comment.author_id),
         body: comment.body,
+        mentions: Map.get(mentions, comment.id, []),
         inserted_at: comment.inserted_at,
         hidden: not is_nil(Map.get(comment, :hidden_at)),
         can_delete: comment.author_id == viewer_id or moderator?,
@@ -119,14 +126,14 @@ defmodule Palee.Application.PostPresenter do
     end)
   end
 
-  defp present(post, club, authors, viewer_id) do
+  defp present(post, club, authors, mentions, viewer_id) do
     channel = Enum.find(club.channels, &(&1.id == post.channel_id)) || %{kind: nil, name: nil}
 
     role =
       if is_map_key(channel, :id), do: Community.channel_role(club.role, channel), else: club.role
 
     post
-    |> base(authors)
+    |> base(authors, mentions)
     |> Map.merge(%{
       origin: "club",
       club: %{
@@ -147,12 +154,14 @@ defmodule Palee.Application.PostPresenter do
     })
   end
 
-  defp base(post, authors) do
+  defp base(post, authors, mentions) do
     %{
       id: post.id,
       audience: Map.get(post, :audience, "club_channel"),
       author: author(authors, post.author_id),
       body: post.body,
+      # ADR-1040: what each @token in the body stands for, today.
+      mentions: Map.get(mentions, post.id, []),
       attachment_type: post.attachment_type,
       attachment_id: post.attachment_id,
       attachment: public_snapshot(post.attachment),

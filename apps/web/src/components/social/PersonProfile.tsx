@@ -13,6 +13,7 @@ import type { RankColor } from "@/api/body-devices";
 import { Belt } from "@/components/body-devices/Belt";
 import { MY_RANKS_HREF, MyRanksCard } from "@/components/body-devices/MyRanksCard";
 import { PostCard } from "@/components/community/PostCard";
+import { MentionText } from "@/components/mentions/MentionText";
 import { MessageButton } from "@/components/conversations/MessageButton";
 import { MeSheetButton } from "@/components/member-app/me/MeSheet";
 import { TopBarActions } from "@/components/nav/top-bar-slot";
@@ -152,7 +153,7 @@ function ProfileHeader({ profile }: { profile: Person }) {
 
       {profile.bio ? (
         <p className="mt-1 whitespace-pre-line break-words text-sm" style={{ color: "var(--text)" }} data-testid="profile-bio">
-          {profile.bio}
+          <MentionText text={profile.bio} mentions={profile.bio_mentions} />
         </p>
       ) : null}
 

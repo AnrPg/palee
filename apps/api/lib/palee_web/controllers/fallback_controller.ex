@@ -48,6 +48,16 @@ defmodule PaleeWeb.FallbackController do
   }
 
   # ADR-199: notification preferences.
+  # ADR-1040: @mentions.
+  @mention_errors %{
+    too_many_mentions: {:unprocessable_entity, "Too many tags in one text"},
+    mention_not_allowed: {:unprocessable_entity, "This person doesn't accept tags from you"},
+    mention_target_not_found: {:unprocessable_entity, "Someone you tagged no longer exists"},
+    mention_special_not_allowed: {:unprocessable_entity, "This group tag can't be used here"},
+    mention_all_not_allowed: {:forbidden, "Only the staff can tag everyone here"},
+    mention_all_daily_limit: {:too_many_requests, "You tagged everyone too often today"}
+  }
+
   @notification_preference_errors %{
     unknown_category: {:not_found, "There is no such notification category"},
     locked_category:
@@ -4036,6 +4046,11 @@ defmodule PaleeWeb.FallbackController do
     award_already_revoked: {:conflict, "This award was already withdrawn"},
     rank_in_use: {:conflict, "Someone holds a rank you removed; keep it or rename it"}
   }
+
+  def call(conn, {:error, reason}) when is_map_key(@mention_errors, reason) do
+    {status, message} = Map.fetch!(@mention_errors, reason)
+    conn |> put_status(status) |> json(%{code: to_string(reason), error: message})
+  end
 
   def call(conn, {:error, reason}) when is_map_key(@body_device_errors, reason) do
     {status, message} = Map.fetch!(@body_device_errors, reason)
