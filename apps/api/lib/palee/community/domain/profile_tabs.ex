@@ -14,6 +14,9 @@ defmodule Palee.Community.Domain.ProfileTabs do
   def optional, do: @optional
   def bio_max, do: @bio_max
 
+  @doc "What may be stored, @mention tokens included (ADR-1040)."
+  def bio_stored_max, do: @bio_max * 6
+
   @doc "The tabs a profile shows, fixed first, then the stored optional ones in order."
   def shown(stored) when is_list(stored), do: @fixed ++ normalize(stored)
   def shown(_stored), do: @fixed

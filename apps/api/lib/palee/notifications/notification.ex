@@ -114,6 +114,8 @@ defmodule Palee.Notifications.Notification do
     :journal_nudge,
     :journal_weekly_recap,
     :community_first_post,
+    # ADR-1040: someone tagged the person (or their box) in a text.
+    :mentioned,
     :water_reminder,
     :journal_export_ready,
     :device_sync_error,

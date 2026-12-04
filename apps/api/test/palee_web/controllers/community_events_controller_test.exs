@@ -210,6 +210,30 @@ defmodule PaleeWeb.CommunityEventsControllerTest do
     end
   end
 
+  describe "@mentions (ADR-1040)" do
+    test "a tag in the description reads as today's name; someone blocking the host can't be tagged",
+         ctx do
+      event = new_event(ctx, %{description: "Με τον @[u:#{ctx.member.id}]"})
+
+      assert [%{"kind" => "user", "id" => member_id, "name" => name}] = event["mentions"]
+      assert member_id == ctx.member.id
+      assert name == ctx.member.nickname
+
+      {:ok, _} =
+        Palee.Application.PeopleBlocks.block(
+          Palee.Identity.UserContext.new(ctx.other),
+          ctx.coach.id
+        )
+
+      assert %{"code" => "mention_not_allowed"} =
+               ctx.as.(ctx.coach)
+               |> send_json(:patch, "#{ctx.staff}/#{event["id"]}", %{
+                 description: "Και @[u:#{ctx.other.id}]"
+               })
+               |> json_response(422)
+    end
+  end
+
   describe "places" do
     test "the waitlist moves up when a place frees, and its new holder hears", ctx do
       event = new_event(ctx, %{capacity: 1})

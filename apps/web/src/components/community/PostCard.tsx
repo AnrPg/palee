@@ -17,6 +17,7 @@ import {
   setPostPinned,
   type CommunityPost,
 } from "@/api/community";
+import { untagMe, type MentionSourceKind } from "@/api/mentions";
 import { SOCIAL_KEY } from "@/api/social";
 import { clientErrorMessage } from "@/components/client/errors";
 import { formatDateTime } from "@/components/client/format";
@@ -24,6 +25,8 @@ import { channelName, clubInitials } from "@/components/community/community";
 import { ReportButton } from "@/components/community/ReportButton";
 import { ReportSheet } from "@/components/community/ReportSheet";
 import { MediaViewer } from "@/components/media/MediaViewer";
+import { MentionField, useMentionDraft } from "@/components/mentions/MentionField";
+import { MentionText } from "@/components/mentions/MentionText";
 import { PostMediaView } from "@/components/media/PostMediaView";
 import { EventPostCard, EventSnapshotCard } from "@/components/events/EventPostCard";
 import { formatScore } from "@/components/pantheon/PantheonCard";
@@ -35,6 +38,7 @@ import { CoachBadges } from "@/components/social/CoachBadges";
 import { useUiTranslations } from "@/i18n/ui";
 import { useUiLocale } from "@/i18n/use-ui-locale";
 import type { PRRecord } from "@/api/gamification";
+import { mentionPlainText, taggedMe } from "@/lib/mentions";
 import { pollDelay } from "@/lib/post-media";
 import { ErrorNotice } from "@/components/ui/ErrorNotice";
 
@@ -47,9 +51,10 @@ import { ErrorNotice } from "@/components/ui/ErrorNotice";
  */
 export function PostCard({ post }: { post: CommunityPost }) {
   const t = useTranslations("Community");
+  const tMentions = useTranslations("Mentions");
   const tUi = useUiTranslations();
   const locale = useUiLocale();
-  const { tokens } = useSession();
+  const { tokens, currentUser } = useSession();
   const token = tokens?.access_token ?? null;
   const queryClient = useQueryClient();
   const [showComments, setShowComments] = useState(false);
@@ -110,7 +115,9 @@ export function PostCard({ post }: { post: CommunityPost }) {
       ) : null}
       {media.length > 0 ? <PostMediaView media={media} author={author} onOpen={setViewing} /> : null}
       {post.body ? (
-        <p className="whitespace-pre-wrap text-sm" style={{ color: "var(--text)" }}>{post.body}</p>
+        <p className="whitespace-pre-wrap text-sm" style={{ color: "var(--text)" }}>
+          <MentionText text={post.body} mentions={post.mentions} />
+        </p>
       ) : null}
       {post.attachment_type === "event" ? (
         post.event ? (
@@ -167,6 +174,11 @@ export function PostCard({ post }: { post: CommunityPost }) {
             {post.hidden ? t("unhide") : t("hide")}
           </SmallAction>
         ) : null}
+        {taggedMe(post.mentions, currentUser?.id) ? (
+          <SmallAction disabled={busy} onClick={() => void run(() => untagMe(token!, postKind(post), post.id))}>
+            {tMentions("untag")}
+          </SmallAction>
+        ) : null}
         {post.can_delete ? (
           <SmallAction
             disabled={busy}
@@ -185,7 +197,7 @@ export function PostCard({ post }: { post: CommunityPost }) {
         <MediaViewer
           media={media}
           startIndex={viewing}
-          caption={post.body}
+          caption={post.body ? mentionPlainText(post.body, post.mentions) : post.body}
           author={author}
           onClose={() => setViewing(null)}
           onReport={
@@ -379,12 +391,14 @@ export function Attachment({ type, snapshot }: { type: string; snapshot: Snapsho
 function Comments({ post }: { post: CommunityPost }) {
   const t = useTranslations("Community");
   const tUi = useUiTranslations();
-  const { tokens } = useSession();
+  const tMentions = useTranslations("Mentions");
+  const { tokens, currentUser } = useSession();
   const token = tokens?.access_token ?? null;
   const queryClient = useQueryClient();
   const key = ["community", "comments", post.id] as const;
   const comments = useQuery({ queryKey: key, enabled: Boolean(token), queryFn: () => fetchComments(token!, post) });
-  const [draft, setDraft] = useState("");
+  const draft = useMentionDraft();
+  const commentKind: MentionSourceKind = post.origin === "club" ? "club_comment" : "profile_comment";
   const [error, setError] = useState<string | null>(null);
   const [reporting, setReporting] = useState<string | null>(null);
 
@@ -397,12 +411,12 @@ function Comments({ post }: { post: CommunityPost }) {
 
   async function submit(event: React.FormEvent) {
     event.preventDefault();
-    const body = draft.trim();
+    const body = draft.toSend();
     if (!token || !body) return;
     setError(null);
     try {
       await addComment(token, post, body);
-      setDraft("");
+      draft.reset();
       await refresh();
     } catch (caught) {
       setError(clientErrorMessage(caught, tUi));
@@ -419,7 +433,7 @@ function Comments({ post }: { post: CommunityPost }) {
           <li key={comment.id} className="flex items-start gap-1 text-sm" style={{ color: "var(--text)", opacity: comment.hidden ? 0.6 : 1 }}>
             <p className="min-w-0 grow">
               <b>{comment.author.nickname ?? "?"}</b> <CoachBadges badge={comment.author.coach_badge} className="align-middle" />{" "}
-              <span className="whitespace-pre-wrap">{comment.body}</span>
+              <span className="whitespace-pre-wrap"><MentionText text={comment.body} mentions={comment.mentions} /></span>
               {comment.hidden ? (
                 <span className="ml-2 text-xs font-semibold" style={{ color: "var(--warning)" }}>{t("commentHidden")}</span>
               ) : null}
@@ -435,6 +449,20 @@ function Comments({ post }: { post: CommunityPost }) {
                   }
                 >
                   {comment.hidden ? t("unhide") : t("hide")}
+                </button>
+              ) : null}
+              {taggedMe(comment.mentions, currentUser?.id) ? (
+                <button
+                  type="button"
+                  className="ml-2 text-xs underline"
+                  style={{ color: "var(--dim)" }}
+                  onClick={() =>
+                    void untagMe(token!, commentKind, comment.id)
+                      .then(refresh)
+                      .catch((caught) => setError(clientErrorMessage(caught, tUi)))
+                  }
+                >
+                  {tMentions("untag")}
                 </button>
               ) : null}
               {comment.can_delete ? (
@@ -457,19 +485,20 @@ function Comments({ post }: { post: CommunityPost }) {
         ))}
       </ul>
       <form onSubmit={(event) => void submit(event)} className="flex gap-2">
-        <label className="sr-only" htmlFor={`comment-${post.id}`}>{t("addComment")}</label>
-        <input
+        <MentionField
+          draft={draft}
+          kind={commentKind}
           id={`comment-${post.id}`}
-          value={draft}
-          maxLength={2000}
-          onChange={(event) => setDraft(event.target.value)}
+          label={t("addComment")}
           placeholder={t("addComment")}
+          multiline={false}
+          maxLength={2000}
           className="min-h-11 grow rounded-2xl px-3 text-sm"
           style={{ background: "var(--panel-raised)", border: "1px solid var(--border)", color: "var(--text)" }}
         />
         <button
           type="submit"
-          disabled={!draft.trim()}
+          disabled={!draft.text.trim()}
           className="min-h-11 rounded-2xl px-4 text-sm font-bold disabled:opacity-50"
           style={{ background: "var(--primary)", color: "var(--primary-contrast)" }}
         >
@@ -482,4 +511,9 @@ function Comments({ post }: { post: CommunityPost }) {
       ) : null}
     </div>
   );
+}
+
+/** ADR-1040: which kind of text a post is, for «Αφαίρεση tag». */
+function postKind(post: CommunityPost): MentionSourceKind {
+  return post.origin === "club" ? "club_post" : "profile_post";
 }

@@ -74,6 +74,25 @@ defmodule Palee.Notifications do
         NotificationStore.recent_of_type(user_id, type, since)
       end)
 
+  @doc "ADR-1040: how many live notifications of `type` the person got since `since`."
+  def count_of_type_since(user_id, type, %DateTime{} = since) when is_atom(type),
+    do:
+      NotificationStore.with_user_context(%{user_id: user_id}, fn ->
+        NotificationStore.count_of_type_since(user_id, type, since)
+      end)
+
+  @doc "ADR-1040: takes away the person's notifications keyed `key` (a removed tag)."
+  def delete_by_dedupe_key(user_id, key, now \\ DateTime.utc_now())
+      when is_binary(user_id) and is_binary(key) do
+    count =
+      NotificationStore.with_user_context(%{user_id: user_id}, fn ->
+        NotificationStore.soft_delete_by_dedupe_key(user_id, key, now)
+      end)
+
+    if is_integer(count) and count > 0, do: broadcast_notification_changed(user_id)
+    :ok
+  end
+
   def list_for_user(user_id),
     do:
       NotificationStore.with_user_context(%{user_id: user_id}, fn ->
@@ -792,6 +811,20 @@ defmodule Palee.Notifications do
         :community_first_post,
         payload,
         take_fields(payload, ~w(author_id person_nickname post_id dedupe_key url)a)
+      )
+
+  # ADR-1040: someone tagged the person, or a box they run, in a text. One
+  # per text (its dedupe key); `silent` keeps an `@all` inside its quiet
+  # hours off the lock screen.
+  def process_event("mentioned", payload),
+    do:
+      enqueue_simple(
+        :mentioned,
+        payload,
+        take_fields(
+          payload,
+          ~w(author_id person_nickname source_kind source_id place box_name excerpt organization_id silent dedupe_key url)a
+        )
       )
 
   # ADR-162 (board 17 extra): the whole-journal export is ready to download.

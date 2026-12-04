@@ -5742,7 +5742,13 @@
     "pkgFieldBookingWodVisibility_after_free_cancellation": "When free cancellation ends",
     "pkgFieldBookingWodVisibilityHint": "When members with this package see a class's WOD. Automatic: unlimited visits or online programming see it always; counted visits see it when free cancellation ends (this package's cutoff, else the box's, else 30 minutes before), and only with a place in the class.",
     "apiErrorCode_package_in_use": "Someone holds or held this package, so it can't be deleted. You can retire it instead.",
-    "apiErrorCode_package_copy_source_not_found": "The package you're duplicating no longer exists. Reload the list."
+    "apiErrorCode_package_copy_source_not_found": "The package you're duplicating no longer exists. Reload the list.",
+    "apiErrorCode_too_many_mentions": "Too many tags in one text. Remove a few and try again.",
+    "apiErrorCode_mention_not_allowed": "Someone you tagged doesn't accept tags from you. Remove the tag and try again.",
+    "apiErrorCode_mention_target_not_found": "Someone you tagged no longer has an account. Remove the tag and try again.",
+    "apiErrorCode_mention_special_not_allowed": "This group tag can't be used here. Remove it and try again.",
+    "apiErrorCode_mention_all_not_allowed": "Only the staff can tag everyone here.",
+    "apiErrorCode_mention_all_daily_limit": "You've tagged everyone enough times today. Try again tomorrow."
   },
   "PrSharing": {
     "gymLabel": "Where did you set this PR?",
@@ -23114,5 +23120,21 @@
       "error": "It did not save. Try again."
     },
     "share": "Share in Palee"
+  },
+  "Mentions": {
+    "listLabel": "People to tag",
+    "special_all": "everyone here",
+    "special_coaches": "the coaches",
+    "special_staff": "all the staff",
+    "special_class": "everyone booked in the class",
+    "untag": "Remove tag",
+    "unknown": "@someone",
+    "policyLabel": "Who can tag me",
+    "policy_everyone": "Everyone",
+    "policy_following": "People I follow",
+    "policy_nobody": "Nobody",
+    "policyHint_everyone": "Anyone can tag you in posts, comments and events, except people you blocked.",
+    "policyHint_following": "Only people you follow can tag you.",
+    "policyHint_nobody": "Nobody can tag you."
   }
 }

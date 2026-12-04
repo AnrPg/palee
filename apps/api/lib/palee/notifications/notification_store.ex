@@ -23,6 +23,14 @@ defmodule Palee.Notifications.NotificationStore do
   def recent_of_type(user_id, type, since), do: adapter().recent_of_type(user_id, type, since)
 
   @impl true
+  def count_of_type_since(user_id, type, since),
+    do: adapter().count_of_type_since(user_id, type, since)
+
+  @impl true
+  def soft_delete_by_dedupe_key(user_id, key, now),
+    do: adapter().soft_delete_by_dedupe_key(user_id, key, now)
+
+  @impl true
   def list_inbox_page(user_id, opts), do: adapter().list_inbox_page(user_id, opts)
 
   @impl true

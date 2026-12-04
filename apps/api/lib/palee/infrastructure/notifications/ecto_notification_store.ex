@@ -222,6 +222,31 @@ defmodule Palee.Infrastructure.Notifications.EctoNotificationStore do
   end
 
   @impl true
+  def count_of_type_since(user_id, type, %DateTime{} = since) do
+    since = since |> DateTime.to_naive() |> NaiveDateTime.truncate(:second)
+
+    Notification
+    |> where(
+      [notification],
+      notification.user_id == ^user_id and notification.type == ^type and
+        notification.inserted_at >= ^since and is_nil(notification.deleted_at)
+    )
+    |> Repo.aggregate(:count)
+  end
+
+  @impl true
+  def soft_delete_by_dedupe_key(user_id, key, %DateTime{} = now) do
+    Notification
+    |> where(
+      [notification],
+      notification.user_id == ^user_id and notification.dedupe_key == ^key and
+        is_nil(notification.deleted_at)
+    )
+    |> Repo.update_all(set: [deleted_at: now])
+    |> elem(0)
+  end
+
+  @impl true
   def count_unread_inbox(user_id) do
     user_id
     |> live_inbox()

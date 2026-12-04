@@ -35,6 +35,7 @@ import { EventWizard } from "./wizard/EventWizard";
 import { DateBlock, Goers, RsvpButton, useEventError } from "./EventParts";
 import { invalidateEvents } from "./use-events";
 import { useEventReferral } from "@/components/referrals/use-referral-link";
+import { MentionText } from "@/components/mentions/MentionText";
 import { YourTime } from "@/components/zoned-time";
 
 /**
@@ -197,7 +198,9 @@ function EventView({ event, invite }: { event: CommunityEvent; invite: string | 
           </InfoRow>
         </dl>
         {event.description ? (
-          <p className="mt-4 whitespace-pre-wrap text-sm" style={{ color: "var(--text)" }}>{event.description}</p>
+          <p className="mt-4 whitespace-pre-wrap text-sm" style={{ color: "var(--text)" }}>
+            <MentionText text={event.description} mentions={event.mentions} />
+          </p>
         ) : null}
       </HubCard>
 

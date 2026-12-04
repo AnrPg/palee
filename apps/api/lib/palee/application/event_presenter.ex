@@ -15,7 +15,7 @@ defmodule Palee.Application.EventPresenter do
   members of a co-host belong to its audience like the host's own.
   """
 
-  alias Palee.Application.{BoxPhotoCovers, CommunityPeople, EventSms}
+  alias Palee.Application.{BoxPhotoCovers, CommunityPeople, EventSms, Mentions}
   alias Palee.{Community, Facility, Organizations}
 
   @goers_preview 8
@@ -119,6 +119,7 @@ defmodule Palee.Application.EventPresenter do
     hosts = hosts(events, by_org, boxes)
     cohosts = cohosts(events, viewer)
     sms = EventSms.offered_by_org(Map.keys(by_org))
+    mentions = Mentions.present("event", events, field: :description)
 
     Enum.map(events, fn event ->
       count = Map.get(counts, event.id, %{})
@@ -136,6 +137,8 @@ defmodule Palee.Application.EventPresenter do
         post_id: event.post_id,
         title: event.title,
         description: event.description,
+        # ADR-1040: what each @token in the description stands for today.
+        mentions: Map.get(mentions, event.id, []),
         starts_at: event.starts_at,
         ends_at: event.ends_at,
         place: place(event, locations),

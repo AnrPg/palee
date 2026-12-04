@@ -1306,3 +1306,30 @@ msgstr "פוסט ראשון מ-%{name} 👋"
 
 msgid "Say hi and make them feel welcome."
 msgstr "אמור/אמרי שלום וקבל/י בברכה."
+
+msgid "%{name} mentioned you"
+msgstr "%{name} הזכיר/ה אותך"
+
+msgid "%{name} mentioned %{box}"
+msgstr "%{name} הזכיר/ה את %{box}"
+
+msgid "In a post."
+msgstr "בפוסט."
+
+msgid "In a post in %{place}."
+msgstr "בפוסט ב-%{place}."
+
+msgid "In a comment."
+msgstr "בתגובה."
+
+msgid "In an event."
+msgstr "באירוע."
+
+msgid "In a group chat."
+msgstr "בצ'אט קבוצתי."
+
+msgid "In a staff chat."
+msgstr "בצ'אט הצוות."
+
+msgid "In a staff note."
+msgstr "בהערה לצוות."

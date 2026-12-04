@@ -22,6 +22,8 @@ import { ErrorNotice } from "@/components/ui/ErrorNotice";
  * (ADR-580, on by default).
  * Going public accepts the requests that are waiting, so with any waiting it
  * asks first; going private again keeps current followers.
+ * «Ποιος μπορεί να με κάνει tag» (ADR-1040): everyone, only people you
+ * follow, or nobody. Blocked people never can.
  */
 export function AccountPrivacySetting() {
   const t = useTranslations("Social");
@@ -34,6 +36,8 @@ export function AccountPrivacySetting() {
   const searchable = privacy?.searchable ?? true;
   const suggestions = privacy?.show_follow_suggestions ?? true;
   const boxInvites = privacy?.box_invites ?? true;
+  const mentionPolicy = privacy?.mention_policy ?? "everyone";
+  const tMentions = useTranslations("Mentions");
   const waiting = summary.data?.requests_count ?? 0;
   const [confirmingPublic, setConfirmingPublic] = useState(false);
 
@@ -133,12 +137,40 @@ export function AccountPrivacySetting() {
           {boxInvites ? t("boxInvitesOn") : t("boxInvitesOff")}
         </p>
       </div>
+      <fieldset className="space-y-2">
+        <legend className="text-sm font-semibold" style={{ color: "var(--text)" }}>{tMentions("policyLabel")}</legend>
+        <div role="radiogroup" aria-describedby="mention-policy-state" className="flex flex-wrap gap-2">
+          {MENTION_POLICIES.map((policy) => (
+            <button
+              key={policy}
+              type="button"
+              role="radio"
+              aria-checked={mentionPolicy === policy}
+              disabled={disabled}
+              onClick={() => save.mutate({ mention_policy: policy })}
+              className="min-h-11 rounded-full px-4 text-sm font-semibold disabled:opacity-60"
+              style={{
+                background: mentionPolicy === policy ? "var(--primary)" : "var(--panel-raised)",
+                color: mentionPolicy === policy ? "var(--primary-contrast)" : "var(--text)",
+                border: "1px solid var(--border)",
+              }}
+            >
+              {tMentions(`policy_${policy}`)}
+            </button>
+          ))}
+        </div>
+        <p id="mention-policy-state" className="text-sm" style={{ color: "var(--muted)" }}>
+          {tMentions(`policyHint_${mentionPolicy}`)}
+        </p>
+      </fieldset>
       {save.error ? (
         <ErrorNotice>{clientErrorMessage(save.error, tUi)}</ErrorNotice>
       ) : null}
     </div>
   );
 }
+
+const MENTION_POLICIES = ["everyone", "following", "nobody"] as const;
 
 /** The switch used across Κοινοποίηση & ορατότητα (see «Φαίνομαι στο Γύρω μου»). */
 function Switch({

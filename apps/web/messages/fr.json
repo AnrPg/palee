@@ -5742,7 +5742,13 @@
     "pkgFieldBookingWodVisibility_after_free_cancellation": "À la fin de l'annulation gratuite",
     "pkgFieldBookingWodVisibilityHint": "Quand les membres avec ce forfait voient le WOD d'un cours. Automatique : visites illimitées ou programmation en ligne le voient toujours ; visites comptées le voient à la fin de l'annulation gratuite (celle du forfait, sinon de la box, sinon 30 minutes avant), et seulement avec une place dans le cours.",
     "apiErrorCode_package_in_use": "Quelqu'un a ou a eu ce forfait, il ne peut donc pas être supprimé. Tu peux le retirer à la place.",
-    "apiErrorCode_package_copy_source_not_found": "Le forfait que tu duplices n'existe plus. Recharge la liste."
+    "apiErrorCode_package_copy_source_not_found": "Le forfait que tu duplices n'existe plus. Recharge la liste.",
+    "apiErrorCode_too_many_mentions": "Trop de mentions dans un texte. Retires-en quelques-unes et réessaie.",
+    "apiErrorCode_mention_not_allowed": "Une personne mentionnée n'accepte pas tes mentions. Retire la mention et réessaie.",
+    "apiErrorCode_mention_target_not_found": "Une personne mentionnée n'a plus de compte. Retire la mention et réessaie.",
+    "apiErrorCode_mention_special_not_allowed": "Cette mention de groupe n'est pas possible ici. Retire-la et réessaie.",
+    "apiErrorCode_mention_all_not_allowed": "Ici, seule l'équipe peut mentionner tout le monde.",
+    "apiErrorCode_mention_all_daily_limit": "Tu as assez mentionné tout le monde aujourd'hui. Réessaie demain."
   },
   "PrSharing": {
     "gymLabel": "Où as-tu réalisé ce PR ?",
@@ -23114,5 +23120,21 @@
       "error": "Pas enregistré. Réessaie."
     },
     "share": "Partager dans Palee"
+  },
+  "Mentions": {
+    "listLabel": "Personnes à identifier",
+    "special_all": "tout le monde ici",
+    "special_coaches": "les coachs",
+    "special_staff": "tout le staff",
+    "special_class": "les inscrits au cours",
+    "untag": "Retirer l’identification",
+    "unknown": "@quelqu’un",
+    "policyLabel": "Qui peut m’identifier",
+    "policy_everyone": "Tout le monde",
+    "policy_following": "Les personnes que je suis",
+    "policy_nobody": "Personne",
+    "policyHint_everyone": "Tout le monde peut t’identifier dans les posts, commentaires et événements, sauf les personnes que tu as bloquées.",
+    "policyHint_following": "Seules les personnes que tu suis peuvent t’identifier.",
+    "policyHint_nobody": "Personne ne peut t’identifier."
   }
 }

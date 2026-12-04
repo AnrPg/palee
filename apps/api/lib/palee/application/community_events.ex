@@ -37,6 +37,7 @@ defmodule Palee.Application.CommunityEvents do
     EventSms,
     GoLive,
     KeyDerivation,
+    Mentions,
     PublicBox,
     RealtimePublisher
   }
@@ -362,6 +363,8 @@ defmodule Palee.Application.CommunityEvents do
          :ok <- authorize_event(manager, channel),
          :ok <- ClassLocation.check(manager, attrs),
          :ok <- BoxPhotoCovers.ready(manager, attrs[:cover_media_id]),
+         {:ok, mentions} <-
+           Mentions.prepare(manager, "event", nil, attrs[:description], mention_opts(manager)),
          {boxes, failures} = EventCohosts.resolve_boxes(slugs),
          {:ok, events, rows} <-
            insert(
@@ -373,6 +376,8 @@ defmodule Palee.Application.CommunityEvents do
            ),
          {:ok, events} <- publish_card(manager, club, channel, events) do
       [first | _] = events
+      # ADR-1040: a weekly run tells the people tagged once, from its first event.
+      :ok = Mentions.commit(manager, put_event_url(mentions, first), first.id)
       BoxPhotoCovers.settle(manager, nil, first.cover_media_id)
       announce(first)
       EventCohosts.notify_created(manager, first, boxes, rows)
@@ -417,6 +422,7 @@ defmodule Palee.Application.CommunityEvents do
              else: :ok
            ),
          :ok <- BoxPhotoCovers.ready(manager, attrs[:cover_media_id]),
+         {:ok, mentions} <- prepare_mentions(manager, event, attrs),
          {:ok, results} <-
            Community.update_event(manager, event, attrs, params[:scope] || "this",
              zone: zone,
@@ -432,6 +438,7 @@ defmodule Palee.Application.CommunityEvents do
         EventNotices.promoted(later, promoted)
       end)
 
+      if mentions, do: :ok = Mentions.commit(manager, put_event_url(mentions, event), event.id)
       settle_covers(manager, results)
       Enum.each(results, &announce(&1.after))
       edited = Enum.find(results, &(&1.after.id == event.id))
@@ -884,6 +891,18 @@ defmodule Palee.Application.CommunityEvents do
       other -> other
     end
   end
+
+  # ADR-1040: @mentions in an event's description belong to its box.
+  defp mention_opts(%{organization_id: organization_id}),
+    do: [organization_id: organization_id]
+
+  defp prepare_mentions(manager, event, %{description: description}),
+    do: Mentions.prepare(manager, "event", event.id, description, mention_opts(manager))
+
+  defp prepare_mentions(_manager, _event, _attrs), do: {:ok, nil}
+
+  defp put_event_url(plan, event),
+    do: %{plan | opts: Keyword.put(plan.opts, :url, "/events/#{event.id}")}
 
   defp editable(params) do
     Community.event_editable_fields()

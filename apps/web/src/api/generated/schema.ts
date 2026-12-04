@@ -5732,6 +5732,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/mentions/suggest": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** People to tag (who admit a tag from you) and the group tags the field takes */
+        get: operations["PaleeWeb.MentionController.suggest"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/mentions/{kind}/{source_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** «Αφαίρεση tag»: take your own tag off a text */
+        delete: operations["PaleeWeb.MentionController.untag"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/notifications": {
         parameters: {
             query?: never;
@@ -24149,6 +24183,18 @@ export interface components {
                     reason?: "guests_not_allowed" | "inviter_not_going" | "guest_limit_reached" | "event_cancelled" | "event_started" | null;
                     usable: boolean;
                 } | null;
+                /** @description What each @token in the description stands for today (ADR-1040) */
+                mentions?: {
+                    avatar_url?: string | null;
+                    handle?: string | null;
+                    href?: string | null;
+                    id?: string | null;
+                    /** @enum {string} */
+                    kind: "user" | "organization" | "special";
+                    name?: string | null;
+                    removed: boolean;
+                    token: string;
+                }[];
                 /**
                  * CommunityEventMine
                  * @description Where you stand; null if not on it
@@ -24346,6 +24392,18 @@ export interface components {
                         reason?: "guests_not_allowed" | "inviter_not_going" | "guest_limit_reached" | "event_cancelled" | "event_started" | null;
                         usable: boolean;
                     } | null;
+                    /** @description What each @token in the description stands for today (ADR-1040) */
+                    mentions?: {
+                        avatar_url?: string | null;
+                        handle?: string | null;
+                        href?: string | null;
+                        id?: string | null;
+                        /** @enum {string} */
+                        kind: "user" | "organization" | "special";
+                        name?: string | null;
+                        removed: boolean;
+                        token: string;
+                    }[];
                     /**
                      * CommunityEventMine
                      * @description Where you stand; null if not on it
@@ -24632,6 +24690,18 @@ export interface components {
                         reason?: "guests_not_allowed" | "inviter_not_going" | "guest_limit_reached" | "event_cancelled" | "event_started" | null;
                         usable: boolean;
                     } | null;
+                    /** @description What each @token in the description stands for today (ADR-1040) */
+                    mentions?: {
+                        avatar_url?: string | null;
+                        handle?: string | null;
+                        href?: string | null;
+                        id?: string | null;
+                        /** @enum {string} */
+                        kind: "user" | "organization" | "special";
+                        name?: string | null;
+                        removed: boolean;
+                        token: string;
+                    }[];
                     /**
                      * CommunityEventMine
                      * @description Where you stand; null if not on it
@@ -24976,6 +25046,18 @@ export interface components {
                             reason?: "guests_not_allowed" | "inviter_not_going" | "guest_limit_reached" | "event_cancelled" | "event_started" | null;
                             usable: boolean;
                         } | null;
+                        /** @description What each @token in the description stands for today (ADR-1040) */
+                        mentions?: {
+                            avatar_url?: string | null;
+                            handle?: string | null;
+                            href?: string | null;
+                            id?: string | null;
+                            /** @enum {string} */
+                            kind: "user" | "organization" | "special";
+                            name?: string | null;
+                            removed: boolean;
+                            token: string;
+                        }[];
                         /**
                          * CommunityEventMine
                          * @description Where you stand; null if not on it
@@ -25064,6 +25146,18 @@ export interface components {
                      * @enum {string}
                      */
                     media_status: "ready" | "processing" | "failed";
+                    /** @description What each @token in the body stands for today (ADR-1040); empty without tokens */
+                    mentions?: {
+                        avatar_url?: string | null;
+                        handle?: string | null;
+                        href?: string | null;
+                        id?: string | null;
+                        /** @enum {string} */
+                        kind: "user" | "organization" | "special";
+                        name?: string | null;
+                        removed: boolean;
+                        token: string;
+                    }[];
                     /** @enum {string} */
                     origin: "club" | "profile";
                     pinned: boolean;
@@ -25458,6 +25552,18 @@ export interface components {
                         reason?: "guests_not_allowed" | "inviter_not_going" | "guest_limit_reached" | "event_cancelled" | "event_started" | null;
                         usable: boolean;
                     } | null;
+                    /** @description What each @token in the description stands for today (ADR-1040) */
+                    mentions?: {
+                        avatar_url?: string | null;
+                        handle?: string | null;
+                        href?: string | null;
+                        id?: string | null;
+                        /** @enum {string} */
+                        kind: "user" | "organization" | "special";
+                        name?: string | null;
+                        removed: boolean;
+                        token: string;
+                    }[];
                     /**
                      * CommunityEventMine
                      * @description Where you stand; null if not on it
@@ -25546,6 +25652,18 @@ export interface components {
                  * @enum {string}
                  */
                 media_status: "ready" | "processing" | "failed";
+                /** @description What each @token in the body stands for today (ADR-1040); empty without tokens */
+                mentions?: {
+                    avatar_url?: string | null;
+                    handle?: string | null;
+                    href?: string | null;
+                    id?: string | null;
+                    /** @enum {string} */
+                    kind: "user" | "organization" | "special";
+                    name?: string | null;
+                    removed: boolean;
+                    token: string;
+                }[];
                 /** @enum {string} */
                 origin: "club" | "profile";
                 pinned: boolean;
@@ -25780,6 +25898,18 @@ export interface components {
                             reason?: "guests_not_allowed" | "inviter_not_going" | "guest_limit_reached" | "event_cancelled" | "event_started" | null;
                             usable: boolean;
                         } | null;
+                        /** @description What each @token in the description stands for today (ADR-1040) */
+                        mentions?: {
+                            avatar_url?: string | null;
+                            handle?: string | null;
+                            href?: string | null;
+                            id?: string | null;
+                            /** @enum {string} */
+                            kind: "user" | "organization" | "special";
+                            name?: string | null;
+                            removed: boolean;
+                            token: string;
+                        }[];
                         /**
                          * CommunityEventMine
                          * @description Where you stand; null if not on it
@@ -25868,6 +25998,18 @@ export interface components {
                      * @enum {string}
                      */
                     media_status: "ready" | "processing" | "failed";
+                    /** @description What each @token in the body stands for today (ADR-1040); empty without tokens */
+                    mentions?: {
+                        avatar_url?: string | null;
+                        handle?: string | null;
+                        href?: string | null;
+                        id?: string | null;
+                        /** @enum {string} */
+                        kind: "user" | "organization" | "special";
+                        name?: string | null;
+                        removed: boolean;
+                        token: string;
+                    }[];
                     /** @enum {string} */
                     origin: "club" | "profile";
                     pinned: boolean;
@@ -26280,6 +26422,18 @@ export interface components {
                                 reason?: "guests_not_allowed" | "inviter_not_going" | "guest_limit_reached" | "event_cancelled" | "event_started" | null;
                                 usable: boolean;
                             } | null;
+                            /** @description What each @token in the description stands for today (ADR-1040) */
+                            mentions?: {
+                                avatar_url?: string | null;
+                                handle?: string | null;
+                                href?: string | null;
+                                id?: string | null;
+                                /** @enum {string} */
+                                kind: "user" | "organization" | "special";
+                                name?: string | null;
+                                removed: boolean;
+                                token: string;
+                            }[];
                             /**
                              * CommunityEventMine
                              * @description Where you stand; null if not on it
@@ -26533,6 +26687,18 @@ export interface components {
                                     reason?: "guests_not_allowed" | "inviter_not_going" | "guest_limit_reached" | "event_cancelled" | "event_started" | null;
                                     usable: boolean;
                                 } | null;
+                                /** @description What each @token in the description stands for today (ADR-1040) */
+                                mentions?: {
+                                    avatar_url?: string | null;
+                                    handle?: string | null;
+                                    href?: string | null;
+                                    id?: string | null;
+                                    /** @enum {string} */
+                                    kind: "user" | "organization" | "special";
+                                    name?: string | null;
+                                    removed: boolean;
+                                    token: string;
+                                }[];
                                 /**
                                  * CommunityEventMine
                                  * @description Where you stand; null if not on it
@@ -26621,6 +26787,18 @@ export interface components {
                              * @enum {string}
                              */
                             media_status: "ready" | "processing" | "failed";
+                            /** @description What each @token in the body stands for today (ADR-1040); empty without tokens */
+                            mentions?: {
+                                avatar_url?: string | null;
+                                handle?: string | null;
+                                href?: string | null;
+                                id?: string | null;
+                                /** @enum {string} */
+                                kind: "user" | "organization" | "special";
+                                name?: string | null;
+                                removed: boolean;
+                                token: string;
+                            }[];
                             /** @enum {string} */
                             origin: "club" | "profile";
                             pinned: boolean;
@@ -26934,6 +27112,18 @@ export interface components {
                             reason?: "guests_not_allowed" | "inviter_not_going" | "guest_limit_reached" | "event_cancelled" | "event_started" | null;
                             usable: boolean;
                         } | null;
+                        /** @description What each @token in the description stands for today (ADR-1040) */
+                        mentions?: {
+                            avatar_url?: string | null;
+                            handle?: string | null;
+                            href?: string | null;
+                            id?: string | null;
+                            /** @enum {string} */
+                            kind: "user" | "organization" | "special";
+                            name?: string | null;
+                            removed: boolean;
+                            token: string;
+                        }[];
                         /**
                          * CommunityEventMine
                          * @description Where you stand; null if not on it
@@ -27187,6 +27377,18 @@ export interface components {
                                 reason?: "guests_not_allowed" | "inviter_not_going" | "guest_limit_reached" | "event_cancelled" | "event_started" | null;
                                 usable: boolean;
                             } | null;
+                            /** @description What each @token in the description stands for today (ADR-1040) */
+                            mentions?: {
+                                avatar_url?: string | null;
+                                handle?: string | null;
+                                href?: string | null;
+                                id?: string | null;
+                                /** @enum {string} */
+                                kind: "user" | "organization" | "special";
+                                name?: string | null;
+                                removed: boolean;
+                                token: string;
+                            }[];
                             /**
                              * CommunityEventMine
                              * @description Where you stand; null if not on it
@@ -27275,6 +27477,18 @@ export interface components {
                          * @enum {string}
                          */
                         media_status: "ready" | "processing" | "failed";
+                        /** @description What each @token in the body stands for today (ADR-1040); empty without tokens */
+                        mentions?: {
+                            avatar_url?: string | null;
+                            handle?: string | null;
+                            href?: string | null;
+                            id?: string | null;
+                            /** @enum {string} */
+                            kind: "user" | "organization" | "special";
+                            name?: string | null;
+                            removed: boolean;
+                            token: string;
+                        }[];
                         /** @enum {string} */
                         origin: "club" | "profile";
                         pinned: boolean;
@@ -33256,6 +33470,17 @@ export interface components {
             id: string;
             /** Format: date-time */
             inserted_at: string;
+            mentions?: {
+                avatar_url?: string | null;
+                handle?: string | null;
+                href?: string | null;
+                id?: string | null;
+                /** @enum {string} */
+                kind: "user" | "organization" | "special";
+                name?: string | null;
+                removed: boolean;
+                token: string;
+            }[];
             /** Format: uuid */
             post_id: string;
         };
@@ -33290,6 +33515,17 @@ export interface components {
                 id: string;
                 /** Format: date-time */
                 inserted_at: string;
+                mentions?: {
+                    avatar_url?: string | null;
+                    handle?: string | null;
+                    href?: string | null;
+                    id?: string | null;
+                    /** @enum {string} */
+                    kind: "user" | "organization" | "special";
+                    name?: string | null;
+                    removed: boolean;
+                    token: string;
+                }[];
                 /** Format: uuid */
                 post_id: string;
             };
@@ -33320,6 +33556,17 @@ export interface components {
                 id: string;
                 /** Format: date-time */
                 inserted_at: string;
+                mentions?: {
+                    avatar_url?: string | null;
+                    handle?: string | null;
+                    href?: string | null;
+                    id?: string | null;
+                    /** @enum {string} */
+                    kind: "user" | "organization" | "special";
+                    name?: string | null;
+                    removed: boolean;
+                    token: string;
+                }[];
                 /** Format: uuid */
                 post_id: string;
             }[];
@@ -33583,6 +33830,18 @@ export interface components {
                 reason?: "guests_not_allowed" | "inviter_not_going" | "guest_limit_reached" | "event_cancelled" | "event_started" | null;
                 usable: boolean;
             } | null;
+            /** @description What each @token in the description stands for today (ADR-1040) */
+            mentions?: {
+                avatar_url?: string | null;
+                handle?: string | null;
+                href?: string | null;
+                id?: string | null;
+                /** @enum {string} */
+                kind: "user" | "organization" | "special";
+                name?: string | null;
+                removed: boolean;
+                token: string;
+            }[];
             /**
              * CommunityEventMine
              * @description Where you stand; null if not on it
@@ -34381,6 +34640,18 @@ export interface components {
                     reason?: "guests_not_allowed" | "inviter_not_going" | "guest_limit_reached" | "event_cancelled" | "event_started" | null;
                     usable: boolean;
                 } | null;
+                /** @description What each @token in the description stands for today (ADR-1040) */
+                mentions?: {
+                    avatar_url?: string | null;
+                    handle?: string | null;
+                    href?: string | null;
+                    id?: string | null;
+                    /** @enum {string} */
+                    kind: "user" | "organization" | "special";
+                    name?: string | null;
+                    removed: boolean;
+                    token: string;
+                }[];
                 /**
                  * CommunityEventMine
                  * @description Where you stand; null if not on it
@@ -34900,6 +35171,18 @@ export interface components {
                     reason?: "guests_not_allowed" | "inviter_not_going" | "guest_limit_reached" | "event_cancelled" | "event_started" | null;
                     usable: boolean;
                 } | null;
+                /** @description What each @token in the description stands for today (ADR-1040) */
+                mentions?: {
+                    avatar_url?: string | null;
+                    handle?: string | null;
+                    href?: string | null;
+                    id?: string | null;
+                    /** @enum {string} */
+                    kind: "user" | "organization" | "special";
+                    name?: string | null;
+                    removed: boolean;
+                    token: string;
+                }[];
                 /**
                  * CommunityEventMine
                  * @description Where you stand; null if not on it
@@ -35199,6 +35482,18 @@ export interface components {
                     reason?: "guests_not_allowed" | "inviter_not_going" | "guest_limit_reached" | "event_cancelled" | "event_started" | null;
                     usable: boolean;
                 } | null;
+                /** @description What each @token in the description stands for today (ADR-1040) */
+                mentions?: {
+                    avatar_url?: string | null;
+                    handle?: string | null;
+                    href?: string | null;
+                    id?: string | null;
+                    /** @enum {string} */
+                    kind: "user" | "organization" | "special";
+                    name?: string | null;
+                    removed: boolean;
+                    token: string;
+                }[];
                 /**
                  * CommunityEventMine
                  * @description Where you stand; null if not on it
@@ -35443,6 +35738,18 @@ export interface components {
                         reason?: "guests_not_allowed" | "inviter_not_going" | "guest_limit_reached" | "event_cancelled" | "event_started" | null;
                         usable: boolean;
                     } | null;
+                    /** @description What each @token in the description stands for today (ADR-1040) */
+                    mentions?: {
+                        avatar_url?: string | null;
+                        handle?: string | null;
+                        href?: string | null;
+                        id?: string | null;
+                        /** @enum {string} */
+                        kind: "user" | "organization" | "special";
+                        name?: string | null;
+                        removed: boolean;
+                        token: string;
+                    }[];
                     /**
                      * CommunityEventMine
                      * @description Where you stand; null if not on it
@@ -35531,6 +35838,18 @@ export interface components {
                  * @enum {string}
                  */
                 media_status: "ready" | "processing" | "failed";
+                /** @description What each @token in the body stands for today (ADR-1040); empty without tokens */
+                mentions?: {
+                    avatar_url?: string | null;
+                    handle?: string | null;
+                    href?: string | null;
+                    id?: string | null;
+                    /** @enum {string} */
+                    kind: "user" | "organization" | "special";
+                    name?: string | null;
+                    removed: boolean;
+                    token: string;
+                }[];
                 /** @enum {string} */
                 origin: "club" | "profile";
                 pinned: boolean;
@@ -35755,6 +36074,18 @@ export interface components {
                         reason?: "guests_not_allowed" | "inviter_not_going" | "guest_limit_reached" | "event_cancelled" | "event_started" | null;
                         usable: boolean;
                     } | null;
+                    /** @description What each @token in the description stands for today (ADR-1040) */
+                    mentions?: {
+                        avatar_url?: string | null;
+                        handle?: string | null;
+                        href?: string | null;
+                        id?: string | null;
+                        /** @enum {string} */
+                        kind: "user" | "organization" | "special";
+                        name?: string | null;
+                        removed: boolean;
+                        token: string;
+                    }[];
                     /**
                      * CommunityEventMine
                      * @description Where you stand; null if not on it
@@ -35843,6 +36174,18 @@ export interface components {
                  * @enum {string}
                  */
                 media_status: "ready" | "processing" | "failed";
+                /** @description What each @token in the body stands for today (ADR-1040); empty without tokens */
+                mentions?: {
+                    avatar_url?: string | null;
+                    handle?: string | null;
+                    href?: string | null;
+                    id?: string | null;
+                    /** @enum {string} */
+                    kind: "user" | "organization" | "special";
+                    name?: string | null;
+                    removed: boolean;
+                    token: string;
+                }[];
                 /** @enum {string} */
                 origin: "club" | "profile";
                 pinned: boolean;
@@ -36650,6 +36993,18 @@ export interface components {
                     reason?: "guests_not_allowed" | "inviter_not_going" | "guest_limit_reached" | "event_cancelled" | "event_started" | null;
                     usable: boolean;
                 } | null;
+                /** @description What each @token in the description stands for today (ADR-1040) */
+                mentions?: {
+                    avatar_url?: string | null;
+                    handle?: string | null;
+                    href?: string | null;
+                    id?: string | null;
+                    /** @enum {string} */
+                    kind: "user" | "organization" | "special";
+                    name?: string | null;
+                    removed: boolean;
+                    token: string;
+                }[];
                 /**
                  * CommunityEventMine
                  * @description Where you stand; null if not on it
@@ -36738,6 +37093,18 @@ export interface components {
              * @enum {string}
              */
             media_status: "ready" | "processing" | "failed";
+            /** @description What each @token in the body stands for today (ADR-1040); empty without tokens */
+            mentions?: {
+                avatar_url?: string | null;
+                handle?: string | null;
+                href?: string | null;
+                id?: string | null;
+                /** @enum {string} */
+                kind: "user" | "organization" | "special";
+                name?: string | null;
+                removed: boolean;
+                token: string;
+            }[];
             /** @enum {string} */
             origin: "club" | "profile";
             pinned: boolean;
@@ -36934,6 +37301,18 @@ export interface components {
                 reason?: "guests_not_allowed" | "inviter_not_going" | "guest_limit_reached" | "event_cancelled" | "event_started" | null;
                 usable: boolean;
             } | null;
+            /** @description What each @token in the description stands for today (ADR-1040) */
+            mentions?: {
+                avatar_url?: string | null;
+                handle?: string | null;
+                href?: string | null;
+                id?: string | null;
+                /** @enum {string} */
+                kind: "user" | "organization" | "special";
+                name?: string | null;
+                removed: boolean;
+                token: string;
+            }[];
             /**
              * CommunityEventMine
              * @description Where you stand; null if not on it
@@ -37192,6 +37571,18 @@ export interface components {
                         reason?: "guests_not_allowed" | "inviter_not_going" | "guest_limit_reached" | "event_cancelled" | "event_started" | null;
                         usable: boolean;
                     } | null;
+                    /** @description What each @token in the description stands for today (ADR-1040) */
+                    mentions?: {
+                        avatar_url?: string | null;
+                        handle?: string | null;
+                        href?: string | null;
+                        id?: string | null;
+                        /** @enum {string} */
+                        kind: "user" | "organization" | "special";
+                        name?: string | null;
+                        removed: boolean;
+                        token: string;
+                    }[];
                     /**
                      * CommunityEventMine
                      * @description Where you stand; null if not on it
@@ -37280,6 +37671,18 @@ export interface components {
                  * @enum {string}
                  */
                 media_status: "ready" | "processing" | "failed";
+                /** @description What each @token in the body stands for today (ADR-1040); empty without tokens */
+                mentions?: {
+                    avatar_url?: string | null;
+                    handle?: string | null;
+                    href?: string | null;
+                    id?: string | null;
+                    /** @enum {string} */
+                    kind: "user" | "organization" | "special";
+                    name?: string | null;
+                    removed: boolean;
+                    token: string;
+                }[];
                 /** @enum {string} */
                 origin: "club" | "profile";
                 pinned: boolean;
@@ -42943,6 +43346,48 @@ export interface components {
             /** Format: uuid */
             workout_id: string;
         };
+        /**
+         * Mention
+         * @description One `@[…]` token of the text: `user` (a person), `organization` (a box
+         *     or coach) or `special` (`@all`, `@coaches`, `@staff`, `@class`).
+         *     `removed`: its person took the tag off («Αφαίρεση tag»); show the name
+         *     as plain text, without a link.
+         */
+        Mention: {
+            avatar_url?: string | null;
+            handle?: string | null;
+            href?: string | null;
+            id?: string | null;
+            /** @enum {string} */
+            kind: "user" | "organization" | "special";
+            name?: string | null;
+            removed: boolean;
+            token: string;
+        };
+        /** MentionSuggestions */
+        MentionSuggestions: {
+            people: ({
+                avatar_url?: string | null;
+                buddy?: boolean;
+                coach_badge?: {
+                    [key: string]: unknown;
+                } | null;
+                handle?: string | null;
+                /** Format: uuid */
+                id: string;
+                nickname: string;
+                relation?: string | null;
+                /** @description What to put in the text: `@[u:<id>]` */
+                token: string;
+            } & {
+                [key: string]: unknown;
+            })[];
+            specials: {
+                /** @enum {string} */
+                special: "all" | "coaches" | "staff";
+                token: string;
+            }[];
+        };
         /** MyAtlas */
         MyAtlas: {
             /** AtlasExerciseCounts */
@@ -46950,6 +47395,18 @@ export interface components {
                         reason?: "guests_not_allowed" | "inviter_not_going" | "guest_limit_reached" | "event_cancelled" | "event_started" | null;
                         usable: boolean;
                     } | null;
+                    /** @description What each @token in the description stands for today (ADR-1040) */
+                    mentions?: {
+                        avatar_url?: string | null;
+                        handle?: string | null;
+                        href?: string | null;
+                        id?: string | null;
+                        /** @enum {string} */
+                        kind: "user" | "organization" | "special";
+                        name?: string | null;
+                        removed: boolean;
+                        token: string;
+                    }[];
                     /**
                      * CommunityEventMine
                      * @description Where you stand; null if not on it
@@ -47038,6 +47495,18 @@ export interface components {
                  * @enum {string}
                  */
                 media_status: "ready" | "processing" | "failed";
+                /** @description What each @token in the body stands for today (ADR-1040); empty without tokens */
+                mentions?: {
+                    avatar_url?: string | null;
+                    handle?: string | null;
+                    href?: string | null;
+                    id?: string | null;
+                    /** @enum {string} */
+                    kind: "user" | "organization" | "special";
+                    name?: string | null;
+                    removed: boolean;
+                    token: string;
+                }[];
                 /** @enum {string} */
                 origin: "club" | "profile";
                 pinned: boolean;
@@ -47086,6 +47555,18 @@ export interface components {
             avatar_url?: string | null;
             /** @description ADR-554: «Λίγα λόγια» */
             bio?: string | null;
+            /** @description What each @token in «Λίγα λόγια» stands for today (ADR-1040) */
+            bio_mentions?: {
+                avatar_url?: string | null;
+                handle?: string | null;
+                href?: string | null;
+                id?: string | null;
+                /** @enum {string} */
+                kind: "user" | "organization" | "special";
+                name?: string | null;
+                removed: boolean;
+                token: string;
+            }[];
             /**
              * ProfileBox
              * @description ADR-554: the box under «Λίγα λόγια», for the owner and their followers, when shown
@@ -49143,6 +49624,18 @@ export interface components {
          */
         ProfileCard: {
             bio?: string | null;
+            /** @description What each @token in «Λίγα λόγια» stands for today (ADR-1040) */
+            bio_mentions?: {
+                avatar_url?: string | null;
+                handle?: string | null;
+                href?: string | null;
+                id?: string | null;
+                /** @enum {string} */
+                kind: "user" | "organization" | "special";
+                name?: string | null;
+                removed: boolean;
+                token: string;
+            }[];
             /**
              * Format: uuid
              * @description Your own choice only; null for others
@@ -49155,6 +49648,7 @@ export interface components {
         };
         /** ProfileCardRequest */
         ProfileCardRequest: {
+            /** @description «Λίγα λόγια»: at most 150 characters as read; an @mention token counts as 12 (ADR-1040) */
             bio?: string | null;
             /**
              * Format: uuid
@@ -50907,6 +51401,18 @@ export interface components {
                         reason?: "guests_not_allowed" | "inviter_not_going" | "guest_limit_reached" | "event_cancelled" | "event_started" | null;
                         usable: boolean;
                     } | null;
+                    /** @description What each @token in the description stands for today (ADR-1040) */
+                    mentions?: {
+                        avatar_url?: string | null;
+                        handle?: string | null;
+                        href?: string | null;
+                        id?: string | null;
+                        /** @enum {string} */
+                        kind: "user" | "organization" | "special";
+                        name?: string | null;
+                        removed: boolean;
+                        token: string;
+                    }[];
                     /**
                      * CommunityEventMine
                      * @description Where you stand; null if not on it
@@ -50995,6 +51501,18 @@ export interface components {
                  * @enum {string}
                  */
                 media_status: "ready" | "processing" | "failed";
+                /** @description What each @token in the body stands for today (ADR-1040); empty without tokens */
+                mentions?: {
+                    avatar_url?: string | null;
+                    handle?: string | null;
+                    href?: string | null;
+                    id?: string | null;
+                    /** @enum {string} */
+                    kind: "user" | "organization" | "special";
+                    name?: string | null;
+                    removed: boolean;
+                    token: string;
+                }[];
                 /** @enum {string} */
                 origin: "club" | "profile";
                 pinned: boolean;
@@ -56468,6 +56986,11 @@ export interface components {
         SocialPrivacy: {
             /** @description ADR-580: boxes you follow may see you and invite you to become a box member */
             box_invites: boolean;
+            /**
+             * @description ADR-1040: «Ποιος μπορεί να με κάνει tag»: everyone, only people you follow, or nobody
+             * @enum {string}
+             */
+            mention_policy: "everyone" | "following" | "nobody";
             private_account: boolean;
             searchable: boolean;
             show_follow_suggestions: boolean;
@@ -56475,6 +56998,11 @@ export interface components {
         /** SocialPrivacyRequest */
         SocialPrivacyRequest: {
             box_invites?: boolean;
+            /**
+             * @description ADR-1040: «Ποιος μπορεί να με κάνει tag»: everyone, only people you follow, or nobody
+             * @enum {string}
+             */
+            mention_policy?: "everyone" | "following" | "nobody";
             private_account?: boolean;
             searchable?: boolean;
             show_follow_suggestions?: boolean;
@@ -56534,6 +57062,11 @@ export interface components {
             privacy: {
                 /** @description ADR-580: boxes you follow may see you and invite you to become a box member */
                 box_invites: boolean;
+                /**
+                 * @description ADR-1040: «Ποιος μπορεί να με κάνει tag»: everyone, only people you follow, or nobody
+                 * @enum {string}
+                 */
+                mention_policy: "everyone" | "following" | "nobody";
                 private_account: boolean;
                 searchable: boolean;
                 show_follow_suggestions: boolean;
@@ -57192,6 +57725,18 @@ export interface components {
                 reason?: "guests_not_allowed" | "inviter_not_going" | "guest_limit_reached" | "event_cancelled" | "event_started" | null;
                 usable: boolean;
             } | null;
+            /** @description What each @token in the description stands for today (ADR-1040) */
+            mentions?: {
+                avatar_url?: string | null;
+                handle?: string | null;
+                href?: string | null;
+                id?: string | null;
+                /** @enum {string} */
+                kind: "user" | "organization" | "special";
+                name?: string | null;
+                removed: boolean;
+                token: string;
+            }[];
             /**
              * CommunityEventMine
              * @description Where you stand; null if not on it
@@ -57652,6 +58197,18 @@ export interface components {
                     reason?: "guests_not_allowed" | "inviter_not_going" | "guest_limit_reached" | "event_cancelled" | "event_started" | null;
                     usable: boolean;
                 } | null;
+                /** @description What each @token in the description stands for today (ADR-1040) */
+                mentions?: {
+                    avatar_url?: string | null;
+                    handle?: string | null;
+                    href?: string | null;
+                    id?: string | null;
+                    /** @enum {string} */
+                    kind: "user" | "organization" | "special";
+                    name?: string | null;
+                    removed: boolean;
+                    token: string;
+                }[];
                 /**
                  * CommunityEventMine
                  * @description Where you stand; null if not on it
@@ -58162,6 +58719,18 @@ export interface components {
                     reason?: "guests_not_allowed" | "inviter_not_going" | "guest_limit_reached" | "event_cancelled" | "event_started" | null;
                     usable: boolean;
                 } | null;
+                /** @description What each @token in the description stands for today (ADR-1040) */
+                mentions?: {
+                    avatar_url?: string | null;
+                    handle?: string | null;
+                    href?: string | null;
+                    id?: string | null;
+                    /** @enum {string} */
+                    kind: "user" | "organization" | "special";
+                    name?: string | null;
+                    removed: boolean;
+                    token: string;
+                }[];
                 /**
                  * CommunityEventMine
                  * @description Where you stand; null if not on it
@@ -58378,6 +58947,18 @@ export interface components {
                 reason?: "guests_not_allowed" | "inviter_not_going" | "guest_limit_reached" | "event_cancelled" | "event_started" | null;
                 usable: boolean;
             } | null;
+            /** @description What each @token in the description stands for today (ADR-1040) */
+            mentions?: {
+                avatar_url?: string | null;
+                handle?: string | null;
+                href?: string | null;
+                id?: string | null;
+                /** @enum {string} */
+                kind: "user" | "organization" | "special";
+                name?: string | null;
+                removed: boolean;
+                token: string;
+            }[];
             /**
              * CommunityEventMine
              * @description Where you stand; null if not on it
@@ -58586,6 +59167,18 @@ export interface components {
                     reason?: "guests_not_allowed" | "inviter_not_going" | "guest_limit_reached" | "event_cancelled" | "event_started" | null;
                     usable: boolean;
                 } | null;
+                /** @description What each @token in the description stands for today (ADR-1040) */
+                mentions?: {
+                    avatar_url?: string | null;
+                    handle?: string | null;
+                    href?: string | null;
+                    id?: string | null;
+                    /** @enum {string} */
+                    kind: "user" | "organization" | "special";
+                    name?: string | null;
+                    removed: boolean;
+                    token: string;
+                }[];
                 /**
                  * CommunityEventMine
                  * @description Where you stand; null if not on it
@@ -63935,6 +64528,18 @@ export interface operations {
                                             reason?: "guests_not_allowed" | "inviter_not_going" | "guest_limit_reached" | "event_cancelled" | "event_started" | null;
                                             usable: boolean;
                                         } | null;
+                                        /** @description What each @token in the description stands for today (ADR-1040) */
+                                        mentions?: {
+                                            avatar_url?: string | null;
+                                            handle?: string | null;
+                                            href?: string | null;
+                                            id?: string | null;
+                                            /** @enum {string} */
+                                            kind: "user" | "organization" | "special";
+                                            name?: string | null;
+                                            removed: boolean;
+                                            token: string;
+                                        }[];
                                         /**
                                          * CommunityEventMine
                                          * @description Where you stand; null if not on it
@@ -64188,6 +64793,18 @@ export interface operations {
                                                 reason?: "guests_not_allowed" | "inviter_not_going" | "guest_limit_reached" | "event_cancelled" | "event_started" | null;
                                                 usable: boolean;
                                             } | null;
+                                            /** @description What each @token in the description stands for today (ADR-1040) */
+                                            mentions?: {
+                                                avatar_url?: string | null;
+                                                handle?: string | null;
+                                                href?: string | null;
+                                                id?: string | null;
+                                                /** @enum {string} */
+                                                kind: "user" | "organization" | "special";
+                                                name?: string | null;
+                                                removed: boolean;
+                                                token: string;
+                                            }[];
                                             /**
                                              * CommunityEventMine
                                              * @description Where you stand; null if not on it
@@ -64276,6 +64893,18 @@ export interface operations {
                                          * @enum {string}
                                          */
                                         media_status: "ready" | "processing" | "failed";
+                                        /** @description What each @token in the body stands for today (ADR-1040); empty without tokens */
+                                        mentions?: {
+                                            avatar_url?: string | null;
+                                            handle?: string | null;
+                                            href?: string | null;
+                                            id?: string | null;
+                                            /** @enum {string} */
+                                            kind: "user" | "organization" | "special";
+                                            name?: string | null;
+                                            removed: boolean;
+                                            token: string;
+                                        }[];
                                         /** @enum {string} */
                                         origin: "club" | "profile";
                                         pinned: boolean;
@@ -64548,6 +65177,18 @@ export interface operations {
                                     reason?: "guests_not_allowed" | "inviter_not_going" | "guest_limit_reached" | "event_cancelled" | "event_started" | null;
                                     usable: boolean;
                                 } | null;
+                                /** @description What each @token in the description stands for today (ADR-1040) */
+                                mentions?: {
+                                    avatar_url?: string | null;
+                                    handle?: string | null;
+                                    href?: string | null;
+                                    id?: string | null;
+                                    /** @enum {string} */
+                                    kind: "user" | "organization" | "special";
+                                    name?: string | null;
+                                    removed: boolean;
+                                    token: string;
+                                }[];
                                 /**
                                  * CommunityEventMine
                                  * @description Where you stand; null if not on it
@@ -64892,6 +65533,18 @@ export interface operations {
                                         reason?: "guests_not_allowed" | "inviter_not_going" | "guest_limit_reached" | "event_cancelled" | "event_started" | null;
                                         usable: boolean;
                                     } | null;
+                                    /** @description What each @token in the description stands for today (ADR-1040) */
+                                    mentions?: {
+                                        avatar_url?: string | null;
+                                        handle?: string | null;
+                                        href?: string | null;
+                                        id?: string | null;
+                                        /** @enum {string} */
+                                        kind: "user" | "organization" | "special";
+                                        name?: string | null;
+                                        removed: boolean;
+                                        token: string;
+                                    }[];
                                     /**
                                      * CommunityEventMine
                                      * @description Where you stand; null if not on it
@@ -64980,6 +65633,18 @@ export interface operations {
                                  * @enum {string}
                                  */
                                 media_status: "ready" | "processing" | "failed";
+                                /** @description What each @token in the body stands for today (ADR-1040); empty without tokens */
+                                mentions?: {
+                                    avatar_url?: string | null;
+                                    handle?: string | null;
+                                    href?: string | null;
+                                    id?: string | null;
+                                    /** @enum {string} */
+                                    kind: "user" | "organization" | "special";
+                                    name?: string | null;
+                                    removed: boolean;
+                                    token: string;
+                                }[];
                                 /** @enum {string} */
                                 origin: "club" | "profile";
                                 pinned: boolean;
@@ -68138,6 +68803,18 @@ export interface operations {
                                 reason?: "guests_not_allowed" | "inviter_not_going" | "guest_limit_reached" | "event_cancelled" | "event_started" | null;
                                 usable: boolean;
                             } | null;
+                            /** @description What each @token in the description stands for today (ADR-1040) */
+                            mentions?: {
+                                avatar_url?: string | null;
+                                handle?: string | null;
+                                href?: string | null;
+                                id?: string | null;
+                                /** @enum {string} */
+                                kind: "user" | "organization" | "special";
+                                name?: string | null;
+                                removed: boolean;
+                                token: string;
+                            }[];
                             /**
                              * CommunityEventMine
                              * @description Where you stand; null if not on it
@@ -68766,6 +69443,18 @@ export interface operations {
                                     reason?: "guests_not_allowed" | "inviter_not_going" | "guest_limit_reached" | "event_cancelled" | "event_started" | null;
                                     usable: boolean;
                                 } | null;
+                                /** @description What each @token in the description stands for today (ADR-1040) */
+                                mentions?: {
+                                    avatar_url?: string | null;
+                                    handle?: string | null;
+                                    href?: string | null;
+                                    id?: string | null;
+                                    /** @enum {string} */
+                                    kind: "user" | "organization" | "special";
+                                    name?: string | null;
+                                    removed: boolean;
+                                    token: string;
+                                }[];
                                 /**
                                  * CommunityEventMine
                                  * @description Where you stand; null if not on it
@@ -68854,6 +69543,18 @@ export interface operations {
                              * @enum {string}
                              */
                             media_status: "ready" | "processing" | "failed";
+                            /** @description What each @token in the body stands for today (ADR-1040); empty without tokens */
+                            mentions?: {
+                                avatar_url?: string | null;
+                                handle?: string | null;
+                                href?: string | null;
+                                id?: string | null;
+                                /** @enum {string} */
+                                kind: "user" | "organization" | "special";
+                                name?: string | null;
+                                removed: boolean;
+                                token: string;
+                            }[];
                             /** @enum {string} */
                             origin: "club" | "profile";
                             pinned: boolean;
@@ -72965,6 +73666,18 @@ export interface operations {
                                     reason?: "guests_not_allowed" | "inviter_not_going" | "guest_limit_reached" | "event_cancelled" | "event_started" | null;
                                     usable: boolean;
                                 } | null;
+                                /** @description What each @token in the description stands for today (ADR-1040) */
+                                mentions?: {
+                                    avatar_url?: string | null;
+                                    handle?: string | null;
+                                    href?: string | null;
+                                    id?: string | null;
+                                    /** @enum {string} */
+                                    kind: "user" | "organization" | "special";
+                                    name?: string | null;
+                                    removed: boolean;
+                                    token: string;
+                                }[];
                                 /**
                                  * CommunityEventMine
                                  * @description Where you stand; null if not on it
@@ -73053,6 +73766,18 @@ export interface operations {
                              * @enum {string}
                              */
                             media_status: "ready" | "processing" | "failed";
+                            /** @description What each @token in the body stands for today (ADR-1040); empty without tokens */
+                            mentions?: {
+                                avatar_url?: string | null;
+                                handle?: string | null;
+                                href?: string | null;
+                                id?: string | null;
+                                /** @enum {string} */
+                                kind: "user" | "organization" | "special";
+                                name?: string | null;
+                                removed: boolean;
+                                token: string;
+                            }[];
                             /** @enum {string} */
                             origin: "club" | "profile";
                             pinned: boolean;
@@ -75206,6 +75931,18 @@ export interface operations {
                                 reason?: "guests_not_allowed" | "inviter_not_going" | "guest_limit_reached" | "event_cancelled" | "event_started" | null;
                                 usable: boolean;
                             } | null;
+                            /** @description What each @token in the description stands for today (ADR-1040) */
+                            mentions?: {
+                                avatar_url?: string | null;
+                                handle?: string | null;
+                                href?: string | null;
+                                id?: string | null;
+                                /** @enum {string} */
+                                kind: "user" | "organization" | "special";
+                                name?: string | null;
+                                removed: boolean;
+                                token: string;
+                            }[];
                             /**
                              * CommunityEventMine
                              * @description Where you stand; null if not on it
@@ -75480,6 +76217,18 @@ export interface operations {
                                 reason?: "guests_not_allowed" | "inviter_not_going" | "guest_limit_reached" | "event_cancelled" | "event_started" | null;
                                 usable: boolean;
                             } | null;
+                            /** @description What each @token in the description stands for today (ADR-1040) */
+                            mentions?: {
+                                avatar_url?: string | null;
+                                handle?: string | null;
+                                href?: string | null;
+                                id?: string | null;
+                                /** @enum {string} */
+                                kind: "user" | "organization" | "special";
+                                name?: string | null;
+                                removed: boolean;
+                                token: string;
+                            }[];
                             /**
                              * CommunityEventMine
                              * @description Where you stand; null if not on it
@@ -75889,6 +76638,18 @@ export interface operations {
                                 reason?: "guests_not_allowed" | "inviter_not_going" | "guest_limit_reached" | "event_cancelled" | "event_started" | null;
                                 usable: boolean;
                             } | null;
+                            /** @description What each @token in the description stands for today (ADR-1040) */
+                            mentions?: {
+                                avatar_url?: string | null;
+                                handle?: string | null;
+                                href?: string | null;
+                                id?: string | null;
+                                /** @enum {string} */
+                                kind: "user" | "organization" | "special";
+                                name?: string | null;
+                                removed: boolean;
+                                token: string;
+                            }[];
                             /**
                              * CommunityEventMine
                              * @description Where you stand; null if not on it
@@ -76174,6 +76935,18 @@ export interface operations {
                                     reason?: "guests_not_allowed" | "inviter_not_going" | "guest_limit_reached" | "event_cancelled" | "event_started" | null;
                                     usable: boolean;
                                 } | null;
+                                /** @description What each @token in the description stands for today (ADR-1040) */
+                                mentions?: {
+                                    avatar_url?: string | null;
+                                    handle?: string | null;
+                                    href?: string | null;
+                                    id?: string | null;
+                                    /** @enum {string} */
+                                    kind: "user" | "organization" | "special";
+                                    name?: string | null;
+                                    removed: boolean;
+                                    token: string;
+                                }[];
                                 /**
                                  * CommunityEventMine
                                  * @description Where you stand; null if not on it
@@ -76262,6 +77035,18 @@ export interface operations {
                              * @enum {string}
                              */
                             media_status: "ready" | "processing" | "failed";
+                            /** @description What each @token in the body stands for today (ADR-1040); empty without tokens */
+                            mentions?: {
+                                avatar_url?: string | null;
+                                handle?: string | null;
+                                href?: string | null;
+                                id?: string | null;
+                                /** @enum {string} */
+                                kind: "user" | "organization" | "special";
+                                name?: string | null;
+                                removed: boolean;
+                                token: string;
+                            }[];
                             /** @enum {string} */
                             origin: "club" | "profile";
                             pinned: boolean;
@@ -76373,6 +77158,17 @@ export interface operations {
                             id: string;
                             /** Format: date-time */
                             inserted_at: string;
+                            mentions?: {
+                                avatar_url?: string | null;
+                                handle?: string | null;
+                                href?: string | null;
+                                id?: string | null;
+                                /** @enum {string} */
+                                kind: "user" | "organization" | "special";
+                                name?: string | null;
+                                removed: boolean;
+                                token: string;
+                            }[];
                             /** Format: uuid */
                             post_id: string;
                         }[];
@@ -76430,6 +77226,17 @@ export interface operations {
                             id: string;
                             /** Format: date-time */
                             inserted_at: string;
+                            mentions?: {
+                                avatar_url?: string | null;
+                                handle?: string | null;
+                                href?: string | null;
+                                id?: string | null;
+                                /** @enum {string} */
+                                kind: "user" | "organization" | "special";
+                                name?: string | null;
+                                removed: boolean;
+                                token: string;
+                            }[];
                             /** Format: uuid */
                             post_id: string;
                         };
@@ -76648,6 +77455,18 @@ export interface operations {
                                     reason?: "guests_not_allowed" | "inviter_not_going" | "guest_limit_reached" | "event_cancelled" | "event_started" | null;
                                     usable: boolean;
                                 } | null;
+                                /** @description What each @token in the description stands for today (ADR-1040) */
+                                mentions?: {
+                                    avatar_url?: string | null;
+                                    handle?: string | null;
+                                    href?: string | null;
+                                    id?: string | null;
+                                    /** @enum {string} */
+                                    kind: "user" | "organization" | "special";
+                                    name?: string | null;
+                                    removed: boolean;
+                                    token: string;
+                                }[];
                                 /**
                                  * CommunityEventMine
                                  * @description Where you stand; null if not on it
@@ -76736,6 +77555,18 @@ export interface operations {
                              * @enum {string}
                              */
                             media_status: "ready" | "processing" | "failed";
+                            /** @description What each @token in the body stands for today (ADR-1040); empty without tokens */
+                            mentions?: {
+                                avatar_url?: string | null;
+                                handle?: string | null;
+                                href?: string | null;
+                                id?: string | null;
+                                /** @enum {string} */
+                                kind: "user" | "organization" | "special";
+                                name?: string | null;
+                                removed: boolean;
+                                token: string;
+                            }[];
                             /** @enum {string} */
                             origin: "club" | "profile";
                             pinned: boolean;
@@ -76993,6 +77824,18 @@ export interface operations {
                                     reason?: "guests_not_allowed" | "inviter_not_going" | "guest_limit_reached" | "event_cancelled" | "event_started" | null;
                                     usable: boolean;
                                 } | null;
+                                /** @description What each @token in the description stands for today (ADR-1040) */
+                                mentions?: {
+                                    avatar_url?: string | null;
+                                    handle?: string | null;
+                                    href?: string | null;
+                                    id?: string | null;
+                                    /** @enum {string} */
+                                    kind: "user" | "organization" | "special";
+                                    name?: string | null;
+                                    removed: boolean;
+                                    token: string;
+                                }[];
                                 /**
                                  * CommunityEventMine
                                  * @description Where you stand; null if not on it
@@ -77081,6 +77924,18 @@ export interface operations {
                              * @enum {string}
                              */
                             media_status: "ready" | "processing" | "failed";
+                            /** @description What each @token in the body stands for today (ADR-1040); empty without tokens */
+                            mentions?: {
+                                avatar_url?: string | null;
+                                handle?: string | null;
+                                href?: string | null;
+                                id?: string | null;
+                                /** @enum {string} */
+                                kind: "user" | "organization" | "special";
+                                name?: string | null;
+                                removed: boolean;
+                                token: string;
+                            }[];
                             /** @enum {string} */
                             origin: "club" | "profile";
                             pinned: boolean;
@@ -77338,6 +78193,18 @@ export interface operations {
                                     reason?: "guests_not_allowed" | "inviter_not_going" | "guest_limit_reached" | "event_cancelled" | "event_started" | null;
                                     usable: boolean;
                                 } | null;
+                                /** @description What each @token in the description stands for today (ADR-1040) */
+                                mentions?: {
+                                    avatar_url?: string | null;
+                                    handle?: string | null;
+                                    href?: string | null;
+                                    id?: string | null;
+                                    /** @enum {string} */
+                                    kind: "user" | "organization" | "special";
+                                    name?: string | null;
+                                    removed: boolean;
+                                    token: string;
+                                }[];
                                 /**
                                  * CommunityEventMine
                                  * @description Where you stand; null if not on it
@@ -77426,6 +78293,18 @@ export interface operations {
                              * @enum {string}
                              */
                             media_status: "ready" | "processing" | "failed";
+                            /** @description What each @token in the body stands for today (ADR-1040); empty without tokens */
+                            mentions?: {
+                                avatar_url?: string | null;
+                                handle?: string | null;
+                                href?: string | null;
+                                id?: string | null;
+                                /** @enum {string} */
+                                kind: "user" | "organization" | "special";
+                                name?: string | null;
+                                removed: boolean;
+                                token: string;
+                            }[];
                             /** @enum {string} */
                             origin: "club" | "profile";
                             pinned: boolean;
@@ -80161,6 +81040,18 @@ export interface operations {
                                 reason?: "guests_not_allowed" | "inviter_not_going" | "guest_limit_reached" | "event_cancelled" | "event_started" | null;
                                 usable: boolean;
                             } | null;
+                            /** @description What each @token in the description stands for today (ADR-1040) */
+                            mentions?: {
+                                avatar_url?: string | null;
+                                handle?: string | null;
+                                href?: string | null;
+                                id?: string | null;
+                                /** @enum {string} */
+                                kind: "user" | "organization" | "special";
+                                name?: string | null;
+                                removed: boolean;
+                                token: string;
+                            }[];
                             /**
                              * CommunityEventMine
                              * @description Where you stand; null if not on it
@@ -80440,6 +81331,18 @@ export interface operations {
                                 reason?: "guests_not_allowed" | "inviter_not_going" | "guest_limit_reached" | "event_cancelled" | "event_started" | null;
                                 usable: boolean;
                             } | null;
+                            /** @description What each @token in the description stands for today (ADR-1040) */
+                            mentions?: {
+                                avatar_url?: string | null;
+                                handle?: string | null;
+                                href?: string | null;
+                                id?: string | null;
+                                /** @enum {string} */
+                                kind: "user" | "organization" | "special";
+                                name?: string | null;
+                                removed: boolean;
+                                token: string;
+                            }[];
                             /**
                              * CommunityEventMine
                              * @description Where you stand; null if not on it
@@ -80659,6 +81562,18 @@ export interface operations {
                                 reason?: "guests_not_allowed" | "inviter_not_going" | "guest_limit_reached" | "event_cancelled" | "event_started" | null;
                                 usable: boolean;
                             } | null;
+                            /** @description What each @token in the description stands for today (ADR-1040) */
+                            mentions?: {
+                                avatar_url?: string | null;
+                                handle?: string | null;
+                                href?: string | null;
+                                id?: string | null;
+                                /** @enum {string} */
+                                kind: "user" | "organization" | "special";
+                                name?: string | null;
+                                removed: boolean;
+                                token: string;
+                            }[];
                             /**
                              * CommunityEventMine
                              * @description Where you stand; null if not on it
@@ -80920,6 +81835,18 @@ export interface operations {
                                 reason?: "guests_not_allowed" | "inviter_not_going" | "guest_limit_reached" | "event_cancelled" | "event_started" | null;
                                 usable: boolean;
                             } | null;
+                            /** @description What each @token in the description stands for today (ADR-1040) */
+                            mentions?: {
+                                avatar_url?: string | null;
+                                handle?: string | null;
+                                href?: string | null;
+                                id?: string | null;
+                                /** @enum {string} */
+                                kind: "user" | "organization" | "special";
+                                name?: string | null;
+                                removed: boolean;
+                                token: string;
+                            }[];
                             /**
                              * CommunityEventMine
                              * @description Where you stand; null if not on it
@@ -81145,6 +82072,18 @@ export interface operations {
                                 reason?: "guests_not_allowed" | "inviter_not_going" | "guest_limit_reached" | "event_cancelled" | "event_started" | null;
                                 usable: boolean;
                             } | null;
+                            /** @description What each @token in the description stands for today (ADR-1040) */
+                            mentions?: {
+                                avatar_url?: string | null;
+                                handle?: string | null;
+                                href?: string | null;
+                                id?: string | null;
+                                /** @enum {string} */
+                                kind: "user" | "organization" | "special";
+                                name?: string | null;
+                                removed: boolean;
+                                token: string;
+                            }[];
                             /**
                              * CommunityEventMine
                              * @description Where you stand; null if not on it
@@ -81406,6 +82345,18 @@ export interface operations {
                                 reason?: "guests_not_allowed" | "inviter_not_going" | "guest_limit_reached" | "event_cancelled" | "event_started" | null;
                                 usable: boolean;
                             } | null;
+                            /** @description What each @token in the description stands for today (ADR-1040) */
+                            mentions?: {
+                                avatar_url?: string | null;
+                                handle?: string | null;
+                                href?: string | null;
+                                id?: string | null;
+                                /** @enum {string} */
+                                kind: "user" | "organization" | "special";
+                                name?: string | null;
+                                removed: boolean;
+                                token: string;
+                            }[];
                             /**
                              * CommunityEventMine
                              * @description Where you stand; null if not on it
@@ -81782,6 +82733,18 @@ export interface operations {
                                     reason?: "guests_not_allowed" | "inviter_not_going" | "guest_limit_reached" | "event_cancelled" | "event_started" | null;
                                     usable: boolean;
                                 } | null;
+                                /** @description What each @token in the description stands for today (ADR-1040) */
+                                mentions?: {
+                                    avatar_url?: string | null;
+                                    handle?: string | null;
+                                    href?: string | null;
+                                    id?: string | null;
+                                    /** @enum {string} */
+                                    kind: "user" | "organization" | "special";
+                                    name?: string | null;
+                                    removed: boolean;
+                                    token: string;
+                                }[];
                                 /**
                                  * CommunityEventMine
                                  * @description Where you stand; null if not on it
@@ -81870,6 +82833,18 @@ export interface operations {
                              * @enum {string}
                              */
                             media_status: "ready" | "processing" | "failed";
+                            /** @description What each @token in the body stands for today (ADR-1040); empty without tokens */
+                            mentions?: {
+                                avatar_url?: string | null;
+                                handle?: string | null;
+                                href?: string | null;
+                                id?: string | null;
+                                /** @enum {string} */
+                                kind: "user" | "organization" | "special";
+                                name?: string | null;
+                                removed: boolean;
+                                token: string;
+                            }[];
                             /** @enum {string} */
                             origin: "club" | "profile";
                             pinned: boolean;
@@ -82094,6 +83069,18 @@ export interface operations {
                                     reason?: "guests_not_allowed" | "inviter_not_going" | "guest_limit_reached" | "event_cancelled" | "event_started" | null;
                                     usable: boolean;
                                 } | null;
+                                /** @description What each @token in the description stands for today (ADR-1040) */
+                                mentions?: {
+                                    avatar_url?: string | null;
+                                    handle?: string | null;
+                                    href?: string | null;
+                                    id?: string | null;
+                                    /** @enum {string} */
+                                    kind: "user" | "organization" | "special";
+                                    name?: string | null;
+                                    removed: boolean;
+                                    token: string;
+                                }[];
                                 /**
                                  * CommunityEventMine
                                  * @description Where you stand; null if not on it
@@ -82182,6 +83169,18 @@ export interface operations {
                              * @enum {string}
                              */
                             media_status: "ready" | "processing" | "failed";
+                            /** @description What each @token in the body stands for today (ADR-1040); empty without tokens */
+                            mentions?: {
+                                avatar_url?: string | null;
+                                handle?: string | null;
+                                href?: string | null;
+                                id?: string | null;
+                                /** @enum {string} */
+                                kind: "user" | "organization" | "special";
+                                name?: string | null;
+                                removed: boolean;
+                                token: string;
+                            }[];
                             /** @enum {string} */
                             origin: "club" | "profile";
                             pinned: boolean;
@@ -87652,6 +88651,7 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": {
+                    /** @description «Λίγα λόγια»: at most 150 characters as read; an @mention token counts as 12 (ADR-1040) */
                     bio?: string | null;
                     /**
                      * Format: uuid
@@ -87674,6 +88674,18 @@ export interface operations {
                 content: {
                     "application/json": {
                         bio?: string | null;
+                        /** @description What each @token in «Λίγα λόγια» stands for today (ADR-1040) */
+                        bio_mentions?: {
+                            avatar_url?: string | null;
+                            handle?: string | null;
+                            href?: string | null;
+                            id?: string | null;
+                            /** @enum {string} */
+                            kind: "user" | "organization" | "special";
+                            name?: string | null;
+                            removed: boolean;
+                            token: string;
+                        }[];
                         /**
                          * Format: uuid
                          * @description Your own choice only; null for others
@@ -88336,6 +89348,11 @@ export interface operations {
                         privacy: {
                             /** @description ADR-580: boxes you follow may see you and invite you to become a box member */
                             box_invites: boolean;
+                            /**
+                             * @description ADR-1040: «Ποιος μπορεί να με κάνει tag»: everyone, only people you follow, or nobody
+                             * @enum {string}
+                             */
+                            mention_policy: "everyone" | "following" | "nobody";
                             private_account: boolean;
                             searchable: boolean;
                             show_follow_suggestions: boolean;
@@ -88473,6 +89490,11 @@ export interface operations {
             content: {
                 "application/json": {
                     box_invites?: boolean;
+                    /**
+                     * @description ADR-1040: «Ποιος μπορεί να με κάνει tag»: everyone, only people you follow, or nobody
+                     * @enum {string}
+                     */
+                    mention_policy?: "everyone" | "following" | "nobody";
                     private_account?: boolean;
                     searchable?: boolean;
                     show_follow_suggestions?: boolean;
@@ -88489,6 +89511,11 @@ export interface operations {
                     "application/json": {
                         /** @description ADR-580: boxes you follow may see you and invite you to become a box member */
                         box_invites: boolean;
+                        /**
+                         * @description ADR-1040: «Ποιος μπορεί να με κάνει tag»: everyone, only people you follow, or nobody
+                         * @enum {string}
+                         */
+                        mention_policy: "everyone" | "following" | "nobody";
                         private_account: boolean;
                         searchable: boolean;
                         show_follow_suggestions: boolean;
@@ -92066,6 +93093,78 @@ export interface operations {
                             default_locale?: string | null;
                         } | null;
                     };
+                };
+            };
+        };
+    };
+    "PaleeWeb.MentionController.suggest": {
+        parameters: {
+            query?: {
+                /** @description What follows the @; empty offers your Buddies */
+                q?: string;
+                /** @description The field being written (decides the group tags offered) */
+                kind?: "bio" | "club_comment" | "club_post" | "event" | "group_message" | "journal_note" | "profile_comment" | "profile_post" | "staff_message" | "staff_note";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Suggestions */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        people: ({
+                            avatar_url?: string | null;
+                            buddy?: boolean;
+                            coach_badge?: {
+                                [key: string]: unknown;
+                            } | null;
+                            handle?: string | null;
+                            /** Format: uuid */
+                            id: string;
+                            nickname: string;
+                            relation?: string | null;
+                            /** @description What to put in the text: `@[u:<id>]` */
+                            token: string;
+                        } & {
+                            [key: string]: unknown;
+                        })[];
+                        specials: {
+                            /** @enum {string} */
+                            special: "all" | "coaches" | "staff";
+                            token: string;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    "PaleeWeb.MentionController.untag": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The kind of text (club_post, profile_comment, …) */
+                kind: "bio" | "club_comment" | "club_post" | "event" | "group_message" | "journal_note" | "profile_comment" | "profile_post" | "staff_message" | "staff_note";
+                /** @description The post, comment, event … you are tagged in */
+                source_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Removed */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
                 };
             };
         };
@@ -101774,6 +102873,18 @@ export interface operations {
                                 reason?: "guests_not_allowed" | "inviter_not_going" | "guest_limit_reached" | "event_cancelled" | "event_started" | null;
                                 usable: boolean;
                             } | null;
+                            /** @description What each @token in the description stands for today (ADR-1040) */
+                            mentions?: {
+                                avatar_url?: string | null;
+                                handle?: string | null;
+                                href?: string | null;
+                                id?: string | null;
+                                /** @enum {string} */
+                                kind: "user" | "organization" | "special";
+                                name?: string | null;
+                                removed: boolean;
+                                token: string;
+                            }[];
                             /**
                              * CommunityEventMine
                              * @description Where you stand; null if not on it
@@ -102301,6 +103412,18 @@ export interface operations {
                                 reason?: "guests_not_allowed" | "inviter_not_going" | "guest_limit_reached" | "event_cancelled" | "event_started" | null;
                                 usable: boolean;
                             } | null;
+                            /** @description What each @token in the description stands for today (ADR-1040) */
+                            mentions?: {
+                                avatar_url?: string | null;
+                                handle?: string | null;
+                                href?: string | null;
+                                id?: string | null;
+                                /** @enum {string} */
+                                kind: "user" | "organization" | "special";
+                                name?: string | null;
+                                removed: boolean;
+                                token: string;
+                            }[];
                             /**
                              * CommunityEventMine
                              * @description Where you stand; null if not on it
@@ -102777,6 +103900,18 @@ export interface operations {
                                 reason?: "guests_not_allowed" | "inviter_not_going" | "guest_limit_reached" | "event_cancelled" | "event_started" | null;
                                 usable: boolean;
                             } | null;
+                            /** @description What each @token in the description stands for today (ADR-1040) */
+                            mentions?: {
+                                avatar_url?: string | null;
+                                handle?: string | null;
+                                href?: string | null;
+                                id?: string | null;
+                                /** @enum {string} */
+                                kind: "user" | "organization" | "special";
+                                name?: string | null;
+                                removed: boolean;
+                                token: string;
+                            }[];
                             /**
                              * CommunityEventMine
                              * @description Where you stand; null if not on it
@@ -103299,6 +104434,18 @@ export interface operations {
                                 reason?: "guests_not_allowed" | "inviter_not_going" | "guest_limit_reached" | "event_cancelled" | "event_started" | null;
                                 usable: boolean;
                             } | null;
+                            /** @description What each @token in the description stands for today (ADR-1040) */
+                            mentions?: {
+                                avatar_url?: string | null;
+                                handle?: string | null;
+                                href?: string | null;
+                                id?: string | null;
+                                /** @enum {string} */
+                                kind: "user" | "organization" | "special";
+                                name?: string | null;
+                                removed: boolean;
+                                token: string;
+                            }[];
                             /**
                              * CommunityEventMine
                              * @description Where you stand; null if not on it
@@ -103775,6 +104922,18 @@ export interface operations {
                                 reason?: "guests_not_allowed" | "inviter_not_going" | "guest_limit_reached" | "event_cancelled" | "event_started" | null;
                                 usable: boolean;
                             } | null;
+                            /** @description What each @token in the description stands for today (ADR-1040) */
+                            mentions?: {
+                                avatar_url?: string | null;
+                                handle?: string | null;
+                                href?: string | null;
+                                id?: string | null;
+                                /** @enum {string} */
+                                kind: "user" | "organization" | "special";
+                                name?: string | null;
+                                removed: boolean;
+                                token: string;
+                            }[];
                             /**
                              * CommunityEventMine
                              * @description Where you stand; null if not on it
@@ -104257,6 +105416,18 @@ export interface operations {
                                 reason?: "guests_not_allowed" | "inviter_not_going" | "guest_limit_reached" | "event_cancelled" | "event_started" | null;
                                 usable: boolean;
                             } | null;
+                            /** @description What each @token in the description stands for today (ADR-1040) */
+                            mentions?: {
+                                avatar_url?: string | null;
+                                handle?: string | null;
+                                href?: string | null;
+                                id?: string | null;
+                                /** @enum {string} */
+                                kind: "user" | "organization" | "special";
+                                name?: string | null;
+                                removed: boolean;
+                                token: string;
+                            }[];
                             /**
                              * CommunityEventMine
                              * @description Where you stand; null if not on it
@@ -104740,6 +105911,18 @@ export interface operations {
                                 reason?: "guests_not_allowed" | "inviter_not_going" | "guest_limit_reached" | "event_cancelled" | "event_started" | null;
                                 usable: boolean;
                             } | null;
+                            /** @description What each @token in the description stands for today (ADR-1040) */
+                            mentions?: {
+                                avatar_url?: string | null;
+                                handle?: string | null;
+                                href?: string | null;
+                                id?: string | null;
+                                /** @enum {string} */
+                                kind: "user" | "organization" | "special";
+                                name?: string | null;
+                                removed: boolean;
+                                token: string;
+                            }[];
                             /**
                              * CommunityEventMine
                              * @description Where you stand; null if not on it
@@ -105223,6 +106406,18 @@ export interface operations {
                                 reason?: "guests_not_allowed" | "inviter_not_going" | "guest_limit_reached" | "event_cancelled" | "event_started" | null;
                                 usable: boolean;
                             } | null;
+                            /** @description What each @token in the description stands for today (ADR-1040) */
+                            mentions?: {
+                                avatar_url?: string | null;
+                                handle?: string | null;
+                                href?: string | null;
+                                id?: string | null;
+                                /** @enum {string} */
+                                kind: "user" | "organization" | "special";
+                                name?: string | null;
+                                removed: boolean;
+                                token: string;
+                            }[];
                             /**
                              * CommunityEventMine
                              * @description Where you stand; null if not on it
@@ -105709,6 +106904,18 @@ export interface operations {
                                 reason?: "guests_not_allowed" | "inviter_not_going" | "guest_limit_reached" | "event_cancelled" | "event_started" | null;
                                 usable: boolean;
                             } | null;
+                            /** @description What each @token in the description stands for today (ADR-1040) */
+                            mentions?: {
+                                avatar_url?: string | null;
+                                handle?: string | null;
+                                href?: string | null;
+                                id?: string | null;
+                                /** @enum {string} */
+                                kind: "user" | "organization" | "special";
+                                name?: string | null;
+                                removed: boolean;
+                                token: string;
+                            }[];
                             /**
                              * CommunityEventMine
                              * @description Where you stand; null if not on it
@@ -147445,6 +148652,18 @@ export interface operations {
                                     reason?: "guests_not_allowed" | "inviter_not_going" | "guest_limit_reached" | "event_cancelled" | "event_started" | null;
                                     usable: boolean;
                                 } | null;
+                                /** @description What each @token in the description stands for today (ADR-1040) */
+                                mentions?: {
+                                    avatar_url?: string | null;
+                                    handle?: string | null;
+                                    href?: string | null;
+                                    id?: string | null;
+                                    /** @enum {string} */
+                                    kind: "user" | "organization" | "special";
+                                    name?: string | null;
+                                    removed: boolean;
+                                    token: string;
+                                }[];
                                 /**
                                  * CommunityEventMine
                                  * @description Where you stand; null if not on it
@@ -147533,6 +148752,18 @@ export interface operations {
                              * @enum {string}
                              */
                             media_status: "ready" | "processing" | "failed";
+                            /** @description What each @token in the body stands for today (ADR-1040); empty without tokens */
+                            mentions?: {
+                                avatar_url?: string | null;
+                                handle?: string | null;
+                                href?: string | null;
+                                id?: string | null;
+                                /** @enum {string} */
+                                kind: "user" | "organization" | "special";
+                                name?: string | null;
+                                removed: boolean;
+                                token: string;
+                            }[];
                             /** @enum {string} */
                             origin: "club" | "profile";
                             pinned: boolean;
@@ -147644,6 +148875,17 @@ export interface operations {
                             id: string;
                             /** Format: date-time */
                             inserted_at: string;
+                            mentions?: {
+                                avatar_url?: string | null;
+                                handle?: string | null;
+                                href?: string | null;
+                                id?: string | null;
+                                /** @enum {string} */
+                                kind: "user" | "organization" | "special";
+                                name?: string | null;
+                                removed: boolean;
+                                token: string;
+                            }[];
                             /** Format: uuid */
                             post_id: string;
                         }[];
@@ -147701,6 +148943,17 @@ export interface operations {
                             id: string;
                             /** Format: date-time */
                             inserted_at: string;
+                            mentions?: {
+                                avatar_url?: string | null;
+                                handle?: string | null;
+                                href?: string | null;
+                                id?: string | null;
+                                /** @enum {string} */
+                                kind: "user" | "organization" | "special";
+                                name?: string | null;
+                                removed: boolean;
+                                token: string;
+                            }[];
                             /** Format: uuid */
                             post_id: string;
                         };
@@ -147919,6 +149172,18 @@ export interface operations {
                                     reason?: "guests_not_allowed" | "inviter_not_going" | "guest_limit_reached" | "event_cancelled" | "event_started" | null;
                                     usable: boolean;
                                 } | null;
+                                /** @description What each @token in the description stands for today (ADR-1040) */
+                                mentions?: {
+                                    avatar_url?: string | null;
+                                    handle?: string | null;
+                                    href?: string | null;
+                                    id?: string | null;
+                                    /** @enum {string} */
+                                    kind: "user" | "organization" | "special";
+                                    name?: string | null;
+                                    removed: boolean;
+                                    token: string;
+                                }[];
                                 /**
                                  * CommunityEventMine
                                  * @description Where you stand; null if not on it
@@ -148007,6 +149272,18 @@ export interface operations {
                              * @enum {string}
                              */
                             media_status: "ready" | "processing" | "failed";
+                            /** @description What each @token in the body stands for today (ADR-1040); empty without tokens */
+                            mentions?: {
+                                avatar_url?: string | null;
+                                handle?: string | null;
+                                href?: string | null;
+                                id?: string | null;
+                                /** @enum {string} */
+                                kind: "user" | "organization" | "special";
+                                name?: string | null;
+                                removed: boolean;
+                                token: string;
+                            }[];
                             /** @enum {string} */
                             origin: "club" | "profile";
                             pinned: boolean;
@@ -148264,6 +149541,18 @@ export interface operations {
                                     reason?: "guests_not_allowed" | "inviter_not_going" | "guest_limit_reached" | "event_cancelled" | "event_started" | null;
                                     usable: boolean;
                                 } | null;
+                                /** @description What each @token in the description stands for today (ADR-1040) */
+                                mentions?: {
+                                    avatar_url?: string | null;
+                                    handle?: string | null;
+                                    href?: string | null;
+                                    id?: string | null;
+                                    /** @enum {string} */
+                                    kind: "user" | "organization" | "special";
+                                    name?: string | null;
+                                    removed: boolean;
+                                    token: string;
+                                }[];
                                 /**
                                  * CommunityEventMine
                                  * @description Where you stand; null if not on it
@@ -148352,6 +149641,18 @@ export interface operations {
                              * @enum {string}
                              */
                             media_status: "ready" | "processing" | "failed";
+                            /** @description What each @token in the body stands for today (ADR-1040); empty without tokens */
+                            mentions?: {
+                                avatar_url?: string | null;
+                                handle?: string | null;
+                                href?: string | null;
+                                id?: string | null;
+                                /** @enum {string} */
+                                kind: "user" | "organization" | "special";
+                                name?: string | null;
+                                removed: boolean;
+                                token: string;
+                            }[];
                             /** @enum {string} */
                             origin: "club" | "profile";
                             pinned: boolean;
@@ -148609,6 +149910,18 @@ export interface operations {
                                     reason?: "guests_not_allowed" | "inviter_not_going" | "guest_limit_reached" | "event_cancelled" | "event_started" | null;
                                     usable: boolean;
                                 } | null;
+                                /** @description What each @token in the description stands for today (ADR-1040) */
+                                mentions?: {
+                                    avatar_url?: string | null;
+                                    handle?: string | null;
+                                    href?: string | null;
+                                    id?: string | null;
+                                    /** @enum {string} */
+                                    kind: "user" | "organization" | "special";
+                                    name?: string | null;
+                                    removed: boolean;
+                                    token: string;
+                                }[];
                                 /**
                                  * CommunityEventMine
                                  * @description Where you stand; null if not on it
@@ -148697,6 +150010,18 @@ export interface operations {
                              * @enum {string}
                              */
                             media_status: "ready" | "processing" | "failed";
+                            /** @description What each @token in the body stands for today (ADR-1040); empty without tokens */
+                            mentions?: {
+                                avatar_url?: string | null;
+                                handle?: string | null;
+                                href?: string | null;
+                                id?: string | null;
+                                /** @enum {string} */
+                                kind: "user" | "organization" | "special";
+                                name?: string | null;
+                                removed: boolean;
+                                token: string;
+                            }[];
                             /** @enum {string} */
                             origin: "club" | "profile";
                             pinned: boolean;
@@ -167045,6 +168370,18 @@ export interface operations {
                                     reason?: "guests_not_allowed" | "inviter_not_going" | "guest_limit_reached" | "event_cancelled" | "event_started" | null;
                                     usable: boolean;
                                 } | null;
+                                /** @description What each @token in the description stands for today (ADR-1040) */
+                                mentions?: {
+                                    avatar_url?: string | null;
+                                    handle?: string | null;
+                                    href?: string | null;
+                                    id?: string | null;
+                                    /** @enum {string} */
+                                    kind: "user" | "organization" | "special";
+                                    name?: string | null;
+                                    removed: boolean;
+                                    token: string;
+                                }[];
                                 /**
                                  * CommunityEventMine
                                  * @description Where you stand; null if not on it
@@ -167133,6 +168470,18 @@ export interface operations {
                              * @enum {string}
                              */
                             media_status: "ready" | "processing" | "failed";
+                            /** @description What each @token in the body stands for today (ADR-1040); empty without tokens */
+                            mentions?: {
+                                avatar_url?: string | null;
+                                handle?: string | null;
+                                href?: string | null;
+                                id?: string | null;
+                                /** @enum {string} */
+                                kind: "user" | "organization" | "special";
+                                name?: string | null;
+                                removed: boolean;
+                                token: string;
+                            }[];
                             /** @enum {string} */
                             origin: "club" | "profile";
                             pinned: boolean;
@@ -174660,6 +176009,18 @@ export interface operations {
                         avatar_url?: string | null;
                         /** @description ADR-554: «Λίγα λόγια» */
                         bio?: string | null;
+                        /** @description What each @token in «Λίγα λόγια» stands for today (ADR-1040) */
+                        bio_mentions?: {
+                            avatar_url?: string | null;
+                            handle?: string | null;
+                            href?: string | null;
+                            id?: string | null;
+                            /** @enum {string} */
+                            kind: "user" | "organization" | "special";
+                            name?: string | null;
+                            removed: boolean;
+                            token: string;
+                        }[];
                         /**
                          * ProfileBox
                          * @description ADR-554: the box under «Λίγα λόγια», for the owner and their followers, when shown
@@ -174955,6 +176316,18 @@ export interface operations {
                                     reason?: "guests_not_allowed" | "inviter_not_going" | "guest_limit_reached" | "event_cancelled" | "event_started" | null;
                                     usable: boolean;
                                 } | null;
+                                /** @description What each @token in the description stands for today (ADR-1040) */
+                                mentions?: {
+                                    avatar_url?: string | null;
+                                    handle?: string | null;
+                                    href?: string | null;
+                                    id?: string | null;
+                                    /** @enum {string} */
+                                    kind: "user" | "organization" | "special";
+                                    name?: string | null;
+                                    removed: boolean;
+                                    token: string;
+                                }[];
                                 /**
                                  * CommunityEventMine
                                  * @description Where you stand; null if not on it
@@ -175043,6 +176416,18 @@ export interface operations {
                              * @enum {string}
                              */
                             media_status: "ready" | "processing" | "failed";
+                            /** @description What each @token in the body stands for today (ADR-1040); empty without tokens */
+                            mentions?: {
+                                avatar_url?: string | null;
+                                handle?: string | null;
+                                href?: string | null;
+                                id?: string | null;
+                                /** @enum {string} */
+                                kind: "user" | "organization" | "special";
+                                name?: string | null;
+                                removed: boolean;
+                                token: string;
+                            }[];
                             /** @enum {string} */
                             origin: "club" | "profile";
                             pinned: boolean;
@@ -175293,6 +176678,18 @@ export interface operations {
                                     reason?: "guests_not_allowed" | "inviter_not_going" | "guest_limit_reached" | "event_cancelled" | "event_started" | null;
                                     usable: boolean;
                                 } | null;
+                                /** @description What each @token in the description stands for today (ADR-1040) */
+                                mentions?: {
+                                    avatar_url?: string | null;
+                                    handle?: string | null;
+                                    href?: string | null;
+                                    id?: string | null;
+                                    /** @enum {string} */
+                                    kind: "user" | "organization" | "special";
+                                    name?: string | null;
+                                    removed: boolean;
+                                    token: string;
+                                }[];
                                 /**
                                  * CommunityEventMine
                                  * @description Where you stand; null if not on it
@@ -175381,6 +176778,18 @@ export interface operations {
                              * @enum {string}
                              */
                             media_status: "ready" | "processing" | "failed";
+                            /** @description What each @token in the body stands for today (ADR-1040); empty without tokens */
+                            mentions?: {
+                                avatar_url?: string | null;
+                                handle?: string | null;
+                                href?: string | null;
+                                id?: string | null;
+                                /** @enum {string} */
+                                kind: "user" | "organization" | "special";
+                                name?: string | null;
+                                removed: boolean;
+                                token: string;
+                            }[];
                             /** @enum {string} */
                             origin: "club" | "profile";
                             pinned: boolean;
@@ -180458,6 +181867,18 @@ export interface operations {
                                     reason?: "guests_not_allowed" | "inviter_not_going" | "guest_limit_reached" | "event_cancelled" | "event_started" | null;
                                     usable: boolean;
                                 } | null;
+                                /** @description What each @token in the description stands for today (ADR-1040) */
+                                mentions?: {
+                                    avatar_url?: string | null;
+                                    handle?: string | null;
+                                    href?: string | null;
+                                    id?: string | null;
+                                    /** @enum {string} */
+                                    kind: "user" | "organization" | "special";
+                                    name?: string | null;
+                                    removed: boolean;
+                                    token: string;
+                                }[];
                                 /**
                                  * CommunityEventMine
                                  * @description Where you stand; null if not on it
@@ -180546,6 +181967,18 @@ export interface operations {
                              * @enum {string}
                              */
                             media_status: "ready" | "processing" | "failed";
+                            /** @description What each @token in the body stands for today (ADR-1040); empty without tokens */
+                            mentions?: {
+                                avatar_url?: string | null;
+                                handle?: string | null;
+                                href?: string | null;
+                                id?: string | null;
+                                /** @enum {string} */
+                                kind: "user" | "organization" | "special";
+                                name?: string | null;
+                                removed: boolean;
+                                token: string;
+                            }[];
                             /** @enum {string} */
                             origin: "club" | "profile";
                             pinned: boolean;
@@ -180657,6 +182090,17 @@ export interface operations {
                             id: string;
                             /** Format: date-time */
                             inserted_at: string;
+                            mentions?: {
+                                avatar_url?: string | null;
+                                handle?: string | null;
+                                href?: string | null;
+                                id?: string | null;
+                                /** @enum {string} */
+                                kind: "user" | "organization" | "special";
+                                name?: string | null;
+                                removed: boolean;
+                                token: string;
+                            }[];
                             /** Format: uuid */
                             post_id: string;
                         }[];
@@ -180714,6 +182158,17 @@ export interface operations {
                             id: string;
                             /** Format: date-time */
                             inserted_at: string;
+                            mentions?: {
+                                avatar_url?: string | null;
+                                handle?: string | null;
+                                href?: string | null;
+                                id?: string | null;
+                                /** @enum {string} */
+                                kind: "user" | "organization" | "special";
+                                name?: string | null;
+                                removed: boolean;
+                                token: string;
+                            }[];
                             /** Format: uuid */
                             post_id: string;
                         };
@@ -180932,6 +182387,18 @@ export interface operations {
                                     reason?: "guests_not_allowed" | "inviter_not_going" | "guest_limit_reached" | "event_cancelled" | "event_started" | null;
                                     usable: boolean;
                                 } | null;
+                                /** @description What each @token in the description stands for today (ADR-1040) */
+                                mentions?: {
+                                    avatar_url?: string | null;
+                                    handle?: string | null;
+                                    href?: string | null;
+                                    id?: string | null;
+                                    /** @enum {string} */
+                                    kind: "user" | "organization" | "special";
+                                    name?: string | null;
+                                    removed: boolean;
+                                    token: string;
+                                }[];
                                 /**
                                  * CommunityEventMine
                                  * @description Where you stand; null if not on it
@@ -181020,6 +182487,18 @@ export interface operations {
                              * @enum {string}
                              */
                             media_status: "ready" | "processing" | "failed";
+                            /** @description What each @token in the body stands for today (ADR-1040); empty without tokens */
+                            mentions?: {
+                                avatar_url?: string | null;
+                                handle?: string | null;
+                                href?: string | null;
+                                id?: string | null;
+                                /** @enum {string} */
+                                kind: "user" | "organization" | "special";
+                                name?: string | null;
+                                removed: boolean;
+                                token: string;
+                            }[];
                             /** @enum {string} */
                             origin: "club" | "profile";
                             pinned: boolean;

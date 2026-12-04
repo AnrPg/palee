@@ -28,6 +28,10 @@ defmodule Palee.Community.SocialSettings do
     # ADR-580: «Δέχομαι προσκλήσεις από box που ακολουθώ» (on by default).
     field :box_invites, :boolean, default: true
 
+    # ADR-1040: «Ποιος μπορεί να με κάνει tag»: everyone, following (only
+    # people I follow) or nobody.
+    field :mention_policy, :string, default: "everyone"
+
     timestamps(type: :utc_datetime_usec)
   end
 
@@ -43,8 +47,10 @@ defmodule Palee.Community.SocialSettings do
       :searchable,
       :show_follow_suggestions,
       :box_invites,
-      :auto_post_workouts
+      :auto_post_workouts,
+      :mention_policy
     ])
     |> validate_required([:user_id, :share_bookings])
+    |> validate_inclusion(:mention_policy, ~w(everyone following nobody))
   end
 end

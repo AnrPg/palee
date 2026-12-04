@@ -200,6 +200,54 @@ defmodule PaleeWeb.CommunityControllerTest do
     assert %{"posts" => []} = as.(member) |> get("/api/me/feed") |> json_response(200)
   end
 
+  test "ADR-1040: a tag in a club post and comment tells its person and reads as today's name",
+       ctx do
+    %{as: as, base: base, member: member, other: other, coach: coach} = ctx
+    club = club(as, member)
+    wod = channel(club, "wod")
+    tag = "@[u:#{other.id}]"
+
+    assert %{"post" => %{"id" => post_id, "mentions" => [mention]}} =
+             as.(member)
+             |> send_json(:post, "#{base}/posts", %{channel_id: wod["id"], body: "Fran με #{tag}"})
+             |> json_response(201)
+
+    assert mention["kind"] == "user"
+    assert mention["id"] == other.id
+    assert mention["name"] == other.nickname
+    assert mention["removed"] == false
+
+    assert %{"notifications" => notifications} =
+             as.(other) |> get("/api/notifications") |> json_response(200)
+
+    assert [%{"payload" => payload}] = Enum.filter(notifications, &(&1["type"] == "mentioned"))
+    assert payload["url"] == "/clubs/#{club["id"]}?post=#{post_id}"
+    assert payload["excerpt"] == "Fran με @#{other.nickname}"
+    assert payload["place"] == club["name"]
+
+    assert %{"comment" => %{"mentions" => [%{"id" => coach_id}]}} =
+             as.(other)
+             |> send_json(:post, "#{base}/posts/#{post_id}/comments", %{
+               body: "@[u:#{coach.id}] δες"
+             })
+             |> json_response(201)
+
+    assert coach_id == coach.id
+
+    # Untag: the name stays as plain text, the notification goes.
+    assert as.(other) |> delete("/api/mentions/club_post/#{post_id}") |> response(204)
+
+    assert %{
+             "posts" => [%{"id" => ^post_id, "mentions" => [%{"removed" => true, "href" => nil}]}]
+           } =
+             as.(member) |> get("/api/me/feed?mine=true") |> json_response(200)
+
+    assert %{"notifications" => after_untag} =
+             as.(other) |> get("/api/notifications") |> json_response(200)
+
+    refute Enum.any?(after_untag, &(&1["type"] == "mentioned"))
+  end
+
   test "the feed narrows to post types and to the gym's coaches (ADR-197)", ctx do
     %{as: as, base: base, coach: coach, member: member, other: other} = ctx
     club = club(as, member)

@@ -199,6 +199,11 @@ defmodule PaleeWeb.Schemas.Community do
           description:
             "ready for everyone; otherwise only the author (and moderators) get the post: processing («επεξεργάζεται») or failed"
         },
+        mentions: %{
+          PaleeWeb.Schemas.Mentions.mentions()
+          | description:
+              "What each @token in the body stands for today (ADR-1040); empty without tokens"
+        },
         pinned: %Schema{type: :boolean},
         hidden: %Schema{type: :boolean},
         kudos_count: %Schema{type: :integer},
@@ -322,6 +327,7 @@ defmodule PaleeWeb.Schemas.Community do
         post_id: @uuid,
         author: author(),
         body: %Schema{type: :string},
+        mentions: PaleeWeb.Schemas.Mentions.mentions(),
         inserted_at: @datetime,
         hidden: %Schema{type: :boolean},
         can_delete: %Schema{type: :boolean},

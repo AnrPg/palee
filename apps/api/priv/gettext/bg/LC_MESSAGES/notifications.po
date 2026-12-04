@@ -1306,3 +1306,30 @@ msgstr "Първа публикация от %{name} 👋"
 
 msgid "Say hi and make them feel welcome."
 msgstr "Кажи здрасти и посрещни новия човек."
+
+msgid "%{name} mentioned you"
+msgstr "%{name} те спомена"
+
+msgid "%{name} mentioned %{box}"
+msgstr "%{name} спомена %{box}"
+
+msgid "In a post."
+msgstr "В публикация."
+
+msgid "In a post in %{place}."
+msgstr "В публикация в %{place}."
+
+msgid "In a comment."
+msgstr "В коментар."
+
+msgid "In an event."
+msgstr "В събитие."
+
+msgid "In a group chat."
+msgstr "В групов чат."
+
+msgid "In a staff chat."
+msgstr "В чат на персонала."
+
+msgid "In a staff note."
+msgstr "В бележка за персонала."

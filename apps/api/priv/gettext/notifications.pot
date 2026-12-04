@@ -1301,3 +1301,30 @@ msgstr ""
 
 msgid "Say hi and make them feel welcome."
 msgstr ""
+
+msgid "%{name} mentioned you"
+msgstr ""
+
+msgid "%{name} mentioned %{box}"
+msgstr ""
+
+msgid "In a post."
+msgstr ""
+
+msgid "In a post in %{place}."
+msgstr ""
+
+msgid "In a comment."
+msgstr ""
+
+msgid "In an event."
+msgstr ""
+
+msgid "In a group chat."
+msgstr ""
+
+msgid "In a staff chat."
+msgstr ""
+
+msgid "In a staff note."
+msgstr ""

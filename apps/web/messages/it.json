@@ -5742,7 +5742,13 @@
     "pkgFieldBookingWodVisibility_after_free_cancellation": "Quando finisce la cancellazione gratuita",
     "pkgFieldBookingWodVisibilityHint": "Quando i membri con questo pacchetto vedono il WOD di una lezione. Automatica: con ingressi illimitati o programmazione online lo vedono sempre; con ingressi contati lo vedono quando finisce la cancellazione gratuita (quella del pacchetto, altrimenti del box, altrimenti 30 minuti prima), e solo con un posto nella lezione.",
     "apiErrorCode_package_in_use": "Qualcuno ha o ha avuto questo pacchetto, quindi non si può eliminare. Puoi ritirarlo.",
-    "apiErrorCode_package_copy_source_not_found": "Il pacchetto che stai duplicando non esiste più. Ricarica l'elenco."
+    "apiErrorCode_package_copy_source_not_found": "Il pacchetto che stai duplicando non esiste più. Ricarica l'elenco.",
+    "apiErrorCode_too_many_mentions": "Troppi tag in un testo. Togline qualcuno e riprova.",
+    "apiErrorCode_mention_not_allowed": "Una persona che hai taggato non accetta tag da te. Togli il tag e riprova.",
+    "apiErrorCode_mention_target_not_found": "Una persona che hai taggato non ha più un account. Togli il tag e riprova.",
+    "apiErrorCode_mention_special_not_allowed": "Questo tag di gruppo non si può usare qui. Toglilo e riprova.",
+    "apiErrorCode_mention_all_not_allowed": "Qui solo lo staff può taggare tutti.",
+    "apiErrorCode_mention_all_daily_limit": "Oggi hai già taggato tutti abbastanza volte. Riprova domani."
   },
   "PrSharing": {
     "gymLabel": "Dove hai stabilito questo PR?",
@@ -23114,5 +23120,21 @@
       "error": "Non salvato. Riprova."
     },
     "share": "Condividi in Palee"
+  },
+  "Mentions": {
+    "listLabel": "Persone da taggare",
+    "special_all": "tutti qui",
+    "special_coaches": "i coach",
+    "special_staff": "tutto lo staff",
+    "special_class": "chi è prenotato alla lezione",
+    "untag": "Rimuovi tag",
+    "unknown": "@qualcuno",
+    "policyLabel": "Chi può taggarmi",
+    "policy_everyone": "Tutti",
+    "policy_following": "Le persone che seguo",
+    "policy_nobody": "Nessuno",
+    "policyHint_everyone": "Chiunque può taggarti in post, commenti ed eventi, tranne le persone che hai bloccato.",
+    "policyHint_following": "Solo le persone che segui possono taggarti.",
+    "policyHint_nobody": "Nessuno può taggarti."
   }
 }

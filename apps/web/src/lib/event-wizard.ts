@@ -57,6 +57,7 @@ const FIELD_STEP: Record<EventWizardField, EventWizardStep> = {
   title: "basics",
   coverMediaId: "basics",
   description: "basics",
+  descriptionPicks: "basics",
   date: "when",
   time: "when",
   timeZone: "when",

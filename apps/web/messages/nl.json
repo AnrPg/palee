@@ -5742,7 +5742,13 @@
     "pkgFieldBookingWodVisibility_after_free_cancellation": "Als gratis annuleren voorbij is",
     "pkgFieldBookingWodVisibilityHint": "Wanneer leden met dit pakket de WOD van een les zien. Automatisch: onbeperkte bezoeken of online programmering zien hem altijd; getelde bezoeken zien hem als gratis annuleren voorbij is (van het pakket, anders van de box, anders 30 minuten ervoor), en alleen met een plek in de les.",
     "apiErrorCode_package_in_use": "Iemand heeft of had dit pakket, dus het kan niet worden verwijderd. Je kunt het in plaats daarvan intrekken.",
-    "apiErrorCode_package_copy_source_not_found": "Het pakket dat je dupliceert bestaat niet meer. Laad de lijst opnieuw."
+    "apiErrorCode_package_copy_source_not_found": "Het pakket dat je dupliceert bestaat niet meer. Laad de lijst opnieuw.",
+    "apiErrorCode_too_many_mentions": "Te veel tags in één tekst. Haal er een paar weg en probeer het opnieuw.",
+    "apiErrorCode_mention_not_allowed": "Iemand die je hebt getagd accepteert geen tags van jou. Haal de tag weg en probeer het opnieuw.",
+    "apiErrorCode_mention_target_not_found": "Iemand die je hebt getagd heeft geen account meer. Haal de tag weg en probeer het opnieuw.",
+    "apiErrorCode_mention_special_not_allowed": "Deze groepstag kan hier niet. Haal hem weg en probeer het opnieuw.",
+    "apiErrorCode_mention_all_not_allowed": "Hier kan alleen het team iedereen taggen.",
+    "apiErrorCode_mention_all_daily_limit": "Je hebt vandaag al vaak genoeg iedereen getagd. Probeer het morgen opnieuw."
   },
   "PrSharing": {
     "gymLabel": "Waar heb je dit PR neergezet?",
@@ -23114,5 +23120,21 @@
       "error": "Niet opgeslagen. Probeer het opnieuw."
     },
     "share": "Delen in Palee"
+  },
+  "Mentions": {
+    "listLabel": "Mensen om te taggen",
+    "special_all": "iedereen hier",
+    "special_coaches": "de coaches",
+    "special_staff": "al het staff",
+    "special_class": "iedereen die de les heeft geboekt",
+    "untag": "Tag verwijderen",
+    "unknown": "@iemand",
+    "policyLabel": "Wie mij mag taggen",
+    "policy_everyone": "Iedereen",
+    "policy_following": "Mensen die ik volg",
+    "policy_nobody": "Niemand",
+    "policyHint_everyone": "Iedereen kan je taggen in posts, reacties en events, behalve mensen die je hebt geblokkeerd.",
+    "policyHint_following": "Alleen mensen die je volgt kunnen je taggen.",
+    "policyHint_nobody": "Niemand kan je taggen."
   }
 }

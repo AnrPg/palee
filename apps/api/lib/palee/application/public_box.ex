@@ -268,7 +268,8 @@ defmodule Palee.Application.PublicBox do
               id: id,
               nickname: person.nickname,
               avatar_url: Map.get(person, :avatar_url),
-              bio: Map.get(bios, id),
+              # ADR-1040: @mentions read as names on the public page.
+              bio: bios |> Map.get(id) |> Palee.Application.Mentions.plain_text(),
               class_types: teaches |> Map.get(id, []) |> Enum.reject(&is_nil/1) |> Enum.uniq()
             }
           ]
