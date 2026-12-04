@@ -181,11 +181,14 @@ defmodule Palee.Application.PublicBox do
     }
   end
 
-  defp box_followers(organization_id),
-    do:
+  # ADR-1011: nil unless the business shows it; its staff see it on their own screens.
+  defp box_followers(organization_id) do
+    if Organizations.follower_count_shown?(organization_id) do
       "organization"
       |> Community.follower_counts([organization_id])
       |> Map.get(organization_id, 0)
+    end
+  end
 
   defp present_profile(context, snapshot) do
     cover_id = snapshot["cover_photo_id"]

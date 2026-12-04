@@ -153,11 +153,21 @@ defmodule PaleeWeb.Schemas.TrainingFloor do
           },
           required: [:age_groups, :divisions, :scales, :scopes, :windows]
         },
-        total: %Schema{type: :integer},
+        total: %Schema{
+          type: :integer,
+          nullable: true,
+          description:
+            "ADR-1011: null on a discreet board («Έτος»/«Όλα» while the box hides its member count, reader not staff)"
+        },
+        discreet: %Schema{
+          type: :boolean,
+          description:
+            "ADR-1011: first places plus the reader only, no total, «top X%» rounded to 1/5/10/25/50 (none past 50)"
+        },
         rows: %Schema{type: :array, items: leaderboard_row()},
         me: %Schema{allOf: [leaderboard_row()], nullable: true}
       },
-      required: [:filters, :me, :opted_in, :options, :rows, :total, :workout]
+      required: [:discreet, :filters, :me, :opted_in, :options, :rows, :total, :workout]
     }
   end
 

@@ -138,8 +138,9 @@ export async function fetchUnreadCount(token: string, organizationSlug?: string 
 
 export async function searchUsers(token: string, query: string) {
   // ADR-187: `nickname` is the display name; `handle` tells same-named people apart.
+  // ADR-1011: `role` only for staff of the box; members get null.
   return apiRequest<{
-    users: { id: string; nickname: string; handle?: string | null; avatar_url?: string | null; role: string }[];
+    users: { id: string; nickname: string; handle?: string | null; avatar_url?: string | null; role?: string | null }[];
   }>(
     `/me/search/users?q=${encodeURIComponent(query)}`,
     { token },

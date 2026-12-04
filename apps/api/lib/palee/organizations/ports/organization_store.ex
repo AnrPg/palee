@@ -131,8 +131,9 @@ defmodule Palee.Organizations.Ports.OrganizationStore do
               {:ok, OrganizationSetting.t()} | {:error, term()}
   @callback put_organization_timezone(Ecto.UUID.t(), String.t(), String.t()) ::
               {:ok, OrganizationSetting.t()} | {:error, term()}
-  # ADR-890: whether visitors see how many clients the business has.
-  @callback put_show_member_count(Ecto.UUID.t(), boolean()) ::
+  # ADR-890/1011: what visitors see of the business's size
+  # (`show_member_count`, `show_follower_count`).
+  @callback put_public_page_settings(Ecto.UUID.t(), %{optional(atom()) => boolean()}) ::
               {:ok, OrganizationSetting.t()} | {:error, term()}
   @callback list_active_invitations(Ecto.UUID.t(), DateTime.t()) :: [RegistrationInvitation.t()]
   @callback transaction((-> {:ok, term()} | {:error, term()})) :: {:ok, term()} | {:error, term()}

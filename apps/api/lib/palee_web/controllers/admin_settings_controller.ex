@@ -211,11 +211,20 @@ defmodule PaleeWeb.AdminSettingsController do
       "ADR-890: visitors see how many clients the business has (box members of a box; every client of an independent coach) on its public page and cards. Off by default."
   }
 
+  @show_follower_count_schema %Schema{
+    type: :boolean,
+    description:
+      "ADR-1011: visitors see how many people follow the business. Until set it follows show_member_count; staff always see it on their own screens."
+  }
+
   @public_page_settings_schema %Schema{
     type: :object,
-    description: "ADR-890: what the public page shows of the business itself",
-    properties: %{show_member_count: @show_member_count_schema},
-    required: [:show_member_count]
+    description: "ADR-890/1011: what the public page shows of the business itself",
+    properties: %{
+      show_member_count: @show_member_count_schema,
+      show_follower_count: @show_follower_count_schema
+    },
+    required: [:show_member_count, :show_follower_count]
   }
 
   @time_zone_schema %Schema{
@@ -324,7 +333,10 @@ defmodule PaleeWeb.AdminSettingsController do
       },
       public_page: %Schema{
         type: :object,
-        properties: %{show_member_count: @show_member_count_schema},
+        properties: %{
+          show_member_count: @show_member_count_schema,
+          show_follower_count: @show_follower_count_schema
+        },
         required: []
       }
     },

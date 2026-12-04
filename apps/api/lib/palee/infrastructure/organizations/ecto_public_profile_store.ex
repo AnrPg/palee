@@ -151,15 +151,21 @@ defmodule Palee.Infrastructure.Organizations.EctoPublicProfileStore do
   end
 
   @impl true
-  def member_count_shown_ids(organization_ids) do
+  def member_count_shown_ids(organization_ids),
+    do: shown_ids("palee_member_count_shown_ids", organization_ids)
+
+  # ADR-1011: same shape, for the followers count.
+  @impl true
+  def follower_count_shown_ids(organization_ids),
+    do: shown_ids("palee_follower_count_shown_ids", organization_ids)
+
+  defp shown_ids(function, organization_ids) do
     case organization_ids |> Enum.flat_map(&dump_uuid/1) |> Enum.uniq() do
       [] ->
         MapSet.new()
 
       ids ->
-        %{rows: rows} =
-          Repo.query!("SELECT palee_member_count_shown_ids($1)", [ids])
-
+        %{rows: rows} = Repo.query!("SELECT #{function}($1)", [ids])
         MapSet.new(rows, fn [id] -> Ecto.UUID.load!(id) end)
     end
   end

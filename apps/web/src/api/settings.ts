@@ -92,7 +92,11 @@ export type AdminSettingsPayload = {
 };
 
 /** ADR-890: whether visitors see how many clients the business has (off by default). */
-export type PublicPageSettings = { show_member_count: boolean };
+/**
+ * ADR-890/1011: what visitors see of the business's size. `show_follower_count`
+ * follows `show_member_count` until the business sets it.
+ */
+export type PublicPageSettings = { show_member_count: boolean; show_follower_count: boolean };
 
 export type WorkoutAuthoringSettings = {
   /** Starting value of «Εμφάνιση στόχων στα μέλη» on a workout without goals of its own. */

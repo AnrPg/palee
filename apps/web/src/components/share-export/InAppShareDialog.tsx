@@ -10,7 +10,7 @@ import { useUiTranslations } from "@/i18n/ui";
 import { Dialog } from "@/components/ui/Dialog";
 import { ErrorNotice } from "@/components/ui/ErrorNotice";
 
-type UserResult = { id: string; nickname: string; handle?: string | null; role: string };
+type UserResult = { id: string; nickname: string; handle?: string | null; role?: string | null };
 
 export function InAppShareDialog({
   title,
@@ -130,7 +130,7 @@ export function InAppShareDialog({
                     type="button"
                   >
                     <PersonName name={user.nickname} handle={user.handle} inline />
-                    <span className="text-xs" style={{ color: "var(--dim)" }}><SemanticLabel value={user.role} /></span>
+                    {user.role ? <span className="text-xs" style={{ color: "var(--dim)" }}><SemanticLabel value={user.role} /></span> : null}
                   </button>
                 ))}
               </div>

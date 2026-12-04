@@ -115,8 +115,8 @@ defmodule Palee.Organizations.OrganizationStore do
     do: impl().put_organization_settings_entry(organization_id, key, value)
 
   @impl true
-  def put_show_member_count(organization_id, show),
-    do: impl().put_show_member_count(organization_id, show)
+  def put_public_page_settings(organization_id, changes),
+    do: impl().put_public_page_settings(organization_id, changes)
 
   @impl true
   def put_organization_timezone(organization_id, zone, source),

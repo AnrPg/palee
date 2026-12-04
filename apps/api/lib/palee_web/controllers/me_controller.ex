@@ -288,7 +288,12 @@ defmodule PaleeWeb.MeController do
                    nickname: %Schema{type: :string},
                    handle: %Schema{type: :string},
                    avatar_url: %Schema{type: :string, nullable: true},
-                   role: %Schema{type: :string}
+                   role: %Schema{
+                     type: :string,
+                     nullable: true,
+                     description:
+                       "ADR-1011: null unless the searcher is staff of the box or a platform vendor"
+                   }
                  }
                }
              }
@@ -375,7 +380,8 @@ defmodule PaleeWeb.MeController do
               nickname: u.nickname,
               handle: Map.get(u, :handle),
               avatar_url: Map.get(u, :avatar_url),
-              role: to_string(u.role)
+              # ADR-1011: only staff and vendors get a role.
+              role: u.role && to_string(u.role)
             }
           end)
       })

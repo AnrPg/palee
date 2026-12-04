@@ -700,6 +700,16 @@ defmodule Palee.Organizations do
   def member_count_shown?(organization_id) when is_binary(organization_id),
     do: MapSet.member?(member_count_shown_ids([organization_id]), organization_id)
 
+  @doc """
+  ADR-1011: whether one business lets visitors see how many people follow it
+  (its own switch, which follows the member count until set).
+  """
+  def follower_count_shown?(organization_id) when is_binary(organization_id),
+    do:
+      [organization_id]
+      |> Palee.Organizations.PublicProfileStore.follower_count_shown_ids()
+      |> MapSet.member?(organization_id)
+
   @doc "ADR-890: one business's public client count, nil while it keeps it hidden."
   def public_member_count(organization_id) when is_binary(organization_id),
     do: [organization_id] |> public_member_counts() |> Map.get(organization_id)

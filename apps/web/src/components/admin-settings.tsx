@@ -47,7 +47,7 @@ import { ClientAccessPanel } from "@/components/invites/InviteClients";
 import { AdminOnboardingPanel } from "@/components/onboarding/Onboarding";
 import { GymTimeZoneSetting } from "@/components/admin/GymTimeZoneSetting";
 import { ProviderKindSetting } from "@/components/providers/ProviderKindSetting";
-import { MemberCountSetting } from "@/components/settings/MemberCountSetting";
+import { FollowerCountSetting, MemberCountSetting } from "@/components/settings/MemberCountSetting";
 import { WodGoalsDefaultSetting } from "@/components/wod-goals/WodGoalsDefaultSetting";
 import { WodAssistantSetting } from "@/components/workouts/creation/WodAssistantSetting";
 import { WorkoutTypesSetting } from "@/components/workouts/WorkoutTypesSetting";
@@ -1050,7 +1050,10 @@ function PublicPageSection({ token }: { token: string }) {
   const t = useTranslations("PublicPageSettings");
   return (
     <CollapsibleSection id="public-page" title={t("title")} description={t("description")}>
-      <MemberCountSetting token={token} />
+      <div className="flex flex-col gap-3">
+        <MemberCountSetting token={token} />
+        <FollowerCountSetting token={token} />
+      </div>
     </CollapsibleSection>
   );
 }

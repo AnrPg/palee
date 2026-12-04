@@ -44,7 +44,7 @@ export async function updateAvatar(token: string, avatarKey: string | null) {
 }
 
 export async function searchAllUsers(token: string, query: string) {
-  return apiRequest<{ users: Array<{ id: string; nickname: string; role: string }> }>(
+  return apiRequest<{ users: Array<{ id: string; nickname: string; role?: string | null }> }>(
     `/me/search/users?q=${encodeURIComponent(query)}`,
     { token },
   );

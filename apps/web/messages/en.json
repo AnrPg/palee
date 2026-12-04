@@ -22882,9 +22882,11 @@
     "title": "Public page",
     "description": "What visitors see on your public page and your cards",
     "showMemberCount": "Show the number of box members",
-    "showMemberCountHint": "The number shows on the box's public page, on its cards in search and Around me, and inside the app under the club's Members and on its open clubs. Off, it shows nowhere. Staff and guests are not counted.",
+    "showMemberCountHint": "The number shows on the box's public page, on its cards in search and Around me, and inside the app under the club's Members and on its open clubs. Off, it shows nowhere. Staff and guests are not counted. Off, members see only the people they follow under Members and in search.",
     "showClientCount": "Show the number of clients",
-    "showClientCountHint": "The number shows on your public page, on your cards in search and Around me, and inside the app under your club's Members and on your open clubs. Off, it shows nowhere. Every client counts, in person and online."
+    "showClientCountHint": "The number shows on your public page, on your cards in search and Around me, and inside the app under your club's Members and on your open clubs. Off, it shows nowhere. Every client counts, in person and online. Off, members see only the people they follow under Members and in search.",
+    "showFollowerCount": "Show the number of followers",
+    "showFollowerCountHint": "How many people follow, on the public page. Until you change it, it follows the choice above. Staff always see it."
   },
   "WodArchive": {
     "title": "WOD archive",

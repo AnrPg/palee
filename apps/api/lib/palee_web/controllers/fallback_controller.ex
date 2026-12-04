@@ -985,7 +985,7 @@ defmodule PaleeWeb.FallbackController do
     |> put_status(:unprocessable_entity)
     |> json(%{
       code: "invalid_public_page_settings",
-      error: "show_member_count must be true or false"
+      error: "show_member_count and show_follower_count must be true or false"
     })
   end
 

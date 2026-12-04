@@ -24,6 +24,8 @@ defmodule Palee.Organizations.OrganizationSetting do
     # ADR-890: visitors see how many clients the business has (off by default).
     # Only `public_page_changeset/2` writes it.
     field :show_member_count, :boolean, default: false
+    # ADR-1011: nil follows show_member_count.
+    field :show_follower_count, :boolean
 
     timestamps(type: :utc_datetime_usec)
   end
@@ -98,10 +100,10 @@ defmodule Palee.Organizations.OrganizationSetting do
       else: changeset
   end
 
-  @doc "ADR-890: the only write path for what the public page shows of the business's size."
+  @doc "ADR-890/1011: the only write path for what the public page shows of the business's size."
   def public_page_changeset(%__MODULE__{} = setting, params) do
     setting
-    |> cast(params, [:show_member_count])
+    |> cast(params, [:show_member_count, :show_follower_count])
     |> validate_required([:show_member_count])
   end
 

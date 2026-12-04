@@ -59,3 +59,51 @@ export function MemberCountSetting({ token }: { token: string }) {
     </div>
   );
 }
+
+/**
+ * ADR-1011: whether visitors see how many people follow the business, its
+ * own switch beside the member count. Until it is set it follows the member
+ * count (a discreet business hides both); staff always see the number on
+ * their own screens. Saves as soon as it is switched.
+ */
+export function FollowerCountSetting({ token }: { token: string }) {
+  const t = useTranslations("PublicPageSettings");
+  const i18n = useUiTranslations();
+  const queryClient = useQueryClient();
+  const settings = useQuery({ queryKey: SETTINGS_KEY, queryFn: () => fetchAdminSettings(token) });
+  const shown = settings.data?.public_page?.show_follower_count ?? false;
+
+  const save = useMutation({
+    mutationFn: (show: boolean) => updateAdminSettings(token, { public_page: { show_follower_count: show } }),
+    onSuccess: (data) => queryClient.setQueryData(SETTINGS_KEY, data),
+  });
+
+  if (!settings.data?.public_page) return null;
+  const checked = save.isPending && save.variables !== undefined ? save.variables : shown;
+
+  return (
+    <div className="flex flex-col gap-2">
+      <label className="flex min-h-11 cursor-pointer items-center justify-between gap-3">
+        <span className="flex flex-col">
+          <span className="text-sm font-semibold" style={{ color: "var(--text)" }}>
+            {t("showFollowerCount")}
+          </span>
+          <span className="text-xs" style={{ color: "var(--dim)" }}>
+            {t("showFollowerCountHint")}
+          </span>
+        </span>
+        <input
+          type="checkbox"
+          role="switch"
+          checked={checked}
+          disabled={save.isPending}
+          onChange={(event) => save.mutate(event.target.checked)}
+          className="h-5 w-5 shrink-0"
+          style={{ accentColor: "var(--primary)" }}
+          data-testid="public-page-follower-count-switch"
+        />
+      </label>
+      {save.error ? <ErrorNotice>{localizeError(save.error, i18n)}</ErrorNotice> : null}
+    </div>
+  );
+}

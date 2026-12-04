@@ -94875,6 +94875,8 @@
             "type": "object"
           },
           "followers_count": {
+            "description": "ADR-1011: null unless the business shows how many people follow it (follows show_member_count until set)",
+            "nullable": true,
             "type": "integer"
           },
           "joining": {
@@ -135486,6 +135488,10 @@
             "title": "PaleeBenchmark",
             "type": "object"
           },
+          "discreet": {
+            "description": "ADR-1011: first places plus the reader only, no total, «top X%» rounded to 1/5/10/25/50 (none past 50)",
+            "type": "boolean"
+          },
           "filters": {
             "properties": {
               "age_group": {
@@ -135791,6 +135797,8 @@
             "type": "object"
           },
           "total": {
+            "description": "ADR-1011: null on a discreet board («Έτος»/«Όλα» while the box hides its member count, reader not staff)",
+            "nullable": true,
             "type": "integer"
           },
           "workout": {
@@ -135811,6 +135819,7 @@
           }
         },
         "required": [
+          "discreet",
           "filters",
           "me",
           "opted_in",
@@ -201312,6 +201321,8 @@
                             "type": "string"
                           },
                           "role": {
+                            "description": "ADR-1011: null unless the searcher is staff of the box or a platform vendor",
+                            "nullable": true,
                             "type": "string"
                           }
                         },
@@ -325982,15 +325993,20 @@
                       "type": "object"
                     },
                     "public_page": {
-                      "description": "ADR-890: what the public page shows of the business itself",
+                      "description": "ADR-890/1011: what the public page shows of the business itself",
                       "properties": {
+                        "show_follower_count": {
+                          "description": "ADR-1011: visitors see how many people follow the business. Until set it follows show_member_count; staff always see it on their own screens.",
+                          "type": "boolean"
+                        },
                         "show_member_count": {
                           "description": "ADR-890: visitors see how many clients the business has (box members of a box; every client of an independent coach) on its public page and cards. Off by default.",
                           "type": "boolean"
                         }
                       },
                       "required": [
-                        "show_member_count"
+                        "show_member_count",
+                        "show_follower_count"
                       ],
                       "type": "object"
                     },
@@ -326297,6 +326313,10 @@
                   },
                   "public_page": {
                     "properties": {
+                      "show_follower_count": {
+                        "description": "ADR-1011: visitors see how many people follow the business. Until set it follows show_member_count; staff always see it on their own screens.",
+                        "type": "boolean"
+                      },
                       "show_member_count": {
                         "description": "ADR-890: visitors see how many clients the business has (box members of a box; every client of an independent coach) on its public page and cards. Off by default.",
                         "type": "boolean"
@@ -326583,15 +326603,20 @@
                       "type": "object"
                     },
                     "public_page": {
-                      "description": "ADR-890: what the public page shows of the business itself",
+                      "description": "ADR-890/1011: what the public page shows of the business itself",
                       "properties": {
+                        "show_follower_count": {
+                          "description": "ADR-1011: visitors see how many people follow the business. Until set it follows show_member_count; staff always see it on their own screens.",
+                          "type": "boolean"
+                        },
                         "show_member_count": {
                           "description": "ADR-890: visitors see how many clients the business has (box members of a box; every client of an independent coach) on its public page and cards. Off by default.",
                           "type": "boolean"
                         }
                       },
                       "required": [
-                        "show_member_count"
+                        "show_member_count",
+                        "show_follower_count"
                       ],
                       "type": "object"
                     },
@@ -393874,6 +393899,8 @@
                             "type": "string"
                           },
                           "role": {
+                            "description": "ADR-1011: null unless the searcher is staff of the box or a platform vendor",
+                            "nullable": true,
                             "type": "string"
                           }
                         },
@@ -440769,6 +440796,10 @@
                       "title": "PaleeBenchmark",
                       "type": "object"
                     },
+                    "discreet": {
+                      "description": "ADR-1011: first places plus the reader only, no total, «top X%» rounded to 1/5/10/25/50 (none past 50)",
+                      "type": "boolean"
+                    },
                     "filters": {
                       "properties": {
                         "age_group": {
@@ -441074,6 +441105,8 @@
                       "type": "object"
                     },
                     "total": {
+                      "description": "ADR-1011: null on a discreet board («Έτος»/«Όλα» while the box hides its member count, reader not staff)",
+                      "nullable": true,
                       "type": "integer"
                     },
                     "workout": {
@@ -441094,6 +441127,7 @@
                     }
                   },
                   "required": [
+                    "discreet",
                     "filters",
                     "me",
                     "opted_in",
@@ -473255,6 +473289,8 @@
                       "type": "object"
                     },
                     "followers_count": {
+                      "description": "ADR-1011: null unless the business shows how many people follow it (follows show_member_count until set)",
+                      "nullable": true,
                       "type": "integer"
                     },
                     "joining": {

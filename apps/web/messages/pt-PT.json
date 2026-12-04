@@ -22882,9 +22882,11 @@
     "title": "Página pública",
     "description": "O que os visitantes veem na tua página pública e nos teus cartões",
     "showMemberCount": "Mostrar o número de membros da box",
-    "showMemberCountHint": "O número aparece na página pública da box, nos seus cartões na pesquisa e em Perto de mim, e dentro da app em Membros do clube e nos seus clubes abertos. Desligado, não aparece em lado nenhum. O staff e os convidados não contam.",
+    "showMemberCountHint": "O número aparece na página pública da box, nos seus cartões na pesquisa e em Perto de mim, e dentro da app em Membros do clube e nos seus clubes abertos. Desligado, não aparece em lado nenhum. O staff e os convidados não contam. Desligado, os membros só veem em «Membros» e na pesquisa as pessoas que seguem.",
     "showClientCount": "Mostrar o número de clientes",
-    "showClientCountHint": "O número aparece na tua página pública, nos teus cartões na pesquisa e em Perto de mim, e dentro da app em Membros do teu clube e nos teus clubes abertos. Desligado, não aparece em lado nenhum. Contam todos os teus clientes, presenciais e online."
+    "showClientCountHint": "O número aparece na tua página pública, nos teus cartões na pesquisa e em Perto de mim, e dentro da app em Membros do teu clube e nos teus clubes abertos. Desligado, não aparece em lado nenhum. Contam todos os teus clientes, presenciais e online. Desligado, os membros só veem em «Membros» e na pesquisa as pessoas que seguem.",
+    "showFollowerCount": "Mostrar o número de seguidores",
+    "showFollowerCountHint": "Quantas pessoas seguem, na página pública. Até o alterares, segue a opção acima. O staff vê-o sempre."
   },
   "WodArchive": {
     "title": "Arquivo de WOD",
