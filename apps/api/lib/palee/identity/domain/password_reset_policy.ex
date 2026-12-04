@@ -3,8 +3,8 @@ defmodule Palee.Identity.Domain.PasswordResetPolicy do
   ADR-187: the rules of a password reset request. Pure.
 
   A request is handled by one person at a time: the first handler to open
-  it claims it. A claim left idle for 30 minutes lapses, and the vendor
-  can always take a request over. An issued reset link works once, for 24
+  it claims it. A claim left idle for 30 minutes lapses. ADR-1030: any
+  handler can take a request over at once, with an explicit take-over. An issued reset link works once, for 24
   hours; after that the request shows as expired until a handler sends a
   new link or dismisses it.
 
@@ -61,12 +61,18 @@ defmodule Palee.Identity.Domain.PasswordResetPolicy do
   def claim_active?(%{claimed_at: claimed_at}, now),
     do: DateTime.diff(now, claimed_at, :second) < @claim_idle_minutes * 60
 
+  @doc "ADR-1030: whether the request was completed, rejected or dismissed."
+  def closed?(%{closed_at: %DateTime{}}), do: true
+  def closed?(_request), do: false
+
   @doc """
   The state a viewer sees: `:open`, `:mine` (they hold the claim),
-  `:taken` (someone else holds it), `:link_sent` or `:expired`.
+  `:taken` (someone else holds it), `:link_sent`, `:expired` or, ADR-1030,
+  `:closed` (completed, rejected or dismissed; only the log opens it).
   """
   def state(request, viewer_id, now) do
     cond do
+      closed?(request) -> :closed
       expired?(request, now) -> :expired
       request.status == "link_issued" -> :link_sent
       claim_active?(request, now) and request.claimed_by_user_id == viewer_id -> :mine
@@ -76,23 +82,119 @@ defmodule Palee.Identity.Domain.PasswordResetPolicy do
   end
 
   @doc """
-  Whether `viewer_id` may claim the request now. The vendor may take over a
-  request someone else holds; nobody claims a request whose link is out and
-  still valid, except the person who sent it.
+  ADR-1030: whether someone other than `viewer_id` holds the request: an
+  active claim, or a link they sent that has not expired.
   """
-  def can_claim?(request, viewer_id, sources, now) do
-    case state(request, viewer_id, now) do
-      state when state in [:open, :mine, :expired] -> true
-      :taken -> "vendor" in sources
-      :link_sent -> request.claimed_by_user_id == viewer_id or "vendor" in sources
-    end
+  def held_by_other?(request, viewer_id, now) do
+    holder = request.claimed_by_user_id
+
+    not closed?(request) and not is_nil(holder) and holder != viewer_id and
+      not expired?(request, now) and
+      (claim_active?(request, now) or request.status == "link_issued")
   end
 
-  @doc "Only the claim holder acts on a request (issue a link, reject, dismiss)."
-  def holds_claim?(request, viewer_id, now),
-    do:
-      request.claimed_by_user_id == viewer_id and
-        (claim_active?(request, now) or expired?(request, now) or request.status == "link_issued")
+  @doc """
+  Whether `viewer_id` may claim the request now, or act on it (issue a
+  link, reject, dismiss). ADR-1030: a request someone else holds is never
+  taken by opening it, for the vendor too: they take it over explicitly.
+  """
+  def can_claim?(request, viewer_id, now),
+    do: not closed?(request) and not held_by_other?(request, viewer_id, now)
+
+  @doc """
+  ADR-1030: any handler may take over a request someone else holds, at
+  once: no idle window, no waiting for the link to expire.
+  """
+  def can_take_over?(request, viewer_id, now), do: held_by_other?(request, viewer_id, now)
+
+  @doc """
+  ADR-1030: the changes of a take-over. The new handler holds the claim
+  from now; a link already out keeps working until they send a new one,
+  which cancels it.
+  """
+  def take_over_changes(request, viewer_id, now) do
+    %{
+      claimed_by_user_id: viewer_id,
+      claimed_at: now,
+      taken_over_from_user_id: request.claimed_by_user_id,
+      taken_over_at: now
+    }
+  end
+
+  @doc """
+  ADR-1030: the changes of issuing a link. A second link replaces the
+  first (only the newest hash is stored), and remembers whose it replaced.
+  """
+  def issue_changes(request, viewer_id, hash, now) do
+    %{
+      status: "link_issued",
+      claimed_by_user_id: viewer_id,
+      claimed_at: now,
+      link_token_hash: hash,
+      link_expires_at: link_expires_at(now),
+      link_issued_by_user_id: viewer_id,
+      link_issued_at: now,
+      link_issue_count: (request.link_issue_count || 0) + 1,
+      previous_link_issued_by_user_id: request.link_issued_by_user_id,
+      taken_over_from_user_id: nil,
+      taken_over_at: nil
+    }
+  end
+
+  @doc "ADR-1030: the changes that close a request; its link stops working."
+  def close_changes(outcome, closer_id, now)
+      when outcome in [:completed, :rejected, :dismissed] do
+    %{
+      closed_at: now,
+      closed_outcome: Atom.to_string(outcome),
+      closed_by_user_id: closer_id,
+      link_token_hash: nil
+    }
+  end
+
+  @doc """
+  ADR-1030: a closed request can be opened again unless the password was
+  reset: rejected and dismissed ones go back to new, unclaimed.
+  """
+  def can_reopen_closed?(%{closed_outcome: outcome}) when outcome in ["rejected", "dismissed"],
+    do: true
+
+  def can_reopen_closed?(_request), do: false
+
+  def reopen_changes do
+    %{
+      closed_at: nil,
+      closed_outcome: nil,
+      closed_by_user_id: nil,
+      status: "open",
+      claimed_by_user_id: nil,
+      claimed_at: nil,
+      link_token_hash: nil,
+      link_expires_at: nil,
+      taken_over_from_user_id: nil,
+      taken_over_at: nil
+    }
+  end
+
+  @doc """
+  ADR-1030: what the holder has done so far, for the others' notice:
+
+  - `:taken_over`: took it over from someone and has not sent a link since;
+  - `:link_regenerated`: sent a link that replaced an earlier one;
+  - `:link_sent`: sent the first link;
+  - `:opened`: opened it and holds it, no link yet;
+  - `nil`: nobody holds it.
+  """
+  def handling_stage(request, now) do
+    cond do
+      closed?(request) or is_nil(request.claimed_by_user_id) -> nil
+      not is_nil(request.taken_over_at) -> :taken_over
+      request.status == "link_issued" and (request.link_issue_count || 0) > 1 -> :link_regenerated
+      request.status == "link_issued" -> :link_sent
+      claim_active?(request, now) -> :opened
+      true -> nil
+    end
+  end
 
   @doc "A url-safe one-time token and the hash stored in its place."
   def new_token do

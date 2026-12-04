@@ -451822,12 +451822,22 @@
               "application/json": {
                 "schema": {
                   "properties": {
-                    "requests": {
+                    "archived": {
                       "items": {
                         "properties": {
+                          "archived": {
+                            "type": "boolean"
+                          },
+                          "can_take_over": {
+                            "type": "boolean"
+                          },
                           "claimed_by": {
                             "nullable": true,
                             "properties": {
+                              "avatar_url": {
+                                "nullable": true,
+                                "type": "string"
+                              },
                               "display_name": {
                                 "type": "string"
                               },
@@ -451839,7 +451849,203 @@
                                 "type": "string"
                               }
                             },
+                            "required": [
+                              "user_id",
+                              "handle",
+                              "display_name"
+                            ],
                             "type": "object"
+                          },
+                          "closed": {
+                            "nullable": true,
+                            "properties": {
+                              "at": {
+                                "format": "date-time",
+                                "type": "string"
+                              },
+                              "by": {
+                                "nullable": true,
+                                "properties": {
+                                  "avatar_url": {
+                                    "nullable": true,
+                                    "type": "string"
+                                  },
+                                  "display_name": {
+                                    "type": "string"
+                                  },
+                                  "handle": {
+                                    "type": "string"
+                                  },
+                                  "user_id": {
+                                    "format": "uuid",
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "user_id",
+                                  "handle",
+                                  "display_name"
+                                ],
+                                "type": "object"
+                              },
+                              "outcome": {
+                                "enum": [
+                                  "completed",
+                                  "rejected",
+                                  "dismissed"
+                                ],
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "outcome",
+                              "at"
+                            ],
+                            "type": "object"
+                          },
+                          "handling": {
+                            "nullable": true,
+                            "properties": {
+                              "at": {
+                                "format": "date-time",
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "by": {
+                                "nullable": true,
+                                "properties": {
+                                  "avatar_url": {
+                                    "nullable": true,
+                                    "type": "string"
+                                  },
+                                  "display_name": {
+                                    "type": "string"
+                                  },
+                                  "handle": {
+                                    "type": "string"
+                                  },
+                                  "user_id": {
+                                    "format": "uuid",
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "user_id",
+                                  "handle",
+                                  "display_name"
+                                ],
+                                "type": "object"
+                              },
+                              "link_expires_at": {
+                                "format": "date-time",
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "link_issued_by": {
+                                "nullable": true,
+                                "properties": {
+                                  "avatar_url": {
+                                    "nullable": true,
+                                    "type": "string"
+                                  },
+                                  "display_name": {
+                                    "type": "string"
+                                  },
+                                  "handle": {
+                                    "type": "string"
+                                  },
+                                  "user_id": {
+                                    "format": "uuid",
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "user_id",
+                                  "handle",
+                                  "display_name"
+                                ],
+                                "type": "object"
+                              },
+                              "previous": {
+                                "nullable": true,
+                                "properties": {
+                                  "avatar_url": {
+                                    "nullable": true,
+                                    "type": "string"
+                                  },
+                                  "display_name": {
+                                    "type": "string"
+                                  },
+                                  "handle": {
+                                    "type": "string"
+                                  },
+                                  "user_id": {
+                                    "format": "uuid",
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "user_id",
+                                  "handle",
+                                  "display_name"
+                                ],
+                                "type": "object"
+                              },
+                              "stage": {
+                                "enum": [
+                                  "opened",
+                                  "link_sent",
+                                  "link_regenerated",
+                                  "taken_over"
+                                ],
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "stage"
+                            ],
+                            "type": "object"
+                          },
+                          "history": {
+                            "items": {
+                              "properties": {
+                                "event": {
+                                  "type": "string"
+                                },
+                                "handle": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "handler_handle": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "id": {
+                                  "format": "uuid",
+                                  "type": "string"
+                                },
+                                "inserted_at": {
+                                  "format": "date-time",
+                                  "type": "string"
+                                },
+                                "previous_handler_handle": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "request_id": {
+                                  "format": "uuid",
+                                  "nullable": true,
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "event",
+                                "inserted_at"
+                              ],
+                              "type": "object"
+                            },
+                            "type": "array"
                           },
                           "id": {
                             "format": "uuid",
@@ -451889,6 +452095,9 @@
                             ],
                             "type": "object"
                           },
+                          "reopenable": {
+                            "type": "boolean"
+                          },
                           "requested_at": {
                             "format": "date-time",
                             "type": "string"
@@ -451905,15 +452114,366 @@
                               "mine",
                               "taken",
                               "link_sent",
-                              "expired"
+                              "expired",
+                              "closed"
                             ],
                             "type": "string"
+                          },
+                          "unverified_email": {
+                            "nullable": true,
+                            "properties": {
+                              "email": {
+                                "type": "string"
+                              },
+                              "sent_at": {
+                                "format": "date-time",
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "email",
+                              "sent_at"
+                            ],
+                            "type": "object"
                           }
                         },
                         "required": [
                           "id",
                           "state",
                           "person",
+                          "can_take_over",
+                          "archived",
+                          "reopenable",
+                          "sources",
+                          "organizations",
+                          "requested_at"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "requests": {
+                      "items": {
+                        "properties": {
+                          "archived": {
+                            "type": "boolean"
+                          },
+                          "can_take_over": {
+                            "type": "boolean"
+                          },
+                          "claimed_by": {
+                            "nullable": true,
+                            "properties": {
+                              "avatar_url": {
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "display_name": {
+                                "type": "string"
+                              },
+                              "handle": {
+                                "type": "string"
+                              },
+                              "user_id": {
+                                "format": "uuid",
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "user_id",
+                              "handle",
+                              "display_name"
+                            ],
+                            "type": "object"
+                          },
+                          "closed": {
+                            "nullable": true,
+                            "properties": {
+                              "at": {
+                                "format": "date-time",
+                                "type": "string"
+                              },
+                              "by": {
+                                "nullable": true,
+                                "properties": {
+                                  "avatar_url": {
+                                    "nullable": true,
+                                    "type": "string"
+                                  },
+                                  "display_name": {
+                                    "type": "string"
+                                  },
+                                  "handle": {
+                                    "type": "string"
+                                  },
+                                  "user_id": {
+                                    "format": "uuid",
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "user_id",
+                                  "handle",
+                                  "display_name"
+                                ],
+                                "type": "object"
+                              },
+                              "outcome": {
+                                "enum": [
+                                  "completed",
+                                  "rejected",
+                                  "dismissed"
+                                ],
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "outcome",
+                              "at"
+                            ],
+                            "type": "object"
+                          },
+                          "handling": {
+                            "nullable": true,
+                            "properties": {
+                              "at": {
+                                "format": "date-time",
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "by": {
+                                "nullable": true,
+                                "properties": {
+                                  "avatar_url": {
+                                    "nullable": true,
+                                    "type": "string"
+                                  },
+                                  "display_name": {
+                                    "type": "string"
+                                  },
+                                  "handle": {
+                                    "type": "string"
+                                  },
+                                  "user_id": {
+                                    "format": "uuid",
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "user_id",
+                                  "handle",
+                                  "display_name"
+                                ],
+                                "type": "object"
+                              },
+                              "link_expires_at": {
+                                "format": "date-time",
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "link_issued_by": {
+                                "nullable": true,
+                                "properties": {
+                                  "avatar_url": {
+                                    "nullable": true,
+                                    "type": "string"
+                                  },
+                                  "display_name": {
+                                    "type": "string"
+                                  },
+                                  "handle": {
+                                    "type": "string"
+                                  },
+                                  "user_id": {
+                                    "format": "uuid",
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "user_id",
+                                  "handle",
+                                  "display_name"
+                                ],
+                                "type": "object"
+                              },
+                              "previous": {
+                                "nullable": true,
+                                "properties": {
+                                  "avatar_url": {
+                                    "nullable": true,
+                                    "type": "string"
+                                  },
+                                  "display_name": {
+                                    "type": "string"
+                                  },
+                                  "handle": {
+                                    "type": "string"
+                                  },
+                                  "user_id": {
+                                    "format": "uuid",
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "user_id",
+                                  "handle",
+                                  "display_name"
+                                ],
+                                "type": "object"
+                              },
+                              "stage": {
+                                "enum": [
+                                  "opened",
+                                  "link_sent",
+                                  "link_regenerated",
+                                  "taken_over"
+                                ],
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "stage"
+                            ],
+                            "type": "object"
+                          },
+                          "history": {
+                            "items": {
+                              "properties": {
+                                "event": {
+                                  "type": "string"
+                                },
+                                "handle": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "handler_handle": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "id": {
+                                  "format": "uuid",
+                                  "type": "string"
+                                },
+                                "inserted_at": {
+                                  "format": "date-time",
+                                  "type": "string"
+                                },
+                                "previous_handler_handle": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "request_id": {
+                                  "format": "uuid",
+                                  "nullable": true,
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "event",
+                                "inserted_at"
+                              ],
+                              "type": "object"
+                            },
+                            "type": "array"
+                          },
+                          "id": {
+                            "format": "uuid",
+                            "type": "string"
+                          },
+                          "link_expires_at": {
+                            "format": "date-time",
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "link_issued_at": {
+                            "format": "date-time",
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "organizations": {
+                            "items": {
+                              "type": "string"
+                            },
+                            "type": "array"
+                          },
+                          "person": {
+                            "properties": {
+                              "avatar_url": {
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "display_name": {
+                                "type": "string"
+                              },
+                              "email": {
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "handle": {
+                                "type": "string"
+                              },
+                              "user_id": {
+                                "format": "uuid",
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "user_id",
+                              "handle",
+                              "display_name"
+                            ],
+                            "type": "object"
+                          },
+                          "reopenable": {
+                            "type": "boolean"
+                          },
+                          "requested_at": {
+                            "format": "date-time",
+                            "type": "string"
+                          },
+                          "sources": {
+                            "items": {
+                              "type": "string"
+                            },
+                            "type": "array"
+                          },
+                          "state": {
+                            "enum": [
+                              "open",
+                              "mine",
+                              "taken",
+                              "link_sent",
+                              "expired",
+                              "closed"
+                            ],
+                            "type": "string"
+                          },
+                          "unverified_email": {
+                            "nullable": true,
+                            "properties": {
+                              "email": {
+                                "type": "string"
+                              },
+                              "sent_at": {
+                                "format": "date-time",
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "email",
+                              "sent_at"
+                            ],
+                            "type": "object"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "state",
+                          "person",
+                          "can_take_over",
+                          "archived",
+                          "reopenable",
                           "sources",
                           "organizations",
                           "requested_at"
@@ -451924,7 +452484,8 @@
                     }
                   },
                   "required": [
-                    "requests"
+                    "requests",
+                    "archived"
                   ],
                   "type": "object"
                 }
@@ -451944,10 +452505,10 @@
         ]
       }
     },
-    "/api/password-resets/{id}/claim": {
-      "post": {
+    "/api/password-resets/{id}": {
+      "get": {
         "callbacks": {},
-        "operationId": "PaleeWeb.PasswordRecoveryController.claim",
+        "operationId": "PaleeWeb.PasswordRecoveryController.show",
         "parameters": [
           {
             "description": "",
@@ -451967,9 +452528,19 @@
                   "properties": {
                     "request": {
                       "properties": {
+                        "archived": {
+                          "type": "boolean"
+                        },
+                        "can_take_over": {
+                          "type": "boolean"
+                        },
                         "claimed_by": {
                           "nullable": true,
                           "properties": {
+                            "avatar_url": {
+                              "nullable": true,
+                              "type": "string"
+                            },
                             "display_name": {
                               "type": "string"
                             },
@@ -451981,7 +452552,203 @@
                               "type": "string"
                             }
                           },
+                          "required": [
+                            "user_id",
+                            "handle",
+                            "display_name"
+                          ],
                           "type": "object"
+                        },
+                        "closed": {
+                          "nullable": true,
+                          "properties": {
+                            "at": {
+                              "format": "date-time",
+                              "type": "string"
+                            },
+                            "by": {
+                              "nullable": true,
+                              "properties": {
+                                "avatar_url": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "display_name": {
+                                  "type": "string"
+                                },
+                                "handle": {
+                                  "type": "string"
+                                },
+                                "user_id": {
+                                  "format": "uuid",
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "user_id",
+                                "handle",
+                                "display_name"
+                              ],
+                              "type": "object"
+                            },
+                            "outcome": {
+                              "enum": [
+                                "completed",
+                                "rejected",
+                                "dismissed"
+                              ],
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "outcome",
+                            "at"
+                          ],
+                          "type": "object"
+                        },
+                        "handling": {
+                          "nullable": true,
+                          "properties": {
+                            "at": {
+                              "format": "date-time",
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "by": {
+                              "nullable": true,
+                              "properties": {
+                                "avatar_url": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "display_name": {
+                                  "type": "string"
+                                },
+                                "handle": {
+                                  "type": "string"
+                                },
+                                "user_id": {
+                                  "format": "uuid",
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "user_id",
+                                "handle",
+                                "display_name"
+                              ],
+                              "type": "object"
+                            },
+                            "link_expires_at": {
+                              "format": "date-time",
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "link_issued_by": {
+                              "nullable": true,
+                              "properties": {
+                                "avatar_url": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "display_name": {
+                                  "type": "string"
+                                },
+                                "handle": {
+                                  "type": "string"
+                                },
+                                "user_id": {
+                                  "format": "uuid",
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "user_id",
+                                "handle",
+                                "display_name"
+                              ],
+                              "type": "object"
+                            },
+                            "previous": {
+                              "nullable": true,
+                              "properties": {
+                                "avatar_url": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "display_name": {
+                                  "type": "string"
+                                },
+                                "handle": {
+                                  "type": "string"
+                                },
+                                "user_id": {
+                                  "format": "uuid",
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "user_id",
+                                "handle",
+                                "display_name"
+                              ],
+                              "type": "object"
+                            },
+                            "stage": {
+                              "enum": [
+                                "opened",
+                                "link_sent",
+                                "link_regenerated",
+                                "taken_over"
+                              ],
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "stage"
+                          ],
+                          "type": "object"
+                        },
+                        "history": {
+                          "items": {
+                            "properties": {
+                              "event": {
+                                "type": "string"
+                              },
+                              "handle": {
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "handler_handle": {
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "id": {
+                                "format": "uuid",
+                                "type": "string"
+                              },
+                              "inserted_at": {
+                                "format": "date-time",
+                                "type": "string"
+                              },
+                              "previous_handler_handle": {
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "request_id": {
+                                "format": "uuid",
+                                "nullable": true,
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "event",
+                              "inserted_at"
+                            ],
+                            "type": "object"
+                          },
+                          "type": "array"
                         },
                         "id": {
                           "format": "uuid",
@@ -452031,6 +452798,9 @@
                           ],
                           "type": "object"
                         },
+                        "reopenable": {
+                          "type": "boolean"
+                        },
                         "requested_at": {
                           "format": "date-time",
                           "type": "string"
@@ -452047,15 +452817,447 @@
                             "mine",
                             "taken",
                             "link_sent",
-                            "expired"
+                            "expired",
+                            "closed"
                           ],
                           "type": "string"
+                        },
+                        "unverified_email": {
+                          "nullable": true,
+                          "properties": {
+                            "email": {
+                              "type": "string"
+                            },
+                            "sent_at": {
+                              "format": "date-time",
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "email",
+                            "sent_at"
+                          ],
+                          "type": "object"
                         }
                       },
                       "required": [
                         "id",
                         "state",
                         "person",
+                        "can_take_over",
+                        "archived",
+                        "reopenable",
+                        "sources",
+                        "organizations",
+                        "requested_at"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "request"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Not a request you can handle"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "One request (open, archived or closed); the vendor also gets its log",
+        "tags": [
+          "Password recovery"
+        ]
+      }
+    },
+    "/api/password-resets/{id}/archive": {
+      "post": {
+        "callbacks": {},
+        "operationId": "PaleeWeb.PasswordRecoveryController.archive",
+        "parameters": [
+          {
+            "description": "",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Done"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Archive a request in your own list (it stays in the log and can be reopened)",
+        "tags": [
+          "Password recovery"
+        ]
+      }
+    },
+    "/api/password-resets/{id}/claim": {
+      "post": {
+        "callbacks": {},
+        "operationId": "PaleeWeb.PasswordRecoveryController.claim",
+        "parameters": [
+          {
+            "description": "",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "request": {
+                      "properties": {
+                        "archived": {
+                          "type": "boolean"
+                        },
+                        "can_take_over": {
+                          "type": "boolean"
+                        },
+                        "claimed_by": {
+                          "nullable": true,
+                          "properties": {
+                            "avatar_url": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "display_name": {
+                              "type": "string"
+                            },
+                            "handle": {
+                              "type": "string"
+                            },
+                            "user_id": {
+                              "format": "uuid",
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "user_id",
+                            "handle",
+                            "display_name"
+                          ],
+                          "type": "object"
+                        },
+                        "closed": {
+                          "nullable": true,
+                          "properties": {
+                            "at": {
+                              "format": "date-time",
+                              "type": "string"
+                            },
+                            "by": {
+                              "nullable": true,
+                              "properties": {
+                                "avatar_url": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "display_name": {
+                                  "type": "string"
+                                },
+                                "handle": {
+                                  "type": "string"
+                                },
+                                "user_id": {
+                                  "format": "uuid",
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "user_id",
+                                "handle",
+                                "display_name"
+                              ],
+                              "type": "object"
+                            },
+                            "outcome": {
+                              "enum": [
+                                "completed",
+                                "rejected",
+                                "dismissed"
+                              ],
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "outcome",
+                            "at"
+                          ],
+                          "type": "object"
+                        },
+                        "handling": {
+                          "nullable": true,
+                          "properties": {
+                            "at": {
+                              "format": "date-time",
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "by": {
+                              "nullable": true,
+                              "properties": {
+                                "avatar_url": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "display_name": {
+                                  "type": "string"
+                                },
+                                "handle": {
+                                  "type": "string"
+                                },
+                                "user_id": {
+                                  "format": "uuid",
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "user_id",
+                                "handle",
+                                "display_name"
+                              ],
+                              "type": "object"
+                            },
+                            "link_expires_at": {
+                              "format": "date-time",
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "link_issued_by": {
+                              "nullable": true,
+                              "properties": {
+                                "avatar_url": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "display_name": {
+                                  "type": "string"
+                                },
+                                "handle": {
+                                  "type": "string"
+                                },
+                                "user_id": {
+                                  "format": "uuid",
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "user_id",
+                                "handle",
+                                "display_name"
+                              ],
+                              "type": "object"
+                            },
+                            "previous": {
+                              "nullable": true,
+                              "properties": {
+                                "avatar_url": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "display_name": {
+                                  "type": "string"
+                                },
+                                "handle": {
+                                  "type": "string"
+                                },
+                                "user_id": {
+                                  "format": "uuid",
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "user_id",
+                                "handle",
+                                "display_name"
+                              ],
+                              "type": "object"
+                            },
+                            "stage": {
+                              "enum": [
+                                "opened",
+                                "link_sent",
+                                "link_regenerated",
+                                "taken_over"
+                              ],
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "stage"
+                          ],
+                          "type": "object"
+                        },
+                        "history": {
+                          "items": {
+                            "properties": {
+                              "event": {
+                                "type": "string"
+                              },
+                              "handle": {
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "handler_handle": {
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "id": {
+                                "format": "uuid",
+                                "type": "string"
+                              },
+                              "inserted_at": {
+                                "format": "date-time",
+                                "type": "string"
+                              },
+                              "previous_handler_handle": {
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "request_id": {
+                                "format": "uuid",
+                                "nullable": true,
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "event",
+                              "inserted_at"
+                            ],
+                            "type": "object"
+                          },
+                          "type": "array"
+                        },
+                        "id": {
+                          "format": "uuid",
+                          "type": "string"
+                        },
+                        "link_expires_at": {
+                          "format": "date-time",
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "link_issued_at": {
+                          "format": "date-time",
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "organizations": {
+                          "items": {
+                            "type": "string"
+                          },
+                          "type": "array"
+                        },
+                        "person": {
+                          "properties": {
+                            "avatar_url": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "display_name": {
+                              "type": "string"
+                            },
+                            "email": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "handle": {
+                              "type": "string"
+                            },
+                            "user_id": {
+                              "format": "uuid",
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "user_id",
+                            "handle",
+                            "display_name"
+                          ],
+                          "type": "object"
+                        },
+                        "reopenable": {
+                          "type": "boolean"
+                        },
+                        "requested_at": {
+                          "format": "date-time",
+                          "type": "string"
+                        },
+                        "sources": {
+                          "items": {
+                            "type": "string"
+                          },
+                          "type": "array"
+                        },
+                        "state": {
+                          "enum": [
+                            "open",
+                            "mine",
+                            "taken",
+                            "link_sent",
+                            "expired",
+                            "closed"
+                          ],
+                          "type": "string"
+                        },
+                        "unverified_email": {
+                          "nullable": true,
+                          "properties": {
+                            "email": {
+                              "type": "string"
+                            },
+                            "sent_at": {
+                              "format": "date-time",
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "email",
+                            "sent_at"
+                          ],
+                          "type": "object"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "state",
+                        "person",
+                        "can_take_over",
+                        "archived",
+                        "reopenable",
                         "sources",
                         "organizations",
                         "requested_at"
@@ -452125,37 +453327,6 @@
         ]
       }
     },
-    "/api/password-resets/{id}/hide": {
-      "post": {
-        "callbacks": {},
-        "operationId": "PaleeWeb.PasswordRecoveryController.hide",
-        "parameters": [
-          {
-            "description": "",
-            "in": "path",
-            "name": "id",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "Done"
-          }
-        },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "summary": "Hide a request from your own list",
-        "tags": [
-          "Password recovery"
-        ]
-      }
-    },
     "/api/password-resets/{id}/link": {
       "post": {
         "callbacks": {},
@@ -452186,9 +453357,19 @@
                     },
                     "request": {
                       "properties": {
+                        "archived": {
+                          "type": "boolean"
+                        },
+                        "can_take_over": {
+                          "type": "boolean"
+                        },
                         "claimed_by": {
                           "nullable": true,
                           "properties": {
+                            "avatar_url": {
+                              "nullable": true,
+                              "type": "string"
+                            },
                             "display_name": {
                               "type": "string"
                             },
@@ -452200,7 +453381,203 @@
                               "type": "string"
                             }
                           },
+                          "required": [
+                            "user_id",
+                            "handle",
+                            "display_name"
+                          ],
                           "type": "object"
+                        },
+                        "closed": {
+                          "nullable": true,
+                          "properties": {
+                            "at": {
+                              "format": "date-time",
+                              "type": "string"
+                            },
+                            "by": {
+                              "nullable": true,
+                              "properties": {
+                                "avatar_url": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "display_name": {
+                                  "type": "string"
+                                },
+                                "handle": {
+                                  "type": "string"
+                                },
+                                "user_id": {
+                                  "format": "uuid",
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "user_id",
+                                "handle",
+                                "display_name"
+                              ],
+                              "type": "object"
+                            },
+                            "outcome": {
+                              "enum": [
+                                "completed",
+                                "rejected",
+                                "dismissed"
+                              ],
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "outcome",
+                            "at"
+                          ],
+                          "type": "object"
+                        },
+                        "handling": {
+                          "nullable": true,
+                          "properties": {
+                            "at": {
+                              "format": "date-time",
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "by": {
+                              "nullable": true,
+                              "properties": {
+                                "avatar_url": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "display_name": {
+                                  "type": "string"
+                                },
+                                "handle": {
+                                  "type": "string"
+                                },
+                                "user_id": {
+                                  "format": "uuid",
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "user_id",
+                                "handle",
+                                "display_name"
+                              ],
+                              "type": "object"
+                            },
+                            "link_expires_at": {
+                              "format": "date-time",
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "link_issued_by": {
+                              "nullable": true,
+                              "properties": {
+                                "avatar_url": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "display_name": {
+                                  "type": "string"
+                                },
+                                "handle": {
+                                  "type": "string"
+                                },
+                                "user_id": {
+                                  "format": "uuid",
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "user_id",
+                                "handle",
+                                "display_name"
+                              ],
+                              "type": "object"
+                            },
+                            "previous": {
+                              "nullable": true,
+                              "properties": {
+                                "avatar_url": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "display_name": {
+                                  "type": "string"
+                                },
+                                "handle": {
+                                  "type": "string"
+                                },
+                                "user_id": {
+                                  "format": "uuid",
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "user_id",
+                                "handle",
+                                "display_name"
+                              ],
+                              "type": "object"
+                            },
+                            "stage": {
+                              "enum": [
+                                "opened",
+                                "link_sent",
+                                "link_regenerated",
+                                "taken_over"
+                              ],
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "stage"
+                          ],
+                          "type": "object"
+                        },
+                        "history": {
+                          "items": {
+                            "properties": {
+                              "event": {
+                                "type": "string"
+                              },
+                              "handle": {
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "handler_handle": {
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "id": {
+                                "format": "uuid",
+                                "type": "string"
+                              },
+                              "inserted_at": {
+                                "format": "date-time",
+                                "type": "string"
+                              },
+                              "previous_handler_handle": {
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "request_id": {
+                                "format": "uuid",
+                                "nullable": true,
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "event",
+                              "inserted_at"
+                            ],
+                            "type": "object"
+                          },
+                          "type": "array"
                         },
                         "id": {
                           "format": "uuid",
@@ -452250,6 +453627,9 @@
                           ],
                           "type": "object"
                         },
+                        "reopenable": {
+                          "type": "boolean"
+                        },
                         "requested_at": {
                           "format": "date-time",
                           "type": "string"
@@ -452266,15 +453646,36 @@
                             "mine",
                             "taken",
                             "link_sent",
-                            "expired"
+                            "expired",
+                            "closed"
                           ],
                           "type": "string"
+                        },
+                        "unverified_email": {
+                          "nullable": true,
+                          "properties": {
+                            "email": {
+                              "type": "string"
+                            },
+                            "sent_at": {
+                              "format": "date-time",
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "email",
+                            "sent_at"
+                          ],
+                          "type": "object"
                         }
                       },
                       "required": [
                         "id",
                         "state",
                         "person",
+                        "can_take_over",
+                        "archived",
+                        "reopenable",
                         "sources",
                         "organizations",
                         "requested_at"
@@ -452373,9 +453774,19 @@
                   "properties": {
                     "request": {
                       "properties": {
+                        "archived": {
+                          "type": "boolean"
+                        },
+                        "can_take_over": {
+                          "type": "boolean"
+                        },
                         "claimed_by": {
                           "nullable": true,
                           "properties": {
+                            "avatar_url": {
+                              "nullable": true,
+                              "type": "string"
+                            },
                             "display_name": {
                               "type": "string"
                             },
@@ -452387,7 +453798,203 @@
                               "type": "string"
                             }
                           },
+                          "required": [
+                            "user_id",
+                            "handle",
+                            "display_name"
+                          ],
                           "type": "object"
+                        },
+                        "closed": {
+                          "nullable": true,
+                          "properties": {
+                            "at": {
+                              "format": "date-time",
+                              "type": "string"
+                            },
+                            "by": {
+                              "nullable": true,
+                              "properties": {
+                                "avatar_url": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "display_name": {
+                                  "type": "string"
+                                },
+                                "handle": {
+                                  "type": "string"
+                                },
+                                "user_id": {
+                                  "format": "uuid",
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "user_id",
+                                "handle",
+                                "display_name"
+                              ],
+                              "type": "object"
+                            },
+                            "outcome": {
+                              "enum": [
+                                "completed",
+                                "rejected",
+                                "dismissed"
+                              ],
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "outcome",
+                            "at"
+                          ],
+                          "type": "object"
+                        },
+                        "handling": {
+                          "nullable": true,
+                          "properties": {
+                            "at": {
+                              "format": "date-time",
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "by": {
+                              "nullable": true,
+                              "properties": {
+                                "avatar_url": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "display_name": {
+                                  "type": "string"
+                                },
+                                "handle": {
+                                  "type": "string"
+                                },
+                                "user_id": {
+                                  "format": "uuid",
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "user_id",
+                                "handle",
+                                "display_name"
+                              ],
+                              "type": "object"
+                            },
+                            "link_expires_at": {
+                              "format": "date-time",
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "link_issued_by": {
+                              "nullable": true,
+                              "properties": {
+                                "avatar_url": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "display_name": {
+                                  "type": "string"
+                                },
+                                "handle": {
+                                  "type": "string"
+                                },
+                                "user_id": {
+                                  "format": "uuid",
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "user_id",
+                                "handle",
+                                "display_name"
+                              ],
+                              "type": "object"
+                            },
+                            "previous": {
+                              "nullable": true,
+                              "properties": {
+                                "avatar_url": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "display_name": {
+                                  "type": "string"
+                                },
+                                "handle": {
+                                  "type": "string"
+                                },
+                                "user_id": {
+                                  "format": "uuid",
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "user_id",
+                                "handle",
+                                "display_name"
+                              ],
+                              "type": "object"
+                            },
+                            "stage": {
+                              "enum": [
+                                "opened",
+                                "link_sent",
+                                "link_regenerated",
+                                "taken_over"
+                              ],
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "stage"
+                          ],
+                          "type": "object"
+                        },
+                        "history": {
+                          "items": {
+                            "properties": {
+                              "event": {
+                                "type": "string"
+                              },
+                              "handle": {
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "handler_handle": {
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "id": {
+                                "format": "uuid",
+                                "type": "string"
+                              },
+                              "inserted_at": {
+                                "format": "date-time",
+                                "type": "string"
+                              },
+                              "previous_handler_handle": {
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "request_id": {
+                                "format": "uuid",
+                                "nullable": true,
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "event",
+                              "inserted_at"
+                            ],
+                            "type": "object"
+                          },
+                          "type": "array"
                         },
                         "id": {
                           "format": "uuid",
@@ -452437,6 +454044,9 @@
                           ],
                           "type": "object"
                         },
+                        "reopenable": {
+                          "type": "boolean"
+                        },
                         "requested_at": {
                           "format": "date-time",
                           "type": "string"
@@ -452453,15 +454063,36 @@
                             "mine",
                             "taken",
                             "link_sent",
-                            "expired"
+                            "expired",
+                            "closed"
                           ],
                           "type": "string"
+                        },
+                        "unverified_email": {
+                          "nullable": true,
+                          "properties": {
+                            "email": {
+                              "type": "string"
+                            },
+                            "sent_at": {
+                              "format": "date-time",
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "email",
+                            "sent_at"
+                          ],
+                          "type": "object"
                         }
                       },
                       "required": [
                         "id",
                         "state",
                         "person",
+                        "can_take_over",
+                        "archived",
+                        "reopenable",
                         "sources",
                         "organizations",
                         "requested_at"
@@ -452495,6 +454126,783 @@
           }
         ],
         "summary": "Let go of a claimed request",
+        "tags": [
+          "Password recovery"
+        ]
+      }
+    },
+    "/api/password-resets/{id}/reopen": {
+      "post": {
+        "callbacks": {},
+        "operationId": "PaleeWeb.PasswordRecoveryController.reopen",
+        "parameters": [
+          {
+            "description": "",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "request": {
+                      "properties": {
+                        "archived": {
+                          "type": "boolean"
+                        },
+                        "can_take_over": {
+                          "type": "boolean"
+                        },
+                        "claimed_by": {
+                          "nullable": true,
+                          "properties": {
+                            "avatar_url": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "display_name": {
+                              "type": "string"
+                            },
+                            "handle": {
+                              "type": "string"
+                            },
+                            "user_id": {
+                              "format": "uuid",
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "user_id",
+                            "handle",
+                            "display_name"
+                          ],
+                          "type": "object"
+                        },
+                        "closed": {
+                          "nullable": true,
+                          "properties": {
+                            "at": {
+                              "format": "date-time",
+                              "type": "string"
+                            },
+                            "by": {
+                              "nullable": true,
+                              "properties": {
+                                "avatar_url": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "display_name": {
+                                  "type": "string"
+                                },
+                                "handle": {
+                                  "type": "string"
+                                },
+                                "user_id": {
+                                  "format": "uuid",
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "user_id",
+                                "handle",
+                                "display_name"
+                              ],
+                              "type": "object"
+                            },
+                            "outcome": {
+                              "enum": [
+                                "completed",
+                                "rejected",
+                                "dismissed"
+                              ],
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "outcome",
+                            "at"
+                          ],
+                          "type": "object"
+                        },
+                        "handling": {
+                          "nullable": true,
+                          "properties": {
+                            "at": {
+                              "format": "date-time",
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "by": {
+                              "nullable": true,
+                              "properties": {
+                                "avatar_url": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "display_name": {
+                                  "type": "string"
+                                },
+                                "handle": {
+                                  "type": "string"
+                                },
+                                "user_id": {
+                                  "format": "uuid",
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "user_id",
+                                "handle",
+                                "display_name"
+                              ],
+                              "type": "object"
+                            },
+                            "link_expires_at": {
+                              "format": "date-time",
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "link_issued_by": {
+                              "nullable": true,
+                              "properties": {
+                                "avatar_url": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "display_name": {
+                                  "type": "string"
+                                },
+                                "handle": {
+                                  "type": "string"
+                                },
+                                "user_id": {
+                                  "format": "uuid",
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "user_id",
+                                "handle",
+                                "display_name"
+                              ],
+                              "type": "object"
+                            },
+                            "previous": {
+                              "nullable": true,
+                              "properties": {
+                                "avatar_url": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "display_name": {
+                                  "type": "string"
+                                },
+                                "handle": {
+                                  "type": "string"
+                                },
+                                "user_id": {
+                                  "format": "uuid",
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "user_id",
+                                "handle",
+                                "display_name"
+                              ],
+                              "type": "object"
+                            },
+                            "stage": {
+                              "enum": [
+                                "opened",
+                                "link_sent",
+                                "link_regenerated",
+                                "taken_over"
+                              ],
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "stage"
+                          ],
+                          "type": "object"
+                        },
+                        "history": {
+                          "items": {
+                            "properties": {
+                              "event": {
+                                "type": "string"
+                              },
+                              "handle": {
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "handler_handle": {
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "id": {
+                                "format": "uuid",
+                                "type": "string"
+                              },
+                              "inserted_at": {
+                                "format": "date-time",
+                                "type": "string"
+                              },
+                              "previous_handler_handle": {
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "request_id": {
+                                "format": "uuid",
+                                "nullable": true,
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "event",
+                              "inserted_at"
+                            ],
+                            "type": "object"
+                          },
+                          "type": "array"
+                        },
+                        "id": {
+                          "format": "uuid",
+                          "type": "string"
+                        },
+                        "link_expires_at": {
+                          "format": "date-time",
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "link_issued_at": {
+                          "format": "date-time",
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "organizations": {
+                          "items": {
+                            "type": "string"
+                          },
+                          "type": "array"
+                        },
+                        "person": {
+                          "properties": {
+                            "avatar_url": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "display_name": {
+                              "type": "string"
+                            },
+                            "email": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "handle": {
+                              "type": "string"
+                            },
+                            "user_id": {
+                              "format": "uuid",
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "user_id",
+                            "handle",
+                            "display_name"
+                          ],
+                          "type": "object"
+                        },
+                        "reopenable": {
+                          "type": "boolean"
+                        },
+                        "requested_at": {
+                          "format": "date-time",
+                          "type": "string"
+                        },
+                        "sources": {
+                          "items": {
+                            "type": "string"
+                          },
+                          "type": "array"
+                        },
+                        "state": {
+                          "enum": [
+                            "open",
+                            "mine",
+                            "taken",
+                            "link_sent",
+                            "expired",
+                            "closed"
+                          ],
+                          "type": "string"
+                        },
+                        "unverified_email": {
+                          "nullable": true,
+                          "properties": {
+                            "email": {
+                              "type": "string"
+                            },
+                            "sent_at": {
+                              "format": "date-time",
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "email",
+                            "sent_at"
+                          ],
+                          "type": "object"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "state",
+                        "person",
+                        "can_take_over",
+                        "archived",
+                        "reopenable",
+                        "sources",
+                        "organizations",
+                        "requested_at"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "request"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Request"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Cannot be reopened"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Bring an archived request back, or reopen a rejected or dismissed one",
+        "tags": [
+          "Password recovery"
+        ]
+      }
+    },
+    "/api/password-resets/{id}/take-over": {
+      "post": {
+        "callbacks": {},
+        "description": "Any handler may take over. `expected_holder_id` is the holder the viewer saw: if the request changed hands since, the answer is 409 `holder_changed`.",
+        "operationId": "PaleeWeb.PasswordRecoveryController.take_over",
+        "parameters": [
+          {
+            "description": "",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "expected_holder_id": {
+                    "format": "uuid",
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": false
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "request": {
+                      "properties": {
+                        "archived": {
+                          "type": "boolean"
+                        },
+                        "can_take_over": {
+                          "type": "boolean"
+                        },
+                        "claimed_by": {
+                          "nullable": true,
+                          "properties": {
+                            "avatar_url": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "display_name": {
+                              "type": "string"
+                            },
+                            "handle": {
+                              "type": "string"
+                            },
+                            "user_id": {
+                              "format": "uuid",
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "user_id",
+                            "handle",
+                            "display_name"
+                          ],
+                          "type": "object"
+                        },
+                        "closed": {
+                          "nullable": true,
+                          "properties": {
+                            "at": {
+                              "format": "date-time",
+                              "type": "string"
+                            },
+                            "by": {
+                              "nullable": true,
+                              "properties": {
+                                "avatar_url": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "display_name": {
+                                  "type": "string"
+                                },
+                                "handle": {
+                                  "type": "string"
+                                },
+                                "user_id": {
+                                  "format": "uuid",
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "user_id",
+                                "handle",
+                                "display_name"
+                              ],
+                              "type": "object"
+                            },
+                            "outcome": {
+                              "enum": [
+                                "completed",
+                                "rejected",
+                                "dismissed"
+                              ],
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "outcome",
+                            "at"
+                          ],
+                          "type": "object"
+                        },
+                        "handling": {
+                          "nullable": true,
+                          "properties": {
+                            "at": {
+                              "format": "date-time",
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "by": {
+                              "nullable": true,
+                              "properties": {
+                                "avatar_url": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "display_name": {
+                                  "type": "string"
+                                },
+                                "handle": {
+                                  "type": "string"
+                                },
+                                "user_id": {
+                                  "format": "uuid",
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "user_id",
+                                "handle",
+                                "display_name"
+                              ],
+                              "type": "object"
+                            },
+                            "link_expires_at": {
+                              "format": "date-time",
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "link_issued_by": {
+                              "nullable": true,
+                              "properties": {
+                                "avatar_url": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "display_name": {
+                                  "type": "string"
+                                },
+                                "handle": {
+                                  "type": "string"
+                                },
+                                "user_id": {
+                                  "format": "uuid",
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "user_id",
+                                "handle",
+                                "display_name"
+                              ],
+                              "type": "object"
+                            },
+                            "previous": {
+                              "nullable": true,
+                              "properties": {
+                                "avatar_url": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "display_name": {
+                                  "type": "string"
+                                },
+                                "handle": {
+                                  "type": "string"
+                                },
+                                "user_id": {
+                                  "format": "uuid",
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "user_id",
+                                "handle",
+                                "display_name"
+                              ],
+                              "type": "object"
+                            },
+                            "stage": {
+                              "enum": [
+                                "opened",
+                                "link_sent",
+                                "link_regenerated",
+                                "taken_over"
+                              ],
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "stage"
+                          ],
+                          "type": "object"
+                        },
+                        "history": {
+                          "items": {
+                            "properties": {
+                              "event": {
+                                "type": "string"
+                              },
+                              "handle": {
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "handler_handle": {
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "id": {
+                                "format": "uuid",
+                                "type": "string"
+                              },
+                              "inserted_at": {
+                                "format": "date-time",
+                                "type": "string"
+                              },
+                              "previous_handler_handle": {
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "request_id": {
+                                "format": "uuid",
+                                "nullable": true,
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "event",
+                              "inserted_at"
+                            ],
+                            "type": "object"
+                          },
+                          "type": "array"
+                        },
+                        "id": {
+                          "format": "uuid",
+                          "type": "string"
+                        },
+                        "link_expires_at": {
+                          "format": "date-time",
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "link_issued_at": {
+                          "format": "date-time",
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "organizations": {
+                          "items": {
+                            "type": "string"
+                          },
+                          "type": "array"
+                        },
+                        "person": {
+                          "properties": {
+                            "avatar_url": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "display_name": {
+                              "type": "string"
+                            },
+                            "email": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "handle": {
+                              "type": "string"
+                            },
+                            "user_id": {
+                              "format": "uuid",
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "user_id",
+                            "handle",
+                            "display_name"
+                          ],
+                          "type": "object"
+                        },
+                        "reopenable": {
+                          "type": "boolean"
+                        },
+                        "requested_at": {
+                          "format": "date-time",
+                          "type": "string"
+                        },
+                        "sources": {
+                          "items": {
+                            "type": "string"
+                          },
+                          "type": "array"
+                        },
+                        "state": {
+                          "enum": [
+                            "open",
+                            "mine",
+                            "taken",
+                            "link_sent",
+                            "expired",
+                            "closed"
+                          ],
+                          "type": "string"
+                        },
+                        "unverified_email": {
+                          "nullable": true,
+                          "properties": {
+                            "email": {
+                              "type": "string"
+                            },
+                            "sent_at": {
+                              "format": "date-time",
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "email",
+                            "sent_at"
+                          ],
+                          "type": "object"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "state",
+                        "person",
+                        "can_take_over",
+                        "archived",
+                        "reopenable",
+                        "sources",
+                        "organizations",
+                        "requested_at"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "request"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Request"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Changed hands or closed"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Take over a request someone else holds, at once",
         "tags": [
           "Password recovery"
         ]
@@ -463370,6 +465778,15 @@
                           },
                           "inserted_at": {
                             "format": "date-time",
+                            "type": "string"
+                          },
+                          "previous_handler_handle": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "request_id": {
+                            "format": "uuid",
+                            "nullable": true,
                             "type": "string"
                           }
                         },

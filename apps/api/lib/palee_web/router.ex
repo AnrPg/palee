@@ -702,12 +702,17 @@ defmodule PaleeWeb.Router do
     pipe_through([:api, :authenticated, :authenticated_rate_limited])
 
     get("/", PasswordRecoveryController, :inbox)
+    get("/:id", PasswordRecoveryController, :show)
     post("/:id/claim", PasswordRecoveryController, :claim)
+    # ADR-1030: any handler takes a held request over at once.
+    post("/:id/take-over", PasswordRecoveryController, :take_over)
     post("/:id/release", PasswordRecoveryController, :release)
     post("/:id/link", PasswordRecoveryController, :issue_link)
     post("/:id/reject", PasswordRecoveryController, :reject)
     post("/:id/dismiss", PasswordRecoveryController, :dismiss)
-    post("/:id/hide", PasswordRecoveryController, :hide)
+    # ADR-1030: archive (own list only) and reopen.
+    post("/:id/archive", PasswordRecoveryController, :archive)
+    post("/:id/reopen", PasswordRecoveryController, :reopen)
   end
 
   scope "/api", PaleeWeb do

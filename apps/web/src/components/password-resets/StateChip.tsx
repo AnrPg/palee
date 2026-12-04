@@ -12,9 +12,10 @@ const TONES: Record<PasswordResetRequest["state"], string> = {
   taken: "var(--dim)",
   link_sent: "var(--success)",
   expired: "var(--warning)",
+  closed: "var(--dim)",
 };
 
-/** The state a viewer sees a request in: new, theirs, someone else's, link out, expired. */
+/** The state a viewer sees a request in: new, theirs, someone else's, link out, expired, closed (ADR-1030). */
 export function StateChip({ request, now }: { request: PasswordResetRequest; now: number }) {
   const t = useTranslations("passwordResets");
   const locale = useLocale();
@@ -33,6 +34,8 @@ export function StateChip({ request, now }: { request: PasswordResetRequest; now
           : t("stateLinkSentPlain");
       case "expired":
         return t("stateExpired");
+      case "closed":
+        return t(`stateClosed_${request.closed?.outcome ?? "dismissed"}`);
     }
   })();
 

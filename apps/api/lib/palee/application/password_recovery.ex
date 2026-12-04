@@ -77,6 +77,10 @@ defmodule Palee.Application.PasswordRecovery do
   or an email that cannot go out (suppressed address, provider budget) files
   the ADR-187 handler request instead. A request over the limits sends
   nothing and is reported as an auth anomaly.
+
+  ADR-1030: an email the person gave but never confirmed also gets the
+  one-hour link (same limits), on top of the handler request, which shows
+  the handlers where the link went.
   """
   def request(identifier, opts \\ [])
 
@@ -85,9 +89,12 @@ defmodule Palee.Application.PasswordRecovery do
 
     case find(identifier) do
       %{} = person ->
-        if Keyword.get(opts, :cant_access_email, false) or not Identity.email_verified?(person),
-          do: file_handler_request(person, opts, now),
-          else: email_link(person, opts, now)
+        cond do
+          Keyword.get(opts, :cant_access_email, false) -> file_handler_request(person, opts, now)
+          Identity.email_verified?(person) -> email_link(person, opts, now)
+          has_email?(person) -> unverified_email_link(person, opts, now)
+          true -> file_handler_request(person, opts, now)
+        end
 
       nil ->
         :ok
@@ -133,7 +140,7 @@ defmodule Palee.Application.PasswordRecovery do
         Identity.find_by_id(done.user_id) || %{id: done.user_id, login_id: done.login_id}
 
       handler = done.handler_id && Identity.find_by_id(done.handler_id)
-      log(:completed, person, handler)
+      log(:completed, person, handler, %{request_id: done.request_id})
       notify_completed(done.user_id)
       if match?(%Identity.Account{}, person), do: notify_security(person)
       :ok
@@ -155,12 +162,8 @@ defmodule Palee.Application.PasswordRecovery do
            (is_binary(identifier) && find(identifier)) || {:error, :invalid_recovery_code},
          :ok <- Store.use_recovery_code(person.login_id, RecoveryCodes.hash(code), now),
          :ok <- Identity.reset_login_password(person.login_id, password) do
-      case Store.get_request_for_login(person.login_id) do
-        nil -> :ok
-        request -> Store.delete_request(request.id)
-      end
-
-      log(:recovery_code_used, person, nil)
+      request_id = close_open_request(person.login_id, person.id, now)
+      log(:recovery_code_used, person, nil, %{request_id: request_id})
       notify_completed(person.id)
       :ok = Palee.Application.RecoveryCodeNotices.code_used(person, now)
       :ok
@@ -191,28 +194,112 @@ defmodule Palee.Application.PasswordRecovery do
 
   # -- the handlers --------------------------------------------------------
 
-  @doc "The requests `viewer` can handle, each with the state they see it in."
+  @doc """
+  The open requests `viewer` can handle, each with the state they see it
+  in. ADR-1030: the ones they archived are left out (see `archived/2`).
+  """
   def inbox(%{id: viewer_id}, now \\ DateTime.utc_now()) do
     viewer_id
     |> Store.inbox()
+    |> Enum.reject(& &1.archived)
     |> Enum.map(&present(&1, viewer_id, now))
   end
 
-  @doc "Opens a request: claims it for `viewer` unless someone else holds it."
+  @doc "ADR-1030: the open requests `viewer` archived, newest first."
+  def archived(%{id: viewer_id}, now \\ DateTime.utc_now()) do
+    viewer_id
+    |> Store.inbox()
+    |> Enum.filter(& &1.archived)
+    |> Enum.map(&present(&1, viewer_id, now))
+  end
+
+  @doc """
+  ADR-1030: one request the viewer can handle, open, archived or closed
+  (the vendor's log opens any). The vendor also gets its log lines.
+  """
+  def get(%{id: viewer_id}, request_id, now \\ DateTime.utc_now()) do
+    with {:ok, entry} <- fetch_entry(viewer_id, request_id) do
+      presented = present(entry, viewer_id, now)
+
+      {:ok,
+       if("vendor" in entry.sources,
+         do: Map.put(presented, :history, Store.request_log(entry.request.id)),
+         else: presented
+       )}
+    end
+  end
+
+  @doc """
+  Opens a request: claims it for `viewer` unless someone else holds it.
+  ADR-1030: a request someone else holds is taken with `take_over/4`.
+  """
   def claim(%{id: viewer_id} = viewer, request_id, now \\ DateTime.utc_now()) do
     with {:ok, entry} <- fetch_entry(viewer_id, request_id),
          {:ok, _request} <-
-           Store.update_request_locked(request_id, fn request ->
-             if PasswordResetPolicy.can_claim?(request, viewer_id, entry.sources, now),
+           Store.update_request_locked(entry.request.id, fn request ->
+             if PasswordResetPolicy.can_claim?(request, viewer_id, now),
                do: {:ok, claim_changes(request, viewer_id, now)},
-               else: {:error, :claimed_by_other}
+               else: {:error, claim_refusal(request)}
            end) do
       unless entry.request.claimed_by_user_id == viewer_id and
                PasswordResetPolicy.claim_active?(entry.request, now) do
-        log(:claimed, entry.person, viewer)
+        log(:claimed, entry.person, viewer, %{request_id: entry.request.id})
       end
 
-      entry(viewer_id, request_id, now)
+      entry(viewer_id, entry.request.id, now)
+    end
+  end
+
+  @doc """
+  ADR-1030: `viewer` takes over a request someone else holds, at once (no
+  idle window, no waiting for a link to expire). The row is locked while
+  the holder changes, so two take-overs never both win and the previous
+  holder's next action is refused (`:claimed_by_other`). A link already
+  out keeps working until the new holder sends another.
+
+  `expected_holder_id`, when given, is the holder the viewer saw: if the
+  request changed hands since, nothing happens and `:holder_changed` says
+  so, so nobody takes it from someone they never saw. A request nobody
+  holds any more is simply claimed.
+  """
+  def take_over(%{id: viewer_id} = viewer, request_id, expected_holder_id \\ nil, now \\ nil) do
+    now = now || DateTime.utc_now()
+
+    with {:ok, entry} <- fetch_entry(viewer_id, request_id),
+         {:ok, updated} <-
+           Store.update_request_locked(entry.request.id, fn request ->
+             take_over_change(request, viewer_id, expected_holder_id, now)
+           end) do
+      if updated.taken_over_at == now and updated.claimed_by_user_id == viewer_id do
+        previous = person_ref(updated.taken_over_from_user_id, entry.claimer)
+
+        log(:taken_over, entry.person, viewer, %{
+          request_id: entry.request.id,
+          previous_handler_user_id: previous && previous.user_id,
+          previous_handler_handle: previous && previous.handle
+        })
+      else
+        log(:claimed, entry.person, viewer, %{request_id: entry.request.id})
+      end
+
+      entry(viewer_id, entry.request.id, now)
+    end
+  end
+
+  defp take_over_change(request, viewer_id, expected_holder_id, now) do
+    cond do
+      PasswordResetPolicy.closed?(request) ->
+        {:error, :request_closed}
+
+      is_binary(expected_holder_id) and request.claimed_by_user_id != expected_holder_id and
+          PasswordResetPolicy.held_by_other?(request, viewer_id, now) ->
+        {:error, :holder_changed}
+
+      PasswordResetPolicy.can_take_over?(request, viewer_id, now) ->
+        {:ok, PasswordResetPolicy.take_over_changes(request, viewer_id, now)}
+
+      true ->
+        {:ok, claim_changes(request, viewer_id, now)}
     end
   end
 
@@ -220,50 +307,58 @@ defmodule Palee.Application.PasswordRecovery do
   def release(%{id: viewer_id} = viewer, request_id, now \\ DateTime.utc_now()) do
     with {:ok, entry} <- fetch_entry(viewer_id, request_id),
          {:ok, _request} <-
-           Store.update_request_locked(request_id, fn request ->
-             if request.claimed_by_user_id == viewer_id and request.status == "open",
-               do: {:ok, %{claimed_by_user_id: nil, claimed_at: nil}},
-               else: {:error, :not_claimed}
+           Store.update_request_locked(entry.request.id, fn request ->
+             if request.claimed_by_user_id == viewer_id and request.status == "open" and
+                  not PasswordResetPolicy.closed?(request),
+                do:
+                  {:ok,
+                   %{
+                     claimed_by_user_id: nil,
+                     claimed_at: nil,
+                     taken_over_from_user_id: nil,
+                     taken_over_at: nil
+                   }},
+                else: {:error, :not_claimed}
            end) do
-      log(:released, entry.person, viewer)
-      entry(viewer_id, request_id, now)
+      log(:released, entry.person, viewer, %{request_id: entry.request.id})
+      entry(viewer_id, entry.request.id, now)
     end
   end
 
   @doc """
   Issues the one-time reset link. Returns the token once, with the email it
   must be sent to; the web app builds the link and the message around it.
+  ADR-1030: a new link replaces the one already out (only the newest hash
+  is kept), and remembers whose link it replaced.
   """
   def issue_link(%{id: viewer_id} = viewer, request_id, now \\ DateTime.utc_now()) do
     {token, hash} = PasswordResetPolicy.new_token()
-    expires_at = PasswordResetPolicy.link_expires_at(now)
 
     with {:ok, entry} <- fetch_entry(viewer_id, request_id),
-         {:ok, _request} <-
-           Store.update_request_locked(request_id, fn request ->
-             if PasswordResetPolicy.can_claim?(request, viewer_id, entry.sources, now) do
-               {:ok,
-                %{
-                  status: "link_issued",
-                  claimed_by_user_id: viewer_id,
-                  claimed_at: now,
-                  link_token_hash: hash,
-                  link_expires_at: expires_at,
-                  link_issued_by_user_id: viewer_id,
-                  link_issued_at: now
-                }}
-             else
-               {:error, :claimed_by_other}
-             end
+         {:ok, updated} <-
+           Store.update_request_locked(entry.request.id, fn request ->
+             if PasswordResetPolicy.can_claim?(request, viewer_id, now),
+               do: {:ok, PasswordResetPolicy.issue_changes(request, viewer_id, hash, now)},
+               else: {:error, claim_refusal(request)}
            end) do
-      log(:link_issued, entry.person, viewer)
+      replaced =
+        if updated.link_issue_count > 1,
+          do: person_ref(updated.previous_link_issued_by_user_id, entry.link_issuer)
+
+      log(:link_issued, entry.person, viewer, %{
+        request_id: entry.request.id,
+        previous_handler_user_id: replaced && replaced.user_id,
+        previous_handler_handle: replaced && replaced.handle
+      })
+
+      {:ok, fresh} = entry(viewer_id, entry.request.id, now)
 
       {:ok,
        %{
          token: token,
          email: entry.person.email,
-         expires_at: expires_at,
-         request: present(%{entry | request: Store.get_request(request_id)}, viewer_id, now)
+         expires_at: updated.link_expires_at,
+         request: fresh
        }}
     end
   end
@@ -271,24 +366,73 @@ defmodule Palee.Application.PasswordRecovery do
   @doc """
   Closes a request without a reset: `:rejected` when the handler could not
   confirm it was really the person, `:dismissed` to clear an expired one.
-  Either way it leaves every list.
+  ADR-1030: it leaves every list but stays stored, so the log still opens
+  it; its link stops working.
   """
   def close(%{id: viewer_id} = viewer, request_id, outcome, now \\ DateTime.utc_now())
       when outcome in [:rejected, :dismissed] do
     with {:ok, entry} <- fetch_entry(viewer_id, request_id),
-         true <-
-           PasswordResetPolicy.can_claim?(entry.request, viewer_id, entry.sources, now) ||
-             {:error, :claimed_by_other} do
-      :ok = Store.delete_request(request_id)
-      log(outcome, entry.person, viewer)
+         {:ok, _request} <-
+           Store.update_request_locked(entry.request.id, fn request ->
+             if PasswordResetPolicy.can_claim?(request, viewer_id, now),
+               do: {:ok, PasswordResetPolicy.close_changes(outcome, viewer_id, now)},
+               else: {:error, claim_refusal(request)}
+           end) do
+      log(outcome, entry.person, viewer, %{request_id: entry.request.id})
       :ok
     end
   end
 
-  @doc "Hides a request from the viewer's own list, for good."
-  def hide(%{id: viewer_id}, request_id) do
-    with {:ok, _entry} <- fetch_entry(viewer_id, request_id) do
-      Store.hide(request_id, viewer_id)
+  @doc """
+  ADR-1030: files a request in the viewer's own archive. It leaves their
+  list (nobody else's), stays in the log and can be reopened.
+  """
+  def archive(%{id: viewer_id} = viewer, request_id) do
+    with {:ok, entry} <- fetch_entry(viewer_id, request_id) do
+      case Store.archive(entry.request.id, viewer_id) do
+        :ok -> log(:archived, entry.person, viewer, %{request_id: entry.request.id})
+        :already -> :ok
+      end
+
+      :ok
+    end
+  end
+
+  @doc """
+  ADR-1030: makes a request active again for the viewer. An archived one
+  comes back to their list; a rejected or dismissed one opens again as
+  new, unless the person already has another open request. A completed
+  one cannot be reopened: the password was reset.
+  """
+  def reopen(%{id: viewer_id} = viewer, request_id, now \\ DateTime.utc_now()) do
+    with {:ok, entry} <- fetch_entry(viewer_id, request_id),
+         {:ok, changed?} <- reopen_closed(entry.request),
+         unarchived <- Store.unarchive(entry.request.id, viewer_id) do
+      if changed? or unarchived == :ok,
+        do: log(:reopened, entry.person, viewer, %{request_id: entry.request.id})
+
+      entry(viewer_id, entry.request.id, now)
+    end
+  end
+
+  defp reopen_closed(request) do
+    cond do
+      not PasswordResetPolicy.closed?(request) ->
+        {:ok, false}
+
+      not PasswordResetPolicy.can_reopen_closed?(request) ->
+        {:error, :cannot_reopen}
+
+      true ->
+        case Store.update_request_locked(request.id, fn locked ->
+               if PasswordResetPolicy.can_reopen_closed?(locked),
+                 do: {:ok, PasswordResetPolicy.reopen_changes()},
+                 else: {:error, :cannot_reopen}
+             end) do
+          {:ok, _request} -> {:ok, true}
+          {:error, %Ecto.Changeset{}} -> {:error, :already_open}
+          {:error, _reason} = error -> error
+        end
     end
   end
 
@@ -296,6 +440,38 @@ defmodule Palee.Application.PasswordRecovery do
   def log_entries, do: Store.list_log(@log_limit)
 
   # -- helpers -------------------------------------------------------------
+
+  defp has_email?(%{email: email}) when is_binary(email), do: String.trim(email) != ""
+  defp has_email?(_person), do: false
+
+  # ADR-1030: the link goes to the address the person gave, confirmed or
+  # not, and the handlers get the request as well, told where the link
+  # went. The email's own limits hold; over them only the handlers hear.
+  defp unverified_email_link(person, opts, now) do
+    request = file_handler_request(person, opts, now)
+
+    emailed? =
+      PasswordResetPolicy.email_allowed?(emails_sent(person.login_id), now) and
+        match?({:ok, _message}, Store.transaction(fn -> issue_and_enqueue(person, opts, now) end))
+
+    if emailed? do
+      request_id = mark_unverified_email(request, person.email, now)
+      log(:link_emailed_unverified, person, nil, %{request_id: request_id})
+    end
+
+    :ok
+  end
+
+  defp mark_unverified_email(%{id: id}, email, now) do
+    case Store.update_request_locked(id, fn _request ->
+           {:ok, %{unverified_email: email, unverified_email_link_at: now}}
+         end) do
+      {:ok, _request} -> id
+      {:error, _reason} -> nil
+    end
+  end
+
+  defp mark_unverified_email(_request, _email, _now), do: nil
 
   defp email_link(person, opts, now) do
     if PasswordResetPolicy.email_allowed?(emails_sent(person.login_id), now) do
@@ -357,29 +533,59 @@ defmodule Palee.Application.PasswordRecovery do
     end)
   end
 
+  # The login's open request (an existing one, or a new one), or nil when
+  # the client is over its daily cap.
   defp file_handler_request(person, opts, now) do
     key = Keyword.get(opts, :requester_key)
 
-    cond do
-      Store.get_request_for_login(person.login_id) ->
-        :ok
+    case Store.get_request_for_login(person.login_id) do
+      %{} = existing ->
+        existing
 
-      is_binary(key) and
-          not PasswordResetPolicy.handler_request_allowed?(
-            Store.count_requests_from(key, PasswordResetPolicy.window_start(now))
-          ) ->
-        throttled(person, "password_reset_handler_cap")
-
-      true ->
-        with {:ok, request} <-
-               Store.create_request(%{
-                 login_id: person.login_id,
-                 user_id: person.id,
-                 requester_key: key
-               }) do
-          log(:requested, person, nil)
-          notify_handlers(request, person, now)
+      nil ->
+        if is_binary(key) and
+             not PasswordResetPolicy.handler_request_allowed?(
+               Store.count_requests_from(key, PasswordResetPolicy.window_start(now))
+             ) do
+          throttled(person, "password_reset_handler_cap")
+          nil
+        else
+          create_handler_request(person, key, now)
         end
+    end
+  end
+
+  defp create_handler_request(person, key, now) do
+    case Store.create_request(%{
+           login_id: person.login_id,
+           user_id: person.id,
+           requester_key: key
+         }) do
+      {:ok, request} ->
+        log(:requested, person, nil, %{request_id: request.id})
+        notify_handlers(request, person, now)
+        request
+
+      # Another request of the login won the race: it is the open one.
+      {:error, _changeset} ->
+        Store.get_request_for_login(person.login_id)
+    end
+  end
+
+  # ADR-1030: a reset closes the login's open request as completed (it
+  # stays stored for the log). Returns its id, or nil.
+  defp close_open_request(login_id, closer_id, now) do
+    case Store.get_request_for_login(login_id) do
+      nil ->
+        nil
+
+      request ->
+        {:ok, _closed} =
+          Store.update_request_locked(request.id, fn _request ->
+            {:ok, PasswordResetPolicy.close_changes(:completed, closer_id, now)}
+          end)
+
+        request.id
     end
   end
 
@@ -393,12 +599,15 @@ defmodule Palee.Application.PasswordRecovery do
       {:ok, link} ->
         with :ok <- verify_address(link, now),
              :ok <- Identity.reset_login_password(link.login_id, password) do
-          case Store.get_request_for_login(link.login_id) do
-            nil -> :ok
-            request -> Store.delete_request(request.id)
-          end
+          request_id = close_open_request(link.login_id, link.user_id, now)
 
-          {:ok, %{login_id: link.login_id, user_id: link.user_id, handler_id: nil}}
+          {:ok,
+           %{
+             login_id: link.login_id,
+             user_id: link.user_id,
+             handler_id: nil,
+             request_id: request_id
+           }}
         end
 
       {:error, :used} ->
@@ -437,13 +646,17 @@ defmodule Palee.Application.PasswordRecovery do
             result
 
           true ->
-            :ok = Store.delete_request(request.id)
+            {:ok, _closed} =
+              Store.update_request_locked(request.id, fn _request ->
+                {:ok, PasswordResetPolicy.close_changes(:completed, request.user_id, now)}
+              end)
 
             {:ok,
              %{
                login_id: request.login_id,
                user_id: request.user_id,
-               handler_id: request.link_issued_by_user_id
+               handler_id: request.link_issued_by_user_id,
+               request_id: request.id
              }}
         end
     end
@@ -505,23 +718,61 @@ defmodule Palee.Application.PasswordRecovery do
   end
 
   defp claim_changes(request, viewer_id, now) do
-    changes = %{claimed_by_user_id: viewer_id, claimed_at: now}
+    changes =
+      if request.claimed_by_user_id == viewer_id,
+        do: %{claimed_at: now},
+        else: %{
+          claimed_by_user_id: viewer_id,
+          claimed_at: now,
+          taken_over_from_user_id: nil,
+          taken_over_at: nil
+        }
 
     if PasswordResetPolicy.expired?(request, now),
       do: Map.merge(changes, %{status: "open", link_token_hash: nil, link_expires_at: nil}),
       else: changes
   end
 
+  defp claim_refusal(request),
+    do: if(PasswordResetPolicy.closed?(request), do: :request_closed, else: :claimed_by_other)
+
+  # A person's id and handle: the entry's copy when it is the same person,
+  # else read again (the holder changed between the read and the lock).
+  defp person_ref(nil, _known), do: nil
+  defp person_ref(user_id, %{user_id: user_id} = known), do: known
+
+  defp person_ref(user_id, _known) do
+    case Identity.find_by_id(user_id) do
+      nil -> %{user_id: user_id, handle: nil}
+      user -> %{user_id: user.id, handle: user.handle}
+    end
+  end
+
   defp present(entry, viewer_id, now) do
     request = entry.request
+    closed? = PasswordResetPolicy.closed?(request)
 
     %{
       id: request.id,
       state: PasswordResetPolicy.state(request, viewer_id, now),
       person: entry.person,
       claimed_by:
-        if(PasswordResetPolicy.claim_active?(request, now) or request.status == "link_issued",
+        if(
+          not closed? and
+            (PasswordResetPolicy.claim_active?(request, now) or request.status == "link_issued"),
           do: entry.claimer
+        ),
+      handling: handling(entry, now),
+      can_take_over: PasswordResetPolicy.can_take_over?(request, viewer_id, now),
+      archived: entry.archived,
+      reopenable: entry.archived or PasswordResetPolicy.can_reopen_closed?(request),
+      unverified_email:
+        if(request.unverified_email_link_at,
+          do: %{email: request.unverified_email, sent_at: request.unverified_email_link_at}
+        ),
+      closed:
+        if(closed?,
+          do: %{outcome: request.closed_outcome, at: request.closed_at, by: entry.closed_by}
         ),
       sources: entry.sources,
       organizations: entry.organizations,
@@ -530,6 +781,36 @@ defmodule Palee.Application.PasswordRecovery do
       link_expires_at: request.link_expires_at
     }
   end
+
+  # ADR-1030: what the holder did, for the other handlers' notice.
+  defp handling(%{request: request} = entry, now) do
+    case PasswordResetPolicy.handling_stage(request, now) do
+      nil ->
+        nil
+
+      stage ->
+        %{
+          stage: stage,
+          by: entry.claimer,
+          at: handling_at(stage, request),
+          previous:
+            case stage do
+              :taken_over -> entry.taken_over_from
+              :link_regenerated -> entry.previous_link_issuer
+              _other -> nil
+            end,
+          link_issued_by: if(request.status == "link_issued", do: entry.link_issuer),
+          link_expires_at: if(request.status == "link_issued", do: request.link_expires_at)
+        }
+    end
+  end
+
+  defp handling_at(:taken_over, request), do: request.taken_over_at
+
+  defp handling_at(stage, request) when stage in [:link_sent, :link_regenerated],
+    do: request.link_issued_at
+
+  defp handling_at(:opened, request), do: request.claimed_at
 
   defp notify_handlers(request, person, _now) do
     payload = %{
@@ -551,15 +832,17 @@ defmodule Palee.Application.PasswordRecovery do
   defp notify_completed(user_id),
     do: Notifications.dispatch_event(:password_reset_completed, %{user_id: user_id})
 
-  defp log(event, person, handler) do
-    Store.log(%{
+  defp log(event, person, handler, extra \\ %{}) do
+    %{
       event: Atom.to_string(event),
       login_id: Map.get(person, :login_id),
       user_id: Map.get(person, :id) || Map.get(person, :user_id),
       handle: Map.get(person, :handle),
       handler_user_id: handler && handler.id,
       handler_handle: handler && Map.get(handler, :handle)
-    })
+    }
+    |> Map.merge(extra)
+    |> Store.log()
   rescue
     error -> Logger.error("password reset log failed: #{Exception.message(error)}")
   end
