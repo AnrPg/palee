@@ -7047,7 +7047,15 @@
     "whereBoxPage": "Op de pagina van {club}",
     "whereBoxFollowersFeed": "In de Feed van wie de box volgt",
     "whereAroundPublished": "In In de buurt, zolang de boxpagina gepubliceerd is",
-    "composePrompt": "Schrijf iets in de club…"
+    "composePrompt": "Schrijf iets in de club…",
+    "focusWholeClub": "De hele club «{club}»",
+    "focusGone": "Dit bericht is niet meer beschikbaar. Het is verwijderd, je tag is weg of er zijn 30 dagen voorbij.",
+    "guestNotice": "Je bent getagd in dit bericht. Je ziet het 30 dagen en kunt hier reageren.",
+    "guestEvents": "Open events",
+    "guestJoin": "Word lid",
+    "anonymousMember": "Clublid",
+    "guestMentionsLabel": "Tags naar mensen buiten de club",
+    "guestMentionsHint": "Wie getagd wordt, ziet 30 dagen alleen dat bericht, met de kaart van de club."
   },
   "Filters": {
     "filtersCount": "{count, plural, =0 {Filters} other {Filters (#)}}",
@@ -7630,7 +7638,12 @@
     "cardBox": "Box: {name}",
     "joinCoach": "Maak hem je coach",
     "coachBadgeIndependent": "Onafhankelijke coach",
-    "coachBadgeAt": "Coach bij {box}"
+    "coachBadgeAt": "Coach bij {box}",
+    "postFilter": "Berichten filteren",
+    "postFilter_all": "Alle",
+    "postFilter_mine": "Van mij",
+    "postFilter_mentions": "Noemen mij",
+    "personPostsEmptyMentions": "Nog geen berichten die hen noemen."
   },
   "BoxPage": {
     "allWeek": "Hele week",
@@ -23142,5 +23155,25 @@
     "kind_coach": "Onafhankelijke coach",
     "classToday": "Vandaag",
     "classTomorrow": "Morgen"
+  },
+  "PlatformMentionLimits": {
+    "title": "Limieten voor tags",
+    "intro": "Wijzigingen gelden meteen voor iedereen, zonder release.",
+    "back": "Terug",
+    "save": "Opslaan",
+    "saving": "Opslaan…",
+    "saved": "Opgeslagen.",
+    "max_per_text": {
+      "label": "Tags per bericht of reactie",
+      "hint": "Van {min} tot {max}."
+    },
+    "all_daily_limit": {
+      "label": "@all per persoon per dag",
+      "hint": "Van {min} tot {max}. 0 zet @all uit."
+    },
+    "hourly_notifications": {
+      "label": "Tag-meldingen per persoon per uur",
+      "hint": "Van {min} tot {max}. Daarna worden ze samengevoegd."
+    }
   }
 }

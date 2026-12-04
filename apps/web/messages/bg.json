@@ -7047,7 +7047,15 @@
     "whereBoxPage": "На страницата на {club}",
     "whereBoxFollowersFeed": "В Лентата на последователите на бокса",
     "whereAroundPublished": "В Около мен, докато страницата на бокса е публикувана",
-    "composePrompt": "Напиши нещо в клуба…"
+    "composePrompt": "Напиши нещо в клуба…",
+    "focusWholeClub": "Целият клуб «{club}»",
+    "focusGone": "Тази публикация вече не е достъпна. Изтрита е, отметката ти е махната или са минали 30 дни.",
+    "guestNotice": "Отбелязаха те в тази публикация. Виждаш я 30 дни и можеш да отговориш тук.",
+    "guestEvents": "Отворени събития",
+    "guestJoin": "Стани член",
+    "anonymousMember": "Член на клуба",
+    "guestMentionsLabel": "Отметки на хора извън клуба",
+    "guestMentionsHint": "Отбелязаният вижда само тази публикация 30 дни, с картата на клуба."
   },
   "Filters": {
     "filtersCount": "{count, plural, =0 {Филтри} other {Филтри (#)}}",
@@ -7630,7 +7638,12 @@
     "cardBox": "Бокс: {name}",
     "joinCoach": "Направи го свой coach",
     "coachBadgeIndependent": "Независим coach",
-    "coachBadgeAt": "Coach в {box}"
+    "coachBadgeAt": "Coach в {box}",
+    "postFilter": "Филтър на публикациите",
+    "postFilter_all": "Всички",
+    "postFilter_mine": "Мои",
+    "postFilter_mentions": "Споменават ме",
+    "personPostsEmptyMentions": "Още няма публикации със споменаване."
   },
   "BoxPage": {
     "allWeek": "Цялата седмица",
@@ -23142,5 +23155,25 @@
     "kind_coach": "Независим коуч",
     "classToday": "Днес",
     "classTomorrow": "Утре"
+  },
+  "PlatformMentionLimits": {
+    "title": "Лимити за отметки",
+    "intro": "Промените важат веднага за всички, без нова версия.",
+    "back": "Назад",
+    "save": "Запази",
+    "saving": "Запазване…",
+    "saved": "Запазено.",
+    "max_per_text": {
+      "label": "Отметки на публикация или коментар",
+      "hint": "От {min} до {max}."
+    },
+    "all_daily_limit": {
+      "label": "@all на човек на ден",
+      "hint": "От {min} до {max}. 0 изключва @all."
+    },
+    "hourly_notifications": {
+      "label": "Известия за отметки на човек на час",
+      "hint": "От {min} до {max}. След това се събират в едно."
+    }
   }
 }

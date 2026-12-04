@@ -48,6 +48,33 @@ defmodule Palee.Infrastructure.Mentions.EctoMentionStore do
   end
 
   @impl true
+  def tags_of_since(user_id, kinds, since) do
+    Mention
+    |> where([m], m.target_id == ^user_id and is_nil(m.removed_at))
+    |> where([m], m.source_kind in ^kinds and not is_nil(m.organization_id))
+    |> where([m], m.inserted_at >= ^since)
+    |> select([m], %{
+      source_kind: m.source_kind,
+      source_id: m.source_id,
+      organization_id: m.organization_id
+    })
+    |> Repo.all()
+  end
+
+  @impl true
+  def tagged_posts(person_id, before, limit) do
+    %{rows: rows} =
+      Repo.query!(
+        "SELECT source_kind, source_id, tagged_at FROM palee_person_tagged_posts($1, $2, $3)",
+        [Ecto.UUID.dump!(person_id), before, limit]
+      )
+
+    Enum.map(rows, fn [kind, id, at] ->
+      %{source_kind: kind, source_id: Ecto.UUID.load!(id), tagged_at: at}
+    end)
+  end
+
+  @impl true
   def untag(mention_id) do
     case Repo.query!("SELECT source_kind, source_id, organization_id FROM palee_untag_me($1)", [
            Ecto.UUID.dump!(mention_id)

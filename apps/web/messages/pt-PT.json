@@ -7047,7 +7047,15 @@
     "whereBoxPage": "Na página de {club}",
     "whereBoxFollowersFeed": "No Feed de quem segue a box",
     "whereAroundPublished": "No Perto de mim, enquanto a página da box estiver publicada",
-    "composePrompt": "Escreve algo no clube…"
+    "composePrompt": "Escreve algo no clube…",
+    "focusWholeClub": "Todo o club «{club}»",
+    "focusGone": "Esta publicação já não está disponível. Foi apagada, a tua identificação removida ou passaram 30 dias.",
+    "guestNotice": "Foste identificado nesta publicação. Vês durante 30 dias e podes responder aqui.",
+    "guestEvents": "Eventos abertos",
+    "guestJoin": "Torna-te membro",
+    "anonymousMember": "Membro do club",
+    "guestMentionsLabel": "Identificar pessoas fora do club",
+    "guestMentionsHint": "Quem for identificado vê só essa publicação durante 30 dias, com o cartão do club."
   },
   "Filters": {
     "filtersCount": "{count, plural, =0 {Filtros} other {Filtros (#)}}",
@@ -7630,7 +7638,12 @@
     "cardBox": "Box: {name}",
     "joinCoach": "Torna-o o teu coach",
     "coachBadgeIndependent": "Coach independente",
-    "coachBadgeAt": "Coach no {box}"
+    "coachBadgeAt": "Coach no {box}",
+    "postFilter": "Filtrar publicações",
+    "postFilter_all": "Todas",
+    "postFilter_mine": "Minhas",
+    "postFilter_mentions": "Mencionam-me",
+    "personPostsEmptyMentions": "Ainda não há publicações que o mencionem."
   },
   "BoxPage": {
     "allWeek": "Semana toda",
@@ -23142,5 +23155,25 @@
     "kind_coach": "Coach independente",
     "classToday": "Hoje",
     "classTomorrow": "Amanhã"
+  },
+  "PlatformMentionLimits": {
+    "title": "Limites de identificações",
+    "intro": "As alterações aplicam-se a todos de imediato, sem nova versão.",
+    "back": "Voltar",
+    "save": "Guardar",
+    "saving": "A guardar…",
+    "saved": "Guardado.",
+    "max_per_text": {
+      "label": "Identificações por publicação ou comentário",
+      "hint": "De {min} a {max}."
+    },
+    "all_daily_limit": {
+      "label": "@all por pessoa por dia",
+      "hint": "De {min} a {max}. 0 desliga o @all."
+    },
+    "hourly_notifications": {
+      "label": "Notificações de identificação por pessoa por hora",
+      "hint": "De {min} a {max}. Depois juntam-se numa só."
+    }
   }
 }

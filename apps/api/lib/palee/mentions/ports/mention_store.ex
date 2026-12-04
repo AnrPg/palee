@@ -18,6 +18,18 @@ defmodule Palee.Mentions.Ports.MentionStore do
   @callback mine_in_source(user_id :: id(), source_kind :: String.t(), source_id :: id()) ::
               [id()]
 
+  @doc """
+  ADR-1040 guest view: the person's own active tags in box texts of `kinds`
+  written since `since` (`source_kind`, `source_id`, `organization_id`).
+  """
+  @callback tags_of_since(user_id :: id(), kinds :: [String.t()], since :: DateTime.t()) :: [
+              map()
+            ]
+
+  @doc "«Με αναφέρουν»: the club and profile posts `person_id` is tagged in, newest tag first."
+  @callback tagged_posts(person_id :: id(), before :: DateTime.t() | nil, limit :: pos_integer()) ::
+              [%{source_kind: String.t(), source_id: id(), tagged_at: DateTime.t()}]
+
   @doc "Marks the session person's own row removed; the text it is in, or nil."
   @callback untag(mention_id :: id()) :: map() | nil
 

@@ -54,6 +54,13 @@ defmodule Palee.Mentions do
   def mine_in_source(user_id, kind, source_id),
     do: run(%{user_id: user_id}, fn -> store().mine_in_source(user_id, kind, source_id) end)
 
+  @doc "The person's own active tags in box texts of `kinds` since `since` (guest view)."
+  def tags_of_since(user_id, kinds, since),
+    do: run(%{user_id: user_id}, fn -> store().tags_of_since(user_id, kinds, since) end)
+
+  @doc "«Με αναφέρουν»: ids of the club and profile posts a person is tagged in."
+  def tagged_posts(person_id, before, limit), do: store().tagged_posts(person_id, before, limit)
+
   @doc "«Αφαίρεση tag» in the tagged person's own session; the text it was in, or nil."
   def untag(user_id, mention_id),
     do: run(%{user_id: user_id}, fn -> store().untag(mention_id) end)

@@ -7,7 +7,7 @@ defmodule Palee.Application.SocialProfile do
   only those with photos or a video (ADR-231, the «Πολυμέσα» grid).
   """
 
-  alias Palee.Application.{Mentions, PostPresenter}
+  alias Palee.Application.{CommunityPosts, Mentions, PostPresenter}
   alias Palee.{Community, Gamification, Identity, Organizations, Places}
   alias Palee.Community.Domain.ProfileTabs
 
@@ -330,7 +330,80 @@ defmodule Palee.Application.SocialProfile do
     do: Community.follow_status(context, "user", person_id) == "active"
 
   @doc "The person's profile posts the viewer may read, newest first."
-  def posts(context, person_id, params), do: page(context, person_id, params, @page, false)
+  def posts(context, person_id, params) do
+    case params[:filter] || params["filter"] do
+      "mine" -> page(context, person_id, params, @page, false)
+      "mentions" -> tagged_page(context, person_id, params, false)
+      _all -> tagged_page(context, person_id, params, true)
+    end
+  end
+
+  # ADR-1040 «Όλα · Δικά μου · Με αναφέρουν»: the posts the person is tagged
+  # in (club and profile posts), each only if the viewer may already read it;
+  # «Όλα» mixes them with the person's own posts, newest first.
+  defp tagged_page(%{user_id: viewer_id} = context, person_id, params, with_own?) do
+    with {:ok, person} <- find(person_id, viewer_id),
+         {:ok, before} <- Community.decode_feed_cursor(params[:cursor] || params["cursor"]) do
+      before_at = before && elem(before, 0)
+      tags = Palee.Mentions.tagged_posts(person.id, before_at, @page + 1)
+
+      tagged =
+        (tagged_club_posts(context, tags) ++ tagged_profile_posts(context, tags, viewer_id))
+        |> Enum.filter(&older?(&1, before))
+
+      own =
+        if with_own? do
+          context
+          |> Community.list_profile_posts(%{
+            author_ids: [person.id],
+            viewer_id: viewer_id,
+            media_only: false,
+            before: before,
+            limit: @page + 1
+          })
+          |> PostPresenter.profile_posts(viewer_id)
+        else
+          []
+        end
+
+      sorted =
+        (own ++ tagged)
+        |> Enum.uniq_by(& &1.id)
+        |> Community.sort_posts()
+
+      {page, rest} = Enum.split(sorted, @page)
+
+      {:ok,
+       %{
+         posts: page,
+         next_cursor:
+           if((rest != [] or length(tags) > @page) and page != [],
+             do: Community.encode_feed_cursor(List.last(page))
+           )
+       }}
+    end
+  end
+
+  defp older?(_post, nil), do: true
+
+  defp older?(post, {at, id}) do
+    case DateTime.compare(post.inserted_at, at) do
+      :lt -> true
+      :eq -> post.id < id
+      :gt -> false
+    end
+  end
+
+  defp tagged_club_posts(context, tags) do
+    ids = for %{source_kind: "club_post", source_id: id} <- tags, do: id
+    if ids == [], do: [], else: CommunityPosts.readable(context, ids)
+  end
+
+  defp tagged_profile_posts(context, tags, viewer_id) do
+    for %{source_kind: "profile_post", source_id: id} <- tags,
+        {:ok, post} <- [Community.fetch_profile_post(context, id)],
+        do: hd(PostPresenter.profile_posts([post], viewer_id))
+  end
 
   @doc """
   ADR-231: the posts behind the profile's «Πολυμέσα» grid, those with photos

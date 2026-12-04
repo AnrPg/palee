@@ -954,6 +954,7 @@ defmodule PaleeWeb.Router do
 
     get("/wod-today", CommunityController, :wod_today)
     put("/clubs/:id/notify-level", CommunityController, :set_notify_level)
+    put("/clubs/:id/guest-mentions", CommunityController, :set_guest_mentions)
     post("/channels/:id/membership", CommunityController, :join_channel)
     delete("/channels/:id/membership", CommunityController, :leave_channel)
     post("/posts", CommunityPostController, :create)
@@ -2654,6 +2655,9 @@ defmodule PaleeWeb.Router do
     get("/weekly-themes/templates", PlatformWeeklyThemeController, :templates)
     put("/weekly-themes", PlatformWeeklyThemeController, :upsert)
     delete("/weekly-themes/:id", PlatformWeeklyThemeController, :delete)
+    # ADR-1040: the @mention limits.
+    get("/mention-limits", PlatformMentionLimitsController, :show)
+    put("/mention-limits", PlatformMentionLimitsController, :update)
   end
 
   scope "/api/me", PaleeWeb do
@@ -2864,6 +2868,7 @@ defmodule PaleeWeb.Router do
     put("/me/open-clubs/:id/notify-level", OpenClubController, :set_notify_level)
     post("/me/community/reports", OpenClubController, :report)
     post("/me/community/posts", ClubPostController, :create)
+    get("/me/community/posts/:id", ClubPostController, :show)
     delete("/me/community/posts/:id", ClubPostController, :delete)
     put("/me/community/posts/:id/hidden", ClubPostController, :hide)
     put("/me/community/posts/:id/pinned", ClubPostController, :pin)
@@ -2922,6 +2927,7 @@ defmodule PaleeWeb.Router do
     post("/me/conversations/:id/decline", PersonConversationController, :decline)
     get("/me/post-attachments/:type/:id", PostAttachmentController, :show)
     post("/profile-posts", ProfilePostController, :create)
+    get("/profile-posts/:id", ProfilePostController, :show)
     delete("/profile-posts/:id", ProfilePostController, :delete)
     put("/profile-posts/:id/kudos", ProfilePostController, :kudos)
     get("/profile-posts/:id/comments", ProfilePostController, :comments)

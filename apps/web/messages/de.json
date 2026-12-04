@@ -7047,7 +7047,15 @@
     "whereBoxPage": "Auf der Seite von {club}",
     "whereBoxFollowersFeed": "Im Feed der Follower der Box",
     "whereAroundPublished": "In „In der Nähe“, solange die Box-Seite veröffentlicht ist",
-    "composePrompt": "Schreib etwas in den Club…"
+    "composePrompt": "Schreib etwas in den Club…",
+    "focusWholeClub": "Der ganze Club «{club}»",
+    "focusGone": "Dieser Beitrag ist nicht mehr verfügbar. Er wurde gelöscht, deine Markierung entfernt oder 30 Tage sind vorbei.",
+    "guestNotice": "Du wurdest in diesem Beitrag markiert. Du siehst ihn 30 Tage lang und kannst hier antworten.",
+    "guestEvents": "Offene Events",
+    "guestJoin": "Mitglied werden",
+    "anonymousMember": "Club-Mitglied",
+    "guestMentionsLabel": "Markierungen von Personen außerhalb des Clubs",
+    "guestMentionsHint": "Wer markiert wird, sieht 30 Tage lang nur diesen Beitrag, mit der Karte des Clubs."
   },
   "Filters": {
     "filtersCount": "{count, plural, =0 {Filter} other {Filter (#)}}",
@@ -7630,7 +7638,12 @@
     "cardBox": "Box: {name}",
     "joinCoach": "Mach ihn zu deinem Coach",
     "coachBadgeIndependent": "Unabhängiger Coach",
-    "coachBadgeAt": "Coach bei {box}"
+    "coachBadgeAt": "Coach bei {box}",
+    "postFilter": "Beiträge filtern",
+    "postFilter_all": "Alle",
+    "postFilter_mine": "Meine",
+    "postFilter_mentions": "Erwähnen mich",
+    "personPostsEmptyMentions": "Noch keine Beiträge mit Erwähnung."
   },
   "BoxPage": {
     "allWeek": "Ganze Woche",
@@ -23142,5 +23155,25 @@
     "kind_coach": "Unabhängiger Coach",
     "classToday": "Heute",
     "classTomorrow": "Morgen"
+  },
+  "PlatformMentionLimits": {
+    "title": "Limits für Markierungen",
+    "intro": "Änderungen gelten sofort für alle, ohne Release.",
+    "back": "Zurück",
+    "save": "Speichern",
+    "saving": "Speichern…",
+    "saved": "Gespeichert.",
+    "max_per_text": {
+      "label": "Markierungen pro Beitrag oder Kommentar",
+      "hint": "Von {min} bis {max}."
+    },
+    "all_daily_limit": {
+      "label": "@all pro Person und Tag",
+      "hint": "Von {min} bis {max}. 0 schaltet @all aus."
+    },
+    "hourly_notifications": {
+      "label": "Markierungs-Benachrichtigungen pro Person und Stunde",
+      "hint": "Von {min} bis {max}. Danach werden sie zusammengefasst."
+    }
   }
 }

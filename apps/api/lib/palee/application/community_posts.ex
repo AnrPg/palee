@@ -28,7 +28,7 @@ defmodule Palee.Application.CommunityPosts do
   }
 
   alias Palee.Application.Shop.ProductCards
-  alias Palee.Community
+  alias Palee.{Community, Organizations}
 
   def create(%{user_id: user_id} = context, params) do
     audience = param(params, :audience)
@@ -123,22 +123,119 @@ defmodule Palee.Application.CommunityPosts do
     end
   end
 
-  def comments(%{user_id: user_id} = context, post_id) do
-    with {:ok, club, channel, post} <- load(context, post_id) do
-      hidden_for_me = MapSet.new(Community.reported_ids(context, user_id, "comment"))
-      moderator? = Community.can_moderate?(role(club, channel))
+  @guest_days 30
 
-      shown =
-        context
-        |> Community.list_comments(post.id)
-        |> Enum.reject(&MapSet.member?(hidden_for_me, &1.id))
-        |> Enum.filter(&(is_nil(&1.hidden_at) or moderator? or &1.author_id == user_id))
+  @doc """
+  ADR-1040 «Με αναφέρουν»: of these club posts, those the viewer reads in the
+  feed (their clubs, visible to them), as the feed presents them.
+  """
+  def readable(context, post_ids) do
+    with {:ok, clubs} <- ClubScope.reachable(context) do
+      posts =
+        Enum.flat_map(post_ids, fn id ->
+          with {:ok, post} <- Community.find_post(context, id),
+               {:ok, club, channel} <- ClubScope.find_channel(clubs, post.channel_id),
+               true <- visible?(post, club, channel, context.user_id) do
+            [post]
+          else
+            _no -> []
+          end
+        end)
 
-      {:ok, PostPresenter.comments(shown, club, user_id, moderator?)}
+      posts
+      |> PostPresenter.posts(clubs, context.user_id)
+      |> ProductCards.attach(clubs |> Enum.map(& &1.organization_id) |> Enum.uniq())
+    else
+      _error -> []
     end
   end
 
-  def comment(%{user_id: user_id} = context, post_id, body) do
+  @doc """
+  One club post (a notification's `?post=`). Someone in the club reads it as
+  in the feed; someone tagged in it (or in one of its comments) from outside
+  the club reads that one post for #{@guest_days} days as its guest
+  (ADR-1040 §2.4), with the club's card, unless the club turned that off.
+  """
+  def show(context, post_id) do
+    case load(context, post_id) do
+      {:ok, club, _channel, post} ->
+        with {:ok, presented} <- reload(context, club, post.id),
+             do: {:ok, %{post: presented, guest: false, club: nil}}
+
+      {:error, _reason} = error ->
+        case guest_load(context, post_id) do
+          {:ok, club, post, _scope} ->
+            face = club_face(club)
+
+            {:ok,
+             %{
+               post: PostPresenter.guest_post(post, face, context.user_id),
+               guest: true,
+               club: guest_card(club, face)
+             }}
+
+          _none ->
+            error
+        end
+    end
+  end
+
+  def comments(%{user_id: user_id} = context, post_id) do
+    case load(context, post_id) do
+      {:ok, club, channel, post} ->
+        member_comments(context, user_id, club, channel, post)
+
+      {:error, _reason} = error ->
+        case guest_load(context, post_id) do
+          {:ok, _club, post, scope} ->
+            {:ok, PostPresenter.guest_comments(Community.list_comments(scope, post.id), user_id)}
+
+          _none ->
+            error
+        end
+    end
+  end
+
+  defp member_comments(context, user_id, club, channel, post) do
+    hidden_for_me = MapSet.new(Community.reported_ids(context, user_id, "comment"))
+    moderator? = Community.can_moderate?(role(club, channel))
+
+    shown =
+      context
+      |> Community.list_comments(post.id)
+      |> Enum.reject(&MapSet.member?(hidden_for_me, &1.id))
+      |> Enum.filter(&(is_nil(&1.hidden_at) or moderator? or &1.author_id == user_id))
+
+    {:ok, PostPresenter.comments(shown, club, user_id, moderator?)}
+  end
+
+  def comment(context, post_id, body) do
+    case load(context, post_id) do
+      {:ok, _club, _channel, _post} -> member_comment(context, post_id, body)
+      {:error, _reason} = error -> guest_comment(context, post_id, body, error)
+    end
+  end
+
+  # A guest replies only under the post they were tagged in.
+  defp guest_comment(%{user_id: user_id} = context, post_id, body, error) do
+    case guest_load(context, post_id) do
+      {:ok, club, post, scope} ->
+        opts = [organization_id: club.organization_id, place: club.name]
+
+        with {:ok, mentions} <- Mentions.prepare(scope, "club_comment", nil, body, opts),
+             {:ok, comment} <- Community.add_comment(scope, post, body) do
+          :ok = Mentions.commit(scope, put_url(mentions, club, post.id), comment.id)
+          announce(club, "post_updated", post)
+          [presented] = PostPresenter.guest_comments([comment], user_id)
+          {:ok, presented}
+        end
+
+      _none ->
+        error
+    end
+  end
+
+  defp member_comment(%{user_id: user_id} = context, post_id, body) do
     with {:ok, club, channel, post} <- load(context, post_id),
          :ok <- can_comment(channel),
          write = write(club, context),
@@ -202,6 +299,74 @@ defmodule Palee.Application.CommunityPosts do
     end
   end
 
+  # ADR-1040 §2.4: the post, read in its box's scope, when the person holds an
+  # active tag in it or in one of its comments from the last 30 days and its
+  # club still lets people outside it be tagged.
+  defp guest_load(%{user_id: user_id}, post_id) do
+    since = DateTime.add(DateTime.utc_now(), -@guest_days * 86_400)
+
+    with {:ok, post_id} <- Ecto.UUID.cast(post_id) do
+      user_id
+      |> Mentions.guest_tags(since)
+      |> Enum.find_value({:error, :not_found}, fn tag ->
+        scope = %{organization_id: tag.organization_id, user_id: user_id}
+
+        with true <- grants?(scope, tag, post_id),
+             {:ok, post} <- Community.find_post(scope, post_id),
+             true <- is_nil(post.hidden_at),
+             %{guest_mentions: true, archived_at: nil} = club <-
+               Community.get_club(scope, post.club_id) do
+          {:ok, club, post, scope}
+        else
+          _no -> nil
+        end
+      end)
+    end
+  end
+
+  defp grants?(_scope, %{source_kind: "club_post", source_id: id}, id), do: true
+
+  defp grants?(scope, %{source_kind: "club_comment", source_id: comment_id}, post_id),
+    do: match?(%{post_id: ^post_id}, Community.get_comment(scope, comment_id))
+
+  defp grants?(_scope, _tag, _post_id), do: false
+
+  # What the guest sees of the club: its name and its box (logo, page).
+  defp club_face(club) do
+    box = club.organization_id |> List.wrap() |> Organizations.public_boxes() |> List.first()
+
+    %{
+      id: club.id,
+      kind: club.kind,
+      name: club.name || (box && box.name),
+      organization_slug: box && box.slug,
+      logo_url: box && box.logo_url,
+      primary_color: box && box.primary_color
+    }
+  end
+
+  # The club card under the post: what the club already shows publicly.
+  defp guest_card(club, face) do
+    box = club.organization_id |> List.wrap() |> Organizations.public_boxes() |> List.first()
+
+    %{
+      id: club.id,
+      kind: club.kind,
+      name: face.name,
+      description: club.description,
+      join_policy: club.join_policy,
+      box:
+        box &&
+          %{
+            organization_id: box.organization_id,
+            slug: box.slug,
+            name: box.name,
+            logo_url: box.logo_url,
+            provider_kind: box.provider_kind && to_string(box.provider_kind)
+          }
+    }
+  end
+
   # Whoever cannot write in a proposed or archived group cannot comment there either.
   defp can_comment(%{kind: "member_group", can_post: false}),
     do: {:error, :cannot_post_in_channel}
@@ -227,7 +392,11 @@ defmodule Palee.Application.CommunityPosts do
       place: club.name,
       may_all?: Community.can_moderate?(role(club, channel)),
       may_class?: Mentions.class_rule(club.organization_id, user_id),
-      expand: Mentions.group_expander(club.organization_id, all)
+      expand: Mentions.group_expander(club.organization_id, all),
+      insiders:
+        if(Map.get(club, :guest_mentions, true) == false,
+          do: fn -> ClubMembers.member_ids(context, club) end
+        )
     ]
   end
 

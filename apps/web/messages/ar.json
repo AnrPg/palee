@@ -7047,7 +7047,15 @@
     "whereBoxPage": "في صفحة {club}",
     "whereBoxFollowersFeed": "في موجز متابعي البوكس",
     "whereAroundPublished": "في «حولي»، ما دامت صفحة البوكس منشورة",
-    "composePrompt": "اكتب شيئًا في النادي…"
+    "composePrompt": "اكتب شيئًا في النادي…",
+    "focusWholeClub": "النادي كله «{club}»",
+    "focusGone": "هذا المنشور لم يعد متاحًا. ربما حُذف أو أُزيلت إشارتك أو مرّت 30 يومًا.",
+    "guestNotice": "تمت الإشارة إليك في هذا المنشور. تراه لمدة 30 يومًا ويمكنك الرد هنا.",
+    "guestEvents": "فعاليات مفتوحة",
+    "guestJoin": "انضم",
+    "anonymousMember": "عضو في النادي",
+    "guestMentionsLabel": "الإشارة إلى أشخاص من خارج النادي",
+    "guestMentionsHint": "من تتم الإشارة إليه يرى ذلك المنشور فقط لمدة 30 يومًا، مع بطاقة النادي."
   },
   "Filters": {
     "filtersCount": "{count, plural, =0 {عوامل التصفية} other {عوامل التصفية (#)}}",
@@ -7630,7 +7638,12 @@
     "cardBox": "الصالة: {name}",
     "joinCoach": "اجعله مدربك",
     "coachBadgeIndependent": "مدرب مستقل",
-    "coachBadgeAt": "مدرب في {box}"
+    "coachBadgeAt": "مدرب في {box}",
+    "postFilter": "تصفية المنشورات",
+    "postFilter_all": "الكل",
+    "postFilter_mine": "منشوراتي",
+    "postFilter_mentions": "تشير إليّ",
+    "personPostsEmptyMentions": "لا توجد منشورات تشير إليه بعد."
   },
   "BoxPage": {
     "allWeek": "الأسبوع كاملًا",
@@ -23142,5 +23155,25 @@
     "kind_coach": "مدرب مستقل",
     "classToday": "اليوم",
     "classTomorrow": "غدًا"
+  },
+  "PlatformMentionLimits": {
+    "title": "حدود الإشارات",
+    "intro": "تسري التغييرات على الجميع فورًا، دون إصدار جديد.",
+    "back": "رجوع",
+    "save": "حفظ",
+    "saving": "جارٍ الحفظ…",
+    "saved": "تم الحفظ.",
+    "max_per_text": {
+      "label": "الإشارات لكل منشور أو تعليق",
+      "hint": "من {min} إلى {max}."
+    },
+    "all_daily_limit": {
+      "label": "@all لكل شخص في اليوم",
+      "hint": "من {min} إلى {max}. القيمة 0 توقف @all."
+    },
+    "hourly_notifications": {
+      "label": "إشعارات الإشارة لكل شخص في الساعة",
+      "hint": "من {min} إلى {max}. بعدها تُجمع في إشعار واحد."
+    }
   }
 }

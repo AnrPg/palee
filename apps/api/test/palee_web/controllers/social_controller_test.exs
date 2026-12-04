@@ -275,6 +275,35 @@ defmodule Palee.Web.SocialControllerTest do
   end
 
   describe "people" do
+    test "ADR-1040: «Όλα · Δικά μου · Με αναφέρουν» on a profile's posts", ctx do
+      %{as: as, member: author, outsider: tagged, stranger: stranger} = ctx
+
+      for body <- ["Δικό μου", "Ευχαριστώ @[u:#{tagged.id}]"] do
+        assert as.(author)
+               |> send_json(:post, "/api/profile-posts", %{audience: "public", body: body})
+               |> json_response(201)
+      end
+
+      assert as.(tagged)
+             |> send_json(:post, "/api/profile-posts", %{audience: "public", body: "Το δικό του"})
+             |> json_response(201)
+
+      bodies = fn filter ->
+        %{"posts" => posts} =
+          as.(stranger)
+          |> get("/api/people/#{tagged.id}/posts", %{filter: filter})
+          |> json_response(200)
+
+        Enum.map(posts, & &1["body"])
+      end
+
+      assert bodies.("mine") == ["Το δικό του"]
+      assert bodies.("mentions") == ["Ευχαριστώ @[u:#{tagged.id}]"]
+
+      assert Enum.sort(bodies.("all")) ==
+               Enum.sort(["Το δικό του", "Ευχαριστώ @[u:#{tagged.id}]"])
+    end
+
     test "a follow is a request; accepting it opens followers posts", ctx do
       %{as: as, member: author, outsider: follower, stranger: stranger} = ctx
       private_account!(author)

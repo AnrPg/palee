@@ -22,6 +22,9 @@ defmodule Palee.Community.Club do
     field :cover_media_id, :binary_id
     field :created_by_id, :binary_id
     field :archived_at, :utc_datetime_usec
+    # ADR-1040: whether people outside the club may be tagged in its posts
+    # (they then read that one post for 30 days).
+    field :guest_mentions, :boolean, default: true
 
     timestamps(type: :utc_datetime_usec)
   end
@@ -36,7 +39,8 @@ defmodule Palee.Community.Club do
       :description,
       :cover_media_id,
       :created_by_id,
-      :archived_at
+      :archived_at,
+      :guest_mentions
     ])
     |> update_change(:name, &trim/1)
     |> update_change(:description, &trim/1)

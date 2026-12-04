@@ -280,6 +280,7 @@ defmodule Palee.Application.ClubScope do
       kind: club.kind,
       description: club.description,
       join_policy: club.join_policy,
+      guest_mentions: Map.get(club, :guest_mentions, true) != false,
       role: role,
       notify_level: Map.get(levels, club.id, "all"),
       channels: channels

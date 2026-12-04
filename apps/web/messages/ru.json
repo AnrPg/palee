@@ -7047,7 +7047,15 @@
     "whereBoxPage": "На странице {club}",
     "whereBoxFollowersFeed": "В Ленте подписчиков бокса",
     "whereAroundPublished": "В разделе «Рядом», пока страница бокса опубликована",
-    "composePrompt": "Напишите что-нибудь в клуб…"
+    "composePrompt": "Напишите что-нибудь в клуб…",
+    "focusWholeClub": "Весь клуб «{club}»",
+    "focusGone": "Этот пост больше недоступен. Его удалили, твою отметку сняли или прошло 30 дней.",
+    "guestNotice": "Тебя отметили в этом посте. Ты видишь его 30 дней и можешь ответить здесь.",
+    "guestEvents": "Открытые события",
+    "guestJoin": "Стать участником",
+    "anonymousMember": "Участник клуба",
+    "guestMentionsLabel": "Отметки людей вне клуба",
+    "guestMentionsHint": "Отмеченный человек видит только этот пост 30 дней, с карточкой клуба."
   },
   "Filters": {
     "filtersCount": "{count, plural, =0 {Фильтры} other {Фильтры (#)}}",
@@ -7630,7 +7638,12 @@
     "cardBox": "Бокс: {name}",
     "joinCoach": "Сделай его своим coach",
     "coachBadgeIndependent": "Независимый coach",
-    "coachBadgeAt": "Coach в {box}"
+    "coachBadgeAt": "Coach в {box}",
+    "postFilter": "Фильтр постов",
+    "postFilter_all": "Все",
+    "postFilter_mine": "Мои",
+    "postFilter_mentions": "Упоминают меня",
+    "personPostsEmptyMentions": "Пока нет постов с упоминанием."
   },
   "BoxPage": {
     "allWeek": "Вся неделя",
@@ -23142,5 +23155,25 @@
     "kind_coach": "Независимый коуч",
     "classToday": "Сегодня",
     "classTomorrow": "Завтра"
+  },
+  "PlatformMentionLimits": {
+    "title": "Лимиты отметок",
+    "intro": "Изменения сразу действуют для всех, без релиза.",
+    "back": "Назад",
+    "save": "Сохранить",
+    "saving": "Сохранение…",
+    "saved": "Сохранено.",
+    "max_per_text": {
+      "label": "Отметок на пост или комментарий",
+      "hint": "От {min} до {max}."
+    },
+    "all_daily_limit": {
+      "label": "@all на человека в день",
+      "hint": "От {min} до {max}. 0 выключает @all."
+    },
+    "hourly_notifications": {
+      "label": "Уведомлений об отметках на человека в час",
+      "hint": "От {min} до {max}. Дальше они собираются в одно."
+    }
   }
 }

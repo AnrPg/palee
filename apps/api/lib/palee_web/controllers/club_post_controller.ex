@@ -80,6 +80,17 @@ defmodule PaleeWeb.ClubPostController do
          do: json(conn, %{post: post})
   end
 
+  operation(:show,
+    summary:
+      "One post (a notification's link); a guest tagged in it reads it with the club's card",
+    parameters: [@id],
+    responses: [ok: {"Post", "application/json", S.post_show_response()}]
+  )
+
+  def show(conn, %{id: id}) do
+    with {:ok, result} <- CommunityPosts.show(context(conn), id), do: json(conn, result)
+  end
+
   operation(:comments,
     summary: "A post's comments, oldest first",
     parameters: [@id],

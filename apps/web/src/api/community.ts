@@ -163,6 +163,27 @@ export function setNotifyLevel(token: string, club: Pick<CommunityClub, "id" | "
   });
 }
 
+/** ADR-1040: one post, as a notification opens it; a guest tagged in it gets the club's card too. */
+export type CommunityPostShow = components["schemas"]["CommunityPostShowResponse"];
+export const postShowKey = (postId: string) => ["community", "post", postId] as const;
+
+export function fetchClubPost(token: string, postId: string) {
+  return apiRequest<CommunityPostShow>(`/me/community/posts/${id(postId)}`, { token });
+}
+
+export async function fetchProfilePost(token: string, postId: string) {
+  const data = await apiRequest<{ post: CommunityPost }>(`/profile-posts/${id(postId)}`, { token });
+  return data.post;
+}
+
+/** ADR-1040: the club's staff let (or stop) people outside the club be tagged in its posts. */
+export function setGuestMentions(token: string, club: Pick<CommunityClub, "id" | "organization_slug">, on: boolean) {
+  return apiRequest<{ club_id: string; guest_mentions: boolean }>(
+    `${base(club.organization_slug ?? "")}/clubs/${id(club.id)}/guest-mentions`,
+    { method: "PUT", token, body: { guest_mentions: on } },
+  );
+}
+
 export function setChannelJoined(token: string, slug: string, channelId: string, joined: boolean) {
   return apiRequest<{ channel_id: string; joined: boolean }>(`${base(slug)}/channels/${id(channelId)}/membership`, {
     method: joined ? "POST" : "DELETE",
