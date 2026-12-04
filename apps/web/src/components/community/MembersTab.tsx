@@ -13,7 +13,9 @@ import { PersonAvatar } from "@/components/social/PersonAvatar";
 /**
  * Μέλη (board 7 Q1): everyone in the club but you, coaches first, with a
  * search. People who chose to stay off the list (Κοινοποίηση & ορατότητα)
- * don't show. Partners moved to Γύρω μου (ADR-280).
+ * don't show. Partners moved to Γύρω μου (ADR-280). While the business hides
+ * its member count the API lists only the people you follow (ADR-1010), and
+ * the tab says so.
  */
 export function MembersTab({ club }: { club: Pick<CommunityClub, "id"> }) {
   const t = useTranslations("Clubs");
@@ -28,6 +30,7 @@ export function MembersTab({ club }: { club: Pick<CommunityClub, "id"> }) {
     placeholderData: keepPreviousData,
   });
   const rows = members.data?.members ?? [];
+  const followedOnly = members.data?.scope === "followed";
 
   return (
     <div className="flex flex-col gap-4">
@@ -45,22 +48,31 @@ export function MembersTab({ club }: { club: Pick<CommunityClub, "id"> }) {
         {members.isPending ? (
           <p className="text-sm" style={{ color: "var(--dim)" }}>{t("loading")}</p>
         ) : rows.length === 0 ? (
-          <p className="text-sm" style={{ color: "var(--text-soft)" }}>{q ? t("membersNoMatch") : t("membersEmpty")}</p>
+          <p className="text-sm" style={{ color: "var(--text-soft)" }} data-testid="club-members-empty">
+            {q ? t("membersNoMatch") : followedOnly ? t("membersNoneFollowed") : t("membersEmpty")}
+          </p>
         ) : (
-          <ul className="flex flex-col divide-y" style={{ borderColor: "var(--border)" }}>
-            {rows.map((member) => (
-              <li key={member.id}>
-                <Link href={`/people/${member.id}`} className="flex min-h-14 items-center gap-3 py-2">
-                  <PersonAvatar name={member.nickname} url={member.avatar_url} personId={member.id} />
-                  <span className="min-w-0 grow truncate font-bold" style={{ color: "var(--text)" }}>
-                    {member.nickname ?? "?"}
-                  </span>
-                  {member.coach ? <Badge>{t("coach")}</Badge> : null}
-                  {member.following ? <Badge muted>{t("following")}</Badge> : null}
-                </Link>
-              </li>
-            ))}
-          </ul>
+          <>
+            {followedOnly ? (
+              <p className="mb-1 text-xs" style={{ color: "var(--dim)" }} data-testid="club-members-followed-only">
+                {t("membersFollowedOnly")}
+              </p>
+            ) : null}
+            <ul className="flex flex-col divide-y" style={{ borderColor: "var(--border)" }}>
+              {rows.map((member) => (
+                <li key={member.id}>
+                  <Link href={`/people/${member.id}`} className="flex min-h-14 items-center gap-3 py-2">
+                    <PersonAvatar name={member.nickname} url={member.avatar_url} personId={member.id} />
+                    <span className="min-w-0 grow truncate font-bold" style={{ color: "var(--text)" }}>
+                      {member.nickname ?? "?"}
+                    </span>
+                    {member.coach ? <Badge>{t("coach")}</Badge> : null}
+                    {member.following ? <Badge muted>{t("following")}</Badge> : null}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </>
         )}
       </HubCard>
     </div>

@@ -7902,6 +7902,8 @@
     "membersCount": "{count, plural, one {חבר אחד} other {# חברים}}",
     "membersSearch": "חיפוש חברים",
     "membersEmpty": "עוד אין כאן אף אחד מלבדך.",
+    "membersNoneFollowed": "אף אחד מהחשבונות שאתה עוקב אחריהם אינו חבר במועדון הזה.",
+    "membersFollowedOnly": "מוצגים רק החברים שאתה עוקב אחריהם.",
     "membersNoMatch": "אין אף אחד בשם הזה.",
     "coach": "מאמן",
     "following": "עוקב",

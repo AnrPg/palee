@@ -7902,6 +7902,8 @@
     "membersCount": "{count, plural, one {# участник} few {# участника} many {# участников} other {# участника}}",
     "membersSearch": "Поиск участников",
     "membersEmpty": "Здесь пока больше никого нет.",
+    "membersNoneFollowed": "Ни один из аккаунтов, на которые ты подписан, не состоит в этом клубе.",
+    "membersFollowedOnly": "Ты видишь только участников, на которых подписан.",
     "membersNoMatch": "Никого с таким именем.",
     "coach": "Тренер",
     "following": "Ты подписан",

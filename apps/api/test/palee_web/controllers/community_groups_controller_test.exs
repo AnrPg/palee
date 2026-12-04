@@ -456,7 +456,15 @@ defmodule PaleeWeb.CommunityGroupsControllerTest do
     %{as: as, member: member, coach: coach, other: other} = ctx
     club = gym_club(as, member)
 
-    assert %{"members" => members} =
+    # ADR-1010: the box hides its member count by default, so a member sees
+    # only the people they follow.
+    for person <- [coach, other] do
+      as.(member)
+      |> post("/api/me/follows", %{target_type: "user", target_id: person.id})
+      |> json_response(200)
+    end
+
+    assert %{"scope" => "followed", "members" => members} =
              as.(member) |> get("/api/me/clubs/#{club["id"]}/members") |> json_response(200)
 
     ids = Enum.map(members, & &1["id"])

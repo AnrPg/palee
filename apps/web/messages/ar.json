@@ -7902,6 +7902,8 @@
     "membersCount": "{count, plural, zero {لا أعضاء} one {عضو واحد} two {عضوان} few {# أعضاء} many {# عضوًا} other {# عضو}}",
     "membersSearch": "ابحث عن أعضاء",
     "membersEmpty": "لا أحد غيرك هنا بعد.",
+    "membersNoneFollowed": "لا أحد من الحسابات التي تتابعها عضو في هذا النادي.",
+    "membersFollowedOnly": "ترى فقط الأعضاء الذين تتابعهم.",
     "membersNoMatch": "لا أحد بهذا الاسم.",
     "coach": "مدرب",
     "following": "تتابعه",

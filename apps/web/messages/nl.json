@@ -7902,6 +7902,8 @@
     "membersCount": "{count, plural, one {# lid} other {# leden}}",
     "membersSearch": "Leden zoeken",
     "membersEmpty": "Er is hier nog niemand anders.",
+    "membersNoneFollowed": "Geen van de accounts die je volgt is lid van deze club.",
+    "membersFollowedOnly": "Je ziet alleen de leden die je volgt.",
     "membersNoMatch": "Niemand heeft die naam.",
     "coach": "Coach",
     "following": "Volgend",

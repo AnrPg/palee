@@ -44597,11 +44597,20 @@
               "type": "object"
             },
             "type": "array"
+          },
+          "scope": {
+            "description": "ADR-1010: «followed» while the business hides its member count and the reader is not its staff: only members the reader follows are listed",
+            "enum": [
+              "all",
+              "followed"
+            ],
+            "type": "string"
           }
         },
         "required": [
           "club_id",
           "count",
+          "scope",
           "members"
         ],
         "title": "CommunityMembersResponse",
@@ -166398,11 +166407,20 @@
                         "type": "object"
                       },
                       "type": "array"
+                    },
+                    "scope": {
+                      "description": "ADR-1010: «followed» while the business hides its member count and the reader is not its staff: only members the reader follows are listed",
+                      "enum": [
+                        "all",
+                        "followed"
+                      ],
+                      "type": "string"
                     }
                   },
                   "required": [
                     "club_id",
                     "count",
+                    "scope",
                     "members"
                   ],
                   "title": "CommunityMembersResponse",

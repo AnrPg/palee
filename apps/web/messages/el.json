@@ -7902,6 +7902,8 @@
     "membersCount": "{count, plural, one {# μέλος} other {# μέλη}}",
     "membersSearch": "Αναζήτηση μελών club",
     "membersEmpty": "Δεν είναι κανείς άλλος εδώ ακόμα.",
+    "membersNoneFollowed": "Κανένας από τους λογαριασμούς που ακολουθείς δεν είναι μέλος αυτού του club.",
+    "membersFollowedOnly": "Βλέπεις μόνο τα μέλη που ακολουθείς.",
     "membersNoMatch": "Κανείς δεν ταιριάζει με αυτό το όνομα.",
     "coach": "Coach",
     "following": "Ακολουθείς",

@@ -273,10 +273,23 @@ export async function setOpenClubJoined(token: string, clubId: string, joined: b
   return data.club;
 }
 
+/**
+ * ADR-1010: `followed` while the business hides its member count and the
+ * reader is not its staff, so only the members the reader follows come back.
+ */
+export type ClubMembersScope = "all" | "followed";
+
+export type ClubMembersResponse = {
+  club_id: string;
+  count: number | null;
+  scope: ClubMembersScope;
+  members: CommunityMember[];
+};
+
 export function fetchClubMembers(token: string, clubId: string, q: string) {
   const query = new URLSearchParams();
   if (q.trim()) query.set("q", q.trim());
-  return apiRequest<{ club_id: string; count: number | null; members: CommunityMember[] }>(
+  return apiRequest<ClubMembersResponse>(
     `/me/clubs/${id(clubId)}/members?${query.toString()}`,
     { token },
   );

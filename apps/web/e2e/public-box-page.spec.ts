@@ -603,6 +603,7 @@ async function busyClub(page: Page) {
       json({
         club_id: "club-1",
         count: 3, // the box shows its member count (ADR-890); hidden, the API sends null
+        scope: "all", // hidden, a non-staff reader gets only the people they follow (ADR-1010)
         members: [
           { id: "coach-1", nickname: "Stelios", avatar_url: null, coach: true, following: false },
           { id: "member-2", nickname: "Eleni", avatar_url: null, coach: false, following: true },

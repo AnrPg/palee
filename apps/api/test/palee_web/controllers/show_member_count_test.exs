@@ -140,15 +140,76 @@ defmodule PaleeWeb.ShowMemberCountTest do
       ctx.as.(member) |> get("/api/me/clubs/#{club["id"]}/members") |> json_response(200)
     end
 
-    # Off: the list is there, the number is not.
-    assert %{"count" => nil, "members" => [_ | _]} = club_members.()
+    # Off: no number, and (ADR-1010) only the people the member follows.
+    assert %{"count" => nil, "scope" => "followed", "members" => []} = club_members.()
 
     ctx.as.(owner)
     |> patch(settings_path(organization), %{public_page: %{show_member_count: true}})
     |> json_response(200)
 
-    assert %{"count" => count} = club_members.()
+    assert %{"count" => count, "scope" => "all"} = club_members.()
     assert is_integer(count) and count >= 1
+  end
+
+  test "ADR-1010: while the count is hidden the club «Μέλη» lists only who you follow; staff see all",
+       ctx do
+    %{organization: organization, owner: owner} =
+      business("Λίστα Κάουντ #{System.unique_integer([:positive])}")
+
+    reader = user_fixture()
+    friend = user_fixture()
+    stranger = user_fixture()
+    coach = user_fixture()
+    for person <- [reader, friend, stranger], do: join(organization, person, :member)
+    join(organization, coach, :coach)
+
+    club_id =
+      ctx.as.(reader)
+      |> get("/api/me/clubs")
+      |> json_response(200)
+      |> Map.fetch!("clubs")
+      |> Enum.find(&(&1["kind"] == "gym" and &1["organization_id"] == organization.id))
+      |> Map.fetch!("id")
+
+    listed = fn person, query ->
+      body =
+        ctx.as.(person)
+        |> get("/api/me/clubs/#{club_id}/members#{query}")
+        |> json_response(200)
+
+      {body["scope"], body["count"], body["members"] |> Enum.map(& &1["id"]) |> MapSet.new()}
+    end
+
+    # Following nobody: an empty list that says why, never the size.
+    assert {"followed", nil, none} = listed.(reader, "")
+    assert MapSet.size(none) == 0
+
+    ctx.as.(reader)
+    |> post("/api/me/follows", %{target_type: "user", target_id: friend.id})
+    |> json_response(200)
+
+    assert {"followed", nil, only_friend} = listed.(reader, "")
+    assert only_friend == MapSet.new([friend.id])
+
+    # Search stays inside the people you follow.
+    stranger_name = URI.encode_www_form(stranger.nickname || "zzz-none")
+    assert {"followed", nil, found} = listed.(reader, "?q=#{stranger_name}")
+    refute MapSet.member?(found, stranger.id)
+
+    # Staff of the business see everyone: they see the size on their screens anyway.
+    for person <- [owner, coach] do
+      assert {"all", nil, everyone} = listed.(person, "")
+      assert MapSet.subset?(MapSet.new([reader.id, friend.id, stranger.id]), everyone)
+    end
+
+    # Shown: everyone sees the whole list again.
+    ctx.as.(owner)
+    |> patch(settings_path(organization), %{public_page: %{show_member_count: true}})
+    |> json_response(200)
+
+    assert {"all", count, everyone} = listed.(reader, "")
+    assert count == MapSet.size(everyone)
+    assert MapSet.subset?(MapSet.new([friend.id, stranger.id]), everyone)
   end
 
   test "an open club's size hides with the box's member count, except for its staff", ctx do

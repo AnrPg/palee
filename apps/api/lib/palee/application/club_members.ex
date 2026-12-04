@@ -9,6 +9,12 @@ defmodule Palee.Application.ClubMembers do
   of the business that runs it: `nil` while the business keeps it hidden. A
   gym club's count is the business's member count, and an open club's size
   would give it away just as well, so both hide.
+
+  ADR-1010: the rows give the size away as well, so while the count is hidden
+  a reader who is not staff of that business (owner, admin or coach: they
+  see the size anyway) gets only the members they follow, and `scope` says
+  `"followed"` so the app can say why the list is short or empty. Staff and
+  every reader of a business that shows its count get `scope: "all"`.
   """
 
   alias Palee.Application.{ClubScope, CommunityPeople}
@@ -18,10 +24,19 @@ defmodule Palee.Application.ClubMembers do
 
   def list(%{user_id: user_id} = context, club_id, params \\ %{}) do
     with {:ok, club} <- ClubScope.club(context, club_id) do
-      ids = member_ids(context, club) -- [user_id]
-      ids = ids -- Community.hidden_member_ids(ids)
-      coaches = MapSet.new(Organizations.list_staff(club.organization_id), & &1.user_id)
+      staff = Organizations.list_staff(club.organization_id)
+      coaches = MapSet.new(staff, & &1.user_id)
       followed = MapSet.new(Community.followed_ids(context, user_id, "user"))
+      count_shown? = count_shown?(club)
+      scope = scope(count_shown?, MapSet.member?(coaches, user_id))
+
+      ids =
+        context
+        |> member_ids(club)
+        |> List.delete(user_id)
+        |> within(scope, followed)
+
+      ids = ids -- Community.hidden_member_ids(ids)
       people = CommunityPeople.by_ids(ids)
 
       rows =
@@ -39,11 +54,21 @@ defmodule Palee.Application.ClubMembers do
       {:ok,
        %{
          club_id: club.id,
-         count: if(count_shown?(club), do: length(rows)),
+         count: if(count_shown?, do: length(rows)),
+         scope: scope,
          members: Enum.take(rows, @limit)
        }}
     end
   end
+
+  # Who may see the whole list: everyone when the business shows its size,
+  # otherwise only its staff, who see the size on their own screens anyway.
+  defp scope(true, _staff?), do: "all"
+  defp scope(false, true), do: "all"
+  defp scope(false, false), do: "followed"
+
+  defp within(ids, "all", _followed), do: ids
+  defp within(ids, "followed", followed), do: Enum.filter(ids, &MapSet.member?(followed, &1))
 
   @doc """
   Everyone in the club, as the gym says right now: a gym club's members are

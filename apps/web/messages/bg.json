@@ -7902,6 +7902,8 @@
     "membersCount": "{count, plural, one {# член} other {# членове}}",
     "membersSearch": "Търсене на членове",
     "membersEmpty": "Все още няма никой друг тук.",
+    "membersNoneFollowed": "Никой от профилите, които следваш, не е член на този клуб.",
+    "membersFollowedOnly": "Виждаш само членовете, които следваш.",
     "membersNoMatch": "Никой не отговаря на това име.",
     "coach": "Треньор",
     "following": "Следваш",

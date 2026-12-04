@@ -7902,6 +7902,8 @@
     "membersCount": "{count, plural, one {# member} other {# members}}",
     "membersSearch": "Search club members",
     "membersEmpty": "No one else is here yet.",
+    "membersNoneFollowed": "None of the accounts you follow is a member of this club.",
+    "membersFollowedOnly": "You only see the members you follow.",
     "membersNoMatch": "No one matches that name.",
     "coach": "Coach",
     "following": "Following",

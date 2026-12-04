@@ -305,6 +305,12 @@ defmodule PaleeWeb.Schemas.CommunityGroups do
       %{
         club_id: @uuid,
         count: %Schema{type: :integer, nullable: true},
+        scope: %Schema{
+          type: :string,
+          enum: ["all", "followed"],
+          description:
+            "ADR-1010: «followed» while the business hides its member count and the reader is not its staff: only members the reader follows are listed"
+        },
         members:
           list(
             object(
@@ -320,7 +326,7 @@ defmodule PaleeWeb.Schemas.CommunityGroups do
             )
           )
       },
-      [:club_id, :count, :members]
+      [:club_id, :count, :scope, :members]
     )
   end
 

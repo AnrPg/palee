@@ -36165,6 +36165,11 @@ export interface components {
                 id: string;
                 nickname?: string | null;
             }[];
+            /**
+             * @description ADR-1010: «followed» while the business hides its member count and the reader is not its staff: only members the reader follows are listed
+             * @enum {string}
+             */
+            scope: "all" | "followed";
         };
         /** CommunityNotifyLevelRequest */
         CommunityNotifyLevelRequest: {
@@ -74985,6 +74990,11 @@ export interface operations {
                             id: string;
                             nickname?: string | null;
                         }[];
+                        /**
+                         * @description ADR-1010: «followed» while the business hides its member count and the reader is not its staff: only members the reader follows are listed
+                         * @enum {string}
+                         */
+                        scope: "all" | "followed";
                     };
                 };
             };

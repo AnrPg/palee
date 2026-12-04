@@ -147,7 +147,7 @@ async function member(page: Page) {
       { id: "member-3", nickname: "Petros", avatar_url: null, coach: false, following: false },
     ];
     const members = everyone.filter((row) => row.nickname.toLowerCase().includes(q.toLowerCase()));
-    return route.fulfill(json({ club_id: "club-1", count: members.length, members }));
+    return route.fulfill(json({ club_id: "club-1", count: members.length, scope: "all", members }));
   });
   await page.route("**/api/org/kypseli/community/groups", (route) => {
     if (route.request().method() === "POST") {
