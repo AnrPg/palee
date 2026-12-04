@@ -219,16 +219,20 @@ jobs:
             exit 1
           fi
 
-  # One job per Playwright project, side by side on two runners: the two
-  # projects run the same specs, so each job is half the suite. Each job makes
-  # its own production build (warm from the webpack cache).
+  # Four jobs side by side: each Playwright project (the two run the same
+  # specs) in two shards. Playwright shards by spec file, so tests that share
+  # a file stay together. One project ran 664 tests in 9-10 minutes on its
+  # own; a shard is half that. Each job makes its own production build (warm
+  # from the webpack cache). With six runners, one pipeline's long jobs
+  # (Verify API, Verify web, these four) all run at once.
   web-e2e:
-    name: E2E web (${{ matrix.project }})
+    name: E2E web (${{ matrix.project }} ${{ matrix.shard }}/2)
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
         project: [chromium, mobile-chrome]
+        shard: [1, 2]
     container: cimg/elixir:1.18.1-erlang-27.2.2-browsers
     env:
       CACHE_IMAGE: oci.4kq.net/proj-palee_palee/ci-cache:web-e2e
@@ -266,7 +270,7 @@ jobs:
       # Three workers, each with its own server of the one build and its own
       # stub API port (playwright.config.ts). The runner nodes have 8 cores and
       # other tenants; one worker used about two of them for 36 minutes.
-      - run: npm run test:e2e -- --project=${{ matrix.project }}
+      - run: npm run test:e2e -- --project=${{ matrix.project }} --shard=${{ matrix.shard }}/2
         working-directory: apps/web
         env:
           PLAYWRIGHT_SERVER: production
@@ -274,10 +278,10 @@ jobs:
           PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH: /usr/bin/google-chrome
       # Saved also when tests failed (the build is what is cached, and it
       # succeeded if the cache exists), but only on main, so no pull request
-      # changes what the other runs restore. By one of the two jobs only: both
+      # changes what the other runs restore. By one of the four jobs only: all
       # built the same thing.
       - name: Save webpack cache
-        if: always() && github.event_name == 'push' && github.ref == 'refs/heads/main' && matrix.project == 'chromium'
+        if: always() && github.event_name == 'push' && github.ref == 'refs/heads/main' && matrix.project == 'chromium' && matrix.shard == 1
         env:
           OCI_USERNAME: ${{ secrets.OCI_USERNAME }}
           OCI_PASSWORD: ${{ secrets.OCI_PASSWORD }}
@@ -303,7 +307,7 @@ jobs:
         continue-on-error: true
         uses: actions/upload-artifact@v3
         with:
-          name: e2e-test-results-${{ matrix.project }}
+          name: e2e-test-results-${{ matrix.project }}-${{ matrix.shard }}
           path: apps/web/test-results
           retention-days: 7
 
