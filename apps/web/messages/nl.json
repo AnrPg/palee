@@ -23137,6 +23137,10 @@
     "policy_nobody": "Niemand",
     "policyHint_everyone": "Iedereen kan je taggen in posts, reacties en events, behalve mensen die je hebt geblokkeerd.",
     "policyHint_following": "Alleen mensen die je volgt kunnen je taggen.",
-    "policyHint_nobody": "Niemand kan je taggen."
+    "policyHint_nobody": "Niemand kan je taggen.",
+    "kind_box": "Box",
+    "kind_coach": "Onafhankelijke coach",
+    "classToday": "Vandaag",
+    "classTomorrow": "Morgen"
   }
 }

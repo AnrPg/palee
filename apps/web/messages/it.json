@@ -23137,6 +23137,10 @@
     "policy_nobody": "Nessuno",
     "policyHint_everyone": "Chiunque può taggarti in post, commenti ed eventi, tranne le persone che hai bloccato.",
     "policyHint_following": "Solo le persone che segui possono taggarti.",
-    "policyHint_nobody": "Nessuno può taggarti."
+    "policyHint_nobody": "Nessuno può taggarti.",
+    "kind_box": "Box",
+    "kind_coach": "Coach indipendente",
+    "classToday": "Oggi",
+    "classTomorrow": "Domani"
   }
 }

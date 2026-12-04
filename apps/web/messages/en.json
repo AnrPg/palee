@@ -23137,6 +23137,10 @@
     "policy_nobody": "Nobody",
     "policyHint_everyone": "Anyone can tag you in posts, comments and events, except people you blocked.",
     "policyHint_following": "Only people you follow can tag you.",
-    "policyHint_nobody": "Nobody can tag you."
+    "policyHint_nobody": "Nobody can tag you.",
+    "kind_box": "Box",
+    "kind_coach": "Independent coach",
+    "classToday": "Today",
+    "classTomorrow": "Tomorrow"
   }
 }

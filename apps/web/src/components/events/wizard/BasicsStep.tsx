@@ -14,6 +14,9 @@ import { useEventError } from "../EventParts";
 import { fieldClass } from "./fields";
 import type { StepProps } from "./types";
 
+/** ADR-1040: whoever writes an event manages it, so `@all` (the people going) is offered. */
+const EVENT_MENTIONS = { all: true } as const;
+
 /** Step 2: the title, a cover (when the box takes photos) and a description. */
 export function BasicsStep({
   form,
@@ -91,6 +94,7 @@ export function BasicsStep({
             addPick: (pick) => set({ descriptionPicks: [...(form.descriptionPicks ?? []), pick] }),
           }}
           kind="event"
+          context={EVENT_MENTIONS}
           id="event-description"
           label={t("fieldDescription")}
           maxLength={2000}

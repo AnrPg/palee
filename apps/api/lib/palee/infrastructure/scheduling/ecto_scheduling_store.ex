@@ -1186,6 +1186,19 @@ defmodule Palee.Infrastructure.Scheduling.EctoSchedulingStore do
   end
 
   @impl true
+  def class_booked_user_ids(%{organization_id: organization_id}, slot_id) do
+    Booking
+    |> where(
+      [booking],
+      booking.organization_id == ^organization_id and booking.scheduled_class_id == ^slot_id and
+        booking.status == :approved
+    )
+    |> select([booking], booking.user_id)
+    |> distinct(true)
+    |> Repo.all()
+  end
+
+  @impl true
   def class_cancel_releases(_context, _user_id, []), do: []
 
   def class_cancel_releases(%{organization_id: organization_id}, user_id, slot_ids) do

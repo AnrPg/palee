@@ -214,6 +214,8 @@ defmodule Palee.Scheduling.Ports.SchedulingStore do
   @doc "Records the people whose places a class cancel released (once each)."
   @callback record_class_cancel_releases(TenantContext.t(), Ecto.UUID.t(), [Ecto.UUID.t()]) ::
               :ok
+  @doc "ADR-1040: the people holding an approved place in one class (`@class`)."
+  @callback class_booked_user_ids(TenantContext.t(), Ecto.UUID.t()) :: [Ecto.UUID.t()]
   @doc "Of `slot_ids`, the classes whose cancel released this person's place."
   @callback class_cancel_releases(TenantContext.t(), Ecto.UUID.t(), [Ecto.UUID.t()]) :: [
               Ecto.UUID.t()

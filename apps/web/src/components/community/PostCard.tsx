@@ -488,6 +488,7 @@ function Comments({ post }: { post: CommunityPost }) {
         <MentionField
           draft={draft}
           kind={commentKind}
+          context={{ all: Boolean(post.can_moderate), organizationSlug: post.club?.organization_slug ?? null }}
           id={`comment-${post.id}`}
           label={t("addComment")}
           placeholder={t("addComment")}

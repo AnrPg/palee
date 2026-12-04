@@ -23137,6 +23137,10 @@
     "policy_nobody": "Nadie",
     "policyHint_everyone": "Cualquiera puede etiquetarte en publicaciones, comentarios y eventos, salvo las personas que bloqueaste.",
     "policyHint_following": "Solo las personas que sigues pueden etiquetarte.",
-    "policyHint_nobody": "Nadie puede etiquetarte."
+    "policyHint_nobody": "Nadie puede etiquetarte.",
+    "kind_box": "Box",
+    "kind_coach": "Coach independiente",
+    "classToday": "Hoy",
+    "classTomorrow": "Mañana"
   }
 }

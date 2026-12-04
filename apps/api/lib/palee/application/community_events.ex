@@ -377,7 +377,7 @@ defmodule Palee.Application.CommunityEvents do
          {:ok, events} <- publish_card(manager, club, channel, events) do
       [first | _] = events
       # ADR-1040: a weekly run tells the people tagged once, from its first event.
-      :ok = Mentions.commit(manager, put_event_url(mentions, first), first.id)
+      :ok = Mentions.commit(manager, put_event_url(mentions, manager, first), first.id)
       BoxPhotoCovers.settle(manager, nil, first.cover_media_id)
       announce(first)
       EventCohosts.notify_created(manager, first, boxes, rows)
@@ -438,7 +438,9 @@ defmodule Palee.Application.CommunityEvents do
         EventNotices.promoted(later, promoted)
       end)
 
-      if mentions, do: :ok = Mentions.commit(manager, put_event_url(mentions, event), event.id)
+      if mentions,
+        do: :ok = Mentions.commit(manager, put_event_url(mentions, manager, event), event.id)
+
       settle_covers(manager, results)
       Enum.each(results, &announce(&1.after))
       edited = Enum.find(results, &(&1.after.id == event.id))
@@ -892,17 +894,26 @@ defmodule Palee.Application.CommunityEvents do
     end
   end
 
-  # ADR-1040: @mentions in an event's description belong to its box.
+  # ADR-1040: @mentions in an event's description belong to its box; whoever
+  # manages the event may write `@all` (the people going).
   defp mention_opts(%{organization_id: organization_id}),
-    do: [organization_id: organization_id]
+    do: [organization_id: organization_id, may_all?: true]
 
   defp prepare_mentions(manager, event, %{description: description}),
     do: Mentions.prepare(manager, "event", event.id, description, mention_opts(manager))
 
   defp prepare_mentions(_manager, _event, _attrs), do: {:ok, nil}
 
-  defp put_event_url(plan, event),
-    do: %{plan | opts: Keyword.put(plan.opts, :url, "/events/#{event.id}")}
+  defp put_event_url(plan, manager, event) do
+    going = fn -> manager |> others(event, ["going"]) |> Enum.map(& &1.user_id) end
+
+    opts =
+      plan.opts
+      |> Keyword.put(:url, "/events/#{event.id}")
+      |> Keyword.put(:expand, Mentions.group_expander(event.organization_id, going))
+
+    %{plan | opts: opts}
+  end
 
   defp editable(params) do
     Community.event_editable_fields()

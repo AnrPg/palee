@@ -17,6 +17,7 @@ defmodule Palee.Application.CommunityPosts do
   """
 
   alias Palee.Application.{
+    ClubMembers,
     ClubScope,
     FirstPostWelcome,
     Mentions,
@@ -46,7 +47,13 @@ defmodule Palee.Application.CommunityPosts do
            }),
          write = ClubScope.write_context(club, context),
          {:ok, mentions} <-
-           Mentions.prepare(write, "club_post", nil, attrs.body, mention_opts(club)),
+           Mentions.prepare(
+             write,
+             "club_post",
+             nil,
+             attrs.body,
+             mention_opts(context, club, channel)
+           ),
          {:ok, post} <-
            Community.create_post(write, channel, club.role, channel.participant, attrs),
          :ok <- attach_media(media, context, write, club, channel, post) do
@@ -136,7 +143,13 @@ defmodule Palee.Application.CommunityPosts do
          :ok <- can_comment(channel),
          write = write(club, context),
          {:ok, mentions} <-
-           Mentions.prepare(write, "club_comment", nil, body, mention_opts(club)),
+           Mentions.prepare(
+             write,
+             "club_comment",
+             nil,
+             body,
+             mention_opts(context, club, channel)
+           ),
          {:ok, comment} <- Community.add_comment(write, post, body) do
       :ok = Mentions.commit(write, put_url(mentions, club, post.id), comment.id)
       announce(club, "post_updated", post)
@@ -203,8 +216,30 @@ defmodule Palee.Application.CommunityPosts do
   end
 
   # ADR-1040: tags in a club's texts belong to the box that runs the club;
-  # the notification names the club and opens the post.
-  defp mention_opts(club), do: [organization_id: club.organization_id, place: club.name]
+  # the notification names the club and opens the post. `@all` is the club's
+  # (or the member group's) people, written only by those who moderate it;
+  # `@coaches` the box's coaches; `@class` the people of one class.
+  defp mention_opts(%{user_id: user_id} = context, club, channel) do
+    all = fn -> channel_people(context, club, channel) end
+
+    [
+      organization_id: club.organization_id,
+      place: club.name,
+      may_all?: Community.can_moderate?(role(club, channel)),
+      may_class?: Mentions.class_rule(club.organization_id, user_id),
+      expand: Mentions.group_expander(club.organization_id, all)
+    ]
+  end
+
+  defp channel_people(context, club, %{kind: "member_group"} = channel) do
+    club
+    |> ClubScope.write_context(context)
+    |> Community.group_members(channel.id)
+    |> Enum.filter(&Community.group_member?/1)
+    |> Enum.map(& &1.user_id)
+  end
+
+  defp channel_people(context, club, _channel), do: ClubMembers.member_ids(context, club)
 
   defp put_url(plan, club, post_id),
     do: %{plan | opts: Keyword.put(plan.opts, :url, post_url(club, post_id))}

@@ -248,6 +248,77 @@ defmodule PaleeWeb.CommunityControllerTest do
     refute Enum.any?(after_untag, &(&1["type"] == "mentioned"))
   end
 
+  test "ADR-1040: @all reaches the club and only its staff may write it", ctx do
+    %{as: as, base: base, member: member, other: other, coach: coach} = ctx
+    wod = channel(club(as, coach), "wod")
+
+    assert as.(member)
+           |> send_json(:post, "#{base}/posts", %{channel_id: wod["id"], body: "@[all] πάμε"})
+           |> json_response(403)
+
+    assert %{"post" => %{"mentions" => [%{"kind" => "special", "name" => "all"}]}} =
+             as.(coach)
+             |> send_json(:post, "#{base}/posts", %{channel_id: wod["id"], body: "@[all] Murph"})
+             |> json_response(201)
+
+    for person <- [member, other] do
+      assert %{"notifications" => notifications} =
+               as.(person) |> get("/api/notifications") |> json_response(200)
+
+      assert [_] = Enum.filter(notifications, &(&1["type"] == "mentioned"))
+    end
+
+    assert %{"notifications" => own} =
+             as.(coach) |> get("/api/notifications") |> json_response(200)
+
+    refute Enum.any?(own, &(&1["type"] == "mentioned"))
+  end
+
+  test "ADR-1040: a box tag links to its page and tells whoever answers for it", ctx do
+    %{as: as, base: base, member: member} = ctx
+    owner = user_fixture()
+    {:ok, _} = Organizations.ensure_legacy_membership_for_migration(owner, :owner)
+    slug = Organizations.legacy_organization_slug()
+    {:ok, context} = Organizations.resolve_tenant_context(owner, slug)
+
+    {:ok, profile} =
+      Palee.Application.UpdateBoxPublicProfile.call(context, %{
+        "about" => "Καλώς ήρθες.",
+        "disciplines" => ["crossfit"]
+      })
+
+    {:ok, _profile} =
+      Palee.Application.PublishBoxPublicProfile.publish(context, %{
+        "lock_version" => profile.lock_version
+      })
+
+    wod = channel(club(as, member), "wod")
+    tag = "@[o:#{context.organization_id}]"
+
+    assert %{"post" => %{"mentions" => [mention]}} =
+             as.(member)
+             |> send_json(:post, "#{base}/posts", %{
+               channel_id: wod["id"],
+               body: "Ευχαριστώ #{tag}"
+             })
+             |> json_response(201)
+
+    assert mention["kind"] == "organization"
+    assert mention["href"] == "/b/#{slug}"
+
+    assert %{"notifications" => notifications} =
+             as.(owner) |> get("/api/notifications") |> json_response(200)
+
+    assert [_] = Enum.filter(notifications, &(&1["type"] == "mentioned"))
+
+    assert %{"organizations" => found} =
+             as.(member)
+             |> get("/api/mentions/suggest", %{q: String.slice(mention["name"], 0, 4)})
+             |> json_response(200)
+
+    assert Enum.any?(found, &(&1["token"] == tag))
+  end
+
   test "the feed narrows to post types and to the gym's coaches (ADR-197)", ctx do
     %{as: as, base: base, coach: coach, member: member, other: other} = ctx
     club = club(as, member)

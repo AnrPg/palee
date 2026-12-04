@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 
+import { currentOrganizationSlug } from "@/api/client";
 import { useMentionSuggestions } from "@/components/mentions/MentionField";
 import { ErrorNotice } from "@/components/ui/ErrorNotice";
 import { serializeMentions, type MentionPick } from "@/lib/mentions";
@@ -43,6 +44,8 @@ export function MessageComposer({
     { text: value, setText: onChange, addPick: (pick) => setPicks((current) => [...current, pick]) },
     "group_message",
     mentions,
+    // ADR-1040: anyone in a group chat may write `@all`; `@class` offers the box's classes.
+    mentions ? { all: true, organizationSlug: currentOrganizationSlug() } : {},
   );
 
   function send() {

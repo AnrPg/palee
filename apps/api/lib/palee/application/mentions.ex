@@ -24,11 +24,15 @@ defmodule Palee.Application.Mentions do
 
   require Logger
 
-  alias Palee.Application.PeopleSearch
-  alias Palee.{Community, Identity, Mentions, Notifications}
+  alias Palee.Application.{BoxSearch, PeopleSearch}
+  alias Palee.{Community, Identity, Mentions, Notifications, Organizations, Scheduling}
 
   @excerpt_length 120
   @suggest_limit 8
+  @box_suggest_limit 4
+  # A box's tag reaches whoever answers for it: owners, admins, front desk.
+  # An independent coach's business is its coach, its owner.
+  @box_receivers [:owner, :admin, :front_desk]
 
   @type context :: %{required(:user_id) => Ecto.UUID.t(), optional(atom()) => term()}
   @type plan :: %{
@@ -49,6 +53,8 @@ defmodule Palee.Application.Mentions do
 
     * `:organization_id` – the box the text belongs to (a tenant kind);
     * `:may_all?` – whether the author may write `@all` here;
+    * `:may_class?` – `fn class_id -> boolean end`, whether the author may
+      write `@class` for that class (see `class_rule/2`);
     * `:expand` – `fn token -> [user_id] end` for group and box tags;
     * `:informed?` – `fn user_id -> boolean end`, who may hear of a tag at all
       (a staff note tells staff only);
@@ -71,6 +77,7 @@ defmodule Palee.Application.Mentions do
       admitting: admitting(author_id, added),
       known: known(added, opts),
       may_all?: Keyword.get(opts, :may_all?, false),
+      classes: classes(added, opts),
       all_today: all_today,
       all_daily_limit: limits.all_daily_limit
     }
@@ -170,6 +177,8 @@ defmodule Palee.Application.Mentions do
       Map.new(by_item, fn {id, _tokens} -> {id, []} end)
     else
       people = people(all_tokens)
+      boxes = public_boxes(for %{kind: :organization, id: id} <- all_tokens, uniq: true, do: id)
+      people = people |> Map.merge(boxes) |> Map.merge(classes_of(items, by_item))
       removed = removed(kind, Map.keys(by_item))
 
       Map.new(by_item, fn {id, tokens} ->
@@ -202,8 +211,11 @@ defmodule Palee.Application.Mentions do
 
   @doc """
   The list under the caret: people matching `query` who admit a tag from the
-  person, plus the group tags the field accepts. An empty query offers
-  Buddies first.
+  person, boxes and coaches with a public page, plus the group tags the field
+  accepts. An empty query offers Buddies first. Options: `:kind` (the field),
+  `:may_all?` (the field lets the person write `@all`; `prepare/5` checks it
+  again) and `:organization_slug` (the box, for `@class`: the classes of the
+  next day and a half the person may speak to).
   """
   @spec suggest(context(), String.t() | nil, keyword()) :: {:ok, map()}
   def suggest(%{user_id: user_id} = context, query, opts \\ []) do
@@ -227,7 +239,9 @@ defmodule Palee.Application.Mentions do
          |> Enum.filter(&MapSet.member?(allowed, &1.id))
          |> Enum.take(@suggest_limit)
          |> Enum.map(&Map.put(&1, :token, Mentions.format_token(:user, &1.id))),
-       specials: specials(kind, query, opts)
+       organizations: suggest_boxes(kind, query),
+       specials: specials(kind, query, opts),
+       classes: suggest_classes(user_id, kind, query, opts)
      }}
   end
 
@@ -251,6 +265,15 @@ defmodule Palee.Application.Mentions do
     end
   end
 
+  defp classes(added, opts) do
+    may_class? = Keyword.get(opts, :may_class?, fn _class_id -> false end)
+
+    for %{special: "class", class_id: class_id} <- added,
+        is_binary(class_id) and may_class?.(class_id),
+        into: MapSet.new(),
+        do: class_id
+  end
+
   defp admitting(author_id, tokens) do
     ids = for %{kind: :user, id: id} <- tokens, do: id
 
@@ -269,9 +292,12 @@ defmodule Palee.Application.Mentions do
         ids -> ids |> Identity.list_by_ids() |> Enum.reject(&Identity.demo_user?/1)
       end
 
+    org_ids = for %{kind: :organization, id: id} <- tokens, uniq: true, do: id
+
     organizations =
       opts
       |> Keyword.get(:known_organizations, [])
+      |> Enum.concat(org_ids |> public_boxes() |> Map.keys())
       |> MapSet.new()
 
     people
@@ -324,6 +350,10 @@ defmodule Palee.Application.Mentions do
   end
 
   defp reach(%{kind: :user, id: id} = token, _expand), do: [{id, token}]
+
+  defp reach(%{kind: :organization, id: id} = token, _expand),
+    do: id |> box_receivers() |> Enum.map(&{&1, token})
+
   defp reach(token, expand), do: token |> expand.() |> Enum.map(&{&1, token})
 
   defp dispatch(plan, source_id, mode, user_id, token) do
@@ -345,7 +375,7 @@ defmodule Palee.Application.Mentions do
       source_kind: plan.kind,
       source_id: source_id,
       place: Keyword.get(plan.opts, :place),
-      box_name: if(token.kind == :organization, do: Keyword.get(plan.opts, :box_name)),
+      box_name: box_name(token, plan.opts),
       excerpt: if(mode == :full, do: excerpt(plan.text)),
       organization_id: plan.organization_id,
       silent: token.special == "all" and plan.all_quiet?,
@@ -358,6 +388,87 @@ defmodule Palee.Application.Mentions do
     }
 
     Notifications.dispatch_event(:mentioned, payload)
+  end
+
+  defp box_name(%{kind: :organization, id: id}, opts) do
+    Keyword.get(opts, :box_name) ||
+      id |> List.wrap() |> public_boxes() |> Map.get(id, %{}) |> Map.get(:name)
+  end
+
+  defp box_name(_token, _opts), do: nil
+
+  defp box_receivers(organization_id) do
+    organization_id
+    |> Organizations.member_roles_by_user()
+    |> Enum.filter(fn {_user_id, facts} -> Enum.any?(facts.roles, &(&1 in @box_receivers)) end)
+    |> Enum.map(fn {user_id, _facts} -> user_id end)
+  end
+
+  # Published, live boxes and independent coaches among `ids`, by id.
+  defp public_boxes([]), do: %{}
+
+  defp public_boxes(ids),
+    do: ids |> Organizations.public_boxes() |> Map.new(&{&1.organization_id, &1})
+
+  @doc """
+  The `expand` for a box's texts: `@coaches` its coaches, `@staff` its staff
+  (front desk included), `@class` the people holding a place in that class,
+  and `@all` whatever `all` returns (the club's members, the people going,
+  the chat's people).
+  """
+  @spec group_expander(Ecto.UUID.t() | nil, (-> [Ecto.UUID.t()])) :: (map() -> [Ecto.UUID.t()])
+  def group_expander(organization_id, all \\ fn -> [] end) do
+    fn
+      %{special: "all"} ->
+        all.()
+
+      %{special: "coaches"} when is_binary(organization_id) ->
+        people_with(organization_id, [:coach])
+
+      %{special: "staff"} when is_binary(organization_id) ->
+        people_with(organization_id, Organizations.staff_and_admin_roles())
+
+      %{special: "class", class_id: class_id} when is_binary(organization_id) ->
+        case Scheduling.class_booked_user_ids(%{organization_id: organization_id}, class_id) do
+          ids when is_list(ids) -> ids
+          _error -> []
+        end
+
+      _token ->
+        []
+    end
+  end
+
+  @doc """
+  Who may write `@class` in a box: someone holding a place in that class, or
+  the box's staff for any of its classes.
+  """
+  @spec class_rule(Ecto.UUID.t() | nil, Ecto.UUID.t()) :: (Ecto.UUID.t() -> boolean())
+  def class_rule(organization_id, author_id) when is_binary(organization_id) do
+    fn class_id ->
+      scope = %{organization_id: organization_id}
+
+      case Scheduling.class_booked_user_ids(scope, class_id) do
+        ids when is_list(ids) and ids != [] ->
+          author_id in ids or staff?(organization_id, author_id)
+
+        _none ->
+          staff?(organization_id, author_id) and Scheduling.get_slot(scope, class_id) != nil
+      end
+    end
+  end
+
+  def class_rule(_organization_id, _author_id), do: fn _class_id -> false end
+
+  defp staff?(organization_id, user_id) do
+    organization_id |> people_with(Organizations.staff_and_admin_roles()) |> Enum.member?(user_id)
+  end
+
+  defp people_with(organization_id, roles) do
+    organization_id
+    |> Organizations.member_roles_by_user()
+    |> Enum.filter(fn {_user_id, facts} -> Enum.any?(facts.roles, &(&1 in roles)) end)
+    |> Enum.map(fn {user_id, _facts} -> user_id end)
   end
 
   defp excerpt(nil), do: nil
@@ -403,12 +514,32 @@ defmodule Palee.Application.Mentions do
     }
   end
 
-  defp describe(%{kind: :organization, id: id} = token, _people, removed?) do
+  defp describe(%{kind: :organization, id: id} = token, known, removed?) do
+    box = Map.get(known, id)
+
     %{
       token: token.token,
       kind: "organization",
       id: id,
-      name: nil,
+      name: box && box.name,
+      handle: box && box.slug,
+      avatar_url: box && box.logo_url,
+      href: if(box && not removed?, do: "/b/#{box.slug}"),
+      removed: removed?
+    }
+  end
+
+  defp describe(%{kind: :special} = token, known, removed?) do
+    class = token.class_id && Map.get(known, token.class_id)
+
+    %{
+      token: token.token,
+      kind: "special",
+      id: token.class_id,
+      name: token.special,
+      starts_at: class && class.scheduled_at,
+      local_time: class && Map.get(class, :local_time),
+      class_name: class && Map.get(class, :name),
       handle: nil,
       avatar_url: nil,
       href: nil,
@@ -416,17 +547,27 @@ defmodule Palee.Application.Mentions do
     }
   end
 
-  defp describe(%{kind: :special} = token, _people, removed?) do
-    %{
-      token: token.token,
-      kind: "special",
-      id: token.class_id,
-      name: token.special,
-      handle: nil,
-      avatar_url: nil,
-      href: nil,
-      removed: removed?
-    }
+  # `@class` tokens show their class's time: the classes, by id, of the
+  # boxes the texts belong to.
+  defp classes_of(items, by_item) do
+    items
+    |> Enum.flat_map(fn item ->
+      organization_id = Map.get(item, :organization_id)
+
+      for %{special: "class", class_id: class_id} <- Map.get(by_item, item.id, []),
+          is_binary(organization_id),
+          do: {organization_id, class_id}
+    end)
+    |> Enum.group_by(&elem(&1, 0), &elem(&1, 1))
+    |> Enum.flat_map(fn {organization_id, ids} ->
+      zone = Organizations.organization_timezone(organization_id)
+
+      %{organization_id: organization_id}
+      |> Scheduling.list_slots_by_ids(Enum.uniq(ids))
+      |> List.wrap()
+      |> Enum.map(&Map.put(&1, :local_time, local_time(&1.scheduled_at, zone)))
+    end)
+    |> Map.new(&{&1.id, &1})
   end
 
   defp buddies(context, user_id) do
@@ -444,6 +585,84 @@ defmodule Palee.Application.Mentions do
         buddy: true
       }
     end)
+  end
+
+  # Boxes and coaches go wherever people are tagged, except a staff note,
+  # which only speaks to people of the box.
+  defp suggest_boxes(kind, query) when kind != "staff_note" do
+    if String.length(query) >= 2 do
+      query
+      |> BoxSearch.terms()
+      |> Organizations.search_public_boxes(@box_suggest_limit)
+      |> Enum.map(fn box ->
+        %{
+          id: box.organization_id,
+          name: box.name,
+          handle: box.slug,
+          avatar_url: box.logo_url,
+          provider_kind: box.provider_kind && to_string(box.provider_kind),
+          token: Mentions.format_token(:organization, box.organization_id)
+        }
+      end)
+    else
+      []
+    end
+  end
+
+  defp suggest_boxes(_kind, _query), do: []
+
+  @class_window_back -3 * 3600
+  @class_window_ahead 36 * 3600
+
+  defp suggest_classes(user_id, kind, query, opts) do
+    slug = Keyword.get(opts, :organization_slug)
+
+    with true <- is_binary(slug) and is_binary(kind),
+         true <- kind in Mentions.source_kinds() and "class" in Mentions.specials_for(kind),
+         true <- String.starts_with?("class", String.downcase(query)) or query == "",
+         [account] <- Identity.list_by_ids([user_id]),
+         {:ok, %{organization_id: organization_id} = context} <-
+           Organizations.resolve_tenant_context(account, slug) do
+      now = DateTime.utc_now()
+      zone = Organizations.organization_timezone(organization_id)
+      from = DateTime.add(now, @class_window_back)
+      to = DateTime.add(now, @class_window_ahead)
+
+      slots =
+        if staff?(organization_id, user_id),
+          do:
+            context
+            |> Scheduling.coach_classes(from, to)
+            |> Enum.map(&%{id: &1.class_id, name: &1.name, scheduled_at: &1.scheduled_at}),
+          else: Scheduling.list_member_slots(context, user_id, from, to)
+
+      slots
+      |> List.wrap()
+      |> Enum.sort_by(& &1.scheduled_at, DateTime)
+      |> Enum.map(fn slot ->
+        %{
+          class_id: slot.id,
+          name: Map.get(slot, :name),
+          scheduled_at: slot.scheduled_at,
+          local_date: slot.scheduled_at |> in_zone(zone) |> DateTime.to_date(),
+          local_time: local_time(slot.scheduled_at, zone),
+          token: Mentions.format_token(:class, slot.id)
+        }
+      end)
+    else
+      _no -> []
+    end
+  end
+
+  # A class's start as the box's clock shows it (ADR-176), e.g. "18:00".
+  defp local_time(%DateTime{} = at, zone),
+    do: at |> in_zone(zone) |> Calendar.strftime("%H:%M")
+
+  defp in_zone(at, zone) do
+    case DateTime.shift_zone(at, zone || "Etc/UTC") do
+      {:ok, local} -> local
+      _error -> at
+    end
   end
 
   defp specials(nil, _query, _opts), do: []

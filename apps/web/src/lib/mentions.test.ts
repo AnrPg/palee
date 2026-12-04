@@ -54,3 +54,16 @@ describe("mentions (ADR-1040)", () => {
     expect(taggedMe([anna], "someone-else")).toBe(false);
   });
 });
+
+describe("@class (ADR-1040)", () => {
+  const token = "@[class:55555555-5555-4555-8555-555555555555]";
+
+  it("reads as the class's time on the box's clock", () => {
+    const mention: MentionInfo = { token, kind: "special", name: "class", local_time: "18:00", removed: false };
+    expect(mentionPlainText(`${token} σχοινιά`, [mention])).toBe("@class 18:00 σχοινιά");
+  });
+
+  it("goes back to its token when picked", () => {
+    expect(serializeMentions("@class 18:00 σχοινιά", [{ label: "class 18:00", token }])).toBe(`${token} σχοινιά`);
+  });
+});

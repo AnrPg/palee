@@ -23137,6 +23137,10 @@
     "policy_nobody": "Personne",
     "policyHint_everyone": "Tout le monde peut t’identifier dans les posts, commentaires et événements, sauf les personnes que tu as bloquées.",
     "policyHint_following": "Seules les personnes que tu suis peuvent t’identifier.",
-    "policyHint_nobody": "Personne ne peut t’identifier."
+    "policyHint_nobody": "Personne ne peut t’identifier.",
+    "kind_box": "Box",
+    "kind_coach": "Coach indépendant",
+    "classToday": "Aujourd’hui",
+    "classTomorrow": "Demain"
   }
 }

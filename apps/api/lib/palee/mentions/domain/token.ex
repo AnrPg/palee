@@ -44,7 +44,7 @@ defmodule Palee.Mentions.Domain.Token do
   def count(text), do: text |> parse() |> length()
 
   @doc "The token for a person, an organization or a special."
-  @spec format(kind(), Ecto.UUID.t() | String.t()) :: String.t()
+  @spec format(kind() | :class, Ecto.UUID.t() | String.t()) :: String.t()
   def format(:user, id), do: "@[u:#{String.downcase(id)}]"
   def format(:organization, id), do: "@[o:#{String.downcase(id)}]"
   def format(:special, special) when special in @specials, do: "@[#{special}]"

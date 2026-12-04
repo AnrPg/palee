@@ -24186,13 +24186,22 @@ export interface components {
                 /** @description What each @token in the description stands for today (ADR-1040) */
                 mentions?: {
                     avatar_url?: string | null;
+                    /** @description `@class`: its class */
+                    class_name?: string | null;
                     handle?: string | null;
                     href?: string | null;
                     id?: string | null;
                     /** @enum {string} */
                     kind: "user" | "organization" | "special";
+                    /** @description `@class`: its start on the box's clock (HH:MM) */
+                    local_time?: string | null;
                     name?: string | null;
                     removed: boolean;
+                    /**
+                     * Format: date-time
+                     * @description `@class`: when its class starts
+                     */
+                    starts_at?: string | null;
                     token: string;
                 }[];
                 /**
@@ -24395,13 +24404,22 @@ export interface components {
                     /** @description What each @token in the description stands for today (ADR-1040) */
                     mentions?: {
                         avatar_url?: string | null;
+                        /** @description `@class`: its class */
+                        class_name?: string | null;
                         handle?: string | null;
                         href?: string | null;
                         id?: string | null;
                         /** @enum {string} */
                         kind: "user" | "organization" | "special";
+                        /** @description `@class`: its start on the box's clock (HH:MM) */
+                        local_time?: string | null;
                         name?: string | null;
                         removed: boolean;
+                        /**
+                         * Format: date-time
+                         * @description `@class`: when its class starts
+                         */
+                        starts_at?: string | null;
                         token: string;
                     }[];
                     /**
@@ -24693,13 +24711,22 @@ export interface components {
                     /** @description What each @token in the description stands for today (ADR-1040) */
                     mentions?: {
                         avatar_url?: string | null;
+                        /** @description `@class`: its class */
+                        class_name?: string | null;
                         handle?: string | null;
                         href?: string | null;
                         id?: string | null;
                         /** @enum {string} */
                         kind: "user" | "organization" | "special";
+                        /** @description `@class`: its start on the box's clock (HH:MM) */
+                        local_time?: string | null;
                         name?: string | null;
                         removed: boolean;
+                        /**
+                         * Format: date-time
+                         * @description `@class`: when its class starts
+                         */
+                        starts_at?: string | null;
                         token: string;
                     }[];
                     /**
@@ -25049,13 +25076,22 @@ export interface components {
                         /** @description What each @token in the description stands for today (ADR-1040) */
                         mentions?: {
                             avatar_url?: string | null;
+                            /** @description `@class`: its class */
+                            class_name?: string | null;
                             handle?: string | null;
                             href?: string | null;
                             id?: string | null;
                             /** @enum {string} */
                             kind: "user" | "organization" | "special";
+                            /** @description `@class`: its start on the box's clock (HH:MM) */
+                            local_time?: string | null;
                             name?: string | null;
                             removed: boolean;
+                            /**
+                             * Format: date-time
+                             * @description `@class`: when its class starts
+                             */
+                            starts_at?: string | null;
                             token: string;
                         }[];
                         /**
@@ -25149,13 +25185,22 @@ export interface components {
                     /** @description What each @token in the body stands for today (ADR-1040); empty without tokens */
                     mentions?: {
                         avatar_url?: string | null;
+                        /** @description `@class`: its class */
+                        class_name?: string | null;
                         handle?: string | null;
                         href?: string | null;
                         id?: string | null;
                         /** @enum {string} */
                         kind: "user" | "organization" | "special";
+                        /** @description `@class`: its start on the box's clock (HH:MM) */
+                        local_time?: string | null;
                         name?: string | null;
                         removed: boolean;
+                        /**
+                         * Format: date-time
+                         * @description `@class`: when its class starts
+                         */
+                        starts_at?: string | null;
                         token: string;
                     }[];
                     /** @enum {string} */
@@ -25555,13 +25600,22 @@ export interface components {
                     /** @description What each @token in the description stands for today (ADR-1040) */
                     mentions?: {
                         avatar_url?: string | null;
+                        /** @description `@class`: its class */
+                        class_name?: string | null;
                         handle?: string | null;
                         href?: string | null;
                         id?: string | null;
                         /** @enum {string} */
                         kind: "user" | "organization" | "special";
+                        /** @description `@class`: its start on the box's clock (HH:MM) */
+                        local_time?: string | null;
                         name?: string | null;
                         removed: boolean;
+                        /**
+                         * Format: date-time
+                         * @description `@class`: when its class starts
+                         */
+                        starts_at?: string | null;
                         token: string;
                     }[];
                     /**
@@ -25655,13 +25709,22 @@ export interface components {
                 /** @description What each @token in the body stands for today (ADR-1040); empty without tokens */
                 mentions?: {
                     avatar_url?: string | null;
+                    /** @description `@class`: its class */
+                    class_name?: string | null;
                     handle?: string | null;
                     href?: string | null;
                     id?: string | null;
                     /** @enum {string} */
                     kind: "user" | "organization" | "special";
+                    /** @description `@class`: its start on the box's clock (HH:MM) */
+                    local_time?: string | null;
                     name?: string | null;
                     removed: boolean;
+                    /**
+                     * Format: date-time
+                     * @description `@class`: when its class starts
+                     */
+                    starts_at?: string | null;
                     token: string;
                 }[];
                 /** @enum {string} */
@@ -25901,13 +25964,22 @@ export interface components {
                         /** @description What each @token in the description stands for today (ADR-1040) */
                         mentions?: {
                             avatar_url?: string | null;
+                            /** @description `@class`: its class */
+                            class_name?: string | null;
                             handle?: string | null;
                             href?: string | null;
                             id?: string | null;
                             /** @enum {string} */
                             kind: "user" | "organization" | "special";
+                            /** @description `@class`: its start on the box's clock (HH:MM) */
+                            local_time?: string | null;
                             name?: string | null;
                             removed: boolean;
+                            /**
+                             * Format: date-time
+                             * @description `@class`: when its class starts
+                             */
+                            starts_at?: string | null;
                             token: string;
                         }[];
                         /**
@@ -26001,13 +26073,22 @@ export interface components {
                     /** @description What each @token in the body stands for today (ADR-1040); empty without tokens */
                     mentions?: {
                         avatar_url?: string | null;
+                        /** @description `@class`: its class */
+                        class_name?: string | null;
                         handle?: string | null;
                         href?: string | null;
                         id?: string | null;
                         /** @enum {string} */
                         kind: "user" | "organization" | "special";
+                        /** @description `@class`: its start on the box's clock (HH:MM) */
+                        local_time?: string | null;
                         name?: string | null;
                         removed: boolean;
+                        /**
+                         * Format: date-time
+                         * @description `@class`: when its class starts
+                         */
+                        starts_at?: string | null;
                         token: string;
                     }[];
                     /** @enum {string} */
@@ -26425,13 +26506,22 @@ export interface components {
                             /** @description What each @token in the description stands for today (ADR-1040) */
                             mentions?: {
                                 avatar_url?: string | null;
+                                /** @description `@class`: its class */
+                                class_name?: string | null;
                                 handle?: string | null;
                                 href?: string | null;
                                 id?: string | null;
                                 /** @enum {string} */
                                 kind: "user" | "organization" | "special";
+                                /** @description `@class`: its start on the box's clock (HH:MM) */
+                                local_time?: string | null;
                                 name?: string | null;
                                 removed: boolean;
+                                /**
+                                 * Format: date-time
+                                 * @description `@class`: when its class starts
+                                 */
+                                starts_at?: string | null;
                                 token: string;
                             }[];
                             /**
@@ -26690,13 +26780,22 @@ export interface components {
                                 /** @description What each @token in the description stands for today (ADR-1040) */
                                 mentions?: {
                                     avatar_url?: string | null;
+                                    /** @description `@class`: its class */
+                                    class_name?: string | null;
                                     handle?: string | null;
                                     href?: string | null;
                                     id?: string | null;
                                     /** @enum {string} */
                                     kind: "user" | "organization" | "special";
+                                    /** @description `@class`: its start on the box's clock (HH:MM) */
+                                    local_time?: string | null;
                                     name?: string | null;
                                     removed: boolean;
+                                    /**
+                                     * Format: date-time
+                                     * @description `@class`: when its class starts
+                                     */
+                                    starts_at?: string | null;
                                     token: string;
                                 }[];
                                 /**
@@ -26790,13 +26889,22 @@ export interface components {
                             /** @description What each @token in the body stands for today (ADR-1040); empty without tokens */
                             mentions?: {
                                 avatar_url?: string | null;
+                                /** @description `@class`: its class */
+                                class_name?: string | null;
                                 handle?: string | null;
                                 href?: string | null;
                                 id?: string | null;
                                 /** @enum {string} */
                                 kind: "user" | "organization" | "special";
+                                /** @description `@class`: its start on the box's clock (HH:MM) */
+                                local_time?: string | null;
                                 name?: string | null;
                                 removed: boolean;
+                                /**
+                                 * Format: date-time
+                                 * @description `@class`: when its class starts
+                                 */
+                                starts_at?: string | null;
                                 token: string;
                             }[];
                             /** @enum {string} */
@@ -27115,13 +27223,22 @@ export interface components {
                         /** @description What each @token in the description stands for today (ADR-1040) */
                         mentions?: {
                             avatar_url?: string | null;
+                            /** @description `@class`: its class */
+                            class_name?: string | null;
                             handle?: string | null;
                             href?: string | null;
                             id?: string | null;
                             /** @enum {string} */
                             kind: "user" | "organization" | "special";
+                            /** @description `@class`: its start on the box's clock (HH:MM) */
+                            local_time?: string | null;
                             name?: string | null;
                             removed: boolean;
+                            /**
+                             * Format: date-time
+                             * @description `@class`: when its class starts
+                             */
+                            starts_at?: string | null;
                             token: string;
                         }[];
                         /**
@@ -27380,13 +27497,22 @@ export interface components {
                             /** @description What each @token in the description stands for today (ADR-1040) */
                             mentions?: {
                                 avatar_url?: string | null;
+                                /** @description `@class`: its class */
+                                class_name?: string | null;
                                 handle?: string | null;
                                 href?: string | null;
                                 id?: string | null;
                                 /** @enum {string} */
                                 kind: "user" | "organization" | "special";
+                                /** @description `@class`: its start on the box's clock (HH:MM) */
+                                local_time?: string | null;
                                 name?: string | null;
                                 removed: boolean;
+                                /**
+                                 * Format: date-time
+                                 * @description `@class`: when its class starts
+                                 */
+                                starts_at?: string | null;
                                 token: string;
                             }[];
                             /**
@@ -27480,13 +27606,22 @@ export interface components {
                         /** @description What each @token in the body stands for today (ADR-1040); empty without tokens */
                         mentions?: {
                             avatar_url?: string | null;
+                            /** @description `@class`: its class */
+                            class_name?: string | null;
                             handle?: string | null;
                             href?: string | null;
                             id?: string | null;
                             /** @enum {string} */
                             kind: "user" | "organization" | "special";
+                            /** @description `@class`: its start on the box's clock (HH:MM) */
+                            local_time?: string | null;
                             name?: string | null;
                             removed: boolean;
+                            /**
+                             * Format: date-time
+                             * @description `@class`: when its class starts
+                             */
+                            starts_at?: string | null;
                             token: string;
                         }[];
                         /** @enum {string} */
@@ -33177,13 +33312,22 @@ export interface components {
             /** @description What each @token of a staff note stands for today (ADR-1040); staff only */
             mentions?: {
                 avatar_url?: string | null;
+                /** @description `@class`: its class */
+                class_name?: string | null;
                 handle?: string | null;
                 href?: string | null;
                 id?: string | null;
                 /** @enum {string} */
                 kind: "user" | "organization" | "special";
+                /** @description `@class`: its start on the box's clock (HH:MM) */
+                local_time?: string | null;
                 name?: string | null;
                 removed: boolean;
+                /**
+                 * Format: date-time
+                 * @description `@class`: when its class starts
+                 */
+                starts_at?: string | null;
                 token: string;
             }[];
             /** Format: uuid */
@@ -33484,13 +33628,22 @@ export interface components {
             inserted_at: string;
             mentions?: {
                 avatar_url?: string | null;
+                /** @description `@class`: its class */
+                class_name?: string | null;
                 handle?: string | null;
                 href?: string | null;
                 id?: string | null;
                 /** @enum {string} */
                 kind: "user" | "organization" | "special";
+                /** @description `@class`: its start on the box's clock (HH:MM) */
+                local_time?: string | null;
                 name?: string | null;
                 removed: boolean;
+                /**
+                 * Format: date-time
+                 * @description `@class`: when its class starts
+                 */
+                starts_at?: string | null;
                 token: string;
             }[];
             /** Format: uuid */
@@ -33529,13 +33682,22 @@ export interface components {
                 inserted_at: string;
                 mentions?: {
                     avatar_url?: string | null;
+                    /** @description `@class`: its class */
+                    class_name?: string | null;
                     handle?: string | null;
                     href?: string | null;
                     id?: string | null;
                     /** @enum {string} */
                     kind: "user" | "organization" | "special";
+                    /** @description `@class`: its start on the box's clock (HH:MM) */
+                    local_time?: string | null;
                     name?: string | null;
                     removed: boolean;
+                    /**
+                     * Format: date-time
+                     * @description `@class`: when its class starts
+                     */
+                    starts_at?: string | null;
                     token: string;
                 }[];
                 /** Format: uuid */
@@ -33570,13 +33732,22 @@ export interface components {
                 inserted_at: string;
                 mentions?: {
                     avatar_url?: string | null;
+                    /** @description `@class`: its class */
+                    class_name?: string | null;
                     handle?: string | null;
                     href?: string | null;
                     id?: string | null;
                     /** @enum {string} */
                     kind: "user" | "organization" | "special";
+                    /** @description `@class`: its start on the box's clock (HH:MM) */
+                    local_time?: string | null;
                     name?: string | null;
                     removed: boolean;
+                    /**
+                     * Format: date-time
+                     * @description `@class`: when its class starts
+                     */
+                    starts_at?: string | null;
                     token: string;
                 }[];
                 /** Format: uuid */
@@ -33845,13 +34016,22 @@ export interface components {
             /** @description What each @token in the description stands for today (ADR-1040) */
             mentions?: {
                 avatar_url?: string | null;
+                /** @description `@class`: its class */
+                class_name?: string | null;
                 handle?: string | null;
                 href?: string | null;
                 id?: string | null;
                 /** @enum {string} */
                 kind: "user" | "organization" | "special";
+                /** @description `@class`: its start on the box's clock (HH:MM) */
+                local_time?: string | null;
                 name?: string | null;
                 removed: boolean;
+                /**
+                 * Format: date-time
+                 * @description `@class`: when its class starts
+                 */
+                starts_at?: string | null;
                 token: string;
             }[];
             /**
@@ -34655,13 +34835,22 @@ export interface components {
                 /** @description What each @token in the description stands for today (ADR-1040) */
                 mentions?: {
                     avatar_url?: string | null;
+                    /** @description `@class`: its class */
+                    class_name?: string | null;
                     handle?: string | null;
                     href?: string | null;
                     id?: string | null;
                     /** @enum {string} */
                     kind: "user" | "organization" | "special";
+                    /** @description `@class`: its start on the box's clock (HH:MM) */
+                    local_time?: string | null;
                     name?: string | null;
                     removed: boolean;
+                    /**
+                     * Format: date-time
+                     * @description `@class`: when its class starts
+                     */
+                    starts_at?: string | null;
                     token: string;
                 }[];
                 /**
@@ -35186,13 +35375,22 @@ export interface components {
                 /** @description What each @token in the description stands for today (ADR-1040) */
                 mentions?: {
                     avatar_url?: string | null;
+                    /** @description `@class`: its class */
+                    class_name?: string | null;
                     handle?: string | null;
                     href?: string | null;
                     id?: string | null;
                     /** @enum {string} */
                     kind: "user" | "organization" | "special";
+                    /** @description `@class`: its start on the box's clock (HH:MM) */
+                    local_time?: string | null;
                     name?: string | null;
                     removed: boolean;
+                    /**
+                     * Format: date-time
+                     * @description `@class`: when its class starts
+                     */
+                    starts_at?: string | null;
                     token: string;
                 }[];
                 /**
@@ -35497,13 +35695,22 @@ export interface components {
                 /** @description What each @token in the description stands for today (ADR-1040) */
                 mentions?: {
                     avatar_url?: string | null;
+                    /** @description `@class`: its class */
+                    class_name?: string | null;
                     handle?: string | null;
                     href?: string | null;
                     id?: string | null;
                     /** @enum {string} */
                     kind: "user" | "organization" | "special";
+                    /** @description `@class`: its start on the box's clock (HH:MM) */
+                    local_time?: string | null;
                     name?: string | null;
                     removed: boolean;
+                    /**
+                     * Format: date-time
+                     * @description `@class`: when its class starts
+                     */
+                    starts_at?: string | null;
                     token: string;
                 }[];
                 /**
@@ -35753,13 +35960,22 @@ export interface components {
                     /** @description What each @token in the description stands for today (ADR-1040) */
                     mentions?: {
                         avatar_url?: string | null;
+                        /** @description `@class`: its class */
+                        class_name?: string | null;
                         handle?: string | null;
                         href?: string | null;
                         id?: string | null;
                         /** @enum {string} */
                         kind: "user" | "organization" | "special";
+                        /** @description `@class`: its start on the box's clock (HH:MM) */
+                        local_time?: string | null;
                         name?: string | null;
                         removed: boolean;
+                        /**
+                         * Format: date-time
+                         * @description `@class`: when its class starts
+                         */
+                        starts_at?: string | null;
                         token: string;
                     }[];
                     /**
@@ -35853,13 +36069,22 @@ export interface components {
                 /** @description What each @token in the body stands for today (ADR-1040); empty without tokens */
                 mentions?: {
                     avatar_url?: string | null;
+                    /** @description `@class`: its class */
+                    class_name?: string | null;
                     handle?: string | null;
                     href?: string | null;
                     id?: string | null;
                     /** @enum {string} */
                     kind: "user" | "organization" | "special";
+                    /** @description `@class`: its start on the box's clock (HH:MM) */
+                    local_time?: string | null;
                     name?: string | null;
                     removed: boolean;
+                    /**
+                     * Format: date-time
+                     * @description `@class`: when its class starts
+                     */
+                    starts_at?: string | null;
                     token: string;
                 }[];
                 /** @enum {string} */
@@ -36089,13 +36314,22 @@ export interface components {
                     /** @description What each @token in the description stands for today (ADR-1040) */
                     mentions?: {
                         avatar_url?: string | null;
+                        /** @description `@class`: its class */
+                        class_name?: string | null;
                         handle?: string | null;
                         href?: string | null;
                         id?: string | null;
                         /** @enum {string} */
                         kind: "user" | "organization" | "special";
+                        /** @description `@class`: its start on the box's clock (HH:MM) */
+                        local_time?: string | null;
                         name?: string | null;
                         removed: boolean;
+                        /**
+                         * Format: date-time
+                         * @description `@class`: when its class starts
+                         */
+                        starts_at?: string | null;
                         token: string;
                     }[];
                     /**
@@ -36189,13 +36423,22 @@ export interface components {
                 /** @description What each @token in the body stands for today (ADR-1040); empty without tokens */
                 mentions?: {
                     avatar_url?: string | null;
+                    /** @description `@class`: its class */
+                    class_name?: string | null;
                     handle?: string | null;
                     href?: string | null;
                     id?: string | null;
                     /** @enum {string} */
                     kind: "user" | "organization" | "special";
+                    /** @description `@class`: its start on the box's clock (HH:MM) */
+                    local_time?: string | null;
                     name?: string | null;
                     removed: boolean;
+                    /**
+                     * Format: date-time
+                     * @description `@class`: when its class starts
+                     */
+                    starts_at?: string | null;
                     token: string;
                 }[];
                 /** @enum {string} */
@@ -37008,13 +37251,22 @@ export interface components {
                 /** @description What each @token in the description stands for today (ADR-1040) */
                 mentions?: {
                     avatar_url?: string | null;
+                    /** @description `@class`: its class */
+                    class_name?: string | null;
                     handle?: string | null;
                     href?: string | null;
                     id?: string | null;
                     /** @enum {string} */
                     kind: "user" | "organization" | "special";
+                    /** @description `@class`: its start on the box's clock (HH:MM) */
+                    local_time?: string | null;
                     name?: string | null;
                     removed: boolean;
+                    /**
+                     * Format: date-time
+                     * @description `@class`: when its class starts
+                     */
+                    starts_at?: string | null;
                     token: string;
                 }[];
                 /**
@@ -37108,13 +37360,22 @@ export interface components {
             /** @description What each @token in the body stands for today (ADR-1040); empty without tokens */
             mentions?: {
                 avatar_url?: string | null;
+                /** @description `@class`: its class */
+                class_name?: string | null;
                 handle?: string | null;
                 href?: string | null;
                 id?: string | null;
                 /** @enum {string} */
                 kind: "user" | "organization" | "special";
+                /** @description `@class`: its start on the box's clock (HH:MM) */
+                local_time?: string | null;
                 name?: string | null;
                 removed: boolean;
+                /**
+                 * Format: date-time
+                 * @description `@class`: when its class starts
+                 */
+                starts_at?: string | null;
                 token: string;
             }[];
             /** @enum {string} */
@@ -37316,13 +37577,22 @@ export interface components {
             /** @description What each @token in the description stands for today (ADR-1040) */
             mentions?: {
                 avatar_url?: string | null;
+                /** @description `@class`: its class */
+                class_name?: string | null;
                 handle?: string | null;
                 href?: string | null;
                 id?: string | null;
                 /** @enum {string} */
                 kind: "user" | "organization" | "special";
+                /** @description `@class`: its start on the box's clock (HH:MM) */
+                local_time?: string | null;
                 name?: string | null;
                 removed: boolean;
+                /**
+                 * Format: date-time
+                 * @description `@class`: when its class starts
+                 */
+                starts_at?: string | null;
                 token: string;
             }[];
             /**
@@ -37586,13 +37856,22 @@ export interface components {
                     /** @description What each @token in the description stands for today (ADR-1040) */
                     mentions?: {
                         avatar_url?: string | null;
+                        /** @description `@class`: its class */
+                        class_name?: string | null;
                         handle?: string | null;
                         href?: string | null;
                         id?: string | null;
                         /** @enum {string} */
                         kind: "user" | "organization" | "special";
+                        /** @description `@class`: its start on the box's clock (HH:MM) */
+                        local_time?: string | null;
                         name?: string | null;
                         removed: boolean;
+                        /**
+                         * Format: date-time
+                         * @description `@class`: when its class starts
+                         */
+                        starts_at?: string | null;
                         token: string;
                     }[];
                     /**
@@ -37686,13 +37965,22 @@ export interface components {
                 /** @description What each @token in the body stands for today (ADR-1040); empty without tokens */
                 mentions?: {
                     avatar_url?: string | null;
+                    /** @description `@class`: its class */
+                    class_name?: string | null;
                     handle?: string | null;
                     href?: string | null;
                     id?: string | null;
                     /** @enum {string} */
                     kind: "user" | "organization" | "special";
+                    /** @description `@class`: its start on the box's clock (HH:MM) */
+                    local_time?: string | null;
                     name?: string | null;
                     removed: boolean;
+                    /**
+                     * Format: date-time
+                     * @description `@class`: when its class starts
+                     */
+                    starts_at?: string | null;
                     token: string;
                 }[];
                 /** @enum {string} */
@@ -42448,13 +42736,22 @@ export interface components {
             /** @description What each @token in the body stands for today (ADR-1040) */
             mentions?: {
                 avatar_url?: string | null;
+                /** @description `@class`: its class */
+                class_name?: string | null;
                 handle?: string | null;
                 href?: string | null;
                 id?: string | null;
                 /** @enum {string} */
                 kind: "user" | "organization" | "special";
+                /** @description `@class`: its start on the box's clock (HH:MM) */
+                local_time?: string | null;
                 name?: string | null;
                 removed: boolean;
+                /**
+                 * Format: date-time
+                 * @description `@class`: when its class starts
+                 */
+                starts_at?: string | null;
                 token: string;
             }[];
             /** Format: uuid */
@@ -43379,17 +43676,55 @@ export interface components {
          */
         Mention: {
             avatar_url?: string | null;
+            /** @description `@class`: its class */
+            class_name?: string | null;
             handle?: string | null;
             href?: string | null;
             id?: string | null;
             /** @enum {string} */
             kind: "user" | "organization" | "special";
+            /** @description `@class`: its start on the box's clock (HH:MM) */
+            local_time?: string | null;
             name?: string | null;
             removed: boolean;
+            /**
+             * Format: date-time
+             * @description `@class`: when its class starts
+             */
+            starts_at?: string | null;
             token: string;
         };
         /** MentionSuggestions */
         MentionSuggestions: {
+            /** @description `@class`: classes of the next day and a half you may speak to */
+            classes: {
+                /** Format: uuid */
+                class_id: string;
+                /**
+                 * Format: date
+                 * @description The box's day
+                 */
+                local_date: string;
+                /** @description HH:MM on the box's clock */
+                local_time: string;
+                name?: string | null;
+                /** Format: date-time */
+                scheduled_at: string;
+                /** @description `@[class:<id>]` */
+                token: string;
+            }[];
+            /** @description Boxes and coaches with a public page */
+            organizations: {
+                avatar_url?: string | null;
+                /** @description Its page: /b/<handle> */
+                handle?: string | null;
+                /** Format: uuid */
+                id: string;
+                name: string;
+                provider_kind?: string | null;
+                /** @description `@[o:<id>]` */
+                token: string;
+            }[];
             people: ({
                 avatar_url?: string | null;
                 buddy?: boolean;
@@ -47422,13 +47757,22 @@ export interface components {
                     /** @description What each @token in the description stands for today (ADR-1040) */
                     mentions?: {
                         avatar_url?: string | null;
+                        /** @description `@class`: its class */
+                        class_name?: string | null;
                         handle?: string | null;
                         href?: string | null;
                         id?: string | null;
                         /** @enum {string} */
                         kind: "user" | "organization" | "special";
+                        /** @description `@class`: its start on the box's clock (HH:MM) */
+                        local_time?: string | null;
                         name?: string | null;
                         removed: boolean;
+                        /**
+                         * Format: date-time
+                         * @description `@class`: when its class starts
+                         */
+                        starts_at?: string | null;
                         token: string;
                     }[];
                     /**
@@ -47522,13 +47866,22 @@ export interface components {
                 /** @description What each @token in the body stands for today (ADR-1040); empty without tokens */
                 mentions?: {
                     avatar_url?: string | null;
+                    /** @description `@class`: its class */
+                    class_name?: string | null;
                     handle?: string | null;
                     href?: string | null;
                     id?: string | null;
                     /** @enum {string} */
                     kind: "user" | "organization" | "special";
+                    /** @description `@class`: its start on the box's clock (HH:MM) */
+                    local_time?: string | null;
                     name?: string | null;
                     removed: boolean;
+                    /**
+                     * Format: date-time
+                     * @description `@class`: when its class starts
+                     */
+                    starts_at?: string | null;
                     token: string;
                 }[];
                 /** @enum {string} */
@@ -47582,13 +47935,22 @@ export interface components {
             /** @description What each @token in «Λίγα λόγια» stands for today (ADR-1040) */
             bio_mentions?: {
                 avatar_url?: string | null;
+                /** @description `@class`: its class */
+                class_name?: string | null;
                 handle?: string | null;
                 href?: string | null;
                 id?: string | null;
                 /** @enum {string} */
                 kind: "user" | "organization" | "special";
+                /** @description `@class`: its start on the box's clock (HH:MM) */
+                local_time?: string | null;
                 name?: string | null;
                 removed: boolean;
+                /**
+                 * Format: date-time
+                 * @description `@class`: when its class starts
+                 */
+                starts_at?: string | null;
                 token: string;
             }[];
             /**
@@ -49651,13 +50013,22 @@ export interface components {
             /** @description What each @token in «Λίγα λόγια» stands for today (ADR-1040) */
             bio_mentions?: {
                 avatar_url?: string | null;
+                /** @description `@class`: its class */
+                class_name?: string | null;
                 handle?: string | null;
                 href?: string | null;
                 id?: string | null;
                 /** @enum {string} */
                 kind: "user" | "organization" | "special";
+                /** @description `@class`: its start on the box's clock (HH:MM) */
+                local_time?: string | null;
                 name?: string | null;
                 removed: boolean;
+                /**
+                 * Format: date-time
+                 * @description `@class`: when its class starts
+                 */
+                starts_at?: string | null;
                 token: string;
             }[];
             /**
@@ -51428,13 +51799,22 @@ export interface components {
                     /** @description What each @token in the description stands for today (ADR-1040) */
                     mentions?: {
                         avatar_url?: string | null;
+                        /** @description `@class`: its class */
+                        class_name?: string | null;
                         handle?: string | null;
                         href?: string | null;
                         id?: string | null;
                         /** @enum {string} */
                         kind: "user" | "organization" | "special";
+                        /** @description `@class`: its start on the box's clock (HH:MM) */
+                        local_time?: string | null;
                         name?: string | null;
                         removed: boolean;
+                        /**
+                         * Format: date-time
+                         * @description `@class`: when its class starts
+                         */
+                        starts_at?: string | null;
                         token: string;
                     }[];
                     /**
@@ -51528,13 +51908,22 @@ export interface components {
                 /** @description What each @token in the body stands for today (ADR-1040); empty without tokens */
                 mentions?: {
                     avatar_url?: string | null;
+                    /** @description `@class`: its class */
+                    class_name?: string | null;
                     handle?: string | null;
                     href?: string | null;
                     id?: string | null;
                     /** @enum {string} */
                     kind: "user" | "organization" | "special";
+                    /** @description `@class`: its start on the box's clock (HH:MM) */
+                    local_time?: string | null;
                     name?: string | null;
                     removed: boolean;
+                    /**
+                     * Format: date-time
+                     * @description `@class`: when its class starts
+                     */
+                    starts_at?: string | null;
                     token: string;
                 }[];
                 /** @enum {string} */
@@ -57753,13 +58142,22 @@ export interface components {
             /** @description What each @token in the description stands for today (ADR-1040) */
             mentions?: {
                 avatar_url?: string | null;
+                /** @description `@class`: its class */
+                class_name?: string | null;
                 handle?: string | null;
                 href?: string | null;
                 id?: string | null;
                 /** @enum {string} */
                 kind: "user" | "organization" | "special";
+                /** @description `@class`: its start on the box's clock (HH:MM) */
+                local_time?: string | null;
                 name?: string | null;
                 removed: boolean;
+                /**
+                 * Format: date-time
+                 * @description `@class`: when its class starts
+                 */
+                starts_at?: string | null;
                 token: string;
             }[];
             /**
@@ -58225,13 +58623,22 @@ export interface components {
                 /** @description What each @token in the description stands for today (ADR-1040) */
                 mentions?: {
                     avatar_url?: string | null;
+                    /** @description `@class`: its class */
+                    class_name?: string | null;
                     handle?: string | null;
                     href?: string | null;
                     id?: string | null;
                     /** @enum {string} */
                     kind: "user" | "organization" | "special";
+                    /** @description `@class`: its start on the box's clock (HH:MM) */
+                    local_time?: string | null;
                     name?: string | null;
                     removed: boolean;
+                    /**
+                     * Format: date-time
+                     * @description `@class`: when its class starts
+                     */
+                    starts_at?: string | null;
                     token: string;
                 }[];
                 /**
@@ -58747,13 +59154,22 @@ export interface components {
                 /** @description What each @token in the description stands for today (ADR-1040) */
                 mentions?: {
                     avatar_url?: string | null;
+                    /** @description `@class`: its class */
+                    class_name?: string | null;
                     handle?: string | null;
                     href?: string | null;
                     id?: string | null;
                     /** @enum {string} */
                     kind: "user" | "organization" | "special";
+                    /** @description `@class`: its start on the box's clock (HH:MM) */
+                    local_time?: string | null;
                     name?: string | null;
                     removed: boolean;
+                    /**
+                     * Format: date-time
+                     * @description `@class`: when its class starts
+                     */
+                    starts_at?: string | null;
                     token: string;
                 }[];
                 /**
@@ -58975,13 +59391,22 @@ export interface components {
             /** @description What each @token in the description stands for today (ADR-1040) */
             mentions?: {
                 avatar_url?: string | null;
+                /** @description `@class`: its class */
+                class_name?: string | null;
                 handle?: string | null;
                 href?: string | null;
                 id?: string | null;
                 /** @enum {string} */
                 kind: "user" | "organization" | "special";
+                /** @description `@class`: its start on the box's clock (HH:MM) */
+                local_time?: string | null;
                 name?: string | null;
                 removed: boolean;
+                /**
+                 * Format: date-time
+                 * @description `@class`: when its class starts
+                 */
+                starts_at?: string | null;
                 token: string;
             }[];
             /**
@@ -59195,13 +59620,22 @@ export interface components {
                 /** @description What each @token in the description stands for today (ADR-1040) */
                 mentions?: {
                     avatar_url?: string | null;
+                    /** @description `@class`: its class */
+                    class_name?: string | null;
                     handle?: string | null;
                     href?: string | null;
                     id?: string | null;
                     /** @enum {string} */
                     kind: "user" | "organization" | "special";
+                    /** @description `@class`: its start on the box's clock (HH:MM) */
+                    local_time?: string | null;
                     name?: string | null;
                     removed: boolean;
+                    /**
+                     * Format: date-time
+                     * @description `@class`: when its class starts
+                     */
+                    starts_at?: string | null;
                     token: string;
                 }[];
                 /**
@@ -64559,13 +64993,22 @@ export interface operations {
                                         /** @description What each @token in the description stands for today (ADR-1040) */
                                         mentions?: {
                                             avatar_url?: string | null;
+                                            /** @description `@class`: its class */
+                                            class_name?: string | null;
                                             handle?: string | null;
                                             href?: string | null;
                                             id?: string | null;
                                             /** @enum {string} */
                                             kind: "user" | "organization" | "special";
+                                            /** @description `@class`: its start on the box's clock (HH:MM) */
+                                            local_time?: string | null;
                                             name?: string | null;
                                             removed: boolean;
+                                            /**
+                                             * Format: date-time
+                                             * @description `@class`: when its class starts
+                                             */
+                                            starts_at?: string | null;
                                             token: string;
                                         }[];
                                         /**
@@ -64824,13 +65267,22 @@ export interface operations {
                                             /** @description What each @token in the description stands for today (ADR-1040) */
                                             mentions?: {
                                                 avatar_url?: string | null;
+                                                /** @description `@class`: its class */
+                                                class_name?: string | null;
                                                 handle?: string | null;
                                                 href?: string | null;
                                                 id?: string | null;
                                                 /** @enum {string} */
                                                 kind: "user" | "organization" | "special";
+                                                /** @description `@class`: its start on the box's clock (HH:MM) */
+                                                local_time?: string | null;
                                                 name?: string | null;
                                                 removed: boolean;
+                                                /**
+                                                 * Format: date-time
+                                                 * @description `@class`: when its class starts
+                                                 */
+                                                starts_at?: string | null;
                                                 token: string;
                                             }[];
                                             /**
@@ -64924,13 +65376,22 @@ export interface operations {
                                         /** @description What each @token in the body stands for today (ADR-1040); empty without tokens */
                                         mentions?: {
                                             avatar_url?: string | null;
+                                            /** @description `@class`: its class */
+                                            class_name?: string | null;
                                             handle?: string | null;
                                             href?: string | null;
                                             id?: string | null;
                                             /** @enum {string} */
                                             kind: "user" | "organization" | "special";
+                                            /** @description `@class`: its start on the box's clock (HH:MM) */
+                                            local_time?: string | null;
                                             name?: string | null;
                                             removed: boolean;
+                                            /**
+                                             * Format: date-time
+                                             * @description `@class`: when its class starts
+                                             */
+                                            starts_at?: string | null;
                                             token: string;
                                         }[];
                                         /** @enum {string} */
@@ -65208,13 +65669,22 @@ export interface operations {
                                 /** @description What each @token in the description stands for today (ADR-1040) */
                                 mentions?: {
                                     avatar_url?: string | null;
+                                    /** @description `@class`: its class */
+                                    class_name?: string | null;
                                     handle?: string | null;
                                     href?: string | null;
                                     id?: string | null;
                                     /** @enum {string} */
                                     kind: "user" | "organization" | "special";
+                                    /** @description `@class`: its start on the box's clock (HH:MM) */
+                                    local_time?: string | null;
                                     name?: string | null;
                                     removed: boolean;
+                                    /**
+                                     * Format: date-time
+                                     * @description `@class`: when its class starts
+                                     */
+                                    starts_at?: string | null;
                                     token: string;
                                 }[];
                                 /**
@@ -65564,13 +66034,22 @@ export interface operations {
                                     /** @description What each @token in the description stands for today (ADR-1040) */
                                     mentions?: {
                                         avatar_url?: string | null;
+                                        /** @description `@class`: its class */
+                                        class_name?: string | null;
                                         handle?: string | null;
                                         href?: string | null;
                                         id?: string | null;
                                         /** @enum {string} */
                                         kind: "user" | "organization" | "special";
+                                        /** @description `@class`: its start on the box's clock (HH:MM) */
+                                        local_time?: string | null;
                                         name?: string | null;
                                         removed: boolean;
+                                        /**
+                                         * Format: date-time
+                                         * @description `@class`: when its class starts
+                                         */
+                                        starts_at?: string | null;
                                         token: string;
                                     }[];
                                     /**
@@ -65664,13 +66143,22 @@ export interface operations {
                                 /** @description What each @token in the body stands for today (ADR-1040); empty without tokens */
                                 mentions?: {
                                     avatar_url?: string | null;
+                                    /** @description `@class`: its class */
+                                    class_name?: string | null;
                                     handle?: string | null;
                                     href?: string | null;
                                     id?: string | null;
                                     /** @enum {string} */
                                     kind: "user" | "organization" | "special";
+                                    /** @description `@class`: its start on the box's clock (HH:MM) */
+                                    local_time?: string | null;
                                     name?: string | null;
                                     removed: boolean;
+                                    /**
+                                     * Format: date-time
+                                     * @description `@class`: when its class starts
+                                     */
+                                    starts_at?: string | null;
                                     token: string;
                                 }[];
                                 /** @enum {string} */
@@ -68834,13 +69322,22 @@ export interface operations {
                             /** @description What each @token in the description stands for today (ADR-1040) */
                             mentions?: {
                                 avatar_url?: string | null;
+                                /** @description `@class`: its class */
+                                class_name?: string | null;
                                 handle?: string | null;
                                 href?: string | null;
                                 id?: string | null;
                                 /** @enum {string} */
                                 kind: "user" | "organization" | "special";
+                                /** @description `@class`: its start on the box's clock (HH:MM) */
+                                local_time?: string | null;
                                 name?: string | null;
                                 removed: boolean;
+                                /**
+                                 * Format: date-time
+                                 * @description `@class`: when its class starts
+                                 */
+                                starts_at?: string | null;
                                 token: string;
                             }[];
                             /**
@@ -69474,13 +69971,22 @@ export interface operations {
                                 /** @description What each @token in the description stands for today (ADR-1040) */
                                 mentions?: {
                                     avatar_url?: string | null;
+                                    /** @description `@class`: its class */
+                                    class_name?: string | null;
                                     handle?: string | null;
                                     href?: string | null;
                                     id?: string | null;
                                     /** @enum {string} */
                                     kind: "user" | "organization" | "special";
+                                    /** @description `@class`: its start on the box's clock (HH:MM) */
+                                    local_time?: string | null;
                                     name?: string | null;
                                     removed: boolean;
+                                    /**
+                                     * Format: date-time
+                                     * @description `@class`: when its class starts
+                                     */
+                                    starts_at?: string | null;
                                     token: string;
                                 }[];
                                 /**
@@ -69574,13 +70080,22 @@ export interface operations {
                             /** @description What each @token in the body stands for today (ADR-1040); empty without tokens */
                             mentions?: {
                                 avatar_url?: string | null;
+                                /** @description `@class`: its class */
+                                class_name?: string | null;
                                 handle?: string | null;
                                 href?: string | null;
                                 id?: string | null;
                                 /** @enum {string} */
                                 kind: "user" | "organization" | "special";
+                                /** @description `@class`: its start on the box's clock (HH:MM) */
+                                local_time?: string | null;
                                 name?: string | null;
                                 removed: boolean;
+                                /**
+                                 * Format: date-time
+                                 * @description `@class`: when its class starts
+                                 */
+                                starts_at?: string | null;
                                 token: string;
                             }[];
                             /** @enum {string} */
@@ -73697,13 +74212,22 @@ export interface operations {
                                 /** @description What each @token in the description stands for today (ADR-1040) */
                                 mentions?: {
                                     avatar_url?: string | null;
+                                    /** @description `@class`: its class */
+                                    class_name?: string | null;
                                     handle?: string | null;
                                     href?: string | null;
                                     id?: string | null;
                                     /** @enum {string} */
                                     kind: "user" | "organization" | "special";
+                                    /** @description `@class`: its start on the box's clock (HH:MM) */
+                                    local_time?: string | null;
                                     name?: string | null;
                                     removed: boolean;
+                                    /**
+                                     * Format: date-time
+                                     * @description `@class`: when its class starts
+                                     */
+                                    starts_at?: string | null;
                                     token: string;
                                 }[];
                                 /**
@@ -73797,13 +74321,22 @@ export interface operations {
                             /** @description What each @token in the body stands for today (ADR-1040); empty without tokens */
                             mentions?: {
                                 avatar_url?: string | null;
+                                /** @description `@class`: its class */
+                                class_name?: string | null;
                                 handle?: string | null;
                                 href?: string | null;
                                 id?: string | null;
                                 /** @enum {string} */
                                 kind: "user" | "organization" | "special";
+                                /** @description `@class`: its start on the box's clock (HH:MM) */
+                                local_time?: string | null;
                                 name?: string | null;
                                 removed: boolean;
+                                /**
+                                 * Format: date-time
+                                 * @description `@class`: when its class starts
+                                 */
+                                starts_at?: string | null;
                                 token: string;
                             }[];
                             /** @enum {string} */
@@ -75962,13 +76495,22 @@ export interface operations {
                             /** @description What each @token in the description stands for today (ADR-1040) */
                             mentions?: {
                                 avatar_url?: string | null;
+                                /** @description `@class`: its class */
+                                class_name?: string | null;
                                 handle?: string | null;
                                 href?: string | null;
                                 id?: string | null;
                                 /** @enum {string} */
                                 kind: "user" | "organization" | "special";
+                                /** @description `@class`: its start on the box's clock (HH:MM) */
+                                local_time?: string | null;
                                 name?: string | null;
                                 removed: boolean;
+                                /**
+                                 * Format: date-time
+                                 * @description `@class`: when its class starts
+                                 */
+                                starts_at?: string | null;
                                 token: string;
                             }[];
                             /**
@@ -76248,13 +76790,22 @@ export interface operations {
                             /** @description What each @token in the description stands for today (ADR-1040) */
                             mentions?: {
                                 avatar_url?: string | null;
+                                /** @description `@class`: its class */
+                                class_name?: string | null;
                                 handle?: string | null;
                                 href?: string | null;
                                 id?: string | null;
                                 /** @enum {string} */
                                 kind: "user" | "organization" | "special";
+                                /** @description `@class`: its start on the box's clock (HH:MM) */
+                                local_time?: string | null;
                                 name?: string | null;
                                 removed: boolean;
+                                /**
+                                 * Format: date-time
+                                 * @description `@class`: when its class starts
+                                 */
+                                starts_at?: string | null;
                                 token: string;
                             }[];
                             /**
@@ -76669,13 +77220,22 @@ export interface operations {
                             /** @description What each @token in the description stands for today (ADR-1040) */
                             mentions?: {
                                 avatar_url?: string | null;
+                                /** @description `@class`: its class */
+                                class_name?: string | null;
                                 handle?: string | null;
                                 href?: string | null;
                                 id?: string | null;
                                 /** @enum {string} */
                                 kind: "user" | "organization" | "special";
+                                /** @description `@class`: its start on the box's clock (HH:MM) */
+                                local_time?: string | null;
                                 name?: string | null;
                                 removed: boolean;
+                                /**
+                                 * Format: date-time
+                                 * @description `@class`: when its class starts
+                                 */
+                                starts_at?: string | null;
                                 token: string;
                             }[];
                             /**
@@ -76966,13 +77526,22 @@ export interface operations {
                                 /** @description What each @token in the description stands for today (ADR-1040) */
                                 mentions?: {
                                     avatar_url?: string | null;
+                                    /** @description `@class`: its class */
+                                    class_name?: string | null;
                                     handle?: string | null;
                                     href?: string | null;
                                     id?: string | null;
                                     /** @enum {string} */
                                     kind: "user" | "organization" | "special";
+                                    /** @description `@class`: its start on the box's clock (HH:MM) */
+                                    local_time?: string | null;
                                     name?: string | null;
                                     removed: boolean;
+                                    /**
+                                     * Format: date-time
+                                     * @description `@class`: when its class starts
+                                     */
+                                    starts_at?: string | null;
                                     token: string;
                                 }[];
                                 /**
@@ -77066,13 +77635,22 @@ export interface operations {
                             /** @description What each @token in the body stands for today (ADR-1040); empty without tokens */
                             mentions?: {
                                 avatar_url?: string | null;
+                                /** @description `@class`: its class */
+                                class_name?: string | null;
                                 handle?: string | null;
                                 href?: string | null;
                                 id?: string | null;
                                 /** @enum {string} */
                                 kind: "user" | "organization" | "special";
+                                /** @description `@class`: its start on the box's clock (HH:MM) */
+                                local_time?: string | null;
                                 name?: string | null;
                                 removed: boolean;
+                                /**
+                                 * Format: date-time
+                                 * @description `@class`: when its class starts
+                                 */
+                                starts_at?: string | null;
                                 token: string;
                             }[];
                             /** @enum {string} */
@@ -77188,13 +77766,22 @@ export interface operations {
                             inserted_at: string;
                             mentions?: {
                                 avatar_url?: string | null;
+                                /** @description `@class`: its class */
+                                class_name?: string | null;
                                 handle?: string | null;
                                 href?: string | null;
                                 id?: string | null;
                                 /** @enum {string} */
                                 kind: "user" | "organization" | "special";
+                                /** @description `@class`: its start on the box's clock (HH:MM) */
+                                local_time?: string | null;
                                 name?: string | null;
                                 removed: boolean;
+                                /**
+                                 * Format: date-time
+                                 * @description `@class`: when its class starts
+                                 */
+                                starts_at?: string | null;
                                 token: string;
                             }[];
                             /** Format: uuid */
@@ -77256,13 +77843,22 @@ export interface operations {
                             inserted_at: string;
                             mentions?: {
                                 avatar_url?: string | null;
+                                /** @description `@class`: its class */
+                                class_name?: string | null;
                                 handle?: string | null;
                                 href?: string | null;
                                 id?: string | null;
                                 /** @enum {string} */
                                 kind: "user" | "organization" | "special";
+                                /** @description `@class`: its start on the box's clock (HH:MM) */
+                                local_time?: string | null;
                                 name?: string | null;
                                 removed: boolean;
+                                /**
+                                 * Format: date-time
+                                 * @description `@class`: when its class starts
+                                 */
+                                starts_at?: string | null;
                                 token: string;
                             }[];
                             /** Format: uuid */
@@ -77486,13 +78082,22 @@ export interface operations {
                                 /** @description What each @token in the description stands for today (ADR-1040) */
                                 mentions?: {
                                     avatar_url?: string | null;
+                                    /** @description `@class`: its class */
+                                    class_name?: string | null;
                                     handle?: string | null;
                                     href?: string | null;
                                     id?: string | null;
                                     /** @enum {string} */
                                     kind: "user" | "organization" | "special";
+                                    /** @description `@class`: its start on the box's clock (HH:MM) */
+                                    local_time?: string | null;
                                     name?: string | null;
                                     removed: boolean;
+                                    /**
+                                     * Format: date-time
+                                     * @description `@class`: when its class starts
+                                     */
+                                    starts_at?: string | null;
                                     token: string;
                                 }[];
                                 /**
@@ -77586,13 +78191,22 @@ export interface operations {
                             /** @description What each @token in the body stands for today (ADR-1040); empty without tokens */
                             mentions?: {
                                 avatar_url?: string | null;
+                                /** @description `@class`: its class */
+                                class_name?: string | null;
                                 handle?: string | null;
                                 href?: string | null;
                                 id?: string | null;
                                 /** @enum {string} */
                                 kind: "user" | "organization" | "special";
+                                /** @description `@class`: its start on the box's clock (HH:MM) */
+                                local_time?: string | null;
                                 name?: string | null;
                                 removed: boolean;
+                                /**
+                                 * Format: date-time
+                                 * @description `@class`: when its class starts
+                                 */
+                                starts_at?: string | null;
                                 token: string;
                             }[];
                             /** @enum {string} */
@@ -77855,13 +78469,22 @@ export interface operations {
                                 /** @description What each @token in the description stands for today (ADR-1040) */
                                 mentions?: {
                                     avatar_url?: string | null;
+                                    /** @description `@class`: its class */
+                                    class_name?: string | null;
                                     handle?: string | null;
                                     href?: string | null;
                                     id?: string | null;
                                     /** @enum {string} */
                                     kind: "user" | "organization" | "special";
+                                    /** @description `@class`: its start on the box's clock (HH:MM) */
+                                    local_time?: string | null;
                                     name?: string | null;
                                     removed: boolean;
+                                    /**
+                                     * Format: date-time
+                                     * @description `@class`: when its class starts
+                                     */
+                                    starts_at?: string | null;
                                     token: string;
                                 }[];
                                 /**
@@ -77955,13 +78578,22 @@ export interface operations {
                             /** @description What each @token in the body stands for today (ADR-1040); empty without tokens */
                             mentions?: {
                                 avatar_url?: string | null;
+                                /** @description `@class`: its class */
+                                class_name?: string | null;
                                 handle?: string | null;
                                 href?: string | null;
                                 id?: string | null;
                                 /** @enum {string} */
                                 kind: "user" | "organization" | "special";
+                                /** @description `@class`: its start on the box's clock (HH:MM) */
+                                local_time?: string | null;
                                 name?: string | null;
                                 removed: boolean;
+                                /**
+                                 * Format: date-time
+                                 * @description `@class`: when its class starts
+                                 */
+                                starts_at?: string | null;
                                 token: string;
                             }[];
                             /** @enum {string} */
@@ -78224,13 +78856,22 @@ export interface operations {
                                 /** @description What each @token in the description stands for today (ADR-1040) */
                                 mentions?: {
                                     avatar_url?: string | null;
+                                    /** @description `@class`: its class */
+                                    class_name?: string | null;
                                     handle?: string | null;
                                     href?: string | null;
                                     id?: string | null;
                                     /** @enum {string} */
                                     kind: "user" | "organization" | "special";
+                                    /** @description `@class`: its start on the box's clock (HH:MM) */
+                                    local_time?: string | null;
                                     name?: string | null;
                                     removed: boolean;
+                                    /**
+                                     * Format: date-time
+                                     * @description `@class`: when its class starts
+                                     */
+                                    starts_at?: string | null;
                                     token: string;
                                 }[];
                                 /**
@@ -78324,13 +78965,22 @@ export interface operations {
                             /** @description What each @token in the body stands for today (ADR-1040); empty without tokens */
                             mentions?: {
                                 avatar_url?: string | null;
+                                /** @description `@class`: its class */
+                                class_name?: string | null;
                                 handle?: string | null;
                                 href?: string | null;
                                 id?: string | null;
                                 /** @enum {string} */
                                 kind: "user" | "organization" | "special";
+                                /** @description `@class`: its start on the box's clock (HH:MM) */
+                                local_time?: string | null;
                                 name?: string | null;
                                 removed: boolean;
+                                /**
+                                 * Format: date-time
+                                 * @description `@class`: when its class starts
+                                 */
+                                starts_at?: string | null;
                                 token: string;
                             }[];
                             /** @enum {string} */
@@ -81071,13 +81721,22 @@ export interface operations {
                             /** @description What each @token in the description stands for today (ADR-1040) */
                             mentions?: {
                                 avatar_url?: string | null;
+                                /** @description `@class`: its class */
+                                class_name?: string | null;
                                 handle?: string | null;
                                 href?: string | null;
                                 id?: string | null;
                                 /** @enum {string} */
                                 kind: "user" | "organization" | "special";
+                                /** @description `@class`: its start on the box's clock (HH:MM) */
+                                local_time?: string | null;
                                 name?: string | null;
                                 removed: boolean;
+                                /**
+                                 * Format: date-time
+                                 * @description `@class`: when its class starts
+                                 */
+                                starts_at?: string | null;
                                 token: string;
                             }[];
                             /**
@@ -81362,13 +82021,22 @@ export interface operations {
                             /** @description What each @token in the description stands for today (ADR-1040) */
                             mentions?: {
                                 avatar_url?: string | null;
+                                /** @description `@class`: its class */
+                                class_name?: string | null;
                                 handle?: string | null;
                                 href?: string | null;
                                 id?: string | null;
                                 /** @enum {string} */
                                 kind: "user" | "organization" | "special";
+                                /** @description `@class`: its start on the box's clock (HH:MM) */
+                                local_time?: string | null;
                                 name?: string | null;
                                 removed: boolean;
+                                /**
+                                 * Format: date-time
+                                 * @description `@class`: when its class starts
+                                 */
+                                starts_at?: string | null;
                                 token: string;
                             }[];
                             /**
@@ -81593,13 +82261,22 @@ export interface operations {
                             /** @description What each @token in the description stands for today (ADR-1040) */
                             mentions?: {
                                 avatar_url?: string | null;
+                                /** @description `@class`: its class */
+                                class_name?: string | null;
                                 handle?: string | null;
                                 href?: string | null;
                                 id?: string | null;
                                 /** @enum {string} */
                                 kind: "user" | "organization" | "special";
+                                /** @description `@class`: its start on the box's clock (HH:MM) */
+                                local_time?: string | null;
                                 name?: string | null;
                                 removed: boolean;
+                                /**
+                                 * Format: date-time
+                                 * @description `@class`: when its class starts
+                                 */
+                                starts_at?: string | null;
                                 token: string;
                             }[];
                             /**
@@ -81866,13 +82543,22 @@ export interface operations {
                             /** @description What each @token in the description stands for today (ADR-1040) */
                             mentions?: {
                                 avatar_url?: string | null;
+                                /** @description `@class`: its class */
+                                class_name?: string | null;
                                 handle?: string | null;
                                 href?: string | null;
                                 id?: string | null;
                                 /** @enum {string} */
                                 kind: "user" | "organization" | "special";
+                                /** @description `@class`: its start on the box's clock (HH:MM) */
+                                local_time?: string | null;
                                 name?: string | null;
                                 removed: boolean;
+                                /**
+                                 * Format: date-time
+                                 * @description `@class`: when its class starts
+                                 */
+                                starts_at?: string | null;
                                 token: string;
                             }[];
                             /**
@@ -82103,13 +82789,22 @@ export interface operations {
                             /** @description What each @token in the description stands for today (ADR-1040) */
                             mentions?: {
                                 avatar_url?: string | null;
+                                /** @description `@class`: its class */
+                                class_name?: string | null;
                                 handle?: string | null;
                                 href?: string | null;
                                 id?: string | null;
                                 /** @enum {string} */
                                 kind: "user" | "organization" | "special";
+                                /** @description `@class`: its start on the box's clock (HH:MM) */
+                                local_time?: string | null;
                                 name?: string | null;
                                 removed: boolean;
+                                /**
+                                 * Format: date-time
+                                 * @description `@class`: when its class starts
+                                 */
+                                starts_at?: string | null;
                                 token: string;
                             }[];
                             /**
@@ -82376,13 +83071,22 @@ export interface operations {
                             /** @description What each @token in the description stands for today (ADR-1040) */
                             mentions?: {
                                 avatar_url?: string | null;
+                                /** @description `@class`: its class */
+                                class_name?: string | null;
                                 handle?: string | null;
                                 href?: string | null;
                                 id?: string | null;
                                 /** @enum {string} */
                                 kind: "user" | "organization" | "special";
+                                /** @description `@class`: its start on the box's clock (HH:MM) */
+                                local_time?: string | null;
                                 name?: string | null;
                                 removed: boolean;
+                                /**
+                                 * Format: date-time
+                                 * @description `@class`: when its class starts
+                                 */
+                                starts_at?: string | null;
                                 token: string;
                             }[];
                             /**
@@ -82764,13 +83468,22 @@ export interface operations {
                                 /** @description What each @token in the description stands for today (ADR-1040) */
                                 mentions?: {
                                     avatar_url?: string | null;
+                                    /** @description `@class`: its class */
+                                    class_name?: string | null;
                                     handle?: string | null;
                                     href?: string | null;
                                     id?: string | null;
                                     /** @enum {string} */
                                     kind: "user" | "organization" | "special";
+                                    /** @description `@class`: its start on the box's clock (HH:MM) */
+                                    local_time?: string | null;
                                     name?: string | null;
                                     removed: boolean;
+                                    /**
+                                     * Format: date-time
+                                     * @description `@class`: when its class starts
+                                     */
+                                    starts_at?: string | null;
                                     token: string;
                                 }[];
                                 /**
@@ -82864,13 +83577,22 @@ export interface operations {
                             /** @description What each @token in the body stands for today (ADR-1040); empty without tokens */
                             mentions?: {
                                 avatar_url?: string | null;
+                                /** @description `@class`: its class */
+                                class_name?: string | null;
                                 handle?: string | null;
                                 href?: string | null;
                                 id?: string | null;
                                 /** @enum {string} */
                                 kind: "user" | "organization" | "special";
+                                /** @description `@class`: its start on the box's clock (HH:MM) */
+                                local_time?: string | null;
                                 name?: string | null;
                                 removed: boolean;
+                                /**
+                                 * Format: date-time
+                                 * @description `@class`: when its class starts
+                                 */
+                                starts_at?: string | null;
                                 token: string;
                             }[];
                             /** @enum {string} */
@@ -83100,13 +83822,22 @@ export interface operations {
                                 /** @description What each @token in the description stands for today (ADR-1040) */
                                 mentions?: {
                                     avatar_url?: string | null;
+                                    /** @description `@class`: its class */
+                                    class_name?: string | null;
                                     handle?: string | null;
                                     href?: string | null;
                                     id?: string | null;
                                     /** @enum {string} */
                                     kind: "user" | "organization" | "special";
+                                    /** @description `@class`: its start on the box's clock (HH:MM) */
+                                    local_time?: string | null;
                                     name?: string | null;
                                     removed: boolean;
+                                    /**
+                                     * Format: date-time
+                                     * @description `@class`: when its class starts
+                                     */
+                                    starts_at?: string | null;
                                     token: string;
                                 }[];
                                 /**
@@ -83200,13 +83931,22 @@ export interface operations {
                             /** @description What each @token in the body stands for today (ADR-1040); empty without tokens */
                             mentions?: {
                                 avatar_url?: string | null;
+                                /** @description `@class`: its class */
+                                class_name?: string | null;
                                 handle?: string | null;
                                 href?: string | null;
                                 id?: string | null;
                                 /** @enum {string} */
                                 kind: "user" | "organization" | "special";
+                                /** @description `@class`: its start on the box's clock (HH:MM) */
+                                local_time?: string | null;
                                 name?: string | null;
                                 removed: boolean;
+                                /**
+                                 * Format: date-time
+                                 * @description `@class`: when its class starts
+                                 */
+                                starts_at?: string | null;
                                 token: string;
                             }[];
                             /** @enum {string} */
@@ -88705,13 +89445,22 @@ export interface operations {
                         /** @description What each @token in «Λίγα λόγια» stands for today (ADR-1040) */
                         bio_mentions?: {
                             avatar_url?: string | null;
+                            /** @description `@class`: its class */
+                            class_name?: string | null;
                             handle?: string | null;
                             href?: string | null;
                             id?: string | null;
                             /** @enum {string} */
                             kind: "user" | "organization" | "special";
+                            /** @description `@class`: its start on the box's clock (HH:MM) */
+                            local_time?: string | null;
                             name?: string | null;
                             removed: boolean;
+                            /**
+                             * Format: date-time
+                             * @description `@class`: when its class starts
+                             */
+                            starts_at?: string | null;
                             token: string;
                         }[];
                         /**
@@ -93133,6 +93882,10 @@ export interface operations {
                 q?: string;
                 /** @description The field being written (decides the group tags offered) */
                 kind?: "bio" | "club_comment" | "club_post" | "event" | "group_message" | "journal_note" | "profile_comment" | "profile_post" | "staff_message" | "staff_note";
+                /** @description The field lets you write `@all` (checked again when saving) */
+                all?: boolean;
+                /** @description The box the text belongs to, for `@class` (its classes you may speak to) */
+                organization_slug?: string;
             };
             header?: never;
             path?: never;
@@ -93147,6 +93900,35 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
+                        /** @description `@class`: classes of the next day and a half you may speak to */
+                        classes: {
+                            /** Format: uuid */
+                            class_id: string;
+                            /**
+                             * Format: date
+                             * @description The box's day
+                             */
+                            local_date: string;
+                            /** @description HH:MM on the box's clock */
+                            local_time: string;
+                            name?: string | null;
+                            /** Format: date-time */
+                            scheduled_at: string;
+                            /** @description `@[class:<id>]` */
+                            token: string;
+                        }[];
+                        /** @description Boxes and coaches with a public page */
+                        organizations: {
+                            avatar_url?: string | null;
+                            /** @description Its page: /b/<handle> */
+                            handle?: string | null;
+                            /** Format: uuid */
+                            id: string;
+                            name: string;
+                            provider_kind?: string | null;
+                            /** @description `@[o:<id>]` */
+                            token: string;
+                        }[];
                         people: ({
                             avatar_url?: string | null;
                             buddy?: boolean;
@@ -102905,13 +103687,22 @@ export interface operations {
                             /** @description What each @token in the description stands for today (ADR-1040) */
                             mentions?: {
                                 avatar_url?: string | null;
+                                /** @description `@class`: its class */
+                                class_name?: string | null;
                                 handle?: string | null;
                                 href?: string | null;
                                 id?: string | null;
                                 /** @enum {string} */
                                 kind: "user" | "organization" | "special";
+                                /** @description `@class`: its start on the box's clock (HH:MM) */
+                                local_time?: string | null;
                                 name?: string | null;
                                 removed: boolean;
+                                /**
+                                 * Format: date-time
+                                 * @description `@class`: when its class starts
+                                 */
+                                starts_at?: string | null;
                                 token: string;
                             }[];
                             /**
@@ -103444,13 +104235,22 @@ export interface operations {
                             /** @description What each @token in the description stands for today (ADR-1040) */
                             mentions?: {
                                 avatar_url?: string | null;
+                                /** @description `@class`: its class */
+                                class_name?: string | null;
                                 handle?: string | null;
                                 href?: string | null;
                                 id?: string | null;
                                 /** @enum {string} */
                                 kind: "user" | "organization" | "special";
+                                /** @description `@class`: its start on the box's clock (HH:MM) */
+                                local_time?: string | null;
                                 name?: string | null;
                                 removed: boolean;
+                                /**
+                                 * Format: date-time
+                                 * @description `@class`: when its class starts
+                                 */
+                                starts_at?: string | null;
                                 token: string;
                             }[];
                             /**
@@ -103932,13 +104732,22 @@ export interface operations {
                             /** @description What each @token in the description stands for today (ADR-1040) */
                             mentions?: {
                                 avatar_url?: string | null;
+                                /** @description `@class`: its class */
+                                class_name?: string | null;
                                 handle?: string | null;
                                 href?: string | null;
                                 id?: string | null;
                                 /** @enum {string} */
                                 kind: "user" | "organization" | "special";
+                                /** @description `@class`: its start on the box's clock (HH:MM) */
+                                local_time?: string | null;
                                 name?: string | null;
                                 removed: boolean;
+                                /**
+                                 * Format: date-time
+                                 * @description `@class`: when its class starts
+                                 */
+                                starts_at?: string | null;
                                 token: string;
                             }[];
                             /**
@@ -104466,13 +105275,22 @@ export interface operations {
                             /** @description What each @token in the description stands for today (ADR-1040) */
                             mentions?: {
                                 avatar_url?: string | null;
+                                /** @description `@class`: its class */
+                                class_name?: string | null;
                                 handle?: string | null;
                                 href?: string | null;
                                 id?: string | null;
                                 /** @enum {string} */
                                 kind: "user" | "organization" | "special";
+                                /** @description `@class`: its start on the box's clock (HH:MM) */
+                                local_time?: string | null;
                                 name?: string | null;
                                 removed: boolean;
+                                /**
+                                 * Format: date-time
+                                 * @description `@class`: when its class starts
+                                 */
+                                starts_at?: string | null;
                                 token: string;
                             }[];
                             /**
@@ -104954,13 +105772,22 @@ export interface operations {
                             /** @description What each @token in the description stands for today (ADR-1040) */
                             mentions?: {
                                 avatar_url?: string | null;
+                                /** @description `@class`: its class */
+                                class_name?: string | null;
                                 handle?: string | null;
                                 href?: string | null;
                                 id?: string | null;
                                 /** @enum {string} */
                                 kind: "user" | "organization" | "special";
+                                /** @description `@class`: its start on the box's clock (HH:MM) */
+                                local_time?: string | null;
                                 name?: string | null;
                                 removed: boolean;
+                                /**
+                                 * Format: date-time
+                                 * @description `@class`: when its class starts
+                                 */
+                                starts_at?: string | null;
                                 token: string;
                             }[];
                             /**
@@ -105448,13 +106275,22 @@ export interface operations {
                             /** @description What each @token in the description stands for today (ADR-1040) */
                             mentions?: {
                                 avatar_url?: string | null;
+                                /** @description `@class`: its class */
+                                class_name?: string | null;
                                 handle?: string | null;
                                 href?: string | null;
                                 id?: string | null;
                                 /** @enum {string} */
                                 kind: "user" | "organization" | "special";
+                                /** @description `@class`: its start on the box's clock (HH:MM) */
+                                local_time?: string | null;
                                 name?: string | null;
                                 removed: boolean;
+                                /**
+                                 * Format: date-time
+                                 * @description `@class`: when its class starts
+                                 */
+                                starts_at?: string | null;
                                 token: string;
                             }[];
                             /**
@@ -105943,13 +106779,22 @@ export interface operations {
                             /** @description What each @token in the description stands for today (ADR-1040) */
                             mentions?: {
                                 avatar_url?: string | null;
+                                /** @description `@class`: its class */
+                                class_name?: string | null;
                                 handle?: string | null;
                                 href?: string | null;
                                 id?: string | null;
                                 /** @enum {string} */
                                 kind: "user" | "organization" | "special";
+                                /** @description `@class`: its start on the box's clock (HH:MM) */
+                                local_time?: string | null;
                                 name?: string | null;
                                 removed: boolean;
+                                /**
+                                 * Format: date-time
+                                 * @description `@class`: when its class starts
+                                 */
+                                starts_at?: string | null;
                                 token: string;
                             }[];
                             /**
@@ -106438,13 +107283,22 @@ export interface operations {
                             /** @description What each @token in the description stands for today (ADR-1040) */
                             mentions?: {
                                 avatar_url?: string | null;
+                                /** @description `@class`: its class */
+                                class_name?: string | null;
                                 handle?: string | null;
                                 href?: string | null;
                                 id?: string | null;
                                 /** @enum {string} */
                                 kind: "user" | "organization" | "special";
+                                /** @description `@class`: its start on the box's clock (HH:MM) */
+                                local_time?: string | null;
                                 name?: string | null;
                                 removed: boolean;
+                                /**
+                                 * Format: date-time
+                                 * @description `@class`: when its class starts
+                                 */
+                                starts_at?: string | null;
                                 token: string;
                             }[];
                             /**
@@ -106936,13 +107790,22 @@ export interface operations {
                             /** @description What each @token in the description stands for today (ADR-1040) */
                             mentions?: {
                                 avatar_url?: string | null;
+                                /** @description `@class`: its class */
+                                class_name?: string | null;
                                 handle?: string | null;
                                 href?: string | null;
                                 id?: string | null;
                                 /** @enum {string} */
                                 kind: "user" | "organization" | "special";
+                                /** @description `@class`: its start on the box's clock (HH:MM) */
+                                local_time?: string | null;
                                 name?: string | null;
                                 removed: boolean;
+                                /**
+                                 * Format: date-time
+                                 * @description `@class`: when its class starts
+                                 */
+                                starts_at?: string | null;
                                 token: string;
                             }[];
                             /**
@@ -148690,13 +149553,22 @@ export interface operations {
                                 /** @description What each @token in the description stands for today (ADR-1040) */
                                 mentions?: {
                                     avatar_url?: string | null;
+                                    /** @description `@class`: its class */
+                                    class_name?: string | null;
                                     handle?: string | null;
                                     href?: string | null;
                                     id?: string | null;
                                     /** @enum {string} */
                                     kind: "user" | "organization" | "special";
+                                    /** @description `@class`: its start on the box's clock (HH:MM) */
+                                    local_time?: string | null;
                                     name?: string | null;
                                     removed: boolean;
+                                    /**
+                                     * Format: date-time
+                                     * @description `@class`: when its class starts
+                                     */
+                                    starts_at?: string | null;
                                     token: string;
                                 }[];
                                 /**
@@ -148790,13 +149662,22 @@ export interface operations {
                             /** @description What each @token in the body stands for today (ADR-1040); empty without tokens */
                             mentions?: {
                                 avatar_url?: string | null;
+                                /** @description `@class`: its class */
+                                class_name?: string | null;
                                 handle?: string | null;
                                 href?: string | null;
                                 id?: string | null;
                                 /** @enum {string} */
                                 kind: "user" | "organization" | "special";
+                                /** @description `@class`: its start on the box's clock (HH:MM) */
+                                local_time?: string | null;
                                 name?: string | null;
                                 removed: boolean;
+                                /**
+                                 * Format: date-time
+                                 * @description `@class`: when its class starts
+                                 */
+                                starts_at?: string | null;
                                 token: string;
                             }[];
                             /** @enum {string} */
@@ -148912,13 +149793,22 @@ export interface operations {
                             inserted_at: string;
                             mentions?: {
                                 avatar_url?: string | null;
+                                /** @description `@class`: its class */
+                                class_name?: string | null;
                                 handle?: string | null;
                                 href?: string | null;
                                 id?: string | null;
                                 /** @enum {string} */
                                 kind: "user" | "organization" | "special";
+                                /** @description `@class`: its start on the box's clock (HH:MM) */
+                                local_time?: string | null;
                                 name?: string | null;
                                 removed: boolean;
+                                /**
+                                 * Format: date-time
+                                 * @description `@class`: when its class starts
+                                 */
+                                starts_at?: string | null;
                                 token: string;
                             }[];
                             /** Format: uuid */
@@ -148980,13 +149870,22 @@ export interface operations {
                             inserted_at: string;
                             mentions?: {
                                 avatar_url?: string | null;
+                                /** @description `@class`: its class */
+                                class_name?: string | null;
                                 handle?: string | null;
                                 href?: string | null;
                                 id?: string | null;
                                 /** @enum {string} */
                                 kind: "user" | "organization" | "special";
+                                /** @description `@class`: its start on the box's clock (HH:MM) */
+                                local_time?: string | null;
                                 name?: string | null;
                                 removed: boolean;
+                                /**
+                                 * Format: date-time
+                                 * @description `@class`: when its class starts
+                                 */
+                                starts_at?: string | null;
                                 token: string;
                             }[];
                             /** Format: uuid */
@@ -149210,13 +150109,22 @@ export interface operations {
                                 /** @description What each @token in the description stands for today (ADR-1040) */
                                 mentions?: {
                                     avatar_url?: string | null;
+                                    /** @description `@class`: its class */
+                                    class_name?: string | null;
                                     handle?: string | null;
                                     href?: string | null;
                                     id?: string | null;
                                     /** @enum {string} */
                                     kind: "user" | "organization" | "special";
+                                    /** @description `@class`: its start on the box's clock (HH:MM) */
+                                    local_time?: string | null;
                                     name?: string | null;
                                     removed: boolean;
+                                    /**
+                                     * Format: date-time
+                                     * @description `@class`: when its class starts
+                                     */
+                                    starts_at?: string | null;
                                     token: string;
                                 }[];
                                 /**
@@ -149310,13 +150218,22 @@ export interface operations {
                             /** @description What each @token in the body stands for today (ADR-1040); empty without tokens */
                             mentions?: {
                                 avatar_url?: string | null;
+                                /** @description `@class`: its class */
+                                class_name?: string | null;
                                 handle?: string | null;
                                 href?: string | null;
                                 id?: string | null;
                                 /** @enum {string} */
                                 kind: "user" | "organization" | "special";
+                                /** @description `@class`: its start on the box's clock (HH:MM) */
+                                local_time?: string | null;
                                 name?: string | null;
                                 removed: boolean;
+                                /**
+                                 * Format: date-time
+                                 * @description `@class`: when its class starts
+                                 */
+                                starts_at?: string | null;
                                 token: string;
                             }[];
                             /** @enum {string} */
@@ -149579,13 +150496,22 @@ export interface operations {
                                 /** @description What each @token in the description stands for today (ADR-1040) */
                                 mentions?: {
                                     avatar_url?: string | null;
+                                    /** @description `@class`: its class */
+                                    class_name?: string | null;
                                     handle?: string | null;
                                     href?: string | null;
                                     id?: string | null;
                                     /** @enum {string} */
                                     kind: "user" | "organization" | "special";
+                                    /** @description `@class`: its start on the box's clock (HH:MM) */
+                                    local_time?: string | null;
                                     name?: string | null;
                                     removed: boolean;
+                                    /**
+                                     * Format: date-time
+                                     * @description `@class`: when its class starts
+                                     */
+                                    starts_at?: string | null;
                                     token: string;
                                 }[];
                                 /**
@@ -149679,13 +150605,22 @@ export interface operations {
                             /** @description What each @token in the body stands for today (ADR-1040); empty without tokens */
                             mentions?: {
                                 avatar_url?: string | null;
+                                /** @description `@class`: its class */
+                                class_name?: string | null;
                                 handle?: string | null;
                                 href?: string | null;
                                 id?: string | null;
                                 /** @enum {string} */
                                 kind: "user" | "organization" | "special";
+                                /** @description `@class`: its start on the box's clock (HH:MM) */
+                                local_time?: string | null;
                                 name?: string | null;
                                 removed: boolean;
+                                /**
+                                 * Format: date-time
+                                 * @description `@class`: when its class starts
+                                 */
+                                starts_at?: string | null;
                                 token: string;
                             }[];
                             /** @enum {string} */
@@ -149948,13 +150883,22 @@ export interface operations {
                                 /** @description What each @token in the description stands for today (ADR-1040) */
                                 mentions?: {
                                     avatar_url?: string | null;
+                                    /** @description `@class`: its class */
+                                    class_name?: string | null;
                                     handle?: string | null;
                                     href?: string | null;
                                     id?: string | null;
                                     /** @enum {string} */
                                     kind: "user" | "organization" | "special";
+                                    /** @description `@class`: its start on the box's clock (HH:MM) */
+                                    local_time?: string | null;
                                     name?: string | null;
                                     removed: boolean;
+                                    /**
+                                     * Format: date-time
+                                     * @description `@class`: when its class starts
+                                     */
+                                    starts_at?: string | null;
                                     token: string;
                                 }[];
                                 /**
@@ -150048,13 +150992,22 @@ export interface operations {
                             /** @description What each @token in the body stands for today (ADR-1040); empty without tokens */
                             mentions?: {
                                 avatar_url?: string | null;
+                                /** @description `@class`: its class */
+                                class_name?: string | null;
                                 handle?: string | null;
                                 href?: string | null;
                                 id?: string | null;
                                 /** @enum {string} */
                                 kind: "user" | "organization" | "special";
+                                /** @description `@class`: its start on the box's clock (HH:MM) */
+                                local_time?: string | null;
                                 name?: string | null;
                                 removed: boolean;
+                                /**
+                                 * Format: date-time
+                                 * @description `@class`: when its class starts
+                                 */
+                                starts_at?: string | null;
                                 token: string;
                             }[];
                             /** @enum {string} */
@@ -159221,13 +160174,22 @@ export interface operations {
                             /** @description What each @token in the body stands for today (ADR-1040, group chats) */
                             mentions?: {
                                 avatar_url?: string | null;
+                                /** @description `@class`: its class */
+                                class_name?: string | null;
                                 handle?: string | null;
                                 href?: string | null;
                                 id?: string | null;
                                 /** @enum {string} */
                                 kind: "user" | "organization" | "special";
+                                /** @description `@class`: its start on the box's clock (HH:MM) */
+                                local_time?: string | null;
                                 name?: string | null;
                                 removed: boolean;
+                                /**
+                                 * Format: date-time
+                                 * @description `@class`: when its class starts
+                                 */
+                                starts_at?: string | null;
                                 token: string;
                             }[];
                             /** @enum {string} */
@@ -159302,13 +160264,22 @@ export interface operations {
                             /** @description What each @token in the body stands for today (ADR-1040, group chats) */
                             mentions?: {
                                 avatar_url?: string | null;
+                                /** @description `@class`: its class */
+                                class_name?: string | null;
                                 handle?: string | null;
                                 href?: string | null;
                                 id?: string | null;
                                 /** @enum {string} */
                                 kind: "user" | "organization" | "special";
+                                /** @description `@class`: its start on the box's clock (HH:MM) */
+                                local_time?: string | null;
                                 name?: string | null;
                                 removed: boolean;
+                                /**
+                                 * Format: date-time
+                                 * @description `@class`: when its class starts
+                                 */
+                                starts_at?: string | null;
                                 token: string;
                             }[];
                             /** @enum {string} */
@@ -162335,13 +163306,22 @@ export interface operations {
                             /** @description What each @token of a staff note stands for today (ADR-1040); staff only */
                             mentions?: {
                                 avatar_url?: string | null;
+                                /** @description `@class`: its class */
+                                class_name?: string | null;
                                 handle?: string | null;
                                 href?: string | null;
                                 id?: string | null;
                                 /** @enum {string} */
                                 kind: "user" | "organization" | "special";
+                                /** @description `@class`: its start on the box's clock (HH:MM) */
+                                local_time?: string | null;
                                 name?: string | null;
                                 removed: boolean;
+                                /**
+                                 * Format: date-time
+                                 * @description `@class`: when its class starts
+                                 */
+                                starts_at?: string | null;
                                 token: string;
                             }[];
                             /** Format: uuid */
@@ -162409,13 +163389,22 @@ export interface operations {
                             /** @description What each @token of a staff note stands for today (ADR-1040); staff only */
                             mentions?: {
                                 avatar_url?: string | null;
+                                /** @description `@class`: its class */
+                                class_name?: string | null;
                                 handle?: string | null;
                                 href?: string | null;
                                 id?: string | null;
                                 /** @enum {string} */
                                 kind: "user" | "organization" | "special";
+                                /** @description `@class`: its start on the box's clock (HH:MM) */
+                                local_time?: string | null;
                                 name?: string | null;
                                 removed: boolean;
+                                /**
+                                 * Format: date-time
+                                 * @description `@class`: when its class starts
+                                 */
+                                starts_at?: string | null;
                                 token: string;
                             }[];
                             /** Format: uuid */
@@ -163614,13 +164603,22 @@ export interface operations {
                             /** @description What each @token of a staff note stands for today (ADR-1040); staff only */
                             mentions?: {
                                 avatar_url?: string | null;
+                                /** @description `@class`: its class */
+                                class_name?: string | null;
                                 handle?: string | null;
                                 href?: string | null;
                                 id?: string | null;
                                 /** @enum {string} */
                                 kind: "user" | "organization" | "special";
+                                /** @description `@class`: its start on the box's clock (HH:MM) */
+                                local_time?: string | null;
                                 name?: string | null;
                                 removed: boolean;
+                                /**
+                                 * Format: date-time
+                                 * @description `@class`: when its class starts
+                                 */
+                                starts_at?: string | null;
                                 token: string;
                             }[];
                             /** Format: uuid */
@@ -168469,13 +169467,22 @@ export interface operations {
                                 /** @description What each @token in the description stands for today (ADR-1040) */
                                 mentions?: {
                                     avatar_url?: string | null;
+                                    /** @description `@class`: its class */
+                                    class_name?: string | null;
                                     handle?: string | null;
                                     href?: string | null;
                                     id?: string | null;
                                     /** @enum {string} */
                                     kind: "user" | "organization" | "special";
+                                    /** @description `@class`: its start on the box's clock (HH:MM) */
+                                    local_time?: string | null;
                                     name?: string | null;
                                     removed: boolean;
+                                    /**
+                                     * Format: date-time
+                                     * @description `@class`: when its class starts
+                                     */
+                                    starts_at?: string | null;
                                     token: string;
                                 }[];
                                 /**
@@ -168569,13 +169576,22 @@ export interface operations {
                             /** @description What each @token in the body stands for today (ADR-1040); empty without tokens */
                             mentions?: {
                                 avatar_url?: string | null;
+                                /** @description `@class`: its class */
+                                class_name?: string | null;
                                 handle?: string | null;
                                 href?: string | null;
                                 id?: string | null;
                                 /** @enum {string} */
                                 kind: "user" | "organization" | "special";
+                                /** @description `@class`: its start on the box's clock (HH:MM) */
+                                local_time?: string | null;
                                 name?: string | null;
                                 removed: boolean;
+                                /**
+                                 * Format: date-time
+                                 * @description `@class`: when its class starts
+                                 */
+                                starts_at?: string | null;
                                 token: string;
                             }[];
                             /** @enum {string} */
@@ -176111,13 +177127,22 @@ export interface operations {
                         /** @description What each @token in «Λίγα λόγια» stands for today (ADR-1040) */
                         bio_mentions?: {
                             avatar_url?: string | null;
+                            /** @description `@class`: its class */
+                            class_name?: string | null;
                             handle?: string | null;
                             href?: string | null;
                             id?: string | null;
                             /** @enum {string} */
                             kind: "user" | "organization" | "special";
+                            /** @description `@class`: its start on the box's clock (HH:MM) */
+                            local_time?: string | null;
                             name?: string | null;
                             removed: boolean;
+                            /**
+                             * Format: date-time
+                             * @description `@class`: when its class starts
+                             */
+                            starts_at?: string | null;
                             token: string;
                         }[];
                         /**
@@ -176418,13 +177443,22 @@ export interface operations {
                                 /** @description What each @token in the description stands for today (ADR-1040) */
                                 mentions?: {
                                     avatar_url?: string | null;
+                                    /** @description `@class`: its class */
+                                    class_name?: string | null;
                                     handle?: string | null;
                                     href?: string | null;
                                     id?: string | null;
                                     /** @enum {string} */
                                     kind: "user" | "organization" | "special";
+                                    /** @description `@class`: its start on the box's clock (HH:MM) */
+                                    local_time?: string | null;
                                     name?: string | null;
                                     removed: boolean;
+                                    /**
+                                     * Format: date-time
+                                     * @description `@class`: when its class starts
+                                     */
+                                    starts_at?: string | null;
                                     token: string;
                                 }[];
                                 /**
@@ -176518,13 +177552,22 @@ export interface operations {
                             /** @description What each @token in the body stands for today (ADR-1040); empty without tokens */
                             mentions?: {
                                 avatar_url?: string | null;
+                                /** @description `@class`: its class */
+                                class_name?: string | null;
                                 handle?: string | null;
                                 href?: string | null;
                                 id?: string | null;
                                 /** @enum {string} */
                                 kind: "user" | "organization" | "special";
+                                /** @description `@class`: its start on the box's clock (HH:MM) */
+                                local_time?: string | null;
                                 name?: string | null;
                                 removed: boolean;
+                                /**
+                                 * Format: date-time
+                                 * @description `@class`: when its class starts
+                                 */
+                                starts_at?: string | null;
                                 token: string;
                             }[];
                             /** @enum {string} */
@@ -176780,13 +177823,22 @@ export interface operations {
                                 /** @description What each @token in the description stands for today (ADR-1040) */
                                 mentions?: {
                                     avatar_url?: string | null;
+                                    /** @description `@class`: its class */
+                                    class_name?: string | null;
                                     handle?: string | null;
                                     href?: string | null;
                                     id?: string | null;
                                     /** @enum {string} */
                                     kind: "user" | "organization" | "special";
+                                    /** @description `@class`: its start on the box's clock (HH:MM) */
+                                    local_time?: string | null;
                                     name?: string | null;
                                     removed: boolean;
+                                    /**
+                                     * Format: date-time
+                                     * @description `@class`: when its class starts
+                                     */
+                                    starts_at?: string | null;
                                     token: string;
                                 }[];
                                 /**
@@ -176880,13 +177932,22 @@ export interface operations {
                             /** @description What each @token in the body stands for today (ADR-1040); empty without tokens */
                             mentions?: {
                                 avatar_url?: string | null;
+                                /** @description `@class`: its class */
+                                class_name?: string | null;
                                 handle?: string | null;
                                 href?: string | null;
                                 id?: string | null;
                                 /** @enum {string} */
                                 kind: "user" | "organization" | "special";
+                                /** @description `@class`: its start on the box's clock (HH:MM) */
+                                local_time?: string | null;
                                 name?: string | null;
                                 removed: boolean;
+                                /**
+                                 * Format: date-time
+                                 * @description `@class`: when its class starts
+                                 */
+                                starts_at?: string | null;
                                 token: string;
                             }[];
                             /** @enum {string} */
@@ -181969,13 +183030,22 @@ export interface operations {
                                 /** @description What each @token in the description stands for today (ADR-1040) */
                                 mentions?: {
                                     avatar_url?: string | null;
+                                    /** @description `@class`: its class */
+                                    class_name?: string | null;
                                     handle?: string | null;
                                     href?: string | null;
                                     id?: string | null;
                                     /** @enum {string} */
                                     kind: "user" | "organization" | "special";
+                                    /** @description `@class`: its start on the box's clock (HH:MM) */
+                                    local_time?: string | null;
                                     name?: string | null;
                                     removed: boolean;
+                                    /**
+                                     * Format: date-time
+                                     * @description `@class`: when its class starts
+                                     */
+                                    starts_at?: string | null;
                                     token: string;
                                 }[];
                                 /**
@@ -182069,13 +183139,22 @@ export interface operations {
                             /** @description What each @token in the body stands for today (ADR-1040); empty without tokens */
                             mentions?: {
                                 avatar_url?: string | null;
+                                /** @description `@class`: its class */
+                                class_name?: string | null;
                                 handle?: string | null;
                                 href?: string | null;
                                 id?: string | null;
                                 /** @enum {string} */
                                 kind: "user" | "organization" | "special";
+                                /** @description `@class`: its start on the box's clock (HH:MM) */
+                                local_time?: string | null;
                                 name?: string | null;
                                 removed: boolean;
+                                /**
+                                 * Format: date-time
+                                 * @description `@class`: when its class starts
+                                 */
+                                starts_at?: string | null;
                                 token: string;
                             }[];
                             /** @enum {string} */
@@ -182191,13 +183270,22 @@ export interface operations {
                             inserted_at: string;
                             mentions?: {
                                 avatar_url?: string | null;
+                                /** @description `@class`: its class */
+                                class_name?: string | null;
                                 handle?: string | null;
                                 href?: string | null;
                                 id?: string | null;
                                 /** @enum {string} */
                                 kind: "user" | "organization" | "special";
+                                /** @description `@class`: its start on the box's clock (HH:MM) */
+                                local_time?: string | null;
                                 name?: string | null;
                                 removed: boolean;
+                                /**
+                                 * Format: date-time
+                                 * @description `@class`: when its class starts
+                                 */
+                                starts_at?: string | null;
                                 token: string;
                             }[];
                             /** Format: uuid */
@@ -182259,13 +183347,22 @@ export interface operations {
                             inserted_at: string;
                             mentions?: {
                                 avatar_url?: string | null;
+                                /** @description `@class`: its class */
+                                class_name?: string | null;
                                 handle?: string | null;
                                 href?: string | null;
                                 id?: string | null;
                                 /** @enum {string} */
                                 kind: "user" | "organization" | "special";
+                                /** @description `@class`: its start on the box's clock (HH:MM) */
+                                local_time?: string | null;
                                 name?: string | null;
                                 removed: boolean;
+                                /**
+                                 * Format: date-time
+                                 * @description `@class`: when its class starts
+                                 */
+                                starts_at?: string | null;
                                 token: string;
                             }[];
                             /** Format: uuid */
@@ -182489,13 +183586,22 @@ export interface operations {
                                 /** @description What each @token in the description stands for today (ADR-1040) */
                                 mentions?: {
                                     avatar_url?: string | null;
+                                    /** @description `@class`: its class */
+                                    class_name?: string | null;
                                     handle?: string | null;
                                     href?: string | null;
                                     id?: string | null;
                                     /** @enum {string} */
                                     kind: "user" | "organization" | "special";
+                                    /** @description `@class`: its start on the box's clock (HH:MM) */
+                                    local_time?: string | null;
                                     name?: string | null;
                                     removed: boolean;
+                                    /**
+                                     * Format: date-time
+                                     * @description `@class`: when its class starts
+                                     */
+                                    starts_at?: string | null;
                                     token: string;
                                 }[];
                                 /**
@@ -182589,13 +183695,22 @@ export interface operations {
                             /** @description What each @token in the body stands for today (ADR-1040); empty without tokens */
                             mentions?: {
                                 avatar_url?: string | null;
+                                /** @description `@class`: its class */
+                                class_name?: string | null;
                                 handle?: string | null;
                                 href?: string | null;
                                 id?: string | null;
                                 /** @enum {string} */
                                 kind: "user" | "organization" | "special";
+                                /** @description `@class`: its start on the box's clock (HH:MM) */
+                                local_time?: string | null;
                                 name?: string | null;
                                 removed: boolean;
+                                /**
+                                 * Format: date-time
+                                 * @description `@class`: when its class starts
+                                 */
+                                starts_at?: string | null;
                                 token: string;
                             }[];
                             /** @enum {string} */

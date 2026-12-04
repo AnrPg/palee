@@ -31,6 +31,20 @@ defmodule PaleeWeb.MentionController do
         required: false,
         schema: %Schema{type: :string, enum: Palee.Mentions.source_kinds()},
         description: "The field being written (decides the group tags offered)"
+      },
+      %Parameter{
+        name: :all,
+        in: :query,
+        required: false,
+        schema: %Schema{type: :boolean},
+        description: "The field lets you write `@all` (checked again when saving)"
+      },
+      %Parameter{
+        name: :organization_slug,
+        in: :query,
+        required: false,
+        schema: %Schema{type: :string, maxLength: 120},
+        description: "The box the text belongs to, for `@class` (its classes you may speak to)"
       }
     ],
     responses: [ok: {"Suggestions", "application/json", Schemas.suggest_response()}]
@@ -39,7 +53,9 @@ defmodule PaleeWeb.MentionController do
   def suggest(conn, params) do
     with {:ok, result} <-
            Mentions.suggest(conn.assigns.user_context, Map.get(params, :q),
-             kind: Map.get(params, :kind)
+             kind: Map.get(params, :kind),
+             may_all?: Map.get(params, :all, false),
+             organization_slug: Map.get(params, :organization_slug)
            ),
          do: json(conn, result)
   end
