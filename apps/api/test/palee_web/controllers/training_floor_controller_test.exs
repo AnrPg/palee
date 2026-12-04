@@ -4,7 +4,7 @@ defmodule PaleeWeb.TrainingFloorControllerTest do
   production runtime role's row-level security like every ConnCase.
   """
 
-  use PaleeWeb.ConnCase, async: false
+  use PaleeWeb.ConnCase, async: true
 
   alias Palee.{Organizations, Repo, Scheduling}
 

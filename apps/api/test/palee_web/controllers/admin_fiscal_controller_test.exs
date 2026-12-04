@@ -5,7 +5,7 @@ defmodule PaleeWeb.AdminFiscalControllerTest do
   archive; front desk (by default) and coaches cannot.
   """
 
-  use PaleeWeb.ConnCase, async: false
+  use PaleeWeb.ConnCase, async: true
 
   import Palee.TestFixtures
 

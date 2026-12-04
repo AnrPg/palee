@@ -1,7 +1,7 @@
 defmodule PaleeWeb.PtSquadsControllerTest do
   @moduledoc "ADR-168: PT squads, a coach's invite-only channel with their own clients."
 
-  use PaleeWeb.ConnCase, async: false
+  use PaleeWeb.ConnCase, async: true
 
   import Ecto.Query
   import Palee.TestFixtures

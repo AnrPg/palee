@@ -6,7 +6,7 @@ defmodule PaleeWeb.BranchScopedStaffTest do
   loses the gym-wide settings; invitations carry roles and branches.
   """
 
-  use PaleeWeb.ConnCase, async: false
+  use PaleeWeb.ConnCase, async: true
 
   import Palee.TestFixtures
 

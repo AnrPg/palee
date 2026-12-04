@@ -1,7 +1,7 @@
 defmodule Palee.Finance.MemberStandingTest do
   # ADR-274: charges per subscription period, the worked-out status, values
   # staff set by hand and «Οφειλές».
-  use Palee.DataCase
+  use Palee.DataCase, async: true
 
   alias Palee.{Finance, Organizations}
   alias Palee.TestFixtures

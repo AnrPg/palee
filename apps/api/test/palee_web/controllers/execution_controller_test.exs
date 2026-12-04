@@ -1,7 +1,7 @@
 defmodule PaleeWeb.ExecutionControllerTest do
   # TD-046: /api/executions is user-scoped, so tenant derivation must work
   # under the RLS-enforcing runtime role, not only as a superuser.
-  use PaleeWeb.ConnCase, async: false
+  use PaleeWeb.ConnCase, async: true
 
   import Palee.TestFixtures, only: [slot_fixture: 2]
 

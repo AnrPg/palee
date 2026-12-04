@@ -7,7 +7,7 @@ defmodule PaleeWeb.PerksControllerTest do
   with a signed, short-lived, single-use link; staff export the claims.
   """
 
-  use PaleeWeb.ConnCase, async: false
+  use PaleeWeb.ConnCase, async: true
 
   import Palee.TestFixtures
   import Palee.AnalyticsHelpers, only: [analytics_events: 2]

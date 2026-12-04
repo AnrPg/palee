@@ -4,7 +4,7 @@ defmodule PaleeWeb.GoalFeedbackSummaryControllerTest do
   workout and per scheduled class, the gym's goals default in the admin
   settings, and `inherited_from` on the staff goals read.
   """
-  use PaleeWeb.ConnCase, async: false
+  use PaleeWeb.ConnCase, async: true
 
   import Palee.AnalyticsHelpers
 

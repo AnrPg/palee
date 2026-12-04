@@ -1,5 +1,5 @@
 defmodule Palee.Application.ListFinanceCleanupRecordsTest do
-  use Palee.DataCase
+  use Palee.DataCase, async: true
 
   alias Palee.{Finance, Organizations}
   alias Palee.Application.ListFinanceCleanupRecords

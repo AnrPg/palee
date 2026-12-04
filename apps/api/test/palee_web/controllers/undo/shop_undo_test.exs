@@ -6,7 +6,7 @@ defmodule PaleeWeb.Undo.ShopUndoTest do
   cases; someone else's change in between refuses the undo.
   """
 
-  use PaleeWeb.ConnCase, async: false
+  use PaleeWeb.ConnCase, async: true
 
   import Palee.TestFixtures
 

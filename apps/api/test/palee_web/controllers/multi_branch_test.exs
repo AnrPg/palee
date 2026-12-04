@@ -5,7 +5,7 @@ defmodule PaleeWeb.MultiBranchTest do
   (admin) works at Κηφισιά and Μαρούσι, not Γλυφάδα.
   """
 
-  use PaleeWeb.ConnCase, async: false
+  use PaleeWeb.ConnCase, async: true
 
   import Palee.TestFixtures
 

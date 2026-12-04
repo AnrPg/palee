@@ -1,5 +1,5 @@
 defmodule PaleeWeb.LibraryProgrammingAndSeriesControllerTest do
-  use PaleeWeb.ConnCase, async: false
+  use PaleeWeb.ConnCase, async: true
 
   import Palee.TestFixtures
 

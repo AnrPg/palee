@@ -1,6 +1,6 @@
 defmodule PaleeWeb.WorkoutGoalsControllerTest do
   @moduledoc "ADR-163 WOD goal, «τι ένιωσες» and taxonomy endpoints (requests run RLS-enforced)."
-  use PaleeWeb.ConnCase, async: false
+  use PaleeWeb.ConnCase, async: true
 
   import Ecto.Query, only: [from: 2]
   import Palee.AnalyticsHelpers

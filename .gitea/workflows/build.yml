@@ -139,6 +139,11 @@ jobs:
           save && echo "Saved $CACHE_IMAGE" || echo "::warning::Build cache not saved"
           sudo docker rmi "$CACHE_IMAGE" > /dev/null 2>&1 || true
           sudo docker logout oci.4kq.net > /dev/null 2>&1 || true
+      # At most four async test modules at a time in each partition, not the
+      # default two per core: each partition runs its async modules first, so
+      # the three partitions' async phases overlap at the start, and with the
+      # default the whole-spec OpenAPI tests slowed from 2-12 s to 10-22 s
+      # (locally, 4 cores) for no gain in wall time; the suite is CPU-bound.
       # Most of the suite is synchronous (one test at a time, about 18 of its
       # 20 minutes), so it runs as three partitions side by side, each against
       # its own Postgres. Three, not four: the smaller runner nodes have 8
@@ -158,7 +163,7 @@ jobs:
           pids=""
           for partition in 1 2 3; do
             DB_HOST=postgres$partition MIX_TEST_PARTITION=$partition \
-              mix test --partitions 3 --timeout 180000 > /tmp/test-$partition.log 2>&1 &
+              mix test --partitions 3 --max-cases 4 --timeout 180000 > /tmp/test-$partition.log 2>&1 &
             pids="$pids $!"
           done
           failed=""

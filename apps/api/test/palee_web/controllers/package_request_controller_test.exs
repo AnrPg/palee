@@ -5,7 +5,7 @@ defmodule PaleeWeb.PackageRequestControllerTest do
   granting nothing, shows in the desk's queue with the member, and the
   desk's «Είσπραξη» records the money and assigns the package in one step.
   """
-  use PaleeWeb.ConnCase, async: false
+  use PaleeWeb.ConnCase, async: true
 
   alias Palee.Application.Finance.PackageRequests
   alias Palee.Application.{PublishBoxPublicProfile, UpdateBoxPublicProfile}

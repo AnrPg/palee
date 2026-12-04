@@ -6,7 +6,7 @@ defmodule Palee.Imports.PeopleImportsTest do
   profiles and tenant isolation.
   """
 
-  use Palee.DataCase, async: false
+  use Palee.DataCase, async: true
   use Palee.EmailCase
 
   @moduletag :rls_enforced

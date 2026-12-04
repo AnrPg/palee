@@ -1,5 +1,5 @@
 defmodule PaleeWeb.MessagingControllerTest do
-  use PaleeWeb.ConnCase, async: false
+  use PaleeWeb.ConnCase, async: true
 
   import Ecto.Query
   import Palee.TestFixtures

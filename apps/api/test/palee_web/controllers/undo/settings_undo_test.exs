@@ -6,7 +6,7 @@ defmodule PaleeWeb.Undo.SettingsUndoTest do
   Secrets (the AI key) offer nothing.
   """
 
-  use PaleeWeb.ConnCase, async: false
+  use PaleeWeb.ConnCase, async: true
 
   import Palee.TestFixtures
 
@@ -34,8 +34,6 @@ defmodule PaleeWeb.Undo.SettingsUndoTest do
     end
 
     {:ok, context} = Organizations.resolve_tenant_context(owner, organization.slug)
-
-    on_exit(fn -> Application.delete_env(:palee, :box_site_sandbox_dns) end)
 
     %{
       owner: put_bearer_token(build_conn(), owner),

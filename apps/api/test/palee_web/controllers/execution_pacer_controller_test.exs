@@ -4,7 +4,7 @@ defmodule PaleeWeb.ExecutionPacerControllerTest do
   under the RLS-enforcing runtime role (ConnCase).
   """
 
-  use PaleeWeb.ConnCase, async: false
+  use PaleeWeb.ConnCase, async: true
 
   alias Palee.Application.MyBody
   alias Palee.Identity.UserContext

@@ -1,6 +1,6 @@
 defmodule Palee.Application.PlaceMemberInClassTest do
   @moduledoc "ADR-232: staff booking a member into a class or moving them."
-  use Palee.DataCase, async: false
+  use Palee.DataCase, async: true
 
   alias Palee.Application.{GetClassPlacementOptions, PlaceMemberInClass, SubmitBooking}
   alias Palee.{ActivityLog, Finance, Organizations, Scheduling}

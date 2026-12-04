@@ -4,7 +4,7 @@ defmodule PaleeWeb.GroupWodVariationsControllerTest do
   programmed exactly as the one-person endpoint would program them alone; the
   answer lists one result per person and a failure never undoes the others.
   """
-  use PaleeWeb.ConnCase, async: false
+  use PaleeWeb.ConnCase, async: true
 
   import Palee.TestFixtures
 

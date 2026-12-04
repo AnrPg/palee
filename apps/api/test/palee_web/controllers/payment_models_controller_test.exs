@@ -1,5 +1,5 @@
 defmodule PaleeWeb.PaymentModelsControllerTest do
-  use PaleeWeb.ConnCase, async: false
+  use PaleeWeb.ConnCase, async: true
 
   import Ecto.Query, only: [from: 2]
 

@@ -8,7 +8,7 @@ defmodule PaleeWeb.DeskCollectControllerTest do
   the receipt can be emailed; a tip belongs to whoever started the payment
   on their phone, or to the front desk; Finance sums tips per person.
   """
-  use PaleeWeb.ConnCase, async: false
+  use PaleeWeb.ConnCase, async: true
 
   import Palee.TestFixtures
 

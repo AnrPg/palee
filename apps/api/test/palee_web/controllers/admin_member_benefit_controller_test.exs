@@ -1,6 +1,6 @@
 defmodule PaleeWeb.AdminMemberBenefitControllerTest do
   @moduledoc "ADR-612: «Δώρο ή χάρη»: staff who take payments give, revoke, and everyone sees who, when and why."
-  use PaleeWeb.ConnCase, async: false
+  use PaleeWeb.ConnCase, async: true
 
   import Palee.TestFixtures
 

@@ -1,5 +1,5 @@
 defmodule Palee.Workers.SubscriptionExpiryJobTest do
-  use Palee.DataCase, async: false
+  use Palee.DataCase, async: true
   use Oban.Testing, repo: Palee.Repo
 
   alias Palee.{Finance, Organizations, Repo}

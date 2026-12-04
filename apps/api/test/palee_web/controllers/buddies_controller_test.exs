@@ -8,7 +8,7 @@ defmodule PaleeWeb.BuddiesControllerTest do
   needs the member's grant.
   """
 
-  use PaleeWeb.ConnCase, async: false
+  use PaleeWeb.ConnCase, async: true
 
   import Ecto.Query
   import Palee.TestFixtures

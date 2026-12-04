@@ -5,7 +5,7 @@ defmodule PaleeWeb.LeadControllerTest do
   becomes a box member with its history kept. Spam is answered like an
   enquiry and stores nothing; consent is required and recorded.
   """
-  use PaleeWeb.ConnCase, async: false
+  use PaleeWeb.ConnCase, async: true
 
   alias Palee.Application.{PublishBoxPublicProfile, UpdateBoxPublicProfile}
   alias Palee.{Leads, Organizations}

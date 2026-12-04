@@ -6,7 +6,7 @@ defmodule PaleeWeb.ShopFiscalDocumentsTest do
   a payment left missing.
   """
 
-  use PaleeWeb.ConnCase, async: false
+  use PaleeWeb.ConnCase, async: true
 
   import Palee.TestFixtures
 

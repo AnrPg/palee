@@ -7,7 +7,7 @@ defmodule Palee.DocumentsTest do
   their reminders, tenant isolation and the purge.
   """
 
-  use Palee.DataCase, async: false
+  use Palee.DataCase, async: true
 
   @moduletag :rls_enforced
 

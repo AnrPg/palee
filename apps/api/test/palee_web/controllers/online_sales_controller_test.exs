@@ -4,7 +4,7 @@ defmodule PaleeWeb.OnlineSalesControllerTest do
   online (public page), a member buys it and books the class they wanted
   once paid, and withdraws within 14 days for the unused part.
   """
-  use PaleeWeb.ConnCase, async: false
+  use PaleeWeb.ConnCase, async: true
 
   alias Palee.{Finance, Organizations, Payments}
   alias Palee.Application.{PublishBoxPublicProfile, UpdateBoxPublicProfile}
