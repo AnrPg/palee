@@ -36,6 +36,7 @@ defmodule Palee.Journal.Domain.NudgePolicy do
   @card_snooze_days 3
   @hello_days 14
   @class_card_hours 6
+  @wod_recent_days 7
 
   @templates %{
     "first_week" => ~w(first_1 first_3 first_6),
@@ -48,6 +49,8 @@ defmodule Palee.Journal.Domain.NudgePolicy do
     "silence_14" => ~w(quiet14_month quiet14_fresh)
   }
   @day_questions ~w(day_feel day_sleep day_goal day_body day_win day_grateful day_plan)
+  @morning_questions ~w(day_sleep)
+  @evening_questions ~w(day_win day_grateful day_plan)
 
   @card_kinds ~w(class pr hello day)
   @push_kinds ~w(first_week regular silence_7 silence_14 recap)
@@ -66,7 +69,8 @@ defmodule Palee.Journal.Domain.NudgePolicy do
           required(:signup_on) => Date.t(),
           required(:frequency) => String.t(),
           required(:last_active_on) => Date.t() | nil,
-          required(:pushes) => [%{local_date: Date.t(), kind: String.t()}]
+          required(:pushes) => [%{local_date: Date.t(), kind: String.t()}],
+          optional(:last_workout_on) => Date.t() | nil
         }
 
   @doc """
@@ -119,13 +123,27 @@ defmodule Palee.Journal.Domain.NudgePolicy do
     social_lately? = Enum.any?(@templates["social"], &MapSet.member?(recent, &1))
 
     cond do
-      names == [] or social_lately? -> pick(@templates["regular"], facts, opts)
+      names == [] or social_lately? -> pick(regular_templates(facts), facts, opts)
       match?([_one], names) -> "social_one"
       true -> "social_many"
     end
   end
 
   def template(kind, facts, opts), do: pick(Map.fetch!(@templates, kind), facts, opts)
+
+  # ADR-1050: «Θυμάσαι το τελευταίο σου WOD;» only after a workout in the
+  # last 7 days (a check-in, a log or a finished run).
+  defp regular_templates(facts) do
+    case Map.get(facts, :last_workout_on) do
+      %Date{} = day ->
+        if Date.diff(facts.today, day) < @wod_recent_days,
+          do: @templates["regular"],
+          else: @templates["regular"] -- ["reg_wod"]
+
+      _none ->
+        @templates["regular"] -- ["reg_wod"]
+    end
+  end
 
   defp pick(candidates, facts, opts) do
     seed = Keyword.get(opts, :seed, "")
@@ -244,8 +262,19 @@ defmodule Palee.Journal.Domain.NudgePolicy do
         do: card.kind
   end
 
-  @doc "Today's question of the «day» card, rotating so no two days in a row ask the same."
-  def day_question(cards, %Date{} = today, seed) do
+  # ADR-1050 (ANR 2026-12-05): a question fits its hour. Sleep only in the
+  # morning, the evening ones only from 17:00; after midnight (and between
+  # noon and 17:00) only those that fit any hour.
+  @doc "Whether the «day» question fits the person's local `hour` (0–23)."
+  def day_question_fits?(question, hour) when question in @morning_questions, do: hour in 5..11
+  def day_question_fits?(question, hour) when question in @evening_questions, do: hour >= 17
+  def day_question_fits?(_question, _hour), do: true
+
+  @doc """
+  Today's question of the «day» card, rotating so no two days in a row ask
+  the same, among those that fit the person's local `hour`.
+  """
+  def day_question(cards, %Date{} = today, seed, hour) do
     used =
       for card <- cards,
           card.kind == "day",
@@ -254,8 +283,9 @@ defmodule Palee.Journal.Domain.NudgePolicy do
           into: MapSet.new(),
           do: template
 
-    fresh = Enum.reject(@day_questions, &MapSet.member?(used, &1))
-    list = if fresh == [], do: @day_questions, else: fresh
+    fitting = Enum.filter(@day_questions, &day_question_fits?(&1, hour))
+    fresh = Enum.reject(fitting, &MapSet.member?(used, &1))
+    list = if fresh == [], do: fitting, else: fresh
     Enum.at(list, :erlang.phash2({seed, today}, length(list)))
   end
 end

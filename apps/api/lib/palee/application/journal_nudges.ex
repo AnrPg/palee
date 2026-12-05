@@ -189,6 +189,11 @@ defmodule Palee.Application.JournalNudges do
           Date.diff(today, local_date(at, zone)) <= 30,
           do: minute_of_day(at, zone)
         ),
+      last_workout_on:
+        activity
+        |> Enum.filter(&(&1.source in ["check_in" | @workout_sources]))
+        |> Enum.map(&local_date(&1.at, zone))
+        |> Enum.max(Date, fn -> nil end),
       entries_this_week: Enum.count(this_week, &(&1.source in @journal_sources)),
       workouts_this_week: Enum.count(this_week, &(&1.source in @workout_sources))
     }
@@ -229,7 +234,8 @@ defmodule Palee.Application.JournalNudges do
           {:ok, nil}
 
         {kind, data} ->
-          template = card_template(kind, cards, today, user_id)
+          hour = DateTime.shift_zone!(now, zone).hour
+          template = card_template(kind, cards, today, user_id, hour)
           :ok = NudgeStore.put_card(user_id, today, kind, template)
           {:ok, Map.merge(%{kind: kind, template: template}, data)}
       end
@@ -244,14 +250,21 @@ defmodule Palee.Application.JournalNudges do
 
   defp cards_only(nudges), do: Enum.filter(nudges, &(&1.channel == "card"))
 
-  defp card_template("day", cards, today, seed) do
+  # Today's question stays all day while it fits the hour; a morning one
+  # seen again in the evening gives way to one that fits (ADR-1050).
+  defp card_template("day", cards, today, seed, hour) do
     case Enum.find(cards, &(&1.kind == "day" and &1.local_date == today)) do
-      %{template: template} when is_binary(template) -> template
-      _none -> NudgePolicy.day_question(cards, today, seed)
+      %{template: template} when is_binary(template) ->
+        if NudgePolicy.day_question_fits?(template, hour),
+          do: template,
+          else: NudgePolicy.day_question(cards, today, seed, hour)
+
+      _none ->
+        NudgePolicy.day_question(cards, today, seed, hour)
     end
   end
 
-  defp card_template(_kind, _cards, _today, _seed), do: nil
+  defp card_template(_kind, _cards, _today, _seed, _hour), do: nil
 
   # «Πώς πήγε;» was sent within 6 hours and the person has not answered it.
   defp class_candidate(user_id, now) do
@@ -267,6 +280,7 @@ defmodule Palee.Application.JournalNudges do
         %{
           scheduled_class_id: class_id,
           class_name: payload["class_name"],
+          checked_in: payload["checked_in"] in [true, "true"],
           organization_slug: slug(payload["organization_id"]),
           asked_at: utc(notification.inserted_at)
         }

@@ -33,6 +33,10 @@ defmodule PaleeWeb.Schemas.JournalNudges do
         },
         scheduled_class_id: %Schema{type: :string, format: :uuid},
         class_name: %Schema{type: :string, nullable: true},
+        checked_in: %Schema{
+          type: :boolean,
+          description: "ADR-1050: false asks «Πήγες;» before «Πώς πήγε;»."
+        },
         organization_slug: %Schema{type: :string, nullable: true},
         pr_id: %Schema{type: :string, format: :uuid},
         pr_name: %Schema{type: :string},

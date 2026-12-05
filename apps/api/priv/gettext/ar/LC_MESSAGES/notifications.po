@@ -1337,3 +1337,21 @@ msgstr "في محادثة الطاقم."
 
 msgid "In a staff note."
 msgstr "في ملاحظة للطاقم."
+
+msgid "Did you make it to %{class}?"
+msgstr "هل حضرت %{class}؟"
+
+msgid "If you did, one tap and it goes in your Journal."
+msgstr "إن حضرت، نقرة واحدة وتُحفظ في Journal الخاص بك."
+
+msgid "Yes, I went"
+msgstr "نعم، حضرت"
+
+msgid "Not today"
+msgstr "ليس اليوم"
+
+msgid "Okay, see you next time 💪"
+msgstr "حسنًا، نراك في المرة القادمة 💪"
+
+msgid "Nothing changes in your bookings."
+msgstr "لا يتغير شيء في حجوزاتك."

@@ -188,8 +188,11 @@ defmodule Palee.Notifications.Domain.PushMessageBuilderTest do
 
       assert with_check_in.title == "How did CrossFit go?"
       assert with_check_in.body =~ "Well done"
+      assert Enum.map(with_check_in.actions, & &1.action) == ["feel:1", "feel:2", "feel:3"]
+      # ADR-1050: without a check-in it first asks whether the person went.
+      assert without.title == "Did you make it to CrossFit?"
       refute without.body =~ "Well done"
-      assert Enum.map(without.actions, & &1.action) == ["feel:1", "feel:2", "feel:3"]
+      assert Enum.map(without.actions, & &1.action) == ["went", "not_today"]
     end
 
     test "follow-ups say what happened and offer the next step" do
@@ -202,6 +205,12 @@ defmodule Palee.Notifications.Domain.PushMessageBuilderTest do
 
       assert %{actions: [%{action: "check_in"}]} =
                PushMessageBuilder.class_moment_follow_up(:late, %{})
+
+      assert %{title: "How did CrossFit go?", actions: feels} =
+               PushMessageBuilder.class_moment_follow_up(:went, %{"class_name" => "CrossFit"})
+
+      assert Enum.map(feels, & &1.action) == ["feel:1", "feel:2", "feel:3"]
+      assert %{actions: []} = PushMessageBuilder.class_moment_follow_up(:not_today, %{})
     end
   end
 

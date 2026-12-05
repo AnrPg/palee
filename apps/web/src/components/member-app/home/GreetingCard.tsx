@@ -96,7 +96,7 @@ export function GreetingCard({
         }}
       >
         <p
-          className={`${compact ? "text-2xl" : "text-3xl md:text-4xl"} font-bold leading-snug tracking-tight`}
+          className={`${compact ? "text-xl" : "text-xl sm:text-2xl md:text-4xl"} font-bold leading-snug tracking-tight [overflow-wrap:anywhere]`}
           style={{ color: "var(--primary)", fontStyle: "italic" }}
         >
           {quote?.body ?? i18n("yourTrainingIsInMotioncfd94f0")}

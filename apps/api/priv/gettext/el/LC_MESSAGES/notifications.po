@@ -1333,3 +1333,21 @@ msgstr "Σε συνομιλία του staff."
 
 msgid "In a staff note."
 msgstr "Σε σημείωση για το staff."
+
+msgid "Did you make it to %{class}?"
+msgstr "Πήγες στο %{class};"
+
+msgid "If you did, one tap and it goes in your Journal."
+msgstr "Αν πήγες, ένα πάτημα και μπαίνει στο Journal σου."
+
+msgid "Yes, I went"
+msgstr "Ναι, πήγα"
+
+msgid "Not today"
+msgstr "Όχι σήμερα"
+
+msgid "Okay, see you next time 💪"
+msgstr "Εντάξει, τα λέμε την επόμενη φορά 💪"
+
+msgid "Nothing changes in your bookings."
+msgstr "Οι κρατήσεις σου μένουν ως έχουν."

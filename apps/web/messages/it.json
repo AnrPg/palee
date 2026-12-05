@@ -8483,7 +8483,6 @@
   },
   "Around": {
     "scopeLabel": "Cosa mostra il Feed",
-    "scopeClubs": "La mia gente",
     "scopeAround": "Intorno a me",
     "loading": "Caricamento…",
     "updating": "Aggiornamento dei risultati…",
@@ -23049,11 +23048,6 @@
     "entry": {
       "done": "Salvato nel tuo Journal ✓",
       "starters": "Idee per iniziare",
-      "starter": {
-        "felt": "Oggi mi sono sentito",
-        "want": "Voglio",
-        "hard": "La parte difficile è stata"
-      },
       "textLabel": "Qualche parola (facoltativo)",
       "placeholder": "Qualche parola, se ti va…",
       "error": "Non salvato. Riprova.",
@@ -23079,7 +23073,13 @@
       "class": {
         "title": "Com'è andata {class}?",
         "titlePlain": "Com'è andata la lezione?",
-        "hint": "Un tocco ed è nel tuo Journal."
+        "hint": "Un tocco ed è nel tuo Journal.",
+        "went": "Sei andato a {class}?",
+        "wentPlain": "Sei andato ad allenarti?",
+        "wentHint": "Se sì, un tocco e finisce nel tuo Journal.",
+        "yes": "Sì, ci sono andato",
+        "notToday": "Oggi no",
+        "notTodayDone": "Va bene, alla prossima 💪"
       },
       "day": {
         "hint": "Basta un tocco.",
@@ -23089,7 +23089,77 @@
         "day_body": "Come si sente il tuo corpo?",
         "day_win": "Cosa è andato bene oggi?",
         "day_grateful": "Per cosa sei grato oggi?",
-        "day_plan": "Cosa alleni domani?"
+        "day_plan": "Con che intensità ti allenerai domani?",
+        "answers": {
+          "day_feel": {
+            "a1": "Dura",
+            "a2": "Bene",
+            "a3": "Alla grande"
+          },
+          "day_sleep": {
+            "a1": "Male",
+            "a2": "Così così",
+            "a3": "Riposato"
+          },
+          "day_goal": {
+            "a1": "Difficile",
+            "a2": "Fattibile",
+            "a3": "Ce l'ho"
+          },
+          "day_body": {
+            "a1": "Indolenzito",
+            "a2": "Ok",
+            "a3": "Pronto"
+          },
+          "day_win": {
+            "a1": "Qualcosa di piccolo",
+            "a2": "Parecchio",
+            "a3": "Tanto"
+          },
+          "day_grateful": {
+            "a1": "Un po'",
+            "a2": "Abbastanza",
+            "a3": "Molto"
+          },
+          "day_plan": {
+            "a1": "Bassa",
+            "a2": "Media",
+            "a3": "Alta"
+          }
+        },
+        "starters": {
+          "day_feel": {
+            "s1": "Oggi mi sono sentito",
+            "s2": "Mi ha aiutato",
+            "s3": "Mi ha pesato"
+          },
+          "day_sleep": {
+            "s1": "Ho dormito circa",
+            "s2": "Mi ha svegliato",
+            "s3": "Stanotte"
+          },
+          "day_goal": {
+            "s1": "Questa settimana voglio",
+            "s2": "Ce la farò se"
+          },
+          "day_body": {
+            "s1": "Mi fa male",
+            "s2": "Ha bisogno di riposo",
+            "s3": "Mi sento forte in"
+          },
+          "day_win": {
+            "s1": "Sono contento che",
+            "s2": "Sono riuscito a"
+          },
+          "day_grateful": {
+            "s1": "Grazie",
+            "s2": "Sono contento di"
+          },
+          "day_plan": {
+            "s1": "Domani farò",
+            "s2": "Voglio lavorare su"
+          }
+        }
       }
     },
     "tiers": {

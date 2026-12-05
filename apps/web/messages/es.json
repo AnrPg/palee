@@ -8483,7 +8483,6 @@
   },
   "Around": {
     "scopeLabel": "Qué muestra el Feed",
-    "scopeClubs": "Mi gente",
     "scopeAround": "Cerca de mí",
     "loading": "Cargando…",
     "updating": "Actualizando resultados…",
@@ -23049,11 +23048,6 @@
     "entry": {
       "done": "Guardado en tu Journal ✓",
       "starters": "Ideas para empezar",
-      "starter": {
-        "felt": "Hoy me sentí",
-        "want": "Quiero",
-        "hard": "Lo difícil fue"
-      },
       "textLabel": "Unas palabras (opcional)",
       "placeholder": "Unas palabras, si quieres…",
       "error": "No se guardó. Inténtalo de nuevo.",
@@ -23079,7 +23073,13 @@
       "class": {
         "title": "¿Qué tal {class}?",
         "titlePlain": "¿Qué tal la clase?",
-        "hint": "Un toque y queda en tu Journal."
+        "hint": "Un toque y queda en tu Journal.",
+        "went": "¿Fuiste a {class}?",
+        "wentPlain": "¿Fuiste a entrenar?",
+        "wentHint": "Si fuiste, un toque y queda en tu Journal.",
+        "yes": "Sí, fui",
+        "notToday": "Hoy no",
+        "notTodayDone": "Vale, ¡hasta la próxima! 💪"
       },
       "day": {
         "hint": "Con un toque basta.",
@@ -23089,7 +23089,77 @@
         "day_body": "¿Cómo sientes el cuerpo?",
         "day_win": "¿Qué salió bien hoy?",
         "day_grateful": "¿Por qué estás agradecido hoy?",
-        "day_plan": "¿Qué entrenas mañana?"
+        "day_plan": "¿Con qué intensidad entrenarás mañana?",
+        "answers": {
+          "day_feel": {
+            "a1": "Difícil",
+            "a2": "Bien",
+            "a3": "Genial"
+          },
+          "day_sleep": {
+            "a1": "Mal",
+            "a2": "Regular",
+            "a3": "Descansado"
+          },
+          "day_goal": {
+            "a1": "Difícil",
+            "a2": "Alcanzable",
+            "a3": "Lo tengo"
+          },
+          "day_body": {
+            "a1": "Cargado",
+            "a2": "Bien",
+            "a3": "Listo"
+          },
+          "day_win": {
+            "a1": "Algo pequeño",
+            "a2": "Bastante",
+            "a3": "Mucho"
+          },
+          "day_grateful": {
+            "a1": "Un poco",
+            "a2": "Bastante",
+            "a3": "Mucho"
+          },
+          "day_plan": {
+            "a1": "Baja",
+            "a2": "Media",
+            "a3": "Alta"
+          }
+        },
+        "starters": {
+          "day_feel": {
+            "s1": "Hoy me sentí",
+            "s2": "Me ayudó",
+            "s3": "Me pesó"
+          },
+          "day_sleep": {
+            "s1": "Dormí unas",
+            "s2": "Me despertó",
+            "s3": "Esta noche voy a"
+          },
+          "day_goal": {
+            "s1": "Esta semana quiero",
+            "s2": "Lo lograré si"
+          },
+          "day_body": {
+            "s1": "Me duele",
+            "s2": "Necesita descanso",
+            "s3": "Me siento fuerte en"
+          },
+          "day_win": {
+            "s1": "Me alegró que",
+            "s2": "Logré"
+          },
+          "day_grateful": {
+            "s1": "Gracias",
+            "s2": "Me alegró"
+          },
+          "day_plan": {
+            "s1": "Mañana haré",
+            "s2": "Quiero trabajar en"
+          }
+        }
       }
     },
     "tiers": {

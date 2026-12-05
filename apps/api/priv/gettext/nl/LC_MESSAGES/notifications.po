@@ -1333,3 +1333,21 @@ msgstr "In een teamchat."
 
 msgid "In a staff note."
 msgstr "In een notitie voor het team."
+
+msgid "Did you make it to %{class}?"
+msgstr "Was je bij %{class}?"
+
+msgid "If you did, one tap and it goes in your Journal."
+msgstr "Zo ja, één tik en het staat in je Journal."
+
+msgid "Yes, I went"
+msgstr "Ja, ik was er"
+
+msgid "Not today"
+msgstr "Vandaag niet"
+
+msgid "Okay, see you next time 💪"
+msgstr "Oké, tot de volgende keer 💪"
+
+msgid "Nothing changes in your bookings."
+msgstr "Er verandert niets aan je boekingen."

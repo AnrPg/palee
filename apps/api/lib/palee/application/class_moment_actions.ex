@@ -13,7 +13,10 @@ defmodule Palee.Application.ClassMomentActions do
       rules and window as in the app);
     * `late` - «Αργώ λίγο»: the class's coach hears it (the schedule
       planners when the class has no coach), once per person and class;
-    * `feel:1..3` - «Πώς πήγε;»: the class's mood note in the Journal.
+    * `feel:1..3` - «Πώς πήγε;»: the class's mood note in the Journal;
+    * `went` / `not_today` - ADR-1050, after a class without a check-in:
+      «Ναι, πήγα» asks «Πώς πήγε;», «Όχι σήμερα» takes the question away
+      (the Feed card too) and changes no attendance.
 
   Every answer says what the phone shows next in place of the notification,
   in the person's language. Inside the app the same mood is read and set
@@ -118,6 +121,32 @@ defmodule Palee.Application.ClassMomentActions do
   end
 
   @doc """
+  ADR-1050: «Όχι σήμερα» inside the app. The class's «Πώς πήγε;» goes away
+  (notification and Feed card) for someone who held a seat in it; nothing
+  else changes, attendance included.
+  """
+  def not_today(%{organization_id: _} = context, %{id: user_id}, scheduled_class_id) do
+    with {:ok, slot_id} <- cast_uuid(scheduled_class_id),
+         %{} = slot <- Scheduling.get_slot(context, slot_id),
+         %{} <- Scheduling.get_approved_booking_for_class(context, user_id, slot_id) do
+      forget_question(slot, user_id)
+    else
+      _none -> {:error, :not_found}
+    end
+  end
+
+  defp forget_question(slot, user_id),
+    do:
+      Notifications.delete_by_dedupe_key(
+        user_id,
+        ClassMoments.dedupe_key(:after, %{
+          scheduled_class_id: slot.id,
+          user_id: user_id,
+          scheduled_at: slot.scheduled_at
+        })
+      )
+
+  @doc """
   The class a run of the timer was of (`class_booking`), for the
   «Πώς πήγε;» step of the finish wizard (ANR 2026-11-30: one place, two
   ways in). `{:error, :not_found}` for any other run.
@@ -191,6 +220,19 @@ defmodule Palee.Application.ClassMomentActions do
       %{} = slot ->
         tell_late(slot, claims["u"])
         :late
+
+      nil ->
+        :expired
+    end
+  end
+
+  defp run(:went, _context, _claims, _localize, _now), do: :went
+
+  defp run(:not_today, context, claims, _localize, _now) do
+    case Scheduling.get_slot(context, claims["s"]) do
+      %{} = slot ->
+        forget_question(slot, claims["u"])
+        :not_today
 
       nil ->
         :expired
@@ -283,6 +325,9 @@ defmodule Palee.Application.ClassMomentActions do
 
   defp parse_action("before", "check_in"), do: {:ok, :check_in}
   defp parse_action("before", "late"), do: {:ok, :late}
+
+  defp parse_action("after", "went"), do: {:ok, :went}
+  defp parse_action("after", "not_today"), do: {:ok, :not_today}
 
   defp parse_action("after", "feel:" <> value) do
     case cast_feel(value) do

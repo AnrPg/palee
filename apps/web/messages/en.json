@@ -8483,7 +8483,6 @@
   },
   "Around": {
     "scopeLabel": "What Feed shows",
-    "scopeClubs": "My people",
     "scopeAround": "Around me",
     "loading": "Loading…",
     "updating": "Updating results…",
@@ -23049,11 +23048,6 @@
     "entry": {
       "done": "Saved in your Journal ✓",
       "starters": "Ideas to start",
-      "starter": {
-        "felt": "Today I felt",
-        "want": "I want to",
-        "hard": "What was hard was"
-      },
       "textLabel": "A few words (optional)",
       "placeholder": "A few words, if you like…",
       "error": "It did not save. Try again.",
@@ -23079,7 +23073,13 @@
       "class": {
         "title": "How was {class}?",
         "titlePlain": "How was the class?",
-        "hint": "One tap and it is in your Journal."
+        "hint": "One tap and it is in your Journal.",
+        "went": "Did you make it to {class}?",
+        "wentPlain": "Did you make it to training?",
+        "wentHint": "If you did, one tap and it goes in your Journal.",
+        "yes": "Yes, I went",
+        "notToday": "Not today",
+        "notTodayDone": "Okay, see you next time 💪"
       },
       "day": {
         "hint": "One tap is enough.",
@@ -23089,7 +23089,77 @@
         "day_body": "How does your body feel?",
         "day_win": "What went well today?",
         "day_grateful": "What are you grateful for today?",
-        "day_plan": "What are you training tomorrow?"
+        "day_plan": "How hard will you train tomorrow?",
+        "answers": {
+          "day_feel": {
+            "a1": "Tough",
+            "a2": "Good",
+            "a3": "Great"
+          },
+          "day_sleep": {
+            "a1": "Badly",
+            "a2": "Okay",
+            "a3": "Rested"
+          },
+          "day_goal": {
+            "a1": "Tough",
+            "a2": "Doable",
+            "a3": "Got it"
+          },
+          "day_body": {
+            "a1": "Sore",
+            "a2": "Okay",
+            "a3": "Ready"
+          },
+          "day_win": {
+            "a1": "Something small",
+            "a2": "Quite a bit",
+            "a3": "Lots"
+          },
+          "day_grateful": {
+            "a1": "A little",
+            "a2": "Quite",
+            "a3": "Very"
+          },
+          "day_plan": {
+            "a1": "Easy",
+            "a2": "Moderate",
+            "a3": "Hard"
+          }
+        },
+        "starters": {
+          "day_feel": {
+            "s1": "Today I felt",
+            "s2": "What helped",
+            "s3": "What weighed on me"
+          },
+          "day_sleep": {
+            "s1": "I slept about",
+            "s2": "I woke up because",
+            "s3": "Tonight I'll"
+          },
+          "day_goal": {
+            "s1": "This week I want to",
+            "s2": "I'll make it if"
+          },
+          "day_body": {
+            "s1": "It hurts in my",
+            "s2": "I need rest for my",
+            "s3": "I feel strong in my"
+          },
+          "day_win": {
+            "s1": "I was glad that",
+            "s2": "I managed to"
+          },
+          "day_grateful": {
+            "s1": "Thank you",
+            "s2": "I was glad about"
+          },
+          "day_plan": {
+            "s1": "Tomorrow I'll do",
+            "s2": "I want to work on"
+          }
+        }
       }
     },
     "tiers": {

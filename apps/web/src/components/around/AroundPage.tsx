@@ -78,7 +78,7 @@ export function AroundPage() {
     >
       {/* Always there, so «+ Βρες» is reachable before the first club (vision §6.1). */}
       <ClubBar clubs={clubs.data ?? []} />
-      <ScopeToggle current="around" />
+      <ScopeToggle current="around" hasClubs={(clubs.data ?? []).length > 0} />
 
       {askOrigin ? (
         <StartCard onElsewhere={() => setElsewhere(true)} />

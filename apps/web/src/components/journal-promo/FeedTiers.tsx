@@ -1,76 +1,35 @@
 "use client";
 
-import { useState, useSyncExternalStore } from "react";
+import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 
-import { FEED_TIERS, type CommunityClub, type FeedTier } from "@/api/community";
+import type { CommunityClub } from "@/api/community";
 import { fetchWeeklyTheme, WEEKLY_THEME_KEY } from "@/api/journal-nudges";
 import { ComposeSheet } from "@/components/community/ComposeSheet";
 import { FeedList } from "@/components/community/FeedList";
 import { FEED_POSTS_SHAPE, PostFilters, narrowsPosts, postsFeedFilter } from "@/components/community/PostFilters";
 import { useListFilter } from "@/components/filters/use-remembered-filter";
-import { readStorage, writeStorage } from "@/lib/onboarding";
+import { useFeedTier } from "@/components/journal-promo/feed-tier";
 import { PersonAvatar } from "@/components/social/PersonAvatar";
 import { useSession } from "@/components/session-provider";
 
-const TIER_KEY = "palee:feed-tier";
-
-function rememberedTier(): FeedTier | null {
-  const value = readStorage("local", TIER_KEY);
-  return (FEED_TIERS as readonly string[]).includes(value ?? "") ? (value as FeedTier) : null;
-}
-
 /**
- * ADR-1000 (ANR pick «global» A): the Feed's posts in three tiers. «Φίλοι»
- * (people you follow), «Box» (your clubs, with their filters) and «Palee»
- * (everyone's public posts under the week's theme and athlete). The last
- * choice is remembered; the first visit opens on «Box» when the member has
- * a club, else on «Palee», so nobody starts on an empty list.
+ * ADR-1000 / ADR-1050: the Feed's posts in three tiers. «Φίλοι» (people you
+ * follow), «Box» (your clubs, with their filters) and «Palee» (everyone's
+ * public posts under the week's theme and athlete). The tier is picked in
+ * the Feed's one bar at the top (`ScopeToggle`), shared through `useFeedTier`.
  */
-const noSubscription = () => () => {};
-/** On the server nothing is remembered yet, so the tabs wait for the browser. */
-const serverTier = (): FeedTier | null | undefined => undefined;
-
 export function FeedTiers({ clubs }: { clubs: CommunityClub[] }) {
   const t = useTranslations("JournalPromo");
   const tCommunity = useTranslations("Community");
-  const stored = useSyncExternalStore(noSubscription, rememberedTier, serverTier);
-  const [chosen, setChosen] = useState<FeedTier | null>(null);
+  const [tier] = useFeedTier(clubs.length > 0);
   const { filter, setFilter } = useListFilter("feed", FEED_POSTS_SHAPE, "posts");
 
-  if (stored === undefined) return null;
-  const tier: FeedTier = chosen ?? stored ?? (clubs.length > 0 ? "box" : "palee");
-
-  const choose = (next: FeedTier) => {
-    setChosen(next);
-    writeStorage("local", TIER_KEY, next);
-  };
+  if (tier === undefined) return null;
 
   return (
     <section aria-label={t("tiers.label")} className="flex flex-col gap-3" data-testid="feed-tiers">
-      <div
-        role="tablist"
-        aria-label={t("tiers.label")}
-        data-tabs
-        className="flex gap-1 rounded-full p-1"
-        style={{ background: "var(--panel)", border: "1px solid var(--border)" }}
-      >
-        {FEED_TIERS.map((value) => (
-          <button
-            key={value}
-            type="button"
-            role="tab"
-            aria-selected={tier === value}
-            onClick={() => choose(value)}
-            className="min-h-10 flex-1 rounded-full px-3 text-sm font-bold"
-            data-tier={value}
-          >
-            {t(`tiers.${value}`)}
-          </button>
-        ))}
-      </div>
-
       {tier === "box" ? (
         <>
           {filter ? <PostFilters shape={FEED_POSTS_SHAPE} filter={filter} onChange={setFilter} clubs={clubs} /> : null}

@@ -1003,6 +1003,7 @@ defmodule PaleeWeb.Router do
 
     get("/:id/feel", ClassMomentController, :show_feel)
     put("/:id/feel", ClassMomentController, :put_feel)
+    post("/:id/not-today", ClassMomentController, :not_today)
   end
 
   # ADR-118: standalone training log (class / offline workouts).

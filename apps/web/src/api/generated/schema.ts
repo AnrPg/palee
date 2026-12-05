@@ -16380,6 +16380,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/org/{organization_slug}/me/classes/{id}/not-today": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** «Όχι σήμερα»: take away a class's «Πώς πήγε;» (attendance stays as it is) */
+        post: operations["PaleeWeb.ClassMomentController.not_today"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/org/{organization_slug}/me/corporate-enrollment": {
         parameters: {
             query?: never;
@@ -43832,6 +43849,8 @@ export interface components {
          *     `day` (the first open of the day, with a rotating question).
          */
         JournalPromptCard: {
+            /** @description ADR-1050: false asks «Πήγες;» before «Πώς πήγε;». */
+            checked_in?: boolean;
             class_name?: string | null;
             /** @enum {string} */
             kind: "class" | "pr" | "hello" | "day";
@@ -43855,6 +43874,8 @@ export interface components {
              *     `day` (the first open of the day, with a rotating question).
              */
             card: {
+                /** @description ADR-1050: false asks «Πήγες;» before «Πώς πήγε;». */
+                checked_in?: boolean;
                 class_name?: string | null;
                 /** @enum {string} */
                 kind: "class" | "pr" | "hello" | "day";
@@ -88794,6 +88815,8 @@ export interface operations {
                          *     `day` (the first open of the day, with a rotating question).
                          */
                         card: {
+                            /** @description ADR-1050: false asks «Πήγες;» before «Πώς πήγε;». */
+                            checked_in?: boolean;
                             class_name?: string | null;
                             /** @enum {string} */
                             kind: "class" | "pr" | "hello" | "day";
@@ -156645,6 +156668,39 @@ export interface operations {
             };
             /** @description Error */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+        };
+    };
+    "PaleeWeb.ClassMomentController.not_today": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organization_slug: string;
+                /** @description Scheduled class ID */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Done */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+            /** @description Error */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

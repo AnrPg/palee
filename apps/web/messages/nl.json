@@ -8483,7 +8483,6 @@
   },
   "Around": {
     "scopeLabel": "Wat de feed laat zien",
-    "scopeClubs": "Mijn mensen",
     "scopeAround": "In de buurt",
     "loading": "Laden…",
     "updating": "Resultaten bijwerken…",
@@ -23049,11 +23048,6 @@
     "entry": {
       "done": "Opgeslagen in je Journal ✓",
       "starters": "Ideeën om te beginnen",
-      "starter": {
-        "felt": "Vandaag voelde ik me",
-        "want": "Ik wil",
-        "hard": "Wat zwaar was"
-      },
       "textLabel": "Een paar woorden (optioneel)",
       "placeholder": "Een paar woorden, als je wilt…",
       "error": "Niet opgeslagen. Probeer het opnieuw.",
@@ -23079,7 +23073,13 @@
       "class": {
         "title": "Hoe was {class}?",
         "titlePlain": "Hoe was de les?",
-        "hint": "Eén tik en het staat in je Journal."
+        "hint": "Eén tik en het staat in je Journal.",
+        "went": "Was je bij {class}?",
+        "wentPlain": "Was je bij de training?",
+        "wentHint": "Zo ja, één tik en het staat in je Journal.",
+        "yes": "Ja, ik was er",
+        "notToday": "Vandaag niet",
+        "notTodayDone": "Oké, tot de volgende keer 💪"
       },
       "day": {
         "hint": "Eén tik is genoeg.",
@@ -23089,7 +23089,77 @@
         "day_body": "Hoe voelt je lichaam?",
         "day_win": "Wat ging er goed vandaag?",
         "day_grateful": "Waar ben je vandaag dankbaar voor?",
-        "day_plan": "Wat train je morgen?"
+        "day_plan": "Hoe zwaar train je morgen?",
+        "answers": {
+          "day_feel": {
+            "a1": "Zwaar",
+            "a2": "Goed",
+            "a3": "Top"
+          },
+          "day_sleep": {
+            "a1": "Slecht",
+            "a2": "Oké",
+            "a3": "Uitgerust"
+          },
+          "day_goal": {
+            "a1": "Zwaar",
+            "a2": "Haalbaar",
+            "a3": "Heb ik"
+          },
+          "day_body": {
+            "a1": "Stijf",
+            "a2": "Oké",
+            "a3": "Klaar"
+          },
+          "day_win": {
+            "a1": "Iets kleins",
+            "a2": "Best veel",
+            "a3": "Veel"
+          },
+          "day_grateful": {
+            "a1": "Een beetje",
+            "a2": "Best",
+            "a3": "Heel"
+          },
+          "day_plan": {
+            "a1": "Licht",
+            "a2": "Gemiddeld",
+            "a3": "Zwaar"
+          }
+        },
+        "starters": {
+          "day_feel": {
+            "s1": "Vandaag voelde ik me",
+            "s2": "Wat hielp",
+            "s3": "Wat zwaar was"
+          },
+          "day_sleep": {
+            "s1": "Ik sliep ongeveer",
+            "s2": "Ik werd wakker door",
+            "s3": "Vanavond ga ik"
+          },
+          "day_goal": {
+            "s1": "Deze week wil ik",
+            "s2": "Het lukt als"
+          },
+          "day_body": {
+            "s1": "Pijn in mijn",
+            "s2": "Rust nodig voor mijn",
+            "s3": "Sterk voel ik me in"
+          },
+          "day_win": {
+            "s1": "Ik was blij dat",
+            "s2": "Het lukte me om"
+          },
+          "day_grateful": {
+            "s1": "Dank je",
+            "s2": "Ik was blij met"
+          },
+          "day_plan": {
+            "s1": "Morgen doe ik",
+            "s2": "Ik wil werken aan"
+          }
+        }
       }
     },
     "tiers": {

@@ -8483,7 +8483,6 @@
   },
   "Around": {
     "scopeLabel": "Was der Feed zeigt",
-    "scopeClubs": "Meine Leute",
     "scopeAround": "In der Nähe",
     "loading": "Wird geladen …",
     "updating": "Ergebnisse werden aktualisiert …",
@@ -23049,11 +23048,6 @@
     "entry": {
       "done": "Im Journal gespeichert ✓",
       "starters": "Ideen für den Anfang",
-      "starter": {
-        "felt": "Heute habe ich mich gefühlt",
-        "want": "Ich möchte",
-        "hard": "Schwer war"
-      },
       "textLabel": "Ein paar Worte (freiwillig)",
       "placeholder": "Ein paar Worte, wenn du magst…",
       "error": "Nicht gespeichert. Versuch es noch einmal.",
@@ -23079,7 +23073,13 @@
       "class": {
         "title": "Wie war {class}?",
         "titlePlain": "Wie war die Stunde?",
-        "hint": "Ein Tippen und es steht in deinem Journal."
+        "hint": "Ein Tippen und es steht in deinem Journal.",
+        "went": "Warst du bei {class}?",
+        "wentPlain": "Warst du beim Training?",
+        "wentHint": "Wenn ja, ein Tipp und es steht in deinem Journal.",
+        "yes": "Ja, war ich",
+        "notToday": "Heute nicht",
+        "notTodayDone": "Okay, bis zum nächsten Mal 💪"
       },
       "day": {
         "hint": "Ein Tippen genügt.",
@@ -23089,7 +23089,77 @@
         "day_body": "Wie fühlt sich dein Körper an?",
         "day_win": "Was lief heute gut?",
         "day_grateful": "Wofür bist du heute dankbar?",
-        "day_plan": "Was trainierst du morgen?"
+        "day_plan": "Wie hart trainierst du morgen?",
+        "answers": {
+          "day_feel": {
+            "a1": "Schwer",
+            "a2": "Gut",
+            "a3": "Super"
+          },
+          "day_sleep": {
+            "a1": "Schlecht",
+            "a2": "Okay",
+            "a3": "Erholt"
+          },
+          "day_goal": {
+            "a1": "Schwer",
+            "a2": "Machbar",
+            "a3": "Hab ich"
+          },
+          "day_body": {
+            "a1": "Verspannt",
+            "a2": "Okay",
+            "a3": "Bereit"
+          },
+          "day_win": {
+            "a1": "Etwas Kleines",
+            "a2": "Einiges",
+            "a3": "Viel"
+          },
+          "day_grateful": {
+            "a1": "Ein wenig",
+            "a2": "Ziemlich",
+            "a3": "Sehr"
+          },
+          "day_plan": {
+            "a1": "Leicht",
+            "a2": "Mittel",
+            "a3": "Hart"
+          }
+        },
+        "starters": {
+          "day_feel": {
+            "s1": "Heute fühlte ich mich",
+            "s2": "Geholfen hat mir",
+            "s3": "Belastet hat mich"
+          },
+          "day_sleep": {
+            "s1": "Ich habe etwa geschlafen",
+            "s2": "Geweckt hat mich",
+            "s3": "Heute Abend werde ich"
+          },
+          "day_goal": {
+            "s1": "Diese Woche will ich",
+            "s2": "Ich schaffe es, wenn"
+          },
+          "day_body": {
+            "s1": "Mir tut weh",
+            "s2": "Ruhe braucht mein",
+            "s3": "Stark fühle ich mich in"
+          },
+          "day_win": {
+            "s1": "Ich habe mich gefreut, dass",
+            "s2": "Ich habe es geschafft,"
+          },
+          "day_grateful": {
+            "s1": "Danke",
+            "s2": "Ich habe mich gefreut über"
+          },
+          "day_plan": {
+            "s1": "Morgen mache ich",
+            "s2": "Ich will arbeiten an"
+          }
+        }
       }
     },
     "tiers": {

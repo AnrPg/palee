@@ -200,6 +200,44 @@ defmodule PaleeWeb.ClassMomentsTest do
     assert build_conn() |> put_bearer_token(other) |> get(feel_path) |> response(403)
   end
 
+  test "15′ after without a check-in: «Ναι, πήγα» asks how it went, «Όχι σήμερα» takes it away",
+       ctx do
+    %{member: member, slot: slot} = ctx
+    move_slot(slot, DateTime.add(DateTime.utc_now(), -90, :minute))
+    slot = Scheduling.get_slot(ctx.context, slot.id)
+
+    sweep(ctx, :after, after_now(slot))
+    assert [%{deleted_at: nil}] = notifications(:class_how_did_it_go, member.id)
+    token = ClassMomentActions.token(:after, seat(ctx), after_now(slot))
+
+    assert %{"actions" => feels} = press(token, "went") |> json_response(200)
+    assert Enum.map(feels, & &1["action"]) == ["feel:1", "feel:2", "feel:3"]
+
+    assert %{"actions" => []} = press(token, "not_today") |> json_response(200)
+    assert [%{deleted_at: %DateTime{}}] = notifications(:class_how_did_it_go, member.id)
+
+    # The sweep does not ask again, and no attendance was written.
+    sweep(ctx, :after, DateTime.add(after_now(slot), 2, :minute))
+    assert [_only_one] = notifications(:class_how_did_it_go, member.id)
+    assert Scheduling.get_attendance_for_user_class(ctx.context, member.id, slot.id) == nil
+  end
+
+  test "«Όχι σήμερα» in the app takes the question away; only for a seat in the class", ctx do
+    %{member: member, slot: slot} = ctx
+    move_slot(slot, DateTime.add(DateTime.utc_now(), -90, :minute))
+    slot = Scheduling.get_slot(ctx.context, slot.id)
+    sweep(ctx, :after, after_now(slot))
+    assert [%{deleted_at: nil}] = notifications(:class_how_did_it_go, member.id)
+
+    path = "/api/org/#{ctx.slug}/me/classes/#{slot.id}/not-today"
+    assert build_conn() |> put_bearer_token(member) |> post(path) |> response(204)
+    assert [%{deleted_at: %DateTime{}}] = notifications(:class_how_did_it_go, member.id)
+
+    other = user_fixture()
+    {:ok, _} = Organizations.ensure_legacy_membership_for_migration(other)
+    assert build_conn() |> put_bearer_token(other) |> post(path) |> response(404)
+  end
+
   test "15′ after says «Μπράβο που ήρθες» with a check-in and is not sent after «Δεν ήρθε»",
        ctx do
     %{member: member, slot: slot} = ctx
