@@ -7,7 +7,7 @@
 
 export type NativePlatform = "ios" | "android";
 
-export type Capability = "nativePush" | "healthKit" | "healthConnect" | "widgets" | "geofence" | "nfc" | "tapToPay" | "watch" | "pushButtons";
+export type Capability = "nativePush" | "healthKit" | "healthConnect" | "widgets" | "geofence" | "nfc" | "tapToPay" | "watch" | "pushButtons" | "backgroundLocation";
 
 export type Capabilities = Record<Capability, boolean>;
 
@@ -34,6 +34,9 @@ const CAPABILITY_PLUGINS: Record<Capability, { plugin: string; platforms: Native
   // ADR-850: the words of the class pushes' buttons (iOS registers them ahead;
   // Android takes them from each push).
   pushButtons: { plugin: "PaleeNotifications", platforms: ["ios"] },
+  // ADR-1090: a live location in messages keeps moving with the app in the
+  // background (@capacitor-community/background-geolocation).
+  backgroundLocation: { plugin: "BackgroundGeolocation", platforms: ["ios", "android"] },
 };
 
 export const CAPABILITIES = Object.keys(CAPABILITY_PLUGINS) as Capability[];

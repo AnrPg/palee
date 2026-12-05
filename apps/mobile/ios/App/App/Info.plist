@@ -36,9 +36,13 @@
 	<key>NSHealthShareUsageDescription</key>
 	<string>Palee reads the workouts, sleep, weight, resting heart rate and steps you choose, so they appear in your journal. Only you see them unless you share them.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>Palee uses your location to show boxes near you (rounded and never saved) and, on this phone only, to remind you to check in when you arrive at your box with a booking. You can always pick an area instead.</string>
+	<string>Palee uses your location to show boxes near you (rounded and never saved), to share your location in a message when you choose to, and, on this phone only, to remind you to check in when you arrive at your box with a booking. You can always pick an area instead.</string>
 	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
-	<string>With "Always", Palee can remind you to check in when you arrive at your box with a booking, even while the app is closed. Your location stays on this phone.</string>
+	<string>With "Always", Palee can remind you to check in when you arrive at your box with a booking, even while the app is closed (that location stays on this phone), and keep a live location you shared in a message moving until it ends or you stop it.</string>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>location</string>
+	</array>
 	<key>NFCReaderUsageDescription</key>
 	<string>Palee writes your box's check-in link to an NFC tag at the door.</string>
 	<key>LSRequiresIPhoneOS</key>

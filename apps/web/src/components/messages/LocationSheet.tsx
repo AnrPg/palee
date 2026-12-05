@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { useTranslations } from "next-intl";
 
 import { searchNeighbourhoods, type PlaceSuggestion } from "@/api/around";
@@ -11,10 +11,13 @@ import { useSession } from "@/components/session-provider";
 import { Dialog, DialogButton } from "@/components/ui/Dialog";
 import { ErrorNotice } from "@/components/ui/ErrorNotice";
 import { fixOf, LIVE_MINUTES, locationRequest, type Fix, type LiveMinutes } from "@/lib/message-attachments";
+import { backgroundLocationSupported } from "@/lib/platform/background-location";
 
 const LocationPinMap = dynamic(() => import("@/components/admin/location/LocationPinMap"), { ssr: false });
 
 type Step = "choose" | "pin" | "live";
+
+const noSubscription = () => () => undefined;
 type GeoError = "denied" | "unavailable" | null;
 
 /** The device's position once (the browser asks for permission the first time). */
@@ -36,6 +39,8 @@ function currentFix(): Promise<Fix> {
  */
 export function LocationSheet({ onClose, onPick }: { onClose: () => void; onPick: (location: MessageLocationRequest) => void }) {
   const t = useTranslations("MessageExtras");
+  // Inside the apps a live location also moves in the background.
+  const inBackground = useSyncExternalStore(noSubscription, backgroundLocationSupported, () => false);
   const [step, setStep] = useState<Step>("choose");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<GeoError>(null);
@@ -139,7 +144,7 @@ export function LocationSheet({ onClose, onPick }: { onClose: () => void; onPick
             ))}
           </div>
           <p className="text-xs" style={{ color: "var(--text-soft)" }}>
-            {t("liveHint")}
+            {t(inBackground ? "liveHintApp" : "liveHint")}
           </p>
           {errorNotice}
         </div>

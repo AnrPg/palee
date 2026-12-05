@@ -1,3 +1,6 @@
+import { isNative } from "@/lib/platform";
+import { nativeFetch } from "@/lib/platform/native-http";
+
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL ?? "/api";
 export const SELECTED_ORGANIZATION_SLUG_KEY = "palee:selected-organization-slug";
 export const SESSION_UPDATED_EVENT = "palee:session-updated";
@@ -92,6 +95,12 @@ type ApiRequestOptions = {
   signal?: AbortSignal;
   /** Lets the request outlive the page (a last analytics batch sent while the tab closes). */
   keepalive?: boolean;
+  /**
+   * ADR-1090: inside the store apps, send through the native HTTP stack, which
+   * Android does not throttle in the background (live location). Ignored on
+   * the web and for uploads.
+   */
+  native?: boolean;
   /**
    * `"account"` sends the path as is, never under `/org/:slug`: the account
    * read model (ADR-162) shares paths such as `/me/history` and
@@ -508,19 +517,23 @@ export async function apiRequest<T>(
   // A FormData body (a file upload, ADR-254) goes as multipart: the browser sets its boundary.
   const multipart = typeof FormData !== "undefined" && options.body instanceof FormData;
   const timeoutMs = options.timeoutMs ?? (multipart || options.keepalive ? 0 : REQUEST_TIMEOUT_MS);
-  const response = await fetchWithTimeout(`${API_BASE_URL}${requestPath}`, {
-    method: options.method ?? "GET",
-    headers: {
-      ...(multipart ? {} : { "Content-Type": "application/json" }),
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      ...(organizationSlug ? { "X-Organization-Slug": organizationSlug } : {}),
-      ...options.headers,
-    },
-    body: multipart ? (options.body as FormData) : options.body ? JSON.stringify(options.body) : undefined,
-    credentials: "same-origin",
-    signal: options.signal,
-    ...(options.keepalive ? { keepalive: true } : {}),
-  }, timeoutMs, requestPath);
+  const headers = {
+    ...(multipart ? {} : { "Content-Type": "application/json" }),
+    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    ...(organizationSlug ? { "X-Organization-Slug": organizationSlug } : {}),
+    ...options.headers,
+  };
+  const response =
+    options.native && !multipart && isNative()
+      ? await nativeFetch(`${API_BASE_URL}${requestPath}`, { method: options.method ?? "GET", headers, body: options.body, timeoutMs })
+      : await fetchWithTimeout(`${API_BASE_URL}${requestPath}`, {
+          method: options.method ?? "GET",
+          headers,
+          body: multipart ? (options.body as FormData) : options.body ? JSON.stringify(options.body) : undefined,
+          credentials: "same-origin",
+          signal: options.signal,
+          ...(options.keepalive ? { keepalive: true } : {}),
+        }, timeoutMs, requestPath);
 
   rememberCanonicalOrganizationSlug(response, organizationSlug);
 

@@ -114,6 +114,7 @@ export async function moveThreadLocation(
     method: "PUT",
     token,
     body: fix,
+    native: true,
   }).then((response) => response.message);
 }
 

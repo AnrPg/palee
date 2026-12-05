@@ -36,6 +36,10 @@ const config: CapacitorConfig = {
   },
   android: {
     allowMixedContent: false,
+    // ADR-1090: live location in messages keeps reaching the web view's
+    // callbacks after 5 minutes in the background only on the legacy bridge
+    // (@capacitor-community/background-geolocation, issue #89).
+    useLegacyBridge: true,
   },
   plugins: {
     SplashScreen: {

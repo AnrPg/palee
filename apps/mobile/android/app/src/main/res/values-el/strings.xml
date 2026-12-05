@@ -1,0 +1,5 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <!-- ADR-1090: the persistent notification while a live location in a message is shared. -->
+    <string name="capacitor_background_geolocation_notification_channel_name">Ζωντανή τοποθεσία</string>
+</resources>

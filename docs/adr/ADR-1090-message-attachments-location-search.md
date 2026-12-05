@@ -55,9 +55,10 @@ conversations too.
    author only, while `live_until` is in the future
    (`PUT …/messages/:id/location`), and stopped at any time
    (`DELETE …/location`, sets `live_until` to now). Each change is pushed to
-   the conversation in real time. The web shares while Palee is open on the
-   sender's device (watchPosition, at most every 15 s or 25 m); the bubble
-   says when the last update was.
+   the conversation in real time. In a browser it moves while the
+   conversation is open (watchPosition, at most every 15 s or 25 m); in the
+   store apps it also moves in the background (see "Apps: background live
+   location"). The bubble says when the last update was.
 5. **Search is on the server.** Each message stores `search_text`, a
    generated column `palee_search_fold(body || ' ' || attachments_text)`:
    lower case, Greek and Latin accents removed, final sigma as sigma,
@@ -90,14 +91,21 @@ conversations too.
 - `message_file` uploads count in the person's media quota; they are
   released with their message's conversation like post media with posts.
 - Voice notes are not offered (ANR left them off).
-- Live location while Palee is closed needs a native background-location
-  plugin; until then sharing pauses when the app is closed and resumes when
-  it opens, within `live_until`.
+- In a browser, live location pauses when the page closes and resumes when
+  it opens, within `live_until`. The store apps need a new build to move it
+  in the background, and Google Play's background-location declaration.
 
 ## Web (implemented)
 
 - `components/messages/`: «+» sheet (`AttachButton`), picked pieces with progress (`ComposeAttachments`), `LocationSheet` (now · pinned with address search · live 15′/1 h/8 h), `MessageAttachmentsView` (media as in posts, file rows, location card with «Άνοιγμα σε χάρτες» and «Σταμάτα»), `MessageSearch` (list, then «X από N ↑↓»), `useChatScroll` (auto-load older within 600 px of the top, floating day, «↓» with new-message count).
 - Person conversations: one page set per anchor (`latest` or a search result's message id), paging back with `cursor` and forward with `after`. Box threads: `useChat` keeps a detached window after a jump and pages with `before_id`/`after_id`.
 - The inbox search also lists matches inside all person conversations («Στα μηνύματα»); a result opens `/messages/<id>?message=<message id>`.
-- Live location is sent with `watchPosition` while the app is open (every 15 s, or after 25 m but not within 5 s). No background tracking: a native background-geolocation plugin and new store builds would be needed for that.
+- Live location in a browser is sent with `watchPosition` while the conversation is open (every 15 s, or after 25 m but not within 5 s).
+
+## Apps: background live location
+
+- `@capacitor-community/background-geolocation` 1.3.2 (MIT) in `apps/mobile`. iOS: `UIBackgroundModes` `location` (blue status bar while it runs), usage strings say so. Android: a foreground service with a persistent notification («Ζωντανή τοποθεσία», `ic_stat_palee`), `android.useLegacyBridge: true` so callbacks reach the web view after 5 minutes in the background.
+- Web: capability `backgroundLocation`; `lib/platform/background-location.ts` keeps one live location at a time outside any screen, so it goes on on other screens and in the background. It starts when your newest live location appears, stops at `live_until`, on `live_location_ended` (stopped on another device), when location is turned off for Palee, or when a newer one replaces it. Same throttling as the browser (25 m filter in the plugin).
+- The PUT goes with `native: true` (`apiRequest`): inside the apps through CapacitorHttp, which Android does not throttle in the background as it does the web view's fetch.
+- Precise location is declared in `config/data-collection.json` (privacy manifest, Data safety).
 - A new box message's realtime event carries `has_attachments`; the reader fetches the message (`around_id`) for its signed URLs, and `message_updated` refreshes one message.

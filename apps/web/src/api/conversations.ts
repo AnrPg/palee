@@ -143,6 +143,7 @@ export async function moveConversationLocation(token: string, conversationId: st
       token,
       scope: "account",
       body: fix,
+      native: true,
     })
   ).message;
 }

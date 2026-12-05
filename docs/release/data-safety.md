@@ -29,6 +29,7 @@
 | Injuries, health certificate, wellbeing, cravings, sleep, heart rate | No | Health & Fitness › Health | App Functionality | Health and fitness › Health info | App functionality | Apple Health / Health Connect read-only, never for ads, not in iCloud |
 | Workouts, scores, PRs, journal, body data, steps, nutrition | No | Health & Fitness › Fitness | App Functionality | Health and fitness › Fitness info | App functionality | Garmin only if connected |
 | Around me areas (GPS rounded to ~100 m, one search) | No | Location › Coarse Location | App Functionality | Location › Approximate location | App functionality | The arrival reminder's location stays on the phone: **not** precise location |
+| Location sent in a message (now, a picked point, or live for 15′/1 h/8 h, in the background too) | No | Location › Precise Location | App Functionality | Location › Precise location | App functionality | Only when the person sends it (ADR-1090); the live one stops by itself |
 | Profile, body, post and message photos | No | User Content › Photos or Videos | App Functionality | Photos and videos › Photos | App functionality | |
 | Voice logging | No | User Content › Audio Data | App Functionality | Audio › Voice or sound recordings | App functionality | Google: tick **"processed ephemerally"**. Not stored (ADR-175) |
 | Messages between people | No | User Content › Emails or Text Messages | App Functionality | Messages › Other in-app messages | App functionality | |
@@ -42,11 +43,11 @@
 
 ## Not collected
 
-Contacts, date of birth, precise location, advertising identifiers, crash or performance data from an SDK in the app, browsing history, calendar, card numbers.
+Contacts, date of birth, advertising identifiers, crash or performance data from an SDK in the app, browsing history, calendar, card numbers.
 
 ## Google Play: other App content forms
 
 - **Health apps declaration:** declare every Health Connect read permission in `AndroidManifest.xml` (exercise, heart rate, distance, sleep, weight, resting heart rate, steps) with the reason "shown in the person's private journal". The privacy policy linked there must be the same as the listing's.
-- **Background location:** only if `ACCESS_BACKGROUND_LOCATION` stays in the first release (owner decision; the release-prep notes recommend removing it for the first Play release). Needs the declaration form and a video.
+- **Background location:** `ACCESS_BACKGROUND_LOCATION` is used by the arrival reminder (geofence) and, since ADR-1090, by live location in messages (a foreground service with a persistent notification while it runs). Needs the declaration form and a video showing the person start a live location, the notification, and «Σταμάτα».
 - **Financial features:** none (the box's provider takes the payment).
 - **Government apps:** no. **News app:** no.

@@ -6,4 +6,7 @@
     <string name="custom_url_scheme">app.palee.member</string>
     <!-- ADR-172: the page Health Connect links to from its permission screens. -->
     <string name="palee_health_privacy_path" translatable="false">/privacy#health</string>
+    <!-- ADR-1090: the persistent notification while a live location in a message is shared. -->
+    <string name="capacitor_background_geolocation_notification_channel_name">Live location</string>
+    <string name="capacitor_background_geolocation_notification_icon" translatable="false">drawable/ic_stat_palee</string>
 </resources>

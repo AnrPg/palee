@@ -95,3 +95,18 @@ test("NFC tag links open the app on Android", () => {
   assert.match(filter, /android:host="palee\.test"/);
   assert.match(filter, /android:pathPrefix="\/c\/"/);
 });
+
+test("live location in messages keeps moving in the background (ADR-1090)", () => {
+  const pkg = JSON.parse(read("../package.json"));
+  assert.equal(pkg.dependencies["@capacitor-community/background-geolocation"], "1.3.2");
+  // Android stops the web view's callbacks after 5 minutes in the background without it.
+  assert.match(read("../capacitor.config.ts"), /useLegacyBridge: true/);
+  assert.match(read("../ios/App/App/Info.plist"), /<key>UIBackgroundModes<\/key>\s*<array>\s*<string>location<\/string>/);
+  assert.match(read("../ios/App/CapApp-SPM/Package.swift"), /CapacitorCommunityBackgroundGeolocation/);
+  assert.match(read("../android/capacitor.settings.gradle"), /:capacitor-community-background-geolocation/);
+  assert.match(read("../android/app/src/main/res/values/strings.xml"), /capacitor_background_geolocation_notification_icon[^>]*>drawable\/ic_stat_palee</);
+  const web = read("../../web/src/lib/platform/background-location.ts");
+  assert.match(web, /registerPlugin<[^>]*>\("BackgroundGeolocation"\)/);
+  for (const method of ["addWatcher", "removeWatcher"]) assert.match(web, new RegExp(`\\b${method}\\(`));
+  assert.match(read("../../web/src/lib/platform/index.ts"), /backgroundLocation: \{ plugin: "BackgroundGeolocation"/);
+});

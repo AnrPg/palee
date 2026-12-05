@@ -78,6 +78,15 @@
       "note": "The arrival reminder's location stays on the phone (geofence) and is not collected."
     },
     {
+      "id": "precise_location",
+      "what": "A location a person sends in a message: their position, a picked meeting point, or a live location that keeps moving (also in the background in the apps) for 15 minutes, 1 hour or 8 hours until it ends or they stop it (ADR-1090)",
+      "where": ["person_messages.attachments", "messaging_messages.attachments"],
+      "required": false,
+      "apple": "NSPrivacyCollectedDataTypePreciseLocation",
+      "google": ["Location", "Precise location"],
+      "purposes": ["app_functionality"]
+    },
+    {
       "id": "photos",
       "what": "Profile photo, body photos, photos in posts, messages and documents",
       "where": ["media_account_objects", "media_tenant_objects", "body_snapshot_photos"],
