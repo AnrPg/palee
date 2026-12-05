@@ -1,3 +1,4 @@
+import type { MessageLocationRequest } from "@/api/conversations";
 import { sendMessage, type ChatMessage, type MessageTopic, type MessageType } from "@/api/messaging";
 import {
   deviceOutboxTransaction,
@@ -19,6 +20,9 @@ export type QueuedMessageOperation = {
   messageType: MessageType;
   /** What a message from the box is about. */
   topic?: MessageTopic | null;
+  /** ADR-1090: uploads already done (their media ids) and a location. */
+  mediaIds?: string[];
+  location?: MessageLocationRequest | null;
   createdAt: number;
   status: QueuedMessageStatus;
   attempts: number;
@@ -58,6 +62,7 @@ export async function queueMessageOperation(
   body: string,
   messageType: MessageType,
   topic: MessageTopic | null = null,
+  extras: { mediaIds?: string[]; location?: MessageLocationRequest | null } = {},
 ) {
   const operation: QueuedMessageOperation = {
     operationId: crypto.randomUUID(),
@@ -66,6 +71,8 @@ export async function queueMessageOperation(
     body,
     messageType,
     topic,
+    ...(extras.mediaIds?.length ? { mediaIds: extras.mediaIds } : {}),
+    ...(extras.location ? { location: extras.location } : {}),
     createdAt: Date.now(),
     status: "pending",
     attempts: 0,
@@ -164,6 +171,8 @@ export async function deliverQueuedMessage(token: string, operation: QueuedMessa
       messageType: operation.messageType,
       clientOperationId: operation.operationId,
       topic: operation.topic ?? null,
+      mediaIds: operation.mediaIds,
+      location: operation.location ?? null,
     },
   );
 }
@@ -240,6 +249,9 @@ export function operationToDisplayMessage(
     body: operation.body,
     message_type: operation.messageType,
     topic: operation.topic ?? null,
+    // ADR-1090: a waiting message shows its location; uploads show once it is sent.
+    attachments: operation.location ? [{ kind: "location", ...operation.location, live_until: null, updated_at: null }] : [],
+    attachments_status: operation.mediaIds?.length ? "processing" : "ready",
     client_operation_id: operation.operationId,
     inserted_at: new Date(operation.createdAt).toISOString(),
     delivery_status: operation.status,

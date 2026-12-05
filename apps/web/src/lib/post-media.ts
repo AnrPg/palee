@@ -125,6 +125,21 @@ export function normalizeMediaLimits(data: unknown): MediaLimits {
   return { max_items: Math.max(...kinds.map((kind) => kind.max_count)), kinds };
 }
 
+/**
+ * ADR-1090: what one message may carry, from the capabilities'
+ * `message_kinds` (photos, videos, GIFs and files; at most `max_count` in
+ * all). Before the server knows messages: nothing to upload.
+ */
+export function normalizeMessageLimits(data: unknown): MediaLimits {
+  const raw = data && typeof data === "object" ? (data as { message_kinds?: unknown }).message_kinds : undefined;
+  if (!Array.isArray(raw)) return { max_items: 0, kinds: [] };
+  const maxItems = Math.max(0, ...raw.map((entry) => (entry && isNumber((entry as RawKind).max_count) ? Number((entry as RawKind).max_count) : 0)));
+  const kinds = (raw as RawKind[])
+    .map((entry) => (entry && typeof entry === "object" ? kindOf(entry, maxItems) : null))
+    .filter((entry): entry is KindLimit => entry !== null);
+  return { max_items: kinds.length ? maxItems : 0, kinds };
+}
+
 /** The limits of one kind, or null when this server does not take it now. */
 export function limitOf(limits: MediaLimits, kind: MediaKind): KindLimit | null {
   return limits.kinds.find((entry) => entry.kind === kind) ?? null;
@@ -161,6 +176,15 @@ const EXTENSION_TYPES: Record<string, string> = {
   opus: "audio/ogg",
   wav: "audio/wav",
   pdf: "application/pdf",
+  // ADR-1090: files in messages.
+  docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  pptx: "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+  odt: "application/vnd.oasis.opendocument.text",
+  ods: "application/vnd.oasis.opendocument.spreadsheet",
+  odp: "application/vnd.oasis.opendocument.presentation",
+  txt: "text/plain",
+  csv: "text/csv",
 };
 
 /** Names some browsers use for a type the server knows by another. */
@@ -171,11 +195,13 @@ const TYPE_ALIASES: Record<string, string> = { "audio/mp3": "audio/mpeg", "audio
  * parameters such as the recorder's `;codecs=opus` are dropped.
  */
 export function contentTypeOf(file: { type: string; name: string }): string {
+  const extension = file.name.split(".").pop()?.toLowerCase() ?? "";
+  // Windows names a CSV after Excel.
+  if (extension === "csv" && (file.type === "application/vnd.ms-excel" || file.type === "text/x-csv")) return "text/csv";
   if (file.type) {
     const type = file.type.toLowerCase().split(";")[0].trim();
     return TYPE_ALIASES[type] ?? type;
   }
-  const extension = file.name.split(".").pop()?.toLowerCase() ?? "";
   return EXTENSION_TYPES[extension] ?? "";
 }
 

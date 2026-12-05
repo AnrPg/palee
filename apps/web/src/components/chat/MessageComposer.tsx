@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useRef, useState, type ReactNode } from "react";
 
 import { currentOrganizationSlug } from "@/api/client";
 import { useMentionSuggestions } from "@/components/mentions/MentionField";
@@ -21,6 +21,12 @@ type MessageComposerProps = {
   sendingLabel?: string;
   sending?: boolean;
   error?: string | null;
+  /** ADR-1090: the «+» left of the field. */
+  leading?: ReactNode;
+  /** ADR-1090: the picked attachments, above the field. */
+  above?: ReactNode;
+  /** ADR-1090: whether Send works; by default, when there is text. */
+  canSend?: boolean;
 };
 
 export function MessageComposer({
@@ -35,8 +41,11 @@ export function MessageComposer({
   sending = false,
   error,
   mentions = false,
+  leading,
+  above,
+  canSend,
 }: MessageComposerProps) {
-  const sendDisabled = !value.trim() || sending;
+  const sendDisabled = !(canSend ?? Boolean(value.trim())) || sending;
   const fieldRef = useRef<HTMLTextAreaElement>(null);
   const [picks, setPicks] = useState<MentionPick[]>([]);
   const tagging = useMentionSuggestions(
@@ -60,7 +69,9 @@ export function MessageComposer({
           {error}
         </ErrorNotice>
       ) : null}
+      {above}
       <div className="flex items-end gap-2">
+        {leading}
         <textarea
           {...(mentions ? tagging.fieldProps : {})}
           ref={fieldRef}

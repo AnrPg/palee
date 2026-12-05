@@ -335,3 +335,23 @@ describe("audio and PDFs (ADR-1070)", () => {
     expect(recorderMimeType(() => false)).toBe("");
   });
 });
+
+describe("message limits (ADR-1090)", () => {
+  it("reads message_kinds, files beyond PDFs included", async () => {
+    const { normalizeMessageLimits, contentTypeOf, mediaKindOf } = await import("@/lib/post-media");
+    const limits = normalizeMessageLimits({
+      message_kinds: [
+        { kind: "image", purpose: "post_photo", content_types: ["image/jpeg"], max_bytes: 10, max_count: 10, max_seconds: null },
+        { kind: "file", purpose: "message_file", content_types: ["application/pdf", "text/csv"], max_bytes: 26_214_400, max_count: 10 },
+      ],
+    });
+    expect(limits.max_items).toBe(10);
+    expect(limits.kinds.map((entry) => entry.kind)).toEqual(["photo", "file"]);
+    expect(contentTypeOf({ name: "kg.csv", type: "application/vnd.ms-excel" })).toBe("text/csv");
+    expect(contentTypeOf({ name: "Πρόγραμμα.docx", type: "" })).toBe(
+      "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    );
+    expect(mediaKindOf({ name: "kg.csv", type: "text/csv" }, limits)).toBe("file");
+    expect(normalizeMessageLimits({})).toEqual({ max_items: 0, kinds: [] });
+  });
+});

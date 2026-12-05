@@ -1,5 +1,5 @@
 import { apiRequest } from "@/api/client";
-import type { paths } from "@/api/generated/schema";
+import type { components, paths } from "@/api/generated/schema";
 
 type ThreadsResponse =
   paths["/api/org/{organization_slug}/me/threads"]["get"]["responses"]["200"]["content"]["application/json"];
@@ -21,7 +21,14 @@ export type SendMessageOptions = {
   messageType?: MessageType;
   clientOperationId?: string;
   topic?: MessageTopic | null;
+  /** ADR-1090: your uploads, in order. */
+  mediaIds?: string[];
+  /** ADR-1090: a location (current, pinned or live). */
+  location?: components["schemas"]["MessageLocationRequest"] | null;
 };
+
+export type ThreadMessageSearchPage = components["schemas"]["ThreadMessageSearchPage"];
+export type ThreadMessageSearchHit = components["schemas"]["ThreadMessageSearchHit"];
 
 export async function fetchThreads(token: string, contextType?: ThreadContextType) {
   const qs = contextType ? `?context_type=${contextType}` : "";
@@ -56,7 +63,7 @@ export async function getOrCreateContextThread(
 export async function fetchThreadMessages(
   token: string,
   threadId: string,
-  params: { limit?: number; before_id?: string } = {},
+  params: { limit?: number; before_id?: string; after_id?: string; around_id?: string } = {},
 ) {
   const qs = new URLSearchParams(
     Object.entries(params)
@@ -74,7 +81,7 @@ export async function sendMessage(
   token: string,
   threadId: string,
   body: string,
-  { messageType = "chat", clientOperationId, topic }: SendMessageOptions = {},
+  { messageType = "chat", clientOperationId, topic, mediaIds, location }: SendMessageOptions = {},
 ) {
   return apiRequest<{ message: ChatMessage }>(`/me/threads/${threadId}/messages`, {
     method: "POST",
@@ -84,7 +91,37 @@ export async function sendMessage(
       message_type: messageType,
       ...(clientOperationId ? { client_operation_id: clientOperationId } : {}),
       ...(topic ? { topic } : {}),
+      ...(mediaIds?.length ? { media_ids: mediaIds } : {}),
+      ...(location ? { location } : {}),
     },
+  }).then((response) => response.message);
+}
+
+/** ADR-1090: the thread's messages that hold `text` anywhere inside a word, newest first. */
+export function searchThreadMessages(token: string, threadId: string, text: string, cursor?: string | null, signal?: AbortSignal) {
+  const qs = new URLSearchParams({ q: text, ...(cursor ? { cursor } : {}) }).toString();
+  return apiRequest<ThreadMessageSearchPage>(`/me/threads/${threadId}/search?${qs}`, { token, signal });
+}
+
+/** ADR-1090: the newest position of your live location in a thread. */
+export async function moveThreadLocation(
+  token: string,
+  threadId: string,
+  messageId: string,
+  fix: components["schemas"]["MessageLiveLocationRequest"],
+) {
+  return apiRequest<{ message: ChatMessage }>(`/me/threads/${threadId}/messages/${messageId}/location`, {
+    method: "PUT",
+    token,
+    body: fix,
+  }).then((response) => response.message);
+}
+
+/** ADR-1090: stop sharing your live location in a thread now. */
+export async function stopThreadLocation(token: string, threadId: string, messageId: string) {
+  return apiRequest<{ message: ChatMessage }>(`/me/threads/${threadId}/messages/${messageId}/location`, {
+    method: "DELETE",
+    token,
   }).then((response) => response.message);
 }
 

@@ -1,4 +1,4 @@
-import type { PersonConversation, PersonConversationPage, PersonMessage, PersonMessagePage } from "@/api/conversations";
+import type { MessageExtras, PersonConversation, PersonConversationPage, PersonMessage, PersonMessagePage } from "@/api/conversations";
 
 /**
  * Pure helpers for person conversations (ADR-193 §3): the order messages
@@ -11,6 +11,8 @@ export type PendingMessage = {
   body: string;
   created_at: string;
   status: "sending" | "failed";
+  /** ADR-1090: uploads (done) and a location sent with it; a retry sends them again. */
+  extras?: MessageExtras;
 };
 
 export type ShownMessage =
@@ -70,6 +72,14 @@ export function listedConversations(pages: PersonConversationPage[]): PersonConv
 
 export function badgeText(count: number) {
   return count > 99 ? "99+" : String(count);
+}
+
+/** Puts a message the API answered (an update) in place, wherever it is loaded. */
+export function replacedMessage<P extends PersonMessagePage>(pages: P[], message: PersonMessage): P[] {
+  return pages.map((page) => ({
+    ...page,
+    messages: (page.messages ?? []).map((item) => (item.id === message.id ? message : item)),
+  }));
 }
 
 /** A last message on one line, for a list row. */

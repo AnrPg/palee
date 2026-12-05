@@ -9,12 +9,16 @@ import {
   fetchThread,
   fetchThreads,
   MESSAGE_TOPICS,
+  moveThreadLocation,
+  searchThreadMessages,
   searchUsers,
+  stopThreadLocation,
   type ChatThread,
   type MessageTopic,
 } from "@/api/messaging";
 import { fetchCoachingRelationships } from "@/api/roles";
 import { PersonName } from "@/components/account/PersonName";
+import { AllMessagesSearch } from "@/components/conversations/AllMessagesSearch";
 import { PEOPLE_SEARCH_MIN_QUERY, PeopleSearchResults } from "@/components/conversations/PeopleSearchResults";
 import { useCoachAudience } from "@/components/journal/EntryAudience";
 import { useLanding } from "@/components/member-app/progress/use-landing";
@@ -27,6 +31,17 @@ import { useUiTranslations } from "@/i18n/ui";
 import { useSelectedMembershipRole } from "@/lib/membership-role";
 import { can } from "@/lib/role-navigation";
 import { useUiPrefs } from "@/stores/ui-prefs";
+
+import { AttachButton } from "@/components/messages/AttachButton";
+import { ComposeAttachments } from "@/components/messages/ComposeAttachments";
+import { MessageSearch } from "@/components/messages/MessageSearch";
+import { FloatingDay, JumpToNewest } from "@/components/messages/ScrollExtras";
+import { useChatScroll } from "@/components/messages/useChatScroll";
+import { useLiveLocationShare } from "@/components/messages/useLiveLocationShare";
+import { useMessageCompose } from "@/components/messages/useMessageCompose";
+import { SearchIcon } from "@/components/ui/SearchIcon";
+import { formatClock } from "@/lib/clock";
+import { useUiLocale } from "@/i18n/use-ui-locale";
 
 import { MessageBubble } from "../MessageBubble";
 import { MessageComposer } from "../MessageComposer";
@@ -107,7 +122,10 @@ export function InboxView({
   const [isSending, setIsSending] = useState(false);
   const [asCoaching, setAsCoaching] = useState(false);
   const [topic, setTopic] = useState<MessageTopic | null>(null);
-  const messagesEndRef = useRef<HTMLDivElement>(null);
+  const compose = useMessageCompose();
+  const [threadSearch, setThreadSearch] = useState(false);
+  const [target, setTarget] = useState<string | null>(null);
+  const uiLocale = useUiLocale();
   const { membership } = useSelectedMembershipRole();
   const coaches = can(membership, "manage_coaching");
   // ADR-282: the box's shared inbox reads Μηνύματα › Box as «Αναπάντητα · Όλα».
@@ -203,18 +221,67 @@ export function InboxView({
   const activeThread = threadId ? (threads ?? []).find((thread) => thread.id === threadId) ?? null : null;
   const view: "list" | "thread" = activeThread ? "thread" : "list";
 
-  const { messages, typingUsers, sendMessage, retryMessage, discardMessage, sendTypingStart, sendTypingStop } = useChat({
+  const {
+    messages,
+    typingUsers,
+    sendMessage,
+    retryMessage,
+    discardMessage,
+    sendTypingStart,
+    sendTypingStop,
+    upsertMessage,
+    loadOlder,
+    hasOlder,
+    jumpTo,
+    loadNewer,
+    detached,
+    backToLatest,
+  } = useChat({
     threadId: activeThread?.id ?? null,
     accessToken,
     currentUserId,
   });
 
+  // ADR-1090: scrolling, search and live location in a box, coach or class thread.
+  const {
+    container: scrollContainer,
+    onScroll,
+    atBottom,
+    unseen,
+    day: floatingDay,
+    flash,
+    scrollToMessage,
+    scrollToBottom,
+  } = useChatScroll({
+    itemsKey: `${activeThread?.id ?? ""}:${messages.length}:${messages[0]?.id ?? ""}:${messages.at(-1)?.id ?? ""}`,
+    newestKey: detached ? null : (messages.at(-1)?.id ?? null),
+    hasOlder,
+    loadOlder,
+    hasNewer: detached,
+    loadNewer,
+  });
   useEffect(() => {
-    if (view === "thread") messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages, view]);
+    if (target && messages.some((message) => message.id === target) && scrollToMessage(target)) queueMicrotask(() => setTarget(null));
+  }, [messages, target, scrollToMessage]);
+  const activeThreadId = activeThread?.id ?? null;
+  const liveMessages = useMemo(
+    () =>
+      messages
+        .filter((message) => !message.id.startsWith("pending:"))
+        .map((message) => ({ ...message, mine: message.sender_id === currentUserId })),
+    [messages, currentUserId],
+  );
+  useLiveLocationShare(liveMessages, (messageId, fix) =>
+    activeThreadId && accessToken ? moveThreadLocation(accessToken, activeThreadId, messageId, fix).then(upsertMessage) : Promise.resolve(),
+  );
+  const stopLive = (messageId: string) => {
+    if (activeThreadId && accessToken) void stopThreadLocation(accessToken, activeThreadId, messageId).then(upsertMessage).catch(() => undefined);
+  };
 
   const openThread = (thread: ChatThread) => {
     setAsCoaching(false);
+    setThreadSearch(false);
+    compose.discard();
     setTopic(null);
     setSearchQuery("");
     setSearchResults([]);
@@ -270,13 +337,21 @@ export function InboxView({
 
   const handleSend = async (body: string = input) => {
     const draft = input;
-    if (!draft.trim() || isSending) return;
+    if (!compose.sendable(draft) || isSending) return;
 
     setIsSending(true);
     setSendError(null);
+    const extras = { mediaIds: compose.extras.media_ids, location: compose.extras.location };
 
     try {
-      await sendMessage(body.trim() ? body : draft, fromBox ? "box_message" : canCoach && asCoaching ? "coaching_message" : "chat", fromBox ? topic : null);
+      if (detached) await backToLatest();
+      await sendMessage(
+        body.trim() ? body : draft,
+        fromBox ? "box_message" : canCoach && asCoaching ? "coaching_message" : "chat",
+        fromBox ? topic : null,
+        extras,
+      );
+      compose.clear();
       setInput((current) => (current === draft ? "" : current));
       sendTypingStop();
     } catch (error) {
@@ -315,6 +390,17 @@ export function InboxView({
           <BackButton onClick={() => onThreadChange(null)} className="min-h-11 min-w-0 truncate text-sm font-semibold" style={{ color: "var(--text-soft)" }}>
             {threadName(activeThread)}
           </BackButton>
+          <button
+            type="button"
+            onClick={() => setThreadSearch((open) => !open)}
+            aria-label={i18n("chatSearchInThread")}
+            aria-pressed={threadSearch}
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full"
+            style={{ color: "var(--text)" }}
+            data-testid="thread-search-toggle"
+          >
+            <SearchIcon />
+          </button>
           {fromBox && boxInbox && accessToken ? (
             <BoxThreadActions
               thread={activeThread}
@@ -332,7 +418,31 @@ export function InboxView({
             {i18n("inboxBlockedNote")}
           </p>
         ) : null}
-        <div className="scroll-area flex flex-1 flex-col gap-2 overflow-y-auto p-4">
+        {threadSearch && accessToken ? (
+          <div className="border-b px-3 py-2" style={{ borderColor: "var(--border)" }}>
+            <MessageSearch
+              queryKey={["messages", "thread-search", activeThread.id]}
+              search={(text, cursor, signal) => searchThreadMessages(accessToken, activeThread.id, text, cursor, signal)}
+              onJump={(hit) => {
+                setTarget(hit.message_id);
+                if (!scrollToMessage(hit.message_id)) void jumpTo(hit.message_id);
+              }}
+              onClose={() => {
+                setThreadSearch(false);
+                if (detached) void backToLatest();
+              }}
+              nameOf={(hit) => (hit.mine ? i18n("chatSearchYou") : threadName(activeThread))}
+              time={(iso) => formatClock(new Date(iso), uiLocale, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}
+            />
+          </div>
+        ) : null}
+        <div
+          ref={scrollContainer}
+          onScroll={onScroll}
+          className="scroll-area relative flex flex-1 flex-col gap-2 overflow-y-auto p-4"
+          data-testid="thread-messages"
+        >
+          <FloatingDay day={floatingDay} />
           {messages.map((msg) => (
             <MessageBubble
               key={msg.id}
@@ -340,10 +450,17 @@ export function InboxView({
               isOwnMessage={isOwnSide(msg.sender_id)}
               onRetry={retryMessage}
               onDiscard={discardMessage}
+              onStopLive={msg.sender_id === currentUserId ? stopLive : undefined}
+              flash={flash === msg.id}
             />
           ))}
           <TypingIndicator typingUsers={typingUsers} />
-          <div ref={messagesEndRef} />
+          {!atBottom || detached ? (
+            <JumpToNewest
+              unseen={unseen}
+              onClick={() => (detached ? void backToLatest().then(() => scrollToBottom()) : scrollToBottom(true))}
+            />
+          ) : null}
         </div>
 
         <div className="border-t p-3" style={{ background: "var(--panel-muted)", borderColor: "var(--border)" }}>
@@ -392,6 +509,9 @@ export function InboxView({
             sendLabel={i18n("send9bc2575")}
             sending={isSending}
             sendingLabel={i18n("sendingcf76551")}
+            canSend={compose.sendable(input)}
+            leading={compose.available ? <AttachButton compose={compose} /> : null}
+            above={<ComposeAttachments compose={compose} />}
           />
         </div>
       </div>
@@ -484,6 +604,8 @@ export function InboxView({
             <div className="px-3">
               <PeopleSearchResults term={term} excludeIds={new Set(searchResults.map((u) => u.id))} onOpened={onNavigate} />
             </div>
+            {/* ADR-1090: the same words inside your conversations. */}
+            <AllMessagesSearch term={term} onOpened={onNavigate} />
           </div>
         ) : (
           <>

@@ -18,6 +18,7 @@ import { useSession } from "@/components/session-provider";
 import { preparePhoto, readVideoDuration } from "@/lib/media-files";
 import {
   normalizeMediaLimits,
+  normalizeMessageLimits,
   INITIAL_UPLOAD,
   admitExternal,
   admitFiles,
@@ -113,7 +114,7 @@ const nextKey = () => {
  * progress → complete → poll until processed. Removing, re-cropping or closing
  * aborts what is in flight and gives back the upload.
  */
-export function useComposeMedia() {
+export function useComposeMedia({ surface = "post" }: { surface?: "post" | "message" } = {}) {
   const { tokens } = useSession();
   const token = tokens?.access_token ?? null;
   const tokenRef = useRef(token);
@@ -123,7 +124,11 @@ export function useComposeMedia() {
     queryFn: () => fetchMediaCapabilities(token!),
     staleTime: 10 * 60_000,
   });
-  const limits: MediaLimits = normalizeMediaLimits(capabilities.data);
+  // ADR-1090: a message takes its own kinds (files beyond PDFs, at most 10 in all).
+  const limits: MediaLimits = useMemo(
+    () => (surface === "message" ? normalizeMessageLimits(capabilities.data) : normalizeMediaLimits(capabilities.data)),
+    [capabilities.data, surface],
+  );
   const limitsRef = useRef(limits);
   const [items, setItems] = useState<ComposeMediaItem[]>([]);
   const itemsRef = useRef(items);

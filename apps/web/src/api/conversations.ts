@@ -16,6 +16,15 @@ export type PersonMessagePage = components["schemas"]["PersonMessagePage"];
 export type ConversationFolder = PersonConversation["folder"];
 export type ConversationPerson = PersonConversation["person"];
 export type PeopleSearchPerson = components["schemas"]["PeopleSearchPerson"];
+/** ADR-1090: an upload or a location a message carries. */
+export type MessageAttachment = components["schemas"]["MessageAttachment"];
+export type MessageLocationRequest = components["schemas"]["MessageLocationRequest"];
+export type MessageLiveLocationRequest = components["schemas"]["MessageLiveLocationRequest"];
+export type PersonMessageSearchPage = components["schemas"]["PersonMessageSearchPage"];
+export type PersonMessageSearchHit = components["schemas"]["PersonMessageSearchHit"];
+export type SearchSnippetPart = components["schemas"]["SearchSnippetPart"];
+/** What a message carries besides its text (ADR-1090). */
+export type MessageExtras = { media_ids?: string[]; location?: MessageLocationRequest | null };
 
 export const CONVERSATION_FOLDERS: ConversationFolder[] = ["inbox", "requests"];
 
@@ -28,6 +37,9 @@ export const conversationListKey = (folder: ConversationFolder) => [...CONVERSAT
 export const conversationKey = (conversationId: string) => [...CONVERSATIONS_KEY, "one", conversationId] as const;
 export const conversationMessagesKey = (conversationId: string) => [...conversationKey(conversationId), "messages"] as const;
 export const peopleSearchKey = (query: string) => [...PEOPLE_SEARCH_KEY, query] as const;
+export const conversationSearchKey = (conversationId: string, text: string) =>
+  [...conversationKey(conversationId), "search", text] as const;
+export const allConversationsSearchKey = (text: string) => [...CONVERSATIONS_KEY, "search", text] as const;
 
 const id = (value: string) => encodeURIComponent(value);
 
@@ -70,22 +82,78 @@ export async function fetchConversation(token: string, conversationId: string) {
     .conversation, "conversation");
 }
 
-/** A page of messages, newest first; `next_cursor` pages back in time. */
-export function fetchConversationMessages(token: string, conversationId: string, cursor?: string | null) {
-  return apiRequest<PersonMessagePage>(`/me/conversations/${id(conversationId)}/messages${query({ cursor })}`, {
+/**
+ * Where a page of messages starts (ADR-1090): `cursor` pages back in time
+ * (`next_cursor`), `after` forward (`newer_cursor`), `around` is the page
+ * around one message (a search result).
+ */
+export type MessagePageParam = { cursor?: string | null; after?: string | null; around?: string | null };
+
+/** A page of messages, newest first; `next_cursor` pages back in time, `newer_cursor` forward. */
+export function fetchConversationMessages(token: string, conversationId: string, page: MessagePageParam | string | null = null) {
+  const param = typeof page === "string" || page === null ? { cursor: page } : page;
+  return apiRequest<PersonMessagePage>(`/me/conversations/${id(conversationId)}/messages${query(param)}`, {
     token,
     scope: "account",
   });
 }
 
 /** A retry with the same `clientOperationId` is answered with the message already written. */
-export async function sendConversationMessage(token: string, conversationId: string, body: string, clientOperationId: string) {
+export async function sendConversationMessage(
+  token: string,
+  conversationId: string,
+  body: string,
+  clientOperationId: string,
+  extras: MessageExtras = {},
+) {
   return (
     await apiRequest<{ message: PersonMessage }>(`/me/conversations/${id(conversationId)}/messages`, {
       method: "POST",
       token,
       scope: "account",
-      body: { body, client_operation_id: clientOperationId },
+      body: {
+        body,
+        client_operation_id: clientOperationId,
+        ...(extras.media_ids?.length ? { media_ids: extras.media_ids } : {}),
+        ...(extras.location ? { location: extras.location } : {}),
+      },
+    })
+  ).message;
+}
+
+/** ADR-1090: the messages of one conversation that hold `text` anywhere inside a word, newest first. */
+export function searchConversation(token: string, conversationId: string, text: string, cursor?: string | null, signal?: AbortSignal) {
+  return apiRequest<PersonMessageSearchPage>(`/me/conversations/${id(conversationId)}/search${query({ q: text, cursor })}`, {
+    token,
+    scope: "account",
+    signal,
+  });
+}
+
+/** ADR-1090: the same across all your conversations; `conversations` names them. */
+export function searchAllConversations(token: string, text: string, cursor?: string | null, signal?: AbortSignal) {
+  return apiRequest<PersonMessageSearchPage>(`/me/conversations/search${query({ q: text, cursor })}`, { token, scope: "account", signal });
+}
+
+/** ADR-1090: the newest position of your live location. */
+export async function moveConversationLocation(token: string, conversationId: string, messageId: string, fix: MessageLiveLocationRequest) {
+  return (
+    await apiRequest<{ message: PersonMessage }>(`/me/conversations/${id(conversationId)}/messages/${id(messageId)}/location`, {
+      method: "PUT",
+      token,
+      scope: "account",
+      body: fix,
+    })
+  ).message;
+}
+
+/** ADR-1090: stop sharing your live location now. */
+export async function stopConversationLocation(token: string, conversationId: string, messageId: string) {
+  return (
+    await apiRequest<{ message: PersonMessage }>(`/me/conversations/${id(conversationId)}/messages/${id(messageId)}/location`, {
+      method: "DELETE",
+      token,
+      scope: "account",
     })
   ).message;
 }

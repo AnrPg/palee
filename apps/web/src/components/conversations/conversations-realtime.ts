@@ -20,10 +20,10 @@ export const CONVERSATION_EVENT = "conversation:changed";
 /** The safety net behind the events, polled only while the live connection is down; a rejoin also resyncs. */
 export const CONVERSATIONS_FALLBACK_REFETCH_MS = REALTIME_FALLBACK_REFETCH_MS;
 
-export type ConversationEventKind = "message_created" | "read" | "folder_changed";
+export type ConversationEventKind = "message_created" | "message_updated" | "read" | "folder_changed";
 export type ConversationEvent = { kind: ConversationEventKind; conversation_id: string; message_id?: string };
 
-const KINDS = new Set<string>(["message_created", "read", "folder_changed"]);
+const KINDS = new Set<string>(["message_created", "message_updated", "read", "folder_changed"]);
 
 const text = (value: unknown) => (typeof value === "string" && value.length > 0 ? value : undefined);
 
@@ -44,7 +44,11 @@ export function conversationCacheRefreshes(event: ConversationEvent): CacheRefre
   const one: CacheRefresh = { queryKey: conversationKey(event.conversation_id), exact: true };
   switch (event.kind) {
     case "message_created":
-      return [lists, unread, one, { queryKey: conversationMessagesKey(event.conversation_id), exact: true }];
+      // Every page set of the messages: the newest, and one around a search result.
+      return [lists, unread, one, { queryKey: conversationMessagesKey(event.conversation_id), exact: false }];
+    case "message_updated":
+      // ADR-1090: an upload finished or a live location moved.
+      return [{ queryKey: conversationMessagesKey(event.conversation_id), exact: false }];
     case "read":
     case "folder_changed":
       // Unread state, or the folder a conversation sits in (accepted elsewhere, a reply).

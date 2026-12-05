@@ -6,7 +6,7 @@ import { useTranslations } from "next-intl";
 import { ConversationView } from "./ConversationView";
 
 /** /messages/:id: the page around one conversation, with the way back to the list. */
-export function ConversationScreen({ conversationId }: { conversationId: string }) {
+export function ConversationScreen({ conversationId, messageId = null }: { conversationId: string; messageId?: string | null }) {
   const t = useTranslations("Conversations");
   return (
     <main className="min-h-screen px-4 py-6 md:px-10" style={{ background: "var(--bg)" }}>
@@ -32,7 +32,7 @@ export function ConversationScreen({ conversationId }: { conversationId: string 
           </svg>
           {t("back")}
         </Link>
-        <ConversationView key={conversationId} conversationId={conversationId} />
+        <ConversationView key={conversationId} conversationId={conversationId} messageId={messageId} />
       </div>
     </main>
   );

@@ -18,6 +18,7 @@ function seeded() {
     unread: [...CONVERSATIONS_UNREAD_KEY],
     c1: [...conversationKey("c1")],
     c1Messages: [...conversationMessagesKey("c1")],
+    c1Around: [...conversationMessagesKey("c1"), "m9"],
     c2: [...conversationKey("c2")],
     c2Messages: [...conversationMessagesKey("c2")],
     other: ["my", "buddies"],
@@ -46,7 +47,13 @@ describe("conversation realtime events", () => {
   it("a new message refreshes the lists, the count, that conversation and its messages", () => {
     const { client, stale } = seeded();
     expect(applyConversationEvent(client, { kind: "message_created", conversation_id: "c1", message_id: "m1" })).toBe(true);
-    expect(stale()).toEqual(["c1", "c1Messages", "inbox", "requests", "unread"]);
+    expect(stale()).toEqual(["c1", "c1Around", "c1Messages", "inbox", "requests", "unread"]);
+  });
+
+  it("an updated message (ADR-1090) refreshes only that conversation's messages", () => {
+    const { client, stale } = seeded();
+    expect(applyConversationEvent(client, { kind: "message_updated", conversation_id: "c1", message_id: "m1" })).toBe(true);
+    expect(stale()).toEqual(["c1Around", "c1Messages"]);
   });
 
   it("a read or a folder change leaves the messages alone", () => {

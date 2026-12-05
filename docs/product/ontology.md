@@ -292,6 +292,9 @@ Terms marked **(proposed)** change today's wording; see §5. Everything else mat
 |---|---|---|---|
 | Conversation | Συνομιλία | `person_conversations` | Two people, anywhere on Palee. |
 | Message request | Αίτημα μηνύματος | `folder: requests` | A first message from someone you have no relation with. |
+| Attachment | Συνημμένο | `attachments` on `person_messages`, `messaging_messages` | A photo, video, GIF, file or location sent with a message, from «+» (ADR-1090). Not a post's media (Πολυμέσα). |
+| Location | Τοποθεσία | attachment `kind: location` | A point sent in a message: «Η θέση μου» (now), «Σημείο συνάντησης» (picked on the map) or «Ζωντανή τοποθεσία» (moves for 15′, 1 ώρα or 8 ώρες while the app is open; «Σταμάτα» ends it). Not a branch (Παράρτημα) or a box's address. |
+| Search in the conversation | Αναζήτηση στη συνομιλία | `/me/conversations/:id/search`, `/me/threads/:id/search` | Finds any part of a word in a conversation's messages and file or place names, accents and case ignored; «3 από 12 ↑↓» steps through the results. Not people search. |
 | Group chat | Ομαδική συνομιλία **(proposed name)** | `messaging_threads` box/class | The box's thread and each class's thread. Today they sit under the «Clubs» tab. There is no user-made group chat yet. |
 | Coach chat | Συνομιλία με coach | thread with a coach / assignment | Chats about your training with your coach; the «Coach» tab. |
 | Training partner chat | Συνομιλία συναθλητών | partner match thread | Opens when a training-partner match happens. |

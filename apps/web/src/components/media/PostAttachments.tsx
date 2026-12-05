@@ -124,7 +124,14 @@ function AudioRow({ item, author }: { item: PostMedia; author: string }) {
   );
 }
 
-function FileRow({ item }: { item: PostMedia }) {
+/** The badge of a file row: its extension (PDF, DOCX, CSV …), at most four letters. */
+export function fileBadge(name: string | null | undefined) {
+  const extension = name?.includes(".") ? name.split(".").pop() ?? "" : "";
+  return extension && extension.length <= 4 ? extension.toUpperCase() : "PDF";
+}
+
+/** One file to open (a PDF in a post, any safe file in a message: ADR-1070, ADR-1090). */
+export function FileRow({ item }: { item: PostMedia }) {
   const t = useTranslations("Media");
   const locale = useUiLocale();
   const name = item.file_name || t("fileLabel");
@@ -136,7 +143,7 @@ function FileRow({ item }: { item: PostMedia }) {
         className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-[11px] font-black"
         style={{ background: "var(--panel)", border: "1px solid var(--border)", color: "var(--danger)" }}
       >
-        PDF
+        {fileBadge(item.file_name)}
       </span>
       <span className="flex min-w-0 grow flex-col">
         <span className="truncate text-sm font-semibold" style={{ color: "var(--text)" }}>{name}</span>

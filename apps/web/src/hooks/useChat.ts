@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {useUiTranslations} from "@/i18n/ui";
 import { useQueryClient } from "@tanstack/react-query";
 
+import type { MessageLocationRequest } from "@/api/conversations";
 import { type ChatMessage, type MessageTopic, type MessageType, fetchThreadMessages, markThreadRead } from "@/api/messaging";
 import {
   deliverQueuedMessage,
@@ -27,6 +28,12 @@ interface TypingUser {
   nickname: string;
 }
 
+/** ADR-1090: what a message carries besides its text. */
+export type ChatSendExtras = { mediaIds?: string[]; location?: MessageLocationRequest | null };
+
+/** A page of history (the API's default is 50). */
+const PAGE = 50;
+
 interface UseChatOptions {
   threadId: string | null;
   accessToken: string | null;
@@ -37,7 +44,25 @@ interface UseChatReturn {
   messages: DisplayChatMessage[];
   typingUsers: TypingUser[];
   isLoading: boolean;
-  sendMessage: (body: string, messageType?: MessageType, topic?: MessageTopic | null) => Promise<DisplayChatMessage>;
+  sendMessage: (
+    body: string,
+    messageType?: MessageType,
+    topic?: MessageTopic | null,
+    extras?: ChatSendExtras,
+  ) => Promise<DisplayChatMessage>;
+  /** ADR-1090: puts a message the server answered (a live location moved, a search jump) in place. */
+  upsertMessage: (message: ChatMessage) => void;
+  /** ADR-1090: older messages, loaded as the reader scrolls up; false once at the first one. */
+  loadOlder: () => Promise<boolean>;
+  hasOlder: boolean;
+  /** ADR-1090: shows the messages around one (a search result); newer ones load as the reader scrolls down. */
+  jumpTo: (messageId: string) => Promise<boolean>;
+  /** Newer messages after a jump; false once at the newest. */
+  loadNewer: () => Promise<boolean>;
+  /** True after a jump until the newest message is loaded again. */
+  detached: boolean;
+  /** Back to the newest messages after a jump. */
+  backToLatest: () => Promise<void>;
   /** Re-enqueues a failed message with its original operation id (ADR-120). */
   retryMessage: (operationId: string) => Promise<void>;
   /** Removes a failed message from the device outbox; it is never sent. */
@@ -52,6 +77,9 @@ export function useChat({ threadId, accessToken, currentUserId }: UseChatOptions
   const [queuedMessages, setQueuedMessages] = useState<QueuedMessageOperation[]>([]);
   const [typingUsers, setTypingUsers] = useState<TypingUser[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [hasOlder, setHasOlder] = useState(false);
+  const [detached, setDetached] = useState(false);
+  const detachedRef = useRef(false);
   const queryClient = useQueryClient();
 
   const channelRef = useRef<ReturnType<typeof joinChannelWithPush> | null>(null);
@@ -88,7 +116,12 @@ export function useChat({ threadId, accessToken, currentUserId }: UseChatOptions
           if (!cancelled) {
             const data = serverResult.status === "fulfilled" ? serverResult.value : null;
             const queued = queueResult.status === "fulfilled" ? queueResult.value : [];
-            if (data) setServerMessages(data.messages);
+            if (data) {
+              setServerMessages(data.messages);
+              setHasOlder(data.messages.length >= PAGE);
+              detachedRef.current = false;
+              setDetached(false);
+            }
             setQueuedMessages(queued);
             setIsLoading(false);
             const lastMessage = data?.messages.at(-1);
@@ -123,6 +156,79 @@ export function useChat({ threadId, accessToken, currentUserId }: UseChatOptions
     return () => window.removeEventListener(OFFLINE_MESSAGE_OUTBOX_EVENT, refreshQueued);
   }, [currentUserId, threadId]);
 
+  const refetchOne = useCallback(async (thread: string, messageId: string) => {
+    const token = accessTokenRef.current;
+    if (!token) return;
+    const page = await fetchThreadMessages(token, thread, { around_id: messageId, limit: 1 }).catch(() => null);
+    const found = page?.messages.find((item) => item.id === messageId);
+    if (found) setServerMessages((previous) => replaceServerMessage(previous, found));
+  }, []);
+
+  const upsertMessage = useCallback((message: ChatMessage) => {
+    setServerMessages((previous) => replaceServerMessage(previous, message));
+  }, []);
+
+  const oldestId = serverMessages[0]?.id ?? null;
+  const loadOlder = useCallback(async () => {
+    const token = accessTokenRef.current;
+    if (!threadId || !token || !oldestId) return false;
+    const page = await fetchThreadMessages(token, threadId, { before_id: oldestId, limit: PAGE }).catch(() => null);
+    if (!page) return true;
+    setServerMessages((previous) => {
+      const known = new Set(previous.map((item) => item.id));
+      return [...page.messages.filter((item) => !known.has(item.id)), ...previous];
+    });
+    const more = page.messages.length >= PAGE;
+    setHasOlder(more);
+    return more;
+  }, [oldestId, threadId]);
+
+  const newestId = serverMessages.at(-1)?.id ?? null;
+
+  const setDetachedState = useCallback((value: boolean) => {
+    detachedRef.current = value;
+    setDetached(value);
+  }, []);
+
+  const jumpTo = useCallback(
+    async (messageId: string) => {
+      const token = accessTokenRef.current;
+      if (!threadId || !token) return false;
+      if (serverMessages.some((item) => item.id === messageId)) return true;
+      const page = await fetchThreadMessages(token, threadId, { around_id: messageId }).catch(() => null);
+      if (!page?.messages.some((item) => item.id === messageId)) return false;
+      setServerMessages(page.messages);
+      setHasOlder(true);
+      setDetachedState(true);
+      return true;
+    },
+    [serverMessages, setDetachedState, threadId],
+  );
+
+  const loadNewer = useCallback(async () => {
+    const token = accessTokenRef.current;
+    if (!threadId || !token || !newestId || !detachedRef.current) return false;
+    const page = await fetchThreadMessages(token, threadId, { after_id: newestId, limit: PAGE }).catch(() => null);
+    if (!page) return true;
+    setServerMessages((previous) => {
+      const known = new Set(previous.map((item) => item.id));
+      return [...previous, ...page.messages.filter((item) => !known.has(item.id))];
+    });
+    const more = page.messages.length >= PAGE;
+    if (!more) setDetachedState(false);
+    return more;
+  }, [newestId, setDetachedState, threadId]);
+
+  const backToLatest = useCallback(async () => {
+    const token = accessTokenRef.current;
+    if (!threadId || !token) return;
+    const page = await fetchThreadMessages(token, threadId, { limit: PAGE }).catch(() => null);
+    if (!page) return;
+    setServerMessages(page.messages);
+    setHasOlder(page.messages.length >= PAGE);
+    setDetachedState(false);
+  }, [setDetachedState, threadId]);
+
   // Connect Phoenix Channel
   useEffect(() => {
     const token = accessTokenRef.current;
@@ -133,12 +239,20 @@ export function useChat({ threadId, accessToken, currentUserId }: UseChatOptions
 
     const channel = joinChannelWithPush(token, topic, {
       new_message: (payload) => {
-        const message = payload as ChatMessage;
+        const message = payload as ChatMessage & { has_attachments?: boolean };
+        // After a jump the newest messages load by scrolling down, in order.
+        if (detachedRef.current) return;
         setServerMessages((previous) => upsertServerMessage(previous, message));
+        // ADR-1090: the event carries no attachments; fetch the message for them.
+        if (message.has_attachments) void refetchOne(threadId, message.id);
         const readToken = accessTokenRef.current;
         if (message.sender_id !== currentUserId && readToken) {
           void markThreadRead(readToken, threadId, message.id).then(invalidateUnreadCount);
         }
+      },
+      message_updated: (payload) => {
+        const { message_id: messageId } = (payload ?? {}) as { message_id?: string };
+        if (messageId) void refetchOne(threadId, messageId);
       },
       typing: (payload) => {
         const { user_id, nickname, typing } = payload as {
@@ -163,7 +277,7 @@ export function useChat({ threadId, accessToken, currentUserId }: UseChatOptions
       channel.leave();
       channelRef.current = null;
     };
-  }, [threadId, tokenReady, currentUserId, invalidateUnreadCount]);
+  }, [threadId, tokenReady, currentUserId, invalidateUnreadCount, refetchOne]);
 
   const deliverOperation = useCallback(
     async (operation: QueuedMessageOperation): Promise<DisplayChatMessage> => {
@@ -209,7 +323,7 @@ export function useChat({ threadId, accessToken, currentUserId }: UseChatOptions
   }, []);
 
   const sendMessage = useCallback(
-    async (body: string, messageType: MessageType = "chat", topic: MessageTopic | null = null) => {
+    async (body: string, messageType: MessageType = "chat", topic: MessageTopic | null = null, extras: ChatSendExtras = {}) => {
       if (!threadId || !accessToken || !currentUserId) {
         throw new Error(i18n("chatDisconnectedError"));
       }
@@ -220,6 +334,7 @@ export function useChat({ threadId, accessToken, currentUserId }: UseChatOptions
         body,
         messageType,
         topic,
+        extras,
       );
       setQueuedMessages((previous) => [...previous, operation]);
 
@@ -245,7 +360,21 @@ export function useChat({ threadId, accessToken, currentUserId }: UseChatOptions
     discardMessage,
     sendTypingStart,
     sendTypingStop,
+    upsertMessage,
+    loadOlder,
+    hasOlder,
+    jumpTo,
+    loadNewer,
+    detached,
+    backToLatest,
   };
+}
+
+/** Replaces a message in place (same id), or adds it when it is new. */
+function replaceServerMessage(messages: ChatMessage[], incoming: ChatMessage) {
+  return messages.some((message) => message.id === incoming.id)
+    ? messages.map((message) => (message.id === incoming.id ? incoming : message))
+    : upsertServerMessage(messages, incoming);
 }
 
 function upsertServerMessage(messages: ChatMessage[], incoming: ChatMessage) {

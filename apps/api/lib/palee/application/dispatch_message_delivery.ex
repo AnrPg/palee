@@ -62,7 +62,9 @@ defmodule Palee.Application.DispatchMessageDelivery do
         sender_id: message.sender_id,
         body: message.body,
         message_type: message.message_type,
-        inserted_at: message.inserted_at
+        inserted_at: message.inserted_at,
+        # ADR-1090: the reader fetches a message with attachments (their signed URLs).
+        has_attachments: (Map.get(message, :attachments) || []) != []
       }
     )
   end

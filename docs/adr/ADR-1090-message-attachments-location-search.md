@@ -93,3 +93,11 @@ conversations too.
 - Live location while Palee is closed needs a native background-location
   plugin; until then sharing pauses when the app is closed and resumes when
   it opens, within `live_until`.
+
+## Web (implemented)
+
+- `components/messages/`: «+» sheet (`AttachButton`), picked pieces with progress (`ComposeAttachments`), `LocationSheet` (now · pinned with address search · live 15′/1 h/8 h), `MessageAttachmentsView` (media as in posts, file rows, location card with «Άνοιγμα σε χάρτες» and «Σταμάτα»), `MessageSearch` (list, then «X από N ↑↓»), `useChatScroll` (auto-load older within 600 px of the top, floating day, «↓» with new-message count).
+- Person conversations: one page set per anchor (`latest` or a search result's message id), paging back with `cursor` and forward with `after`. Box threads: `useChat` keeps a detached window after a jump and pages with `before_id`/`after_id`.
+- The inbox search also lists matches inside all person conversations («Στα μηνύματα»); a result opens `/messages/<id>?message=<message id>`.
+- Live location is sent with `watchPosition` while the app is open (every 15 s, or after 25 m but not within 5 s). No background tracking: a native background-geolocation plugin and new store builds would be needed for that.
+- A new box message's realtime event carries `has_attachments`; the reader fetches the message (`around_id`) for its signed URLs, and `message_updated` refreshes one message.
