@@ -331,6 +331,63 @@ defmodule PaleeWeb.PostMediaControllerTest do
     assert gif_url =~ "/media/posts/#{animated}/video.mp4"
   end
 
+  test "a GIPHY GIF is kept as a reference, only where GIF search is on", ctx do
+    %{as: as, member: member, base: base} = ctx
+    channel = wod(as, member)["id"]
+    photo = photo!(as, member, jpeg(800, 600))
+
+    assert %{"gif_search" => nil} =
+             as.(member) |> get("/api/me/media/capabilities") |> json_response(200)
+
+    assert %{"code" => "gif_search_unavailable"} =
+             as.(member)
+             |> send_json(:post, "#{base}/posts", %{
+               channel_id: channel,
+               media_ids: ["giphy:abc123"]
+             })
+             |> json_response(422)
+
+    Application.put_env(:palee, :giphy, api_key: "public-test-key")
+    on_exit(fn -> Application.delete_env(:palee, :giphy) end)
+
+    assert %{
+             "gif_search" => %{
+               "provider" => "giphy",
+               "api_key" => "public-test-key",
+               "rating" => "g"
+             }
+           } =
+             as.(member) |> get("/api/me/media/capabilities") |> json_response(200)
+
+    assert %{"post" => %{"id" => post_id, "media" => [first, second], "media_status" => status}} =
+             as.(member)
+             |> send_json(:post, "#{base}/posts", %{
+               channel_id: channel,
+               media_ids: ["giphy:abc123", photo]
+             })
+             |> json_response(201)
+
+    assert status == "ready"
+
+    assert %{"kind" => "gif", "source" => "giphy", "external_id" => "abc123", "video_url" => nil} =
+             first
+
+    assert %{"id" => ^photo, "kind" => "image", "source" => nil} = second
+
+    # The same GIF twice is refused, like the same upload twice.
+    assert %{"code" => "invalid_media"} =
+             as.(member)
+             |> send_json(:post, "#{base}/posts", %{
+               channel_id: channel,
+               media_ids: ["giphy:abc123", "giphy:abc123"]
+             })
+             |> json_response(422)
+
+    # Deleting the post gives back the upload and leaves GIPHY alone.
+    assert as.(member) |> delete("#{base}/posts/#{post_id}") |> response(204)
+    assert as.(member) |> get("/api/me/media/#{photo}") |> json_response(404)
+  end
+
   test "a GIF becomes a silent MP4; a picture that only claims to be one is refused", ctx do
     %{as: as, member: member} = ctx
 

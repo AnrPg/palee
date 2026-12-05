@@ -209,6 +209,17 @@ export function validComposition(kinds: MediaKind[], limits: MediaLimits): boole
   });
 }
 
+/**
+ * Whether one more item of `kind` from a library (a GIPHY GIF, ADR-1070) fits:
+ * it needs no upload, so only the counts apply (a kind the server does not
+ * upload is bounded by `max_items` alone).
+ */
+export function admitExternal(existing: MediaKind[], kind: MediaKind, limits: MediaLimits): CompositionRefusal | null {
+  const max = limitOf(limits, kind)?.max_count ?? limits.max_items;
+  if (existing.length >= limits.max_items || existing.filter((value) => value === kind).length >= max) return "tooMany";
+  return null;
+}
+
 /** How many more items compose may still take. */
 export function roomLeft(kinds: MediaKind[], limits: MediaLimits): number {
   return Math.max(0, limits.max_items - kinds.length);

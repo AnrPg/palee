@@ -2890,7 +2890,7 @@
     "apiErrorCode_too_many_body_photos": "Μια καταγραφή έχει έως τέσσερις φωτογραφίες. Αφαίρεσε μία πριν προσθέσεις άλλη.",
     "apiErrorCode_too_many_domains": "Ένα site έχει έως 2 domain. Αφαίρεσε ένα πριν προσθέσεις άλλο.",
     "apiErrorCode_too_many_invitation_emails": "Μπορείς να στείλεις σε έως 200 διευθύνσεις κάθε φορά. Χώρισε τη λίστα και στείλε τις υπόλοιπες μετά.",
-    "apiErrorCode_too_many_media": "Μια ανάρτηση έχει έως δέκα φωτογραφίες ή ένα βίντεο. Αφαίρεσε κάποια πριν τη δημοσιεύσεις.",
+    "apiErrorCode_too_many_media": "Μια ανάρτηση έχει έως είκοσι φωτογραφίες, βίντεο και GIF. Αφαίρεσε κάποια πριν τη δημοσιεύσεις.",
     "apiErrorCode_too_many_rows": "Μια εισαγωγή έχει έως 20.000 γραμμές. Χώρισε το αρχείο σε μικρότερα και εισήγαγέ τα ένα ένα.",
     "apiErrorCode_too_many_screens": "Ένα box έχει έως 20 οθόνες. Αφαίρεσε πρώτα μία που δεν χρησιμοποιείς.",
     "apiErrorCode_too_many_squads": "Έχεις ήδη όσες ομάδες coach επιτρέπονται. Αρχειοθέτησε μία από τις ομάδες σου πριν φτιάξεις καινούργια.",
@@ -5749,7 +5749,8 @@
     "apiErrorCode_mention_special_not_allowed": "Αυτό το ομαδικό tag δεν μπαίνει εδώ. Βγάλε το και ξαναδοκίμασε.",
     "apiErrorCode_mention_all_not_allowed": "Εδώ μόνο το staff μπορεί να κάνει tag σε όλους.",
     "apiErrorCode_mention_all_daily_limit": "Έκανες tag σε όλους αρκετές φορές σήμερα. Ξαναδοκίμασε αύριο.",
-    "quoteOfTheDayTag": "Ρητό ημέρας"
+    "quoteOfTheDayTag": "Ρητό ημέρας",
+    "apiErrorCode_gif_search_unavailable": "Η αναζήτηση GIF δεν είναι διαθέσιμη αυτή τη στιγμή, οπότε αυτό το GIF δεν μπορεί να δημοσιευτεί. Αφαίρεσέ το και πρόσθεσε ένα GIF από το κινητό σου."
   },
   "PrSharing": {
     "gymLabel": "Πού πέτυχες αυτό το PR;",
@@ -8992,7 +8993,15 @@
     "prNotNow": "Όχι τώρα",
     "gifLabel": "GIF",
     "gifBy": "GIF από {name}",
-    "refusal_tooMany": "Έως {count} φωτογραφίες, βίντεο και GIF σε μια ανάρτηση."
+    "refusal_tooMany": "Έως {count} φωτογραφίες, βίντεο και GIF σε μια ανάρτηση.",
+    "gifSearch": "Αναζήτηση GIF",
+    "gifSearchLabel": "Ψάξε GIF",
+    "gifSearchPlaceholder": "Ψάξε GIF, π.χ. burpees",
+    "gifTrending": "Δημοφιλή τώρα",
+    "gifResultsFor": "Αποτελέσματα για «{query}»",
+    "gifSearchEmpty": "Δεν βρέθηκαν GIF. Δοκίμασε άλλη λέξη.",
+    "gifSearchError": "Η αναζήτηση GIF δεν απάντησε. Δοκίμασε ξανά σε λίγο.",
+    "gifUnavailable": "Αυτό το GIF δεν είναι διαθέσιμο."
   },
   "Body": {
     "title": "Σώμα",

@@ -377,7 +377,13 @@ defmodule PaleeWeb.Schemas.Community do
     %Schema{
       type: :array,
       maxItems: Palee.Community.max_post_media(),
-      items: @uuid,
+      items: %Schema{
+        type: :string,
+        pattern:
+          ~S"^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}|giphy:[A-Za-z0-9]{1,64})$",
+        description:
+          "An upload's id, or a GIF from GIPHY as giphy:<id> (when capabilities offer gif_search)"
+      },
       description:
         "Your uploads (POST /api/me/media/uploads), in order: up to twenty photos, videos and GIFs in any mix. They may still be processing."
     }

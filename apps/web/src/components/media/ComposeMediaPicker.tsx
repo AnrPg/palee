@@ -15,6 +15,7 @@ import { SortableContext, horizontalListSortingStrategy, useSortable } from "@dn
 import { CSS } from "@dnd-kit/utilities";
 
 import { AltTextSheet } from "@/components/media/AltTextSheet";
+import { GifSearchSheet } from "@/components/media/GifSearchSheet";
 import type { ComposeMedia, ComposeMediaItem } from "@/components/media/useComposeMedia";
 import { CROP_ASPECTS, acceptedTypes, limitOf, maxClipMinutes, type CropAspect, type UploadState } from "@/lib/post-media";
 import { ErrorNotice } from "@/components/ui/ErrorNotice";
@@ -40,6 +41,7 @@ export const ComposeMediaPicker = forwardRef<ComposeMediaPickerHandle, { media: 
   const addButton = useRef<HTMLButtonElement>(null);
   const [selectedKey, setSelectedKey] = useState<string | null>(null);
   const [describing, setDescribing] = useState<string | null>(null);
+  const [searchingGifs, setSearchingGifs] = useState(false);
   const { items, limits } = media;
   const selected = items.find((item) => item.key === selectedKey) ?? items[items.length - 1] ?? null;
   const selectedIndex = selected ? items.indexOf(selected) : -1;
@@ -90,14 +92,27 @@ export const ComposeMediaPicker = forwardRef<ComposeMediaPickerHandle, { media: 
               {onlyPhotos ? t("addHintPhotos", { photos: limits.max_items }) : t("addHint", { count: limits.max_items, minutes })}
             </span>
           </button>
-          <button
-            type="button"
-            onClick={() => cameraInput.current?.click()}
-            className="min-h-11 self-center rounded-full px-4 text-xs font-semibold sm:hidden"
-            style={{ border: "1px solid var(--border)", color: "var(--text-soft)" }}
-          >
-            {t("camera")}
-          </button>
+          <div className="flex flex-wrap justify-center gap-2">
+            <button
+              type="button"
+              onClick={() => cameraInput.current?.click()}
+              className="min-h-11 rounded-full px-4 text-xs font-semibold sm:hidden"
+              style={{ border: "1px solid var(--border)", color: "var(--text-soft)" }}
+            >
+              {t("camera")}
+            </button>
+            {media.gifSearch ? (
+              <button
+                type="button"
+                onClick={() => setSearchingGifs(true)}
+                aria-haspopup="dialog"
+                className="min-h-11 rounded-full px-4 text-xs font-semibold"
+                style={{ border: "1px solid var(--border)", color: "var(--text-soft)" }}
+              >
+                {t("gifSearch")}
+              </button>
+            ) : null}
+          </div>
         </div>
       ) : (
         <>
@@ -115,6 +130,20 @@ export const ComposeMediaPicker = forwardRef<ComposeMediaPickerHandle, { media: 
                     onRetry={() => media.retry(item.key)}
                   />
                 ))}
+                {media.room > 0 && media.gifSearch ? (
+                  <li className="shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => setSearchingGifs(true)}
+                      aria-haspopup="dialog"
+                      aria-label={t("gifSearch")}
+                      className="flex h-24 w-16 items-center justify-center rounded-2xl text-xs font-bold focus-visible:outline-2 focus-visible:outline-offset-2"
+                      style={{ border: "1.5px dashed var(--border)", color: "var(--dim)", outlineColor: "var(--primary)" }}
+                    >
+                      GIF
+                    </button>
+                  </li>
+                ) : null}
                 {media.room > 0 ? (
                   <li className="shrink-0">
                     <button
@@ -243,6 +272,10 @@ export const ComposeMediaPicker = forwardRef<ComposeMediaPickerHandle, { media: 
         onChange={(event) => picked(event.target.files, event.target)}
       />
 
+      {searchingGifs && media.gifSearch ? (
+        <GifSearchSheet config={media.gifSearch} onPick={media.addGiphy} onClose={() => setSearchingGifs(false)} />
+      ) : null}
+
       {describing ? (
         <DescribeSheet media={media} itemKey={describing} onClose={() => setDescribing(null)} />
       ) : null}
@@ -312,8 +345,8 @@ function Tile({
           touchAction: "manipulation",
         }}
       >
-        {item.kind === "video" ? (
-          <video src={item.previewUrl} muted playsInline preload="metadata" className="h-full w-full object-cover" aria-hidden="true" />
+        {item.kind === "video" || item.giphy ? (
+          <video src={item.previewUrl} muted playsInline loop={Boolean(item.giphy)} autoPlay={Boolean(item.giphy)} preload="metadata" className="h-full w-full object-cover" aria-hidden="true" />
         ) : (
           // eslint-disable-next-line @next/next/no-img-element -- a local object URL
           <img

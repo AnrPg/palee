@@ -1,6 +1,6 @@
 # ADR-1070: Posts mix photos, videos and GIFs, up to twenty, videos up to ten minutes
 Date: 2026-12-05
-Status: Accepted (part 1 of 2; audio, files, GIF search and the video size cap follow)
+Status: Accepted (part 1 of 2; audio, files and the video size cap follow)
 
 ## Context
 ANR (2026-12-05): «One must be able to post other multimedia in feed posts as
@@ -42,6 +42,17 @@ wait for the remaining picks (mockup tab 4) and land in part 2.
 5. **Compose and feed.** One add button for every kind (multiple selection
    always), tiles show «GIF» or ▶, the carousel mixes photos, videos and
    GIFs, each slide rendered by its kind; the viewer does the same.
+6. **GIF search through GIPHY, by reference.** Tenor's API closed in 2026, so
+   the provider is GIPHY (rating `g`). GIPHY's terms forbid caching, storing
+   or proxying its media and answers, so the browser calls GIPHY directly
+   with the public key that `capabilities.gif_search` hands out (nil when the
+   server has no `GIPHY_API_KEY`). A post stores only the reference
+   `giphy:<id>` (`PostMediaRef`, snapshot `source: "giphy"`,
+   `external_id`); readers resolve ids in batches (`GET /v1/gifs?ids=`, up to
+   100) and play the MP4 rendition unchanged, labelled «GIPHY · user»; the
+   search sheet says «Powered by GIPHY». A GIPHY reference while the key is
+   unset is refused with `gif_search_unavailable`. The CSP allows
+   `api.giphy.com` (connect) and `*.giphy.com` (img, media).
 
 ## Consequences
 - Old posts are unchanged (their snapshot already says `image`/`video`).
@@ -49,3 +60,8 @@ wait for the remaining picks (mockup tab 4) and land in part 2.
   to the web for older servers.
 - A ten-minute phone video is often larger than the 500 MB upload cap; the
   cap is ANR's pick in part 2.
+- Privacy: a viewer's browser contacts GIPHY to show a GIPHY GIF (requests
+  carry no cookies or referrer). Uploaded GIFs never leave Palee.
+- Operations: set the `GIPHY_API_KEY` secret (developers.giphy.com, an "API"
+  app); without it the search button is hidden and nothing else changes. A
+  GIF removed from GIPHY shows «This GIF isn't available».

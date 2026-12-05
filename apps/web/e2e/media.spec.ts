@@ -413,6 +413,60 @@ test.describe("photos and video in posts", () => {
     await expect(gif).not.toHaveAttribute("controls", "");
   });
 
+  test("compose searches GIPHY, adds a GIF as giphy:<id>, and the feed loads it from GIPHY (ADR-1070)", async ({ page }) => {
+    const giphyGif = (id: string) => ({
+      id,
+      title: `Jump ${id}`,
+      username: "palee",
+      images: {
+        original: { mp4: `https://media.giphy.com/media/${id}/giphy.mp4`, width: "480", height: "480" },
+        fixed_width: { mp4: `https://media.giphy.com/media/${id}/200w.mp4` },
+        original_still: { url: `https://media.giphy.com/media/${id}/giphy_s.gif` },
+      },
+    });
+    const calls = await stub(page, () =>
+      calls.posts.length ? [post("post-gif", { body: "Burpee time", media: [{ id: "giphy:g1", kind: "gif", status: "ready", source: "giphy", external_id: "g1" }] })] : [],
+    );
+    const capabilities = { max_items: 20, kinds: [{ kind: "image", purpose: "post_photo", content_types: ["image/jpeg"], max_bytes: 26214400, max_count: 20, max_seconds: null }], gif_search: { provider: "giphy", api_key: "public-key", rating: "g" } };
+    await page.route("**/api/me/media/capabilities", (route) => route.fulfill(json(capabilities)));
+    const searches: string[] = [];
+    await page.route("https://api.giphy.com/**", (route) => {
+      const url = new URL(route.request().url());
+      searches.push(url.pathname + (url.searchParams.get("q") ? `?q=${url.searchParams.get("q")}` : ""));
+      expect(url.searchParams.get("api_key")).toBe("public-key");
+      if (url.pathname === "/v1/gifs") return route.fulfill(json({ data: [giphyGif("g1")] }));
+      expect(url.searchParams.get("rating")).toBe("g");
+      return route.fulfill(json({ data: [giphyGif("g1"), giphyGif("g2")] }));
+    });
+    await page.route("https://media.giphy.com/**", (route) => route.fulfill({ status: 200, contentType: "video/mp4", body: PNG }));
+    await page.route("**/api/me/community/posts", (route) => {
+      calls.posts.push(route.request().postDataJSON());
+      return route.fulfill(json({ post: post("post-gif") }, 201));
+    });
+
+    await page.goto("/clubs/club-1");
+    await page.getByRole("button", { name: "New post" }).click();
+    const compose = page.getByRole("dialog", { name: "New post" });
+    await compose.getByRole("button", { name: "Search GIFs" }).click();
+    const sheet = page.getByRole("dialog", { name: "Search GIFs" });
+    await expect(sheet.getByText("Trending now")).toBeVisible();
+    await expect(sheet.getByText("Powered by GIPHY")).toBeVisible();
+    await sheet.getByRole("searchbox").fill("burpees");
+    await expect(sheet.getByText("Results for “burpees”")).toBeVisible();
+    await expect.poll(() => searches).toContain("/v1/gifs/search?q=burpees");
+    await sheet.getByRole("button", { name: "Jump g2" }).click();
+    await expect(sheet).toBeHidden();
+    await expect(compose.getByTestId("media-tile")).toHaveCount(1);
+    await compose.getByLabel("What's on your mind?").or(compose.locator("#compose-body")).first().fill("Burpee time");
+    await compose.getByRole("button", { name: "Publish" }).click();
+    await expect(compose).toBeHidden();
+    expect(calls.posts[0]).toMatchObject({ media_ids: ["giphy:g2"] });
+
+    const card = page.getByRole("article").filter({ hasText: "Burpee time" });
+    await expect(card.getByTestId("post-gif")).toHaveAttribute("src", "https://media.giphy.com/media/g1/giphy.mp4");
+    await expect.poll(() => searches).toContain("/v1/gifs");
+  });
+
   test("the subtle report flag opens the report sheet, from the card and from the viewer", async ({ page }) => {
     const calls = await stub(page, () => (calls.reports.length ? [] : [post("post-1", { media: [photo("p1")] })]));
     await page.goto("/clubs/club-1");

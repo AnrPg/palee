@@ -11,7 +11,15 @@ defmodule Palee.Application.MyMedia do
   never saved; one call is metered like the workout icons (ADR-152).
   """
 
-  alias Palee.Application.{MediaStorage, MediaTools, MediaUrls, PostMedia, ReleaseMedia}
+  alias Palee.Application.{
+    GifLibrary,
+    MediaStorage,
+    MediaTools,
+    MediaUrls,
+    PostMedia,
+    ReleaseMedia
+  }
+
   alias Palee.{Community, Media}
 
   @max_alt_text 500
@@ -30,6 +38,7 @@ defmodule Palee.Application.MyMedia do
     %{
       max_items: Community.max_post_media(),
       kinds: kinds(video?),
+      gif_search: GifLibrary.client_config(),
       max_photos: Community.max_post_media(),
       max_videos: Community.max_post_media(),
       video: video?,

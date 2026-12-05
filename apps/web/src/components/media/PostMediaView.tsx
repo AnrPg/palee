@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 
 import type { PostMedia } from "@/api/media";
+import { GiphyMedia } from "@/components/media/GiphyMedia";
 import {
   FEED_IMAGE_SIZES,
   buildSrcSet,
@@ -39,7 +40,7 @@ export function PostMediaView({
   if (media.length === 1 && first.kind !== "image") {
     return (
       <div className="overflow-hidden rounded-2xl" style={{ aspectRatio: String(aspect), background: "var(--media)" }}>
-        <InlineVideo item={first} label={label(first, 0)} onOpen={() => onOpen(0)} loopOnly={first.kind === "gif"} />
+        <PlayableSlide item={first} label={label(first, 0)} onOpen={() => onOpen(0)} />
       </div>
     );
   }
@@ -134,13 +135,7 @@ function MediaCarousel({
                 tabbable={position === index}
               />
             ) : (
-              <InlineVideo
-                item={item}
-                label={label(item, position)}
-                onOpen={() => onOpen(position)}
-                loopOnly={item.kind === "gif"}
-                tabbable={position === index}
-              />
+              <PlayableSlide item={item} label={label(item, position)} onOpen={() => onOpen(position)} tabbable={position === index} />
             )}
           </div>
         ))}
@@ -297,6 +292,22 @@ function prefersStill() {
   return reduce || Boolean(connection?.saveData);
 }
 
+/** A video, an uploaded GIF or a GIF from GIPHY, each played its own way. */
+export function PlayableSlide({
+  item,
+  label,
+  onOpen,
+  tabbable = true,
+}: {
+  item: PostMedia;
+  label: string;
+  onOpen?: () => void;
+  tabbable?: boolean;
+}) {
+  if (item.source === "giphy") return <GiphyMedia item={item} label={label} onOpen={onOpen} tabbable={tabbable} />;
+  return <InlineVideo item={item} label={label} onOpen={onOpen} loopOnly={item.kind === "gif"} tabbable={tabbable} />;
+}
+
 /** The accessible name of a media item: its alt text, else what it is and whose. */
 export function mediaLabel(t: ReturnType<typeof useTranslations>, item: PostMedia, index: number, count: number, author: string) {
   if (item.alt_text) return item.alt_text;
@@ -319,12 +330,15 @@ export function InlineVideo({
   onOpen,
   loopOnly = false,
   tabbable = true,
+  badge = "GIF",
 }: {
   item: PostMedia;
   label: string;
   onOpen?: () => void;
   loopOnly?: boolean;
   tabbable?: boolean;
+  /** The badge of a looping clip («GIF», or who it comes from). */
+  badge?: string;
 }) {
   const t = useTranslations("Media");
   const ref = useRef<HTMLVideoElement>(null);
@@ -385,8 +399,8 @@ export function InlineVideo({
           className="absolute inset-0 flex items-end p-3 focus-visible:outline-2 focus-visible:-outline-offset-4"
           style={{ outlineColor: "var(--primary)" }}
         >
-          <span className="rounded-full px-2 py-0.5 text-xs font-bold" style={{ background: "var(--media-control)", color: "var(--on-media)" }} aria-hidden="true">
-            GIF
+          <span className="max-w-full truncate rounded-full px-2 py-0.5 text-xs font-bold" style={{ background: "var(--media-control)", color: "var(--on-media)" }} aria-hidden="true">
+            {badge}
           </span>
         </button>
       </div>

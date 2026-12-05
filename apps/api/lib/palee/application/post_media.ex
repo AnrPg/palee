@@ -11,42 +11,67 @@ defmodule Palee.Application.PostMedia do
   It is idempotent.
   """
 
-  alias Palee.Application.{RealtimePublisher, ReleaseMedia}
+  alias Palee.Application.{GifLibrary, RealtimePublisher, ReleaseMedia}
   alias Palee.{Community, Media}
 
   @doc """
   Validates the media ids of a new post by the context's user: their own
-  uploads, not yet in a post, not rejected, at most twenty photos, videos
-  and GIFs in any mix (ADR-1070). Returns the uploads in the given order.
+  uploads, not yet in a post, not rejected, and GIFs from a library the
+  server offers (`"giphy:<id>"`), at most twenty in any mix (ADR-1070).
+  Returns the uploads and references in the given order.
   """
   def prepare(_context, nil), do: {:ok, []}
   def prepare(_context, []), do: {:ok, []}
 
   def prepare(%{user_id: user_id}, ids) when is_list(ids) and is_binary(user_id) do
-    with true <- Enum.all?(ids, &is_binary/1) || {:error, :invalid_media},
-         true <- Enum.uniq(ids) == ids || {:error, :invalid_media},
-         true <- length(ids) <= Community.max_post_media() || {:error, :too_many_media},
-         found = %{user_id: user_id} |> Media.list(:account, ids) |> Map.new(&{&1.id, &1}),
-         {:ok, media} <- ordered(ids, found),
-         :ok <- Community.validate_post_media(Enum.map(media, &Media.kind(&1.purpose))) do
+    with true <- length(ids) <= Community.max_post_media() || {:error, :too_many_media},
+         {:ok, refs} <- parse_refs(ids),
+         true <- Enum.uniq(refs) == refs || {:error, :invalid_media},
+         uploads = for({:upload, id} <- refs, do: id),
+         found = %{user_id: user_id} |> Media.list(:account, uploads) |> Map.new(&{&1.id, &1}),
+         {:ok, media} <- ordered(refs, found),
+         :ok <- Community.validate_post_media(Enum.map(media, &kind/1)) do
       {:ok, media}
     end
   end
 
   def prepare(_context, _ids), do: {:error, :invalid_media}
 
-  defp ordered(ids, found) do
+  defp parse_refs(ids) do
     Enum.reduce_while(ids, {:ok, []}, fn id, {:ok, acc} ->
-      case Map.get(found, id) do
-        %{purpose: purpose, status: status, attached_at: nil} = media
-        when status != "rejected" ->
-          if purpose in Media.post_purposes(),
-            do: {:cont, {:ok, [media | acc]}},
-            else: {:halt, {:error, :invalid_media}}
-
-        _other ->
-          {:halt, {:error, :invalid_media}}
+      case Community.parse_post_media_ref(id) do
+        {:ok, ref} -> {:cont, {:ok, [ref | acc]}}
+        error -> {:halt, error}
       end
+    end)
+    |> case do
+      {:ok, refs} -> {:ok, Enum.reverse(refs)}
+      error -> error
+    end
+  end
+
+  # An upload (a Media row) or an external reference (ADR-1070).
+  defp kind({:external, _provider, _id} = ref), do: Community.post_media_ref_kind(ref)
+  defp kind(media), do: Media.kind(media.purpose)
+
+  defp ordered(refs, found) do
+    Enum.reduce_while(refs, {:ok, []}, fn
+      {:external, provider, _id} = ref, {:ok, acc} ->
+        if GifLibrary.enabled?(provider),
+          do: {:cont, {:ok, [ref | acc]}},
+          else: {:halt, {:error, :gif_search_unavailable}}
+
+      {:upload, id}, {:ok, acc} ->
+        case Map.get(found, id) do
+          %{purpose: purpose, status: status, attached_at: nil} = media
+          when status != "rejected" ->
+            if purpose in Media.post_purposes(),
+              do: {:cont, {:ok, [media | acc]}},
+              else: {:halt, {:error, :invalid_media}}
+
+          _other ->
+            {:halt, {:error, :invalid_media}}
+        end
     end)
     |> case do
       {:ok, media} -> {:ok, Enum.reverse(media)}
@@ -64,9 +89,13 @@ defmodule Palee.Application.PostMedia do
   Attaches the uploads to the post they were prepared for, then refreshes
   it. Replaying the same post (an outbox retry) finds them attached already.
   """
-  def attach([], _context, _ref), do: :ok
+  def attach(media, context, ref), do: attach_uploads(uploads(media), context, ref)
 
-  def attach(media, %{user_id: user_id}, ref) do
+  defp uploads(media), do: Enum.reject(media, &match?({:external, _provider, _id}, &1))
+
+  defp attach_uploads([], _context, _ref), do: :ok
+
+  defp attach_uploads(media, %{user_id: user_id}, ref) do
     ids = Enum.map(media, & &1.id)
     attachment = %{type: ref.type, id: ref.id, organization_id: Map.get(ref, :organization_id)}
     {:ok, attached} = Media.attach(%{user_id: user_id}, :account, ids, attachment, now())
@@ -128,14 +157,15 @@ defmodule Palee.Application.PostMedia do
   end
 
   defp recompute(post) do
-    ids = Enum.map(post.media, &entry_id/1)
+    ids = ids(post)
     found = %{user_id: post.author_id} |> Media.list(:account, ids) |> Map.new(&{&1.id, &1})
 
     entries =
       Enum.map(post.media, fn old ->
-        case Map.get(found, entry_id(old)) do
-          nil -> Map.put(old, "status", "missing")
-          media -> entry(media)
+        cond do
+          Community.external_post_media?(old) -> old
+          media = Map.get(found, entry_id(old)) -> entry(media)
+          true -> Map.put(old, "status", "missing")
         end
       end)
 
@@ -157,6 +187,8 @@ defmodule Palee.Application.PostMedia do
   The snapshot a post keeps of one upload: string keys (it is stored as
   JSON), renditions by name with their keys, no original key.
   """
+  def entry({:external, _provider, _id} = ref), do: Community.post_media_ref_entry(ref)
+
   def entry(media) do
     %{
       "id" => media.id,
@@ -171,8 +203,10 @@ defmodule Palee.Application.PostMedia do
     }
   end
 
-  @doc "Ids of a post's media, in order."
-  def ids(%{media: entries}) when is_list(entries), do: Enum.map(entries, &entry_id/1)
+  @doc "Ids of a post's uploads, in order (external references have none)."
+  def ids(%{media: entries}) when is_list(entries),
+    do: entries |> Enum.reject(&Community.external_post_media?/1) |> Enum.map(&entry_id/1)
+
   def ids(_post), do: []
 
   @doc "Deletes a deleted post's uploads (rows and objects), in its author's scope."

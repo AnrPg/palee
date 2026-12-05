@@ -25312,6 +25312,7 @@ export interface components {
                     media: {
                         alt_text?: string | null;
                         duration_ms?: number | null;
+                        external_id?: string | null;
                         feed_url?: string | null;
                         full_url?: string | null;
                         height?: number | null;
@@ -25320,6 +25321,11 @@ export interface components {
                         /** @enum {string} */
                         kind: "image" | "video" | "gif";
                         placeholder?: string | null;
+                        /**
+                         * @description Set for a GIF from a library (ADR-1070): load it from the provider by external_id
+                         * @enum {string|null}
+                         */
+                        source?: "giphy" | null;
                         /** @enum {string} */
                         status: "pending" | "processing" | "ready" | "rejected" | "missing";
                         thumb_url?: string | null;
@@ -25856,6 +25862,7 @@ export interface components {
                 media: {
                     alt_text?: string | null;
                     duration_ms?: number | null;
+                    external_id?: string | null;
                     feed_url?: string | null;
                     full_url?: string | null;
                     height?: number | null;
@@ -25864,6 +25871,11 @@ export interface components {
                     /** @enum {string} */
                     kind: "image" | "video" | "gif";
                     placeholder?: string | null;
+                    /**
+                     * @description Set for a GIF from a library (ADR-1070): load it from the provider by external_id
+                     * @enum {string|null}
+                     */
+                    source?: "giphy" | null;
                     /** @enum {string} */
                     status: "pending" | "processing" | "ready" | "rejected" | "missing";
                     thumb_url?: string | null;
@@ -26240,6 +26252,7 @@ export interface components {
                     media: {
                         alt_text?: string | null;
                         duration_ms?: number | null;
+                        external_id?: string | null;
                         feed_url?: string | null;
                         full_url?: string | null;
                         height?: number | null;
@@ -26248,6 +26261,11 @@ export interface components {
                         /** @enum {string} */
                         kind: "image" | "video" | "gif";
                         placeholder?: string | null;
+                        /**
+                         * @description Set for a GIF from a library (ADR-1070): load it from the provider by external_id
+                         * @enum {string|null}
+                         */
+                        source?: "giphy" | null;
                         /** @enum {string} */
                         status: "pending" | "processing" | "ready" | "rejected" | "missing";
                         thumb_url?: string | null;
@@ -27101,6 +27119,7 @@ export interface components {
                             media: {
                                 alt_text?: string | null;
                                 duration_ms?: number | null;
+                                external_id?: string | null;
                                 feed_url?: string | null;
                                 full_url?: string | null;
                                 height?: number | null;
@@ -27109,6 +27128,11 @@ export interface components {
                                 /** @enum {string} */
                                 kind: "image" | "video" | "gif";
                                 placeholder?: string | null;
+                                /**
+                                 * @description Set for a GIF from a library (ADR-1070): load it from the provider by external_id
+                                 * @enum {string|null}
+                                 */
+                                source?: "giphy" | null;
                                 /** @enum {string} */
                                 status: "pending" | "processing" | "ready" | "rejected" | "missing";
                                 thumb_url?: string | null;
@@ -27863,6 +27887,7 @@ export interface components {
                         media: {
                             alt_text?: string | null;
                             duration_ms?: number | null;
+                            external_id?: string | null;
                             feed_url?: string | null;
                             full_url?: string | null;
                             height?: number | null;
@@ -27871,6 +27896,11 @@ export interface components {
                             /** @enum {string} */
                             kind: "image" | "video" | "gif";
                             placeholder?: string | null;
+                            /**
+                             * @description Set for a GIF from a library (ADR-1070): load it from the provider by external_id
+                             * @enum {string|null}
+                             */
+                            source?: "giphy" | null;
                             /** @enum {string} */
                             status: "pending" | "processing" | "ready" | "rejected" | "missing";
                             thumb_url?: string | null;
@@ -36527,6 +36557,7 @@ export interface components {
                 media: {
                     alt_text?: string | null;
                     duration_ms?: number | null;
+                    external_id?: string | null;
                     feed_url?: string | null;
                     full_url?: string | null;
                     height?: number | null;
@@ -36535,6 +36566,11 @@ export interface components {
                     /** @enum {string} */
                     kind: "image" | "video" | "gif";
                     placeholder?: string | null;
+                    /**
+                     * @description Set for a GIF from a library (ADR-1070): load it from the provider by external_id
+                     * @enum {string|null}
+                     */
+                    source?: "giphy" | null;
                     /** @enum {string} */
                     status: "pending" | "processing" | "ready" | "rejected" | "missing";
                     thumb_url?: string | null;
@@ -36901,6 +36937,7 @@ export interface components {
                 media: {
                     alt_text?: string | null;
                     duration_ms?: number | null;
+                    external_id?: string | null;
                     feed_url?: string | null;
                     full_url?: string | null;
                     height?: number | null;
@@ -36909,6 +36946,11 @@ export interface components {
                     /** @enum {string} */
                     kind: "image" | "video" | "gif";
                     placeholder?: string | null;
+                    /**
+                     * @description Set for a GIF from a library (ADR-1070): load it from the provider by external_id
+                     * @enum {string|null}
+                     */
+                    source?: "giphy" | null;
                     /** @enum {string} */
                     status: "pending" | "processing" | "ready" | "rejected" | "missing";
                     thumb_url?: string | null;
@@ -37923,6 +37965,7 @@ export interface components {
             media: {
                 alt_text?: string | null;
                 duration_ms?: number | null;
+                external_id?: string | null;
                 feed_url?: string | null;
                 full_url?: string | null;
                 height?: number | null;
@@ -37931,6 +37974,11 @@ export interface components {
                 /** @enum {string} */
                 kind: "image" | "video" | "gif";
                 placeholder?: string | null;
+                /**
+                 * @description Set for a GIF from a library (ADR-1070): load it from the provider by external_id
+                 * @enum {string|null}
+                 */
+                source?: "giphy" | null;
                 /** @enum {string} */
                 status: "pending" | "processing" | "ready" | "rejected" | "missing";
                 thumb_url?: string | null;
@@ -38563,6 +38611,7 @@ export interface components {
                 media: {
                     alt_text?: string | null;
                     duration_ms?: number | null;
+                    external_id?: string | null;
                     feed_url?: string | null;
                     full_url?: string | null;
                     height?: number | null;
@@ -38571,6 +38620,11 @@ export interface components {
                     /** @enum {string} */
                     kind: "image" | "video" | "gif";
                     placeholder?: string | null;
+                    /**
+                     * @description Set for a GIF from a library (ADR-1070): load it from the provider by external_id
+                     * @enum {string|null}
+                     */
+                    source?: "giphy" | null;
                     /** @enum {string} */
                     status: "pending" | "processing" | "ready" | "rejected" | "missing";
                     thumb_url?: string | null;
@@ -38963,6 +39017,7 @@ export interface components {
                 media: {
                     alt_text?: string | null;
                     duration_ms?: number | null;
+                    external_id?: string | null;
                     feed_url?: string | null;
                     full_url?: string | null;
                     height?: number | null;
@@ -38971,6 +39026,11 @@ export interface components {
                     /** @enum {string} */
                     kind: "image" | "video" | "gif";
                     placeholder?: string | null;
+                    /**
+                     * @description Set for a GIF from a library (ADR-1070): load it from the provider by external_id
+                     * @enum {string|null}
+                     */
+                    source?: "giphy" | null;
                     /** @enum {string} */
                     status: "pending" | "processing" | "ready" | "rejected" | "missing";
                     thumb_url?: string | null;
@@ -39114,6 +39174,7 @@ export interface components {
                 media?: {
                     alt_text?: string | null;
                     duration_ms?: number | null;
+                    external_id?: string | null;
                     feed_url?: string | null;
                     full_url?: string | null;
                     height?: number | null;
@@ -39122,6 +39183,11 @@ export interface components {
                     /** @enum {string} */
                     kind: "image" | "video" | "gif";
                     placeholder?: string | null;
+                    /**
+                     * @description Set for a GIF from a library (ADR-1070): load it from the provider by external_id
+                     * @enum {string|null}
+                     */
+                    source?: "giphy" | null;
                     /** @enum {string} */
                     status: "pending" | "processing" | "ready" | "rejected" | "missing";
                     thumb_url?: string | null;
@@ -39179,6 +39245,7 @@ export interface components {
                     media?: {
                         alt_text?: string | null;
                         duration_ms?: number | null;
+                        external_id?: string | null;
                         feed_url?: string | null;
                         full_url?: string | null;
                         height?: number | null;
@@ -39187,6 +39254,11 @@ export interface components {
                         /** @enum {string} */
                         kind: "image" | "video" | "gif";
                         placeholder?: string | null;
+                        /**
+                         * @description Set for a GIF from a library (ADR-1070): load it from the provider by external_id
+                         * @enum {string|null}
+                         */
+                        source?: "giphy" | null;
                         /** @enum {string} */
                         status: "pending" | "processing" | "ready" | "rejected" | "missing";
                         thumb_url?: string | null;
@@ -48962,6 +49034,7 @@ export interface components {
                 media: {
                     alt_text?: string | null;
                     duration_ms?: number | null;
+                    external_id?: string | null;
                     feed_url?: string | null;
                     full_url?: string | null;
                     height?: number | null;
@@ -48970,6 +49043,11 @@ export interface components {
                     /** @enum {string} */
                     kind: "image" | "video" | "gif";
                     placeholder?: string | null;
+                    /**
+                     * @description Set for a GIF from a library (ADR-1070): load it from the provider by external_id
+                     * @enum {string|null}
+                     */
+                    source?: "giphy" | null;
                     /** @enum {string} */
                     status: "pending" | "processing" | "ready" | "rejected" | "missing";
                     thumb_url?: string | null;
@@ -51038,12 +51116,25 @@ export interface components {
             attachment_type: string;
         };
         /**
+         * PostGifSearch
+         * @description The GIF library the browser may search (ADR-1070), or null. GIPHY's terms: the browser calls GIPHY and loads its media itself (never through Palee), shows «Powered by GIPHY» and keeps the rating.
+         */
+        PostGifSearch: {
+            /** @description Public by design; GIPHY expects it in the browser */
+            api_key: string;
+            /** @enum {string} */
+            provider: "giphy";
+            /** @description Content rating to request */
+            rating: string;
+        } | null;
+        /**
          * PostMedia
          * @description Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4; a GIF is like a video, a silent MP4 to loop. URLs are short-lived.
          */
         PostMedia: {
             alt_text?: string | null;
             duration_ms?: number | null;
+            external_id?: string | null;
             feed_url?: string | null;
             full_url?: string | null;
             height?: number | null;
@@ -51052,6 +51143,11 @@ export interface components {
             /** @enum {string} */
             kind: "image" | "video" | "gif";
             placeholder?: string | null;
+            /**
+             * @description Set for a GIF from a library (ADR-1070): load it from the provider by external_id
+             * @enum {string|null}
+             */
+            source?: "giphy" | null;
             /** @enum {string} */
             status: "pending" | "processing" | "ready" | "rejected" | "missing";
             thumb_url?: string | null;
@@ -51060,6 +51156,18 @@ export interface components {
         };
         /** PostMediaCapabilities */
         PostMediaCapabilities: {
+            /**
+             * PostGifSearch
+             * @description The GIF library the browser may search (ADR-1070), or null. GIPHY's terms: the browser calls GIPHY and loads its media itself (never through Palee), shows «Powered by GIPHY» and keeps the rating.
+             */
+            gif_search: {
+                /** @description Public by design; GIPHY expects it in the browser */
+                api_key: string;
+                /** @enum {string} */
+                provider: "giphy";
+                /** @description Content rating to request */
+                rating: string;
+            } | null;
             /** @description Each kind a post may carry on this server (ADR-1070), in the order to offer them */
             kinds: {
                 content_types: string[];
@@ -53124,6 +53232,7 @@ export interface components {
                 media: {
                     alt_text?: string | null;
                     duration_ms?: number | null;
+                    external_id?: string | null;
                     feed_url?: string | null;
                     full_url?: string | null;
                     height?: number | null;
@@ -53132,6 +53241,11 @@ export interface components {
                     /** @enum {string} */
                     kind: "image" | "video" | "gif";
                     placeholder?: string | null;
+                    /**
+                     * @description Set for a GIF from a library (ADR-1070): load it from the provider by external_id
+                     * @enum {string|null}
+                     */
+                    source?: "giphy" | null;
                     /** @enum {string} */
                     status: "pending" | "processing" | "ready" | "rejected" | "missing";
                     thumb_url?: string | null;
@@ -66857,6 +66971,7 @@ export interface operations {
                                         media: {
                                             alt_text?: string | null;
                                             duration_ms?: number | null;
+                                            external_id?: string | null;
                                             feed_url?: string | null;
                                             full_url?: string | null;
                                             height?: number | null;
@@ -66865,6 +66980,11 @@ export interface operations {
                                             /** @enum {string} */
                                             kind: "image" | "video" | "gif";
                                             placeholder?: string | null;
+                                            /**
+                                             * @description Set for a GIF from a library (ADR-1070): load it from the provider by external_id
+                                             * @enum {string|null}
+                                             */
+                                            source?: "giphy" | null;
                                             /** @enum {string} */
                                             status: "pending" | "processing" | "ready" | "rejected" | "missing";
                                             thumb_url?: string | null;
@@ -67669,6 +67789,7 @@ export interface operations {
                                 media: {
                                     alt_text?: string | null;
                                     duration_ms?: number | null;
+                                    external_id?: string | null;
                                     feed_url?: string | null;
                                     full_url?: string | null;
                                     height?: number | null;
@@ -67677,6 +67798,11 @@ export interface operations {
                                     /** @enum {string} */
                                     kind: "image" | "video" | "gif";
                                     placeholder?: string | null;
+                                    /**
+                                     * @description Set for a GIF from a library (ADR-1070): load it from the provider by external_id
+                                     * @enum {string|null}
+                                     */
+                                    source?: "giphy" | null;
                                     /** @enum {string} */
                                     status: "pending" | "processing" | "ready" | "rejected" | "missing";
                                     thumb_url?: string | null;
@@ -71641,6 +71767,7 @@ export interface operations {
                             media: {
                                 alt_text?: string | null;
                                 duration_ms?: number | null;
+                                external_id?: string | null;
                                 feed_url?: string | null;
                                 full_url?: string | null;
                                 height?: number | null;
@@ -71649,6 +71776,11 @@ export interface operations {
                                 /** @enum {string} */
                                 kind: "image" | "video" | "gif";
                                 placeholder?: string | null;
+                                /**
+                                 * @description Set for a GIF from a library (ADR-1070): load it from the provider by external_id
+                                 * @enum {string|null}
+                                 */
+                                source?: "giphy" | null;
                                 /** @enum {string} */
                                 status: "pending" | "processing" | "ready" | "rejected" | "missing";
                                 thumb_url?: string | null;
@@ -75914,6 +76046,7 @@ export interface operations {
                             media: {
                                 alt_text?: string | null;
                                 duration_ms?: number | null;
+                                external_id?: string | null;
                                 feed_url?: string | null;
                                 full_url?: string | null;
                                 height?: number | null;
@@ -75922,6 +76055,11 @@ export interface operations {
                                 /** @enum {string} */
                                 kind: "image" | "video" | "gif";
                                 placeholder?: string | null;
+                                /**
+                                 * @description Set for a GIF from a library (ADR-1070): load it from the provider by external_id
+                                 * @enum {string|null}
+                                 */
+                                source?: "giphy" | null;
                                 /** @enum {string} */
                                 status: "pending" | "processing" | "ready" | "rejected" | "missing";
                                 thumb_url?: string | null;
@@ -79310,6 +79448,7 @@ export interface operations {
                             media: {
                                 alt_text?: string | null;
                                 duration_ms?: number | null;
+                                external_id?: string | null;
                                 feed_url?: string | null;
                                 full_url?: string | null;
                                 height?: number | null;
@@ -79318,6 +79457,11 @@ export interface operations {
                                 /** @enum {string} */
                                 kind: "image" | "video" | "gif";
                                 placeholder?: string | null;
+                                /**
+                                 * @description Set for a GIF from a library (ADR-1070): load it from the provider by external_id
+                                 * @enum {string|null}
+                                 */
+                                source?: "giphy" | null;
                                 /** @enum {string} */
                                 status: "pending" | "processing" | "ready" | "rejected" | "missing";
                                 thumb_url?: string | null;
@@ -79730,6 +79874,7 @@ export interface operations {
                             media: {
                                 alt_text?: string | null;
                                 duration_ms?: number | null;
+                                external_id?: string | null;
                                 feed_url?: string | null;
                                 full_url?: string | null;
                                 height?: number | null;
@@ -79738,6 +79883,11 @@ export interface operations {
                                 /** @enum {string} */
                                 kind: "image" | "video" | "gif";
                                 placeholder?: string | null;
+                                /**
+                                 * @description Set for a GIF from a library (ADR-1070): load it from the provider by external_id
+                                 * @enum {string|null}
+                                 */
+                                source?: "giphy" | null;
                                 /** @enum {string} */
                                 status: "pending" | "processing" | "ready" | "rejected" | "missing";
                                 thumb_url?: string | null;
@@ -80316,6 +80466,7 @@ export interface operations {
                             media: {
                                 alt_text?: string | null;
                                 duration_ms?: number | null;
+                                external_id?: string | null;
                                 feed_url?: string | null;
                                 full_url?: string | null;
                                 height?: number | null;
@@ -80324,6 +80475,11 @@ export interface operations {
                                 /** @enum {string} */
                                 kind: "image" | "video" | "gif";
                                 placeholder?: string | null;
+                                /**
+                                 * @description Set for a GIF from a library (ADR-1070): load it from the provider by external_id
+                                 * @enum {string|null}
+                                 */
+                                source?: "giphy" | null;
                                 /** @enum {string} */
                                 status: "pending" | "processing" | "ready" | "rejected" | "missing";
                                 thumb_url?: string | null;
@@ -80723,6 +80879,7 @@ export interface operations {
                             media: {
                                 alt_text?: string | null;
                                 duration_ms?: number | null;
+                                external_id?: string | null;
                                 feed_url?: string | null;
                                 full_url?: string | null;
                                 height?: number | null;
@@ -80731,6 +80888,11 @@ export interface operations {
                                 /** @enum {string} */
                                 kind: "image" | "video" | "gif";
                                 placeholder?: string | null;
+                                /**
+                                 * @description Set for a GIF from a library (ADR-1070): load it from the provider by external_id
+                                 * @enum {string|null}
+                                 */
+                                source?: "giphy" | null;
                                 /** @enum {string} */
                                 status: "pending" | "processing" | "ready" | "rejected" | "missing";
                                 thumb_url?: string | null;
@@ -81130,6 +81292,7 @@ export interface operations {
                             media: {
                                 alt_text?: string | null;
                                 duration_ms?: number | null;
+                                external_id?: string | null;
                                 feed_url?: string | null;
                                 full_url?: string | null;
                                 height?: number | null;
@@ -81138,6 +81301,11 @@ export interface operations {
                                 /** @enum {string} */
                                 kind: "image" | "video" | "gif";
                                 placeholder?: string | null;
+                                /**
+                                 * @description Set for a GIF from a library (ADR-1070): load it from the provider by external_id
+                                 * @enum {string|null}
+                                 */
+                                source?: "giphy" | null;
                                 /** @enum {string} */
                                 status: "pending" | "processing" | "ready" | "rejected" | "missing";
                                 thumb_url?: string | null;
@@ -85852,6 +86020,7 @@ export interface operations {
                             media: {
                                 alt_text?: string | null;
                                 duration_ms?: number | null;
+                                external_id?: string | null;
                                 feed_url?: string | null;
                                 full_url?: string | null;
                                 height?: number | null;
@@ -85860,6 +86029,11 @@ export interface operations {
                                 /** @enum {string} */
                                 kind: "image" | "video" | "gif";
                                 placeholder?: string | null;
+                                /**
+                                 * @description Set for a GIF from a library (ADR-1070): load it from the provider by external_id
+                                 * @enum {string|null}
+                                 */
+                                source?: "giphy" | null;
                                 /** @enum {string} */
                                 status: "pending" | "processing" | "ready" | "rejected" | "missing";
                                 thumb_url?: string | null;
@@ -86226,6 +86400,7 @@ export interface operations {
                             media: {
                                 alt_text?: string | null;
                                 duration_ms?: number | null;
+                                external_id?: string | null;
                                 feed_url?: string | null;
                                 full_url?: string | null;
                                 height?: number | null;
@@ -86234,6 +86409,11 @@ export interface operations {
                                 /** @enum {string} */
                                 kind: "image" | "video" | "gif";
                                 placeholder?: string | null;
+                                /**
+                                 * @description Set for a GIF from a library (ADR-1070): load it from the provider by external_id
+                                 * @enum {string|null}
+                                 */
+                                source?: "giphy" | null;
                                 /** @enum {string} */
                                 status: "pending" | "processing" | "ready" | "rejected" | "missing";
                                 thumb_url?: string | null;
@@ -89151,6 +89331,18 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
+                        /**
+                         * PostGifSearch
+                         * @description The GIF library the browser may search (ADR-1070), or null. GIPHY's terms: the browser calls GIPHY and loads its media itself (never through Palee), shows «Powered by GIPHY» and keeps the rating.
+                         */
+                        gif_search: {
+                            /** @description Public by design; GIPHY expects it in the browser */
+                            api_key: string;
+                            /** @enum {string} */
+                            provider: "giphy";
+                            /** @description Content rating to request */
+                            rating: string;
+                        } | null;
                         /** @description Each kind a post may carry on this server (ADR-1070), in the order to offer them */
                         kinds: {
                             content_types: string[];
@@ -111325,6 +111517,7 @@ export interface operations {
                                 media?: {
                                     alt_text?: string | null;
                                     duration_ms?: number | null;
+                                    external_id?: string | null;
                                     feed_url?: string | null;
                                     full_url?: string | null;
                                     height?: number | null;
@@ -111333,6 +111526,11 @@ export interface operations {
                                     /** @enum {string} */
                                     kind: "image" | "video" | "gif";
                                     placeholder?: string | null;
+                                    /**
+                                     * @description Set for a GIF from a library (ADR-1070): load it from the provider by external_id
+                                     * @enum {string|null}
+                                     */
+                                    source?: "giphy" | null;
                                     /** @enum {string} */
                                     status: "pending" | "processing" | "ready" | "rejected" | "missing";
                                     thumb_url?: string | null;
@@ -152720,6 +152918,7 @@ export interface operations {
                             media: {
                                 alt_text?: string | null;
                                 duration_ms?: number | null;
+                                external_id?: string | null;
                                 feed_url?: string | null;
                                 full_url?: string | null;
                                 height?: number | null;
@@ -152728,6 +152927,11 @@ export interface operations {
                                 /** @enum {string} */
                                 kind: "image" | "video" | "gif";
                                 placeholder?: string | null;
+                                /**
+                                 * @description Set for a GIF from a library (ADR-1070): load it from the provider by external_id
+                                 * @enum {string|null}
+                                 */
+                                source?: "giphy" | null;
                                 /** @enum {string} */
                                 status: "pending" | "processing" | "ready" | "rejected" | "missing";
                                 thumb_url?: string | null;
@@ -153306,6 +153510,7 @@ export interface operations {
                             media: {
                                 alt_text?: string | null;
                                 duration_ms?: number | null;
+                                external_id?: string | null;
                                 feed_url?: string | null;
                                 full_url?: string | null;
                                 height?: number | null;
@@ -153314,6 +153519,11 @@ export interface operations {
                                 /** @enum {string} */
                                 kind: "image" | "video" | "gif";
                                 placeholder?: string | null;
+                                /**
+                                 * @description Set for a GIF from a library (ADR-1070): load it from the provider by external_id
+                                 * @enum {string|null}
+                                 */
+                                source?: "giphy" | null;
                                 /** @enum {string} */
                                 status: "pending" | "processing" | "ready" | "rejected" | "missing";
                                 thumb_url?: string | null;
@@ -153713,6 +153923,7 @@ export interface operations {
                             media: {
                                 alt_text?: string | null;
                                 duration_ms?: number | null;
+                                external_id?: string | null;
                                 feed_url?: string | null;
                                 full_url?: string | null;
                                 height?: number | null;
@@ -153721,6 +153932,11 @@ export interface operations {
                                 /** @enum {string} */
                                 kind: "image" | "video" | "gif";
                                 placeholder?: string | null;
+                                /**
+                                 * @description Set for a GIF from a library (ADR-1070): load it from the provider by external_id
+                                 * @enum {string|null}
+                                 */
+                                source?: "giphy" | null;
                                 /** @enum {string} */
                                 status: "pending" | "processing" | "ready" | "rejected" | "missing";
                                 thumb_url?: string | null;
@@ -154120,6 +154336,7 @@ export interface operations {
                             media: {
                                 alt_text?: string | null;
                                 duration_ms?: number | null;
+                                external_id?: string | null;
                                 feed_url?: string | null;
                                 full_url?: string | null;
                                 height?: number | null;
@@ -154128,6 +154345,11 @@ export interface operations {
                                 /** @enum {string} */
                                 kind: "image" | "video" | "gif";
                                 placeholder?: string | null;
+                                /**
+                                 * @description Set for a GIF from a library (ADR-1070): load it from the provider by external_id
+                                 * @enum {string|null}
+                                 */
+                                source?: "giphy" | null;
                                 /** @enum {string} */
                                 status: "pending" | "processing" | "ready" | "rejected" | "missing";
                                 thumb_url?: string | null;
@@ -172872,6 +173094,7 @@ export interface operations {
                             media: {
                                 alt_text?: string | null;
                                 duration_ms?: number | null;
+                                external_id?: string | null;
                                 feed_url?: string | null;
                                 full_url?: string | null;
                                 height?: number | null;
@@ -172880,6 +173103,11 @@ export interface operations {
                                 /** @enum {string} */
                                 kind: "image" | "video" | "gif";
                                 placeholder?: string | null;
+                                /**
+                                 * @description Set for a GIF from a library (ADR-1070): load it from the provider by external_id
+                                 * @enum {string|null}
+                                 */
+                                source?: "giphy" | null;
                                 /** @enum {string} */
                                 status: "pending" | "processing" | "ready" | "rejected" | "missing";
                                 thumb_url?: string | null;
@@ -180868,6 +181096,7 @@ export interface operations {
                             media: {
                                 alt_text?: string | null;
                                 duration_ms?: number | null;
+                                external_id?: string | null;
                                 feed_url?: string | null;
                                 full_url?: string | null;
                                 height?: number | null;
@@ -180876,6 +181105,11 @@ export interface operations {
                                 /** @enum {string} */
                                 kind: "image" | "video" | "gif";
                                 placeholder?: string | null;
+                                /**
+                                 * @description Set for a GIF from a library (ADR-1070): load it from the provider by external_id
+                                 * @enum {string|null}
+                                 */
+                                source?: "giphy" | null;
                                 /** @enum {string} */
                                 status: "pending" | "processing" | "ready" | "rejected" | "missing";
                                 thumb_url?: string | null;
@@ -181270,6 +181504,7 @@ export interface operations {
                             media: {
                                 alt_text?: string | null;
                                 duration_ms?: number | null;
+                                external_id?: string | null;
                                 feed_url?: string | null;
                                 full_url?: string | null;
                                 height?: number | null;
@@ -181278,6 +181513,11 @@ export interface operations {
                                 /** @enum {string} */
                                 kind: "image" | "video" | "gif";
                                 placeholder?: string | null;
+                                /**
+                                 * @description Set for a GIF from a library (ADR-1070): load it from the provider by external_id
+                                 * @enum {string|null}
+                                 */
+                                source?: "giphy" | null;
                                 /** @enum {string} */
                                 status: "pending" | "processing" | "ready" | "rejected" | "missing";
                                 thumb_url?: string | null;
@@ -186554,6 +186794,7 @@ export interface operations {
                             media: {
                                 alt_text?: string | null;
                                 duration_ms?: number | null;
+                                external_id?: string | null;
                                 feed_url?: string | null;
                                 full_url?: string | null;
                                 height?: number | null;
@@ -186562,6 +186803,11 @@ export interface operations {
                                 /** @enum {string} */
                                 kind: "image" | "video" | "gif";
                                 placeholder?: string | null;
+                                /**
+                                 * @description Set for a GIF from a library (ADR-1070): load it from the provider by external_id
+                                 * @enum {string|null}
+                                 */
+                                source?: "giphy" | null;
                                 /** @enum {string} */
                                 status: "pending" | "processing" | "ready" | "rejected" | "missing";
                                 thumb_url?: string | null;
@@ -186955,6 +187201,7 @@ export interface operations {
                             media: {
                                 alt_text?: string | null;
                                 duration_ms?: number | null;
+                                external_id?: string | null;
                                 feed_url?: string | null;
                                 full_url?: string | null;
                                 height?: number | null;
@@ -186963,6 +187210,11 @@ export interface operations {
                                 /** @enum {string} */
                                 kind: "image" | "video" | "gif";
                                 placeholder?: string | null;
+                                /**
+                                 * @description Set for a GIF from a library (ADR-1070): load it from the provider by external_id
+                                 * @enum {string|null}
+                                 */
+                                source?: "giphy" | null;
                                 /** @enum {string} */
                                 status: "pending" | "processing" | "ready" | "rejected" | "missing";
                                 thumb_url?: string | null;
@@ -187541,6 +187793,7 @@ export interface operations {
                             media: {
                                 alt_text?: string | null;
                                 duration_ms?: number | null;
+                                external_id?: string | null;
                                 feed_url?: string | null;
                                 full_url?: string | null;
                                 height?: number | null;
@@ -187549,6 +187802,11 @@ export interface operations {
                                 /** @enum {string} */
                                 kind: "image" | "video" | "gif";
                                 placeholder?: string | null;
+                                /**
+                                 * @description Set for a GIF from a library (ADR-1070): load it from the provider by external_id
+                                 * @enum {string|null}
+                                 */
+                                source?: "giphy" | null;
                                 /** @enum {string} */
                                 status: "pending" | "processing" | "ready" | "rejected" | "missing";
                                 thumb_url?: string | null;

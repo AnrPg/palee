@@ -8,6 +8,7 @@ export const API_ERROR_CODE_PREFIX = "apiErrorCode_";
 
 export const API_ERROR_CODES: ReadonlySet<string> = new Set([
   "too_many_mentions",
+  "gif_search_unavailable",
   "mention_not_allowed",
   "mention_target_not_found",
   "mention_special_not_allowed",

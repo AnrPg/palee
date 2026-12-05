@@ -2890,7 +2890,7 @@
     "apiErrorCode_too_many_body_photos": "A snapshot can hold up to four photos. Remove one before adding another.",
     "apiErrorCode_too_many_domains": "A website can have up to 2 domains. Remove one before you add another.",
     "apiErrorCode_too_many_invitation_emails": "You can send to at most 200 addresses at a time. Split the list and send the rest afterwards.",
-    "apiErrorCode_too_many_media": "A post can carry up to ten photos or one video. Remove some before posting.",
+    "apiErrorCode_too_many_media": "A post can carry up to twenty photos, videos and GIFs. Remove some before posting.",
     "apiErrorCode_too_many_rows": "An import can have up to 20,000 rows. Split the file into smaller ones and import them one by one.",
     "apiErrorCode_too_many_screens": "A box can have up to 20 screens. Remove one you no longer use first.",
     "apiErrorCode_too_many_squads": "You already run as many squads as you can. Archive one of your squads before creating a new one.",
@@ -5749,7 +5749,8 @@
     "apiErrorCode_mention_special_not_allowed": "Deze groepstag kan hier niet. Haal hem weg en probeer het opnieuw.",
     "apiErrorCode_mention_all_not_allowed": "Hier kan alleen het team iedereen taggen.",
     "apiErrorCode_mention_all_daily_limit": "Je hebt vandaag al vaak genoeg iedereen getagd. Probeer het morgen opnieuw.",
-    "quoteOfTheDayTag": "Citaat van de dag"
+    "quoteOfTheDayTag": "Citaat van de dag",
+    "apiErrorCode_gif_search_unavailable": "GIF search isn't available on this server, so this GIF can't be posted. Remove it and add a GIF from your phone instead."
   },
   "PrSharing": {
     "gymLabel": "Waar heb je dit PR neergezet?",
@@ -8992,7 +8993,15 @@
     "prNotNow": "Niet nu",
     "gifLabel": "GIF",
     "gifBy": "GIF van {name}",
-    "refusal_tooMany": "Tot {count} foto's, video's en gifs per bericht."
+    "refusal_tooMany": "Tot {count} foto's, video's en gifs per bericht.",
+    "gifSearch": "Gifs zoeken",
+    "gifSearchLabel": "Gifs zoeken",
+    "gifSearchPlaceholder": "Gifs zoeken, bijv. burpees",
+    "gifTrending": "Nu populair",
+    "gifResultsFor": "Resultaten voor ‘{query}’",
+    "gifSearchEmpty": "Geen gifs gevonden. Probeer een ander woord.",
+    "gifSearchError": "Het zoeken naar gifs gaf geen antwoord. Probeer het zo opnieuw.",
+    "gifUnavailable": "Deze gif is niet beschikbaar."
   },
   "Body": {
     "title": "Lichaam",

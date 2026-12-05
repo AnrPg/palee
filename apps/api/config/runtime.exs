@@ -90,6 +90,10 @@ config :palee, :geonames,
 # ADR-387: Palee's own Places API server key (never shown to boxes or logged).
 config :palee, :google_places_api, api_key: System.get_env("GOOGLE_PLACES_API_KEY")
 
+# ADR-1070: GIF search in compose (GIPHY). The key is public by design: the
+# browser calls GIPHY with it. Unset, compose offers no GIF search.
+config :palee, :giphy, api_key: System.get_env("GIPHY_API_KEY")
+
 config :palee, :gemini,
   req_options: gemini_req_options,
   api_key: System.get_env("GEMINI_API_KEY"),

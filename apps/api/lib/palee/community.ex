@@ -41,6 +41,7 @@ defmodule Palee.Community do
     GroupPolicy,
     SquadPolicy,
     PostMediaPolicy,
+    PostMediaRef,
     ReportPolicy,
     TenantDataPolicy
   }
@@ -365,6 +366,11 @@ defmodule Palee.Community do
   def max_post_media, do: PostMediaPolicy.max_items()
   def post_media_kinds, do: PostMediaPolicy.kinds()
   def max_post_media_of(kind), do: PostMediaPolicy.max_of(kind)
+  defdelegate parse_post_media_ref(value), to: PostMediaRef, as: :parse
+  defdelegate post_media_ref_kind(ref), to: PostMediaRef, as: :kind
+  defdelegate post_media_ref_entry(ref), to: PostMediaRef, as: :entry
+  defdelegate external_post_media?(entry), to: PostMediaRef, as: :external_entry?
+  defdelegate post_media_providers(), to: PostMediaRef, as: :providers
 
   @doc "Locked read-modify-write of a club (`community_post`) or profile post's media."
   def update_post_media(context, "community_post", id, fun),

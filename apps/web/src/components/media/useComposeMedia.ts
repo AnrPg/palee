@@ -19,6 +19,7 @@ import { preparePhoto, readVideoDuration } from "@/lib/media-files";
 import {
   normalizeMediaLimits,
   INITIAL_UPLOAD,
+  admitExternal,
   admitFiles,
   contentTypeOf,
   isBusy,
@@ -39,13 +40,17 @@ import {
   type UploadState,
 } from "@/lib/post-media";
 import { PresignedUploadError, putPresigned } from "@/lib/presigned-upload";
+import { giphyRef, normalizeGifSearch, type GiphyGif } from "@/lib/giphy";
 
-/** One picked file in compose, from picking to processed. */
+/** One picked file (or GIPHY GIF) in compose, from picking to processed. */
 export type ComposeMediaItem = {
   key: string;
-  file: File;
+  /** The picked file; null for a GIF from GIPHY, which is never uploaded (ADR-1070). */
+  file: File | null;
+  /** The GIPHY GIF this item is, or null for an upload. */
+  giphy: GiphyGif | null;
   kind: MediaKind;
-  /** An object URL of what is being uploaded (the cropped photo, or the video). */
+  /** An object URL of what is being uploaded (the cropped photo, or the video); GIPHY's MP4 for a GIPHY GIF. */
   previewUrl: string;
   aspect: CropAspect;
   /** False when the browser cannot decode the photo (HEIC): it goes uncropped. */
@@ -150,6 +155,16 @@ export function useComposeMedia() {
     if (mediaId && current) void discardMedia(current, mediaId).catch(() => undefined);
   }, []);
 
+  /** Frees what one item holds: its preview's object URL and, for an upload, the upload itself. */
+  const releaseItem = useCallback(
+    (item: ComposeMediaItem) => {
+      if (!item.file) return;
+      URL.revokeObjectURL(item.previewUrl);
+      if (item.upload.phase !== "rejected") giveBack(item.mediaId);
+    },
+    [giveBack],
+  );
+
   const run = useCallback(
     async (key: string) => {
       controllers.current.get(key)?.abort();
@@ -158,24 +173,25 @@ export function useComposeMedia() {
       const { signal } = controller;
       const find = () => itemsRef.current.find((item) => item.key === key);
       const start = find();
-      if (!start) return;
+      if (!start?.file) return;
+      const file = start.file;
       const max = limitsRef.current;
       send(key, { type: "prepare" });
 
       try {
-        let blob: Blob = start.file;
-        let contentType = contentTypeOf(start.file);
+        let blob: Blob = file;
+        let contentType = contentTypeOf(file);
         const limit = limitOf(max, start.kind);
         if (!limit) return send(key, { type: "reject", error: start.kind === "photo" ? "unsupported" : "videoUnavailable" });
         if (start.kind === "photo") {
-          const prepared = await preparePhoto(start.file, start.aspect);
+          const prepared = await preparePhoto(file, start.aspect);
           if (signal.aborted) throw new Aborted();
           blob = prepared.blob;
           contentType = prepared.contentType;
           const previewUrl = URL.createObjectURL(blob);
           patch(key, (item) => {
             URL.revokeObjectURL(item.previewUrl);
-            return { previewUrl, croppable: prepared.blob !== start.file };
+            return { previewUrl, croppable: prepared.blob !== file };
           });
         }
         if (blob.size > limit.max_bytes) return send(key, { type: "reject", error: "tooLarge" });
@@ -255,6 +271,7 @@ export function useComposeMedia() {
       const fresh: ComposeMediaItem[] = accepted.map(({ file, kind }) => ({
         key: nextKey(),
         file,
+        giphy: null,
         kind,
         previewUrl: URL.createObjectURL(file),
         aspect: "original",
@@ -269,18 +286,46 @@ export function useComposeMedia() {
     [commit, run],
   );
 
+  /** A GIF picked from GIPHY: nothing to upload, ready at once, kept as `giphy:<id>` (ADR-1070). */
+  const addGiphy = useCallback(
+    (gif: GiphyGif) => {
+      const refused = admitExternal(
+        itemsRef.current.map((item) => item.kind),
+        "gif",
+        limitsRef.current,
+      );
+      setRefusal(refused);
+      if (refused) return;
+      commit((current) => [
+        ...current,
+        {
+          key: nextKey(),
+          file: null,
+          giphy: gif,
+          kind: "gif",
+          previewUrl: gif.previewMp4,
+          aspect: "original",
+          croppable: false,
+          upload: { phase: "ready", progress: 1, error: null },
+          mediaId: giphyRef(gif.id),
+          altText: "",
+        },
+      ]);
+    },
+    [commit],
+  );
+
   const remove = useCallback(
     (key: string) => {
       controllers.current.get(key)?.abort();
       controllers.current.delete(key);
       const item = itemsRef.current.find((entry) => entry.key === key);
       if (!item) return;
-      URL.revokeObjectURL(item.previewUrl);
-      if (item.upload.phase !== "rejected") giveBack(item.mediaId);
+      releaseItem(item);
       commit((current) => current.filter((entry) => entry.key !== key));
       setRefusal(null);
     },
-    [commit, giveBack],
+    [commit, releaseItem],
   );
 
   const retry = useCallback(
@@ -317,8 +362,8 @@ export function useComposeMedia() {
       controllers.current.forEach((controller) => controller.abort());
       controllers.current.clear();
       for (const item of itemsRef.current) {
-        URL.revokeObjectURL(item.previewUrl);
-        if (giveBackUploads && item.upload.phase !== "rejected") giveBack(item.mediaId);
+        if (item.file) URL.revokeObjectURL(item.previewUrl);
+        if (giveBackUploads && item.file && item.upload.phase !== "rejected") giveBack(item.mediaId);
       }
       commit(() => []);
     },
@@ -341,7 +386,7 @@ export function useComposeMedia() {
     const live = controllers.current;
     return () => {
       live.forEach((controller) => controller.abort());
-      for (const item of itemsRef.current) URL.revokeObjectURL(item.previewUrl);
+      for (const item of itemsRef.current) if (item.file) URL.revokeObjectURL(item.previewUrl);
     };
   }, []);
 
@@ -360,10 +405,12 @@ export function useComposeMedia() {
   return {
     items,
     limits,
+    gifSearch: normalizeGifSearch(capabilities.data?.gif_search),
     capabilitiesLoaded: capabilities.isSuccess,
     refusal,
     dismissRefusal: () => setRefusal(null),
     add,
+    addGiphy,
     remove,
     retry,
     setAspect,

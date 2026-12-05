@@ -68,7 +68,9 @@ defmodule Palee.Application.MediaUrls do
         height: entry["height"],
         alt_text: entry["alt_text"],
         placeholder: entry["placeholder"],
-        duration_ms: entry["duration_ms"]
+        duration_ms: entry["duration_ms"],
+        source: entry["source"],
+        external_id: entry["external_id"]
       }
       |> Map.merge(rendition_urls(owner, :media_private, variants))
     end)

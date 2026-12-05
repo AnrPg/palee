@@ -8838,6 +8838,10 @@
                                 "nullable": true,
                                 "type": "integer"
                               },
+                              "external_id": {
+                                "nullable": true,
+                                "type": "string"
+                              },
                               "feed_url": {
                                 "nullable": true,
                                 "type": "string"
@@ -8863,6 +8867,15 @@
                                 "type": "string"
                               },
                               "placeholder": {
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "source": {
+                                "description": "Set for a GIF from a library (ADR-1070): load it from the provider by external_id",
+                                "enum": [
+                                  "giphy",
+                                  null
+                                ],
                                 "nullable": true,
                                 "type": "string"
                               },
@@ -10543,6 +10556,10 @@
                       "nullable": true,
                       "type": "integer"
                     },
+                    "external_id": {
+                      "nullable": true,
+                      "type": "string"
+                    },
                     "feed_url": {
                       "nullable": true,
                       "type": "string"
@@ -10568,6 +10585,15 @@
                       "type": "string"
                     },
                     "placeholder": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "source": {
+                      "description": "Set for a GIF from a library (ADR-1070): load it from the provider by external_id",
+                      "enum": [
+                        "giphy",
+                        null
+                      ],
                       "nullable": true,
                       "type": "string"
                     },
@@ -11654,6 +11680,10 @@
                             "nullable": true,
                             "type": "integer"
                           },
+                          "external_id": {
+                            "nullable": true,
+                            "type": "string"
+                          },
                           "feed_url": {
                             "nullable": true,
                             "type": "string"
@@ -11679,6 +11709,15 @@
                             "type": "string"
                           },
                           "placeholder": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "source": {
+                            "description": "Set for a GIF from a library (ADR-1070): load it from the provider by external_id",
+                            "enum": [
+                              "giphy",
+                              null
+                            ],
                             "nullable": true,
                             "type": "string"
                           },
@@ -14267,6 +14306,10 @@
                                     "nullable": true,
                                     "type": "integer"
                                   },
+                                  "external_id": {
+                                    "nullable": true,
+                                    "type": "string"
+                                  },
                                   "feed_url": {
                                     "nullable": true,
                                     "type": "string"
@@ -14292,6 +14335,15 @@
                                     "type": "string"
                                   },
                                   "placeholder": {
+                                    "nullable": true,
+                                    "type": "string"
+                                  },
+                                  "source": {
+                                    "description": "Set for a GIF from a library (ADR-1070): load it from the provider by external_id",
+                                    "enum": [
+                                      "giphy",
+                                      null
+                                    ],
                                     "nullable": true,
                                     "type": "string"
                                   },
@@ -16524,6 +16576,10 @@
                                 "nullable": true,
                                 "type": "integer"
                               },
+                              "external_id": {
+                                "nullable": true,
+                                "type": "string"
+                              },
                               "feed_url": {
                                 "nullable": true,
                                 "type": "string"
@@ -16549,6 +16605,15 @@
                                 "type": "string"
                               },
                               "placeholder": {
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "source": {
+                                "description": "Set for a GIF from a library (ADR-1070): load it from the provider by external_id",
+                                "enum": [
+                                  "giphy",
+                                  null
+                                ],
                                 "nullable": true,
                                 "type": "string"
                               },
@@ -44364,6 +44429,10 @@
                         "nullable": true,
                         "type": "integer"
                       },
+                      "external_id": {
+                        "nullable": true,
+                        "type": "string"
+                      },
                       "feed_url": {
                         "nullable": true,
                         "type": "string"
@@ -44389,6 +44458,15 @@
                         "type": "string"
                       },
                       "placeholder": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "source": {
+                        "description": "Set for a GIF from a library (ADR-1070): load it from the provider by external_id",
+                        "enum": [
+                          "giphy",
+                          null
+                        ],
                         "nullable": true,
                         "type": "string"
                       },
@@ -45459,6 +45537,10 @@
                         "nullable": true,
                         "type": "integer"
                       },
+                      "external_id": {
+                        "nullable": true,
+                        "type": "string"
+                      },
                       "feed_url": {
                         "nullable": true,
                         "type": "string"
@@ -45484,6 +45566,15 @@
                         "type": "string"
                       },
                       "placeholder": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "source": {
+                        "description": "Set for a GIF from a library (ADR-1070): load it from the provider by external_id",
+                        "enum": [
+                          "giphy",
+                          null
+                        ],
                         "nullable": true,
                         "type": "string"
                       },
@@ -48566,6 +48657,10 @@
                   "nullable": true,
                   "type": "integer"
                 },
+                "external_id": {
+                  "nullable": true,
+                  "type": "string"
+                },
                 "feed_url": {
                   "nullable": true,
                   "type": "string"
@@ -48591,6 +48686,15 @@
                   "type": "string"
                 },
                 "placeholder": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "source": {
+                  "description": "Set for a GIF from a library (ADR-1070): load it from the provider by external_id",
+                  "enum": [
+                    "giphy",
+                    null
+                  ],
                   "nullable": true,
                   "type": "string"
                 },
@@ -48886,7 +48990,8 @@
           "media_ids": {
             "description": "Your uploads (POST /api/me/media/uploads), in order: up to twenty photos, videos and GIFs in any mix. They may still be processing.",
             "items": {
-              "format": "uuid",
+              "description": "An upload's id, or a GIF from GIPHY as giphy:<id> (when capabilities offer gif_search)",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}|giphy:[A-Za-z0-9]{1,64})$",
               "type": "string"
             },
             "maxItems": 20,
@@ -50372,6 +50477,10 @@
                       "nullable": true,
                       "type": "integer"
                     },
+                    "external_id": {
+                      "nullable": true,
+                      "type": "string"
+                    },
                     "feed_url": {
                       "nullable": true,
                       "type": "string"
@@ -50397,6 +50506,15 @@
                       "type": "string"
                     },
                     "placeholder": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "source": {
+                      "description": "Set for a GIF from a library (ADR-1070): load it from the provider by external_id",
+                      "enum": [
+                        "giphy",
+                        null
+                      ],
                       "nullable": true,
                       "type": "string"
                     },
@@ -51536,6 +51654,10 @@
                       "nullable": true,
                       "type": "integer"
                     },
+                    "external_id": {
+                      "nullable": true,
+                      "type": "string"
+                    },
                     "feed_url": {
                       "nullable": true,
                       "type": "string"
@@ -51561,6 +51683,15 @@
                       "type": "string"
                     },
                     "placeholder": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "source": {
+                      "description": "Set for a GIF from a library (ADR-1070): load it from the provider by external_id",
+                      "enum": [
+                        "giphy",
+                        null
+                      ],
                       "nullable": true,
                       "type": "string"
                     },
@@ -52040,6 +52171,10 @@
                       "nullable": true,
                       "type": "integer"
                     },
+                    "external_id": {
+                      "nullable": true,
+                      "type": "string"
+                    },
                     "feed_url": {
                       "nullable": true,
                       "type": "string"
@@ -52065,6 +52200,15 @@
                       "type": "string"
                     },
                     "placeholder": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "source": {
+                      "description": "Set for a GIF from a library (ADR-1070): load it from the provider by external_id",
+                      "enum": [
+                        "giphy",
+                        null
+                      ],
                       "nullable": true,
                       "type": "string"
                     },
@@ -52250,6 +52394,10 @@
                             "nullable": true,
                             "type": "integer"
                           },
+                          "external_id": {
+                            "nullable": true,
+                            "type": "string"
+                          },
                           "feed_url": {
                             "nullable": true,
                             "type": "string"
@@ -52275,6 +52423,15 @@
                             "type": "string"
                           },
                           "placeholder": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "source": {
+                            "description": "Set for a GIF from a library (ADR-1070): load it from the provider by external_id",
+                            "enum": [
+                              "giphy",
+                              null
+                            ],
                             "nullable": true,
                             "type": "string"
                           },
@@ -85357,6 +85514,10 @@
                         "nullable": true,
                         "type": "integer"
                       },
+                      "external_id": {
+                        "nullable": true,
+                        "type": "string"
+                      },
                       "feed_url": {
                         "nullable": true,
                         "type": "string"
@@ -85382,6 +85543,15 @@
                         "type": "string"
                       },
                       "placeholder": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "source": {
+                        "description": "Set for a GIF from a library (ADR-1070): load it from the provider by external_id",
+                        "enum": [
+                          "giphy",
+                          null
+                        ],
                         "nullable": true,
                         "type": "string"
                       },
@@ -92872,6 +93042,33 @@
         "title": "PostAttachmentPreview",
         "type": "object"
       },
+      "PostGifSearch": {
+        "description": "The GIF library the browser may search (ADR-1070), or null. GIPHY's terms: the browser calls GIPHY and loads its media itself (never through Palee), shows «Powered by GIPHY» and keeps the rating.",
+        "nullable": true,
+        "properties": {
+          "api_key": {
+            "description": "Public by design; GIPHY expects it in the browser",
+            "type": "string"
+          },
+          "provider": {
+            "enum": [
+              "giphy"
+            ],
+            "type": "string"
+          },
+          "rating": {
+            "description": "Content rating to request",
+            "type": "string"
+          }
+        },
+        "required": [
+          "provider",
+          "api_key",
+          "rating"
+        ],
+        "title": "PostGifSearch",
+        "type": "object"
+      },
       "PostMedia": {
         "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4; a GIF is like a video, a silent MP4 to loop. URLs are short-lived.",
         "properties": {
@@ -92882,6 +93079,10 @@
           "duration_ms": {
             "nullable": true,
             "type": "integer"
+          },
+          "external_id": {
+            "nullable": true,
+            "type": "string"
           },
           "feed_url": {
             "nullable": true,
@@ -92908,6 +93109,15 @@
             "type": "string"
           },
           "placeholder": {
+            "nullable": true,
+            "type": "string"
+          },
+          "source": {
+            "description": "Set for a GIF from a library (ADR-1070): load it from the provider by external_id",
+            "enum": [
+              "giphy",
+              null
+            ],
             "nullable": true,
             "type": "string"
           },
@@ -92944,6 +93154,33 @@
       },
       "PostMediaCapabilities": {
         "properties": {
+          "gif_search": {
+            "description": "The GIF library the browser may search (ADR-1070), or null. GIPHY's terms: the browser calls GIPHY and loads its media itself (never through Palee), shows «Powered by GIPHY» and keeps the rating.",
+            "nullable": true,
+            "properties": {
+              "api_key": {
+                "description": "Public by design; GIPHY expects it in the browser",
+                "type": "string"
+              },
+              "provider": {
+                "enum": [
+                  "giphy"
+                ],
+                "type": "string"
+              },
+              "rating": {
+                "description": "Content rating to request",
+                "type": "string"
+              }
+            },
+            "required": [
+              "provider",
+              "api_key",
+              "rating"
+            ],
+            "title": "PostGifSearch",
+            "type": "object"
+          },
           "kinds": {
             "description": "Each kind a post may carry on this server (ADR-1070), in the order to offer them",
             "items": {
@@ -93039,6 +93276,7 @@
         "required": [
           "max_items",
           "kinds",
+          "gif_search",
           "max_photos",
           "max_videos",
           "video",
@@ -93427,7 +93665,8 @@
           "media_ids": {
             "description": "Your uploads (POST /api/me/media/uploads), in order: up to twenty photos, videos and GIFs in any mix. They may still be processing.",
             "items": {
-              "format": "uuid",
+              "description": "An upload's id, or a GIF from GIPHY as giphy:<id> (when capabilities offer gif_search)",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}|giphy:[A-Za-z0-9]{1,64})$",
               "type": "string"
             },
             "maxItems": 20,
@@ -99334,6 +99573,10 @@
                         "nullable": true,
                         "type": "integer"
                       },
+                      "external_id": {
+                        "nullable": true,
+                        "type": "string"
+                      },
                       "feed_url": {
                         "nullable": true,
                         "type": "string"
@@ -99359,6 +99602,15 @@
                         "type": "string"
                       },
                       "placeholder": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "source": {
+                        "description": "Set for a GIF from a library (ADR-1070): load it from the provider by external_id",
+                        "enum": [
+                          "giphy",
+                          null
+                        ],
                         "nullable": true,
                         "type": "string"
                       },
@@ -144438,6 +144690,10 @@
                                               "nullable": true,
                                               "type": "integer"
                                             },
+                                            "external_id": {
+                                              "nullable": true,
+                                              "type": "string"
+                                            },
                                             "feed_url": {
                                               "nullable": true,
                                               "type": "string"
@@ -144463,6 +144719,15 @@
                                               "type": "string"
                                             },
                                             "placeholder": {
+                                              "nullable": true,
+                                              "type": "string"
+                                            },
+                                            "source": {
+                                              "description": "Set for a GIF from a library (ADR-1070): load it from the provider by external_id",
+                                              "enum": [
+                                                "giphy",
+                                                null
+                                              ],
                                               "nullable": true,
                                               "type": "string"
                                             },
@@ -146848,6 +147113,10 @@
                                           "nullable": true,
                                           "type": "integer"
                                         },
+                                        "external_id": {
+                                          "nullable": true,
+                                          "type": "string"
+                                        },
                                         "feed_url": {
                                           "nullable": true,
                                           "type": "string"
@@ -146873,6 +147142,15 @@
                                           "type": "string"
                                         },
                                         "placeholder": {
+                                          "nullable": true,
+                                          "type": "string"
+                                        },
+                                        "source": {
+                                          "description": "Set for a GIF from a library (ADR-1070): load it from the provider by external_id",
+                                          "enum": [
+                                            "giphy",
+                                            null
+                                          ],
                                           "nullable": true,
                                           "type": "string"
                                         },
@@ -156441,6 +156719,10 @@
                                   "nullable": true,
                                   "type": "integer"
                                 },
+                                "external_id": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
                                 "feed_url": {
                                   "nullable": true,
                                   "type": "string"
@@ -156466,6 +156748,15 @@
                                   "type": "string"
                                 },
                                 "placeholder": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "source": {
+                                  "description": "Set for a GIF from a library (ADR-1070): load it from the provider by external_id",
+                                  "enum": [
+                                    "giphy",
+                                    null
+                                  ],
                                   "nullable": true,
                                   "type": "string"
                                 },
@@ -167321,6 +167612,10 @@
                                 "nullable": true,
                                 "type": "integer"
                               },
+                              "external_id": {
+                                "nullable": true,
+                                "type": "string"
+                              },
                               "feed_url": {
                                 "nullable": true,
                                 "type": "string"
@@ -167346,6 +167641,15 @@
                                 "type": "string"
                               },
                               "placeholder": {
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "source": {
+                                "description": "Set for a GIF from a library (ADR-1070): load it from the provider by external_id",
+                                "enum": [
+                                  "giphy",
+                                  null
+                                ],
                                 "nullable": true,
                                 "type": "string"
                               },
@@ -175660,7 +175964,8 @@
                   "media_ids": {
                     "description": "Your uploads (POST /api/me/media/uploads), in order: up to twenty photos, videos and GIFs in any mix. They may still be processing.",
                     "items": {
-                      "format": "uuid",
+                      "description": "An upload's id, or a GIF from GIPHY as giphy:<id> (when capabilities offer gif_search)",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}|giphy:[A-Za-z0-9]{1,64})$",
                       "type": "string"
                     },
                     "maxItems": 20,
@@ -176492,6 +176797,10 @@
                                 "nullable": true,
                                 "type": "integer"
                               },
+                              "external_id": {
+                                "nullable": true,
+                                "type": "string"
+                              },
                               "feed_url": {
                                 "nullable": true,
                                 "type": "string"
@@ -176517,6 +176826,15 @@
                                 "type": "string"
                               },
                               "placeholder": {
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "source": {
+                                "description": "Set for a GIF from a library (ADR-1070): load it from the provider by external_id",
+                                "enum": [
+                                  "giphy",
+                                  null
+                                ],
                                 "nullable": true,
                                 "type": "string"
                               },
@@ -177727,6 +178045,10 @@
                                 "nullable": true,
                                 "type": "integer"
                               },
+                              "external_id": {
+                                "nullable": true,
+                                "type": "string"
+                              },
                               "feed_url": {
                                 "nullable": true,
                                 "type": "string"
@@ -177752,6 +178074,15 @@
                                 "type": "string"
                               },
                               "placeholder": {
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "source": {
+                                "description": "Set for a GIF from a library (ADR-1070): load it from the provider by external_id",
+                                "enum": [
+                                  "giphy",
+                                  null
+                                ],
                                 "nullable": true,
                                 "type": "string"
                               },
@@ -179302,6 +179633,10 @@
                                 "nullable": true,
                                 "type": "integer"
                               },
+                              "external_id": {
+                                "nullable": true,
+                                "type": "string"
+                              },
                               "feed_url": {
                                 "nullable": true,
                                 "type": "string"
@@ -179327,6 +179662,15 @@
                                 "type": "string"
                               },
                               "placeholder": {
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "source": {
+                                "description": "Set for a GIF from a library (ADR-1070): load it from the provider by external_id",
+                                "enum": [
+                                  "giphy",
+                                  null
+                                ],
                                 "nullable": true,
                                 "type": "string"
                               },
@@ -180457,6 +180801,10 @@
                                 "nullable": true,
                                 "type": "integer"
                               },
+                              "external_id": {
+                                "nullable": true,
+                                "type": "string"
+                              },
                               "feed_url": {
                                 "nullable": true,
                                 "type": "string"
@@ -180482,6 +180830,15 @@
                                 "type": "string"
                               },
                               "placeholder": {
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "source": {
+                                "description": "Set for a GIF from a library (ADR-1070): load it from the provider by external_id",
+                                "enum": [
+                                  "giphy",
+                                  null
+                                ],
                                 "nullable": true,
                                 "type": "string"
                               },
@@ -181612,6 +181969,10 @@
                                 "nullable": true,
                                 "type": "integer"
                               },
+                              "external_id": {
+                                "nullable": true,
+                                "type": "string"
+                              },
                               "feed_url": {
                                 "nullable": true,
                                 "type": "string"
@@ -181637,6 +181998,15 @@
                                 "type": "string"
                               },
                               "placeholder": {
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "source": {
+                                "description": "Set for a GIF from a library (ADR-1070): load it from the provider by external_id",
+                                "enum": [
+                                  "giphy",
+                                  null
+                                ],
                                 "nullable": true,
                                 "type": "string"
                               },
@@ -193412,6 +193782,10 @@
                                   "nullable": true,
                                   "type": "integer"
                                 },
+                                "external_id": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
                                 "feed_url": {
                                   "nullable": true,
                                   "type": "string"
@@ -193437,6 +193811,15 @@
                                   "type": "string"
                                 },
                                 "placeholder": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "source": {
+                                  "description": "Set for a GIF from a library (ADR-1070): load it from the provider by external_id",
+                                  "enum": [
+                                    "giphy",
+                                    null
+                                  ],
                                   "nullable": true,
                                   "type": "string"
                                 },
@@ -194507,6 +194890,10 @@
                                   "nullable": true,
                                   "type": "integer"
                                 },
+                                "external_id": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
                                 "feed_url": {
                                   "nullable": true,
                                   "type": "string"
@@ -194532,6 +194919,15 @@
                                   "type": "string"
                                 },
                                 "placeholder": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "source": {
+                                  "description": "Set for a GIF from a library (ADR-1070): load it from the provider by external_id",
+                                  "enum": [
+                                    "giphy",
+                                    null
+                                  ],
                                   "nullable": true,
                                   "type": "string"
                                 },
@@ -202044,6 +202440,33 @@
               "application/json": {
                 "schema": {
                   "properties": {
+                    "gif_search": {
+                      "description": "The GIF library the browser may search (ADR-1070), or null. GIPHY's terms: the browser calls GIPHY and loads its media itself (never through Palee), shows «Powered by GIPHY» and keeps the rating.",
+                      "nullable": true,
+                      "properties": {
+                        "api_key": {
+                          "description": "Public by design; GIPHY expects it in the browser",
+                          "type": "string"
+                        },
+                        "provider": {
+                          "enum": [
+                            "giphy"
+                          ],
+                          "type": "string"
+                        },
+                        "rating": {
+                          "description": "Content rating to request",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "provider",
+                        "api_key",
+                        "rating"
+                      ],
+                      "title": "PostGifSearch",
+                      "type": "object"
+                    },
                     "kinds": {
                       "description": "Each kind a post may carry on this server (ADR-1070), in the order to offer them",
                       "items": {
@@ -202139,6 +202562,7 @@
                   "required": [
                     "max_items",
                     "kinds",
+                    "gif_search",
                     "max_photos",
                     "max_videos",
                     "video",
@@ -261950,6 +262374,10 @@
                                       "nullable": true,
                                       "type": "integer"
                                     },
+                                    "external_id": {
+                                      "nullable": true,
+                                      "type": "string"
+                                    },
                                     "feed_url": {
                                       "nullable": true,
                                       "type": "string"
@@ -261975,6 +262403,15 @@
                                       "type": "string"
                                     },
                                     "placeholder": {
+                                      "nullable": true,
+                                      "type": "string"
+                                    },
+                                    "source": {
+                                      "description": "Set for a GIF from a library (ADR-1070): load it from the provider by external_id",
+                                      "enum": [
+                                        "giphy",
+                                        null
+                                      ],
                                       "nullable": true,
                                       "type": "string"
                                     },
@@ -381706,7 +382143,8 @@
                   "media_ids": {
                     "description": "Your uploads (POST /api/me/media/uploads), in order: up to twenty photos, videos and GIFs in any mix. They may still be processing.",
                     "items": {
-                      "format": "uuid",
+                      "description": "An upload's id, or a GIF from GIPHY as giphy:<id> (when capabilities offer gif_search)",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}|giphy:[A-Za-z0-9]{1,64})$",
                       "type": "string"
                     },
                     "maxItems": 20,
@@ -382538,6 +382976,10 @@
                                 "nullable": true,
                                 "type": "integer"
                               },
+                              "external_id": {
+                                "nullable": true,
+                                "type": "string"
+                              },
                               "feed_url": {
                                 "nullable": true,
                                 "type": "string"
@@ -382563,6 +383005,15 @@
                                 "type": "string"
                               },
                               "placeholder": {
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "source": {
+                                "description": "Set for a GIF from a library (ADR-1070): load it from the provider by external_id",
+                                "enum": [
+                                  "giphy",
+                                  null
+                                ],
                                 "nullable": true,
                                 "type": "string"
                               },
@@ -384149,6 +384600,10 @@
                                 "nullable": true,
                                 "type": "integer"
                               },
+                              "external_id": {
+                                "nullable": true,
+                                "type": "string"
+                              },
                               "feed_url": {
                                 "nullable": true,
                                 "type": "string"
@@ -384174,6 +384629,15 @@
                                 "type": "string"
                               },
                               "placeholder": {
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "source": {
+                                "description": "Set for a GIF from a library (ADR-1070): load it from the provider by external_id",
+                                "enum": [
+                                  "giphy",
+                                  null
+                                ],
                                 "nullable": true,
                                 "type": "string"
                               },
@@ -385304,6 +385768,10 @@
                                 "nullable": true,
                                 "type": "integer"
                               },
+                              "external_id": {
+                                "nullable": true,
+                                "type": "string"
+                              },
                               "feed_url": {
                                 "nullable": true,
                                 "type": "string"
@@ -385329,6 +385797,15 @@
                                 "type": "string"
                               },
                               "placeholder": {
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "source": {
+                                "description": "Set for a GIF from a library (ADR-1070): load it from the provider by external_id",
+                                "enum": [
+                                  "giphy",
+                                  null
+                                ],
                                 "nullable": true,
                                 "type": "string"
                               },
@@ -386459,6 +386936,10 @@
                                 "nullable": true,
                                 "type": "integer"
                               },
+                              "external_id": {
+                                "nullable": true,
+                                "type": "string"
+                              },
                               "feed_url": {
                                 "nullable": true,
                                 "type": "string"
@@ -386484,6 +386965,15 @@
                                 "type": "string"
                               },
                               "placeholder": {
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "source": {
+                                "description": "Set for a GIF from a library (ADR-1070): load it from the provider by external_id",
+                                "enum": [
+                                  "giphy",
+                                  null
+                                ],
                                 "nullable": true,
                                 "type": "string"
                               },
@@ -439094,6 +439584,10 @@
                                 "nullable": true,
                                 "type": "integer"
                               },
+                              "external_id": {
+                                "nullable": true,
+                                "type": "string"
+                              },
                               "feed_url": {
                                 "nullable": true,
                                 "type": "string"
@@ -439119,6 +439613,15 @@
                                 "type": "string"
                               },
                               "placeholder": {
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "source": {
+                                "description": "Set for a GIF from a library (ADR-1070): load it from the provider by external_id",
+                                "enum": [
+                                  "giphy",
+                                  null
+                                ],
                                 "nullable": true,
                                 "type": "string"
                               },
@@ -468979,6 +469482,10 @@
                                   "nullable": true,
                                   "type": "integer"
                                 },
+                                "external_id": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
                                 "feed_url": {
                                   "nullable": true,
                                   "type": "string"
@@ -469004,6 +469511,15 @@
                                   "type": "string"
                                 },
                                 "placeholder": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "source": {
+                                  "description": "Set for a GIF from a library (ADR-1070): load it from the provider by external_id",
+                                  "enum": [
+                                    "giphy",
+                                    null
+                                  ],
                                   "nullable": true,
                                   "type": "string"
                                 },
@@ -470144,6 +470660,10 @@
                                   "nullable": true,
                                   "type": "integer"
                                 },
+                                "external_id": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
                                 "feed_url": {
                                   "nullable": true,
                                   "type": "string"
@@ -470169,6 +470689,15 @@
                                   "type": "string"
                                 },
                                 "placeholder": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "source": {
+                                  "description": "Set for a GIF from a library (ADR-1070): load it from the provider by external_id",
+                                  "enum": [
+                                    "giphy",
+                                    null
+                                  ],
                                   "nullable": true,
                                   "type": "string"
                                 },
@@ -483377,7 +483906,8 @@
                   "media_ids": {
                     "description": "Your uploads (POST /api/me/media/uploads), in order: up to twenty photos, videos and GIFs in any mix. They may still be processing.",
                     "items": {
-                      "format": "uuid",
+                      "description": "An upload's id, or a GIF from GIPHY as giphy:<id> (when capabilities offer gif_search)",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}|giphy:[A-Za-z0-9]{1,64})$",
                       "type": "string"
                     },
                     "maxItems": 20,
@@ -484209,6 +484739,10 @@
                                 "nullable": true,
                                 "type": "integer"
                               },
+                              "external_id": {
+                                "nullable": true,
+                                "type": "string"
+                              },
                               "feed_url": {
                                 "nullable": true,
                                 "type": "string"
@@ -484234,6 +484768,15 @@
                                 "type": "string"
                               },
                               "placeholder": {
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "source": {
+                                "description": "Set for a GIF from a library (ADR-1070): load it from the provider by external_id",
+                                "enum": [
+                                  "giphy",
+                                  null
+                                ],
                                 "nullable": true,
                                 "type": "string"
                               },
@@ -485381,6 +485924,10 @@
                                 "nullable": true,
                                 "type": "integer"
                               },
+                              "external_id": {
+                                "nullable": true,
+                                "type": "string"
+                              },
                               "feed_url": {
                                 "nullable": true,
                                 "type": "string"
@@ -485406,6 +485953,15 @@
                                 "type": "string"
                               },
                               "placeholder": {
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "source": {
+                                "description": "Set for a GIF from a library (ADR-1070): load it from the provider by external_id",
+                                "enum": [
+                                  "giphy",
+                                  null
+                                ],
                                 "nullable": true,
                                 "type": "string"
                               },
@@ -486954,6 +487510,10 @@
                                 "nullable": true,
                                 "type": "integer"
                               },
+                              "external_id": {
+                                "nullable": true,
+                                "type": "string"
+                              },
                               "feed_url": {
                                 "nullable": true,
                                 "type": "string"
@@ -486979,6 +487539,15 @@
                                 "type": "string"
                               },
                               "placeholder": {
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "source": {
+                                "description": "Set for a GIF from a library (ADR-1070): load it from the provider by external_id",
+                                "enum": [
+                                  "giphy",
+                                  null
+                                ],
                                 "nullable": true,
                                 "type": "string"
                               },

@@ -95,7 +95,15 @@ defmodule PaleeWeb.Schemas.Media do
         thumb_url: %Schema{type: :string, nullable: true},
         feed_url: %Schema{type: :string, nullable: true},
         full_url: %Schema{type: :string, nullable: true},
-        video_url: %Schema{type: :string, nullable: true}
+        video_url: %Schema{type: :string, nullable: true},
+        source: %Schema{
+          type: :string,
+          nullable: true,
+          enum: Palee.Community.post_media_providers() ++ [nil],
+          description:
+            "Set for a GIF from a library (ADR-1070): load it from the provider by external_id"
+        },
+        external_id: %Schema{type: :string, nullable: true}
       }
     }
   end
@@ -163,6 +171,7 @@ defmodule PaleeWeb.Schemas.Media do
       required: [
         :max_items,
         :kinds,
+        :gif_search,
         :max_photos,
         :max_videos,
         :video,
@@ -198,6 +207,22 @@ defmodule PaleeWeb.Schemas.Media do
                 description: "Longest clip, for kinds that play"
               }
             }
+          }
+        },
+        gif_search: %Schema{
+          title: "PostGifSearch",
+          type: :object,
+          nullable: true,
+          description:
+            "The GIF library the browser may search (ADR-1070), or null. GIPHY's terms: the browser calls GIPHY and loads its media itself (never through Palee), shows «Powered by GIPHY» and keeps the rating.",
+          required: [:provider, :api_key, :rating],
+          properties: %{
+            provider: %Schema{type: :string, enum: Palee.Community.post_media_providers()},
+            api_key: %Schema{
+              type: :string,
+              description: "Public by design; GIPHY expects it in the browser"
+            },
+            rating: %Schema{type: :string, description: "Content rating to request"}
           }
         },
         max_photos: %Schema{

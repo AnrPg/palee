@@ -2890,7 +2890,7 @@
     "apiErrorCode_too_many_body_photos": "A snapshot can hold up to four photos. Remove one before adding another.",
     "apiErrorCode_too_many_domains": "A website can have up to 2 domains. Remove one before you add another.",
     "apiErrorCode_too_many_invitation_emails": "You can send to at most 200 addresses at a time. Split the list and send the rest afterwards.",
-    "apiErrorCode_too_many_media": "A post can carry up to ten photos or one video. Remove some before posting.",
+    "apiErrorCode_too_many_media": "A post can carry up to twenty photos, videos and GIFs. Remove some before posting.",
     "apiErrorCode_too_many_rows": "An import can have up to 20,000 rows. Split the file into smaller ones and import them one by one.",
     "apiErrorCode_too_many_screens": "A box can have up to 20 screens. Remove one you no longer use first.",
     "apiErrorCode_too_many_squads": "You already run as many squads as you can. Archive one of your squads before creating a new one.",
@@ -5749,7 +5749,8 @@
     "apiErrorCode_mention_special_not_allowed": "Эту групповую отметку здесь использовать нельзя. Убери её и попробуй снова.",
     "apiErrorCode_mention_all_not_allowed": "Здесь отметить всех может только персонал.",
     "apiErrorCode_mention_all_daily_limit": "Сегодня ты уже достаточно раз отмечал(а) всех. Попробуй завтра.",
-    "quoteOfTheDayTag": "Цитата дня"
+    "quoteOfTheDayTag": "Цитата дня",
+    "apiErrorCode_gif_search_unavailable": "GIF search isn't available on this server, so this GIF can't be posted. Remove it and add a GIF from your phone instead."
   },
   "PrSharing": {
     "gymLabel": "Где ты установил этот PR?",
@@ -8992,7 +8993,15 @@
     "prNotNow": "Не сейчас",
     "gifLabel": "GIF",
     "gifBy": "GIF от {name}",
-    "refusal_tooMany": "До {count} фото, видео и GIF в одной публикации."
+    "refusal_tooMany": "До {count} фото, видео и GIF в одной публикации.",
+    "gifSearch": "Поиск GIF",
+    "gifSearchLabel": "Поиск GIF",
+    "gifSearchPlaceholder": "Поиск GIF, например бёрпи",
+    "gifTrending": "Популярное",
+    "gifResultsFor": "Результаты по запросу «{query}»",
+    "gifSearchEmpty": "GIF не найдены. Попробуйте другое слово.",
+    "gifSearchError": "Поиск GIF не ответил. Попробуйте чуть позже.",
+    "gifUnavailable": "Этот GIF недоступен."
   },
   "Body": {
     "title": "Тело",

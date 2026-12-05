@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   DEFAULT_MEDIA_LIMITS,
   acceptedTypes,
+  admitExternal,
   limitOf,
   maxClipMinutes,
   mediaKindOf,
@@ -89,6 +90,12 @@ describe("composition: up to twenty photos, videos and GIFs in any mix (ADR-1070
     expect(validComposition(["gif"], { ...limits, kinds: [limits.kinds[0]] })).toBe(false);
     expect(roomLeft(["photo", "video"], limits)).toBe(18);
     expect(roomLeft(Array(25).fill("photo"), limits)).toBe(0);
+  });
+
+  it("admits a GIF from GIPHY by the counts alone", () => {
+    expect(admitExternal([], "gif", limits)).toBeNull();
+    expect(admitExternal(Array(20).fill("photo"), "gif", limits)).toBe("tooMany");
+    expect(admitExternal(["gif"], "gif", { ...limits, kinds: [limits.kinds[0]] })).toBeNull();
   });
 
   it("offers every type and the longest clip", () => {

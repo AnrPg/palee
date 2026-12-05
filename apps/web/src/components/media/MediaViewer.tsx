@@ -6,7 +6,7 @@ import { useTranslations } from "next-intl";
 
 import type { PostMedia } from "@/api/media";
 import { ReportButton } from "@/components/community/ReportButton";
-import { InlineVideo, mediaLabel } from "@/components/media/PostMediaView";
+import { PlayableSlide, mediaLabel } from "@/components/media/PostMediaView";
 import { useModalFocusTrap } from "@/hooks/useModalFocusTrap";
 import { buildSrcSet, clampIndex, indexFromScroll, keyIndex } from "@/lib/post-media";
 import { useHideBottomNav } from "@/components/nav/bottom-nav-visibility";
@@ -141,7 +141,7 @@ export function MediaViewer({
             >
               {item.kind !== "image" ? (
                 <div className="h-full w-full">
-                  {position === index ? <InlineVideo item={item} label={label(item, position)} loopOnly={item.kind === "gif"} /> : null}
+                  {position === index ? <PlayableSlide item={item} label={label(item, position)} /> : null}
                 </div>
               ) : (
                 <ZoomableImage

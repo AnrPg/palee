@@ -2890,7 +2890,7 @@
     "apiErrorCode_too_many_body_photos": "A snapshot can hold up to four photos. Remove one before adding another.",
     "apiErrorCode_too_many_domains": "A website can have up to 2 domains. Remove one before you add another.",
     "apiErrorCode_too_many_invitation_emails": "You can send to at most 200 addresses at a time. Split the list and send the rest afterwards.",
-    "apiErrorCode_too_many_media": "A post can carry up to ten photos or one video. Remove some before posting.",
+    "apiErrorCode_too_many_media": "A post can carry up to twenty photos, videos and GIFs. Remove some before posting.",
     "apiErrorCode_too_many_rows": "An import can have up to 20,000 rows. Split the file into smaller ones and import them one by one.",
     "apiErrorCode_too_many_screens": "A box can have up to 20 screens. Remove one you no longer use first.",
     "apiErrorCode_too_many_squads": "You already run as many squads as you can. Archive one of your squads before creating a new one.",
@@ -5749,7 +5749,8 @@
     "apiErrorCode_mention_special_not_allowed": "Cette mention de groupe n'est pas possible ici. Retire-la et réessaie.",
     "apiErrorCode_mention_all_not_allowed": "Ici, seule l'équipe peut mentionner tout le monde.",
     "apiErrorCode_mention_all_daily_limit": "Tu as assez mentionné tout le monde aujourd'hui. Réessaie demain.",
-    "quoteOfTheDayTag": "Citation du jour"
+    "quoteOfTheDayTag": "Citation du jour",
+    "apiErrorCode_gif_search_unavailable": "GIF search isn't available on this server, so this GIF can't be posted. Remove it and add a GIF from your phone instead."
   },
   "PrSharing": {
     "gymLabel": "Où as-tu réalisé ce PR ?",
@@ -8992,7 +8993,15 @@
     "prNotNow": "Pas maintenant",
     "gifLabel": "GIF",
     "gifBy": "GIF de {name}",
-    "refusal_tooMany": "Jusqu'à {count} photos, vidéos et GIF par publication."
+    "refusal_tooMany": "Jusqu'à {count} photos, vidéos et GIF par publication.",
+    "gifSearch": "Chercher des GIF",
+    "gifSearchLabel": "Chercher des GIF",
+    "gifSearchPlaceholder": "Chercher des GIF, ex. burpees",
+    "gifTrending": "Tendances",
+    "gifResultsFor": "Résultats pour « {query} »",
+    "gifSearchEmpty": "Aucun GIF trouvé. Essaie un autre mot.",
+    "gifSearchError": "La recherche de GIF n'a pas répondu. Réessaie dans un instant.",
+    "gifUnavailable": "Ce GIF n'est pas disponible."
   },
   "Body": {
     "title": "Corps",
