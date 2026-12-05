@@ -16250,6 +16250,8 @@
     "debtsQueue": "Долги",
     "keptContact": "Аккаунт удалён · контакт хранится до оплаты",
     "status_former": "Бывший участник бокса",
+    "lineEndsFirst": "Заканчивается {date} · другой пакет до {later}",
+    "lineEndsFirstRenews": "Заканчивается {date} · другой пакет продолжается",
     "linePackageUntil": "Пакет до {date}",
     "lineOwed": "Долг {amount}",
     "lineOwedSince": "Долг {amount} с {date}",

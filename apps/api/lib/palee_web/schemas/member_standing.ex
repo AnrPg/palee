@@ -15,7 +15,10 @@ defmodule PaleeWeb.Schemas.MemberStanding do
       required: [
         :access_until,
         :benefit,
+        :expiring_on,
         :grace_until,
+        :later_renews,
+        :later_until,
         :outstanding_cents,
         :status,
         :unpaid_since
@@ -42,6 +45,22 @@ defmodule PaleeWeb.Schemas.MemberStanding do
           description: "Leaving or former: the last day of the package they kept"
         },
         outstanding_cents: %Schema{type: :integer, minimum: 0},
+        expiring_on: %Schema{
+          type: :string,
+          format: :date,
+          nullable: true,
+          description: "Expiring: the last day of the package that ends first (ANR, 2026-12-05)"
+        },
+        later_until: %Schema{
+          type: :string,
+          format: :date,
+          nullable: true,
+          description: "Expiring: the last day of the member's other packages that last longer"
+        },
+        later_renews: %Schema{
+          type: :boolean,
+          description: "Expiring: one of the member's other packages renews"
+        },
         unpaid_since: %Schema{
           type: :string,
           format: :date,

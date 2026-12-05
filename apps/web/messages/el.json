@@ -16250,6 +16250,8 @@
     "debtsQueue": "Οφειλές",
     "keptContact": "Ο λογαριασμός διαγράφηκε · η επαφή κρατιέται μέχρι να εξοφληθεί",
     "status_former": "Πρώην μέλος box",
+    "lineEndsFirst": "Λήγει {date} · άλλο πακέτο ως {later}",
+    "lineEndsFirstRenews": "Λήγει {date} · άλλο πακέτο συνεχίζει",
     "linePackageUntil": "Πακέτο ως {date}",
     "lineOwed": "Οφειλή {amount}",
     "lineOwedSince": "Οφειλή {amount} από {date}",

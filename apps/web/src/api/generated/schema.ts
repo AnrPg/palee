@@ -28494,9 +28494,21 @@ export interface components {
                 benefit: "grace" | "free_access" | null;
                 /**
                  * Format: date
+                 * @description Expiring: the last day of the package that ends first (ANR, 2026-12-05)
+                 */
+                expiring_on: string | null;
+                /**
+                 * Format: date
                  * @description The last day of the grace the member is in
                  */
                 grace_until: string | null;
+                /** @description Expiring: one of the member's other packages renews */
+                later_renews: boolean;
+                /**
+                 * Format: date
+                 * @description Expiring: the last day of the member's other packages that last longer
+                 */
+                later_until: string | null;
                 outstanding_cents: number;
                 /** @enum {string} */
                 status: "active" | "trial" | "comped" | "unpaid" | "overdue" | "leaving" | "expiring" | "paused" | "expired" | "cancelled" | "former" | "no_package";
@@ -44637,9 +44649,21 @@ export interface components {
             benefit: "grace" | "free_access" | null;
             /**
              * Format: date
+             * @description Expiring: the last day of the package that ends first (ANR, 2026-12-05)
+             */
+            expiring_on: string | null;
+            /**
+             * Format: date
              * @description The last day of the grace the member is in
              */
             grace_until: string | null;
+            /** @description Expiring: one of the member's other packages renews */
+            later_renews: boolean;
+            /**
+             * Format: date
+             * @description Expiring: the last day of the member's other packages that last longer
+             */
+            later_until: string | null;
             outstanding_cents: number;
             /** @enum {string} */
             status: "active" | "trial" | "comped" | "unpaid" | "overdue" | "leaving" | "expiring" | "paused" | "expired" | "cancelled" | "former" | "no_package";
@@ -45005,9 +45029,21 @@ export interface components {
                     benefit: "grace" | "free_access" | null;
                     /**
                      * Format: date
+                     * @description Expiring: the last day of the package that ends first (ANR, 2026-12-05)
+                     */
+                    expiring_on: string | null;
+                    /**
+                     * Format: date
                      * @description The last day of the grace the member is in
                      */
                     grace_until: string | null;
+                    /** @description Expiring: one of the member's other packages renews */
+                    later_renews: boolean;
+                    /**
+                     * Format: date
+                     * @description Expiring: the last day of the member's other packages that last longer
+                     */
+                    later_until: string | null;
                     outstanding_cents: number;
                     /** @enum {string} */
                     status: "active" | "trial" | "comped" | "unpaid" | "overdue" | "leaving" | "expiring" | "paused" | "expired" | "cancelled" | "former" | "no_package";
@@ -48411,7 +48447,10 @@ export interface components {
                 standing?: {
                     access_until?: string | null;
                     benefit?: string | null;
+                    expiring_on?: string | null;
                     grace_until?: string | null;
+                    later_renews?: boolean;
+                    later_until?: string | null;
                     outstanding_cents?: number;
                     status?: string | null;
                     unpaid_since?: string | null;
@@ -74616,9 +74655,21 @@ export interface operations {
                                 benefit: "grace" | "free_access" | null;
                                 /**
                                  * Format: date
+                                 * @description Expiring: the last day of the package that ends first (ANR, 2026-12-05)
+                                 */
+                                expiring_on: string | null;
+                                /**
+                                 * Format: date
                                  * @description The last day of the grace the member is in
                                  */
                                 grace_until: string | null;
+                                /** @description Expiring: one of the member's other packages renews */
+                                later_renews: boolean;
+                                /**
+                                 * Format: date
+                                 * @description Expiring: the last day of the member's other packages that last longer
+                                 */
+                                later_until: string | null;
                                 outstanding_cents: number;
                                 /** @enum {string} */
                                 status: "active" | "trial" | "comped" | "unpaid" | "overdue" | "leaving" | "expiring" | "paused" | "expired" | "cancelled" | "former" | "no_package";
@@ -114642,9 +114693,21 @@ export interface operations {
                             benefit: "grace" | "free_access" | null;
                             /**
                              * Format: date
+                             * @description Expiring: the last day of the package that ends first (ANR, 2026-12-05)
+                             */
+                            expiring_on: string | null;
+                            /**
+                             * Format: date
                              * @description The last day of the grace the member is in
                              */
                             grace_until: string | null;
+                            /** @description Expiring: one of the member's other packages renews */
+                            later_renews: boolean;
+                            /**
+                             * Format: date
+                             * @description Expiring: the last day of the member's other packages that last longer
+                             */
+                            later_until: string | null;
                             outstanding_cents: number;
                             /** @enum {string} */
                             status: "active" | "trial" | "comped" | "unpaid" | "overdue" | "leaving" | "expiring" | "paused" | "expired" | "cancelled" | "former" | "no_package";
@@ -141467,7 +141530,10 @@ export interface operations {
                             standing?: {
                                 access_until?: string | null;
                                 benefit?: string | null;
+                                expiring_on?: string | null;
                                 grace_until?: string | null;
+                                later_renews?: boolean;
+                                later_until?: string | null;
                                 outstanding_cents?: number;
                                 status?: string | null;
                                 unpaid_since?: string | null;
@@ -141760,9 +141826,21 @@ export interface operations {
                                 benefit: "grace" | "free_access" | null;
                                 /**
                                  * Format: date
+                                 * @description Expiring: the last day of the package that ends first (ANR, 2026-12-05)
+                                 */
+                                expiring_on: string | null;
+                                /**
+                                 * Format: date
                                  * @description The last day of the grace the member is in
                                  */
                                 grace_until: string | null;
+                                /** @description Expiring: one of the member's other packages renews */
+                                later_renews: boolean;
+                                /**
+                                 * Format: date
+                                 * @description Expiring: the last day of the member's other packages that last longer
+                                 */
+                                later_until: string | null;
                                 outstanding_cents: number;
                                 /** @enum {string} */
                                 status: "active" | "trial" | "comped" | "unpaid" | "overdue" | "leaving" | "expiring" | "paused" | "expired" | "cancelled" | "former" | "no_package";

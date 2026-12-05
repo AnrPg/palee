@@ -14,6 +14,11 @@ defmodule Palee.Finance.Membership do
     field :status, :string, default: "trial"
     # ADR-274: the status staff see, worked out from subscriptions and charges.
     field :status_shown, :string
+    # ANR (2026-12-05): while «Λήγει σύντομα», the last day of the package
+    # that ends first, and how long the member's other packages last.
+    field :expiring_on, :date
+    field :expiring_later_until, :date
+    field :expiring_later_renews, :boolean, default: false
     field :signup_source, :string, default: "admin_created"
     field :starts_on, :date
     field :expires_on, :date

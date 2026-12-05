@@ -13,9 +13,17 @@ export type Standing = {
   unpaid_since: string | null;
   /** ADR-612: the grace or free access the box gave; its last day is `grace_until`. */
   benefit?: "grace" | "free_access" | null;
+  /** Expiring: the last day of the package that ends first (ANR, 2026-12-05). */
+  expiring_on?: string | null;
+  /** Expiring: the last day of the member's other packages that last longer. */
+  later_until?: string | null;
+  /** Expiring: one of the member's other packages renews. */
+  later_renews?: boolean;
 };
 
 export type StandingPart =
+  | { key: "lineEndsFirst"; date: string; later: string }
+  | { key: "lineEndsFirstRenews"; date: string }
   | { key: "linePackageUntil"; date: string }
   | { key: "lineOwed"; cents: number }
   | { key: "lineOwedSince"; cents: number; date: string }
@@ -39,6 +47,13 @@ export function daysBetween(from: string, to: string) {
 export function standingParts(standing: Standing | null | undefined, today: string): StandingPart[] {
   if (!standing) return [];
   const parts: StandingPart[] = [];
+  // ANR (2026-12-05): «Λήγει σύντομα» follows the package that ends first;
+  // the line says the member holds others that last longer.
+  const endsOn = standing.expiring_on?.slice(0, 10);
+  if (standing.status === "expiring" && endsOn) {
+    if (standing.later_renews) parts.push({ key: "lineEndsFirstRenews", date: endsOn });
+    else if (standing.later_until) parts.push({ key: "lineEndsFirst", date: endsOn, later: standing.later_until.slice(0, 10) });
+  }
   const access = standing.access_until?.slice(0, 10);
   if ((standing.status === "leaving" || standing.status === "former") && access && access >= today) {
     parts.push({ key: "linePackageUntil", date: access });

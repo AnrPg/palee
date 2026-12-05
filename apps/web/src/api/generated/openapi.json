@@ -18589,8 +18589,24 @@
                 "nullable": true,
                 "type": "string"
               },
+              "expiring_on": {
+                "description": "Expiring: the last day of the package that ends first (ANR, 2026-12-05)",
+                "format": "date",
+                "nullable": true,
+                "type": "string"
+              },
               "grace_until": {
                 "description": "The last day of the grace the member is in",
+                "format": "date",
+                "nullable": true,
+                "type": "string"
+              },
+              "later_renews": {
+                "description": "Expiring: one of the member's other packages renews",
+                "type": "boolean"
+              },
+              "later_until": {
+                "description": "Expiring: the last day of the member's other packages that last longer",
                 "format": "date",
                 "nullable": true,
                 "type": "string"
@@ -18626,7 +18642,10 @@
             "required": [
               "access_until",
               "benefit",
+              "expiring_on",
               "grace_until",
+              "later_renews",
+              "later_until",
               "outstanding_cents",
               "status",
               "unpaid_since"
@@ -70984,8 +71003,24 @@
             "nullable": true,
             "type": "string"
           },
+          "expiring_on": {
+            "description": "Expiring: the last day of the package that ends first (ANR, 2026-12-05)",
+            "format": "date",
+            "nullable": true,
+            "type": "string"
+          },
           "grace_until": {
             "description": "The last day of the grace the member is in",
+            "format": "date",
+            "nullable": true,
+            "type": "string"
+          },
+          "later_renews": {
+            "description": "Expiring: one of the member's other packages renews",
+            "type": "boolean"
+          },
+          "later_until": {
+            "description": "Expiring: the last day of the member's other packages that last longer",
             "format": "date",
             "nullable": true,
             "type": "string"
@@ -71021,7 +71056,10 @@
         "required": [
           "access_until",
           "benefit",
+          "expiring_on",
           "grace_until",
+          "later_renews",
+          "later_until",
           "outstanding_cents",
           "status",
           "unpaid_since"
@@ -72128,8 +72166,24 @@
                       "nullable": true,
                       "type": "string"
                     },
+                    "expiring_on": {
+                      "description": "Expiring: the last day of the package that ends first (ANR, 2026-12-05)",
+                      "format": "date",
+                      "nullable": true,
+                      "type": "string"
+                    },
                     "grace_until": {
                       "description": "The last day of the grace the member is in",
+                      "format": "date",
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "later_renews": {
+                      "description": "Expiring: one of the member's other packages renews",
+                      "type": "boolean"
+                    },
+                    "later_until": {
+                      "description": "Expiring: the last day of the member's other packages that last longer",
                       "format": "date",
                       "nullable": true,
                       "type": "string"
@@ -72165,7 +72219,10 @@
                   "required": [
                     "access_until",
                     "benefit",
+                    "expiring_on",
                     "grace_until",
+                    "later_renews",
+                    "later_until",
                     "outstanding_cents",
                     "status",
                     "unpaid_since"
@@ -83801,7 +83858,18 @@
                     "nullable": true,
                     "type": "string"
                   },
+                  "expiring_on": {
+                    "nullable": true,
+                    "type": "string"
+                  },
                   "grace_until": {
+                    "nullable": true,
+                    "type": "string"
+                  },
+                  "later_renews": {
+                    "type": "boolean"
+                  },
+                  "later_until": {
                     "nullable": true,
                     "type": "string"
                   },
@@ -163688,8 +163756,24 @@
                                 "nullable": true,
                                 "type": "string"
                               },
+                              "expiring_on": {
+                                "description": "Expiring: the last day of the package that ends first (ANR, 2026-12-05)",
+                                "format": "date",
+                                "nullable": true,
+                                "type": "string"
+                              },
                               "grace_until": {
                                 "description": "The last day of the grace the member is in",
+                                "format": "date",
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "later_renews": {
+                                "description": "Expiring: one of the member's other packages renews",
+                                "type": "boolean"
+                              },
+                              "later_until": {
+                                "description": "Expiring: the last day of the member's other packages that last longer",
                                 "format": "date",
                                 "nullable": true,
                                 "type": "string"
@@ -163725,7 +163809,10 @@
                             "required": [
                               "access_until",
                               "benefit",
+                              "expiring_on",
                               "grace_until",
+                              "later_renews",
+                              "later_until",
                               "outstanding_cents",
                               "status",
                               "unpaid_since"
@@ -270415,8 +270502,24 @@
                           "nullable": true,
                           "type": "string"
                         },
+                        "expiring_on": {
+                          "description": "Expiring: the last day of the package that ends first (ANR, 2026-12-05)",
+                          "format": "date",
+                          "nullable": true,
+                          "type": "string"
+                        },
                         "grace_until": {
                           "description": "The last day of the grace the member is in",
+                          "format": "date",
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "later_renews": {
+                          "description": "Expiring: one of the member's other packages renews",
+                          "type": "boolean"
+                        },
+                        "later_until": {
+                          "description": "Expiring: the last day of the member's other packages that last longer",
                           "format": "date",
                           "nullable": true,
                           "type": "string"
@@ -270452,7 +270555,10 @@
                       "required": [
                         "access_until",
                         "benefit",
+                        "expiring_on",
                         "grace_until",
+                        "later_renews",
+                        "later_until",
                         "outstanding_cents",
                         "status",
                         "unpaid_since"
@@ -347841,7 +347947,18 @@
                               "nullable": true,
                               "type": "string"
                             },
+                            "expiring_on": {
+                              "nullable": true,
+                              "type": "string"
+                            },
                             "grace_until": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "later_renews": {
+                              "type": "boolean"
+                            },
+                            "later_until": {
                               "nullable": true,
                               "type": "string"
                             },
@@ -348519,8 +348636,24 @@
                               "nullable": true,
                               "type": "string"
                             },
+                            "expiring_on": {
+                              "description": "Expiring: the last day of the package that ends first (ANR, 2026-12-05)",
+                              "format": "date",
+                              "nullable": true,
+                              "type": "string"
+                            },
                             "grace_until": {
                               "description": "The last day of the grace the member is in",
+                              "format": "date",
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "later_renews": {
+                              "description": "Expiring: one of the member's other packages renews",
+                              "type": "boolean"
+                            },
+                            "later_until": {
+                              "description": "Expiring: the last day of the member's other packages that last longer",
                               "format": "date",
                               "nullable": true,
                               "type": "string"
@@ -348556,7 +348689,10 @@
                           "required": [
                             "access_until",
                             "benefit",
+                            "expiring_on",
                             "grace_until",
+                            "later_renews",
+                            "later_until",
                             "outstanding_cents",
                             "status",
                             "unpaid_since"

@@ -16250,6 +16250,8 @@
     "debtsQueue": "חובות",
     "keptContact": "החשבון נמחק · פרטי הקשר נשמרים עד התשלום",
     "status_former": "חבר בוקס לשעבר",
+    "lineEndsFirst": "מסתיים ב־{date} · חבילה נוספת עד {later}",
+    "lineEndsFirstRenews": "מסתיים ב־{date} · חבילה נוספת ממשיכה",
     "linePackageUntil": "חבילה עד {date}",
     "lineOwed": "חוב {amount}",
     "lineOwedSince": "חוב {amount} מאז {date}",

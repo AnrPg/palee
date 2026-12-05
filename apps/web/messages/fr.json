@@ -16250,6 +16250,8 @@
     "debtsQueue": "Dettes",
     "keptContact": "Compte supprimé · contact conservé jusqu'au paiement",
     "status_former": "Ancien membre de la box",
+    "lineEndsFirst": "Se termine le {date} · autre forfait jusqu'au {later}",
+    "lineEndsFirstRenews": "Se termine le {date} · un autre forfait continue",
     "linePackageUntil": "Forfait jusqu'au {date}",
     "lineOwed": "Dû {amount}",
     "lineOwedSince": "Dû {amount} depuis le {date}",

@@ -16250,6 +16250,8 @@
     "debtsQueue": "Debiti",
     "keptContact": "Account eliminato · contatto conservato fino al pagamento",
     "status_former": "Ex membro del box",
+    "lineEndsFirst": "Scade il {date} · altro pacchetto fino al {later}",
+    "lineEndsFirstRenews": "Scade il {date} · un altro pacchetto continua",
     "linePackageUntil": "Pacchetto fino al {date}",
     "lineOwed": "Da pagare {amount}",
     "lineOwedSince": "Da pagare {amount} dal {date}",

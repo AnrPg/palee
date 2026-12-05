@@ -6569,6 +6569,8 @@ defmodule Palee.Infrastructure.Finance.EctoFinanceStore do
             override -> {MemberStatus.lifecycle_of_override(override.value), override.value}
           end
 
+        ending = if shown == "expiring", do: computed.ending
+
         # Access reads the stored status: the one kept is the one it follows.
         entitlement =
           if status == computed.lifecycle,
@@ -6583,7 +6585,13 @@ defmodule Palee.Infrastructure.Finance.EctoFinanceStore do
           entitlement_grace_until: grace_until(entitlement),
           entitlement_updated_at: utc_now()
         })
-        |> Ecto.Changeset.change(status: status, status_shown: shown)
+        |> Ecto.Changeset.change(
+          status: status,
+          status_shown: shown,
+          expiring_on: ending && ending.on,
+          expiring_later_until: ending && ending.later_until,
+          expiring_later_renews: (ending && ending.later_renews) == true
+        )
         |> Repo.update()
 
         follow_relation_basis(membership)
@@ -7893,6 +7901,9 @@ defmodule Palee.Infrastructure.Finance.EctoFinanceStore do
       # ADR-274: what staff see (falls back to the stored status until the
       # first refresh after the upgrade).
       status_shown: membership.status_shown || membership.status,
+      expiring_on: membership.expiring_on,
+      expiring_later_until: membership.expiring_later_until,
+      expiring_later_renews: membership.expiring_later_renews,
       signup_source: membership.signup_source,
       starts_on: membership.starts_on,
       expires_on: membership.expires_on,

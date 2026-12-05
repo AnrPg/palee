@@ -16250,6 +16250,8 @@
     "debtsQueue": "Задължения",
     "keptContact": "Профилът е изтрит · контактът се пази до плащането",
     "status_former": "Бивш член на залата",
+    "lineEndsFirst": "Изтича на {date} · друг пакет до {later}",
+    "lineEndsFirstRenews": "Изтича на {date} · друг пакет продължава",
     "linePackageUntil": "Пакет до {date}",
     "lineOwed": "Дължи {amount}",
     "lineOwedSince": "Дължи {amount} от {date}",

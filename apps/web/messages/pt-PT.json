@@ -16250,6 +16250,8 @@
     "debtsQueue": "Dívidas",
     "keptContact": "Conta eliminada · contacto guardado até ao pagamento",
     "status_former": "Ex-membro da box",
+    "lineEndsFirst": "Termina a {date} · outro pacote até {later}",
+    "lineEndsFirstRenews": "Termina a {date} · outro pacote continua",
     "linePackageUntil": "Pacote até {date}",
     "lineOwed": "Em dívida {amount}",
     "lineOwedSince": "Em dívida {amount} desde {date}",

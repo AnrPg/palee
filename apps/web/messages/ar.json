@@ -16250,6 +16250,8 @@
     "debtsQueue": "الديون",
     "keptContact": "تم حذف الحساب · تُحفظ بيانات التواصل حتى يُدفع المبلغ",
     "status_former": "عضو سابق في الصالة",
+    "lineEndsFirst": "ينتهي في {date} · باقة أخرى حتى {later}",
+    "lineEndsFirstRenews": "ينتهي في {date} · باقة أخرى مستمرة",
     "linePackageUntil": "الباقة حتى {date}",
     "lineOwed": "مستحق {amount}",
     "lineOwedSince": "مستحق {amount} منذ {date}",

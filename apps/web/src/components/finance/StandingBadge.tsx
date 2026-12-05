@@ -35,6 +35,10 @@ export function StandingLine({ standing, currency = "EUR", className = "" }: { s
 
   const text = (part: StandingPart) => {
     switch (part.key) {
+      case "lineEndsFirst":
+        return t("lineEndsFirst", { date: formatDate(locale, part.date), later: formatDate(locale, part.later) });
+      case "lineEndsFirstRenews":
+        return t("lineEndsFirstRenews", { date: formatDate(locale, part.date) });
       case "linePackageUntil":
         return t("linePackageUntil", { date: formatDate(locale, part.date) });
       case "lineOwed":

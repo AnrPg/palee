@@ -45,4 +45,16 @@ describe("standingParts (ADR-595)", () => {
   it("counts days across a month end", () => {
     expect(daysBetween("2026-11-29", "2026-12-02")).toBe(3);
   });
+
+  it("says the first package ends while others last longer or renew (ANR, 2026-12-05)", () => {
+    const expiring = { ...base, status: "expiring", expiring_on: "2026-11-12" };
+    expect(standingParts({ ...expiring, later_until: "2026-11-28" }, today)).toEqual([
+      { key: "lineEndsFirst", date: "2026-11-12", later: "2026-11-28" },
+    ]);
+    expect(standingParts({ ...expiring, later_renews: true }, today)).toEqual([{ key: "lineEndsFirstRenews", date: "2026-11-12" }]);
+    // One package only: the badge says it all.
+    expect(standingParts(expiring, today)).toEqual([]);
+    // Not expiring: nothing, whatever the dates.
+    expect(standingParts({ ...expiring, status: "active", later_until: "2026-11-28" }, today)).toEqual([]);
+  });
 });

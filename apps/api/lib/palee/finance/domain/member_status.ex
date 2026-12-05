@@ -94,7 +94,7 @@ defmodule Palee.Finance.Domain.MemberStatus do
         current.status == "paused" or Map.get(facts, :frozen?, false) -> "paused"
         blocked_for_money?(facts) -> "overdue"
         match?(%Date{}, Map.get(facts, :unpaid_due_on)) -> "unpaid"
-        expiring?(held, today) -> "expiring"
+        expiring?(subscriptions, today) -> "expiring"
         true -> base
       end
 
@@ -103,7 +103,7 @@ defmodule Palee.Finance.Domain.MemberStatus do
         do: "expired",
         else: lifecycle(status, base, current, subscriptions, facts, today)
 
-    %{status: status, lifecycle: lifecycle}
+    %{status: status, lifecycle: lifecycle, ending: ending(status, subscriptions, today)}
   end
 
   defp removed?(subscription), do: match?(%Date{}, Map.get(subscription, :removed_on))
@@ -140,7 +140,12 @@ defmodule Palee.Finance.Domain.MemberStatus do
       access_until:
         if(status in ["leaving", "former"], do: Map.get(membership, :leaving_on), else: nil),
       outstanding_cents: max(outstanding_cents || 0, 0),
-      unpaid_since: unpaid_since
+      unpaid_since: unpaid_since,
+      # ANR (2026-12-05): with several packages, the first one's last day
+      # and how long the others last (or that one renews).
+      expiring_on: if(status == "expiring", do: Map.get(membership, :expiring_on)),
+      later_until: if(status == "expiring", do: Map.get(membership, :expiring_later_until)),
+      later_renews: status == "expiring" and Map.get(membership, :expiring_later_renews) == true
     }
   end
 
@@ -258,69 +263,50 @@ defmodule Palee.Finance.Domain.MemberStatus do
     match?(%{status: "blocked", source: "overdue_invoice"}, Map.get(facts, :entitlement))
   end
 
-  # «Λήγει σύντομα» looks at the day the member's packages stop covering
-  # them, not at one package: a member who holds two packages, or who bought
-  # the next one already, is not running out when the newest one ends soon.
-  defp expiring?(held, today) do
-    case covered_until(held, today) do
-      %Date{} = ends -> ExpiryWindow.expiring?(ends, today)
-      _open_or_none -> false
+  # «Λήγει σύντομα» when any package the member holds today ends within the
+  # window: with several, the one that ends first decides (ANR, 2026-12-05).
+  defp expiring?(subscriptions, today), do: ending_soon(subscriptions, today) != []
+
+  defp running_today(subscriptions, today),
+    do: Enum.filter(subscriptions, &(&1.status in ["active", "paused"] and running?(&1, today)))
+
+  defp ending_soon(subscriptions, today) do
+    subscriptions
+    |> running_today(today)
+    |> Enum.filter(fn subscription ->
+      case last_day(subscription) do
+        %Date{} = ends -> ExpiryWindow.expiring?(ends, today)
+        nil -> false
+      end
+    end)
+  end
+
+  # ANR (2026-12-05): «Λήγει σύντομα» says when the first package ends and,
+  # when the member holds others that last longer, until when they do (or
+  # that one renews). Nil unless a package is what ends soon.
+  defp ending("expiring", subscriptions, today) do
+    case ending_soon(subscriptions, today) do
+      [] ->
+        nil
+
+      soon ->
+        first = soon |> Enum.map(&last_day/1) |> Enum.min(Date)
+
+        later =
+          subscriptions
+          |> running_today(today)
+          |> Enum.map(&last_day/1)
+          |> Enum.reject(&(match?(%Date{}, &1) and Date.compare(&1, first) != :gt))
+
+        %{
+          on: first,
+          later_until: if(later != [] and nil not in later, do: Enum.max(later, Date)),
+          later_renews: nil in later
+        }
     end
   end
 
-  # The last day the packages a member holds cover without a gap from
-  # `today` on: running ones and those already bought that start by the day
-  # after the cover ends. `:open` when one of them renews (no end), nil when
-  # none covers today.
-  defp covered_until(subscriptions, %Date{} = today) do
-    held =
-      subscriptions
-      |> Enum.reject(&removed?/1)
-      |> Enum.filter(&(&1.status in ["active", "paused"]))
-
-    case Enum.filter(held, &(started?(&1, today) and running?(&1, today))) do
-      [] -> nil
-      running -> extend_cover(cover_end(running), held)
-    end
-  end
-
-  defp extend_cover(:open, _held), do: :open
-
-  defp extend_cover(%Date{} = until, held) do
-    next_day = Date.add(until, 1)
-
-    following =
-      Enum.filter(held, fn subscription ->
-        starts_by?(subscription, next_day) and
-          case last_day(subscription) do
-            %Date{} = ends -> Date.compare(ends, until) == :gt
-            nil -> true
-          end
-      end)
-
-    case following do
-      [] -> until
-      _next -> following |> cover_end() |> later(until) |> extend_cover(held)
-    end
-  end
-
-  defp starts_by?(subscription, %Date{} = day) do
-    case subscription.starts_on do
-      %Date{} = starts_on -> Date.compare(starts_on, day) != :gt
-      _none -> true
-    end
-  end
-
-  defp cover_end(subscriptions) do
-    days = Enum.map(subscriptions, &last_day/1)
-
-    if Enum.any?(days, &is_nil/1),
-      do: :open,
-      else: Enum.max(days, Date)
-  end
-
-  defp later(:open, _until), do: :open
-  defp later(%Date{} = a, %Date{} = b), do: if(Date.compare(a, b) == :gt, do: a, else: b)
+  defp ending(_status, _subscriptions, _today), do: nil
 
   # A subscription that renews never "expires soon"; one with an end, or
   # whose renewal is off, ends on its last day.

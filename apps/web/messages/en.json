@@ -16250,6 +16250,8 @@
     "debtsQueue": "Debts",
     "keptContact": "Account deleted · contact kept until this is paid",
     "status_former": "Former box member",
+    "lineEndsFirst": "Ends {date} · another package until {later}",
+    "lineEndsFirstRenews": "Ends {date} · another package continues",
     "linePackageUntil": "Package until {date}",
     "lineOwed": "Owed {amount}",
     "lineOwedSince": "Owed {amount} since {date}",

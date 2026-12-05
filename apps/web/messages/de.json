@@ -16250,6 +16250,8 @@
     "debtsQueue": "Offene Beträge",
     "keptContact": "Konto gelöscht · Kontakt bleibt bis zur Zahlung gespeichert",
     "status_former": "Ehemaliges Box-Mitglied",
+    "lineEndsFirst": "Endet am {date} · weiteres Paket bis {later}",
+    "lineEndsFirstRenews": "Endet am {date} · weiteres Paket läuft weiter",
     "linePackageUntil": "Paket bis {date}",
     "lineOwed": "Offen {amount}",
     "lineOwedSince": "Offen {amount} seit {date}",

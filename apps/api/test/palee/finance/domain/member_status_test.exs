@@ -132,30 +132,50 @@ defmodule Palee.Finance.Domain.MemberStatusTest do
              derive(%{subscriptions: [subscription(%{renews?: false})]})
   end
 
-  test "ending soon looks at when all held packages stop, not at the newest one" do
-    # The newest package ends in 3 days, an older one still runs 19 more days.
-    older = subscription(%{starts_on: ~D[2026-10-01], ends_on: ~D[2026-11-17]})
-    newer = subscription(%{starts_on: ~D[2026-10-20], ends_on: ~D[2026-11-01]})
-    assert %{status: "active", lifecycle: "active"} = derive(%{subscriptions: [older, newer]})
+  test "ending soon with several packages: the one that ends first decides" do
+    # The older package ends in 3 days, the newest still runs 19 more days.
+    older = subscription(%{starts_on: ~D[2026-10-01], ends_on: ~D[2026-11-01]})
+    newer = subscription(%{starts_on: ~D[2026-10-20], ends_on: ~D[2026-11-17]})
+    assert %{status: "expiring", lifecycle: "expiring"} = derive(%{subscriptions: [older, newer]})
 
-    # A package that renews keeps the member covered.
-    assert %{status: "active"} = derive(%{subscriptions: [subscription(), newer]})
+    # The same the other way round.
+    assert %{status: "expiring"} =
+             derive(%{
+               subscriptions: [
+                 %{older | ends_on: ~D[2026-11-17]},
+                 %{newer | ends_on: ~D[2026-11-01]}
+               ]
+             })
 
-    # The next package, already bought, starts the day after: no gap.
-    ending = subscription(%{ends_on: ~D[2026-11-01]})
-    next = subscription(%{starts_on: ~D[2026-11-02], ends_on: ~D[2026-12-01]})
-    assert %{status: "active"} = derive(%{subscriptions: [ending, next]})
+    # Both far off: active.
+    assert %{status: "active"} =
+             derive(%{subscriptions: [%{older | ends_on: ~D[2026-11-17]}, newer]})
 
-    # A gap before the next package: the current one is still ending soon.
-    later = subscription(%{starts_on: ~D[2026-11-10], ends_on: ~D[2026-12-10]})
-    assert %{status: "expiring"} = derive(%{subscriptions: [ending, later]})
+    # A removed or cancelled package does not count.
+    assert %{status: "active"} =
+             derive(%{subscriptions: [Map.put(older, :removed_on, @today), newer]})
 
-    # A removed or cancelled next package does not count.
-    removed = Map.put(next, :removed_on, @today)
-    assert %{status: "expiring"} = derive(%{subscriptions: [ending, removed]})
+    assert %{status: "active"} =
+             derive(%{subscriptions: [%{older | status: "cancelled"}, newer]})
+  end
 
-    cancelled = %{next | status: "cancelled"}
-    assert %{status: "expiring"} = derive(%{subscriptions: [ending, cancelled]})
+  test "ending soon says when the first package ends and how long the others last" do
+    first = subscription(%{starts_on: ~D[2026-10-01], ends_on: ~D[2026-11-01]})
+    longer = subscription(%{starts_on: ~D[2026-10-20], ends_on: ~D[2026-11-17]})
+
+    assert %{ending: %{on: ~D[2026-11-01], later_until: ~D[2026-11-17], later_renews: false}} =
+             derive(%{subscriptions: [first, longer]})
+
+    # Another package that renews.
+    assert %{ending: %{on: ~D[2026-11-01], later_until: nil, later_renews: true}} =
+             derive(%{subscriptions: [first, subscription()]})
+
+    # One package only: nothing later.
+    assert %{ending: %{on: ~D[2026-11-01], later_until: nil, later_renews: false}} =
+             derive(%{subscriptions: [first]})
+
+    # Not ending soon: no detail.
+    assert %{status: "active", ending: nil} = derive(%{subscriptions: [longer]})
   end
 
   test "no running subscription: ended, keeping access through the grace days" do

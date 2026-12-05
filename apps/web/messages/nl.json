@@ -16250,6 +16250,8 @@
     "debtsQueue": "Schulden",
     "keptContact": "Account verwijderd · contact bewaard tot dit betaald is",
     "status_former": "Voormalig boxlid",
+    "lineEndsFirst": "Eindigt {date} · ander pakket tot {later}",
+    "lineEndsFirstRenews": "Eindigt {date} · ander pakket loopt door",
     "linePackageUntil": "Pakket tot {date}",
     "lineOwed": "Openstaand {amount}",
     "lineOwedSince": "Openstaand {amount} sinds {date}",

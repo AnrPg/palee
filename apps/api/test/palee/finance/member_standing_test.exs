@@ -239,6 +239,43 @@ defmodule Palee.Finance.MemberStandingTest do
     assert [%{ends_on: nil}] = profile(user).package_subscriptions
   end
 
+  test "«Λήγει σύντομα» follows the package that ends first and says the others last longer",
+       %{user: user, membership: membership} do
+    # Free packages, so nothing owed comes before «Λήγει σύντομα».
+    {:ok, package} =
+      Finance.create_package(%{
+        name: "Free #{System.unique_integer([:positive])}",
+        package_type: "membership",
+        base_price_cents: 0
+      })
+
+    {:ok, first} = Finance.assign_package(membership.id, package.id, %{})
+    {:ok, second} = Finance.assign_package(membership.id, package.id, %{})
+    soon = Date.add(gym_today(), 3)
+    later = Date.add(gym_today(), 19)
+
+    for {subscription, last_day} <- [{first, soon}, {second, later}] do
+      assert {:ok, _} =
+               Finance.set_value_override(user.id, "ends_on", %{
+                 value: Date.to_iso8601(last_day),
+                 subscription_id: subscription.id
+               })
+    end
+
+    assert %{status: "expiring", expiring_on: ^soon, later_until: ^later, later_renews: false} =
+             profile(user).standing
+
+    # The first package moves past the window: active, no detail.
+    assert {:ok, _} =
+             Finance.set_value_override(user.id, "ends_on", %{
+               value: Date.to_iso8601(Date.add(gym_today(), 30)),
+               subscription_id: first.id
+             })
+
+    assert %{status: "comped", expiring_on: nil, later_until: nil, later_renews: false} =
+             profile(user).standing
+  end
+
   test "«Οφειλές» lists one row per person with what they owe and since when",
        %{user: user, membership: membership, package: package} do
     {:ok, _subscription} = Finance.assign_package(membership.id, package.id, %{})
