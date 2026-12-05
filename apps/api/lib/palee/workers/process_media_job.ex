@@ -1,6 +1,8 @@
 defmodule Palee.Workers.ProcessMediaJob do
   @moduledoc """
-  ADR-157: processes a post photo or video in its owner's session. Retried
+  ADR-157: processes a post photo, video or GIF in its owner's session. A
+  ten-minute video (ADR-1070) may take a while: the job's timeout follows
+  the longest transcode `MediaPolicy` allows. Retried
   when storage is briefly unavailable; the last attempt rejects the upload.
   """
 
@@ -24,5 +26,5 @@ defmodule Palee.Workers.ProcessMediaJob do
   end
 
   @impl Oban.Worker
-  def timeout(_job), do: :timer.minutes(10)
+  def timeout(_job), do: Palee.Media.max_processing_ms()
 end

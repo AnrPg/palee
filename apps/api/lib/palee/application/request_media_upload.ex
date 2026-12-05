@@ -5,7 +5,7 @@ defmodule Palee.Application.RequestMediaUpload do
   `CompleteMediaUpload` with the returned `media_id`. Who may upload which
   purpose is decided by the caller's use case (`authorize` below).
 
-  ADR-157: anyone signed in uploads photos and videos for their posts, one
+  ADR-157: anyone signed in uploads photos, videos and GIFs (ADR-1070) for their posts, one
   upload per file, as soon as it is picked. They are the person's own media
   (their account scope), so the compose may still change its destination.
   A quota guard caps open uploads and stored bytes per person, and a video
@@ -54,18 +54,28 @@ defmodule Palee.Application.RequestMediaUpload do
     end
   end
 
-  defp guard(context, "post_video", now) do
-    if MediaTools.video_available?(),
-      do: guard(context, "post_photo", now),
-      else: {:error, :video_unavailable}
+  # A video or GIF needs the transcoder; every upload a person owns (posts,
+  # body and meal photos) counts against their quota.
+  defp guard(context, purpose, now) do
+    cond do
+      purpose not in Media.purposes() ->
+        :ok
+
+      Media.transcoded?(purpose) and not MediaTools.video_available?() ->
+        {:error, :video_unavailable}
+
+      Media.scope(purpose) == :account ->
+        quota(context, now)
+
+      true ->
+        :ok
+    end
   end
 
-  defp guard(context, purpose, now) when purpose in ["post_photo", "body_photo", "meal_photo"] do
+  defp quota(context, now) do
     since = DateTime.add(now, -Media.orphan_after_seconds())
     context |> Media.usage(:account, since) |> Media.check_quota()
   end
-
-  defp guard(_context, _purpose, _now), do: :ok
 
   # Box photos speak for the gym: staff who manage its settings.
   defp authorize(context, "box_photo") do
@@ -107,14 +117,13 @@ defmodule Palee.Application.RequestMediaUpload do
   defp authorize(context, "machine_photo"),
     do: any_right(context, [:manage_inventory, :report_inventory])
 
-  defp authorize(%{user_id: user_id}, purpose)
-       when purpose in ["post_photo", "post_video"] and is_binary(user_id),
-       do: :ok
-
-  defp authorize(_context, purpose) do
-    if purpose in Media.purposes(),
-      do: {:error, :forbidden},
-      else: {:error, :invalid_media_purpose}
+  # ADR-157, ADR-1070: anyone signed in uploads media for their own posts.
+  defp authorize(context, purpose) do
+    cond do
+      purpose not in Media.purposes() -> {:error, :invalid_media_purpose}
+      purpose in Media.post_purposes() and is_binary(Map.get(context, :user_id)) -> :ok
+      true -> {:error, :forbidden}
+    end
   end
 
   defp any_right(context, capabilities) do

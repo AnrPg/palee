@@ -60,7 +60,7 @@ defmodule Palee.Community.Post do
     |> validate_inclusion(:attachment_type, @attachment_types)
     |> validate_length(:body, max: 5_000)
     |> validate_length(:client_operation_id, max: 120)
-    |> validate_length(:media, max: PostMediaPolicy.max_images())
+    |> validate_length(:media, max: PostMediaPolicy.max_items())
     |> validate_inclusion(:media_status, PostMediaPolicy.statuses())
     |> validate_content()
     |> check_constraint(:body, name: :community_posts_content_check)
@@ -79,7 +79,7 @@ defmodule Palee.Community.Post do
     post
     |> cast(attrs, [:media, :media_status])
     |> validate_required([:media_status])
-    |> validate_length(:media, max: PostMediaPolicy.max_images())
+    |> validate_length(:media, max: PostMediaPolicy.max_items())
     |> validate_inclusion(:media_status, PostMediaPolicy.statuses())
   end
 

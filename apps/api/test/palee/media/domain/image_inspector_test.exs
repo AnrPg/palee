@@ -40,6 +40,9 @@ defmodule Palee.Media.Domain.ImageInspectorTest do
       assert {:ok, "image/jpeg"} = ImageInspector.sniff(jpeg(10, 10, [exif_segment()]))
       assert {:ok, "image/png"} = ImageInspector.sniff(<<0x89, "PNG", 0x0D, 0x0A, 0x1A, 0x0A, 0>>)
       assert {:ok, "image/webp"} = ImageInspector.sniff(webp_extended())
+      assert {:ok, "image/gif"} = ImageInspector.sniff("GIF89a" <> <<1, 0, 1, 0>>)
+      assert {:ok, "image/gif"} = ImageInspector.sniff("GIF87a" <> <<1, 0, 1, 0>>)
+      assert {:error, :invalid_media_type} = ImageInspector.sniff("GIF88a")
       assert {:ok, "image/heic"} = ImageInspector.sniff(<<0, 0, 0, 24, "ftypheic", 0, 0>>)
       assert {:ok, "image/heif"} = ImageInspector.sniff(<<0, 0, 0, 24, "ftypmif1", 0, 0>>)
       assert {:ok, "video/quicktime"} = ImageInspector.sniff(<<0, 0, 0, 20, "ftypqt  ", 0>>)
@@ -51,7 +54,7 @@ defmodule Palee.Media.Domain.ImageInspectorTest do
     test "refuses anything else" do
       assert {:error, :invalid_media_type} = ImageInspector.sniff("<svg xmlns=...>")
       assert {:error, :invalid_media_type} = ImageInspector.sniff(<<0, 0, 0, 24, "ftypavif">>)
-      assert {:error, :invalid_media_type} = ImageInspector.sniff("GIF89a")
+      assert {:error, :invalid_media_type} = ImageInspector.sniff("BM6\0\0\0")
     end
   end
 end

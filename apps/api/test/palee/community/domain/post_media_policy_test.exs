@@ -5,14 +5,20 @@ defmodule Palee.Community.Domain.PostMediaPolicyTest do
 
   alias Palee.Community.Domain.PostMediaPolicy
 
-  test "up to ten photos, or one video, never both" do
+  test "up to twenty photos, videos and GIFs, in any mix (ADR-1070)" do
     assert :ok = PostMediaPolicy.compose([])
-    assert :ok = PostMediaPolicy.compose(List.duplicate("image", 10))
-    assert :ok = PostMediaPolicy.compose(["video"])
-    assert {:error, :too_many_media} = PostMediaPolicy.compose(List.duplicate("image", 11))
-    assert {:error, :too_many_media} = PostMediaPolicy.compose(["video", "video"])
-    assert {:error, :mixed_media} = PostMediaPolicy.compose(["image", "video"])
-    assert {:error, :invalid_media} = PostMediaPolicy.compose(["audio"])
+    assert :ok = PostMediaPolicy.compose(List.duplicate("image", 20))
+    assert :ok = PostMediaPolicy.compose(List.duplicate("video", 20))
+    assert :ok = PostMediaPolicy.compose(["image", "video", "gif", "image"])
+    assert {:error, :too_many_media} = PostMediaPolicy.compose(List.duplicate("image", 21))
+
+    assert {:error, :too_many_media} =
+             PostMediaPolicy.compose(List.duplicate("gif", 10) ++ List.duplicate("video", 11))
+
+    assert {:error, :invalid_media} = PostMediaPolicy.compose(["sticker"])
+    assert {:error, :invalid_media} = PostMediaPolicy.compose("image")
+    assert PostMediaPolicy.max_items() == 20
+    assert PostMediaPolicy.max_of("video") == 20
   end
 
   test "a post is ready once every media item is, failed when one could not be processed" do

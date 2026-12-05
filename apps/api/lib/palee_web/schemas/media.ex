@@ -43,7 +43,7 @@ defmodule PaleeWeb.Schemas.Media do
       properties: %{
         id: %Schema{type: :string, format: :uuid},
         purpose: %Schema{type: :string, enum: Media.purposes()},
-        kind: %Schema{type: :string, enum: ~w(image video)},
+        kind: %Schema{type: :string, enum: Palee.Community.post_media_kinds()},
         status: %Schema{
           type: :string,
           enum: Media.statuses(),
@@ -81,11 +81,11 @@ defmodule PaleeWeb.Schemas.Media do
       title: "PostMedia",
       type: :object,
       description:
-        "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4. URLs are short-lived.",
+        "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4; a GIF is like a video, a silent MP4 to loop. URLs are short-lived.",
       required: [:id, :kind, :status],
       properties: %{
         id: %Schema{type: :string, format: :uuid},
-        kind: %Schema{type: :string, enum: ~w(image video)},
+        kind: %Schema{type: :string, enum: Palee.Community.post_media_kinds()},
         status: %Schema{type: :string, enum: Media.statuses() ++ ["missing"]},
         width: %Schema{type: :integer, nullable: true},
         height: %Schema{type: :integer, nullable: true},
@@ -161,6 +161,8 @@ defmodule PaleeWeb.Schemas.Media do
       title: "PostMediaCapabilities",
       type: :object,
       required: [
+        :max_items,
+        :kinds,
         :max_photos,
         :max_videos,
         :video,
@@ -172,8 +174,40 @@ defmodule PaleeWeb.Schemas.Media do
         :max_alt_text
       ],
       properties: %{
-        max_photos: %Schema{type: :integer},
-        max_videos: %Schema{type: :integer},
+        max_items: %Schema{
+          type: :integer,
+          description: "Most media items in one post, all kinds together"
+        },
+        kinds: %Schema{
+          type: :array,
+          description:
+            "Each kind a post may carry on this server (ADR-1070), in the order to offer them",
+          items: %Schema{
+            title: "PostMediaKind",
+            type: :object,
+            required: [:kind, :purpose, :content_types, :max_bytes, :max_count],
+            properties: %{
+              kind: %Schema{type: :string, enum: Palee.Community.post_media_kinds()},
+              purpose: %Schema{type: :string, enum: Media.post_purposes()},
+              content_types: %Schema{type: :array, items: %Schema{type: :string}},
+              max_bytes: %Schema{type: :integer},
+              max_count: %Schema{type: :integer, description: "Most of this kind in one post"},
+              max_seconds: %Schema{
+                type: :integer,
+                nullable: true,
+                description: "Longest clip, for kinds that play"
+              }
+            }
+          }
+        },
+        max_photos: %Schema{
+          type: :integer,
+          description: "Deprecated (before ADR-1070): use max_items"
+        },
+        max_videos: %Schema{
+          type: :integer,
+          description: "Deprecated (before ADR-1070): use kinds"
+        },
         video: %Schema{type: :boolean, description: "Whether this server can take videos"},
         max_video_seconds: %Schema{type: :integer},
         photo_content_types: %Schema{type: :array, items: %Schema{type: :string}},

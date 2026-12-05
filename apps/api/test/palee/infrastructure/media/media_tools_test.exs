@@ -96,7 +96,9 @@ defmodule Palee.Infrastructure.Media.MediaToolsTest do
 
     assert ms in 900..1_200
 
-    assert {:ok, video} = FfmpegTranscoder.transcode(source, MediaPolicy.video_spec(), dir)
+    assert {:ok, video} =
+             FfmpegTranscoder.transcode(source, MediaPolicy.video_spec("video", 1_000), dir)
+
     assert video.content_type == "video/mp4"
     assert {video.width, video.height} == {320, 240}
     assert video.duration_ms in 900..1_200

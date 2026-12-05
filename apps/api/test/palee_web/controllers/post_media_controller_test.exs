@@ -88,7 +88,29 @@ defmodule PaleeWeb.PostMediaControllerTest do
   defp find(posts, id), do: Enum.find(posts, &(&1["id"] == id))
 
   test "the compose learns this server's limits", %{as: as, member: member} do
-    assert %{"max_photos" => 10, "max_videos" => 1, "video" => true, "max_video_seconds" => 120} =
+    assert %{
+             "max_items" => 20,
+             "kinds" => kinds,
+             "video" => true,
+             "max_video_seconds" => 600
+           } = as.(member) |> get("/api/me/media/capabilities") |> json_response(200)
+
+    assert [
+             %{"kind" => "image", "purpose" => "post_photo", "max_seconds" => nil},
+             %{"kind" => "video", "purpose" => "post_video", "max_seconds" => 600},
+             %{
+               "kind" => "gif",
+               "purpose" => "post_gif",
+               "content_types" => ["image/gif"],
+               "max_count" => 20
+             }
+           ] = kinds
+
+    # Without a transcoder, only photos are offered.
+    Application.put_env(:palee, :fake_video_available, false)
+    on_exit(fn -> Application.delete_env(:palee, :fake_video_available) end)
+
+    assert %{"kinds" => [%{"kind" => "image"}]} =
              as.(member) |> get("/api/me/media/capabilities") |> json_response(200)
   end
 
@@ -266,25 +288,22 @@ defmodule PaleeWeb.PostMediaControllerTest do
            |> find(post_id)
   end
 
-  test "composition: up to ten photos or one video, only your own uploads", ctx do
+  test "composition: up to twenty photos, videos and GIFs in any mix, only your own", ctx do
     %{as: as, member: member, other: other, base: base} = ctx
     channel = wod(as, member)["id"]
 
-    photos = for _ <- 1..11, do: photo!(as, member, jpeg(800, 600))
-
-    assert %{"errors" => [%{"source" => %{"pointer" => "/media_ids"}}]} =
-             as.(member)
-             |> send_json(:post, "/api/profile-posts", %{audience: "followers", media_ids: photos})
-             |> json_response(422)
-
+    photos = for _ <- 1..19, do: photo!(as, member, jpeg(800, 600))
     {video, _key} = reserve(as, member, "post_video", "video/mp4", mp4())
     assert %{"status" => "ready"} = complete(as, member, video)
+    {animated, _key} = reserve(as, member, "post_gif", "image/gif", gif())
+    assert %{"status" => "ready", "kind" => "gif"} = complete(as, member, animated)
 
-    assert %{"code" => "mixed_media"} =
+    # Twenty-one is one too many.
+    assert %{"errors" => [%{"source" => %{"pointer" => "/media_ids"}}]} =
              as.(member)
-             |> send_json(:post, "#{base}/posts", %{
-               channel_id: channel,
-               media_ids: [hd(photos), video]
+             |> send_json(:post, "/api/profile-posts", %{
+               audience: "followers",
+               media_ids: photos ++ [video, animated]
              })
              |> json_response(422)
 
@@ -298,15 +317,35 @@ defmodule PaleeWeb.PostMediaControllerTest do
     # Someone else's upload is not even visible.
     assert as.(member) |> get("/api/me/media/#{theirs}") |> json_response(404)
 
+    mixed = [video | Enum.take(photos, 18)] ++ [animated]
+
     assert %{"post" => %{"media" => media}} =
              as.(member)
-             |> send_json(:post, "#{base}/posts", %{
-               channel_id: channel,
-               media_ids: Enum.take(photos, 10)
-             })
+             |> send_json(:post, "#{base}/posts", %{channel_id: channel, media_ids: mixed})
              |> json_response(201)
 
-    assert length(media) == 10
+    assert length(media) == 20
+    assert Enum.map(media, & &1["id"]) == mixed
+    assert [%{"kind" => "video"} | _] = media
+    assert %{"kind" => "gif", "video_url" => gif_url} = List.last(media)
+    assert gif_url =~ "/media/posts/#{animated}/video.mp4"
+  end
+
+  test "a GIF becomes a silent MP4; a picture that only claims to be one is refused", ctx do
+    %{as: as, member: member} = ctx
+
+    {animated, _key} = reserve(as, member, "post_gif", "image/gif", gif())
+    assert %{"status" => "ready", "content_type" => "video/mp4"} = complete(as, member, animated)
+    assert_received {:fake_transcode, %{audio: false}}
+
+    {video, _key} = reserve(as, member, "post_video", "video/mp4", mp4())
+    assert %{"status" => "ready"} = complete(as, member, video)
+    assert_received {:fake_transcode, %{audio: true}}
+
+    {fake, _key} = reserve(as, member, "post_gif", "image/gif", jpeg(800, 600))
+
+    assert %{"code" => "invalid_media_type"} =
+             as.(member) |> post("/api/me/media/#{fake}/complete") |> json_response(422)
   end
 
   test "a short video becomes one MP4 with a poster; a long one is rejected", ctx do
@@ -577,6 +616,7 @@ defmodule PaleeWeb.PostMediaControllerTest do
     list
   end
 
+  defp gif, do: "GIF89a" <> <<1, 0, 1, 0, 0, 0, 0>> <> :binary.copy(<<0>>, 64)
   defp mp4, do: <<0, 0, 0, 32, "ftypisom", 0, 0, 2, 0>> <> :binary.copy(<<0>>, 64)
   defp mov, do: <<0, 0, 0, 20, "ftypqt  ", 0, 0, 2, 0>> <> :binary.copy(<<0>>, 64)
 end

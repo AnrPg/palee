@@ -8828,7 +8828,7 @@
                         "media": {
                           "description": "Up to ten photos or one video, in order (ADR-157)",
                           "items": {
-                            "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4. URLs are short-lived.",
+                            "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4; a GIF is like a video, a silent MP4 to loop. URLs are short-lived.",
                             "properties": {
                               "alt_text": {
                                 "nullable": true,
@@ -8857,7 +8857,8 @@
                               "kind": {
                                 "enum": [
                                   "image",
-                                  "video"
+                                  "video",
+                                  "gif"
                                 ],
                                 "type": "string"
                               },
@@ -10532,7 +10533,7 @@
               "media": {
                 "description": "Up to ten photos or one video, in order (ADR-157)",
                 "items": {
-                  "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4. URLs are short-lived.",
+                  "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4; a GIF is like a video, a silent MP4 to loop. URLs are short-lived.",
                   "properties": {
                     "alt_text": {
                       "nullable": true,
@@ -10561,7 +10562,8 @@
                     "kind": {
                       "enum": [
                         "image",
-                        "video"
+                        "video",
+                        "gif"
                       ],
                       "type": "string"
                     },
@@ -11642,7 +11644,7 @@
                     "media": {
                       "description": "Up to ten photos or one video, in order (ADR-157)",
                       "items": {
-                        "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4. URLs are short-lived.",
+                        "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4; a GIF is like a video, a silent MP4 to loop. URLs are short-lived.",
                         "properties": {
                           "alt_text": {
                             "nullable": true,
@@ -11671,7 +11673,8 @@
                           "kind": {
                             "enum": [
                               "image",
-                              "video"
+                              "video",
+                              "gif"
                             ],
                             "type": "string"
                           },
@@ -14254,7 +14257,7 @@
                             "media": {
                               "description": "Up to ten photos or one video, in order (ADR-157)",
                               "items": {
-                                "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4. URLs are short-lived.",
+                                "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4; a GIF is like a video, a silent MP4 to loop. URLs are short-lived.",
                                 "properties": {
                                   "alt_text": {
                                     "nullable": true,
@@ -14283,7 +14286,8 @@
                                   "kind": {
                                     "enum": [
                                       "image",
-                                      "video"
+                                      "video",
+                                      "gif"
                                     ],
                                     "type": "string"
                                   },
@@ -16510,7 +16514,7 @@
                         "media": {
                           "description": "Up to ten photos or one video, in order (ADR-157)",
                           "items": {
-                            "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4. URLs are short-lived.",
+                            "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4; a GIF is like a video, a silent MP4 to loop. URLs are short-lived.",
                             "properties": {
                               "alt_text": {
                                 "nullable": true,
@@ -16539,7 +16543,8 @@
                               "kind": {
                                 "enum": [
                                   "image",
-                                  "video"
+                                  "video",
+                                  "gif"
                                 ],
                                 "type": "string"
                               },
@@ -23443,7 +23448,8 @@
               "kind": {
                 "enum": [
                   "image",
-                  "video"
+                  "video",
+                  "gif"
                 ],
                 "type": "string"
               },
@@ -23460,6 +23466,7 @@
                   "floor_plan",
                   "machine_photo",
                   "meal_photo",
+                  "post_gif",
                   "post_photo",
                   "post_video",
                   "programme_cover",
@@ -23639,7 +23646,8 @@
                 "kind": {
                   "enum": [
                     "image",
-                    "video"
+                    "video",
+                    "gif"
                   ],
                   "type": "string"
                 },
@@ -23656,6 +23664,7 @@
                     "floor_plan",
                     "machine_photo",
                     "meal_photo",
+                    "post_gif",
                     "post_photo",
                     "post_video",
                     "programme_cover",
@@ -23930,7 +23939,8 @@
                   "kind": {
                     "enum": [
                       "image",
-                      "video"
+                      "video",
+                      "gif"
                     ],
                     "type": "string"
                   },
@@ -23947,6 +23957,7 @@
                       "floor_plan",
                       "machine_photo",
                       "meal_photo",
+                      "post_gif",
                       "post_photo",
                       "post_video",
                       "programme_cover",
@@ -24126,7 +24137,8 @@
                     "kind": {
                       "enum": [
                         "image",
-                        "video"
+                        "video",
+                        "gif"
                       ],
                       "type": "string"
                     },
@@ -24143,6 +24155,7 @@
                         "floor_plan",
                         "machine_photo",
                         "meal_photo",
+                        "post_gif",
                         "post_photo",
                         "post_video",
                         "programme_cover",
@@ -44341,7 +44354,7 @@
                 "media": {
                   "description": "Up to ten photos or one video, in order (ADR-157)",
                   "items": {
-                    "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4. URLs are short-lived.",
+                    "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4; a GIF is like a video, a silent MP4 to loop. URLs are short-lived.",
                     "properties": {
                       "alt_text": {
                         "nullable": true,
@@ -44370,7 +44383,8 @@
                       "kind": {
                         "enum": [
                           "image",
-                          "video"
+                          "video",
+                          "gif"
                         ],
                         "type": "string"
                       },
@@ -45435,7 +45449,7 @@
                 "media": {
                   "description": "Up to ten photos or one video, in order (ADR-157)",
                   "items": {
-                    "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4. URLs are short-lived.",
+                    "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4; a GIF is like a video, a silent MP4 to loop. URLs are short-lived.",
                     "properties": {
                       "alt_text": {
                         "nullable": true,
@@ -45464,7 +45478,8 @@
                       "kind": {
                         "enum": [
                           "image",
-                          "video"
+                          "video",
+                          "gif"
                         ],
                         "type": "string"
                       },
@@ -48541,7 +48556,7 @@
           "media": {
             "description": "Up to ten photos or one video, in order (ADR-157)",
             "items": {
-              "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4. URLs are short-lived.",
+              "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4; a GIF is like a video, a silent MP4 to loop. URLs are short-lived.",
               "properties": {
                 "alt_text": {
                   "nullable": true,
@@ -48570,7 +48585,8 @@
                 "kind": {
                   "enum": [
                     "image",
-                    "video"
+                    "video",
+                    "gif"
                   ],
                   "type": "string"
                 },
@@ -48868,12 +48884,12 @@
             "type": "string"
           },
           "media_ids": {
-            "description": "Your uploads (POST /api/me/media/uploads), in order: up to ten photos or one video. They may still be processing.",
+            "description": "Your uploads (POST /api/me/media/uploads), in order: up to twenty photos, videos and GIFs in any mix. They may still be processing.",
             "items": {
               "format": "uuid",
               "type": "string"
             },
-            "maxItems": 10,
+            "maxItems": 20,
             "type": "array"
           }
         },
@@ -50346,7 +50362,7 @@
               "media": {
                 "description": "Up to ten photos or one video, in order (ADR-157)",
                 "items": {
-                  "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4. URLs are short-lived.",
+                  "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4; a GIF is like a video, a silent MP4 to loop. URLs are short-lived.",
                   "properties": {
                     "alt_text": {
                       "nullable": true,
@@ -50375,7 +50391,8 @@
                     "kind": {
                       "enum": [
                         "image",
-                        "video"
+                        "video",
+                        "gif"
                       ],
                       "type": "string"
                     },
@@ -51509,7 +51526,7 @@
               "media": {
                 "description": "Up to ten photos or one video, in order (ADR-157)",
                 "items": {
-                  "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4. URLs are short-lived.",
+                  "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4; a GIF is like a video, a silent MP4 to loop. URLs are short-lived.",
                   "properties": {
                     "alt_text": {
                       "nullable": true,
@@ -51538,7 +51555,8 @@
                     "kind": {
                       "enum": [
                         "image",
-                        "video"
+                        "video",
+                        "gif"
                       ],
                       "type": "string"
                     },
@@ -52012,7 +52030,7 @@
               },
               "media": {
                 "items": {
-                  "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4. URLs are short-lived.",
+                  "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4; a GIF is like a video, a silent MP4 to loop. URLs are short-lived.",
                   "properties": {
                     "alt_text": {
                       "nullable": true,
@@ -52041,7 +52059,8 @@
                     "kind": {
                       "enum": [
                         "image",
-                        "video"
+                        "video",
+                        "gif"
                       ],
                       "type": "string"
                     },
@@ -52221,7 +52240,7 @@
                     },
                     "media": {
                       "items": {
-                        "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4. URLs are short-lived.",
+                        "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4; a GIF is like a video, a silent MP4 to loop. URLs are short-lived.",
                         "properties": {
                           "alt_text": {
                             "nullable": true,
@@ -52250,7 +52269,8 @@
                           "kind": {
                             "enum": [
                               "image",
-                              "video"
+                              "video",
+                              "gif"
                             ],
                             "type": "string"
                           },
@@ -68340,7 +68360,8 @@
           "kind": {
             "enum": [
               "image",
-              "video"
+              "video",
+              "gif"
             ],
             "type": "string"
           },
@@ -68357,6 +68378,7 @@
               "floor_plan",
               "machine_photo",
               "meal_photo",
+              "post_gif",
               "post_photo",
               "post_video",
               "programme_cover",
@@ -68480,7 +68502,8 @@
               "kind": {
                 "enum": [
                   "image",
-                  "video"
+                  "video",
+                  "gif"
                 ],
                 "type": "string"
               },
@@ -68497,6 +68520,7 @@
                   "floor_plan",
                   "machine_photo",
                   "meal_photo",
+                  "post_gif",
                   "post_photo",
                   "post_video",
                   "programme_cover",
@@ -85323,7 +85347,7 @@
                 "media": {
                   "description": "Up to ten photos or one video, in order (ADR-157)",
                   "items": {
-                    "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4. URLs are short-lived.",
+                    "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4; a GIF is like a video, a silent MP4 to loop. URLs are short-lived.",
                     "properties": {
                       "alt_text": {
                         "nullable": true,
@@ -85352,7 +85376,8 @@
                       "kind": {
                         "enum": [
                           "image",
-                          "video"
+                          "video",
+                          "gif"
                         ],
                         "type": "string"
                       },
@@ -92848,7 +92873,7 @@
         "type": "object"
       },
       "PostMedia": {
-        "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4. URLs are short-lived.",
+        "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4; a GIF is like a video, a silent MP4 to loop. URLs are short-lived.",
         "properties": {
           "alt_text": {
             "nullable": true,
@@ -92877,7 +92902,8 @@
           "kind": {
             "enum": [
               "image",
-              "video"
+              "video",
+              "gif"
             ],
             "type": "string"
           },
@@ -92918,13 +92944,69 @@
       },
       "PostMediaCapabilities": {
         "properties": {
+          "kinds": {
+            "description": "Each kind a post may carry on this server (ADR-1070), in the order to offer them",
+            "items": {
+              "properties": {
+                "content_types": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "kind": {
+                  "enum": [
+                    "image",
+                    "video",
+                    "gif"
+                  ],
+                  "type": "string"
+                },
+                "max_bytes": {
+                  "type": "integer"
+                },
+                "max_count": {
+                  "description": "Most of this kind in one post",
+                  "type": "integer"
+                },
+                "max_seconds": {
+                  "description": "Longest clip, for kinds that play",
+                  "nullable": true,
+                  "type": "integer"
+                },
+                "purpose": {
+                  "enum": [
+                    "post_gif",
+                    "post_photo",
+                    "post_video"
+                  ],
+                  "type": "string"
+                }
+              },
+              "required": [
+                "kind",
+                "purpose",
+                "content_types",
+                "max_bytes",
+                "max_count"
+              ],
+              "title": "PostMediaKind",
+              "type": "object"
+            },
+            "type": "array"
+          },
           "max_alt_text": {
+            "type": "integer"
+          },
+          "max_items": {
+            "description": "Most media items in one post, all kinds together",
             "type": "integer"
           },
           "max_photo_bytes": {
             "type": "integer"
           },
           "max_photos": {
+            "description": "Deprecated (before ADR-1070): use max_items",
             "type": "integer"
           },
           "max_video_bytes": {
@@ -92934,6 +93016,7 @@
             "type": "integer"
           },
           "max_videos": {
+            "description": "Deprecated (before ADR-1070): use kinds",
             "type": "integer"
           },
           "photo_content_types": {
@@ -92954,6 +93037,8 @@
           }
         },
         "required": [
+          "max_items",
+          "kinds",
           "max_photos",
           "max_videos",
           "video",
@@ -92965,6 +93050,53 @@
           "max_alt_text"
         ],
         "title": "PostMediaCapabilities",
+        "type": "object"
+      },
+      "PostMediaKind": {
+        "properties": {
+          "content_types": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "kind": {
+            "enum": [
+              "image",
+              "video",
+              "gif"
+            ],
+            "type": "string"
+          },
+          "max_bytes": {
+            "type": "integer"
+          },
+          "max_count": {
+            "description": "Most of this kind in one post",
+            "type": "integer"
+          },
+          "max_seconds": {
+            "description": "Longest clip, for kinds that play",
+            "nullable": true,
+            "type": "integer"
+          },
+          "purpose": {
+            "enum": [
+              "post_gif",
+              "post_photo",
+              "post_video"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "purpose",
+          "content_types",
+          "max_bytes",
+          "max_count"
+        ],
+        "title": "PostMediaKind",
         "type": "object"
       },
       "PostMediaUploadRequest": {
@@ -92983,12 +93115,14 @@
               "image/webp",
               "video/mp4",
               "video/quicktime",
-              "video/webm"
+              "video/webm",
+              "image/gif"
             ],
             "type": "string"
           },
           "purpose": {
             "enum": [
+              "post_gif",
               "post_photo",
               "post_video"
             ],
@@ -93291,12 +93425,12 @@
             "type": "string"
           },
           "media_ids": {
-            "description": "Your uploads (POST /api/me/media/uploads), in order: up to ten photos or one video. They may still be processing.",
+            "description": "Your uploads (POST /api/me/media/uploads), in order: up to twenty photos, videos and GIFs in any mix. They may still be processing.",
             "items": {
               "format": "uuid",
               "type": "string"
             },
-            "maxItems": 10,
+            "maxItems": 20,
             "type": "array"
           }
         },
@@ -99190,7 +99324,7 @@
                 "media": {
                   "description": "Up to ten photos or one video, in order (ADR-157)",
                   "items": {
-                    "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4. URLs are short-lived.",
+                    "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4; a GIF is like a video, a silent MP4 to loop. URLs are short-lived.",
                     "properties": {
                       "alt_text": {
                         "nullable": true,
@@ -99219,7 +99353,8 @@
                       "kind": {
                         "enum": [
                           "image",
-                          "video"
+                          "video",
+                          "gif"
                         ],
                         "type": "string"
                       },
@@ -144293,7 +144428,7 @@
                                       "media": {
                                         "description": "Up to ten photos or one video, in order (ADR-157)",
                                         "items": {
-                                          "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4. URLs are short-lived.",
+                                          "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4; a GIF is like a video, a silent MP4 to loop. URLs are short-lived.",
                                           "properties": {
                                             "alt_text": {
                                               "nullable": true,
@@ -144322,7 +144457,8 @@
                                             "kind": {
                                               "enum": [
                                                 "image",
-                                                "video"
+                                                "video",
+                                                "gif"
                                               ],
                                               "type": "string"
                                             },
@@ -146702,7 +146838,7 @@
                                   "media": {
                                     "description": "Up to ten photos or one video, in order (ADR-157)",
                                     "items": {
-                                      "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4. URLs are short-lived.",
+                                      "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4; a GIF is like a video, a silent MP4 to loop. URLs are short-lived.",
                                       "properties": {
                                         "alt_text": {
                                           "nullable": true,
@@ -146731,7 +146867,8 @@
                                         "kind": {
                                           "enum": [
                                             "image",
-                                            "video"
+                                            "video",
+                                            "gif"
                                           ],
                                           "type": "string"
                                         },
@@ -156294,7 +156431,7 @@
                           "media": {
                             "description": "Up to ten photos or one video, in order (ADR-157)",
                             "items": {
-                              "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4. URLs are short-lived.",
+                              "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4; a GIF is like a video, a silent MP4 to loop. URLs are short-lived.",
                               "properties": {
                                 "alt_text": {
                                   "nullable": true,
@@ -156323,7 +156460,8 @@
                                 "kind": {
                                   "enum": [
                                     "image",
-                                    "video"
+                                    "video",
+                                    "gif"
                                   ],
                                   "type": "string"
                                 },
@@ -167173,7 +167311,7 @@
                         "media": {
                           "description": "Up to ten photos or one video, in order (ADR-157)",
                           "items": {
-                            "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4. URLs are short-lived.",
+                            "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4; a GIF is like a video, a silent MP4 to loop. URLs are short-lived.",
                             "properties": {
                               "alt_text": {
                                 "nullable": true,
@@ -167202,7 +167340,8 @@
                               "kind": {
                                 "enum": [
                                   "image",
-                                  "video"
+                                  "video",
+                                  "gif"
                                 ],
                                 "type": "string"
                               },
@@ -175519,12 +175658,12 @@
                     "type": "string"
                   },
                   "media_ids": {
-                    "description": "Your uploads (POST /api/me/media/uploads), in order: up to ten photos or one video. They may still be processing.",
+                    "description": "Your uploads (POST /api/me/media/uploads), in order: up to twenty photos, videos and GIFs in any mix. They may still be processing.",
                     "items": {
                       "format": "uuid",
                       "type": "string"
                     },
-                    "maxItems": 10,
+                    "maxItems": 20,
                     "type": "array"
                   }
                 },
@@ -176343,7 +176482,7 @@
                         "media": {
                           "description": "Up to ten photos or one video, in order (ADR-157)",
                           "items": {
-                            "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4. URLs are short-lived.",
+                            "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4; a GIF is like a video, a silent MP4 to loop. URLs are short-lived.",
                             "properties": {
                               "alt_text": {
                                 "nullable": true,
@@ -176372,7 +176511,8 @@
                               "kind": {
                                 "enum": [
                                   "image",
-                                  "video"
+                                  "video",
+                                  "gif"
                                 ],
                                 "type": "string"
                               },
@@ -177577,7 +177717,7 @@
                         "media": {
                           "description": "Up to ten photos or one video, in order (ADR-157)",
                           "items": {
-                            "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4. URLs are short-lived.",
+                            "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4; a GIF is like a video, a silent MP4 to loop. URLs are short-lived.",
                             "properties": {
                               "alt_text": {
                                 "nullable": true,
@@ -177606,7 +177746,8 @@
                               "kind": {
                                 "enum": [
                                   "image",
-                                  "video"
+                                  "video",
+                                  "gif"
                                 ],
                                 "type": "string"
                               },
@@ -179151,7 +179292,7 @@
                         "media": {
                           "description": "Up to ten photos or one video, in order (ADR-157)",
                           "items": {
-                            "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4. URLs are short-lived.",
+                            "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4; a GIF is like a video, a silent MP4 to loop. URLs are short-lived.",
                             "properties": {
                               "alt_text": {
                                 "nullable": true,
@@ -179180,7 +179321,8 @@
                               "kind": {
                                 "enum": [
                                   "image",
-                                  "video"
+                                  "video",
+                                  "gif"
                                 ],
                                 "type": "string"
                               },
@@ -180305,7 +180447,7 @@
                         "media": {
                           "description": "Up to ten photos or one video, in order (ADR-157)",
                           "items": {
-                            "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4. URLs are short-lived.",
+                            "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4; a GIF is like a video, a silent MP4 to loop. URLs are short-lived.",
                             "properties": {
                               "alt_text": {
                                 "nullable": true,
@@ -180334,7 +180476,8 @@
                               "kind": {
                                 "enum": [
                                   "image",
-                                  "video"
+                                  "video",
+                                  "gif"
                                 ],
                                 "type": "string"
                               },
@@ -181459,7 +181602,7 @@
                         "media": {
                           "description": "Up to ten photos or one video, in order (ADR-157)",
                           "items": {
-                            "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4. URLs are short-lived.",
+                            "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4; a GIF is like a video, a silent MP4 to loop. URLs are short-lived.",
                             "properties": {
                               "alt_text": {
                                 "nullable": true,
@@ -181488,7 +181631,8 @@
                               "kind": {
                                 "enum": [
                                   "image",
-                                  "video"
+                                  "video",
+                                  "gif"
                                 ],
                                 "type": "string"
                               },
@@ -193258,7 +193402,7 @@
                           "media": {
                             "description": "Up to ten photos or one video, in order (ADR-157)",
                             "items": {
-                              "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4. URLs are short-lived.",
+                              "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4; a GIF is like a video, a silent MP4 to loop. URLs are short-lived.",
                               "properties": {
                                 "alt_text": {
                                   "nullable": true,
@@ -193287,7 +193431,8 @@
                                 "kind": {
                                   "enum": [
                                     "image",
-                                    "video"
+                                    "video",
+                                    "gif"
                                   ],
                                   "type": "string"
                                 },
@@ -194352,7 +194497,7 @@
                           "media": {
                             "description": "Up to ten photos or one video, in order (ADR-157)",
                             "items": {
-                              "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4. URLs are short-lived.",
+                              "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4; a GIF is like a video, a silent MP4 to loop. URLs are short-lived.",
                               "properties": {
                                 "alt_text": {
                                   "nullable": true,
@@ -194381,7 +194526,8 @@
                                 "kind": {
                                   "enum": [
                                     "image",
-                                    "video"
+                                    "video",
+                                    "gif"
                                   ],
                                   "type": "string"
                                 },
@@ -201898,13 +202044,69 @@
               "application/json": {
                 "schema": {
                   "properties": {
+                    "kinds": {
+                      "description": "Each kind a post may carry on this server (ADR-1070), in the order to offer them",
+                      "items": {
+                        "properties": {
+                          "content_types": {
+                            "items": {
+                              "type": "string"
+                            },
+                            "type": "array"
+                          },
+                          "kind": {
+                            "enum": [
+                              "image",
+                              "video",
+                              "gif"
+                            ],
+                            "type": "string"
+                          },
+                          "max_bytes": {
+                            "type": "integer"
+                          },
+                          "max_count": {
+                            "description": "Most of this kind in one post",
+                            "type": "integer"
+                          },
+                          "max_seconds": {
+                            "description": "Longest clip, for kinds that play",
+                            "nullable": true,
+                            "type": "integer"
+                          },
+                          "purpose": {
+                            "enum": [
+                              "post_gif",
+                              "post_photo",
+                              "post_video"
+                            ],
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "purpose",
+                          "content_types",
+                          "max_bytes",
+                          "max_count"
+                        ],
+                        "title": "PostMediaKind",
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
                     "max_alt_text": {
+                      "type": "integer"
+                    },
+                    "max_items": {
+                      "description": "Most media items in one post, all kinds together",
                       "type": "integer"
                     },
                     "max_photo_bytes": {
                       "type": "integer"
                     },
                     "max_photos": {
+                      "description": "Deprecated (before ADR-1070): use max_items",
                       "type": "integer"
                     },
                     "max_video_bytes": {
@@ -201914,6 +202116,7 @@
                       "type": "integer"
                     },
                     "max_videos": {
+                      "description": "Deprecated (before ADR-1070): use kinds",
                       "type": "integer"
                     },
                     "photo_content_types": {
@@ -201934,6 +202137,8 @@
                     }
                   },
                   "required": [
+                    "max_items",
+                    "kinds",
                     "max_photos",
                     "max_videos",
                     "video",
@@ -201987,12 +202192,14 @@
                       "image/webp",
                       "video/mp4",
                       "video/quicktime",
-                      "video/webm"
+                      "video/webm",
+                      "image/gif"
                     ],
                     "type": "string"
                   },
                   "purpose": {
                     "enum": [
+                      "post_gif",
                       "post_photo",
                       "post_video"
                     ],
@@ -202152,7 +202359,8 @@
                         "kind": {
                           "enum": [
                             "image",
-                            "video"
+                            "video",
+                            "gif"
                           ],
                           "type": "string"
                         },
@@ -202169,6 +202377,7 @@
                             "floor_plan",
                             "machine_photo",
                             "meal_photo",
+                            "post_gif",
                             "post_photo",
                             "post_video",
                             "programme_cover",
@@ -202316,7 +202525,8 @@
                         "kind": {
                           "enum": [
                             "image",
-                            "video"
+                            "video",
+                            "gif"
                           ],
                           "type": "string"
                         },
@@ -202333,6 +202543,7 @@
                             "floor_plan",
                             "machine_photo",
                             "meal_photo",
+                            "post_gif",
                             "post_photo",
                             "post_video",
                             "programme_cover",
@@ -202526,7 +202737,8 @@
                         "kind": {
                           "enum": [
                             "image",
-                            "video"
+                            "video",
+                            "gif"
                           ],
                           "type": "string"
                         },
@@ -202543,6 +202755,7 @@
                             "floor_plan",
                             "machine_photo",
                             "meal_photo",
+                            "post_gif",
                             "post_photo",
                             "post_video",
                             "programme_cover",
@@ -261727,7 +261940,7 @@
                               },
                               "media": {
                                 "items": {
-                                  "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4. URLs are short-lived.",
+                                  "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4; a GIF is like a video, a silent MP4 to loop. URLs are short-lived.",
                                   "properties": {
                                     "alt_text": {
                                       "nullable": true,
@@ -261756,7 +261969,8 @@
                                     "kind": {
                                       "enum": [
                                         "image",
-                                        "video"
+                                        "video",
+                                        "gif"
                                       ],
                                       "type": "string"
                                     },
@@ -315887,7 +316101,8 @@
                         "kind": {
                           "enum": [
                             "image",
-                            "video"
+                            "video",
+                            "gif"
                           ],
                           "type": "string"
                         },
@@ -315904,6 +316119,7 @@
                             "floor_plan",
                             "machine_photo",
                             "meal_photo",
+                            "post_gif",
                             "post_photo",
                             "post_video",
                             "programme_cover",
@@ -324507,7 +324723,8 @@
                             "kind": {
                               "enum": [
                                 "image",
-                                "video"
+                                "video",
+                                "gif"
                               ],
                               "type": "string"
                             },
@@ -324524,6 +324741,7 @@
                                 "floor_plan",
                                 "machine_photo",
                                 "meal_photo",
+                                "post_gif",
                                 "post_photo",
                                 "post_video",
                                 "programme_cover",
@@ -324703,7 +324921,8 @@
                               "kind": {
                                 "enum": [
                                   "image",
-                                  "video"
+                                  "video",
+                                  "gif"
                                 ],
                                 "type": "string"
                               },
@@ -324720,6 +324939,7 @@
                                   "floor_plan",
                                   "machine_photo",
                                   "meal_photo",
+                                  "post_gif",
                                   "post_photo",
                                   "post_video",
                                   "programme_cover",
@@ -325173,7 +325393,8 @@
                             "kind": {
                               "enum": [
                                 "image",
-                                "video"
+                                "video",
+                                "gif"
                               ],
                               "type": "string"
                             },
@@ -325190,6 +325411,7 @@
                                 "floor_plan",
                                 "machine_photo",
                                 "meal_photo",
+                                "post_gif",
                                 "post_photo",
                                 "post_video",
                                 "programme_cover",
@@ -325369,7 +325591,8 @@
                               "kind": {
                                 "enum": [
                                   "image",
-                                  "video"
+                                  "video",
+                                  "gif"
                                 ],
                                 "type": "string"
                               },
@@ -325386,6 +325609,7 @@
                                   "floor_plan",
                                   "machine_photo",
                                   "meal_photo",
+                                  "post_gif",
                                   "post_photo",
                                   "post_video",
                                   "programme_cover",
@@ -325675,7 +325899,8 @@
                         "kind": {
                           "enum": [
                             "image",
-                            "video"
+                            "video",
+                            "gif"
                           ],
                           "type": "string"
                         },
@@ -325692,6 +325917,7 @@
                             "floor_plan",
                             "machine_photo",
                             "meal_photo",
+                            "post_gif",
                             "post_photo",
                             "post_video",
                             "programme_cover",
@@ -325930,7 +326156,8 @@
                             "kind": {
                               "enum": [
                                 "image",
-                                "video"
+                                "video",
+                                "gif"
                               ],
                               "type": "string"
                             },
@@ -325947,6 +326174,7 @@
                                 "floor_plan",
                                 "machine_photo",
                                 "meal_photo",
+                                "post_gif",
                                 "post_photo",
                                 "post_video",
                                 "programme_cover",
@@ -326126,7 +326354,8 @@
                               "kind": {
                                 "enum": [
                                   "image",
-                                  "video"
+                                  "video",
+                                  "gif"
                                 ],
                                 "type": "string"
                               },
@@ -326143,6 +326372,7 @@
                                   "floor_plan",
                                   "machine_photo",
                                   "meal_photo",
+                                  "post_gif",
                                   "post_photo",
                                   "post_video",
                                   "programme_cover",
@@ -326549,7 +326779,8 @@
                             "kind": {
                               "enum": [
                                 "image",
-                                "video"
+                                "video",
+                                "gif"
                               ],
                               "type": "string"
                             },
@@ -326566,6 +326797,7 @@
                                 "floor_plan",
                                 "machine_photo",
                                 "meal_photo",
+                                "post_gif",
                                 "post_photo",
                                 "post_video",
                                 "programme_cover",
@@ -326745,7 +326977,8 @@
                               "kind": {
                                 "enum": [
                                   "image",
-                                  "video"
+                                  "video",
+                                  "gif"
                                 ],
                                 "type": "string"
                               },
@@ -326762,6 +326995,7 @@
                                   "floor_plan",
                                   "machine_photo",
                                   "meal_photo",
+                                  "post_gif",
                                   "post_photo",
                                   "post_video",
                                   "programme_cover",
@@ -381470,12 +381704,12 @@
                     "type": "string"
                   },
                   "media_ids": {
-                    "description": "Your uploads (POST /api/me/media/uploads), in order: up to ten photos or one video. They may still be processing.",
+                    "description": "Your uploads (POST /api/me/media/uploads), in order: up to twenty photos, videos and GIFs in any mix. They may still be processing.",
                     "items": {
                       "format": "uuid",
                       "type": "string"
                     },
-                    "maxItems": 10,
+                    "maxItems": 20,
                     "type": "array"
                   }
                 },
@@ -382294,7 +382528,7 @@
                         "media": {
                           "description": "Up to ten photos or one video, in order (ADR-157)",
                           "items": {
-                            "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4. URLs are short-lived.",
+                            "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4; a GIF is like a video, a silent MP4 to loop. URLs are short-lived.",
                             "properties": {
                               "alt_text": {
                                 "nullable": true,
@@ -382323,7 +382557,8 @@
                               "kind": {
                                 "enum": [
                                   "image",
-                                  "video"
+                                  "video",
+                                  "gif"
                                 ],
                                 "type": "string"
                               },
@@ -383904,7 +384139,7 @@
                         "media": {
                           "description": "Up to ten photos or one video, in order (ADR-157)",
                           "items": {
-                            "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4. URLs are short-lived.",
+                            "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4; a GIF is like a video, a silent MP4 to loop. URLs are short-lived.",
                             "properties": {
                               "alt_text": {
                                 "nullable": true,
@@ -383933,7 +384168,8 @@
                               "kind": {
                                 "enum": [
                                   "image",
-                                  "video"
+                                  "video",
+                                  "gif"
                                 ],
                                 "type": "string"
                               },
@@ -385058,7 +385294,7 @@
                         "media": {
                           "description": "Up to ten photos or one video, in order (ADR-157)",
                           "items": {
-                            "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4. URLs are short-lived.",
+                            "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4; a GIF is like a video, a silent MP4 to loop. URLs are short-lived.",
                             "properties": {
                               "alt_text": {
                                 "nullable": true,
@@ -385087,7 +385323,8 @@
                               "kind": {
                                 "enum": [
                                   "image",
-                                  "video"
+                                  "video",
+                                  "gif"
                                 ],
                                 "type": "string"
                               },
@@ -386212,7 +386449,7 @@
                         "media": {
                           "description": "Up to ten photos or one video, in order (ADR-157)",
                           "items": {
-                            "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4. URLs are short-lived.",
+                            "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4; a GIF is like a video, a silent MP4 to loop. URLs are short-lived.",
                             "properties": {
                               "alt_text": {
                                 "nullable": true,
@@ -386241,7 +386478,8 @@
                               "kind": {
                                 "enum": [
                                   "image",
-                                  "video"
+                                  "video",
+                                  "gif"
                                 ],
                                 "type": "string"
                               },
@@ -415965,7 +416203,8 @@
                         "kind": {
                           "enum": [
                             "image",
-                            "video"
+                            "video",
+                            "gif"
                           ],
                           "type": "string"
                         },
@@ -415982,6 +416221,7 @@
                             "floor_plan",
                             "machine_photo",
                             "meal_photo",
+                            "post_gif",
                             "post_photo",
                             "post_video",
                             "programme_cover",
@@ -423285,7 +423525,8 @@
                         "kind": {
                           "enum": [
                             "image",
-                            "video"
+                            "video",
+                            "gif"
                           ],
                           "type": "string"
                         },
@@ -423302,6 +423543,7 @@
                             "floor_plan",
                             "machine_photo",
                             "meal_photo",
+                            "post_gif",
                             "post_photo",
                             "post_video",
                             "programme_cover",
@@ -423988,7 +424230,8 @@
                         "kind": {
                           "enum": [
                             "image",
-                            "video"
+                            "video",
+                            "gif"
                           ],
                           "type": "string"
                         },
@@ -424005,6 +424248,7 @@
                             "floor_plan",
                             "machine_photo",
                             "meal_photo",
+                            "post_gif",
                             "post_photo",
                             "post_video",
                             "programme_cover",
@@ -435784,7 +436028,8 @@
                         "kind": {
                           "enum": [
                             "image",
-                            "video"
+                            "video",
+                            "gif"
                           ],
                           "type": "string"
                         },
@@ -435801,6 +436046,7 @@
                             "floor_plan",
                             "machine_photo",
                             "meal_photo",
+                            "post_gif",
                             "post_photo",
                             "post_video",
                             "programme_cover",
@@ -438838,7 +439084,7 @@
                         "media": {
                           "description": "Up to ten photos or one video, in order (ADR-157)",
                           "items": {
-                            "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4. URLs are short-lived.",
+                            "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4; a GIF is like a video, a silent MP4 to loop. URLs are short-lived.",
                             "properties": {
                               "alt_text": {
                                 "nullable": true,
@@ -438867,7 +439113,8 @@
                               "kind": {
                                 "enum": [
                                   "image",
-                                  "video"
+                                  "video",
+                                  "gif"
                                 ],
                                 "type": "string"
                               },
@@ -441719,7 +441966,8 @@
                         "kind": {
                           "enum": [
                             "image",
-                            "video"
+                            "video",
+                            "gif"
                           ],
                           "type": "string"
                         },
@@ -441736,6 +441984,7 @@
                             "floor_plan",
                             "machine_photo",
                             "meal_photo",
+                            "post_gif",
                             "post_photo",
                             "post_video",
                             "programme_cover",
@@ -468720,7 +468969,7 @@
                           "media": {
                             "description": "Up to ten photos or one video, in order (ADR-157)",
                             "items": {
-                              "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4. URLs are short-lived.",
+                              "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4; a GIF is like a video, a silent MP4 to loop. URLs are short-lived.",
                               "properties": {
                                 "alt_text": {
                                   "nullable": true,
@@ -468749,7 +468998,8 @@
                                 "kind": {
                                   "enum": [
                                     "image",
-                                    "video"
+                                    "video",
+                                    "gif"
                                   ],
                                   "type": "string"
                                 },
@@ -469884,7 +470134,7 @@
                           "media": {
                             "description": "Up to ten photos or one video, in order (ADR-157)",
                             "items": {
-                              "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4. URLs are short-lived.",
+                              "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4; a GIF is like a video, a silent MP4 to loop. URLs are short-lived.",
                               "properties": {
                                 "alt_text": {
                                   "nullable": true,
@@ -469913,7 +470163,8 @@
                                 "kind": {
                                   "enum": [
                                     "image",
-                                    "video"
+                                    "video",
+                                    "gif"
                                   ],
                                   "type": "string"
                                 },
@@ -483124,12 +483375,12 @@
                     "type": "string"
                   },
                   "media_ids": {
-                    "description": "Your uploads (POST /api/me/media/uploads), in order: up to ten photos or one video. They may still be processing.",
+                    "description": "Your uploads (POST /api/me/media/uploads), in order: up to twenty photos, videos and GIFs in any mix. They may still be processing.",
                     "items": {
                       "format": "uuid",
                       "type": "string"
                     },
-                    "maxItems": 10,
+                    "maxItems": 20,
                     "type": "array"
                   }
                 },
@@ -483948,7 +484199,7 @@
                         "media": {
                           "description": "Up to ten photos or one video, in order (ADR-157)",
                           "items": {
-                            "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4. URLs are short-lived.",
+                            "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4; a GIF is like a video, a silent MP4 to loop. URLs are short-lived.",
                             "properties": {
                               "alt_text": {
                                 "nullable": true,
@@ -483977,7 +484228,8 @@
                               "kind": {
                                 "enum": [
                                   "image",
-                                  "video"
+                                  "video",
+                                  "gif"
                                 ],
                                 "type": "string"
                               },
@@ -485119,7 +485371,7 @@
                         "media": {
                           "description": "Up to ten photos or one video, in order (ADR-157)",
                           "items": {
-                            "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4. URLs are short-lived.",
+                            "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4; a GIF is like a video, a silent MP4 to loop. URLs are short-lived.",
                             "properties": {
                               "alt_text": {
                                 "nullable": true,
@@ -485148,7 +485400,8 @@
                               "kind": {
                                 "enum": [
                                   "image",
-                                  "video"
+                                  "video",
+                                  "gif"
                                 ],
                                 "type": "string"
                               },
@@ -486691,7 +486944,7 @@
                         "media": {
                           "description": "Up to ten photos or one video, in order (ADR-157)",
                           "items": {
-                            "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4. URLs are short-lived.",
+                            "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4; a GIF is like a video, a silent MP4 to loop. URLs are short-lived.",
                             "properties": {
                               "alt_text": {
                                 "nullable": true,
@@ -486720,7 +486973,8 @@
                               "kind": {
                                 "enum": [
                                   "image",
-                                  "video"
+                                  "video",
+                                  "gif"
                                 ],
                                 "type": "string"
                               },

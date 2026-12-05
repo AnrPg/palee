@@ -5,7 +5,9 @@ defmodule Palee.Infrastructure.Media.FfmpegTranscoder do
   `max_edge` on its long side and never upscaled; ffmpeg turns the picture
   upright itself, and `-map_metadata -1 -map_chapters -1` drops every
   metadata block (GPS location, device, dates). The poster is a JPEG frame
-  from the first second of the result. Runs are killed after five minutes.
+  from the first second of the result. A GIF (`audio: false`) becomes a
+  silent MP4. A probe is killed after five minutes, a transcode after the
+  spec's `timeout_ms` (it grows with the clip's length, ADR-1070).
   """
 
   @behaviour Palee.Application.Ports.VideoTranscoder
@@ -51,43 +53,7 @@ defmodule Palee.Infrastructure.Media.FfmpegTranscoder do
 
     with {:ok, {ffmpeg, _ffprobe}} <- fetch_tools(),
          {:ok, _output} <-
-           run(ffmpeg, [
-             "-nostdin",
-             "-y",
-             "-v",
-             "error",
-             "-i",
-             path,
-             "-map",
-             "0:v:0",
-             "-map",
-             "0:a:0?",
-             "-map_metadata",
-             "-1",
-             "-map_chapters",
-             "-1",
-             "-sn",
-             "-dn",
-             "-t",
-             seconds,
-             "-vf",
-             scale,
-             "-c:v",
-             "libx264",
-             "-preset",
-             "veryfast",
-             "-crf",
-             "26",
-             "-c:a",
-             "aac",
-             "-b:a",
-             "128k",
-             "-ac",
-             "2",
-             "-movflags",
-             "+faststart",
-             out
-           ]),
+           run(ffmpeg, transcode_args(path, spec, out, seconds, scale), timeout(spec)),
          {:ok, result} <- probe(out),
          {:ok, _output} <-
            run(ffmpeg, [
@@ -123,6 +89,26 @@ defmodule Palee.Infrastructure.Media.FfmpegTranscoder do
       {:error, reason} -> {:error, reason}
     end
   end
+
+  defp transcode_args(path, spec, out, seconds, scale) do
+    ["-nostdin", "-y", "-v", "error", "-i", path, "-map", "0:v:0"] ++
+      audio_map(spec) ++
+      ["-map_metadata", "-1", "-map_chapters", "-1", "-sn", "-dn", "-t", seconds] ++
+      ["-vf", scale, "-c:v", "libx264", "-preset", "veryfast", "-crf", "26"] ++
+      audio_codec(spec) ++
+      ["-movflags", "+faststart", out]
+  end
+
+  defp audio_map(%{audio: false}), do: ["-an"]
+  defp audio_map(_spec), do: ["-map", "0:a:0?"]
+
+  defp audio_codec(%{audio: false}), do: []
+  defp audio_codec(_spec), do: ["-c:a", "aac", "-b:a", "128k", "-ac", "2"]
+
+  defp timeout(%{timeout_ms: timeout_ms}) when is_integer(timeout_ms) and timeout_ms > 0,
+    do: timeout_ms
+
+  defp timeout(_spec), do: @timeout_ms
 
   defp poster_at(duration_ms),
     do: :erlang.float_to_binary(min(1.0, duration_ms / 2_000), decimals: 3)
@@ -179,7 +165,8 @@ defmodule Palee.Infrastructure.Media.FfmpegTranscoder do
   defp parse_seconds(value) when is_number(value), do: value * 1.0
   defp parse_seconds(_value), do: 0.0
 
-  defp run(executable, args), do: CommandRunner.run(executable, args, @timeout_ms)
+  defp run(executable, args, timeout_ms \\ @timeout_ms),
+    do: CommandRunner.run(executable, args, timeout_ms)
 
   defp fetch_tools do
     case tools() do

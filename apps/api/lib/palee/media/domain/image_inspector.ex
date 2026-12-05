@@ -34,6 +34,9 @@ defmodule Palee.Media.Domain.ImageInspector do
   def sniff(<<"RIFF", _size::binary-size(4), "WEBP", _rest::binary>>), do: {:ok, "image/webp"}
   def sniff(<<0x1A, 0x45, 0xDF, 0xA3, _rest::binary>>), do: {:ok, "video/webm"}
 
+  def sniff(<<"GIF8", version, "a", _rest::binary>>) when version in [?7, ?9],
+    do: {:ok, "image/gif"}
+
   def sniff(<<_size::binary-size(4), "ftyp", brand::binary-size(4), _rest::binary>>) do
     cond do
       brand in @heic_brands -> {:ok, "image/heic"}

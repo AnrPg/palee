@@ -25,7 +25,7 @@ defmodule Palee.Application.PostMedia do
   def prepare(%{user_id: user_id}, ids) when is_list(ids) and is_binary(user_id) do
     with true <- Enum.all?(ids, &is_binary/1) || {:error, :invalid_media},
          true <- Enum.uniq(ids) == ids || {:error, :invalid_media},
-         true <- length(ids) <= Community.max_post_images() || {:error, :too_many_media},
+         true <- length(ids) <= Community.max_post_media() || {:error, :too_many_media},
          found = %{user_id: user_id} |> Media.list(:account, ids) |> Map.new(&{&1.id, &1}),
          {:ok, media} <- ordered(ids, found),
          :ok <- Community.validate_post_media(Enum.map(media, &Media.kind(&1.purpose))) do

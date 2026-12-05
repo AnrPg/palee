@@ -26,7 +26,10 @@ defmodule Palee.Media do
   defdelegate validate_image(probe), to: MediaPolicy
   defdelegate validate_video(probe), to: MediaPolicy
   defdelegate image_spec(), to: MediaPolicy
-  defdelegate video_spec(), to: MediaPolicy
+  defdelegate video_spec(kind, duration_ms), to: MediaPolicy
+  defdelegate transcoded?(purpose), to: MediaPolicy
+  defdelegate post_purpose(kind), to: MediaPolicy
+  defdelegate max_processing_ms(), to: MediaPolicy
   defdelegate check_quota(usage), to: MediaPolicy
   defdelegate rejection?(reason), to: MediaPolicy
   defdelegate max_video_ms(), to: MediaPolicy

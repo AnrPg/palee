@@ -375,10 +375,10 @@ defmodule PaleeWeb.Schemas.Community do
   def media_ids do
     %Schema{
       type: :array,
-      maxItems: Palee.Community.max_post_images(),
+      maxItems: Palee.Community.max_post_media(),
       items: @uuid,
       description:
-        "Your uploads (POST /api/me/media/uploads), in order: up to ten photos or one video. They may still be processing."
+        "Your uploads (POST /api/me/media/uploads), in order: up to twenty photos, videos and GIFs in any mix. They may still be processing."
     }
   end
 

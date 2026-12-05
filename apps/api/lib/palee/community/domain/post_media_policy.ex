@@ -1,8 +1,9 @@
 defmodule Palee.Community.Domain.PostMediaPolicy do
   @moduledoc """
-  Photos and videos in posts (ADR-157). Pure.
+  Photos, videos and GIFs in posts (ADR-157, ADR-1070). Pure.
 
-  - A post carries up to ten photos, or one video, never both.
+  - A post carries up to twenty media items, of any visual kind and in any
+    mix (ADR-1070; before it, ten photos or one video).
   - A post may be published while its media are still processing. Until all
     of them are ready only its author sees it, marked «επεξεργάζεται»; a post
     with a media item that could not be processed is `failed` and stays with
@@ -10,27 +11,41 @@ defmodule Palee.Community.Domain.PostMediaPolicy do
     check, safety rests on reports (ADR-143).
   """
 
-  @max_images 10
+  @max_items 20
+  # Per kind, the most of that kind in one post; a kind not listed is only
+  # bounded by `@max_items` (ADR-1070: photos, videos and GIFs mix freely).
+  @per_kind %{}
+  @visual_kinds ~w(image video gif)
+  @kinds @visual_kinds
   @statuses ~w(ready processing failed)
 
-  def max_images, do: @max_images
+  @doc "The most media items one post may carry, of every kind together."
+  def max_items, do: @max_items
+
+  @doc "The kinds a post may carry; the visual ones show in its carousel."
+  def kinds, do: @kinds
+  def visual_kinds, do: @visual_kinds
+
+  @doc "The most items of `kind` one post may carry."
+  def max_of(kind) when kind in @kinds, do: Map.get(@per_kind, kind, @max_items)
+
   def statuses, do: @statuses
 
-  @doc "Whether media of these kinds (`image`, `video`), in order, may form one post."
+  @doc "Whether media of these kinds, in order, may form one post."
   def compose([]), do: :ok
 
   def compose(kinds) when is_list(kinds) do
-    images = Enum.count(kinds, &(&1 == "image"))
-    videos = Enum.count(kinds, &(&1 == "video"))
+    counts = Enum.frequencies(kinds)
 
     cond do
-      images + videos != length(kinds) -> {:error, :invalid_media}
-      videos > 0 and images > 0 -> {:error, :mixed_media}
-      videos > 1 -> {:error, :too_many_media}
-      images > @max_images -> {:error, :too_many_media}
+      Enum.any?(Map.keys(counts), &(&1 not in @kinds)) -> {:error, :invalid_media}
+      length(kinds) > @max_items -> {:error, :too_many_media}
+      Enum.any?(counts, fn {kind, count} -> count > max_of(kind) end) -> {:error, :too_many_media}
       true -> :ok
     end
   end
+
+  def compose(_kinds), do: {:error, :invalid_media}
 
   @doc """
   A post's media status from the status of each of its media (`pending`,

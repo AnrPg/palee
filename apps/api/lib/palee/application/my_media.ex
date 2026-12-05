@@ -1,6 +1,6 @@
 defmodule Palee.Application.MyMedia do
   @moduledoc """
-  ADR-157: a person's own post uploads, between picking a file and after
+  ADR-157, ADR-1070: a person's own post uploads, between picking a file and after
   posting: what this server accepts, an upload's state (the compose polls it
   while it processes), its alternative text, an AI suggestion for that text,
   and discarding an upload that is not in a post.
@@ -18,12 +18,21 @@ defmodule Palee.Application.MyMedia do
   @max_suggestion 300
   @max_image_bytes 8 * 1_024 * 1_024
 
-  @doc "What the compose may offer on this server."
+  @doc """
+  What the compose may offer on this server. `kinds` lists each media kind
+  a post may carry (ADR-1070) with its purpose, types, size and length caps;
+  a kind the server cannot process right now (no transcoder) is left out.
+  The flat photo/video fields are kept for clients older than ADR-1070.
+  """
   def capabilities do
+    video? = MediaTools.video_available?()
+
     %{
-      max_photos: Community.max_post_images(),
-      max_videos: 1,
-      video: MediaTools.video_available?(),
+      max_items: Community.max_post_media(),
+      kinds: kinds(video?),
+      max_photos: Community.max_post_media(),
+      max_videos: Community.max_post_media(),
+      video: video?,
       max_video_seconds: div(Media.max_video_ms(), 1_000),
       photo_content_types: Media.content_types("post_photo") |> Enum.sort(),
       video_content_types: Media.content_types("post_video") |> Enum.sort(),
@@ -31,6 +40,22 @@ defmodule Palee.Application.MyMedia do
       max_video_bytes: Media.max_bytes("post_video"),
       max_alt_text: @max_alt_text
     }
+  end
+
+  defp kinds(video?) do
+    for kind <- Community.post_media_kinds(),
+        purpose = Media.post_purpose(kind),
+        is_binary(purpose),
+        video? or not Media.transcoded?(purpose) do
+      %{
+        kind: kind,
+        purpose: purpose,
+        content_types: purpose |> Media.content_types() |> Enum.sort(),
+        max_bytes: Media.max_bytes(purpose),
+        max_count: Community.max_post_media_of(kind),
+        max_seconds: if(Media.transcoded?(purpose), do: div(Media.max_video_ms(), 1_000))
+      }
+    end
   end
 
   def get(context, id) do

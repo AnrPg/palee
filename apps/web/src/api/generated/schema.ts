@@ -25318,7 +25318,7 @@ export interface components {
                         /** Format: uuid */
                         id: string;
                         /** @enum {string} */
-                        kind: "image" | "video";
+                        kind: "image" | "video" | "gif";
                         placeholder?: string | null;
                         /** @enum {string} */
                         status: "pending" | "processing" | "ready" | "rejected" | "missing";
@@ -25862,7 +25862,7 @@ export interface components {
                     /** Format: uuid */
                     id: string;
                     /** @enum {string} */
-                    kind: "image" | "video";
+                    kind: "image" | "video" | "gif";
                     placeholder?: string | null;
                     /** @enum {string} */
                     status: "pending" | "processing" | "ready" | "rejected" | "missing";
@@ -26246,7 +26246,7 @@ export interface components {
                         /** Format: uuid */
                         id: string;
                         /** @enum {string} */
-                        kind: "image" | "video";
+                        kind: "image" | "video" | "gif";
                         placeholder?: string | null;
                         /** @enum {string} */
                         status: "pending" | "processing" | "ready" | "rejected" | "missing";
@@ -27107,7 +27107,7 @@ export interface components {
                                 /** Format: uuid */
                                 id: string;
                                 /** @enum {string} */
-                                kind: "image" | "video";
+                                kind: "image" | "video" | "gif";
                                 placeholder?: string | null;
                                 /** @enum {string} */
                                 status: "pending" | "processing" | "ready" | "rejected" | "missing";
@@ -27869,7 +27869,7 @@ export interface components {
                             /** Format: uuid */
                             id: string;
                             /** @enum {string} */
-                            kind: "image" | "video";
+                            kind: "image" | "video" | "gif";
                             placeholder?: string | null;
                             /** @enum {string} */
                             status: "pending" | "processing" | "ready" | "rejected" | "missing";
@@ -30002,11 +30002,11 @@ export interface components {
                 /** Format: uuid */
                 id: string;
                 /** @enum {string} */
-                kind?: "image" | "video";
+                kind?: "image" | "video" | "gif";
                 /** @description A tiny blurred WebP data URI to show while the image loads */
                 placeholder?: string | null;
                 /** @enum {string} */
-                purpose: "body_photo" | "box_photo" | "cleaning_photo" | "floor_plan" | "machine_photo" | "meal_photo" | "post_photo" | "post_video" | "programme_cover" | "shop_product_photo" | "space_photo";
+                purpose: "body_photo" | "box_photo" | "cleaning_photo" | "floor_plan" | "machine_photo" | "meal_photo" | "post_gif" | "post_photo" | "post_video" | "programme_cover" | "shop_product_photo" | "space_photo";
                 rejection_reason?: string | null;
                 /**
                  * @description Post uploads: pending (not uploaded yet) → processing → ready | rejected (see rejection_reason)
@@ -30036,11 +30036,11 @@ export interface components {
                 /** Format: uuid */
                 id: string;
                 /** @enum {string} */
-                kind?: "image" | "video";
+                kind?: "image" | "video" | "gif";
                 /** @description A tiny blurred WebP data URI to show while the image loads */
                 placeholder?: string | null;
                 /** @enum {string} */
-                purpose: "body_photo" | "box_photo" | "cleaning_photo" | "floor_plan" | "machine_photo" | "meal_photo" | "post_photo" | "post_video" | "programme_cover" | "shop_product_photo" | "space_photo";
+                purpose: "body_photo" | "box_photo" | "cleaning_photo" | "floor_plan" | "machine_photo" | "meal_photo" | "post_gif" | "post_photo" | "post_video" | "programme_cover" | "shop_product_photo" | "space_photo";
                 rejection_reason?: string | null;
                 /**
                  * @description Post uploads: pending (not uploaded yet) → processing → ready | rejected (see rejection_reason)
@@ -30106,11 +30106,11 @@ export interface components {
                     /** Format: uuid */
                     id: string;
                     /** @enum {string} */
-                    kind?: "image" | "video";
+                    kind?: "image" | "video" | "gif";
                     /** @description A tiny blurred WebP data URI to show while the image loads */
                     placeholder?: string | null;
                     /** @enum {string} */
-                    purpose: "body_photo" | "box_photo" | "cleaning_photo" | "floor_plan" | "machine_photo" | "meal_photo" | "post_photo" | "post_video" | "programme_cover" | "shop_product_photo" | "space_photo";
+                    purpose: "body_photo" | "box_photo" | "cleaning_photo" | "floor_plan" | "machine_photo" | "meal_photo" | "post_gif" | "post_photo" | "post_video" | "programme_cover" | "shop_product_photo" | "space_photo";
                     rejection_reason?: string | null;
                     /**
                      * @description Post uploads: pending (not uploaded yet) → processing → ready | rejected (see rejection_reason)
@@ -30140,11 +30140,11 @@ export interface components {
                     /** Format: uuid */
                     id: string;
                     /** @enum {string} */
-                    kind?: "image" | "video";
+                    kind?: "image" | "video" | "gif";
                     /** @description A tiny blurred WebP data URI to show while the image loads */
                     placeholder?: string | null;
                     /** @enum {string} */
-                    purpose: "body_photo" | "box_photo" | "cleaning_photo" | "floor_plan" | "machine_photo" | "meal_photo" | "post_photo" | "post_video" | "programme_cover" | "shop_product_photo" | "space_photo";
+                    purpose: "body_photo" | "box_photo" | "cleaning_photo" | "floor_plan" | "machine_photo" | "meal_photo" | "post_gif" | "post_photo" | "post_video" | "programme_cover" | "shop_product_photo" | "space_photo";
                     rejection_reason?: string | null;
                     /**
                      * @description Post uploads: pending (not uploaded yet) → processing → ready | rejected (see rejection_reason)
@@ -36533,7 +36533,7 @@ export interface components {
                     /** Format: uuid */
                     id: string;
                     /** @enum {string} */
-                    kind: "image" | "video";
+                    kind: "image" | "video" | "gif";
                     placeholder?: string | null;
                     /** @enum {string} */
                     status: "pending" | "processing" | "ready" | "rejected" | "missing";
@@ -36907,7 +36907,7 @@ export interface components {
                     /** Format: uuid */
                     id: string;
                     /** @enum {string} */
-                    kind: "image" | "video";
+                    kind: "image" | "video" | "gif";
                     placeholder?: string | null;
                     /** @enum {string} */
                     status: "pending" | "processing" | "ready" | "rejected" | "missing";
@@ -37929,7 +37929,7 @@ export interface components {
                 /** Format: uuid */
                 id: string;
                 /** @enum {string} */
-                kind: "image" | "video";
+                kind: "image" | "video" | "gif";
                 placeholder?: string | null;
                 /** @enum {string} */
                 status: "pending" | "processing" | "ready" | "rejected" | "missing";
@@ -38020,7 +38020,7 @@ export interface components {
             /** Format: uuid */
             channel_id: string;
             client_operation_id?: string;
-            /** @description Your uploads (POST /api/me/media/uploads), in order: up to ten photos or one video. They may still be processing. */
+            /** @description Your uploads (POST /api/me/media/uploads), in order: up to twenty photos, videos and GIFs in any mix. They may still be processing. */
             media_ids?: string[];
         };
         /**
@@ -38569,7 +38569,7 @@ export interface components {
                     /** Format: uuid */
                     id: string;
                     /** @enum {string} */
-                    kind: "image" | "video";
+                    kind: "image" | "video" | "gif";
                     placeholder?: string | null;
                     /** @enum {string} */
                     status: "pending" | "processing" | "ready" | "rejected" | "missing";
@@ -38969,7 +38969,7 @@ export interface components {
                     /** Format: uuid */
                     id: string;
                     /** @enum {string} */
-                    kind: "image" | "video";
+                    kind: "image" | "video" | "gif";
                     placeholder?: string | null;
                     /** @enum {string} */
                     status: "pending" | "processing" | "ready" | "rejected" | "missing";
@@ -39120,7 +39120,7 @@ export interface components {
                     /** Format: uuid */
                     id: string;
                     /** @enum {string} */
-                    kind: "image" | "video";
+                    kind: "image" | "video" | "gif";
                     placeholder?: string | null;
                     /** @enum {string} */
                     status: "pending" | "processing" | "ready" | "rejected" | "missing";
@@ -39185,7 +39185,7 @@ export interface components {
                         /** Format: uuid */
                         id: string;
                         /** @enum {string} */
-                        kind: "image" | "video";
+                        kind: "image" | "video" | "gif";
                         placeholder?: string | null;
                         /** @enum {string} */
                         status: "pending" | "processing" | "ready" | "rejected" | "missing";
@@ -44106,11 +44106,11 @@ export interface components {
             /** Format: uuid */
             id: string;
             /** @enum {string} */
-            kind?: "image" | "video";
+            kind?: "image" | "video" | "gif";
             /** @description A tiny blurred WebP data URI to show while the image loads */
             placeholder?: string | null;
             /** @enum {string} */
-            purpose: "body_photo" | "box_photo" | "cleaning_photo" | "floor_plan" | "machine_photo" | "meal_photo" | "post_photo" | "post_video" | "programme_cover" | "shop_product_photo" | "space_photo";
+            purpose: "body_photo" | "box_photo" | "cleaning_photo" | "floor_plan" | "machine_photo" | "meal_photo" | "post_gif" | "post_photo" | "post_video" | "programme_cover" | "shop_product_photo" | "space_photo";
             rejection_reason?: string | null;
             /**
              * @description Post uploads: pending (not uploaded yet) → processing → ready | rejected (see rejection_reason)
@@ -44150,11 +44150,11 @@ export interface components {
                 /** Format: uuid */
                 id: string;
                 /** @enum {string} */
-                kind?: "image" | "video";
+                kind?: "image" | "video" | "gif";
                 /** @description A tiny blurred WebP data URI to show while the image loads */
                 placeholder?: string | null;
                 /** @enum {string} */
-                purpose: "body_photo" | "box_photo" | "cleaning_photo" | "floor_plan" | "machine_photo" | "meal_photo" | "post_photo" | "post_video" | "programme_cover" | "shop_product_photo" | "space_photo";
+                purpose: "body_photo" | "box_photo" | "cleaning_photo" | "floor_plan" | "machine_photo" | "meal_photo" | "post_gif" | "post_photo" | "post_video" | "programme_cover" | "shop_product_photo" | "space_photo";
                 rejection_reason?: string | null;
                 /**
                  * @description Post uploads: pending (not uploaded yet) → processing → ready | rejected (see rejection_reason)
@@ -48968,7 +48968,7 @@ export interface components {
                     /** Format: uuid */
                     id: string;
                     /** @enum {string} */
-                    kind: "image" | "video";
+                    kind: "image" | "video" | "gif";
                     placeholder?: string | null;
                     /** @enum {string} */
                     status: "pending" | "processing" | "ready" | "rejected" | "missing";
@@ -51039,7 +51039,7 @@ export interface components {
         };
         /**
          * PostMedia
-         * @description Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4. URLs are short-lived.
+         * @description Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4; a GIF is like a video, a silent MP4 to loop. URLs are short-lived.
          */
         PostMedia: {
             alt_text?: string | null;
@@ -51050,7 +51050,7 @@ export interface components {
             /** Format: uuid */
             id: string;
             /** @enum {string} */
-            kind: "image" | "video";
+            kind: "image" | "video" | "gif";
             placeholder?: string | null;
             /** @enum {string} */
             status: "pending" | "processing" | "ready" | "rejected" | "missing";
@@ -51060,16 +51060,46 @@ export interface components {
         };
         /** PostMediaCapabilities */
         PostMediaCapabilities: {
+            /** @description Each kind a post may carry on this server (ADR-1070), in the order to offer them */
+            kinds: {
+                content_types: string[];
+                /** @enum {string} */
+                kind: "image" | "video" | "gif";
+                max_bytes: number;
+                /** @description Most of this kind in one post */
+                max_count: number;
+                /** @description Longest clip, for kinds that play */
+                max_seconds?: number | null;
+                /** @enum {string} */
+                purpose: "post_gif" | "post_photo" | "post_video";
+            }[];
             max_alt_text: number;
+            /** @description Most media items in one post, all kinds together */
+            max_items: number;
             max_photo_bytes: number;
+            /** @description Deprecated (before ADR-1070): use max_items */
             max_photos: number;
             max_video_bytes: number;
             max_video_seconds: number;
+            /** @description Deprecated (before ADR-1070): use kinds */
             max_videos: number;
             photo_content_types: string[];
             /** @description Whether this server can take videos */
             video: boolean;
             video_content_types: string[];
+        };
+        /** PostMediaKind */
+        PostMediaKind: {
+            content_types: string[];
+            /** @enum {string} */
+            kind: "image" | "video" | "gif";
+            max_bytes: number;
+            /** @description Most of this kind in one post */
+            max_count: number;
+            /** @description Longest clip, for kinds that play */
+            max_seconds?: number | null;
+            /** @enum {string} */
+            purpose: "post_gif" | "post_photo" | "post_video";
         };
         /** PostMediaUploadRequest */
         PostMediaUploadRequest: {
@@ -51078,9 +51108,9 @@ export interface components {
              * @description Photos and videos go as picked; the server strips their metadata (EXIF, GPS) and re-encodes them.
              * @enum {string}
              */
-            content_type: "image/heic" | "image/heif" | "image/jpeg" | "image/png" | "image/webp" | "video/mp4" | "video/quicktime" | "video/webm";
+            content_type: "image/heic" | "image/heif" | "image/jpeg" | "image/png" | "image/webp" | "video/mp4" | "video/quicktime" | "video/webm" | "image/gif";
             /** @enum {string} */
-            purpose: "post_photo" | "post_video";
+            purpose: "post_gif" | "post_photo" | "post_video";
         };
         /** ProfileBadge */
         ProfileBadge: {
@@ -51183,7 +51213,7 @@ export interface components {
             audience: "followers" | "public";
             body?: string;
             client_operation_id?: string;
-            /** @description Your uploads (POST /api/me/media/uploads), in order: up to ten photos or one video. They may still be processing. */
+            /** @description Your uploads (POST /api/me/media/uploads), in order: up to twenty photos, videos and GIFs in any mix. They may still be processing. */
             media_ids?: string[];
         };
         /** ProfileProgress */
@@ -53100,7 +53130,7 @@ export interface components {
                     /** Format: uuid */
                     id: string;
                     /** @enum {string} */
-                    kind: "image" | "video";
+                    kind: "image" | "video" | "gif";
                     placeholder?: string | null;
                     /** @enum {string} */
                     status: "pending" | "processing" | "ready" | "rejected" | "missing";
@@ -66833,7 +66863,7 @@ export interface operations {
                                             /** Format: uuid */
                                             id: string;
                                             /** @enum {string} */
-                                            kind: "image" | "video";
+                                            kind: "image" | "video" | "gif";
                                             placeholder?: string | null;
                                             /** @enum {string} */
                                             status: "pending" | "processing" | "ready" | "rejected" | "missing";
@@ -67645,7 +67675,7 @@ export interface operations {
                                     /** Format: uuid */
                                     id: string;
                                     /** @enum {string} */
-                                    kind: "image" | "video";
+                                    kind: "image" | "video" | "gif";
                                     placeholder?: string | null;
                                     /** @enum {string} */
                                     status: "pending" | "processing" | "ready" | "rejected" | "missing";
@@ -71617,7 +71647,7 @@ export interface operations {
                                 /** Format: uuid */
                                 id: string;
                                 /** @enum {string} */
-                                kind: "image" | "video";
+                                kind: "image" | "video" | "gif";
                                 placeholder?: string | null;
                                 /** @enum {string} */
                                 status: "pending" | "processing" | "ready" | "rejected" | "missing";
@@ -75890,7 +75920,7 @@ export interface operations {
                                 /** Format: uuid */
                                 id: string;
                                 /** @enum {string} */
-                                kind: "image" | "video";
+                                kind: "image" | "video" | "gif";
                                 placeholder?: string | null;
                                 /** @enum {string} */
                                 status: "pending" | "processing" | "ready" | "rejected" | "missing";
@@ -78971,7 +79001,7 @@ export interface operations {
                     /** Format: uuid */
                     channel_id: string;
                     client_operation_id?: string;
-                    /** @description Your uploads (POST /api/me/media/uploads), in order: up to ten photos or one video. They may still be processing. */
+                    /** @description Your uploads (POST /api/me/media/uploads), in order: up to twenty photos, videos and GIFs in any mix. They may still be processing. */
                     media_ids?: string[];
                 };
             };
@@ -79286,7 +79316,7 @@ export interface operations {
                                 /** Format: uuid */
                                 id: string;
                                 /** @enum {string} */
-                                kind: "image" | "video";
+                                kind: "image" | "video" | "gif";
                                 placeholder?: string | null;
                                 /** @enum {string} */
                                 status: "pending" | "processing" | "ready" | "rejected" | "missing";
@@ -79706,7 +79736,7 @@ export interface operations {
                                 /** Format: uuid */
                                 id: string;
                                 /** @enum {string} */
-                                kind: "image" | "video";
+                                kind: "image" | "video" | "gif";
                                 placeholder?: string | null;
                                 /** @enum {string} */
                                 status: "pending" | "processing" | "ready" | "rejected" | "missing";
@@ -80292,7 +80322,7 @@ export interface operations {
                                 /** Format: uuid */
                                 id: string;
                                 /** @enum {string} */
-                                kind: "image" | "video";
+                                kind: "image" | "video" | "gif";
                                 placeholder?: string | null;
                                 /** @enum {string} */
                                 status: "pending" | "processing" | "ready" | "rejected" | "missing";
@@ -80699,7 +80729,7 @@ export interface operations {
                                 /** Format: uuid */
                                 id: string;
                                 /** @enum {string} */
-                                kind: "image" | "video";
+                                kind: "image" | "video" | "gif";
                                 placeholder?: string | null;
                                 /** @enum {string} */
                                 status: "pending" | "processing" | "ready" | "rejected" | "missing";
@@ -81106,7 +81136,7 @@ export interface operations {
                                 /** Format: uuid */
                                 id: string;
                                 /** @enum {string} */
-                                kind: "image" | "video";
+                                kind: "image" | "video" | "gif";
                                 placeholder?: string | null;
                                 /** @enum {string} */
                                 status: "pending" | "processing" | "ready" | "rejected" | "missing";
@@ -85828,7 +85858,7 @@ export interface operations {
                                 /** Format: uuid */
                                 id: string;
                                 /** @enum {string} */
-                                kind: "image" | "video";
+                                kind: "image" | "video" | "gif";
                                 placeholder?: string | null;
                                 /** @enum {string} */
                                 status: "pending" | "processing" | "ready" | "rejected" | "missing";
@@ -86202,7 +86232,7 @@ export interface operations {
                                 /** Format: uuid */
                                 id: string;
                                 /** @enum {string} */
-                                kind: "image" | "video";
+                                kind: "image" | "video" | "gif";
                                 placeholder?: string | null;
                                 /** @enum {string} */
                                 status: "pending" | "processing" | "ready" | "rejected" | "missing";
@@ -89121,11 +89151,28 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
+                        /** @description Each kind a post may carry on this server (ADR-1070), in the order to offer them */
+                        kinds: {
+                            content_types: string[];
+                            /** @enum {string} */
+                            kind: "image" | "video" | "gif";
+                            max_bytes: number;
+                            /** @description Most of this kind in one post */
+                            max_count: number;
+                            /** @description Longest clip, for kinds that play */
+                            max_seconds?: number | null;
+                            /** @enum {string} */
+                            purpose: "post_gif" | "post_photo" | "post_video";
+                        }[];
                         max_alt_text: number;
+                        /** @description Most media items in one post, all kinds together */
+                        max_items: number;
                         max_photo_bytes: number;
+                        /** @description Deprecated (before ADR-1070): use max_items */
                         max_photos: number;
                         max_video_bytes: number;
                         max_video_seconds: number;
+                        /** @description Deprecated (before ADR-1070): use kinds */
                         max_videos: number;
                         photo_content_types: string[];
                         /** @description Whether this server can take videos */
@@ -89151,9 +89198,9 @@ export interface operations {
                      * @description Photos and videos go as picked; the server strips their metadata (EXIF, GPS) and re-encodes them.
                      * @enum {string}
                      */
-                    content_type: "image/heic" | "image/heif" | "image/jpeg" | "image/png" | "image/webp" | "video/mp4" | "video/quicktime" | "video/webm";
+                    content_type: "image/heic" | "image/heif" | "image/jpeg" | "image/png" | "image/webp" | "video/mp4" | "video/quicktime" | "video/webm" | "image/gif";
                     /** @enum {string} */
-                    purpose: "post_photo" | "post_video";
+                    purpose: "post_gif" | "post_photo" | "post_video";
                 };
             };
         };
@@ -89207,11 +89254,11 @@ export interface operations {
                             /** Format: uuid */
                             id: string;
                             /** @enum {string} */
-                            kind?: "image" | "video";
+                            kind?: "image" | "video" | "gif";
                             /** @description A tiny blurred WebP data URI to show while the image loads */
                             placeholder?: string | null;
                             /** @enum {string} */
-                            purpose: "body_photo" | "box_photo" | "cleaning_photo" | "floor_plan" | "machine_photo" | "meal_photo" | "post_photo" | "post_video" | "programme_cover" | "shop_product_photo" | "space_photo";
+                            purpose: "body_photo" | "box_photo" | "cleaning_photo" | "floor_plan" | "machine_photo" | "meal_photo" | "post_gif" | "post_photo" | "post_video" | "programme_cover" | "shop_product_photo" | "space_photo";
                             rejection_reason?: string | null;
                             /**
                              * @description Post uploads: pending (not uploaded yet) → processing → ready | rejected (see rejection_reason)
@@ -89286,11 +89333,11 @@ export interface operations {
                             /** Format: uuid */
                             id: string;
                             /** @enum {string} */
-                            kind?: "image" | "video";
+                            kind?: "image" | "video" | "gif";
                             /** @description A tiny blurred WebP data URI to show while the image loads */
                             placeholder?: string | null;
                             /** @enum {string} */
-                            purpose: "body_photo" | "box_photo" | "cleaning_photo" | "floor_plan" | "machine_photo" | "meal_photo" | "post_photo" | "post_video" | "programme_cover" | "shop_product_photo" | "space_photo";
+                            purpose: "body_photo" | "box_photo" | "cleaning_photo" | "floor_plan" | "machine_photo" | "meal_photo" | "post_gif" | "post_photo" | "post_video" | "programme_cover" | "shop_product_photo" | "space_photo";
                             rejection_reason?: string | null;
                             /**
                              * @description Post uploads: pending (not uploaded yet) → processing → ready | rejected (see rejection_reason)
@@ -89369,11 +89416,11 @@ export interface operations {
                             /** Format: uuid */
                             id: string;
                             /** @enum {string} */
-                            kind?: "image" | "video";
+                            kind?: "image" | "video" | "gif";
                             /** @description A tiny blurred WebP data URI to show while the image loads */
                             placeholder?: string | null;
                             /** @enum {string} */
-                            purpose: "body_photo" | "box_photo" | "cleaning_photo" | "floor_plan" | "machine_photo" | "meal_photo" | "post_photo" | "post_video" | "programme_cover" | "shop_product_photo" | "space_photo";
+                            purpose: "body_photo" | "box_photo" | "cleaning_photo" | "floor_plan" | "machine_photo" | "meal_photo" | "post_gif" | "post_photo" | "post_video" | "programme_cover" | "shop_product_photo" | "space_photo";
                             rejection_reason?: string | null;
                             /**
                              * @description Post uploads: pending (not uploaded yet) → processing → ready | rejected (see rejection_reason)
@@ -111284,7 +111331,7 @@ export interface operations {
                                     /** Format: uuid */
                                     id: string;
                                     /** @enum {string} */
-                                    kind: "image" | "video";
+                                    kind: "image" | "video" | "gif";
                                     placeholder?: string | null;
                                     /** @enum {string} */
                                     status: "pending" | "processing" | "ready" | "rejected" | "missing";
@@ -130654,11 +130701,11 @@ export interface operations {
                             /** Format: uuid */
                             id: string;
                             /** @enum {string} */
-                            kind?: "image" | "video";
+                            kind?: "image" | "video" | "gif";
                             /** @description A tiny blurred WebP data URI to show while the image loads */
                             placeholder?: string | null;
                             /** @enum {string} */
-                            purpose: "body_photo" | "box_photo" | "cleaning_photo" | "floor_plan" | "machine_photo" | "meal_photo" | "post_photo" | "post_video" | "programme_cover" | "shop_product_photo" | "space_photo";
+                            purpose: "body_photo" | "box_photo" | "cleaning_photo" | "floor_plan" | "machine_photo" | "meal_photo" | "post_gif" | "post_photo" | "post_video" | "programme_cover" | "shop_product_photo" | "space_photo";
                             rejection_reason?: string | null;
                             /**
                              * @description Post uploads: pending (not uploaded yet) → processing → ready | rejected (see rejection_reason)
@@ -133156,11 +133203,11 @@ export interface operations {
                                 /** Format: uuid */
                                 id: string;
                                 /** @enum {string} */
-                                kind?: "image" | "video";
+                                kind?: "image" | "video" | "gif";
                                 /** @description A tiny blurred WebP data URI to show while the image loads */
                                 placeholder?: string | null;
                                 /** @enum {string} */
-                                purpose: "body_photo" | "box_photo" | "cleaning_photo" | "floor_plan" | "machine_photo" | "meal_photo" | "post_photo" | "post_video" | "programme_cover" | "shop_product_photo" | "space_photo";
+                                purpose: "body_photo" | "box_photo" | "cleaning_photo" | "floor_plan" | "machine_photo" | "meal_photo" | "post_gif" | "post_photo" | "post_video" | "programme_cover" | "shop_product_photo" | "space_photo";
                                 rejection_reason?: string | null;
                                 /**
                                  * @description Post uploads: pending (not uploaded yet) → processing → ready | rejected (see rejection_reason)
@@ -133190,11 +133237,11 @@ export interface operations {
                                 /** Format: uuid */
                                 id: string;
                                 /** @enum {string} */
-                                kind?: "image" | "video";
+                                kind?: "image" | "video" | "gif";
                                 /** @description A tiny blurred WebP data URI to show while the image loads */
                                 placeholder?: string | null;
                                 /** @enum {string} */
-                                purpose: "body_photo" | "box_photo" | "cleaning_photo" | "floor_plan" | "machine_photo" | "meal_photo" | "post_photo" | "post_video" | "programme_cover" | "shop_product_photo" | "space_photo";
+                                purpose: "body_photo" | "box_photo" | "cleaning_photo" | "floor_plan" | "machine_photo" | "meal_photo" | "post_gif" | "post_photo" | "post_video" | "programme_cover" | "shop_product_photo" | "space_photo";
                                 rejection_reason?: string | null;
                                 /**
                                  * @description Post uploads: pending (not uploaded yet) → processing → ready | rejected (see rejection_reason)
@@ -133286,11 +133333,11 @@ export interface operations {
                                 /** Format: uuid */
                                 id: string;
                                 /** @enum {string} */
-                                kind?: "image" | "video";
+                                kind?: "image" | "video" | "gif";
                                 /** @description A tiny blurred WebP data URI to show while the image loads */
                                 placeholder?: string | null;
                                 /** @enum {string} */
-                                purpose: "body_photo" | "box_photo" | "cleaning_photo" | "floor_plan" | "machine_photo" | "meal_photo" | "post_photo" | "post_video" | "programme_cover" | "shop_product_photo" | "space_photo";
+                                purpose: "body_photo" | "box_photo" | "cleaning_photo" | "floor_plan" | "machine_photo" | "meal_photo" | "post_gif" | "post_photo" | "post_video" | "programme_cover" | "shop_product_photo" | "space_photo";
                                 rejection_reason?: string | null;
                                 /**
                                  * @description Post uploads: pending (not uploaded yet) → processing → ready | rejected (see rejection_reason)
@@ -133320,11 +133367,11 @@ export interface operations {
                                 /** Format: uuid */
                                 id: string;
                                 /** @enum {string} */
-                                kind?: "image" | "video";
+                                kind?: "image" | "video" | "gif";
                                 /** @description A tiny blurred WebP data URI to show while the image loads */
                                 placeholder?: string | null;
                                 /** @enum {string} */
-                                purpose: "body_photo" | "box_photo" | "cleaning_photo" | "floor_plan" | "machine_photo" | "meal_photo" | "post_photo" | "post_video" | "programme_cover" | "shop_product_photo" | "space_photo";
+                                purpose: "body_photo" | "box_photo" | "cleaning_photo" | "floor_plan" | "machine_photo" | "meal_photo" | "post_gif" | "post_photo" | "post_video" | "programme_cover" | "shop_product_photo" | "space_photo";
                                 rejection_reason?: string | null;
                                 /**
                                  * @description Post uploads: pending (not uploaded yet) → processing → ready | rejected (see rejection_reason)
@@ -133438,11 +133485,11 @@ export interface operations {
                             /** Format: uuid */
                             id: string;
                             /** @enum {string} */
-                            kind?: "image" | "video";
+                            kind?: "image" | "video" | "gif";
                             /** @description A tiny blurred WebP data URI to show while the image loads */
                             placeholder?: string | null;
                             /** @enum {string} */
-                            purpose: "body_photo" | "box_photo" | "cleaning_photo" | "floor_plan" | "machine_photo" | "meal_photo" | "post_photo" | "post_video" | "programme_cover" | "shop_product_photo" | "space_photo";
+                            purpose: "body_photo" | "box_photo" | "cleaning_photo" | "floor_plan" | "machine_photo" | "meal_photo" | "post_gif" | "post_photo" | "post_video" | "programme_cover" | "shop_product_photo" | "space_photo";
                             rejection_reason?: string | null;
                             /**
                              * @description Post uploads: pending (not uploaded yet) → processing → ready | rejected (see rejection_reason)
@@ -133513,11 +133560,11 @@ export interface operations {
                                 /** Format: uuid */
                                 id: string;
                                 /** @enum {string} */
-                                kind?: "image" | "video";
+                                kind?: "image" | "video" | "gif";
                                 /** @description A tiny blurred WebP data URI to show while the image loads */
                                 placeholder?: string | null;
                                 /** @enum {string} */
-                                purpose: "body_photo" | "box_photo" | "cleaning_photo" | "floor_plan" | "machine_photo" | "meal_photo" | "post_photo" | "post_video" | "programme_cover" | "shop_product_photo" | "space_photo";
+                                purpose: "body_photo" | "box_photo" | "cleaning_photo" | "floor_plan" | "machine_photo" | "meal_photo" | "post_gif" | "post_photo" | "post_video" | "programme_cover" | "shop_product_photo" | "space_photo";
                                 rejection_reason?: string | null;
                                 /**
                                  * @description Post uploads: pending (not uploaded yet) → processing → ready | rejected (see rejection_reason)
@@ -133547,11 +133594,11 @@ export interface operations {
                                 /** Format: uuid */
                                 id: string;
                                 /** @enum {string} */
-                                kind?: "image" | "video";
+                                kind?: "image" | "video" | "gif";
                                 /** @description A tiny blurred WebP data URI to show while the image loads */
                                 placeholder?: string | null;
                                 /** @enum {string} */
-                                purpose: "body_photo" | "box_photo" | "cleaning_photo" | "floor_plan" | "machine_photo" | "meal_photo" | "post_photo" | "post_video" | "programme_cover" | "shop_product_photo" | "space_photo";
+                                purpose: "body_photo" | "box_photo" | "cleaning_photo" | "floor_plan" | "machine_photo" | "meal_photo" | "post_gif" | "post_photo" | "post_video" | "programme_cover" | "shop_product_photo" | "space_photo";
                                 rejection_reason?: string | null;
                                 /**
                                  * @description Post uploads: pending (not uploaded yet) → processing → ready | rejected (see rejection_reason)
@@ -133692,11 +133739,11 @@ export interface operations {
                                 /** Format: uuid */
                                 id: string;
                                 /** @enum {string} */
-                                kind?: "image" | "video";
+                                kind?: "image" | "video" | "gif";
                                 /** @description A tiny blurred WebP data URI to show while the image loads */
                                 placeholder?: string | null;
                                 /** @enum {string} */
-                                purpose: "body_photo" | "box_photo" | "cleaning_photo" | "floor_plan" | "machine_photo" | "meal_photo" | "post_photo" | "post_video" | "programme_cover" | "shop_product_photo" | "space_photo";
+                                purpose: "body_photo" | "box_photo" | "cleaning_photo" | "floor_plan" | "machine_photo" | "meal_photo" | "post_gif" | "post_photo" | "post_video" | "programme_cover" | "shop_product_photo" | "space_photo";
                                 rejection_reason?: string | null;
                                 /**
                                  * @description Post uploads: pending (not uploaded yet) → processing → ready | rejected (see rejection_reason)
@@ -133726,11 +133773,11 @@ export interface operations {
                                 /** Format: uuid */
                                 id: string;
                                 /** @enum {string} */
-                                kind?: "image" | "video";
+                                kind?: "image" | "video" | "gif";
                                 /** @description A tiny blurred WebP data URI to show while the image loads */
                                 placeholder?: string | null;
                                 /** @enum {string} */
-                                purpose: "body_photo" | "box_photo" | "cleaning_photo" | "floor_plan" | "machine_photo" | "meal_photo" | "post_photo" | "post_video" | "programme_cover" | "shop_product_photo" | "space_photo";
+                                purpose: "body_photo" | "box_photo" | "cleaning_photo" | "floor_plan" | "machine_photo" | "meal_photo" | "post_gif" | "post_photo" | "post_video" | "programme_cover" | "shop_product_photo" | "space_photo";
                                 rejection_reason?: string | null;
                                 /**
                                  * @description Post uploads: pending (not uploaded yet) → processing → ready | rejected (see rejection_reason)
@@ -152364,7 +152411,7 @@ export interface operations {
                     /** Format: uuid */
                     channel_id: string;
                     client_operation_id?: string;
-                    /** @description Your uploads (POST /api/me/media/uploads), in order: up to ten photos or one video. They may still be processing. */
+                    /** @description Your uploads (POST /api/me/media/uploads), in order: up to twenty photos, videos and GIFs in any mix. They may still be processing. */
                     media_ids?: string[];
                 };
             };
@@ -152679,7 +152726,7 @@ export interface operations {
                                 /** Format: uuid */
                                 id: string;
                                 /** @enum {string} */
-                                kind: "image" | "video";
+                                kind: "image" | "video" | "gif";
                                 placeholder?: string | null;
                                 /** @enum {string} */
                                 status: "pending" | "processing" | "ready" | "rejected" | "missing";
@@ -153265,7 +153312,7 @@ export interface operations {
                                 /** Format: uuid */
                                 id: string;
                                 /** @enum {string} */
-                                kind: "image" | "video";
+                                kind: "image" | "video" | "gif";
                                 placeholder?: string | null;
                                 /** @enum {string} */
                                 status: "pending" | "processing" | "ready" | "rejected" | "missing";
@@ -153672,7 +153719,7 @@ export interface operations {
                                 /** Format: uuid */
                                 id: string;
                                 /** @enum {string} */
-                                kind: "image" | "video";
+                                kind: "image" | "video" | "gif";
                                 placeholder?: string | null;
                                 /** @enum {string} */
                                 status: "pending" | "processing" | "ready" | "rejected" | "missing";
@@ -154079,7 +154126,7 @@ export interface operations {
                                 /** Format: uuid */
                                 id: string;
                                 /** @enum {string} */
-                                kind: "image" | "video";
+                                kind: "image" | "video" | "gif";
                                 placeholder?: string | null;
                                 /** @enum {string} */
                                 status: "pending" | "processing" | "ready" | "rejected" | "missing";
@@ -165490,11 +165537,11 @@ export interface operations {
                             /** Format: uuid */
                             id: string;
                             /** @enum {string} */
-                            kind?: "image" | "video";
+                            kind?: "image" | "video" | "gif";
                             /** @description A tiny blurred WebP data URI to show while the image loads */
                             placeholder?: string | null;
                             /** @enum {string} */
-                            purpose: "body_photo" | "box_photo" | "cleaning_photo" | "floor_plan" | "machine_photo" | "meal_photo" | "post_photo" | "post_video" | "programme_cover" | "shop_product_photo" | "space_photo";
+                            purpose: "body_photo" | "box_photo" | "cleaning_photo" | "floor_plan" | "machine_photo" | "meal_photo" | "post_gif" | "post_photo" | "post_video" | "programme_cover" | "shop_product_photo" | "space_photo";
                             rejection_reason?: string | null;
                             /**
                              * @description Post uploads: pending (not uploaded yet) → processing → ready | rejected (see rejection_reason)
@@ -168129,11 +168176,11 @@ export interface operations {
                             /** Format: uuid */
                             id: string;
                             /** @enum {string} */
-                            kind?: "image" | "video";
+                            kind?: "image" | "video" | "gif";
                             /** @description A tiny blurred WebP data URI to show while the image loads */
                             placeholder?: string | null;
                             /** @enum {string} */
-                            purpose: "body_photo" | "box_photo" | "cleaning_photo" | "floor_plan" | "machine_photo" | "meal_photo" | "post_photo" | "post_video" | "programme_cover" | "shop_product_photo" | "space_photo";
+                            purpose: "body_photo" | "box_photo" | "cleaning_photo" | "floor_plan" | "machine_photo" | "meal_photo" | "post_gif" | "post_photo" | "post_video" | "programme_cover" | "shop_product_photo" | "space_photo";
                             rejection_reason?: string | null;
                             /**
                              * @description Post uploads: pending (not uploaded yet) → processing → ready | rejected (see rejection_reason)
@@ -168416,11 +168463,11 @@ export interface operations {
                             /** Format: uuid */
                             id: string;
                             /** @enum {string} */
-                            kind?: "image" | "video";
+                            kind?: "image" | "video" | "gif";
                             /** @description A tiny blurred WebP data URI to show while the image loads */
                             placeholder?: string | null;
                             /** @enum {string} */
-                            purpose: "body_photo" | "box_photo" | "cleaning_photo" | "floor_plan" | "machine_photo" | "meal_photo" | "post_photo" | "post_video" | "programme_cover" | "shop_product_photo" | "space_photo";
+                            purpose: "body_photo" | "box_photo" | "cleaning_photo" | "floor_plan" | "machine_photo" | "meal_photo" | "post_gif" | "post_photo" | "post_video" | "programme_cover" | "shop_product_photo" | "space_photo";
                             rejection_reason?: string | null;
                             /**
                              * @description Post uploads: pending (not uploaded yet) → processing → ready | rejected (see rejection_reason)
@@ -171844,11 +171891,11 @@ export interface operations {
                             /** Format: uuid */
                             id: string;
                             /** @enum {string} */
-                            kind?: "image" | "video";
+                            kind?: "image" | "video" | "gif";
                             /** @description A tiny blurred WebP data URI to show while the image loads */
                             placeholder?: string | null;
                             /** @enum {string} */
-                            purpose: "body_photo" | "box_photo" | "cleaning_photo" | "floor_plan" | "machine_photo" | "meal_photo" | "post_photo" | "post_video" | "programme_cover" | "shop_product_photo" | "space_photo";
+                            purpose: "body_photo" | "box_photo" | "cleaning_photo" | "floor_plan" | "machine_photo" | "meal_photo" | "post_gif" | "post_photo" | "post_video" | "programme_cover" | "shop_product_photo" | "space_photo";
                             rejection_reason?: string | null;
                             /**
                              * @description Post uploads: pending (not uploaded yet) → processing → ready | rejected (see rejection_reason)
@@ -172831,7 +172878,7 @@ export interface operations {
                                 /** Format: uuid */
                                 id: string;
                                 /** @enum {string} */
-                                kind: "image" | "video";
+                                kind: "image" | "video" | "gif";
                                 placeholder?: string | null;
                                 /** @enum {string} */
                                 status: "pending" | "processing" | "ready" | "rejected" | "missing";
@@ -173808,11 +173855,11 @@ export interface operations {
                             /** Format: uuid */
                             id: string;
                             /** @enum {string} */
-                            kind?: "image" | "video";
+                            kind?: "image" | "video" | "gif";
                             /** @description A tiny blurred WebP data URI to show while the image loads */
                             placeholder?: string | null;
                             /** @enum {string} */
-                            purpose: "body_photo" | "box_photo" | "cleaning_photo" | "floor_plan" | "machine_photo" | "meal_photo" | "post_photo" | "post_video" | "programme_cover" | "shop_product_photo" | "space_photo";
+                            purpose: "body_photo" | "box_photo" | "cleaning_photo" | "floor_plan" | "machine_photo" | "meal_photo" | "post_gif" | "post_photo" | "post_video" | "programme_cover" | "shop_product_photo" | "space_photo";
                             rejection_reason?: string | null;
                             /**
                              * @description Post uploads: pending (not uploaded yet) → processing → ready | rejected (see rejection_reason)
@@ -180827,7 +180874,7 @@ export interface operations {
                                 /** Format: uuid */
                                 id: string;
                                 /** @enum {string} */
-                                kind: "image" | "video";
+                                kind: "image" | "video" | "gif";
                                 placeholder?: string | null;
                                 /** @enum {string} */
                                 status: "pending" | "processing" | "ready" | "rejected" | "missing";
@@ -181229,7 +181276,7 @@ export interface operations {
                                 /** Format: uuid */
                                 id: string;
                                 /** @enum {string} */
-                                kind: "image" | "video";
+                                kind: "image" | "video" | "gif";
                                 placeholder?: string | null;
                                 /** @enum {string} */
                                 status: "pending" | "processing" | "ready" | "rejected" | "missing";
@@ -186198,7 +186245,7 @@ export interface operations {
                     audience: "followers" | "public";
                     body?: string;
                     client_operation_id?: string;
-                    /** @description Your uploads (POST /api/me/media/uploads), in order: up to ten photos or one video. They may still be processing. */
+                    /** @description Your uploads (POST /api/me/media/uploads), in order: up to twenty photos, videos and GIFs in any mix. They may still be processing. */
                     media_ids?: string[];
                 };
             };
@@ -186513,7 +186560,7 @@ export interface operations {
                                 /** Format: uuid */
                                 id: string;
                                 /** @enum {string} */
-                                kind: "image" | "video";
+                                kind: "image" | "video" | "gif";
                                 placeholder?: string | null;
                                 /** @enum {string} */
                                 status: "pending" | "processing" | "ready" | "rejected" | "missing";
@@ -186914,7 +186961,7 @@ export interface operations {
                                 /** Format: uuid */
                                 id: string;
                                 /** @enum {string} */
-                                kind: "image" | "video";
+                                kind: "image" | "video" | "gif";
                                 placeholder?: string | null;
                                 /** @enum {string} */
                                 status: "pending" | "processing" | "ready" | "rejected" | "missing";
@@ -187500,7 +187547,7 @@ export interface operations {
                                 /** Format: uuid */
                                 id: string;
                                 /** @enum {string} */
-                                kind: "image" | "video";
+                                kind: "image" | "video" | "gif";
                                 placeholder?: string | null;
                                 /** @enum {string} */
                                 status: "pending" | "processing" | "ready" | "rejected" | "missing";

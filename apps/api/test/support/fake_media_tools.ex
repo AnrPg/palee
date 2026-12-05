@@ -74,8 +74,9 @@ end
 
 defmodule Palee.FakeVideoTranscoder do
   @moduledoc """
-  Test stand-in for ffmpeg (ADR-157): a 12-second 1920×1080 video, or 150
-  seconds when the upload contains `LONG`. `available?/0` follows
+  Test stand-in for ffmpeg (ADR-157): a 12-second 1920×1080 video, or 650
+  seconds (over the ten-minute cap, ADR-1070) when the upload contains
+  `LONG`. Each transcode tells the calling process its spec. `available?/0` follows
   `:fake_video_available` (default true).
   """
 
@@ -87,12 +88,13 @@ defmodule Palee.FakeVideoTranscoder do
   @impl true
   def probe(path) do
     {:ok, body} = File.read(path)
-    duration = if String.contains?(body, "LONG"), do: 150_000, else: 12_000
+    duration = if String.contains?(body, "LONG"), do: 650_000, else: 12_000
     {:ok, %{duration_ms: duration, width: 1920, height: 1080, has_video: true}}
   end
 
   @impl true
   def transcode(_path, spec, work_dir) do
+    send(self(), {:fake_transcode, spec})
     out = Path.join(work_dir, "video.mp4")
     poster = Path.join(work_dir, "poster.jpg")
     File.write!(out, "fake-mp4")

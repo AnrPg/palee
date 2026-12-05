@@ -362,7 +362,9 @@ defmodule Palee.Community do
   defdelegate post_media_status(states), to: PostMediaPolicy, as: :status
   defdelegate post_media_visible?(post, viewer_id), to: PostMediaPolicy, as: :visible?
   def post_media_statuses, do: PostMediaPolicy.statuses()
-  def max_post_images, do: PostMediaPolicy.max_images()
+  def max_post_media, do: PostMediaPolicy.max_items()
+  def post_media_kinds, do: PostMediaPolicy.kinds()
+  def max_post_media_of(kind), do: PostMediaPolicy.max_of(kind)
 
   @doc "Locked read-modify-write of a club (`community_post`) or profile post's media."
   def update_post_media(context, "community_post", id, fun),

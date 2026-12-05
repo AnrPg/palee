@@ -83,6 +83,7 @@ defmodule Palee.Media.Domain.MediaPolicyTest do
              )
 
     assert MediaPolicy.kind("post_video") == "video"
+    assert MediaPolicy.kind("post_gif") == "gif"
     assert MediaPolicy.processing("post_photo") == :server
     assert MediaPolicy.processing("box_photo") == :inspect
   end
@@ -104,7 +105,7 @@ defmodule Palee.Media.Domain.MediaPolicyTest do
              )
   end
 
-  test "images too large to decode and videos over two minutes are rejected" do
+  test "images too large to decode and videos over ten minutes are rejected" do
     assert :ok = MediaPolicy.validate_image(%{width: 4_032, height: 3_024})
 
     assert {:error, :media_too_large} =
@@ -112,10 +113,10 @@ defmodule Palee.Media.Domain.MediaPolicyTest do
 
     assert {:error, :media_unreadable} = MediaPolicy.validate_image(%{width: 0, height: 10})
 
-    video = %{duration_ms: 119_000, width: 1_920, height: 1_080, has_video: true}
+    video = %{duration_ms: 599_000, width: 1_920, height: 1_080, has_video: true}
     assert :ok = MediaPolicy.validate_video(video)
-    assert :ok = MediaPolicy.validate_video(%{video | duration_ms: 120_400})
-    assert {:error, :video_too_long} = MediaPolicy.validate_video(%{video | duration_ms: 121_000})
+    assert :ok = MediaPolicy.validate_video(%{video | duration_ms: 600_400})
+    assert {:error, :video_too_long} = MediaPolicy.validate_video(%{video | duration_ms: 601_000})
     assert {:error, :media_unreadable} = MediaPolicy.validate_video(%{video | has_video: false})
     assert {:error, :media_unreadable} = MediaPolicy.validate_video(%{video | duration_ms: 0})
   end
@@ -146,5 +147,40 @@ defmodule Palee.Media.Domain.MediaPolicyTest do
     assert MediaPolicy.orphan?(%{attached_at: nil, inserted_at: ~U[2026-10-17 11:59:59Z]}, now)
     refute MediaPolicy.orphan?(%{attached_at: nil, inserted_at: ~U[2026-10-18 00:00:00Z]}, now)
     refute MediaPolicy.orphan?(%{attached_at: now, inserted_at: ~U[2026-10-01 00:00:00Z]}, now)
+  end
+
+  test "GIFs are post uploads transcoded like videos, silently (ADR-1070)" do
+    assert "post_gif" in MediaPolicy.post_purposes()
+    assert "image/gif" in MediaPolicy.post_content_types()
+    assert MediaPolicy.transcoded?("post_gif")
+    assert MediaPolicy.transcoded?("post_video")
+    refute MediaPolicy.transcoded?("post_photo")
+    assert MediaPolicy.post_purpose("gif") == "post_gif"
+    assert MediaPolicy.post_purpose("image") == "post_photo"
+    assert MediaPolicy.post_purpose("sticker") == nil
+
+    assert {:ok, %{relative_key: "media/posts/a/original.gif"}} =
+             MediaPolicy.allocate("post_gif", "image/gif", 1_000, "a")
+
+    assert {:error, :media_too_large} =
+             MediaPolicy.allocate("post_gif", "image/gif", 15 * 1_024 * 1_024 + 1, "a")
+
+    assert {:ok, "image/gif"} = MediaPolicy.validate_upload("post_gif", "image/gif", 10)
+
+    assert {:error, :invalid_media_type} =
+             MediaPolicy.validate_upload("post_gif", "image/png", 10)
+
+    assert %{audio: false} = MediaPolicy.video_spec("gif", 3_000)
+    assert %{audio: true, max_duration_ms: 600_000} = MediaPolicy.video_spec("video", 3_000)
+  end
+
+  test "a transcode may run longer the longer the clip, and the job outlasts it" do
+    short = MediaPolicy.transcode_timeout_ms(10_000)
+    long = MediaPolicy.transcode_timeout_ms(600_000)
+    assert short < long
+    assert long >= 600_000 * 2
+    assert MediaPolicy.transcode_timeout_ms(nil) == long
+    assert MediaPolicy.transcode_timeout_ms(5_000_000) == long
+    assert MediaPolicy.max_processing_ms() > long
   end
 end

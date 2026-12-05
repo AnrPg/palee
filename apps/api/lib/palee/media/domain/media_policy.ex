@@ -23,6 +23,7 @@ defmodule Palee.Media.Domain.MediaPolicy do
     "image/heif" => "heif"
   }
   @video_types %{"video/mp4" => "mp4", "video/quicktime" => "mov", "video/webm" => "webm"}
+  @gif_types %{"image/gif" => "gif"}
 
   @mb 1_024 * 1_024
 
@@ -145,8 +146,23 @@ defmodule Palee.Media.Domain.MediaPolicy do
       post: true,
       types: @video_types,
       max_bytes: 500 * @mb
+    },
+    # ADR-1070: an animated GIF, transcoded like a video into a silent MP4
+    # the feed loops (5–10 times smaller than the GIF, and it streams).
+    "post_gif" => %{
+      scope: :account,
+      bucket: :media_private,
+      folder: "media/posts",
+      kind: "gif",
+      processing: :server,
+      post: true,
+      types: @gif_types,
+      max_bytes: 15 * @mb
     }
   }
+
+  # Kinds the server turns into an MP4 (they need the video transcoder).
+  @transcoded_kinds ~w(video gif)
 
   @statuses ~w(pending processing ready rejected)
 
@@ -164,11 +180,17 @@ defmodule Palee.Media.Domain.MediaPolicy do
   ]
   @placeholder_edge 16
 
-  # Videos: one H.264/AAC MP4 rendition, at most 720p, at most two minutes.
-  @max_video_ms 120_000
+  # Videos: one H.264/AAC MP4 rendition, at most 720p, at most ten minutes
+  # (ADR-1070; two before it). GIFs: the same, silent.
+  @max_video_ms 600_000
   @video_tolerance_ms 500
   @video_max_edge 1_280
   @max_video_pixels 4_096 * 4_096
+
+  # A transcode may run this long: a fixed allowance plus twice the clip's
+  # own length (a 10′ clip at 720p `veryfast` needs well under that).
+  @transcode_base_ms 120_000
+  @transcode_per_clip_ms 2
 
   # Quota per person: open uploads (not yet in a post) and stored bytes.
   @max_open_uploads 30
@@ -197,7 +219,7 @@ defmodule Palee.Media.Domain.MediaPolicy do
 
   @doc "Every type a post upload may declare."
   def post_content_types,
-    do: Map.keys(@post_image_types) ++ Map.keys(@video_types)
+    do: Map.keys(@post_image_types) ++ Map.keys(@video_types) ++ Map.keys(@gif_types)
 
   def max_bytes, do: @max_bytes
   def max_bytes(purpose), do: purpose |> fetch!() |> Map.fetch!(:max_bytes)
@@ -218,8 +240,18 @@ defmodule Palee.Media.Domain.MediaPolicy do
   @doc "Logical bucket of a purpose (`:media_public` | `:media_private`)."
   def bucket(purpose), do: purpose |> fetch!() |> Map.fetch!(:bucket)
 
-  @doc "`image` or `video`."
+  @doc "`image`, `video` or `gif`."
   def kind(purpose), do: purpose |> fetch!() |> Map.fetch!(:kind)
+
+  @doc "Whether uploads of `purpose` are transcoded into an MP4 (videos, GIFs)."
+  def transcoded?(purpose), do: kind(purpose) in @transcoded_kinds
+
+  @doc "The post purpose that takes media of `kind`, or nil."
+  def post_purpose(kind) do
+    Enum.find_value(@purposes, fn {purpose, spec} ->
+      if Map.get(spec, :post) && spec.kind == kind, do: purpose
+    end)
+  end
 
   @doc "`:inspect` (browser re-encoded) or `:server` (processed here)."
   def processing(purpose), do: purpose |> fetch!() |> Map.fetch!(:processing)
@@ -299,7 +331,7 @@ defmodule Palee.Media.Domain.MediaPolicy do
 
   def validate_image(_probe), do: {:error, :media_unreadable}
 
-  @doc "Whether a probed video may be transcoded: it has a picture and lasts at most two minutes."
+  @doc "Whether a probed video (or GIF) may be transcoded: it has a picture and lasts at most ten minutes."
   def validate_video(%{has_video: false}), do: {:error, :media_unreadable}
 
   def validate_video(%{duration_ms: duration, width: width, height: height})
@@ -318,7 +350,28 @@ defmodule Palee.Media.Domain.MediaPolicy do
   @doc "What processing a stored upload needs, for the processor adapters."
   def image_spec, do: %{variants: @image_variants, placeholder_edge: @placeholder_edge}
 
-  def video_spec, do: %{max_edge: @video_max_edge, max_duration_ms: @max_video_ms}
+  @doc """
+  How to transcode a probed clip of `kind`: a video keeps its sound, a GIF
+  becomes silent. The run may last `timeout_ms`, which grows with the clip.
+  """
+  def video_spec(kind \\ "video", duration_ms \\ @max_video_ms)
+      when kind in @transcoded_kinds do
+    %{
+      max_edge: @video_max_edge,
+      max_duration_ms: @max_video_ms,
+      audio: kind == "video",
+      timeout_ms: transcode_timeout_ms(duration_ms)
+    }
+  end
+
+  @doc "How long one transcode of a clip lasting `duration_ms` may run."
+  def transcode_timeout_ms(duration_ms) when is_integer(duration_ms) and duration_ms > 0,
+    do: @transcode_base_ms + @transcode_per_clip_ms * min(duration_ms, @max_video_ms)
+
+  def transcode_timeout_ms(_duration_ms), do: transcode_timeout_ms(@max_video_ms)
+
+  @doc "The longest a whole processing job may run (the longest transcode, then storage)."
+  def max_processing_ms, do: transcode_timeout_ms(@max_video_ms) + 10 * 60_000
 
   @doc "Whether a person may start another upload."
   def check_quota(%{open_uploads: open, bytes: bytes}) do

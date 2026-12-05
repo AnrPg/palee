@@ -8,8 +8,10 @@ defmodule Palee.Application.ProcessMedia do
     stripped of every metadata block (EXIF with GPS, XMP, IPTC) and
     re-encoded into `thumb` (320), `feed` (1080) and `full` (2048) WebP
     renditions plus a tiny blurred placeholder.
-  - Video: probed (at most two minutes), transcoded to one H.264/AAC MP4 with
-    no metadata, and its poster frame processed like a photo.
+  - Video: probed (at most ten minutes, ADR-1070), transcoded to one
+    H.264/AAC MP4 with no metadata, and its poster frame processed like a
+    photo. The transcode may run longer the longer the clip is.
+  - GIF (ADR-1070): the same as a video, into a silent MP4 the feed loops.
 
   The original is deleted once the renditions are stored, so nothing the
   camera wrote stays anywhere. An upload that cannot be processed is
@@ -100,14 +102,16 @@ defmodule Palee.Application.ProcessMedia do
     end
   end
 
-  defp build("video", owner, media, source, work_dir) do
+  # ADR-1070: a GIF is transcoded like a video, without sound.
+  defp build(kind, owner, media, source, work_dir) when kind in ["video", "gif"] do
     transcoder = MediaTools.video_transcoder()
     poster_dir = Path.join(work_dir, "poster")
 
     with true <- transcoder.available?() || {:error, :video_unavailable},
          {:ok, probe} <- transcoder.probe(source),
          :ok <- Media.validate_video(probe),
-         {:ok, video} <- transcoder.transcode(source, Media.video_spec(), work_dir),
+         {:ok, video} <-
+           transcoder.transcode(source, Media.video_spec(kind, probe.duration_ms), work_dir),
          :ok <- File.mkdir_p(poster_dir),
          {:ok, poster} <- image(video.poster_path, "image/jpeg", poster_dir),
          rendition = %{
