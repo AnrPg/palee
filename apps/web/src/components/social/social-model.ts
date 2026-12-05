@@ -122,10 +122,10 @@ export type MediaTile = {
  * (and its length) or for several photos.
  *
  * ADR-1070: only items with a picture of their own count (not audio, PDFs
- * or GIPHY GIFs, which Palee does not store); a post without one is no tile.
+ * or library GIFs from GIPHY/KLIPY, which Palee does not store); a post without one is no tile.
  */
 export function mediaTile(post: Pick<CommunityPost, "media" | "media_status">): MediaTile | null {
-  const media = (post.media ?? []).filter((item) => isVisualKind(item.kind) && item.source !== "giphy");
+  const media = (post.media ?? []).filter((item) => isVisualKind(item.kind) && !item.source);
   const first = media[0];
   if (!first) return null;
   const ready = first.status === "ready";

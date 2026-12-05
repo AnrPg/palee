@@ -380,9 +380,9 @@ defmodule PaleeWeb.Schemas.Community do
       items: %Schema{
         type: :string,
         pattern:
-          ~S"^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}|giphy:[A-Za-z0-9]{1,64})$",
+          ~S"^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}|giphy:[A-Za-z0-9]{1,64}|klipy:[A-Za-z0-9][A-Za-z0-9_-]{0,127})$",
         description:
-          "An upload's id, or a GIF from GIPHY as giphy:<id> (when capabilities offer gif_search)"
+          "An upload's id, or a GIF from a library capabilities offer (gif_libraries): giphy:<id> or klipy:<slug>"
       },
       description:
         "Your uploads (POST /api/me/media/uploads), in order: up to twenty photos, videos and GIFs in any mix. They may still be processing."

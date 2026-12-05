@@ -355,7 +355,7 @@ defmodule PaleeWeb.PostMediaControllerTest do
     channel = wod(as, member)["id"]
     photo = photo!(as, member, jpeg(800, 600))
 
-    assert %{"gif_search" => nil} =
+    assert %{"gif_search" => nil, "gif_libraries" => []} =
              as.(member) |> get("/api/me/media/capabilities") |> json_response(200)
 
     assert %{"code" => "gif_search_unavailable"} =
@@ -373,8 +373,17 @@ defmodule PaleeWeb.PostMediaControllerTest do
              "gif_search" => %{
                "provider" => "giphy",
                "api_key" => "public-test-key",
-               "rating" => "g"
-             }
+               "rating" => "pg-13"
+             },
+             "gif_libraries" => [
+               %{
+                 "id" => "giphy",
+                 "provider" => "giphy",
+                 "api_key" => "public-test-key",
+                 "rating" => "pg-13",
+                 "locale" => nil
+               }
+             ]
            } =
              as.(member) |> get("/api/me/media/capabilities") |> json_response(200)
 
@@ -405,6 +414,47 @@ defmodule PaleeWeb.PostMediaControllerTest do
     # Deleting the post gives back the upload and leaves GIPHY alone.
     assert as.(member) |> delete("#{base}/posts/#{post_id}") |> response(204)
     assert as.(member) |> get("/api/me/media/#{photo}") |> json_response(404)
+  end
+
+  test "KLIPY is offered as itself and for Greece; its GIFs are kept as klipy:<slug>", ctx do
+    %{as: as, member: member, base: base} = ctx
+    channel = wod(as, member)["id"]
+
+    assert %{"code" => "gif_search_unavailable"} =
+             as.(member)
+             |> send_json(:post, "#{base}/posts", %{
+               channel_id: channel,
+               media_ids: ["klipy:hello-hi-662"]
+             })
+             |> json_response(422)
+
+    Application.put_env(:palee, :klipy, api_key: "klipy-test-key")
+    on_exit(fn -> Application.delete_env(:palee, :klipy) end)
+
+    assert %{
+             "gif_search" => nil,
+             "gif_libraries" => [
+               %{"id" => "klipy", "provider" => "klipy", "locale" => nil, "rating" => "pg-13"},
+               %{
+                 "id" => "klipy_gr",
+                 "provider" => "klipy",
+                 "locale" => "gr",
+                 "api_key" => "klipy-test-key"
+               }
+             ]
+           } =
+             as.(member) |> get("/api/me/media/capabilities") |> json_response(200)
+
+    assert %{"post" => %{"media" => [gif], "media_status" => "ready"}} =
+             as.(member)
+             |> send_json(:post, "#{base}/posts", %{
+               channel_id: channel,
+               media_ids: ["klipy:hello-hi-662"]
+             })
+             |> json_response(201)
+
+    assert %{"id" => "klipy:hello-hi-662", "kind" => "gif", "source" => "klipy"} = gif
+    assert %{"external_id" => "hello-hi-662", "video_url" => nil} = gif
   end
 
   test "a GIF becomes a silent MP4; a picture that only claims to be one is refused", ctx do

@@ -25321,7 +25321,7 @@ export interface components {
                         file_url?: string | null;
                         full_url?: string | null;
                         height?: number | null;
-                        /** @description The upload's id, or `giphy:<id>` for a GIF from GIPHY */
+                        /** @description The upload's id, or `giphy:<id>` / `klipy:<slug>` for a GIF from GIPHY / KLIPY */
                         id: string;
                         /** @enum {string} */
                         kind: "image" | "video" | "gif" | "audio" | "file";
@@ -25330,7 +25330,7 @@ export interface components {
                          * @description Set for a GIF from a library (ADR-1070): load it from the provider by external_id
                          * @enum {string|null}
                          */
-                        source?: "giphy" | null;
+                        source?: "giphy" | "klipy" | null;
                         /** @enum {string} */
                         status: "pending" | "processing" | "ready" | "rejected" | "missing";
                         thumb_url?: string | null;
@@ -25876,7 +25876,7 @@ export interface components {
                     file_url?: string | null;
                     full_url?: string | null;
                     height?: number | null;
-                    /** @description The upload's id, or `giphy:<id>` for a GIF from GIPHY */
+                    /** @description The upload's id, or `giphy:<id>` / `klipy:<slug>` for a GIF from GIPHY / KLIPY */
                     id: string;
                     /** @enum {string} */
                     kind: "image" | "video" | "gif" | "audio" | "file";
@@ -25885,7 +25885,7 @@ export interface components {
                      * @description Set for a GIF from a library (ADR-1070): load it from the provider by external_id
                      * @enum {string|null}
                      */
-                    source?: "giphy" | null;
+                    source?: "giphy" | "klipy" | null;
                     /** @enum {string} */
                     status: "pending" | "processing" | "ready" | "rejected" | "missing";
                     thumb_url?: string | null;
@@ -26271,7 +26271,7 @@ export interface components {
                         file_url?: string | null;
                         full_url?: string | null;
                         height?: number | null;
-                        /** @description The upload's id, or `giphy:<id>` for a GIF from GIPHY */
+                        /** @description The upload's id, or `giphy:<id>` / `klipy:<slug>` for a GIF from GIPHY / KLIPY */
                         id: string;
                         /** @enum {string} */
                         kind: "image" | "video" | "gif" | "audio" | "file";
@@ -26280,7 +26280,7 @@ export interface components {
                          * @description Set for a GIF from a library (ADR-1070): load it from the provider by external_id
                          * @enum {string|null}
                          */
-                        source?: "giphy" | null;
+                        source?: "giphy" | "klipy" | null;
                         /** @enum {string} */
                         status: "pending" | "processing" | "ready" | "rejected" | "missing";
                         thumb_url?: string | null;
@@ -27143,7 +27143,7 @@ export interface components {
                                 file_url?: string | null;
                                 full_url?: string | null;
                                 height?: number | null;
-                                /** @description The upload's id, or `giphy:<id>` for a GIF from GIPHY */
+                                /** @description The upload's id, or `giphy:<id>` / `klipy:<slug>` for a GIF from GIPHY / KLIPY */
                                 id: string;
                                 /** @enum {string} */
                                 kind: "image" | "video" | "gif" | "audio" | "file";
@@ -27152,7 +27152,7 @@ export interface components {
                                  * @description Set for a GIF from a library (ADR-1070): load it from the provider by external_id
                                  * @enum {string|null}
                                  */
-                                source?: "giphy" | null;
+                                source?: "giphy" | "klipy" | null;
                                 /** @enum {string} */
                                 status: "pending" | "processing" | "ready" | "rejected" | "missing";
                                 thumb_url?: string | null;
@@ -27916,7 +27916,7 @@ export interface components {
                             file_url?: string | null;
                             full_url?: string | null;
                             height?: number | null;
-                            /** @description The upload's id, or `giphy:<id>` for a GIF from GIPHY */
+                            /** @description The upload's id, or `giphy:<id>` / `klipy:<slug>` for a GIF from GIPHY / KLIPY */
                             id: string;
                             /** @enum {string} */
                             kind: "image" | "video" | "gif" | "audio" | "file";
@@ -27925,7 +27925,7 @@ export interface components {
                              * @description Set for a GIF from a library (ADR-1070): load it from the provider by external_id
                              * @enum {string|null}
                              */
-                            source?: "giphy" | null;
+                            source?: "giphy" | "klipy" | null;
                             /** @enum {string} */
                             status: "pending" | "processing" | "ready" | "rejected" | "missing";
                             thumb_url?: string | null;
@@ -36607,7 +36607,7 @@ export interface components {
                     file_url?: string | null;
                     full_url?: string | null;
                     height?: number | null;
-                    /** @description The upload's id, or `giphy:<id>` for a GIF from GIPHY */
+                    /** @description The upload's id, or `giphy:<id>` / `klipy:<slug>` for a GIF from GIPHY / KLIPY */
                     id: string;
                     /** @enum {string} */
                     kind: "image" | "video" | "gif" | "audio" | "file";
@@ -36616,7 +36616,7 @@ export interface components {
                      * @description Set for a GIF from a library (ADR-1070): load it from the provider by external_id
                      * @enum {string|null}
                      */
-                    source?: "giphy" | null;
+                    source?: "giphy" | "klipy" | null;
                     /** @enum {string} */
                     status: "pending" | "processing" | "ready" | "rejected" | "missing";
                     thumb_url?: string | null;
@@ -36992,7 +36992,7 @@ export interface components {
                     file_url?: string | null;
                     full_url?: string | null;
                     height?: number | null;
-                    /** @description The upload's id, or `giphy:<id>` for a GIF from GIPHY */
+                    /** @description The upload's id, or `giphy:<id>` / `klipy:<slug>` for a GIF from GIPHY / KLIPY */
                     id: string;
                     /** @enum {string} */
                     kind: "image" | "video" | "gif" | "audio" | "file";
@@ -37001,7 +37001,7 @@ export interface components {
                      * @description Set for a GIF from a library (ADR-1070): load it from the provider by external_id
                      * @enum {string|null}
                      */
-                    source?: "giphy" | null;
+                    source?: "giphy" | "klipy" | null;
                     /** @enum {string} */
                     status: "pending" | "processing" | "ready" | "rejected" | "missing";
                     thumb_url?: string | null;
@@ -38025,7 +38025,7 @@ export interface components {
                 file_url?: string | null;
                 full_url?: string | null;
                 height?: number | null;
-                /** @description The upload's id, or `giphy:<id>` for a GIF from GIPHY */
+                /** @description The upload's id, or `giphy:<id>` / `klipy:<slug>` for a GIF from GIPHY / KLIPY */
                 id: string;
                 /** @enum {string} */
                 kind: "image" | "video" | "gif" | "audio" | "file";
@@ -38034,7 +38034,7 @@ export interface components {
                  * @description Set for a GIF from a library (ADR-1070): load it from the provider by external_id
                  * @enum {string|null}
                  */
-                source?: "giphy" | null;
+                source?: "giphy" | "klipy" | null;
                 /** @enum {string} */
                 status: "pending" | "processing" | "ready" | "rejected" | "missing";
                 thumb_url?: string | null;
@@ -38676,7 +38676,7 @@ export interface components {
                     file_url?: string | null;
                     full_url?: string | null;
                     height?: number | null;
-                    /** @description The upload's id, or `giphy:<id>` for a GIF from GIPHY */
+                    /** @description The upload's id, or `giphy:<id>` / `klipy:<slug>` for a GIF from GIPHY / KLIPY */
                     id: string;
                     /** @enum {string} */
                     kind: "image" | "video" | "gif" | "audio" | "file";
@@ -38685,7 +38685,7 @@ export interface components {
                      * @description Set for a GIF from a library (ADR-1070): load it from the provider by external_id
                      * @enum {string|null}
                      */
-                    source?: "giphy" | null;
+                    source?: "giphy" | "klipy" | null;
                     /** @enum {string} */
                     status: "pending" | "processing" | "ready" | "rejected" | "missing";
                     thumb_url?: string | null;
@@ -39087,7 +39087,7 @@ export interface components {
                     file_url?: string | null;
                     full_url?: string | null;
                     height?: number | null;
-                    /** @description The upload's id, or `giphy:<id>` for a GIF from GIPHY */
+                    /** @description The upload's id, or `giphy:<id>` / `klipy:<slug>` for a GIF from GIPHY / KLIPY */
                     id: string;
                     /** @enum {string} */
                     kind: "image" | "video" | "gif" | "audio" | "file";
@@ -39096,7 +39096,7 @@ export interface components {
                      * @description Set for a GIF from a library (ADR-1070): load it from the provider by external_id
                      * @enum {string|null}
                      */
-                    source?: "giphy" | null;
+                    source?: "giphy" | "klipy" | null;
                     /** @enum {string} */
                     status: "pending" | "processing" | "ready" | "rejected" | "missing";
                     thumb_url?: string | null;
@@ -39249,7 +39249,7 @@ export interface components {
                     file_url?: string | null;
                     full_url?: string | null;
                     height?: number | null;
-                    /** @description The upload's id, or `giphy:<id>` for a GIF from GIPHY */
+                    /** @description The upload's id, or `giphy:<id>` / `klipy:<slug>` for a GIF from GIPHY / KLIPY */
                     id: string;
                     /** @enum {string} */
                     kind: "image" | "video" | "gif" | "audio" | "file";
@@ -39258,7 +39258,7 @@ export interface components {
                      * @description Set for a GIF from a library (ADR-1070): load it from the provider by external_id
                      * @enum {string|null}
                      */
-                    source?: "giphy" | null;
+                    source?: "giphy" | "klipy" | null;
                     /** @enum {string} */
                     status: "pending" | "processing" | "ready" | "rejected" | "missing";
                     thumb_url?: string | null;
@@ -39325,7 +39325,7 @@ export interface components {
                         file_url?: string | null;
                         full_url?: string | null;
                         height?: number | null;
-                        /** @description The upload's id, or `giphy:<id>` for a GIF from GIPHY */
+                        /** @description The upload's id, or `giphy:<id>` / `klipy:<slug>` for a GIF from GIPHY / KLIPY */
                         id: string;
                         /** @enum {string} */
                         kind: "image" | "video" | "gif" | "audio" | "file";
@@ -39334,7 +39334,7 @@ export interface components {
                          * @description Set for a GIF from a library (ADR-1070): load it from the provider by external_id
                          * @enum {string|null}
                          */
-                        source?: "giphy" | null;
+                        source?: "giphy" | "klipy" | null;
                         /** @enum {string} */
                         status: "pending" | "processing" | "ready" | "rejected" | "missing";
                         thumb_url?: string | null;
@@ -49127,7 +49127,7 @@ export interface components {
                     file_url?: string | null;
                     full_url?: string | null;
                     height?: number | null;
-                    /** @description The upload's id, or `giphy:<id>` for a GIF from GIPHY */
+                    /** @description The upload's id, or `giphy:<id>` / `klipy:<slug>` for a GIF from GIPHY / KLIPY */
                     id: string;
                     /** @enum {string} */
                     kind: "image" | "video" | "gif" | "audio" | "file";
@@ -49136,7 +49136,7 @@ export interface components {
                      * @description Set for a GIF from a library (ADR-1070): load it from the provider by external_id
                      * @enum {string|null}
                      */
-                    source?: "giphy" | null;
+                    source?: "giphy" | "klipy" | null;
                     /** @enum {string} */
                     status: "pending" | "processing" | "ready" | "rejected" | "missing";
                     thumb_url?: string | null;
@@ -51204,15 +51204,31 @@ export interface components {
             attachment_id: string;
             attachment_type: string;
         };
+        /** PostGifLibrary */
+        PostGifLibrary: {
+            /** @description Public by design; the provider expects it in the browser */
+            api_key: string;
+            /** @description Stable tab id: giphy, klipy, klipy_gr */
+            id: string;
+            /** @description Country (ISO 3166-1 alpha-2) whose results to ask for, or null for the reader's own */
+            locale: string | null;
+            /** @enum {string} */
+            provider: "giphy" | "klipy";
+            /**
+             * @description MPA-style content rating; the browser maps it to the provider's parameter
+             * @enum {string}
+             */
+            rating: "g" | "pg" | "pg-13" | "r";
+        };
         /**
          * PostGifSearch
-         * @description The GIF library the browser may search (ADR-1070), or null. GIPHY's terms: the browser calls GIPHY and loads its media itself (never through Palee), shows «Powered by GIPHY» and keeps the rating.
+         * @description Deprecated (ADR-1075): use gif_libraries. The GIPHY library (ADR-1070), or null. GIPHY's terms: the browser calls GIPHY and loads its media itself (never through Palee), shows «Powered by GIPHY» and keeps the rating.
          */
         PostGifSearch: {
             /** @description Public by design; GIPHY expects it in the browser */
             api_key: string;
             /** @enum {string} */
-            provider: "giphy";
+            provider: "giphy" | "klipy";
             /** @description Content rating to request */
             rating: string;
         } | null;
@@ -51232,7 +51248,7 @@ export interface components {
             file_url?: string | null;
             full_url?: string | null;
             height?: number | null;
-            /** @description The upload's id, or `giphy:<id>` for a GIF from GIPHY */
+            /** @description The upload's id, or `giphy:<id>` / `klipy:<slug>` for a GIF from GIPHY / KLIPY */
             id: string;
             /** @enum {string} */
             kind: "image" | "video" | "gif" | "audio" | "file";
@@ -51241,7 +51257,7 @@ export interface components {
              * @description Set for a GIF from a library (ADR-1070): load it from the provider by external_id
              * @enum {string|null}
              */
-            source?: "giphy" | null;
+            source?: "giphy" | "klipy" | null;
             /** @enum {string} */
             status: "pending" | "processing" | "ready" | "rejected" | "missing";
             thumb_url?: string | null;
@@ -51250,15 +51266,31 @@ export interface components {
         };
         /** PostMediaCapabilities */
         PostMediaCapabilities: {
+            /** @description The GIF libraries the browser may search (ADR-1075), in the order compose shows them; empty when none. Providers' terms: the browser calls the provider and loads its media itself (never through Palee), shows its attribution and keeps the rating. */
+            gif_libraries: {
+                /** @description Public by design; the provider expects it in the browser */
+                api_key: string;
+                /** @description Stable tab id: giphy, klipy, klipy_gr */
+                id: string;
+                /** @description Country (ISO 3166-1 alpha-2) whose results to ask for, or null for the reader's own */
+                locale: string | null;
+                /** @enum {string} */
+                provider: "giphy" | "klipy";
+                /**
+                 * @description MPA-style content rating; the browser maps it to the provider's parameter
+                 * @enum {string}
+                 */
+                rating: "g" | "pg" | "pg-13" | "r";
+            }[];
             /**
              * PostGifSearch
-             * @description The GIF library the browser may search (ADR-1070), or null. GIPHY's terms: the browser calls GIPHY and loads its media itself (never through Palee), shows «Powered by GIPHY» and keeps the rating.
+             * @description Deprecated (ADR-1075): use gif_libraries. The GIPHY library (ADR-1070), or null. GIPHY's terms: the browser calls GIPHY and loads its media itself (never through Palee), shows «Powered by GIPHY» and keeps the rating.
              */
             gif_search: {
                 /** @description Public by design; GIPHY expects it in the browser */
                 api_key: string;
                 /** @enum {string} */
-                provider: "giphy";
+                provider: "giphy" | "klipy";
                 /** @description Content rating to request */
                 rating: string;
             } | null;
@@ -53337,7 +53369,7 @@ export interface components {
                     file_url?: string | null;
                     full_url?: string | null;
                     height?: number | null;
-                    /** @description The upload's id, or `giphy:<id>` for a GIF from GIPHY */
+                    /** @description The upload's id, or `giphy:<id>` / `klipy:<slug>` for a GIF from GIPHY / KLIPY */
                     id: string;
                     /** @enum {string} */
                     kind: "image" | "video" | "gif" | "audio" | "file";
@@ -53346,7 +53378,7 @@ export interface components {
                      * @description Set for a GIF from a library (ADR-1070): load it from the provider by external_id
                      * @enum {string|null}
                      */
-                    source?: "giphy" | null;
+                    source?: "giphy" | "klipy" | null;
                     /** @enum {string} */
                     status: "pending" | "processing" | "ready" | "rejected" | "missing";
                     thumb_url?: string | null;
@@ -67081,7 +67113,7 @@ export interface operations {
                                             file_url?: string | null;
                                             full_url?: string | null;
                                             height?: number | null;
-                                            /** @description The upload's id, or `giphy:<id>` for a GIF from GIPHY */
+                                            /** @description The upload's id, or `giphy:<id>` / `klipy:<slug>` for a GIF from GIPHY / KLIPY */
                                             id: string;
                                             /** @enum {string} */
                                             kind: "image" | "video" | "gif" | "audio" | "file";
@@ -67090,7 +67122,7 @@ export interface operations {
                                              * @description Set for a GIF from a library (ADR-1070): load it from the provider by external_id
                                              * @enum {string|null}
                                              */
-                                            source?: "giphy" | null;
+                                            source?: "giphy" | "klipy" | null;
                                             /** @enum {string} */
                                             status: "pending" | "processing" | "ready" | "rejected" | "missing";
                                             thumb_url?: string | null;
@@ -67904,7 +67936,7 @@ export interface operations {
                                     file_url?: string | null;
                                     full_url?: string | null;
                                     height?: number | null;
-                                    /** @description The upload's id, or `giphy:<id>` for a GIF from GIPHY */
+                                    /** @description The upload's id, or `giphy:<id>` / `klipy:<slug>` for a GIF from GIPHY / KLIPY */
                                     id: string;
                                     /** @enum {string} */
                                     kind: "image" | "video" | "gif" | "audio" | "file";
@@ -67913,7 +67945,7 @@ export interface operations {
                                      * @description Set for a GIF from a library (ADR-1070): load it from the provider by external_id
                                      * @enum {string|null}
                                      */
-                                    source?: "giphy" | null;
+                                    source?: "giphy" | "klipy" | null;
                                     /** @enum {string} */
                                     status: "pending" | "processing" | "ready" | "rejected" | "missing";
                                     thumb_url?: string | null;
@@ -71887,7 +71919,7 @@ export interface operations {
                                 file_url?: string | null;
                                 full_url?: string | null;
                                 height?: number | null;
-                                /** @description The upload's id, or `giphy:<id>` for a GIF from GIPHY */
+                                /** @description The upload's id, or `giphy:<id>` / `klipy:<slug>` for a GIF from GIPHY / KLIPY */
                                 id: string;
                                 /** @enum {string} */
                                 kind: "image" | "video" | "gif" | "audio" | "file";
@@ -71896,7 +71928,7 @@ export interface operations {
                                  * @description Set for a GIF from a library (ADR-1070): load it from the provider by external_id
                                  * @enum {string|null}
                                  */
-                                source?: "giphy" | null;
+                                source?: "giphy" | "klipy" | null;
                                 /** @enum {string} */
                                 status: "pending" | "processing" | "ready" | "rejected" | "missing";
                                 thumb_url?: string | null;
@@ -76171,7 +76203,7 @@ export interface operations {
                                 file_url?: string | null;
                                 full_url?: string | null;
                                 height?: number | null;
-                                /** @description The upload's id, or `giphy:<id>` for a GIF from GIPHY */
+                                /** @description The upload's id, or `giphy:<id>` / `klipy:<slug>` for a GIF from GIPHY / KLIPY */
                                 id: string;
                                 /** @enum {string} */
                                 kind: "image" | "video" | "gif" | "audio" | "file";
@@ -76180,7 +76212,7 @@ export interface operations {
                                  * @description Set for a GIF from a library (ADR-1070): load it from the provider by external_id
                                  * @enum {string|null}
                                  */
-                                source?: "giphy" | null;
+                                source?: "giphy" | "klipy" | null;
                                 /** @enum {string} */
                                 status: "pending" | "processing" | "ready" | "rejected" | "missing";
                                 thumb_url?: string | null;
@@ -79578,7 +79610,7 @@ export interface operations {
                                 file_url?: string | null;
                                 full_url?: string | null;
                                 height?: number | null;
-                                /** @description The upload's id, or `giphy:<id>` for a GIF from GIPHY */
+                                /** @description The upload's id, or `giphy:<id>` / `klipy:<slug>` for a GIF from GIPHY / KLIPY */
                                 id: string;
                                 /** @enum {string} */
                                 kind: "image" | "video" | "gif" | "audio" | "file";
@@ -79587,7 +79619,7 @@ export interface operations {
                                  * @description Set for a GIF from a library (ADR-1070): load it from the provider by external_id
                                  * @enum {string|null}
                                  */
-                                source?: "giphy" | null;
+                                source?: "giphy" | "klipy" | null;
                                 /** @enum {string} */
                                 status: "pending" | "processing" | "ready" | "rejected" | "missing";
                                 thumb_url?: string | null;
@@ -80009,7 +80041,7 @@ export interface operations {
                                 file_url?: string | null;
                                 full_url?: string | null;
                                 height?: number | null;
-                                /** @description The upload's id, or `giphy:<id>` for a GIF from GIPHY */
+                                /** @description The upload's id, or `giphy:<id>` / `klipy:<slug>` for a GIF from GIPHY / KLIPY */
                                 id: string;
                                 /** @enum {string} */
                                 kind: "image" | "video" | "gif" | "audio" | "file";
@@ -80018,7 +80050,7 @@ export interface operations {
                                  * @description Set for a GIF from a library (ADR-1070): load it from the provider by external_id
                                  * @enum {string|null}
                                  */
-                                source?: "giphy" | null;
+                                source?: "giphy" | "klipy" | null;
                                 /** @enum {string} */
                                 status: "pending" | "processing" | "ready" | "rejected" | "missing";
                                 thumb_url?: string | null;
@@ -80606,7 +80638,7 @@ export interface operations {
                                 file_url?: string | null;
                                 full_url?: string | null;
                                 height?: number | null;
-                                /** @description The upload's id, or `giphy:<id>` for a GIF from GIPHY */
+                                /** @description The upload's id, or `giphy:<id>` / `klipy:<slug>` for a GIF from GIPHY / KLIPY */
                                 id: string;
                                 /** @enum {string} */
                                 kind: "image" | "video" | "gif" | "audio" | "file";
@@ -80615,7 +80647,7 @@ export interface operations {
                                  * @description Set for a GIF from a library (ADR-1070): load it from the provider by external_id
                                  * @enum {string|null}
                                  */
-                                source?: "giphy" | null;
+                                source?: "giphy" | "klipy" | null;
                                 /** @enum {string} */
                                 status: "pending" | "processing" | "ready" | "rejected" | "missing";
                                 thumb_url?: string | null;
@@ -81024,7 +81056,7 @@ export interface operations {
                                 file_url?: string | null;
                                 full_url?: string | null;
                                 height?: number | null;
-                                /** @description The upload's id, or `giphy:<id>` for a GIF from GIPHY */
+                                /** @description The upload's id, or `giphy:<id>` / `klipy:<slug>` for a GIF from GIPHY / KLIPY */
                                 id: string;
                                 /** @enum {string} */
                                 kind: "image" | "video" | "gif" | "audio" | "file";
@@ -81033,7 +81065,7 @@ export interface operations {
                                  * @description Set for a GIF from a library (ADR-1070): load it from the provider by external_id
                                  * @enum {string|null}
                                  */
-                                source?: "giphy" | null;
+                                source?: "giphy" | "klipy" | null;
                                 /** @enum {string} */
                                 status: "pending" | "processing" | "ready" | "rejected" | "missing";
                                 thumb_url?: string | null;
@@ -81442,7 +81474,7 @@ export interface operations {
                                 file_url?: string | null;
                                 full_url?: string | null;
                                 height?: number | null;
-                                /** @description The upload's id, or `giphy:<id>` for a GIF from GIPHY */
+                                /** @description The upload's id, or `giphy:<id>` / `klipy:<slug>` for a GIF from GIPHY / KLIPY */
                                 id: string;
                                 /** @enum {string} */
                                 kind: "image" | "video" | "gif" | "audio" | "file";
@@ -81451,7 +81483,7 @@ export interface operations {
                                  * @description Set for a GIF from a library (ADR-1070): load it from the provider by external_id
                                  * @enum {string|null}
                                  */
-                                source?: "giphy" | null;
+                                source?: "giphy" | "klipy" | null;
                                 /** @enum {string} */
                                 status: "pending" | "processing" | "ready" | "rejected" | "missing";
                                 thumb_url?: string | null;
@@ -86175,7 +86207,7 @@ export interface operations {
                                 file_url?: string | null;
                                 full_url?: string | null;
                                 height?: number | null;
-                                /** @description The upload's id, or `giphy:<id>` for a GIF from GIPHY */
+                                /** @description The upload's id, or `giphy:<id>` / `klipy:<slug>` for a GIF from GIPHY / KLIPY */
                                 id: string;
                                 /** @enum {string} */
                                 kind: "image" | "video" | "gif" | "audio" | "file";
@@ -86184,7 +86216,7 @@ export interface operations {
                                  * @description Set for a GIF from a library (ADR-1070): load it from the provider by external_id
                                  * @enum {string|null}
                                  */
-                                source?: "giphy" | null;
+                                source?: "giphy" | "klipy" | null;
                                 /** @enum {string} */
                                 status: "pending" | "processing" | "ready" | "rejected" | "missing";
                                 thumb_url?: string | null;
@@ -86560,7 +86592,7 @@ export interface operations {
                                 file_url?: string | null;
                                 full_url?: string | null;
                                 height?: number | null;
-                                /** @description The upload's id, or `giphy:<id>` for a GIF from GIPHY */
+                                /** @description The upload's id, or `giphy:<id>` / `klipy:<slug>` for a GIF from GIPHY / KLIPY */
                                 id: string;
                                 /** @enum {string} */
                                 kind: "image" | "video" | "gif" | "audio" | "file";
@@ -86569,7 +86601,7 @@ export interface operations {
                                  * @description Set for a GIF from a library (ADR-1070): load it from the provider by external_id
                                  * @enum {string|null}
                                  */
-                                source?: "giphy" | null;
+                                source?: "giphy" | "klipy" | null;
                                 /** @enum {string} */
                                 status: "pending" | "processing" | "ready" | "rejected" | "missing";
                                 thumb_url?: string | null;
@@ -89487,15 +89519,31 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
+                        /** @description The GIF libraries the browser may search (ADR-1075), in the order compose shows them; empty when none. Providers' terms: the browser calls the provider and loads its media itself (never through Palee), shows its attribution and keeps the rating. */
+                        gif_libraries: {
+                            /** @description Public by design; the provider expects it in the browser */
+                            api_key: string;
+                            /** @description Stable tab id: giphy, klipy, klipy_gr */
+                            id: string;
+                            /** @description Country (ISO 3166-1 alpha-2) whose results to ask for, or null for the reader's own */
+                            locale: string | null;
+                            /** @enum {string} */
+                            provider: "giphy" | "klipy";
+                            /**
+                             * @description MPA-style content rating; the browser maps it to the provider's parameter
+                             * @enum {string}
+                             */
+                            rating: "g" | "pg" | "pg-13" | "r";
+                        }[];
                         /**
                          * PostGifSearch
-                         * @description The GIF library the browser may search (ADR-1070), or null. GIPHY's terms: the browser calls GIPHY and loads its media itself (never through Palee), shows «Powered by GIPHY» and keeps the rating.
+                         * @description Deprecated (ADR-1075): use gif_libraries. The GIPHY library (ADR-1070), or null. GIPHY's terms: the browser calls GIPHY and loads its media itself (never through Palee), shows «Powered by GIPHY» and keeps the rating.
                          */
                         gif_search: {
                             /** @description Public by design; GIPHY expects it in the browser */
                             api_key: string;
                             /** @enum {string} */
-                            provider: "giphy";
+                            provider: "giphy" | "klipy";
                             /** @description Content rating to request */
                             rating: string;
                         } | null;
@@ -111696,7 +111744,7 @@ export interface operations {
                                     file_url?: string | null;
                                     full_url?: string | null;
                                     height?: number | null;
-                                    /** @description The upload's id, or `giphy:<id>` for a GIF from GIPHY */
+                                    /** @description The upload's id, or `giphy:<id>` / `klipy:<slug>` for a GIF from GIPHY / KLIPY */
                                     id: string;
                                     /** @enum {string} */
                                     kind: "image" | "video" | "gif" | "audio" | "file";
@@ -111705,7 +111753,7 @@ export interface operations {
                                      * @description Set for a GIF from a library (ADR-1070): load it from the provider by external_id
                                      * @enum {string|null}
                                      */
-                                    source?: "giphy" | null;
+                                    source?: "giphy" | "klipy" | null;
                                     /** @enum {string} */
                                     status: "pending" | "processing" | "ready" | "rejected" | "missing";
                                     thumb_url?: string | null;
@@ -153142,7 +153190,7 @@ export interface operations {
                                 file_url?: string | null;
                                 full_url?: string | null;
                                 height?: number | null;
-                                /** @description The upload's id, or `giphy:<id>` for a GIF from GIPHY */
+                                /** @description The upload's id, or `giphy:<id>` / `klipy:<slug>` for a GIF from GIPHY / KLIPY */
                                 id: string;
                                 /** @enum {string} */
                                 kind: "image" | "video" | "gif" | "audio" | "file";
@@ -153151,7 +153199,7 @@ export interface operations {
                                  * @description Set for a GIF from a library (ADR-1070): load it from the provider by external_id
                                  * @enum {string|null}
                                  */
-                                source?: "giphy" | null;
+                                source?: "giphy" | "klipy" | null;
                                 /** @enum {string} */
                                 status: "pending" | "processing" | "ready" | "rejected" | "missing";
                                 thumb_url?: string | null;
@@ -153739,7 +153787,7 @@ export interface operations {
                                 file_url?: string | null;
                                 full_url?: string | null;
                                 height?: number | null;
-                                /** @description The upload's id, or `giphy:<id>` for a GIF from GIPHY */
+                                /** @description The upload's id, or `giphy:<id>` / `klipy:<slug>` for a GIF from GIPHY / KLIPY */
                                 id: string;
                                 /** @enum {string} */
                                 kind: "image" | "video" | "gif" | "audio" | "file";
@@ -153748,7 +153796,7 @@ export interface operations {
                                  * @description Set for a GIF from a library (ADR-1070): load it from the provider by external_id
                                  * @enum {string|null}
                                  */
-                                source?: "giphy" | null;
+                                source?: "giphy" | "klipy" | null;
                                 /** @enum {string} */
                                 status: "pending" | "processing" | "ready" | "rejected" | "missing";
                                 thumb_url?: string | null;
@@ -154157,7 +154205,7 @@ export interface operations {
                                 file_url?: string | null;
                                 full_url?: string | null;
                                 height?: number | null;
-                                /** @description The upload's id, or `giphy:<id>` for a GIF from GIPHY */
+                                /** @description The upload's id, or `giphy:<id>` / `klipy:<slug>` for a GIF from GIPHY / KLIPY */
                                 id: string;
                                 /** @enum {string} */
                                 kind: "image" | "video" | "gif" | "audio" | "file";
@@ -154166,7 +154214,7 @@ export interface operations {
                                  * @description Set for a GIF from a library (ADR-1070): load it from the provider by external_id
                                  * @enum {string|null}
                                  */
-                                source?: "giphy" | null;
+                                source?: "giphy" | "klipy" | null;
                                 /** @enum {string} */
                                 status: "pending" | "processing" | "ready" | "rejected" | "missing";
                                 thumb_url?: string | null;
@@ -154575,7 +154623,7 @@ export interface operations {
                                 file_url?: string | null;
                                 full_url?: string | null;
                                 height?: number | null;
-                                /** @description The upload's id, or `giphy:<id>` for a GIF from GIPHY */
+                                /** @description The upload's id, or `giphy:<id>` / `klipy:<slug>` for a GIF from GIPHY / KLIPY */
                                 id: string;
                                 /** @enum {string} */
                                 kind: "image" | "video" | "gif" | "audio" | "file";
@@ -154584,7 +154632,7 @@ export interface operations {
                                  * @description Set for a GIF from a library (ADR-1070): load it from the provider by external_id
                                  * @enum {string|null}
                                  */
-                                source?: "giphy" | null;
+                                source?: "giphy" | "klipy" | null;
                                 /** @enum {string} */
                                 status: "pending" | "processing" | "ready" | "rejected" | "missing";
                                 thumb_url?: string | null;
@@ -173354,7 +173402,7 @@ export interface operations {
                                 file_url?: string | null;
                                 full_url?: string | null;
                                 height?: number | null;
-                                /** @description The upload's id, or `giphy:<id>` for a GIF from GIPHY */
+                                /** @description The upload's id, or `giphy:<id>` / `klipy:<slug>` for a GIF from GIPHY / KLIPY */
                                 id: string;
                                 /** @enum {string} */
                                 kind: "image" | "video" | "gif" | "audio" | "file";
@@ -173363,7 +173411,7 @@ export interface operations {
                                  * @description Set for a GIF from a library (ADR-1070): load it from the provider by external_id
                                  * @enum {string|null}
                                  */
-                                source?: "giphy" | null;
+                                source?: "giphy" | "klipy" | null;
                                 /** @enum {string} */
                                 status: "pending" | "processing" | "ready" | "rejected" | "missing";
                                 thumb_url?: string | null;
@@ -181365,7 +181413,7 @@ export interface operations {
                                 file_url?: string | null;
                                 full_url?: string | null;
                                 height?: number | null;
-                                /** @description The upload's id, or `giphy:<id>` for a GIF from GIPHY */
+                                /** @description The upload's id, or `giphy:<id>` / `klipy:<slug>` for a GIF from GIPHY / KLIPY */
                                 id: string;
                                 /** @enum {string} */
                                 kind: "image" | "video" | "gif" | "audio" | "file";
@@ -181374,7 +181422,7 @@ export interface operations {
                                  * @description Set for a GIF from a library (ADR-1070): load it from the provider by external_id
                                  * @enum {string|null}
                                  */
-                                source?: "giphy" | null;
+                                source?: "giphy" | "klipy" | null;
                                 /** @enum {string} */
                                 status: "pending" | "processing" | "ready" | "rejected" | "missing";
                                 thumb_url?: string | null;
@@ -181778,7 +181826,7 @@ export interface operations {
                                 file_url?: string | null;
                                 full_url?: string | null;
                                 height?: number | null;
-                                /** @description The upload's id, or `giphy:<id>` for a GIF from GIPHY */
+                                /** @description The upload's id, or `giphy:<id>` / `klipy:<slug>` for a GIF from GIPHY / KLIPY */
                                 id: string;
                                 /** @enum {string} */
                                 kind: "image" | "video" | "gif" | "audio" | "file";
@@ -181787,7 +181835,7 @@ export interface operations {
                                  * @description Set for a GIF from a library (ADR-1070): load it from the provider by external_id
                                  * @enum {string|null}
                                  */
-                                source?: "giphy" | null;
+                                source?: "giphy" | "klipy" | null;
                                 /** @enum {string} */
                                 status: "pending" | "processing" | "ready" | "rejected" | "missing";
                                 thumb_url?: string | null;
@@ -187073,7 +187121,7 @@ export interface operations {
                                 file_url?: string | null;
                                 full_url?: string | null;
                                 height?: number | null;
-                                /** @description The upload's id, or `giphy:<id>` for a GIF from GIPHY */
+                                /** @description The upload's id, or `giphy:<id>` / `klipy:<slug>` for a GIF from GIPHY / KLIPY */
                                 id: string;
                                 /** @enum {string} */
                                 kind: "image" | "video" | "gif" | "audio" | "file";
@@ -187082,7 +187130,7 @@ export interface operations {
                                  * @description Set for a GIF from a library (ADR-1070): load it from the provider by external_id
                                  * @enum {string|null}
                                  */
-                                source?: "giphy" | null;
+                                source?: "giphy" | "klipy" | null;
                                 /** @enum {string} */
                                 status: "pending" | "processing" | "ready" | "rejected" | "missing";
                                 thumb_url?: string | null;
@@ -187485,7 +187533,7 @@ export interface operations {
                                 file_url?: string | null;
                                 full_url?: string | null;
                                 height?: number | null;
-                                /** @description The upload's id, or `giphy:<id>` for a GIF from GIPHY */
+                                /** @description The upload's id, or `giphy:<id>` / `klipy:<slug>` for a GIF from GIPHY / KLIPY */
                                 id: string;
                                 /** @enum {string} */
                                 kind: "image" | "video" | "gif" | "audio" | "file";
@@ -187494,7 +187542,7 @@ export interface operations {
                                  * @description Set for a GIF from a library (ADR-1070): load it from the provider by external_id
                                  * @enum {string|null}
                                  */
-                                source?: "giphy" | null;
+                                source?: "giphy" | "klipy" | null;
                                 /** @enum {string} */
                                 status: "pending" | "processing" | "ready" | "rejected" | "missing";
                                 thumb_url?: string | null;
@@ -188082,7 +188130,7 @@ export interface operations {
                                 file_url?: string | null;
                                 full_url?: string | null;
                                 height?: number | null;
-                                /** @description The upload's id, or `giphy:<id>` for a GIF from GIPHY */
+                                /** @description The upload's id, or `giphy:<id>` / `klipy:<slug>` for a GIF from GIPHY / KLIPY */
                                 id: string;
                                 /** @enum {string} */
                                 kind: "image" | "video" | "gif" | "audio" | "file";
@@ -188091,7 +188139,7 @@ export interface operations {
                                  * @description Set for a GIF from a library (ADR-1070): load it from the provider by external_id
                                  * @enum {string|null}
                                  */
-                                source?: "giphy" | null;
+                                source?: "giphy" | "klipy" | null;
                                 /** @enum {string} */
                                 status: "pending" | "processing" | "ready" | "rejected" | "missing";
                                 thumb_url?: string | null;

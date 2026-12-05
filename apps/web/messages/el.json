@@ -9002,6 +9002,8 @@
     "gifSearchEmpty": "Δεν βρέθηκαν GIF. Δοκίμασε άλλη λέξη.",
     "gifSearchError": "Η αναζήτηση GIF δεν απάντησε. Δοκίμασε ξανά σε λίγο.",
     "gifUnavailable": "Αυτό το GIF δεν είναι διαθέσιμο.",
+    "gifLibraries": "Βιβλιοθήκες GIF",
+    "gifLibraryGreek": "Ελληνικά",
     "addHintNoClips": "Φωτογραφίες και PDF, έως {count} μαζί",
     "audioLabel": "Ήχος",
     "fileLabel": "PDF",

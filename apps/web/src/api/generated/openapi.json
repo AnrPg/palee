@@ -8872,7 +8872,7 @@
                                 "type": "integer"
                               },
                               "id": {
-                                "description": "The upload's id, or `giphy:<id>` for a GIF from GIPHY",
+                                "description": "The upload's id, or `giphy:<id>` / `klipy:<slug>` for a GIF from GIPHY / KLIPY",
                                 "type": "string"
                               },
                               "kind": {
@@ -8893,6 +8893,7 @@
                                 "description": "Set for a GIF from a library (ADR-1070): load it from the provider by external_id",
                                 "enum": [
                                   "giphy",
+                                  "klipy",
                                   null
                                 ],
                                 "nullable": true,
@@ -10609,7 +10610,7 @@
                       "type": "integer"
                     },
                     "id": {
-                      "description": "The upload's id, or `giphy:<id>` for a GIF from GIPHY",
+                      "description": "The upload's id, or `giphy:<id>` / `klipy:<slug>` for a GIF from GIPHY / KLIPY",
                       "type": "string"
                     },
                     "kind": {
@@ -10630,6 +10631,7 @@
                       "description": "Set for a GIF from a library (ADR-1070): load it from the provider by external_id",
                       "enum": [
                         "giphy",
+                        "klipy",
                         null
                       ],
                       "nullable": true,
@@ -11752,7 +11754,7 @@
                             "type": "integer"
                           },
                           "id": {
-                            "description": "The upload's id, or `giphy:<id>` for a GIF from GIPHY",
+                            "description": "The upload's id, or `giphy:<id>` / `klipy:<slug>` for a GIF from GIPHY / KLIPY",
                             "type": "string"
                           },
                           "kind": {
@@ -11773,6 +11775,7 @@
                             "description": "Set for a GIF from a library (ADR-1070): load it from the provider by external_id",
                             "enum": [
                               "giphy",
+                              "klipy",
                               null
                             ],
                             "nullable": true,
@@ -14397,7 +14400,7 @@
                                     "type": "integer"
                                   },
                                   "id": {
-                                    "description": "The upload's id, or `giphy:<id>` for a GIF from GIPHY",
+                                    "description": "The upload's id, or `giphy:<id>` / `klipy:<slug>` for a GIF from GIPHY / KLIPY",
                                     "type": "string"
                                   },
                                   "kind": {
@@ -14418,6 +14421,7 @@
                                     "description": "Set for a GIF from a library (ADR-1070): load it from the provider by external_id",
                                     "enum": [
                                       "giphy",
+                                      "klipy",
                                       null
                                     ],
                                     "nullable": true,
@@ -16686,7 +16690,7 @@
                                 "type": "integer"
                               },
                               "id": {
-                                "description": "The upload's id, or `giphy:<id>` for a GIF from GIPHY",
+                                "description": "The upload's id, or `giphy:<id>` / `klipy:<slug>` for a GIF from GIPHY / KLIPY",
                                 "type": "string"
                               },
                               "kind": {
@@ -16707,6 +16711,7 @@
                                 "description": "Set for a GIF from a library (ADR-1070): load it from the provider by external_id",
                                 "enum": [
                                   "giphy",
+                                  "klipy",
                                   null
                                 ],
                                 "nullable": true,
@@ -44638,7 +44643,7 @@
                         "type": "integer"
                       },
                       "id": {
-                        "description": "The upload's id, or `giphy:<id>` for a GIF from GIPHY",
+                        "description": "The upload's id, or `giphy:<id>` / `klipy:<slug>` for a GIF from GIPHY / KLIPY",
                         "type": "string"
                       },
                       "kind": {
@@ -44659,6 +44664,7 @@
                         "description": "Set for a GIF from a library (ADR-1070): load it from the provider by external_id",
                         "enum": [
                           "giphy",
+                          "klipy",
                           null
                         ],
                         "nullable": true,
@@ -45765,7 +45771,7 @@
                         "type": "integer"
                       },
                       "id": {
-                        "description": "The upload's id, or `giphy:<id>` for a GIF from GIPHY",
+                        "description": "The upload's id, or `giphy:<id>` / `klipy:<slug>` for a GIF from GIPHY / KLIPY",
                         "type": "string"
                       },
                       "kind": {
@@ -45786,6 +45792,7 @@
                         "description": "Set for a GIF from a library (ADR-1070): load it from the provider by external_id",
                         "enum": [
                           "giphy",
+                          "klipy",
                           null
                         ],
                         "nullable": true,
@@ -48904,7 +48911,7 @@
                   "type": "integer"
                 },
                 "id": {
-                  "description": "The upload's id, or `giphy:<id>` for a GIF from GIPHY",
+                  "description": "The upload's id, or `giphy:<id>` / `klipy:<slug>` for a GIF from GIPHY / KLIPY",
                   "type": "string"
                 },
                 "kind": {
@@ -48925,6 +48932,7 @@
                   "description": "Set for a GIF from a library (ADR-1070): load it from the provider by external_id",
                   "enum": [
                     "giphy",
+                    "klipy",
                     null
                   ],
                   "nullable": true,
@@ -49222,8 +49230,8 @@
           "media_ids": {
             "description": "Your uploads (POST /api/me/media/uploads), in order: up to twenty photos, videos and GIFs in any mix. They may still be processing.",
             "items": {
-              "description": "An upload's id, or a GIF from GIPHY as giphy:<id> (when capabilities offer gif_search)",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}|giphy:[A-Za-z0-9]{1,64})$",
+              "description": "An upload's id, or a GIF from a library capabilities offer (gif_libraries): giphy:<id> or klipy:<slug>",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}|giphy:[A-Za-z0-9]{1,64}|klipy:[A-Za-z0-9][A-Za-z0-9_-]{0,127})$",
               "type": "string"
             },
             "maxItems": 20,
@@ -50743,7 +50751,7 @@
                       "type": "integer"
                     },
                     "id": {
-                      "description": "The upload's id, or `giphy:<id>` for a GIF from GIPHY",
+                      "description": "The upload's id, or `giphy:<id>` / `klipy:<slug>` for a GIF from GIPHY / KLIPY",
                       "type": "string"
                     },
                     "kind": {
@@ -50764,6 +50772,7 @@
                       "description": "Set for a GIF from a library (ADR-1070): load it from the provider by external_id",
                       "enum": [
                         "giphy",
+                        "klipy",
                         null
                       ],
                       "nullable": true,
@@ -51939,7 +51948,7 @@
                       "type": "integer"
                     },
                     "id": {
-                      "description": "The upload's id, or `giphy:<id>` for a GIF from GIPHY",
+                      "description": "The upload's id, or `giphy:<id>` / `klipy:<slug>` for a GIF from GIPHY / KLIPY",
                       "type": "string"
                     },
                     "kind": {
@@ -51960,6 +51969,7 @@
                       "description": "Set for a GIF from a library (ADR-1070): load it from the provider by external_id",
                       "enum": [
                         "giphy",
+                        "klipy",
                         null
                       ],
                       "nullable": true,
@@ -52475,7 +52485,7 @@
                       "type": "integer"
                     },
                     "id": {
-                      "description": "The upload's id, or `giphy:<id>` for a GIF from GIPHY",
+                      "description": "The upload's id, or `giphy:<id>` / `klipy:<slug>` for a GIF from GIPHY / KLIPY",
                       "type": "string"
                     },
                     "kind": {
@@ -52496,6 +52506,7 @@
                       "description": "Set for a GIF from a library (ADR-1070): load it from the provider by external_id",
                       "enum": [
                         "giphy",
+                        "klipy",
                         null
                       ],
                       "nullable": true,
@@ -52717,7 +52728,7 @@
                             "type": "integer"
                           },
                           "id": {
-                            "description": "The upload's id, or `giphy:<id>` for a GIF from GIPHY",
+                            "description": "The upload's id, or `giphy:<id>` / `klipy:<slug>` for a GIF from GIPHY / KLIPY",
                             "type": "string"
                           },
                           "kind": {
@@ -52738,6 +52749,7 @@
                             "description": "Set for a GIF from a library (ADR-1070): load it from the provider by external_id",
                             "enum": [
                               "giphy",
+                              "klipy",
                               null
                             ],
                             "nullable": true,
@@ -85896,7 +85908,7 @@
                         "type": "integer"
                       },
                       "id": {
-                        "description": "The upload's id, or `giphy:<id>` for a GIF from GIPHY",
+                        "description": "The upload's id, or `giphy:<id>` / `klipy:<slug>` for a GIF from GIPHY / KLIPY",
                         "type": "string"
                       },
                       "kind": {
@@ -85917,6 +85929,7 @@
                         "description": "Set for a GIF from a library (ADR-1070): load it from the provider by external_id",
                         "enum": [
                           "giphy",
+                          "klipy",
                           null
                         ],
                         "nullable": true,
@@ -93409,8 +93422,51 @@
         "title": "PostAttachmentPreview",
         "type": "object"
       },
+      "PostGifLibrary": {
+        "properties": {
+          "api_key": {
+            "description": "Public by design; the provider expects it in the browser",
+            "type": "string"
+          },
+          "id": {
+            "description": "Stable tab id: giphy, klipy, klipy_gr",
+            "type": "string"
+          },
+          "locale": {
+            "description": "Country (ISO 3166-1 alpha-2) whose results to ask for, or null for the reader's own",
+            "nullable": true,
+            "type": "string"
+          },
+          "provider": {
+            "enum": [
+              "giphy",
+              "klipy"
+            ],
+            "type": "string"
+          },
+          "rating": {
+            "description": "MPA-style content rating; the browser maps it to the provider's parameter",
+            "enum": [
+              "g",
+              "pg",
+              "pg-13",
+              "r"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "provider",
+          "api_key",
+          "rating",
+          "locale"
+        ],
+        "title": "PostGifLibrary",
+        "type": "object"
+      },
       "PostGifSearch": {
-        "description": "The GIF library the browser may search (ADR-1070), or null. GIPHY's terms: the browser calls GIPHY and loads its media itself (never through Palee), shows «Powered by GIPHY» and keeps the rating.",
+        "description": "Deprecated (ADR-1075): use gif_libraries. The GIPHY library (ADR-1070), or null. GIPHY's terms: the browser calls GIPHY and loads its media itself (never through Palee), shows «Powered by GIPHY» and keeps the rating.",
         "nullable": true,
         "properties": {
           "api_key": {
@@ -93419,7 +93475,8 @@
           },
           "provider": {
             "enum": [
-              "giphy"
+              "giphy",
+              "klipy"
             ],
             "type": "string"
           },
@@ -93481,7 +93538,7 @@
             "type": "integer"
           },
           "id": {
-            "description": "The upload's id, or `giphy:<id>` for a GIF from GIPHY",
+            "description": "The upload's id, or `giphy:<id>` / `klipy:<slug>` for a GIF from GIPHY / KLIPY",
             "type": "string"
           },
           "kind": {
@@ -93502,6 +93559,7 @@
             "description": "Set for a GIF from a library (ADR-1070): load it from the provider by external_id",
             "enum": [
               "giphy",
+              "klipy",
               null
             ],
             "nullable": true,
@@ -93540,8 +93598,55 @@
       },
       "PostMediaCapabilities": {
         "properties": {
+          "gif_libraries": {
+            "description": "The GIF libraries the browser may search (ADR-1075), in the order compose shows them; empty when none. Providers' terms: the browser calls the provider and loads its media itself (never through Palee), shows its attribution and keeps the rating.",
+            "items": {
+              "properties": {
+                "api_key": {
+                  "description": "Public by design; the provider expects it in the browser",
+                  "type": "string"
+                },
+                "id": {
+                  "description": "Stable tab id: giphy, klipy, klipy_gr",
+                  "type": "string"
+                },
+                "locale": {
+                  "description": "Country (ISO 3166-1 alpha-2) whose results to ask for, or null for the reader's own",
+                  "nullable": true,
+                  "type": "string"
+                },
+                "provider": {
+                  "enum": [
+                    "giphy",
+                    "klipy"
+                  ],
+                  "type": "string"
+                },
+                "rating": {
+                  "description": "MPA-style content rating; the browser maps it to the provider's parameter",
+                  "enum": [
+                    "g",
+                    "pg",
+                    "pg-13",
+                    "r"
+                  ],
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "provider",
+                "api_key",
+                "rating",
+                "locale"
+              ],
+              "title": "PostGifLibrary",
+              "type": "object"
+            },
+            "type": "array"
+          },
           "gif_search": {
-            "description": "The GIF library the browser may search (ADR-1070), or null. GIPHY's terms: the browser calls GIPHY and loads its media itself (never through Palee), shows «Powered by GIPHY» and keeps the rating.",
+            "description": "Deprecated (ADR-1075): use gif_libraries. The GIPHY library (ADR-1070), or null. GIPHY's terms: the browser calls GIPHY and loads its media itself (never through Palee), shows «Powered by GIPHY» and keeps the rating.",
             "nullable": true,
             "properties": {
               "api_key": {
@@ -93550,7 +93655,8 @@
               },
               "provider": {
                 "enum": [
-                  "giphy"
+                  "giphy",
+                  "klipy"
                 ],
                 "type": "string"
               },
@@ -93666,6 +93772,7 @@
         "required": [
           "max_items",
           "kinds",
+          "gif_libraries",
           "gif_search",
           "max_photos",
           "max_videos",
@@ -94075,8 +94182,8 @@
           "media_ids": {
             "description": "Your uploads (POST /api/me/media/uploads), in order: up to twenty photos, videos and GIFs in any mix. They may still be processing.",
             "items": {
-              "description": "An upload's id, or a GIF from GIPHY as giphy:<id> (when capabilities offer gif_search)",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}|giphy:[A-Za-z0-9]{1,64})$",
+              "description": "An upload's id, or a GIF from a library capabilities offer (gif_libraries): giphy:<id> or klipy:<slug>",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}|giphy:[A-Za-z0-9]{1,64}|klipy:[A-Za-z0-9][A-Za-z0-9_-]{0,127})$",
               "type": "string"
             },
             "maxItems": 20,
@@ -100017,7 +100124,7 @@
                         "type": "integer"
                       },
                       "id": {
-                        "description": "The upload's id, or `giphy:<id>` for a GIF from GIPHY",
+                        "description": "The upload's id, or `giphy:<id>` / `klipy:<slug>` for a GIF from GIPHY / KLIPY",
                         "type": "string"
                       },
                       "kind": {
@@ -100038,6 +100145,7 @@
                         "description": "Set for a GIF from a library (ADR-1070): load it from the provider by external_id",
                         "enum": [
                           "giphy",
+                          "klipy",
                           null
                         ],
                         "nullable": true,
@@ -145153,7 +145261,7 @@
                                               "type": "integer"
                                             },
                                             "id": {
-                                              "description": "The upload's id, or `giphy:<id>` for a GIF from GIPHY",
+                                              "description": "The upload's id, or `giphy:<id>` / `klipy:<slug>` for a GIF from GIPHY / KLIPY",
                                               "type": "string"
                                             },
                                             "kind": {
@@ -145174,6 +145282,7 @@
                                               "description": "Set for a GIF from a library (ADR-1070): load it from the provider by external_id",
                                               "enum": [
                                                 "giphy",
+                                                "klipy",
                                                 null
                                               ],
                                               "nullable": true,
@@ -147595,7 +147704,7 @@
                                           "type": "integer"
                                         },
                                         "id": {
-                                          "description": "The upload's id, or `giphy:<id>` for a GIF from GIPHY",
+                                          "description": "The upload's id, or `giphy:<id>` / `klipy:<slug>` for a GIF from GIPHY / KLIPY",
                                           "type": "string"
                                         },
                                         "kind": {
@@ -147616,6 +147725,7 @@
                                           "description": "Set for a GIF from a library (ADR-1070): load it from the provider by external_id",
                                           "enum": [
                                             "giphy",
+                                            "klipy",
                                             null
                                           ],
                                           "nullable": true,
@@ -157220,7 +157330,7 @@
                                   "type": "integer"
                                 },
                                 "id": {
-                                  "description": "The upload's id, or `giphy:<id>` for a GIF from GIPHY",
+                                  "description": "The upload's id, or `giphy:<id>` / `klipy:<slug>` for a GIF from GIPHY / KLIPY",
                                   "type": "string"
                                 },
                                 "kind": {
@@ -157241,6 +157351,7 @@
                                   "description": "Set for a GIF from a library (ADR-1070): load it from the provider by external_id",
                                   "enum": [
                                     "giphy",
+                                    "klipy",
                                     null
                                   ],
                                   "nullable": true,
@@ -168132,7 +168243,7 @@
                                 "type": "integer"
                               },
                               "id": {
-                                "description": "The upload's id, or `giphy:<id>` for a GIF from GIPHY",
+                                "description": "The upload's id, or `giphy:<id>` / `klipy:<slug>` for a GIF from GIPHY / KLIPY",
                                 "type": "string"
                               },
                               "kind": {
@@ -168153,6 +168264,7 @@
                                 "description": "Set for a GIF from a library (ADR-1070): load it from the provider by external_id",
                                 "enum": [
                                   "giphy",
+                                  "klipy",
                                   null
                                 ],
                                 "nullable": true,
@@ -176469,8 +176581,8 @@
                   "media_ids": {
                     "description": "Your uploads (POST /api/me/media/uploads), in order: up to twenty photos, videos and GIFs in any mix. They may still be processing.",
                     "items": {
-                      "description": "An upload's id, or a GIF from GIPHY as giphy:<id> (when capabilities offer gif_search)",
-                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}|giphy:[A-Za-z0-9]{1,64})$",
+                      "description": "An upload's id, or a GIF from a library capabilities offer (gif_libraries): giphy:<id> or klipy:<slug>",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}|giphy:[A-Za-z0-9]{1,64}|klipy:[A-Za-z0-9][A-Za-z0-9_-]{0,127})$",
                       "type": "string"
                     },
                     "maxItems": 20,
@@ -177336,7 +177448,7 @@
                                 "type": "integer"
                               },
                               "id": {
-                                "description": "The upload's id, or `giphy:<id>` for a GIF from GIPHY",
+                                "description": "The upload's id, or `giphy:<id>` / `klipy:<slug>` for a GIF from GIPHY / KLIPY",
                                 "type": "string"
                               },
                               "kind": {
@@ -177357,6 +177469,7 @@
                                 "description": "Set for a GIF from a library (ADR-1070): load it from the provider by external_id",
                                 "enum": [
                                   "giphy",
+                                  "klipy",
                                   null
                                 ],
                                 "nullable": true,
@@ -178603,7 +178716,7 @@
                                 "type": "integer"
                               },
                               "id": {
-                                "description": "The upload's id, or `giphy:<id>` for a GIF from GIPHY",
+                                "description": "The upload's id, or `giphy:<id>` / `klipy:<slug>` for a GIF from GIPHY / KLIPY",
                                 "type": "string"
                               },
                               "kind": {
@@ -178624,6 +178737,7 @@
                                 "description": "Set for a GIF from a library (ADR-1070): load it from the provider by external_id",
                                 "enum": [
                                   "giphy",
+                                  "klipy",
                                   null
                                 ],
                                 "nullable": true,
@@ -180210,7 +180324,7 @@
                                 "type": "integer"
                               },
                               "id": {
-                                "description": "The upload's id, or `giphy:<id>` for a GIF from GIPHY",
+                                "description": "The upload's id, or `giphy:<id>` / `klipy:<slug>` for a GIF from GIPHY / KLIPY",
                                 "type": "string"
                               },
                               "kind": {
@@ -180231,6 +180345,7 @@
                                 "description": "Set for a GIF from a library (ADR-1070): load it from the provider by external_id",
                                 "enum": [
                                   "giphy",
+                                  "klipy",
                                   null
                                 ],
                                 "nullable": true,
@@ -181397,7 +181512,7 @@
                                 "type": "integer"
                               },
                               "id": {
-                                "description": "The upload's id, or `giphy:<id>` for a GIF from GIPHY",
+                                "description": "The upload's id, or `giphy:<id>` / `klipy:<slug>` for a GIF from GIPHY / KLIPY",
                                 "type": "string"
                               },
                               "kind": {
@@ -181418,6 +181533,7 @@
                                 "description": "Set for a GIF from a library (ADR-1070): load it from the provider by external_id",
                                 "enum": [
                                   "giphy",
+                                  "klipy",
                                   null
                                 ],
                                 "nullable": true,
@@ -182584,7 +182700,7 @@
                                 "type": "integer"
                               },
                               "id": {
-                                "description": "The upload's id, or `giphy:<id>` for a GIF from GIPHY",
+                                "description": "The upload's id, or `giphy:<id>` / `klipy:<slug>` for a GIF from GIPHY / KLIPY",
                                 "type": "string"
                               },
                               "kind": {
@@ -182605,6 +182721,7 @@
                                 "description": "Set for a GIF from a library (ADR-1070): load it from the provider by external_id",
                                 "enum": [
                                   "giphy",
+                                  "klipy",
                                   null
                                 ],
                                 "nullable": true,
@@ -194416,7 +194533,7 @@
                                   "type": "integer"
                                 },
                                 "id": {
-                                  "description": "The upload's id, or `giphy:<id>` for a GIF from GIPHY",
+                                  "description": "The upload's id, or `giphy:<id>` / `klipy:<slug>` for a GIF from GIPHY / KLIPY",
                                   "type": "string"
                                 },
                                 "kind": {
@@ -194437,6 +194554,7 @@
                                   "description": "Set for a GIF from a library (ADR-1070): load it from the provider by external_id",
                                   "enum": [
                                     "giphy",
+                                    "klipy",
                                     null
                                   ],
                                   "nullable": true,
@@ -195543,7 +195661,7 @@
                                   "type": "integer"
                                 },
                                 "id": {
-                                  "description": "The upload's id, or `giphy:<id>` for a GIF from GIPHY",
+                                  "description": "The upload's id, or `giphy:<id>` / `klipy:<slug>` for a GIF from GIPHY / KLIPY",
                                   "type": "string"
                                 },
                                 "kind": {
@@ -195564,6 +195682,7 @@
                                   "description": "Set for a GIF from a library (ADR-1070): load it from the provider by external_id",
                                   "enum": [
                                     "giphy",
+                                    "klipy",
                                     null
                                   ],
                                   "nullable": true,
@@ -203078,8 +203197,55 @@
               "application/json": {
                 "schema": {
                   "properties": {
+                    "gif_libraries": {
+                      "description": "The GIF libraries the browser may search (ADR-1075), in the order compose shows them; empty when none. Providers' terms: the browser calls the provider and loads its media itself (never through Palee), shows its attribution and keeps the rating.",
+                      "items": {
+                        "properties": {
+                          "api_key": {
+                            "description": "Public by design; the provider expects it in the browser",
+                            "type": "string"
+                          },
+                          "id": {
+                            "description": "Stable tab id: giphy, klipy, klipy_gr",
+                            "type": "string"
+                          },
+                          "locale": {
+                            "description": "Country (ISO 3166-1 alpha-2) whose results to ask for, or null for the reader's own",
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "provider": {
+                            "enum": [
+                              "giphy",
+                              "klipy"
+                            ],
+                            "type": "string"
+                          },
+                          "rating": {
+                            "description": "MPA-style content rating; the browser maps it to the provider's parameter",
+                            "enum": [
+                              "g",
+                              "pg",
+                              "pg-13",
+                              "r"
+                            ],
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "provider",
+                          "api_key",
+                          "rating",
+                          "locale"
+                        ],
+                        "title": "PostGifLibrary",
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
                     "gif_search": {
-                      "description": "The GIF library the browser may search (ADR-1070), or null. GIPHY's terms: the browser calls GIPHY and loads its media itself (never through Palee), shows «Powered by GIPHY» and keeps the rating.",
+                      "description": "Deprecated (ADR-1075): use gif_libraries. The GIPHY library (ADR-1070), or null. GIPHY's terms: the browser calls GIPHY and loads its media itself (never through Palee), shows «Powered by GIPHY» and keeps the rating.",
                       "nullable": true,
                       "properties": {
                         "api_key": {
@@ -203088,7 +203254,8 @@
                         },
                         "provider": {
                           "enum": [
-                            "giphy"
+                            "giphy",
+                            "klipy"
                           ],
                           "type": "string"
                         },
@@ -203204,6 +203371,7 @@
                   "required": [
                     "max_items",
                     "kinds",
+                    "gif_libraries",
                     "gif_search",
                     "max_photos",
                     "max_videos",
@@ -263126,7 +263294,7 @@
                                       "type": "integer"
                                     },
                                     "id": {
-                                      "description": "The upload's id, or `giphy:<id>` for a GIF from GIPHY",
+                                      "description": "The upload's id, or `giphy:<id>` / `klipy:<slug>` for a GIF from GIPHY / KLIPY",
                                       "type": "string"
                                     },
                                     "kind": {
@@ -263147,6 +263315,7 @@
                                       "description": "Set for a GIF from a library (ADR-1070): load it from the provider by external_id",
                                       "enum": [
                                         "giphy",
+                                        "klipy",
                                         null
                                       ],
                                       "nullable": true,
@@ -383080,8 +383249,8 @@
                   "media_ids": {
                     "description": "Your uploads (POST /api/me/media/uploads), in order: up to twenty photos, videos and GIFs in any mix. They may still be processing.",
                     "items": {
-                      "description": "An upload's id, or a GIF from GIPHY as giphy:<id> (when capabilities offer gif_search)",
-                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}|giphy:[A-Za-z0-9]{1,64})$",
+                      "description": "An upload's id, or a GIF from a library capabilities offer (gif_libraries): giphy:<id> or klipy:<slug>",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}|giphy:[A-Za-z0-9]{1,64}|klipy:[A-Za-z0-9][A-Za-z0-9_-]{0,127})$",
                       "type": "string"
                     },
                     "maxItems": 20,
@@ -383947,7 +384116,7 @@
                                 "type": "integer"
                               },
                               "id": {
-                                "description": "The upload's id, or `giphy:<id>` for a GIF from GIPHY",
+                                "description": "The upload's id, or `giphy:<id>` / `klipy:<slug>` for a GIF from GIPHY / KLIPY",
                                 "type": "string"
                               },
                               "kind": {
@@ -383968,6 +384137,7 @@
                                 "description": "Set for a GIF from a library (ADR-1070): load it from the provider by external_id",
                                 "enum": [
                                   "giphy",
+                                  "klipy",
                                   null
                                 ],
                                 "nullable": true,
@@ -385590,7 +385760,7 @@
                                 "type": "integer"
                               },
                               "id": {
-                                "description": "The upload's id, or `giphy:<id>` for a GIF from GIPHY",
+                                "description": "The upload's id, or `giphy:<id>` / `klipy:<slug>` for a GIF from GIPHY / KLIPY",
                                 "type": "string"
                               },
                               "kind": {
@@ -385611,6 +385781,7 @@
                                 "description": "Set for a GIF from a library (ADR-1070): load it from the provider by external_id",
                                 "enum": [
                                   "giphy",
+                                  "klipy",
                                   null
                                 ],
                                 "nullable": true,
@@ -386777,7 +386948,7 @@
                                 "type": "integer"
                               },
                               "id": {
-                                "description": "The upload's id, or `giphy:<id>` for a GIF from GIPHY",
+                                "description": "The upload's id, or `giphy:<id>` / `klipy:<slug>` for a GIF from GIPHY / KLIPY",
                                 "type": "string"
                               },
                               "kind": {
@@ -386798,6 +386969,7 @@
                                 "description": "Set for a GIF from a library (ADR-1070): load it from the provider by external_id",
                                 "enum": [
                                   "giphy",
+                                  "klipy",
                                   null
                                 ],
                                 "nullable": true,
@@ -387964,7 +388136,7 @@
                                 "type": "integer"
                               },
                               "id": {
-                                "description": "The upload's id, or `giphy:<id>` for a GIF from GIPHY",
+                                "description": "The upload's id, or `giphy:<id>` / `klipy:<slug>` for a GIF from GIPHY / KLIPY",
                                 "type": "string"
                               },
                               "kind": {
@@ -387985,6 +388157,7 @@
                                 "description": "Set for a GIF from a library (ADR-1070): load it from the provider by external_id",
                                 "enum": [
                                   "giphy",
+                                  "klipy",
                                   null
                                 ],
                                 "nullable": true,
@@ -440711,7 +440884,7 @@
                                 "type": "integer"
                               },
                               "id": {
-                                "description": "The upload's id, or `giphy:<id>` for a GIF from GIPHY",
+                                "description": "The upload's id, or `giphy:<id>` / `klipy:<slug>` for a GIF from GIPHY / KLIPY",
                                 "type": "string"
                               },
                               "kind": {
@@ -440732,6 +440905,7 @@
                                 "description": "Set for a GIF from a library (ADR-1070): load it from the provider by external_id",
                                 "enum": [
                                   "giphy",
+                                  "klipy",
                                   null
                                 ],
                                 "nullable": true,
@@ -470648,7 +470822,7 @@
                                   "type": "integer"
                                 },
                                 "id": {
-                                  "description": "The upload's id, or `giphy:<id>` for a GIF from GIPHY",
+                                  "description": "The upload's id, or `giphy:<id>` / `klipy:<slug>` for a GIF from GIPHY / KLIPY",
                                   "type": "string"
                                 },
                                 "kind": {
@@ -470669,6 +470843,7 @@
                                   "description": "Set for a GIF from a library (ADR-1070): load it from the provider by external_id",
                                   "enum": [
                                     "giphy",
+                                    "klipy",
                                     null
                                   ],
                                   "nullable": true,
@@ -471845,7 +472020,7 @@
                                   "type": "integer"
                                 },
                                 "id": {
-                                  "description": "The upload's id, or `giphy:<id>` for a GIF from GIPHY",
+                                  "description": "The upload's id, or `giphy:<id>` / `klipy:<slug>` for a GIF from GIPHY / KLIPY",
                                   "type": "string"
                                 },
                                 "kind": {
@@ -471866,6 +472041,7 @@
                                   "description": "Set for a GIF from a library (ADR-1070): load it from the provider by external_id",
                                   "enum": [
                                     "giphy",
+                                    "klipy",
                                     null
                                   ],
                                   "nullable": true,
@@ -485076,8 +485252,8 @@
                   "media_ids": {
                     "description": "Your uploads (POST /api/me/media/uploads), in order: up to twenty photos, videos and GIFs in any mix. They may still be processing.",
                     "items": {
-                      "description": "An upload's id, or a GIF from GIPHY as giphy:<id> (when capabilities offer gif_search)",
-                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}|giphy:[A-Za-z0-9]{1,64})$",
+                      "description": "An upload's id, or a GIF from a library capabilities offer (gif_libraries): giphy:<id> or klipy:<slug>",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}|giphy:[A-Za-z0-9]{1,64}|klipy:[A-Za-z0-9][A-Za-z0-9_-]{0,127})$",
                       "type": "string"
                     },
                     "maxItems": 20,
@@ -485943,7 +486119,7 @@
                                 "type": "integer"
                               },
                               "id": {
-                                "description": "The upload's id, or `giphy:<id>` for a GIF from GIPHY",
+                                "description": "The upload's id, or `giphy:<id>` / `klipy:<slug>` for a GIF from GIPHY / KLIPY",
                                 "type": "string"
                               },
                               "kind": {
@@ -485964,6 +486140,7 @@
                                 "description": "Set for a GIF from a library (ADR-1070): load it from the provider by external_id",
                                 "enum": [
                                   "giphy",
+                                  "klipy",
                                   null
                                 ],
                                 "nullable": true,
@@ -487147,7 +487324,7 @@
                                 "type": "integer"
                               },
                               "id": {
-                                "description": "The upload's id, or `giphy:<id>` for a GIF from GIPHY",
+                                "description": "The upload's id, or `giphy:<id>` / `klipy:<slug>` for a GIF from GIPHY / KLIPY",
                                 "type": "string"
                               },
                               "kind": {
@@ -487168,6 +487345,7 @@
                                 "description": "Set for a GIF from a library (ADR-1070): load it from the provider by external_id",
                                 "enum": [
                                   "giphy",
+                                  "klipy",
                                   null
                                 ],
                                 "nullable": true,
@@ -488752,7 +488930,7 @@
                                 "type": "integer"
                               },
                               "id": {
-                                "description": "The upload's id, or `giphy:<id>` for a GIF from GIPHY",
+                                "description": "The upload's id, or `giphy:<id>` / `klipy:<slug>` for a GIF from GIPHY / KLIPY",
                                 "type": "string"
                               },
                               "kind": {
@@ -488773,6 +488951,7 @@
                                 "description": "Set for a GIF from a library (ADR-1070): load it from the provider by external_id",
                                 "enum": [
                                   "giphy",
+                                  "klipy",
                                   null
                                 ],
                                 "nullable": true,

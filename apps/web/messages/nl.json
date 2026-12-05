@@ -9002,6 +9002,8 @@
     "gifSearchEmpty": "Geen gifs gevonden. Probeer een ander woord.",
     "gifSearchError": "Het zoeken naar gifs gaf geen antwoord. Probeer het zo opnieuw.",
     "gifUnavailable": "Deze gif is niet beschikbaar.",
+    "gifLibraries": "GIF-bibliotheken",
+    "gifLibraryGreek": "Grieks",
     "addHintNoClips": "Foto's en pdf's, tot {count} samen",
     "audioLabel": "Audio",
     "fileLabel": "PDF",
