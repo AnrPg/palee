@@ -4,7 +4,7 @@ import { configuredMapOrigins } from "@/lib/map-style";
 import { movedAdminPageRedirect } from "@/lib/marketing-routes";
 import { retiredOrganizationSlugRedirect } from "@/lib/organization-slug-alias";
 import { statusHostRewrite } from "@/lib/service-status";
-import { GIPHY_API_ORIGIN, GIPHY_MEDIA_ORIGIN } from "@/lib/giphy";
+import { GIF_API_ORIGINS, GIF_MEDIA_ORIGINS } from "@/lib/gif-providers";
 import { YOUTUBE_EMBED_ORIGIN, YOUTUBE_IMAGE_ORIGIN } from "@/lib/youtube";
 import { appPageRedirect, isAppHost, isSitePath, lookupSiteHost, SITE_TAG_ORIGINS, siteRewritePath } from "@/lib/site-host";
 
@@ -58,18 +58,20 @@ export async function proxy(request: NextRequest) {
   const development = process.env.NODE_ENV !== "production";
   const tags = siteDestination || isSitePath(request.nextUrl.pathname) ? SITE_TAG_ORIGINS : null;
 
+  const gifMedia = GIF_MEDIA_ORIGINS.join(" ");
+  const gifApis = GIF_API_ORIGINS.join(" ");
   const csp = [
     "default-src 'self'",
     // ADR-164: the anatomy atlas is meshopt-compressed and decoded in WebAssembly;
     // 'wasm-unsafe-eval' allows compiling WebAssembly only, not JavaScript eval.
     `script-src 'self' 'nonce-${nonce}' 'strict-dynamic' 'wasm-unsafe-eval'${development ? " 'unsafe-eval'" : ""}`,
     "style-src 'self' 'unsafe-inline'",
-    // ADR-1070: GIFs from GIPHY load straight from GIPHY (its terms forbid proxying them).
-    `img-src 'self' data: blob: ${mediaOrigins} ${mapOrigins} ${YOUTUBE_IMAGE_ORIGIN} ${GIPHY_MEDIA_ORIGIN}${tags ? ` ${tags.img}` : ""}`,
+    // ADR-1070, ADR-1075: GIFs from GIPHY and KLIPY load straight from them (their terms forbid proxying).
+    `img-src 'self' data: blob: ${mediaOrigins} ${mapOrigins} ${YOUTUBE_IMAGE_ORIGIN} ${gifMedia}${tags ? ` ${tags.img}` : ""}`,
     // ADR-157: post videos play from the media origin; compose previews a picked file from a blob.
-    `media-src 'self' blob: ${mediaOrigins} ${GIPHY_MEDIA_ORIGIN}`,
+    `media-src 'self' blob: ${mediaOrigins} ${gifMedia}`,
     "font-src 'self' data:",
-    `connect-src 'self' ${mediaOrigins} ${mapOrigins} ${GIPHY_API_ORIGIN} ws: wss:${tags ? ` ${tags.connect}` : ""}`,
+    `connect-src 'self' ${mediaOrigins} ${mapOrigins} ${gifApis} ws: wss:${tags ? ` ${tags.connect}` : ""}`,
     "worker-src 'self' blob:",
     // YouTube links in a WOD show their thumbnail and play in the privacy-enhanced player.
     `frame-src 'self' ${YOUTUBE_EMBED_ORIGIN}${tags ? ` ${tags.frame}` : ""}`,

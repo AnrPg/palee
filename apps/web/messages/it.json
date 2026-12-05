@@ -9009,6 +9009,8 @@
     "gifSearchEmpty": "Nessuna GIF trovata. Prova un'altra parola.",
     "gifSearchError": "La ricerca GIF non ha risposto. Riprova tra poco.",
     "gifUnavailable": "Questa GIF non è disponibile.",
+    "gifLibraries": "Librerie di GIF",
+    "gifLibraryGreek": "Greci",
     "addHintNoClips": "Foto e PDF, fino a {count} insieme",
     "audioLabel": "Audio",
     "fileLabel": "PDF",

@@ -9009,6 +9009,8 @@
     "gifSearchEmpty": "لم يتم العثور على صور GIF. جرّب كلمة أخرى.",
     "gifSearchError": "لم يستجب البحث عن صور GIF. حاول مجددًا بعد قليل.",
     "gifUnavailable": "صورة GIF هذه غير متاحة.",
+    "gifLibraries": "مكتبات GIF",
+    "gifLibraryGreek": "يونانية",
     "addHintNoClips": "صور وملفات PDF، حتى {count} معًا",
     "audioLabel": "صوت",
     "fileLabel": "PDF",

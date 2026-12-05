@@ -38,6 +38,7 @@ defmodule Palee.Application.MyMedia do
     %{
       max_items: Community.max_post_media(),
       kinds: kinds(video?),
+      gif_libraries: GifLibrary.libraries(),
       gif_search: GifLibrary.client_config(),
       max_photos: Community.max_post_media(),
       max_videos: Community.max_post_media(),

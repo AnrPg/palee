@@ -90,7 +90,8 @@ defmodule PaleeWeb.Schemas.Media do
       properties: %{
         id: %Schema{
           type: :string,
-          description: "The upload's id, or `giphy:<id>` for a GIF from GIPHY"
+          description:
+            "The upload's id, or `giphy:<id>` / `klipy:<slug>` for a GIF from GIPHY / KLIPY"
         },
         kind: %Schema{type: :string, enum: Palee.Community.post_media_kinds()},
         status: %Schema{type: :string, enum: Media.statuses() ++ ["missing"]},
@@ -195,6 +196,7 @@ defmodule PaleeWeb.Schemas.Media do
       required: [
         :max_items,
         :kinds,
+        :gif_libraries,
         :gif_search,
         :max_photos,
         :max_videos,
@@ -252,12 +254,45 @@ defmodule PaleeWeb.Schemas.Media do
             }
           }
         },
+        gif_libraries: %Schema{
+          type: :array,
+          description:
+            "The GIF libraries the browser may search (ADR-1075), in the order compose shows them; empty when none. Providers' terms: the browser calls the provider and loads its media itself (never through Palee), shows its attribution and keeps the rating.",
+          items: %Schema{
+            title: "PostGifLibrary",
+            type: :object,
+            required: [:id, :provider, :api_key, :rating, :locale],
+            properties: %{
+              id: %Schema{
+                type: :string,
+                description: "Stable tab id: giphy, klipy, klipy_gr"
+              },
+              provider: %Schema{type: :string, enum: Palee.Community.post_media_providers()},
+              api_key: %Schema{
+                type: :string,
+                description: "Public by design; the provider expects it in the browser"
+              },
+              rating: %Schema{
+                type: :string,
+                enum: ["g", "pg", "pg-13", "r"],
+                description:
+                  "MPA-style content rating; the browser maps it to the provider's parameter"
+              },
+              locale: %Schema{
+                type: :string,
+                nullable: true,
+                description:
+                  "Country (ISO 3166-1 alpha-2) whose results to ask for, or null for the reader's own"
+              }
+            }
+          }
+        },
         gif_search: %Schema{
           title: "PostGifSearch",
           type: :object,
           nullable: true,
           description:
-            "The GIF library the browser may search (ADR-1070), or null. GIPHY's terms: the browser calls GIPHY and loads its media itself (never through Palee), shows «Powered by GIPHY» and keeps the rating.",
+            "Deprecated (ADR-1075): use gif_libraries. The GIPHY library (ADR-1070), or null. GIPHY's terms: the browser calls GIPHY and loads its media itself (never through Palee), shows «Powered by GIPHY» and keeps the rating.",
           required: [:provider, :api_key, :rating],
           properties: %{
             provider: %Schema{type: :string, enum: Palee.Community.post_media_providers()},

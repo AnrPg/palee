@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 
 import type { PostMedia } from "@/api/media";
-import { GiphyMedia } from "@/components/media/GiphyMedia";
+import { LibraryGifMedia } from "@/components/media/LibraryGifMedia";
 import {
   FEED_IMAGE_SIZES,
   buildSrcSet,
@@ -292,7 +292,7 @@ function prefersStill() {
   return reduce || Boolean(connection?.saveData);
 }
 
-/** A video, an uploaded GIF or a GIF from GIPHY, each played its own way. */
+/** A video, an uploaded GIF or a GIF from a library (GIPHY, KLIPY), each played its own way. */
 export function PlayableSlide({
   item,
   label,
@@ -304,7 +304,7 @@ export function PlayableSlide({
   onOpen?: () => void;
   tabbable?: boolean;
 }) {
-  if (item.source === "giphy") return <GiphyMedia item={item} label={label} onOpen={onOpen} tabbable={tabbable} />;
+  if (item.source) return <LibraryGifMedia item={item} label={label} onOpen={onOpen} tabbable={tabbable} />;
   return <InlineVideo item={item} label={label} onOpen={onOpen} loopOnly={item.kind === "gif"} tabbable={tabbable} />;
 }
 

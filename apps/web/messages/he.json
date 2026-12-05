@@ -9009,6 +9009,8 @@
     "gifSearchEmpty": "לא נמצאו GIF. כדאי לנסות מילה אחרת.",
     "gifSearchError": "חיפוש ה-GIF לא ענה. אפשר לנסות שוב בעוד רגע.",
     "gifUnavailable": "ה-GIF הזה אינו זמין.",
+    "gifLibraries": "ספריות GIF",
+    "gifLibraryGreek": "יווניים",
     "addHintNoClips": "תמונות ו-PDF, עד {count} יחד",
     "audioLabel": "אודיו",
     "fileLabel": "PDF",

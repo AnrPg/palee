@@ -29,7 +29,7 @@ const CROP_LABEL_KEYS: Record<CropAspect, string> = { original: "crop_original",
  * Compose's media area (ADR-157, ADR-1070 option A): one «Πρόσθεσε
  * πολυμέσα» opens the gallery (or the camera, or files) for photos, videos,
  * GIFs, audio and PDFs together; «Ηχογράφηση» records audio in the app and
- * «Αναζήτηση GIF» searches GIPHY. Picked files show as tiles with
+ * «Αναζήτηση GIF» searches the GIF libraries (GIPHY, KLIPY, «Ελληνικά»). Picked files show as tiles with
  * their progress, retry and remove; tiles reorder by drag or with the move
  * buttons; the selected photo is cropped (original · 4:5 · 1:1) and described.
  */
@@ -124,7 +124,7 @@ export const ComposeMediaPicker = forwardRef<ComposeMediaPickerHandle, { media: 
                 {t("record")}
               </button>
             ) : null}
-            {media.gifSearch ? (
+            {media.gifLibraries.length ? (
               <button
                 type="button"
                 onClick={() => setSearchingGifs(true)}
@@ -167,7 +167,7 @@ export const ComposeMediaPicker = forwardRef<ComposeMediaPickerHandle, { media: 
                     </button>
                   </li>
                 ) : null}
-                {media.room > 0 && media.gifSearch ? (
+                {media.room > 0 && media.gifLibraries.length ? (
                   <li className="shrink-0">
                     <button
                       type="button"
@@ -313,8 +313,8 @@ export const ComposeMediaPicker = forwardRef<ComposeMediaPickerHandle, { media: 
         <AudioRecorderSheet maxSeconds={audioLimit.max_seconds} onAdd={media.addRecording} onClose={() => setRecordingAudio(false)} />
       ) : null}
 
-      {searchingGifs && media.gifSearch ? (
-        <GifSearchSheet config={media.gifSearch} onPick={media.addGiphy} onClose={() => setSearchingGifs(false)} />
+      {searchingGifs && media.gifLibraries.length ? (
+        <GifSearchSheet libraries={media.gifLibraries} onPick={media.addLibraryGif} onClose={() => setSearchingGifs(false)} />
       ) : null}
 
       {describing ? (
@@ -397,8 +397,8 @@ function Tile({
               {item.kind === "file" ? item.file?.name : item.durationMs ? formatDuration(item.durationMs) : t("audioLabel")}
             </span>
           </span>
-        ) : item.kind === "video" || item.giphy ? (
-          <video src={item.previewUrl} muted playsInline loop={Boolean(item.giphy)} autoPlay={Boolean(item.giphy)} preload="metadata" className="h-full w-full object-cover" aria-hidden="true" />
+        ) : item.kind === "video" || item.libraryGif ? (
+          <video src={item.previewUrl} muted playsInline loop={Boolean(item.libraryGif)} autoPlay={Boolean(item.libraryGif)} preload="metadata" className="h-full w-full object-cover" aria-hidden="true" />
         ) : (
           // eslint-disable-next-line @next/next/no-img-element -- a local object URL
           <img

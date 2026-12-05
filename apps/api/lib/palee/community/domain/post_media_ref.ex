@@ -3,16 +3,19 @@ defmodule Palee.Community.Domain.PostMediaRef do
   What one item of a new post's `media_ids` names (ADR-1070). Pure.
 
   - An upload of the author's own: its UUID (ADR-157).
-  - A GIF from a provider's library, as `"<provider>:<id>"` (today only
-    `giphy`). The provider's terms forbid storing or proxying its media, so
-    the post keeps only the reference; readers' browsers load the GIF from
-    the provider and show its attribution.
+  - A GIF from a provider's library, as `"<provider>:<id>"`: `giphy` (its
+    GIF id) or `klipy` (its GIF slug). The providers' terms forbid storing or
+    proxying their media, so the post keeps only the reference; readers'
+    browsers load the GIF from the provider and show its attribution.
 
   A provider is one entry in `@providers`: the kind its items are and the
   shape of their ids.
   """
 
-  @providers %{"giphy" => %{kind: "gif", id: ~r/\A[A-Za-z0-9]{1,64}\z/}}
+  @providers %{
+    "giphy" => %{kind: "gif", id: ~r/\A[A-Za-z0-9]{1,64}\z/},
+    "klipy" => %{kind: "gif", id: ~r/\A[A-Za-z0-9][A-Za-z0-9_-]{0,127}\z/}
+  }
   @uuid ~r/\A[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\z/i
 
   @type t :: {:upload, String.t()} | {:external, String.t(), String.t()}
@@ -45,7 +48,7 @@ defmodule Palee.Community.Domain.PostMediaRef do
   def encode({:upload, id}), do: id
   def encode({:external, provider, id}), do: provider <> ":" <> id
 
-  @doc "The kind of media an external reference is (`gif` for GIPHY)."
+  @doc "The kind of media an external reference is (`gif` for GIPHY and KLIPY)."
   def kind({:external, provider, _id}),
     do: @providers |> Map.fetch!(provider) |> Map.fetch!(:kind)
 

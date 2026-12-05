@@ -467,6 +467,70 @@ test.describe("photos and video in posts", () => {
     await expect.poll(() => searches).toContain("/v1/gifs");
   });
 
+  test("compose offers GIPHY, KLIPY and «Ελληνικά» tabs; a KLIPY GIF is kept as klipy:<slug> (ADR-1075)", async ({ page }) => {
+    const klipyGif = (slug: string) => ({
+      id: 1,
+      slug,
+      title: `Lift ${slug}`,
+      type: "gif",
+      file: {
+        hd: { mp4: { url: `https://static.klipy.com/ii/${slug}/hd.mp4`, width: 300, height: 300 }, jpg: { url: `https://static.klipy.com/ii/${slug}/hd.jpg` } },
+        sm: { mp4: { url: `https://static.klipy.com/ii/${slug}/sm.mp4`, width: 220, height: 220 } },
+      },
+    });
+    const calls = await stub(page, () =>
+      calls.posts.length ? [post("post-klipy", { body: "Leg day", media: [{ id: "klipy:k1", kind: "gif", status: "ready", source: "klipy", external_id: "k1" }] })] : [],
+    );
+    const library = (id: string, provider: string, locale: string | null) => ({ id, provider, api_key: `${provider}-key`, rating: "pg-13", locale });
+    const capabilities = {
+      max_items: 20,
+      kinds: [{ kind: "image", purpose: "post_photo", content_types: ["image/jpeg"], max_bytes: 26214400, max_count: 20, max_seconds: null }],
+      gif_libraries: [library("giphy", "giphy", null), library("klipy", "klipy", null), library("klipy_gr", "klipy", "gr")],
+      gif_search: { provider: "giphy", api_key: "giphy-key", rating: "pg-13" },
+    };
+    await page.route("**/api/me/media/capabilities", (route) => route.fulfill(json(capabilities)));
+    await page.route("https://api.giphy.com/**", (route) => route.fulfill(json({ data: [] })));
+    const klipyCalls: URL[] = [];
+    await page.route("https://api.klipy.com/**", (route) => {
+      const url = new URL(route.request().url());
+      klipyCalls.push(url);
+      if (url.pathname.endsWith("/gifs/items")) return route.fulfill(json({ result: true, data: { data: [klipyGif("k1")] } }));
+      return route.fulfill(json({ result: true, data: { data: [klipyGif("k1"), klipyGif("k2--abc")] } }));
+    });
+    await page.route("https://static.klipy.com/**", (route) => route.fulfill({ status: 200, contentType: "video/mp4", body: PNG }));
+    await page.route("**/api/me/community/posts", (route) => {
+      calls.posts.push(route.request().postDataJSON());
+      return route.fulfill(json({ post: post("post-klipy") }, 201));
+    });
+
+    await page.goto("/clubs/club-1");
+    await page.getByRole("button", { name: "New post" }).click();
+    const compose = page.getByRole("dialog", { name: "New post" });
+    await compose.getByRole("button", { name: "Search GIFs" }).click();
+    const sheet = page.getByRole("dialog", { name: "Search GIFs" });
+    const tabs = sheet.getByRole("tab");
+    await expect(tabs).toHaveText(["GIPHY", "KLIPY", "Greek"]);
+    await expect(tabs.first()).toHaveAttribute("aria-selected", "true");
+
+    await sheet.getByRole("tab", { name: "Greek" }).click();
+    await expect(sheet.getByRole("searchbox")).toHaveAttribute("placeholder", "Search KLIPY");
+    await expect(sheet.getByText("Powered by KLIPY")).toBeVisible();
+    await sheet.getByRole("searchbox").fill("squat");
+    await expect
+      .poll(() => klipyCalls.map((url) => [url.pathname.split("/").pop(), url.searchParams.get("q"), url.searchParams.get("locale"), url.searchParams.get("content_filter")].join(" ")))
+      .toContain("search squat gr low");
+    await sheet.getByRole("button", { name: "Lift k2--abc" }).click();
+    await expect(sheet).toBeHidden();
+    await compose.getByLabel("What's on your mind?").or(compose.locator("#compose-body")).first().fill("Leg day");
+    await compose.getByRole("button", { name: "Publish" }).click();
+    await expect(compose).toBeHidden();
+    expect(calls.posts[0]).toMatchObject({ media_ids: ["klipy:k2--abc"] });
+
+    const card = page.getByRole("article").filter({ hasText: "Leg day" });
+    await expect(card.getByTestId("post-gif")).toHaveAttribute("src", "https://static.klipy.com/ii/k1/hd.mp4");
+    await expect.poll(() => klipyCalls.some((url) => url.pathname.endsWith("/gifs/items") && url.searchParams.get("slugs") === "k1")).toBe(true);
+  });
+
   test("audio and PDFs sit below the carousel; compose uploads a PDF under its own name (ADR-1070)", async ({ page }) => {
     const audio = { id: "a1", kind: "audio", status: "ready", duration_ms: 75_000, audio_url: "http://127.0.0.1/__media/a1/audio.m4a" };
     const pdf = { id: "f1", kind: "file", status: "ready", file_name: "Hyrox plan.pdf", byte_size: 2_516_582, file_url: "http://127.0.0.1/__media/f1/original.pdf" };

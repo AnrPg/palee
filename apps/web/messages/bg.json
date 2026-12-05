@@ -9009,6 +9009,8 @@
     "gifSearchEmpty": "Няма намерени GIF. Опитай друга дума.",
     "gifSearchError": "Търсенето на GIF не отговори. Опитай отново след малко.",
     "gifUnavailable": "Този GIF не е наличен.",
+    "gifLibraries": "Библиотеки с GIF",
+    "gifLibraryGreek": "Гръцки",
     "addHintNoClips": "Снимки и PDF, до {count} заедно",
     "audioLabel": "Аудио",
     "fileLabel": "PDF",

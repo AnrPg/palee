@@ -3978,7 +3978,7 @@ defmodule PaleeWeb.FallbackController do
     media_quota_exceeded:
       {:unprocessable_entity, "You have too many uploads waiting; post or remove some first"},
     video_unavailable: {:service_unavailable, "Videos aren't available on this server"},
-    # ADR-1070: a GIPHY reference where this server has no GIF library.
+    # ADR-1070, ADR-1075: a GIF reference to a library this server does not offer.
     gif_search_unavailable: {:unprocessable_entity, "GIF search isn't available on this server"},
     media_in_post: {:conflict, "This upload is in a post; delete the post instead"},
     media_not_ready: {:conflict, "The photo is still processing"},

@@ -41,17 +41,17 @@ import {
   type UploadState,
 } from "@/lib/post-media";
 import { PresignedUploadError, putPresigned } from "@/lib/presigned-upload";
-import { giphyRef, normalizeGifSearch, type GiphyGif } from "@/lib/giphy";
+import { gifRef, normalizeGifLibraries, type LibraryGif } from "@/lib/gif-library";
 
-/** One picked file (or GIPHY GIF) in compose, from picking to processed. */
+/** One picked file (or library GIF) in compose, from picking to processed. */
 export type ComposeMediaItem = {
   key: string;
-  /** The picked file; null for a GIF from GIPHY, which is never uploaded (ADR-1070). */
+  /** The picked file; null for a GIF from a library, which is never uploaded (ADR-1070). */
   file: File | null;
-  /** The GIPHY GIF this item is, or null for an upload. */
-  giphy: GiphyGif | null;
+  /** The library GIF (GIPHY, KLIPY) this item is, or null for an upload. */
+  libraryGif: LibraryGif | null;
   kind: MediaKind;
-  /** An object URL of what is being uploaded (the cropped photo, or the video); GIPHY's MP4 for a GIPHY GIF. */
+  /** An object URL of what is being uploaded (the cropped photo, or the video); the provider's MP4 for a library GIF. */
   previewUrl: string;
   aspect: CropAspect;
   /** False when the browser cannot decode the photo (HEIC): it goes uncropped. */
@@ -277,7 +277,7 @@ export function useComposeMedia() {
       const fresh: ComposeMediaItem[] = accepted.map(({ file, kind }) => ({
         key: nextKey(),
         file,
-        giphy: null,
+        libraryGif: null,
         kind,
         previewUrl: URL.createObjectURL(file),
         aspect: "original",
@@ -299,9 +299,9 @@ export function useComposeMedia() {
     [add],
   );
 
-  /** A GIF picked from GIPHY: nothing to upload, ready at once, kept as `giphy:<id>` (ADR-1070). */
-  const addGiphy = useCallback(
-    (gif: GiphyGif) => {
+  /** A GIF picked from a library: nothing to upload, ready at once, kept as `<provider>:<id>` (ADR-1070, ADR-1075). */
+  const addLibraryGif = useCallback(
+    (gif: LibraryGif) => {
       const refused = admitExternal(
         itemsRef.current.map((item) => item.kind),
         "gif",
@@ -314,13 +314,13 @@ export function useComposeMedia() {
         {
           key: nextKey(),
           file: null,
-          giphy: gif,
+          libraryGif: gif,
           kind: "gif",
           previewUrl: gif.previewMp4,
           aspect: "original",
           croppable: false,
           upload: { phase: "ready", progress: 1, error: null },
-          mediaId: giphyRef(gif.id),
+          mediaId: gifRef(gif),
           altText: "",
           durationMs: null,
         },
@@ -419,13 +419,13 @@ export function useComposeMedia() {
   return {
     items,
     limits,
-    gifSearch: normalizeGifSearch(capabilities.data?.gif_search),
+    gifLibraries: normalizeGifLibraries(capabilities.data),
     capabilitiesLoaded: capabilities.isSuccess,
     refusal,
     dismissRefusal: () => setRefusal(null),
     add,
     addRecording,
-    addGiphy,
+    addLibraryGif,
     remove,
     retry,
     setAspect,

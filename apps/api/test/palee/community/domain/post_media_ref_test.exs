@@ -17,6 +17,16 @@ defmodule Palee.Community.Domain.PostMediaRefTest do
     assert PostMediaRef.encode({:upload, id}) == id
   end
 
+  test "a KLIPY GIF is klipy:<slug>" do
+    assert {:ok, {:external, "klipy", "hello-hi-662"}} = PostMediaRef.parse("klipy:hello-hi-662")
+    assert {:ok, {:external, "klipy", "a_b-1"}} = PostMediaRef.parse("klipy:a_b-1")
+    assert PostMediaRef.kind({:external, "klipy", "x"}) == "gif"
+
+    for value <- ["klipy:", "klipy:-lead", "klipy:a/b", "klipy:" <> String.duplicate("a", 129)] do
+      assert {:error, :invalid_media} = PostMediaRef.parse(value)
+    end
+  end
+
   test "anything else is refused" do
     for value <- [
           "giphy:",
@@ -47,6 +57,6 @@ defmodule Palee.Community.Domain.PostMediaRefTest do
 
     assert PostMediaRef.external_entry?(entry)
     refute PostMediaRef.external_entry?(%{"id" => Ecto.UUID.generate(), "kind" => "image"})
-    assert PostMediaRef.providers() == ["giphy"]
+    assert PostMediaRef.providers() == ["giphy", "klipy"]
   end
 end

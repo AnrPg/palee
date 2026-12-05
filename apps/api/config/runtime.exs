@@ -93,6 +93,9 @@ config :palee, :google_places_api, api_key: System.get_env("GOOGLE_PLACES_API_KE
 # ADR-1070: GIF search in compose (GIPHY). The key is public by design: the
 # browser calls GIPHY with it. Unset, compose offers no GIF search.
 config :palee, :giphy, api_key: System.get_env("GIPHY_API_KEY")
+# ADR-1075: GIF search from KLIPY (the «KLIPY» and «Ελληνικά» tabs). Public
+# by design too; unset, those tabs are hidden.
+config :palee, :klipy, api_key: System.get_env("KLIPY_API_KEY")
 
 config :palee, :gemini,
   req_options: gemini_req_options,
