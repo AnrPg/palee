@@ -29,6 +29,14 @@ defmodule Palee.Application.Ports.TenantObjectStore do
   @doc "Streams a whole object to a local file (ADR-157 media processing)."
   @callback download_object(bucket(), String.t(), Path.t()) ::
               :ok | {:error, :not_found} | {:error, term()}
+  @doc """
+  ADR-1070: a presigned GET that makes storage answer with `content_type`
+  and opens the object under `file_name` (a post's PDF), whatever it was
+  stored as.
+  """
+  @callback presigned_file_url(bucket(), String.t(), String.t(), String.t()) ::
+              {:ok, String.t()} | {:error, term()}
+
   @doc "Stable public URL of an object in a publicly readable bucket."
   @callback public_object_url(bucket(), String.t()) :: {:ok, String.t()} | {:error, term()}
 end

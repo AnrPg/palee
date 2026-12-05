@@ -1,21 +1,31 @@
-defmodule Palee.Repo.Migrations.PostGifMediaAndTwentyItems do
+defmodule Palee.Repo.Migrations.PostMediaKindsAndTwentyItems do
   @moduledoc """
-  ADR-1070: animated GIFs in posts. A GIF is a person's own upload like a
-  post photo or video (purpose `post_gif`), transcoded into a silent MP4.
-  Posts keep their media as a JSON snapshot, so the mix of kinds needs no
-  schema change; the cap on how many a post holds goes from 10 to 20.
+  ADR-1070: animated GIFs, audio and PDF files in posts. Each is a person's
+  own upload like a post photo or video (purposes `post_gif`, `post_audio`,
+  `post_file`); a file keeps the name it is shown and saved under
+  (`file_name`). Posts keep their media as a JSON snapshot, so the mix of
+  kinds needs no schema change; the cap on how many a post holds goes from
+  10 to 20.
   """
 
   use Ecto.Migration
 
   @table "media_account_objects"
   @constraint "media_account_objects_purpose_check"
-  @purposes ~w(post_gif)
+  @purposes ~w(post_gif post_audio post_file)
   @posts ~w(community_posts community_profile_posts)
 
   def up do
     rewrite_check(&Enum.uniq(&1 ++ @purposes))
     media_cap(20)
+
+    alter table(@table) do
+      add :file_name, :text
+    end
+
+    create constraint(@table, :media_account_objects_file_name_length,
+             check: "file_name IS NULL OR char_length(file_name) BETWEEN 1 AND 120"
+           )
   end
 
   def down do
@@ -24,6 +34,12 @@ defmodule Palee.Repo.Migrations.PostGifMediaAndTwentyItems do
     end
 
     media_cap(10)
+    drop constraint(@table, :media_account_objects_file_name_length)
+
+    alter table(@table) do
+      remove :file_name
+    end
+
     execute("DELETE FROM #{@table} WHERE purpose IN (#{in_list(@purposes)})")
     rewrite_check(&(&1 -- @purposes))
   end

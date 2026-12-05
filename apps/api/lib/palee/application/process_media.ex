@@ -12,6 +12,8 @@ defmodule Palee.Application.ProcessMedia do
     H.264/AAC MP4 with no metadata, and its poster frame processed like a
     photo. The transcode may run longer the longer the clip is.
   - GIF (ADR-1070): the same as a video, into a silent MP4 the feed loops.
+  - Audio (ADR-1070): probed (it has sound, at most ten minutes) and
+    transcoded into one AAC track with no metadata and no cover art.
 
   The original is deleted once the renditions are stored, so nothing the
   camera wrote stays anywhere. An upload that cannot be processed is
@@ -27,7 +29,13 @@ defmodule Palee.Application.ProcessMedia do
   alias Palee.Workers.ProcessMediaJob
 
   @bucket :media_private
-  @rendition_names ~w(thumb feed full video)
+  @renditions %{
+    "thumb" => "webp",
+    "feed" => "webp",
+    "full" => "webp",
+    "video" => "mp4",
+    "audio" => "m4a"
+  }
 
   @doc "Schedules processing (inline when background jobs are disabled, e.g. in tests)."
   def enqueue(%{user_id: user_id}, media_id) do
@@ -137,6 +145,37 @@ defmodule Palee.Application.ProcessMedia do
     end
   end
 
+  defp build("audio", owner, media, source, work_dir) do
+    transcoder = MediaTools.video_transcoder()
+
+    with true <- transcoder.available?() || {:error, :video_unavailable},
+         {:ok, probe} <- transcoder.probe(source),
+         :ok <- Media.validate_audio(probe),
+         {:ok, audio} <-
+           transcoder.transcode_audio(source, Media.audio_spec(probe.duration_ms), work_dir),
+         rendition = %{
+           name: "audio",
+           path: audio.path,
+           content_type: audio.content_type,
+           extension: "m4a",
+           width: nil,
+           height: nil,
+           bytes: audio.bytes
+         },
+         {:ok, variants} <- store(owner, media, [rendition]) do
+      {:ok,
+       %{
+         width: nil,
+         height: nil,
+         byte_size: audio.bytes,
+         content_type: audio.content_type,
+         duration_ms: audio.duration_ms,
+         variants: variants,
+         placeholder: nil
+       }}
+    end
+  end
+
   defp image(source, content_type, work_dir) do
     processor = MediaTools.image_processor()
 
@@ -202,15 +241,15 @@ defmodule Palee.Application.ProcessMedia do
 
   defp delete_renditions(owner, media) do
     keys =
-      [media.object_key | Enum.map(@rendition_names, &rendition_key(media, &1))]
+      [media.object_key | Enum.map(@renditions, &rendition_key(media, &1))]
       |> Enum.map(&%{bucket: @bucket, key: &1})
 
     _deleted = MediaStorage.delete(owner, keys)
     :ok
   end
 
-  defp rendition_key(media, "video"), do: Media.variant_key(media.object_key, "video", "mp4")
-  defp rendition_key(media, name), do: Media.variant_key(media.object_key, name, "webp")
+  defp rendition_key(media, {name, extension}),
+    do: Media.variant_key(media.object_key, name, extension)
 
   # The upload may have been attached while it was processing.
   defp after_change(context, media) do

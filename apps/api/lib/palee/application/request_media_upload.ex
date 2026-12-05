@@ -28,6 +28,7 @@ defmodule Palee.Application.RequestMediaUpload do
   def reserve(context, purpose, params, now \\ DateTime.utc_now()) when is_map(params) do
     content_type = params[:content_type] || params["content_type"]
     byte_size = params[:byte_size] || params["byte_size"]
+    file_name = Media.file_name(purpose, params[:file_name] || params["file_name"])
     id = Ecto.UUID.generate()
 
     with :ok <- guard(context, purpose, now),
@@ -41,7 +42,8 @@ defmodule Palee.Application.RequestMediaUpload do
              id: id,
              purpose: purpose,
              object_key: key,
-             content_type: content_type
+             content_type: content_type,
+             file_name: file_name
            }) do
       {:ok,
        %{

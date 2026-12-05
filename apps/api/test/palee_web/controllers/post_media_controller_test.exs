@@ -54,14 +54,17 @@ defmodule PaleeWeb.PostMediaControllerTest do
   end
 
   # Reserves an upload and puts the bytes where the presigned PUT would.
-  defp reserve(as, user, purpose, content_type, body) do
+  defp reserve(as, user, purpose, content_type, body, extra \\ %{}) do
     %{"media_id" => id, "upload_url" => url} =
       as.(user)
-      |> send_json(:post, "/api/me/media/uploads", %{
-        purpose: purpose,
-        content_type: content_type,
-        byte_size: byte_size(body)
-      })
+      |> send_json(
+        :post,
+        "/api/me/media/uploads",
+        Map.merge(
+          %{purpose: purpose, content_type: content_type, byte_size: byte_size(body)},
+          extra
+        )
+      )
       |> json_response(200)
 
     [_, bucket, key] = Regex.run(~r{/upload/(media_\w+)/([^?]+)}, url)
@@ -103,14 +106,30 @@ defmodule PaleeWeb.PostMediaControllerTest do
                "purpose" => "post_gif",
                "content_types" => ["image/gif"],
                "max_count" => 20
+             },
+             %{
+               "kind" => "audio",
+               "purpose" => "post_audio",
+               "max_seconds" => 600,
+               "content_types" => audio_types
+             },
+             %{
+               "kind" => "file",
+               "purpose" => "post_file",
+               "content_types" => ["application/pdf"],
+               "max_bytes" => 26_214_400,
+               "max_seconds" => nil
              }
            ] = kinds
 
-    # Without a transcoder, only photos are offered.
+    assert "audio/webm" in audio_types and "audio/mp4" in audio_types
+    assert %{"max_bytes" => 2_147_483_648} = Enum.find(kinds, &(&1["kind"] == "video"))
+
+    # Without a transcoder, only photos and files are offered.
     Application.put_env(:palee, :fake_video_available, false)
     on_exit(fn -> Application.delete_env(:palee, :fake_video_available) end)
 
-    assert %{"kinds" => [%{"kind" => "image"}]} =
+    assert %{"kinds" => [%{"kind" => "image"}, %{"kind" => "file"}]} =
              as.(member) |> get("/api/me/media/capabilities") |> json_response(200)
   end
 
@@ -405,6 +424,123 @@ defmodule PaleeWeb.PostMediaControllerTest do
              as.(member) |> post("/api/me/media/#{fake}/complete") |> json_response(422)
   end
 
+  test "audio becomes one AAC track; a long or silent one is rejected", ctx do
+    %{as: as, member: member, other: other} = ctx
+
+    # What Chrome's recorder writes (WebM) and an MP3 from the phone.
+    {recorded, key} = reserve(as, member, "post_audio", "audio/webm", webm() <> "AUDIO")
+
+    assert %{
+             "status" => "ready",
+             "kind" => "audio",
+             "content_type" => "audio/mp4",
+             "duration_ms" => 12_000,
+             "audio_url" => audio_url,
+             "video_url" => nil
+           } = complete(as, member, recorded)
+
+    assert_received {:fake_transcode_audio, %{bitrate: "128k", max_duration_ms: 600_000}}
+    assert audio_url =~ "/media/posts/#{recorded}/audio.m4a"
+    assert :error = MemoryObjectStore.get(:media_private, key)
+
+    {song, _key} =
+      reserve(as, member, "post_audio", "audio/mpeg", "ID3" <> :binary.copy(<<0>>, 64))
+
+    assert %{"status" => "ready"} = complete(as, member, song)
+    photo = photo!(as, member)
+
+    assert %{"post" => %{"id" => post_id}} =
+             as.(member)
+             |> send_json(:post, "/api/profile-posts", %{
+               audience: "public",
+               body: "Coach's cue",
+               media_ids: [photo, recorded, song]
+             })
+             |> json_response(201)
+
+    assert %{"media" => [%{"kind" => "image"}, %{"kind" => "audio", "audio_url" => url}, _song]} =
+             as.(other)
+             |> get("/api/people/#{member.id}/posts")
+             |> json_response(200)
+             |> Map.fetch!("posts")
+             |> find(post_id)
+
+    assert url =~ "users/#{member.id}/"
+
+    {long, _key} = reserve(as, member, "post_audio", "audio/ogg", "OggS LONG")
+
+    assert %{"status" => "rejected", "rejection_reason" => "audio_too_long"} =
+             complete(as, member, long)
+
+    {silent, _key} = reserve(as, member, "post_audio", "audio/webm", webm() <> "AUDIO SILENT")
+
+    assert %{"status" => "rejected", "rejection_reason" => "media_unreadable"} =
+             complete(as, member, silent)
+
+    {picture, _key} = reserve(as, member, "post_audio", "audio/mpeg", jpeg(800, 600))
+
+    assert %{"code" => "invalid_media_type"} =
+             as.(member) |> post("/api/me/media/#{picture}/complete") |> json_response(422)
+  end
+
+  test "a PDF is kept as uploaded and opens under its own name", ctx do
+    %{as: as, member: member, other: other} = ctx
+
+    {pdf, key} =
+      reserve(as, member, "post_file", "application/pdf", pdf(), %{
+        file_name: "C:\\Users\\me\\Πρόγραμμα \"Hyrox\".pdf"
+      })
+
+    assert %{
+             "status" => "ready",
+             "kind" => "file",
+             "content_type" => "application/pdf",
+             "file_name" => "Πρόγραμμα Hyrox.pdf",
+             "byte_size" => size,
+             "file_url" => file_url
+           } = complete(as, member, pdf)
+
+    assert size == byte_size(pdf())
+    assert {:ok, _body} = MemoryObjectStore.get(:media_private, key)
+    assert file_url =~ "name=%CE%A0"
+    assert file_url =~ "type=application%2Fpdf"
+
+    assert %{"post" => %{"id" => post_id}} =
+             as.(member)
+             |> send_json(:post, "/api/profile-posts", %{
+               audience: "public",
+               body: "Το πρόγραμμα",
+               media_ids: [pdf]
+             })
+             |> json_response(201)
+
+    assert %{
+             "media" => [
+               %{"kind" => "file", "file_name" => "Πρόγραμμα Hyrox.pdf", "file_url" => url}
+             ]
+           } =
+             as.(other)
+             |> get("/api/people/#{member.id}/posts")
+             |> json_response(200)
+             |> Map.fetch!("posts")
+             |> find(post_id)
+
+    assert url =~ key
+
+    # Something that is not a PDF is refused, and a nameless file gets one.
+    {fake, _key} = reserve(as, member, "post_file", "application/pdf", jpeg(800, 600))
+
+    assert %{"code" => "invalid_media_type"} =
+             as.(member) |> post("/api/me/media/#{fake}/complete") |> json_response(422)
+
+    {nameless, _key} = reserve(as, member, "post_file", "application/pdf", pdf())
+    assert %{"file_name" => "document.pdf"} = complete(as, member, nameless)
+
+    # Deleting the post deletes the file.
+    assert as.(member) |> delete("/api/profile-posts/#{post_id}") |> response(204)
+    assert [] = objects(member.id, pdf)
+  end
+
   test "a short video becomes one MP4 with a poster; a long one is rejected", ctx do
     %{as: as, member: member, other: other} = ctx
 
@@ -675,5 +811,7 @@ defmodule PaleeWeb.PostMediaControllerTest do
 
   defp gif, do: "GIF89a" <> <<1, 0, 1, 0, 0, 0, 0>> <> :binary.copy(<<0>>, 64)
   defp mp4, do: <<0, 0, 0, 32, "ftypisom", 0, 0, 2, 0>> <> :binary.copy(<<0>>, 64)
+  defp webm, do: <<0x1A, 0x45, 0xDF, 0xA3>> <> :binary.copy(<<0>>, 64)
+  defp pdf, do: "%PDF-1.7\n" <> :binary.copy("0", 64) <> "\n%%EOF\n"
   defp mov, do: <<0, 0, 0, 20, "ftypqt  ", 0, 0, 2, 0>> <> :binary.copy(<<0>>, 64)
 end

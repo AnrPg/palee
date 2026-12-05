@@ -51,6 +51,13 @@ defmodule Palee.Application.MyMedia do
     }
   end
 
+  defp max_seconds(purpose) do
+    case Media.max_duration_ms(purpose) do
+      nil -> nil
+      ms -> div(ms, 1_000)
+    end
+  end
+
   defp kinds(video?) do
     for kind <- Community.post_media_kinds(),
         purpose = Media.post_purpose(kind),
@@ -62,7 +69,7 @@ defmodule Palee.Application.MyMedia do
         content_types: purpose |> Media.content_types() |> Enum.sort(),
         max_bytes: Media.max_bytes(purpose),
         max_count: Community.max_post_media_of(kind),
-        max_seconds: if(Media.transcoded?(purpose), do: div(Media.max_video_ms(), 1_000))
+        max_seconds: max_seconds(purpose)
       }
     end
   end

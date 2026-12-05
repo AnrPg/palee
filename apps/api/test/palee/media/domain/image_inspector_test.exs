@@ -51,10 +51,23 @@ defmodule Palee.Media.Domain.ImageInspectorTest do
       assert {:ok, "video/webm"} = ImageInspector.sniff(<<0x1A, 0x45, 0xDF, 0xA3, 0>>)
     end
 
+    test "names audio files and PDFs (ADR-1070)" do
+      assert {:ok, "audio/mpeg"} = ImageInspector.sniff("ID3" <> <<4, 0, 0>>)
+      assert {:ok, "audio/mpeg"} = ImageInspector.sniff(<<0xFF, 0xFB, 0x90, 0x64>>)
+      assert {:ok, "audio/aac"} = ImageInspector.sniff(<<0xFF, 0xF1, 0x50, 0x80>>)
+      assert {:ok, "audio/ogg"} = ImageInspector.sniff("OggS" <> <<0, 2>>)
+      assert {:ok, "audio/wav"} = ImageInspector.sniff("RIFF" <> <<36, 0, 0, 0>> <> "WAVEfmt ")
+      assert {:ok, "audio/mp4"} = ImageInspector.sniff(<<0, 0, 0, 32, "ftypM4A ", 0>>)
+      assert {:ok, "application/pdf"} = ImageInspector.sniff("%PDF-1.7\n")
+      # A JPEG is never taken for an MPEG frame.
+      assert {:ok, "image/jpeg"} = ImageInspector.sniff(<<0xFF, 0xD8, 0xFF, 0xE0>>)
+    end
+
     test "refuses anything else" do
       assert {:error, :invalid_media_type} = ImageInspector.sniff("<svg xmlns=...>")
       assert {:error, :invalid_media_type} = ImageInspector.sniff(<<0, 0, 0, 24, "ftypavif">>)
       assert {:error, :invalid_media_type} = ImageInspector.sniff("BM6\0\0\0")
+      assert {:error, :invalid_media_type} = ImageInspector.sniff("PK\x03\x04 docx")
     end
   end
 end

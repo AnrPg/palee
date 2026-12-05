@@ -52,13 +52,14 @@ defmodule Palee.Infrastructure.Media.EctoMediaStore do
       |> where([m], m.id == ^id and m.status == "pending")
       |> select([m], m)
       |> Repo.update_all(
-        set: [
-          status: "ready",
-          byte_size: attrs.byte_size,
-          width: attrs.width,
-          height: attrs.height,
-          updated_at: DateTime.utc_now()
-        ]
+        set:
+          [
+            status: "ready",
+            byte_size: attrs.byte_size,
+            width: attrs.width,
+            height: attrs.height,
+            updated_at: DateTime.utc_now()
+          ] ++ Enum.to_list(Map.take(attrs, [:content_type, :variants]))
       )
 
     case {count, rows} do
@@ -255,7 +256,10 @@ defmodule Palee.Infrastructure.Media.EctoMediaStore do
     do: m |> base() |> Map.merge(%{scope: :tenant, owner_id: m.organization_id})
 
   defp normalize(%AccountObject{} = m),
-    do: m |> base() |> Map.merge(%{scope: :account, owner_id: m.user_id})
+    do:
+      m
+      |> base()
+      |> Map.merge(%{scope: :account, owner_id: m.user_id, file_name: m.file_name})
 
   defp base(m) do
     %{

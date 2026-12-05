@@ -1,9 +1,11 @@
 defmodule Palee.Community.Domain.PostMediaPolicy do
   @moduledoc """
-  Photos, videos and GIFs in posts (ADR-157, ADR-1070). Pure.
+  Photos, videos, GIFs, audio and PDF files in posts (ADR-157, ADR-1070).
+  Pure.
 
-  - A post carries up to twenty media items, of any visual kind and in any
-    mix (ADR-1070; before it, ten photos or one video).
+  - A post carries up to twenty media items, of any kind and in any mix
+    (ADR-1070; before it, ten photos or one video). The visual kinds show in
+    its carousel; audio and files are listed below it.
   - A post may be published while its media are still processing. Until all
     of them are ready only its author sees it, marked «επεξεργάζεται»; a post
     with a media item that could not be processed is `failed` and stays with
@@ -16,7 +18,7 @@ defmodule Palee.Community.Domain.PostMediaPolicy do
   # bounded by `@max_items` (ADR-1070: photos, videos and GIFs mix freely).
   @per_kind %{}
   @visual_kinds ~w(image video gif)
-  @kinds @visual_kinds
+  @kinds @visual_kinds ++ ~w(audio file)
   @statuses ~w(ready processing failed)
 
   @doc "The most media items one post may carry, of every kind together."

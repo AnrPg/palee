@@ -72,6 +72,35 @@ defmodule Palee.Infrastructure.Storage.MinioStorage do
     )
   end
 
+  @impl Palee.Application.Ports.TenantObjectStore
+  def presigned_file_url(bucket, key, file_name, content_type)
+      when is_binary(key) and is_binary(file_name) and is_binary(content_type) do
+    {_config, url_config, bucket_name} = bucket_config(bucket)
+
+    ExAws.S3.presigned_url(url_config, :get, bucket_name, key,
+      expires_in: @expires_seconds,
+      virtual_host: false,
+      query_params: [
+        {"response-content-disposition", content_disposition(file_name)},
+        {"response-content-type", content_type}
+      ]
+    )
+  end
+
+  # `filename` for old clients (ASCII only), `filename*` (RFC 6266) with the
+  # real, possibly Greek, name.
+  defp content_disposition(file_name) do
+    ascii =
+      file_name
+      |> String.normalize(:nfd)
+      |> String.replace(~r/[^\x20-\x7E]/u, "")
+      |> String.replace(~r/["\\]/, "")
+
+    ascii = if String.trim(ascii) in ["", "."], do: "document", else: ascii
+
+    ~s(inline; filename="#{ascii}"; filename*=UTF-8''#{URI.encode(file_name, &URI.char_unreserved?/1)})
+  end
+
   # ADR-121: tenant logos share the public media (avatar) bucket; the bucket
   # policy makes only `organizations/*/branding/logo/*` publicly readable.
   @impl Palee.Application.Ports.TenantObjectStore

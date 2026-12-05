@@ -70,21 +70,28 @@ defmodule PaleeWeb.Schemas.Media do
         thumb_url: %Schema{type: :string, nullable: true},
         feed_url: %Schema{type: :string, nullable: true},
         full_url: %Schema{type: :string, nullable: true},
-        video_url: %Schema{type: :string, nullable: true}
+        video_url: %Schema{type: :string, nullable: true},
+        audio_url: %Schema{type: :string, nullable: true},
+        file_url: %Schema{type: :string, nullable: true},
+        file_name: %Schema{type: :string, nullable: true},
+        byte_size: %Schema{type: :integer, nullable: true}
       }
     }
   end
 
-  @doc "ADR-157: a photo or video in a post, as its readers get it."
+  @doc "ADR-157, ADR-1070: a photo, video, GIF, audio clip or PDF in a post, as its readers get it."
   def post_media do
     %Schema{
       title: "PostMedia",
       type: :object,
       description:
-        "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4; a GIF is like a video, a silent MP4 to loop. URLs are short-lived.",
+        "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4; a GIF is like a video, a silent MP4 to loop; audio_url is an AAC (M4A) track; file_url opens a PDF under file_name. URLs are short-lived.",
       required: [:id, :kind, :status],
       properties: %{
-        id: %Schema{type: :string, format: :uuid},
+        id: %Schema{
+          type: :string,
+          description: "The upload's id, or `giphy:<id>` for a GIF from GIPHY"
+        },
         kind: %Schema{type: :string, enum: Palee.Community.post_media_kinds()},
         status: %Schema{type: :string, enum: Media.statuses() ++ ["missing"]},
         width: %Schema{type: :integer, nullable: true},
@@ -96,6 +103,14 @@ defmodule PaleeWeb.Schemas.Media do
         feed_url: %Schema{type: :string, nullable: true},
         full_url: %Schema{type: :string, nullable: true},
         video_url: %Schema{type: :string, nullable: true},
+        audio_url: %Schema{type: :string, nullable: true},
+        file_url: %Schema{
+          type: :string,
+          nullable: true,
+          description: "A PDF: opens it in the browser under file_name"
+        },
+        file_name: %Schema{type: :string, nullable: true},
+        byte_size: %Schema{type: :integer, nullable: true},
         source: %Schema{
           type: :string,
           nullable: true,
@@ -119,9 +134,15 @@ defmodule PaleeWeb.Schemas.Media do
           type: :string,
           enum: Media.post_content_types(),
           description:
-            "Photos and videos go as picked; the server strips their metadata (EXIF, GPS) and re-encodes them."
+            "Photos, videos, GIFs and audio go as picked; the server strips their metadata (EXIF, GPS) and re-encodes them. A PDF is kept as it is."
         },
-        byte_size: %Schema{type: :integer, minimum: 1}
+        byte_size: %Schema{type: :integer, minimum: 1},
+        file_name: %Schema{
+          type: :string,
+          maxLength: 255,
+          description:
+            "A file's own name (post_file); shown and saved as at most 120 characters ending in .pdf"
+        }
       }
     }
   end

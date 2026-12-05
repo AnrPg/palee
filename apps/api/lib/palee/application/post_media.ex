@@ -199,6 +199,8 @@ defmodule Palee.Application.PostMedia do
       "alt_text" => media.alt_text,
       "placeholder" => media.placeholder,
       "duration_ms" => media.duration_ms,
+      "file_name" => Map.get(media, :file_name),
+      "byte_size" => media.byte_size,
       "variants" => media.variants || %{}
     }
   end

@@ -50,6 +50,13 @@ defmodule Palee.TestSupport.MemoryObjectStore do
     do: {:ok, "https://objects.test/#{bucket}/#{key}?expires=#{expires_seconds}&signature=test"}
 
   @impl true
+  def presigned_file_url(bucket, key, file_name, content_type),
+    do:
+      {:ok,
+       "https://objects.test/#{bucket}/#{key}?" <>
+         URI.encode_query(%{"name" => file_name, "type" => content_type, "signature" => "test"})}
+
+  @impl true
   def presigned_upload(bucket, key, content_type),
     do:
       {:ok,

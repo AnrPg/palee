@@ -76,7 +76,8 @@ defmodule Palee.FakeVideoTranscoder do
   @moduledoc """
   Test stand-in for ffmpeg (ADR-157): a 12-second 1920×1080 video, or 650
   seconds (over the ten-minute cap, ADR-1070) when the upload contains
-  `LONG`. Each transcode tells the calling process its spec. `available?/0` follows
+  `LONG`. An audio upload (ID3, Ogg, WAVE, M4A, or containing `AUDIO`) has
+  no picture, and no sound either when it contains `SILENT`. Each transcode tells the calling process its spec. `available?/0` follows
   `:fake_video_available` (default true).
   """
 
@@ -89,7 +90,20 @@ defmodule Palee.FakeVideoTranscoder do
   def probe(path) do
     {:ok, body} = File.read(path)
     duration = if String.contains?(body, "LONG"), do: 650_000, else: 12_000
-    {:ok, %{duration_ms: duration, width: 1920, height: 1080, has_video: true}}
+
+    # An audio upload (no picture; `SILENT` has no sound either).
+    if audio?(body) do
+      {:ok,
+       %{
+         duration_ms: duration,
+         width: 0,
+         height: 0,
+         has_video: false,
+         has_audio: not String.contains?(body, "SILENT")
+       }}
+    else
+      {:ok, %{duration_ms: duration, width: 1920, height: 1080, has_video: true, has_audio: true}}
+    end
   end
 
   @impl true
@@ -111,6 +125,20 @@ defmodule Palee.FakeVideoTranscoder do
        poster_path: poster
      }}
   end
+
+  @impl true
+  def transcode_audio(_path, spec, work_dir) do
+    send(self(), {:fake_transcode_audio, spec})
+    out = Path.join(work_dir, "audio.m4a")
+    File.write!(out, "fake-m4a")
+    {:ok, %{path: out, content_type: "audio/mp4", duration_ms: 12_000, bytes: 8}}
+  end
+
+  defp audio?(<<"ID3", _rest::binary>>), do: true
+  defp audio?(<<"OggS", _rest::binary>>), do: true
+  defp audio?(<<"RIFF", _size::binary-size(4), "WAVE", _rest::binary>>), do: true
+  defp audio?(<<_size::binary-size(4), "ftypM4A ", _rest::binary>>), do: true
+  defp audio?(body), do: String.contains?(body, "AUDIO")
 end
 
 defmodule Palee.FakeImageDescriber do

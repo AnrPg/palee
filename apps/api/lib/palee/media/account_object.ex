@@ -1,7 +1,8 @@
 defmodule Palee.Media.AccountObject do
   @moduledoc """
-  Media a person owns (ADR-148, ADR-157): body photos, and the photos and
-  videos they post. Deleted with the account.
+  Media a person owns (ADR-148, ADR-157): body photos, and the photos,
+  videos, GIFs, audio and PDF files they post (ADR-1070). A file keeps the
+  name it is shown and saved under. Deleted with the account.
   """
 
   use Ecto.Schema
@@ -25,6 +26,7 @@ defmodule Palee.Media.AccountObject do
     field :variants, :map, default: %{}
     field :placeholder, :string
     field :alt_text, :string
+    field :file_name, :string
     field :duration_ms, :integer
     field :rejection_reason, :string
     field :attached_type, :string
@@ -36,7 +38,7 @@ defmodule Palee.Media.AccountObject do
 
   def create_changeset(params) do
     %__MODULE__{}
-    |> cast(params, [:id, :user_id, :purpose, :object_key, :content_type])
+    |> cast(params, [:id, :user_id, :purpose, :object_key, :content_type, :file_name])
     |> validate_required([:id, :user_id, :purpose, :object_key, :content_type])
     |> validate_inclusion(:purpose, MediaPolicy.account_purposes())
     |> unique_constraint(:object_key)

@@ -6,7 +6,8 @@ defmodule Palee.Infrastructure.Media.FfmpegTranscoder do
   upright itself, and `-map_metadata -1 -map_chapters -1` drops every
   metadata block (GPS location, device, dates). The poster is a JPEG frame
   from the first second of the result. A GIF (`audio: false`) becomes a
-  silent MP4. A probe is killed after five minutes, a transcode after the
+  silent MP4. An audio file becomes one AAC (128 kb/s) M4A with
+  `+faststart`, no picture and no metadata. A probe is killed after five minutes, a transcode after the
   spec's `timeout_ms` (it grows with the clip's length, ADR-1070).
   """
 
@@ -99,6 +100,31 @@ defmodule Palee.Infrastructure.Media.FfmpegTranscoder do
       ["-movflags", "+faststart", out]
   end
 
+  @impl true
+  def transcode_audio(path, spec, work_dir) do
+    out = Path.join(work_dir, "audio.m4a")
+    seconds = :erlang.float_to_binary(spec.max_duration_ms / 1_000, decimals: 3)
+
+    args =
+      ["-nostdin", "-y", "-v", "error", "-i", path, "-map", "0:a:0", "-vn", "-sn", "-dn"] ++
+        ["-map_metadata", "-1", "-map_chapters", "-1", "-t", seconds] ++
+        ["-c:a", "aac", "-b:a", spec.bitrate, "-movflags", "+faststart", out]
+
+    with {:ok, {ffmpeg, _ffprobe}} <- fetch_tools(),
+         {:ok, _output} <- run(ffmpeg, args, timeout(spec)),
+         {:ok, %{has_audio: true} = result} <- probe(out),
+         {:ok, %{size: bytes}} <- File.stat(out) do
+      {:ok,
+       %{path: out, content_type: "audio/mp4", duration_ms: result.duration_ms, bytes: bytes}}
+    else
+      {:error, :media_processing_unavailable} -> {:error, :video_unavailable}
+      {:error, :timeout} -> {:error, :media_processing_failed}
+      {:error, {:exit, _status, _output}} -> {:error, :media_unreadable}
+      {:ok, %{has_audio: false}} -> {:error, :media_unreadable}
+      {:error, reason} -> {:error, reason}
+    end
+  end
+
   defp audio_map(%{audio: false}), do: ["-an"]
   defp audio_map(_spec), do: ["-map", "0:a:0?"]
 
@@ -116,7 +142,14 @@ defmodule Palee.Infrastructure.Media.FfmpegTranscoder do
   @doc false
   def parse_probe(json) do
     streams = Map.get(json, "streams", [])
-    video = Enum.find(streams, &(&1["codec_type"] == "video"))
+    # Cover art in an audio file is an attached picture, not a video.
+    video =
+      Enum.find(streams, fn stream ->
+        stream["codec_type"] == "video" and
+          get_in(stream, ["disposition", "attached_pic"]) != 1
+      end)
+
+    audio? = Enum.any?(streams, &(&1["codec_type"] == "audio"))
     duration = parse_seconds(get_in(json, ["format", "duration"]) || (video && video["duration"]))
 
     {width, height} =
@@ -127,6 +160,7 @@ defmodule Palee.Infrastructure.Media.FfmpegTranscoder do
 
     %{
       has_video: not is_nil(video),
+      has_audio: audio?,
       duration_ms: round(duration * 1_000),
       width: width,
       height: height

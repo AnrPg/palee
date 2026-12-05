@@ -7,6 +7,8 @@ defmodule Palee.Application.MediaUrls do
   ADR-157: a processed photo or video also shows its renditions
   (`thumb_url`, `feed_url`, `full_url`; for a video these are its poster),
   the MP4 (`video_url`), its placeholder, alternative text and length.
+  ADR-1070: an audio clip shows its AAC track (`audio_url`), a PDF its name,
+  size and a URL that opens it under that name (`file_url`).
   URLs are signed for the media's owner (its uploader), whoever reads them.
   """
 
@@ -41,9 +43,12 @@ defmodule Palee.Application.MediaUrls do
       alt_text: Map.get(media, :alt_text),
       placeholder: Map.get(media, :placeholder),
       duration_ms: Map.get(media, :duration_ms),
+      file_name: Map.get(media, :file_name),
+      byte_size: Map.get(media, :byte_size),
       rejection_reason: Map.get(media, :rejection_reason)
     }
     |> Map.merge(rendition_urls(owner, bucket, variants))
+    |> Map.put(:file_url, file_url(owner, bucket, variants, Map.get(media, :file_name)))
   end
 
   def present_all(context, media), do: Enum.map(media, &present(context, &1))
@@ -69,10 +74,13 @@ defmodule Palee.Application.MediaUrls do
         alt_text: entry["alt_text"],
         placeholder: entry["placeholder"],
         duration_ms: entry["duration_ms"],
+        file_name: entry["file_name"],
+        byte_size: entry["byte_size"],
         source: entry["source"],
         external_id: entry["external_id"]
       }
       |> Map.merge(rendition_urls(owner, :media_private, variants))
+      |> Map.put(:file_url, file_url(owner, :media_private, variants, entry["file_name"]))
     end)
   end
 
@@ -84,8 +92,26 @@ defmodule Palee.Application.MediaUrls do
         {String.to_atom(name <> "_url"), variant_url(owner, bucket, variants, name)}
       end)
 
-    Map.put(images, :video_url, variant_url(owner, bucket, variants, "video"))
+    images
+    |> Map.put(:video_url, variant_url(owner, bucket, variants, "video"))
+    |> Map.put(:audio_url, variant_url(owner, bucket, variants, "audio"))
   end
+
+  defp file_url(owner, bucket, %{"file" => %{"key" => key} = file}, file_name)
+       when is_binary(file_name) do
+    case MediaStorage.file_url(
+           owner,
+           bucket,
+           key,
+           file_name,
+           file["content_type"] || "application/octet-stream"
+         ) do
+      {:ok, url} -> url
+      {:error, _reason} -> nil
+    end
+  end
+
+  defp file_url(_owner, _bucket, _variants, _file_name), do: nil
 
   defp variant_url(owner, bucket, variants, name) do
     case Map.get(variants, name) do

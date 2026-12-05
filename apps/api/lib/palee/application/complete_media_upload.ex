@@ -9,6 +9,9 @@ defmodule Palee.Application.CompleteMediaUpload do
   (it may still carry metadata), then moves to `processing` and is handed to
   `ProcessMedia`, which strips it and builds its renditions in the
   background. The answer shows the media as it is then.
+
+  ADR-1070: a post file (PDF) is checked for type and size and becomes
+  `ready` as it was uploaded; the stored object is what readers open.
   """
 
   alias Palee.Application.{MediaStorage, MediaUrls, ProcessMedia}
@@ -49,6 +52,24 @@ defmodule Palee.Application.CompleteMediaUpload do
            }) do
       :ok = ProcessMedia.enqueue(context, processing.id)
       {:ok, Media.get(context, media.scope, media.id) || processing}
+    end
+  end
+
+  defp complete(:verify, context, owner, media) do
+    with {:ok, content_type, byte_size} <- verify_upload(owner, media) do
+      Media.mark_ready(context, media.scope, media.id, %{
+        byte_size: byte_size,
+        width: nil,
+        height: nil,
+        content_type: content_type,
+        variants: %{
+          "file" => %{
+            "key" => media.object_key,
+            "content_type" => content_type,
+            "bytes" => byte_size
+          }
+        }
+      })
     end
   end
 

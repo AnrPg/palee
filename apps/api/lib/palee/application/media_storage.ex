@@ -43,6 +43,12 @@ defmodule Palee.Application.MediaStorage do
     with :ok <- owned(owner, key), do: impl().presigned_object_url(bucket, key)
   end
 
+  @doc "ADR-1070: a short-lived URL that opens a private file under its name."
+  def file_url(owner, bucket, key, file_name, content_type) do
+    with :ok <- owned(owner, key),
+         do: impl().presigned_file_url(bucket, key, file_name, content_type)
+  end
+
   @doc "Deletes objects grouped by bucket; every key must be the owner's."
   def delete(_owner, []), do: {:ok, 0}
 

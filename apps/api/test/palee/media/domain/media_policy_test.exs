@@ -183,4 +183,62 @@ defmodule Palee.Media.Domain.MediaPolicyTest do
     assert MediaPolicy.transcode_timeout_ms(5_000_000) == long
     assert MediaPolicy.max_processing_ms() > long
   end
+
+  test "audio: one AAC track of at most ten minutes, recorded or picked (ADR-1070)" do
+    assert "post_audio" in MediaPolicy.post_purposes()
+    assert MediaPolicy.kind("post_audio") == "audio"
+    assert MediaPolicy.transcoded?("post_audio")
+    assert MediaPolicy.max_duration_ms("post_audio") == 600_000
+    assert MediaPolicy.max_duration_ms("post_photo") == nil
+
+    assert {:ok, %{relative_key: key}} =
+             MediaPolicy.allocate("post_audio", "audio/webm", 1_000, "abc")
+
+    assert key == "media/posts/abc/original.webm"
+    # The browser's recorder writes WebM/MP4 containers.
+    assert {:ok, "video/webm"} = MediaPolicy.validate_upload("post_audio", "video/webm", 10)
+    assert {:ok, "audio/mpeg"} = MediaPolicy.validate_upload("post_audio", "audio/mpeg", 10)
+
+    assert {:error, :invalid_media_type} =
+             MediaPolicy.validate_upload("post_audio", "image/jpeg", 10)
+
+    assert {:error, :invalid_media_type} =
+             MediaPolicy.validate_upload("post_video", "audio/mpeg", 10)
+
+    assert :ok = MediaPolicy.validate_audio(%{has_audio: true, duration_ms: 600_000})
+
+    assert {:error, :audio_too_long} =
+             MediaPolicy.validate_audio(%{has_audio: true, duration_ms: 601_000})
+
+    assert {:error, :media_unreadable} =
+             MediaPolicy.validate_audio(%{has_audio: false, duration_ms: 1_000})
+
+    assert MediaPolicy.rejection?(:audio_too_long)
+    assert %{bitrate: "128k", timeout_ms: timeout} = MediaPolicy.audio_spec(60_000)
+    assert timeout == MediaPolicy.transcode_timeout_ms(60_000)
+  end
+
+  test "files: PDFs up to 25 MB kept as uploaded, under a clean name (ADR-1070)" do
+    assert MediaPolicy.processing("post_file") == :verify
+    assert MediaPolicy.content_types("post_file") == ["application/pdf"]
+    assert MediaPolicy.max_bytes("post_file") == 25 * 1_024 * 1_024
+
+    assert {:error, :media_too_large} =
+             MediaPolicy.allocate("post_file", "application/pdf", 26 * 1_024 * 1_024, "abc")
+
+    assert MediaPolicy.file_name("post_file", "/tmp/x/Πρόγραμμα.PDF") == "Πρόγραμμα.pdf"
+    assert MediaPolicy.file_name("post_file", "C:\\a\\\"wod\"\u0007.pdf") == "wod.pdf"
+    assert MediaPolicy.file_name("post_file", "notes") == "notes.pdf"
+    assert MediaPolicy.file_name("post_file", "   ") == "document.pdf"
+    assert MediaPolicy.file_name("post_file", nil) == "document.pdf"
+    assert String.length(MediaPolicy.file_name("post_file", String.duplicate("α", 300))) == 120
+    assert MediaPolicy.file_name("post_photo", "a.jpg") == nil
+    assert MediaPolicy.file_name("nope", "a.pdf") == nil
+  end
+
+  test "videos may be up to 2 GB (ADR-1070)" do
+    assert MediaPolicy.max_bytes("post_video") == 2_048 * 1_024 * 1_024
+    assert "application/pdf" in MediaPolicy.post_content_types()
+    assert "audio/webm" in MediaPolicy.post_content_types()
+  end
 end

@@ -22,6 +22,7 @@ defmodule Palee.Media.Domain.ImageInspector do
 
   @heic_brands ~w(heic heix hevc hevx heim heis)
   @heif_brands ~w(mif1 msf1 heif)
+  @m4a_brands ["M4A ", "M4B "]
   @mp4_brands ["M4V " | ~w(isom iso2 iso4 iso5 iso6 mp41 mp42 avc1 dash 3gp4 3gp5 3gp6 MSNV)]
 
   @doc """
@@ -33,6 +34,16 @@ defmodule Palee.Media.Domain.ImageInspector do
   def sniff(<<0x89, "PNG", 0x0D, 0x0A, 0x1A, 0x0A, _rest::binary>>), do: {:ok, "image/png"}
   def sniff(<<"RIFF", _size::binary-size(4), "WEBP", _rest::binary>>), do: {:ok, "image/webp"}
   def sniff(<<0x1A, 0x45, 0xDF, 0xA3, _rest::binary>>), do: {:ok, "video/webm"}
+  # ADR-1070: audio files and PDFs.
+  def sniff(<<"RIFF", _size::binary-size(4), "WAVE", _rest::binary>>), do: {:ok, "audio/wav"}
+  def sniff(<<"OggS", _rest::binary>>), do: {:ok, "audio/ogg"}
+  def sniff(<<"ID3", _rest::binary>>), do: {:ok, "audio/mpeg"}
+  def sniff(<<"%PDF-", _rest::binary>>), do: {:ok, "application/pdf"}
+
+  # An MPEG frame sync: ADTS (layer bits 00) is AAC, layers I–III are MP3.
+  def sniff(<<0xFF, 0b111::3, _version::2, layer::2, _protection::1, _rest::binary>>) do
+    if layer == 0, do: {:ok, "audio/aac"}, else: {:ok, "audio/mpeg"}
+  end
 
   def sniff(<<"GIF8", version, "a", _rest::binary>>) when version in [?7, ?9],
     do: {:ok, "image/gif"}
@@ -42,6 +53,7 @@ defmodule Palee.Media.Domain.ImageInspector do
       brand in @heic_brands -> {:ok, "image/heic"}
       brand in @heif_brands -> {:ok, "image/heif"}
       brand == "qt  " -> {:ok, "video/quicktime"}
+      brand in @m4a_brands -> {:ok, "audio/mp4"}
       brand in @mp4_brands -> {:ok, "video/mp4"}
       true -> {:error, :invalid_media_type}
     end
