@@ -132,6 +132,32 @@ defmodule Palee.Finance.Domain.MemberStatusTest do
              derive(%{subscriptions: [subscription(%{renews?: false})]})
   end
 
+  test "ending soon looks at when all held packages stop, not at the newest one" do
+    # The newest package ends in 3 days, an older one still runs 19 more days.
+    older = subscription(%{starts_on: ~D[2026-10-01], ends_on: ~D[2026-11-17]})
+    newer = subscription(%{starts_on: ~D[2026-10-20], ends_on: ~D[2026-11-01]})
+    assert %{status: "active", lifecycle: "active"} = derive(%{subscriptions: [older, newer]})
+
+    # A package that renews keeps the member covered.
+    assert %{status: "active"} = derive(%{subscriptions: [subscription(), newer]})
+
+    # The next package, already bought, starts the day after: no gap.
+    ending = subscription(%{ends_on: ~D[2026-11-01]})
+    next = subscription(%{starts_on: ~D[2026-11-02], ends_on: ~D[2026-12-01]})
+    assert %{status: "active"} = derive(%{subscriptions: [ending, next]})
+
+    # A gap before the next package: the current one is still ending soon.
+    later = subscription(%{starts_on: ~D[2026-11-10], ends_on: ~D[2026-12-10]})
+    assert %{status: "expiring"} = derive(%{subscriptions: [ending, later]})
+
+    # A removed or cancelled next package does not count.
+    removed = Map.put(next, :removed_on, @today)
+    assert %{status: "expiring"} = derive(%{subscriptions: [ending, removed]})
+
+    cancelled = %{next | status: "cancelled"}
+    assert %{status: "expiring"} = derive(%{subscriptions: [ending, cancelled]})
+  end
+
   test "no running subscription: ended, keeping access through the grace days" do
     ended = subscription(%{ends_on: ~D[2026-10-27]})
     assert %{status: "expired", lifecycle: "expiring"} = derive(%{subscriptions: [ended]})
