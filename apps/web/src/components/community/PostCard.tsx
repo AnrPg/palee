@@ -27,7 +27,9 @@ import { ReportSheet } from "@/components/community/ReportSheet";
 import { MediaViewer } from "@/components/media/MediaViewer";
 import { MentionField, useMentionDraft } from "@/components/mentions/MentionField";
 import { MentionText } from "@/components/mentions/MentionText";
+import { PostAttachments } from "@/components/media/PostAttachments";
 import { PostMediaView } from "@/components/media/PostMediaView";
+import { isVisualKind } from "@/lib/post-media";
 import { EventPostCard, EventSnapshotCard } from "@/components/events/EventPostCard";
 import { formatScore } from "@/components/pantheon/PantheonCard";
 import { SemanticLabel } from "@/components/semantic-label";
@@ -75,7 +77,9 @@ export function PostCard({
   const [viewing, setViewing] = useState<number | null>(null);
   const author = post.author.nickname ?? "?";
   const tMedia = useTranslations("Media");
-  const media = post.media ?? [];
+  // ADR-1070: photos, videos and GIFs in the carousel; audio and PDFs listed below it.
+  const media = (post.media ?? []).filter((item) => isVisualKind(item.kind));
+  const attachments = (post.media ?? []).filter((item) => !isVisualKind(item.kind));
   const box = boxVoice(post);
   useProcessingRefresh(post);
 
@@ -126,6 +130,7 @@ export function PostCard({
         <ErrorNotice variant="field">{tMedia("failed")}</ErrorNotice>
       ) : null}
       {media.length > 0 ? <PostMediaView media={media} author={author} onOpen={setViewing} /> : null}
+      {attachments.length > 0 ? <PostAttachments items={attachments} author={author} /> : null}
       {post.body ? (
         <p className="whitespace-pre-wrap text-sm" style={{ color: "var(--text)" }}>
           <MentionText text={post.body} mentions={post.mentions} />

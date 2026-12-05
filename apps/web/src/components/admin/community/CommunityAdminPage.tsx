@@ -293,7 +293,11 @@ function ReportMedia({
               />
             ) : (
               <span className="flex h-full w-full items-center justify-center px-1 text-center text-[10px]" style={{ color: "var(--dim)" }}>
-                {t("itemProcessing")}
+                {item.kind === "audio" && item.status === "ready"
+                  ? t("audioLabel")
+                  : item.kind === "file" && item.status === "ready"
+                    ? (item.file_name ?? t("fileLabel"))
+                    : t("itemProcessing")}
               </span>
             )}
             {item.kind === "video" ? (

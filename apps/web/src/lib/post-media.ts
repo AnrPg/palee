@@ -1,18 +1,24 @@
 /**
  * Pure rules for media in posts (ADR-157, ADR-1070): what a compose may
- * hold (up to twenty photos, videos and GIFs in any mix, each kind within
- * the limits the server sends), the state machine of one upload, the resize
+ * hold (up to twenty photos, videos, GIFs, audio clips and PDFs in any mix,
+ * each kind within the limits the server sends), the state machine of one upload, the resize
  * and crop arithmetic, the carousel's index helpers and the `srcset` of a
  * processed photo. No DOM here, so all of it is unit-tested.
  */
 
 /** A media item as compose and the feed name it: the server's `image` is a photo here. */
-export type MediaKind = "photo" | "video" | "gif";
+export type MediaKind = "photo" | "video" | "gif" | "audio" | "file";
+
+/** Kinds shown in a post's carousel; audio and files are listed below it (ADR-1070). */
+export const VISUAL_KINDS: readonly MediaKind[] = ["photo", "video", "gif"];
+export const isVisualKind = (kind: string) => kind === "image" || (VISUAL_KINDS as readonly string[]).includes(kind);
+/** Kinds whose length the server caps (they play). */
+export const isTimedKind = (kind: MediaKind) => kind === "video" || kind === "gif" || kind === "audio";
 
 /** One kind a post may carry, with its limits (`kinds[]` of the capabilities). */
 export type KindLimit = {
   kind: MediaKind;
-  /** The upload purpose of this kind (`post_photo`, `post_video`, `post_gif`). */
+  /** The upload purpose of this kind (`post_photo`, `post_video`, `post_gif`, `post_audio`, `post_file`). */
   purpose: string;
   content_types: string[];
   max_bytes: number;
@@ -55,7 +61,7 @@ type RawLimits = {
   video?: unknown;
 };
 
-const SERVER_KINDS: Record<string, MediaKind> = { image: "photo", video: "video", gif: "gif" };
+const SERVER_KINDS: Record<string, MediaKind> = { image: "photo", video: "video", gif: "gif", audio: "audio", file: "file" };
 const isNumber = (value: unknown): value is number => typeof value === "number" && Number.isFinite(value);
 const strings = (value: unknown): string[] | null =>
   Array.isArray(value) && value.every((entry) => typeof entry === "string") ? (value as string[]) : null;
@@ -147,11 +153,28 @@ const EXTENSION_TYPES: Record<string, string> = {
   m4v: "video/mp4",
   mov: "video/quicktime",
   webm: "video/webm",
+  mp3: "audio/mpeg",
+  m4a: "audio/mp4",
+  aac: "audio/aac",
+  ogg: "audio/ogg",
+  oga: "audio/ogg",
+  opus: "audio/ogg",
+  wav: "audio/wav",
+  pdf: "application/pdf",
 };
 
-/** The file's content type, from the browser or (when it has none, as for some HEIC) its extension. */
+/** Names some browsers use for a type the server knows by another. */
+const TYPE_ALIASES: Record<string, string> = { "audio/mp3": "audio/mpeg", "audio/x-mp3": "audio/mpeg", "audio/vnd.wave": "audio/wav" };
+
+/**
+ * The file's content type, from the browser or (when it has none, as for some HEIC) its extension;
+ * parameters such as the recorder's `;codecs=opus` are dropped.
+ */
 export function contentTypeOf(file: { type: string; name: string }): string {
-  if (file.type) return file.type.toLowerCase();
+  if (file.type) {
+    const type = file.type.toLowerCase().split(";")[0].trim();
+    return TYPE_ALIASES[type] ?? type;
+  }
   const extension = file.name.split(".").pop()?.toLowerCase() ?? "";
   return EXTENSION_TYPES[extension] ?? "";
 }
@@ -185,7 +208,7 @@ export function admitFiles<F extends { type: string; name: string }>(
     const kind = mediaKindOf(file, limits);
     if (!kind) {
       const type = contentTypeOf(file);
-      const playable = type.startsWith("video/") || type === "image/gif";
+      const playable = type.startsWith("video/") || type.startsWith("audio/") || type === "image/gif";
       refuse(playable && !limits.kinds.some((entry) => entry.max_seconds !== null) ? "videoUnavailable" : "unsupported");
       continue;
     }
@@ -325,6 +348,7 @@ export function uploadErrorOf(code: string | undefined, status: number | undefin
     case "invalid_media_size":
       return "tooLarge";
     case "video_too_long":
+    case "audio_too_long":
       return "tooLong";
     case "invalid_media_type":
     case "media_type_mismatch":
@@ -474,4 +498,19 @@ export function formatDuration(ms: number | null | undefined): string {
   const minutes = Math.floor(total / 60);
   const seconds = String(total % 60).padStart(2, "0");
   return [String(minutes), seconds].join(":");
+}
+
+/** A file's size as readers see it: «840 KB», «2,4 MB» (in the reader's locale). */
+export function formatFileSize(bytes: number, locale: string): string {
+  const kb = bytes / 1024;
+  if (kb < 1024) return [new Intl.NumberFormat(locale, { maximumFractionDigits: 0 }).format(Math.max(1, kb)), "KB"].join(" ");
+  return [new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(kb / 1024), "MB"].join(" ");
+}
+
+/** What the in-app recorder writes, in order of preference: Opus in WebM (Chrome, Firefox), else AAC in MP4 (Safari). */
+const RECORDER_TYPES = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg;codecs=opus"];
+
+/** The first recording type this browser supports, or "" to let it choose. */
+export function recorderMimeType(supported: (type: string) => boolean): string {
+  return RECORDER_TYPES.find((type) => supported(type)) ?? "";
 }

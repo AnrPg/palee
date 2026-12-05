@@ -1,6 +1,6 @@
-# ADR-1070: Posts mix photos, videos and GIFs, up to twenty, videos up to ten minutes
+# ADR-1070: Posts mix photos, videos, GIFs, audio and PDFs, up to twenty, clips up to ten minutes
 Date: 2026-12-05
-Status: Accepted (part 1 of 2; audio, files and the video size cap follow)
+Status: Accepted
 
 ## Context
 ANR (2026-12-05): «One must be able to post other multimedia in feed posts as
@@ -12,8 +12,9 @@ picks in its db doc `picks/anr`): compose A (one «Πρόσθεσε πολυμέ
 opens the gallery for every kind), feed A (the carousel, now mixed), photos
 and videos in one post, GIFs from the phone and from a GIF search, audio and
 files, twenty items per post, any number of videos, videos up to ten
-minutes, 720p kept. Audio, files, the video file size cap and the GIF search
-wait for the remaining picks (mockup tab 4) and land in part 2.
+minutes, 720p kept. Then (mockup tab 4): videos up to 2 GB, audio up to ten
+minutes and recorded in the app, files as PDF only up to 25 MB, audio and
+files listed below the carousel.
 
 ## Decision
 1. **Kinds, not a fixed pair.** `PostMediaPolicy` knows the kinds a post may
@@ -54,12 +55,36 @@ wait for the remaining picks (mockup tab 4) and land in part 2.
    unset is refused with `gif_search_unavailable`. The CSP allows
    `api.giphy.com` (connect) and `*.giphy.com` (img, media).
 
+7. **Audio.** Purpose `post_audio` (MP3, M4A/AAC, Ogg, WAV, WebM; at most
+   110 MB, which holds ten minutes of CD-quality WAV) goes through ffmpeg
+   into one AAC 128 kb/s M4A, with no metadata and no cover art; at most ten
+   minutes (`audio_too_long`). The sniffer reads MP3/ADTS frames, `ID3`,
+   `OggS`, `RIFF…WAVE` and `ftypM4A`; a recording in a WebM/MP4 container is
+   accepted as audio (`sniffed`). Compose records in the app
+   (`MediaRecorder`: Opus in WebM, or AAC in MP4 on Safari), stops at the
+   cap, plays it back, then uploads it like a picked file.
+8. **PDF files.** Purpose `post_file` (processing `:verify`): the stored
+   bytes must start with `%PDF-` and be at most 25 MB; the object is kept
+   as uploaded and is `ready` at once. Its name (`file_name`, a new column,
+   cleaned: last path segment, no control or quote characters, at most 120
+   characters, `.pdf`) is shown and used by a presigned URL that answers
+   `Content-Type: application/pdf` and `Content-Disposition: inline;
+   filename*=UTF-8''…`, so it opens on the storage origin, never Palee's.
+9. **Below the carousel.** The feed shows photos, videos and GIFs in the
+   carousel and lists audio (play/pause, seek, one at a time) and PDFs
+   (name, size, opens in a new tab) under it. The profile grid uses the
+   first item with a picture Palee stores.
+10. **Video size.** `post_video` takes up to 2 GB.
+
 ## Consequences
 - Old posts are unchanged (their snapshot already says `image`/`video`).
 - `mixed_media` is no longer returned by post creation; the code stays known
   to the web for older servers.
-- A ten-minute phone video is often larger than the 500 MB upload cap; the
-  cap is ANR's pick in part 2.
+- A 2 GB upload is downloaded to the API pod's temporary directory to be
+  transcoded: the pod needs that much ephemeral storage per job running.
+- PDF metadata (author, title) is not stripped: the person chose to share
+  that document, unlike a camera's GPS. A PDF's scripts never run on Palee's
+  origin.
 - Privacy: a viewer's browser contacts GIPHY to show a GIPHY GIF (requests
   carry no cookies or referrer). Uploaded GIFs never leave Palee.
 - Operations: set the `GIPHY_API_KEY` secret (developers.giphy.com, an "API"

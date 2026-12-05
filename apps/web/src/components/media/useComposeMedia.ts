@@ -25,6 +25,7 @@ import {
   isBusy,
   isPermanent,
   isPublishable,
+  isTimedKind,
   limitOf,
   moveItem,
   roomLeft,
@@ -58,6 +59,8 @@ export type ComposeMediaItem = {
   upload: UploadState;
   mediaId: string | null;
   altText: string;
+  /** A video's or audio clip's length, once the browser has read it. */
+  durationMs: number | null;
 };
 
 /** Polls stop after this many tries; the post may still publish and finish later. */
@@ -105,8 +108,8 @@ const nextKey = () => {
 };
 
 /**
- * Compose's photos, videos and GIFs (ADR-157, ADR-1070). Each file starts uploading as soon as
- * it is picked: prepare (resize a photo, measure a video, a GIF as it is) → reserve → PUT with
+ * Compose's photos, videos, GIFs, audio and PDFs (ADR-157, ADR-1070). Each file starts uploading as soon as
+ * it is picked: prepare (resize a photo, measure a video or audio clip, a GIF or PDF as it is) → reserve → PUT with
  * progress → complete → poll until processed. Removing, re-cropping or closing
  * aborts what is in flight and gives back the upload.
  */
@@ -182,7 +185,7 @@ export function useComposeMedia() {
         let blob: Blob = file;
         let contentType = contentTypeOf(file);
         const limit = limitOf(max, start.kind);
-        if (!limit) return send(key, { type: "reject", error: start.kind === "photo" ? "unsupported" : "videoUnavailable" });
+        if (!limit) return send(key, { type: "reject", error: isTimedKind(start.kind) ? "videoUnavailable" : "unsupported" });
         if (start.kind === "photo") {
           const prepared = await preparePhoto(file, start.aspect);
           if (signal.aborted) throw new Aborted();
@@ -197,10 +200,12 @@ export function useComposeMedia() {
         if (blob.size > limit.max_bytes) return send(key, { type: "reject", error: "tooLarge" });
         if (!limit.content_types.includes(contentType)) return send(key, { type: "reject", error: "unsupported" });
         // A GIF goes as it is (resizing it in a canvas would stop it moving);
-        // the browser cannot tell its length, so the server checks it.
-        if (start.kind === "video" && limit.max_seconds !== null) {
+        // the browser cannot tell its length, so the server checks it. So for
+        // a fresh recording (WebM has no duration until it is played through).
+        if ((start.kind === "video" || start.kind === "audio") && limit.max_seconds !== null) {
           const duration = await readVideoDuration(blob);
           if (signal.aborted) throw new Aborted();
+          patch(key, { durationMs: duration });
           // A little slack for container rounding; the server has the last word.
           if (duration !== null && duration > limit.max_seconds * 1000 + 500) {
             return send(key, { type: "reject", error: "tooLong" });
@@ -216,6 +221,7 @@ export function useComposeMedia() {
             purpose: limit.purpose as MediaPurpose,
             content_type: contentType as MediaContentType,
             byte_size: blob.size,
+            ...(start.kind === "file" ? { file_name: file.name } : {}),
           },
           signal,
         );
@@ -279,11 +285,18 @@ export function useComposeMedia() {
         upload: INITIAL_UPLOAD,
         mediaId: null,
         altText: "",
+        durationMs: null,
       }));
       commit((current) => [...current, ...fresh]);
       for (const item of fresh) void run(item.key);
     },
     [commit, run],
+  );
+
+  /** A voice note or sound recorded in the app (ADR-1070): uploaded like a picked audio file. */
+  const addRecording = useCallback(
+    (blob: Blob, name: string) => add([new File([blob], name, { type: blob.type || "audio/webm" })]),
+    [add],
   );
 
   /** A GIF picked from GIPHY: nothing to upload, ready at once, kept as `giphy:<id>` (ADR-1070). */
@@ -309,6 +322,7 @@ export function useComposeMedia() {
           upload: { phase: "ready", progress: 1, error: null },
           mediaId: giphyRef(gif.id),
           altText: "",
+          durationMs: null,
         },
       ]);
     },
@@ -410,6 +424,7 @@ export function useComposeMedia() {
     refusal,
     dismissRefusal: () => setRefusal(null),
     add,
+    addRecording,
     addGiphy,
     remove,
     retry,

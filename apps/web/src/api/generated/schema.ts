@@ -25311,15 +25311,20 @@ export interface components {
                     /** @description Up to twenty photos, videos and GIFs in any mix, in order (ADR-157, ADR-1070) */
                     media: {
                         alt_text?: string | null;
+                        audio_url?: string | null;
+                        byte_size?: number | null;
                         duration_ms?: number | null;
                         external_id?: string | null;
                         feed_url?: string | null;
+                        file_name?: string | null;
+                        /** @description A PDF: opens it in the browser under file_name */
+                        file_url?: string | null;
                         full_url?: string | null;
                         height?: number | null;
-                        /** Format: uuid */
+                        /** @description The upload's id, or `giphy:<id>` for a GIF from GIPHY */
                         id: string;
                         /** @enum {string} */
-                        kind: "image" | "video" | "gif";
+                        kind: "image" | "video" | "gif" | "audio" | "file";
                         placeholder?: string | null;
                         /**
                          * @description Set for a GIF from a library (ADR-1070): load it from the provider by external_id
@@ -25861,15 +25866,20 @@ export interface components {
                 /** @description Up to twenty photos, videos and GIFs in any mix, in order (ADR-157, ADR-1070) */
                 media: {
                     alt_text?: string | null;
+                    audio_url?: string | null;
+                    byte_size?: number | null;
                     duration_ms?: number | null;
                     external_id?: string | null;
                     feed_url?: string | null;
+                    file_name?: string | null;
+                    /** @description A PDF: opens it in the browser under file_name */
+                    file_url?: string | null;
                     full_url?: string | null;
                     height?: number | null;
-                    /** Format: uuid */
+                    /** @description The upload's id, or `giphy:<id>` for a GIF from GIPHY */
                     id: string;
                     /** @enum {string} */
-                    kind: "image" | "video" | "gif";
+                    kind: "image" | "video" | "gif" | "audio" | "file";
                     placeholder?: string | null;
                     /**
                      * @description Set for a GIF from a library (ADR-1070): load it from the provider by external_id
@@ -26251,15 +26261,20 @@ export interface components {
                     /** @description Up to twenty photos, videos and GIFs in any mix, in order (ADR-157, ADR-1070) */
                     media: {
                         alt_text?: string | null;
+                        audio_url?: string | null;
+                        byte_size?: number | null;
                         duration_ms?: number | null;
                         external_id?: string | null;
                         feed_url?: string | null;
+                        file_name?: string | null;
+                        /** @description A PDF: opens it in the browser under file_name */
+                        file_url?: string | null;
                         full_url?: string | null;
                         height?: number | null;
-                        /** Format: uuid */
+                        /** @description The upload's id, or `giphy:<id>` for a GIF from GIPHY */
                         id: string;
                         /** @enum {string} */
-                        kind: "image" | "video" | "gif";
+                        kind: "image" | "video" | "gif" | "audio" | "file";
                         placeholder?: string | null;
                         /**
                          * @description Set for a GIF from a library (ADR-1070): load it from the provider by external_id
@@ -27118,15 +27133,20 @@ export interface components {
                             /** @description Up to twenty photos, videos and GIFs in any mix, in order (ADR-157, ADR-1070) */
                             media: {
                                 alt_text?: string | null;
+                                audio_url?: string | null;
+                                byte_size?: number | null;
                                 duration_ms?: number | null;
                                 external_id?: string | null;
                                 feed_url?: string | null;
+                                file_name?: string | null;
+                                /** @description A PDF: opens it in the browser under file_name */
+                                file_url?: string | null;
                                 full_url?: string | null;
                                 height?: number | null;
-                                /** Format: uuid */
+                                /** @description The upload's id, or `giphy:<id>` for a GIF from GIPHY */
                                 id: string;
                                 /** @enum {string} */
-                                kind: "image" | "video" | "gif";
+                                kind: "image" | "video" | "gif" | "audio" | "file";
                                 placeholder?: string | null;
                                 /**
                                  * @description Set for a GIF from a library (ADR-1070): load it from the provider by external_id
@@ -27886,15 +27906,20 @@ export interface components {
                         /** @description Up to twenty photos, videos and GIFs in any mix, in order (ADR-157, ADR-1070) */
                         media: {
                             alt_text?: string | null;
+                            audio_url?: string | null;
+                            byte_size?: number | null;
                             duration_ms?: number | null;
                             external_id?: string | null;
                             feed_url?: string | null;
+                            file_name?: string | null;
+                            /** @description A PDF: opens it in the browser under file_name */
+                            file_url?: string | null;
                             full_url?: string | null;
                             height?: number | null;
-                            /** Format: uuid */
+                            /** @description The upload's id, or `giphy:<id>` for a GIF from GIPHY */
                             id: string;
                             /** @enum {string} */
-                            kind: "image" | "video" | "gif";
+                            kind: "image" | "video" | "gif" | "audio" | "file";
                             placeholder?: string | null;
                             /**
                              * @description Set for a GIF from a library (ADR-1070): load it from the provider by external_id
@@ -30024,19 +30049,23 @@ export interface components {
             /** Media */
             cover: {
                 alt_text?: string | null;
+                audio_url?: string | null;
+                byte_size?: number | null;
                 content_type: string;
                 duration_ms?: number | null;
                 feed_url?: string | null;
+                file_name?: string | null;
+                file_url?: string | null;
                 full_url?: string | null;
                 height: number | null;
                 /** Format: uuid */
                 id: string;
                 /** @enum {string} */
-                kind?: "image" | "video" | "gif";
+                kind?: "image" | "video" | "gif" | "audio" | "file";
                 /** @description A tiny blurred WebP data URI to show while the image loads */
                 placeholder?: string | null;
                 /** @enum {string} */
-                purpose: "body_photo" | "box_photo" | "cleaning_photo" | "floor_plan" | "machine_photo" | "meal_photo" | "post_gif" | "post_photo" | "post_video" | "programme_cover" | "shop_product_photo" | "space_photo";
+                purpose: "body_photo" | "box_photo" | "cleaning_photo" | "floor_plan" | "machine_photo" | "meal_photo" | "post_audio" | "post_file" | "post_gif" | "post_photo" | "post_video" | "programme_cover" | "shop_product_photo" | "space_photo";
                 rejection_reason?: string | null;
                 /**
                  * @description Post uploads: pending (not uploaded yet) → processing → ready | rejected (see rejection_reason)
@@ -30058,19 +30087,23 @@ export interface components {
             on_map?: boolean;
             photos: {
                 alt_text?: string | null;
+                audio_url?: string | null;
+                byte_size?: number | null;
                 content_type: string;
                 duration_ms?: number | null;
                 feed_url?: string | null;
+                file_name?: string | null;
+                file_url?: string | null;
                 full_url?: string | null;
                 height: number | null;
                 /** Format: uuid */
                 id: string;
                 /** @enum {string} */
-                kind?: "image" | "video" | "gif";
+                kind?: "image" | "video" | "gif" | "audio" | "file";
                 /** @description A tiny blurred WebP data URI to show while the image loads */
                 placeholder?: string | null;
                 /** @enum {string} */
-                purpose: "body_photo" | "box_photo" | "cleaning_photo" | "floor_plan" | "machine_photo" | "meal_photo" | "post_gif" | "post_photo" | "post_video" | "programme_cover" | "shop_product_photo" | "space_photo";
+                purpose: "body_photo" | "box_photo" | "cleaning_photo" | "floor_plan" | "machine_photo" | "meal_photo" | "post_audio" | "post_file" | "post_gif" | "post_photo" | "post_video" | "programme_cover" | "shop_product_photo" | "space_photo";
                 rejection_reason?: string | null;
                 /**
                  * @description Post uploads: pending (not uploaded yet) → processing → ready | rejected (see rejection_reason)
@@ -30128,19 +30161,23 @@ export interface components {
                 /** Media */
                 cover: {
                     alt_text?: string | null;
+                    audio_url?: string | null;
+                    byte_size?: number | null;
                     content_type: string;
                     duration_ms?: number | null;
                     feed_url?: string | null;
+                    file_name?: string | null;
+                    file_url?: string | null;
                     full_url?: string | null;
                     height: number | null;
                     /** Format: uuid */
                     id: string;
                     /** @enum {string} */
-                    kind?: "image" | "video" | "gif";
+                    kind?: "image" | "video" | "gif" | "audio" | "file";
                     /** @description A tiny blurred WebP data URI to show while the image loads */
                     placeholder?: string | null;
                     /** @enum {string} */
-                    purpose: "body_photo" | "box_photo" | "cleaning_photo" | "floor_plan" | "machine_photo" | "meal_photo" | "post_gif" | "post_photo" | "post_video" | "programme_cover" | "shop_product_photo" | "space_photo";
+                    purpose: "body_photo" | "box_photo" | "cleaning_photo" | "floor_plan" | "machine_photo" | "meal_photo" | "post_audio" | "post_file" | "post_gif" | "post_photo" | "post_video" | "programme_cover" | "shop_product_photo" | "space_photo";
                     rejection_reason?: string | null;
                     /**
                      * @description Post uploads: pending (not uploaded yet) → processing → ready | rejected (see rejection_reason)
@@ -30162,19 +30199,23 @@ export interface components {
                 on_map?: boolean;
                 photos: {
                     alt_text?: string | null;
+                    audio_url?: string | null;
+                    byte_size?: number | null;
                     content_type: string;
                     duration_ms?: number | null;
                     feed_url?: string | null;
+                    file_name?: string | null;
+                    file_url?: string | null;
                     full_url?: string | null;
                     height: number | null;
                     /** Format: uuid */
                     id: string;
                     /** @enum {string} */
-                    kind?: "image" | "video" | "gif";
+                    kind?: "image" | "video" | "gif" | "audio" | "file";
                     /** @description A tiny blurred WebP data URI to show while the image loads */
                     placeholder?: string | null;
                     /** @enum {string} */
-                    purpose: "body_photo" | "box_photo" | "cleaning_photo" | "floor_plan" | "machine_photo" | "meal_photo" | "post_gif" | "post_photo" | "post_video" | "programme_cover" | "shop_product_photo" | "space_photo";
+                    purpose: "body_photo" | "box_photo" | "cleaning_photo" | "floor_plan" | "machine_photo" | "meal_photo" | "post_audio" | "post_file" | "post_gif" | "post_photo" | "post_video" | "programme_cover" | "shop_product_photo" | "space_photo";
                     rejection_reason?: string | null;
                     /**
                      * @description Post uploads: pending (not uploaded yet) → processing → ready | rejected (see rejection_reason)
@@ -36556,15 +36597,20 @@ export interface components {
                 /** @description Up to twenty photos, videos and GIFs in any mix, in order (ADR-157, ADR-1070) */
                 media: {
                     alt_text?: string | null;
+                    audio_url?: string | null;
+                    byte_size?: number | null;
                     duration_ms?: number | null;
                     external_id?: string | null;
                     feed_url?: string | null;
+                    file_name?: string | null;
+                    /** @description A PDF: opens it in the browser under file_name */
+                    file_url?: string | null;
                     full_url?: string | null;
                     height?: number | null;
-                    /** Format: uuid */
+                    /** @description The upload's id, or `giphy:<id>` for a GIF from GIPHY */
                     id: string;
                     /** @enum {string} */
-                    kind: "image" | "video" | "gif";
+                    kind: "image" | "video" | "gif" | "audio" | "file";
                     placeholder?: string | null;
                     /**
                      * @description Set for a GIF from a library (ADR-1070): load it from the provider by external_id
@@ -36936,15 +36982,20 @@ export interface components {
                 /** @description Up to twenty photos, videos and GIFs in any mix, in order (ADR-157, ADR-1070) */
                 media: {
                     alt_text?: string | null;
+                    audio_url?: string | null;
+                    byte_size?: number | null;
                     duration_ms?: number | null;
                     external_id?: string | null;
                     feed_url?: string | null;
+                    file_name?: string | null;
+                    /** @description A PDF: opens it in the browser under file_name */
+                    file_url?: string | null;
                     full_url?: string | null;
                     height?: number | null;
-                    /** Format: uuid */
+                    /** @description The upload's id, or `giphy:<id>` for a GIF from GIPHY */
                     id: string;
                     /** @enum {string} */
-                    kind: "image" | "video" | "gif";
+                    kind: "image" | "video" | "gif" | "audio" | "file";
                     placeholder?: string | null;
                     /**
                      * @description Set for a GIF from a library (ADR-1070): load it from the provider by external_id
@@ -37964,15 +38015,20 @@ export interface components {
             /** @description Up to twenty photos, videos and GIFs in any mix, in order (ADR-157, ADR-1070) */
             media: {
                 alt_text?: string | null;
+                audio_url?: string | null;
+                byte_size?: number | null;
                 duration_ms?: number | null;
                 external_id?: string | null;
                 feed_url?: string | null;
+                file_name?: string | null;
+                /** @description A PDF: opens it in the browser under file_name */
+                file_url?: string | null;
                 full_url?: string | null;
                 height?: number | null;
-                /** Format: uuid */
+                /** @description The upload's id, or `giphy:<id>` for a GIF from GIPHY */
                 id: string;
                 /** @enum {string} */
-                kind: "image" | "video" | "gif";
+                kind: "image" | "video" | "gif" | "audio" | "file";
                 placeholder?: string | null;
                 /**
                  * @description Set for a GIF from a library (ADR-1070): load it from the provider by external_id
@@ -38610,15 +38666,20 @@ export interface components {
                 /** @description Up to twenty photos, videos and GIFs in any mix, in order (ADR-157, ADR-1070) */
                 media: {
                     alt_text?: string | null;
+                    audio_url?: string | null;
+                    byte_size?: number | null;
                     duration_ms?: number | null;
                     external_id?: string | null;
                     feed_url?: string | null;
+                    file_name?: string | null;
+                    /** @description A PDF: opens it in the browser under file_name */
+                    file_url?: string | null;
                     full_url?: string | null;
                     height?: number | null;
-                    /** Format: uuid */
+                    /** @description The upload's id, or `giphy:<id>` for a GIF from GIPHY */
                     id: string;
                     /** @enum {string} */
-                    kind: "image" | "video" | "gif";
+                    kind: "image" | "video" | "gif" | "audio" | "file";
                     placeholder?: string | null;
                     /**
                      * @description Set for a GIF from a library (ADR-1070): load it from the provider by external_id
@@ -39016,15 +39077,20 @@ export interface components {
                 /** @description Up to twenty photos, videos and GIFs in any mix, in order (ADR-157, ADR-1070) */
                 media: {
                     alt_text?: string | null;
+                    audio_url?: string | null;
+                    byte_size?: number | null;
                     duration_ms?: number | null;
                     external_id?: string | null;
                     feed_url?: string | null;
+                    file_name?: string | null;
+                    /** @description A PDF: opens it in the browser under file_name */
+                    file_url?: string | null;
                     full_url?: string | null;
                     height?: number | null;
-                    /** Format: uuid */
+                    /** @description The upload's id, or `giphy:<id>` for a GIF from GIPHY */
                     id: string;
                     /** @enum {string} */
-                    kind: "image" | "video" | "gif";
+                    kind: "image" | "video" | "gif" | "audio" | "file";
                     placeholder?: string | null;
                     /**
                      * @description Set for a GIF from a library (ADR-1070): load it from the provider by external_id
@@ -39173,15 +39239,20 @@ export interface components {
                 hidden?: boolean;
                 media?: {
                     alt_text?: string | null;
+                    audio_url?: string | null;
+                    byte_size?: number | null;
                     duration_ms?: number | null;
                     external_id?: string | null;
                     feed_url?: string | null;
+                    file_name?: string | null;
+                    /** @description A PDF: opens it in the browser under file_name */
+                    file_url?: string | null;
                     full_url?: string | null;
                     height?: number | null;
-                    /** Format: uuid */
+                    /** @description The upload's id, or `giphy:<id>` for a GIF from GIPHY */
                     id: string;
                     /** @enum {string} */
-                    kind: "image" | "video" | "gif";
+                    kind: "image" | "video" | "gif" | "audio" | "file";
                     placeholder?: string | null;
                     /**
                      * @description Set for a GIF from a library (ADR-1070): load it from the provider by external_id
@@ -39244,15 +39315,20 @@ export interface components {
                     hidden?: boolean;
                     media?: {
                         alt_text?: string | null;
+                        audio_url?: string | null;
+                        byte_size?: number | null;
                         duration_ms?: number | null;
                         external_id?: string | null;
                         feed_url?: string | null;
+                        file_name?: string | null;
+                        /** @description A PDF: opens it in the browser under file_name */
+                        file_url?: string | null;
                         full_url?: string | null;
                         height?: number | null;
-                        /** Format: uuid */
+                        /** @description The upload's id, or `giphy:<id>` for a GIF from GIPHY */
                         id: string;
                         /** @enum {string} */
-                        kind: "image" | "video" | "gif";
+                        kind: "image" | "video" | "gif" | "audio" | "file";
                         placeholder?: string | null;
                         /**
                          * @description Set for a GIF from a library (ADR-1070): load it from the provider by external_id
@@ -44170,19 +44246,23 @@ export interface components {
         /** Media */
         Media: {
             alt_text?: string | null;
+            audio_url?: string | null;
+            byte_size?: number | null;
             content_type: string;
             duration_ms?: number | null;
             feed_url?: string | null;
+            file_name?: string | null;
+            file_url?: string | null;
             full_url?: string | null;
             height: number | null;
             /** Format: uuid */
             id: string;
             /** @enum {string} */
-            kind?: "image" | "video" | "gif";
+            kind?: "image" | "video" | "gif" | "audio" | "file";
             /** @description A tiny blurred WebP data URI to show while the image loads */
             placeholder?: string | null;
             /** @enum {string} */
-            purpose: "body_photo" | "box_photo" | "cleaning_photo" | "floor_plan" | "machine_photo" | "meal_photo" | "post_gif" | "post_photo" | "post_video" | "programme_cover" | "shop_product_photo" | "space_photo";
+            purpose: "body_photo" | "box_photo" | "cleaning_photo" | "floor_plan" | "machine_photo" | "meal_photo" | "post_audio" | "post_file" | "post_gif" | "post_photo" | "post_video" | "programme_cover" | "shop_product_photo" | "space_photo";
             rejection_reason?: string | null;
             /**
              * @description Post uploads: pending (not uploaded yet) → processing → ready | rejected (see rejection_reason)
@@ -44214,19 +44294,23 @@ export interface components {
             /** Media */
             media: {
                 alt_text?: string | null;
+                audio_url?: string | null;
+                byte_size?: number | null;
                 content_type: string;
                 duration_ms?: number | null;
                 feed_url?: string | null;
+                file_name?: string | null;
+                file_url?: string | null;
                 full_url?: string | null;
                 height: number | null;
                 /** Format: uuid */
                 id: string;
                 /** @enum {string} */
-                kind?: "image" | "video" | "gif";
+                kind?: "image" | "video" | "gif" | "audio" | "file";
                 /** @description A tiny blurred WebP data URI to show while the image loads */
                 placeholder?: string | null;
                 /** @enum {string} */
-                purpose: "body_photo" | "box_photo" | "cleaning_photo" | "floor_plan" | "machine_photo" | "meal_photo" | "post_gif" | "post_photo" | "post_video" | "programme_cover" | "shop_product_photo" | "space_photo";
+                purpose: "body_photo" | "box_photo" | "cleaning_photo" | "floor_plan" | "machine_photo" | "meal_photo" | "post_audio" | "post_file" | "post_gif" | "post_photo" | "post_video" | "programme_cover" | "shop_product_photo" | "space_photo";
                 rejection_reason?: string | null;
                 /**
                  * @description Post uploads: pending (not uploaded yet) → processing → ready | rejected (see rejection_reason)
@@ -49033,15 +49117,20 @@ export interface components {
                 /** @description Up to twenty photos, videos and GIFs in any mix, in order (ADR-157, ADR-1070) */
                 media: {
                     alt_text?: string | null;
+                    audio_url?: string | null;
+                    byte_size?: number | null;
                     duration_ms?: number | null;
                     external_id?: string | null;
                     feed_url?: string | null;
+                    file_name?: string | null;
+                    /** @description A PDF: opens it in the browser under file_name */
+                    file_url?: string | null;
                     full_url?: string | null;
                     height?: number | null;
-                    /** Format: uuid */
+                    /** @description The upload's id, or `giphy:<id>` for a GIF from GIPHY */
                     id: string;
                     /** @enum {string} */
-                    kind: "image" | "video" | "gif";
+                    kind: "image" | "video" | "gif" | "audio" | "file";
                     placeholder?: string | null;
                     /**
                      * @description Set for a GIF from a library (ADR-1070): load it from the provider by external_id
@@ -51129,19 +51218,24 @@ export interface components {
         } | null;
         /**
          * PostMedia
-         * @description Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4; a GIF is like a video, a silent MP4 to loop. URLs are short-lived.
+         * @description Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4; a GIF is like a video, a silent MP4 to loop; audio_url is an AAC (M4A) track; file_url opens a PDF under file_name. URLs are short-lived.
          */
         PostMedia: {
             alt_text?: string | null;
+            audio_url?: string | null;
+            byte_size?: number | null;
             duration_ms?: number | null;
             external_id?: string | null;
             feed_url?: string | null;
+            file_name?: string | null;
+            /** @description A PDF: opens it in the browser under file_name */
+            file_url?: string | null;
             full_url?: string | null;
             height?: number | null;
-            /** Format: uuid */
+            /** @description The upload's id, or `giphy:<id>` for a GIF from GIPHY */
             id: string;
             /** @enum {string} */
-            kind: "image" | "video" | "gif";
+            kind: "image" | "video" | "gif" | "audio" | "file";
             placeholder?: string | null;
             /**
              * @description Set for a GIF from a library (ADR-1070): load it from the provider by external_id
@@ -51172,14 +51266,14 @@ export interface components {
             kinds: {
                 content_types: string[];
                 /** @enum {string} */
-                kind: "image" | "video" | "gif";
+                kind: "image" | "video" | "gif" | "audio" | "file";
                 max_bytes: number;
                 /** @description Most of this kind in one post */
                 max_count: number;
                 /** @description Longest clip, for kinds that play */
                 max_seconds?: number | null;
                 /** @enum {string} */
-                purpose: "post_gif" | "post_photo" | "post_video";
+                purpose: "post_audio" | "post_file" | "post_gif" | "post_photo" | "post_video";
             }[];
             max_alt_text: number;
             /** @description Most media items in one post, all kinds together */
@@ -51200,25 +51294,27 @@ export interface components {
         PostMediaKind: {
             content_types: string[];
             /** @enum {string} */
-            kind: "image" | "video" | "gif";
+            kind: "image" | "video" | "gif" | "audio" | "file";
             max_bytes: number;
             /** @description Most of this kind in one post */
             max_count: number;
             /** @description Longest clip, for kinds that play */
             max_seconds?: number | null;
             /** @enum {string} */
-            purpose: "post_gif" | "post_photo" | "post_video";
+            purpose: "post_audio" | "post_file" | "post_gif" | "post_photo" | "post_video";
         };
         /** PostMediaUploadRequest */
         PostMediaUploadRequest: {
             byte_size: number;
             /**
-             * @description Photos and videos go as picked; the server strips their metadata (EXIF, GPS) and re-encodes them.
+             * @description Photos, videos, GIFs and audio go as picked; the server strips their metadata (EXIF, GPS) and re-encodes them. A PDF is kept as it is.
              * @enum {string}
              */
-            content_type: "image/heic" | "image/heif" | "image/jpeg" | "image/png" | "image/webp" | "video/mp4" | "video/quicktime" | "video/webm" | "image/gif";
+            content_type: "audio/aac" | "audio/mp4" | "audio/mpeg" | "audio/ogg" | "audio/wav" | "audio/webm" | "audio/x-m4a" | "audio/x-wav" | "application/pdf" | "image/gif" | "image/heic" | "image/heif" | "image/jpeg" | "image/png" | "image/webp" | "video/mp4" | "video/quicktime" | "video/webm";
+            /** @description A file's own name (post_file); shown and saved as at most 120 characters ending in .pdf */
+            file_name?: string;
             /** @enum {string} */
-            purpose: "post_gif" | "post_photo" | "post_video";
+            purpose: "post_audio" | "post_file" | "post_gif" | "post_photo" | "post_video";
         };
         /** ProfileBadge */
         ProfileBadge: {
@@ -53231,15 +53327,20 @@ export interface components {
                 /** @description Up to twenty photos, videos and GIFs in any mix, in order (ADR-157, ADR-1070) */
                 media: {
                     alt_text?: string | null;
+                    audio_url?: string | null;
+                    byte_size?: number | null;
                     duration_ms?: number | null;
                     external_id?: string | null;
                     feed_url?: string | null;
+                    file_name?: string | null;
+                    /** @description A PDF: opens it in the browser under file_name */
+                    file_url?: string | null;
                     full_url?: string | null;
                     height?: number | null;
-                    /** Format: uuid */
+                    /** @description The upload's id, or `giphy:<id>` for a GIF from GIPHY */
                     id: string;
                     /** @enum {string} */
-                    kind: "image" | "video" | "gif";
+                    kind: "image" | "video" | "gif" | "audio" | "file";
                     placeholder?: string | null;
                     /**
                      * @description Set for a GIF from a library (ADR-1070): load it from the provider by external_id
@@ -66970,15 +67071,20 @@ export interface operations {
                                         /** @description Up to twenty photos, videos and GIFs in any mix, in order (ADR-157, ADR-1070) */
                                         media: {
                                             alt_text?: string | null;
+                                            audio_url?: string | null;
+                                            byte_size?: number | null;
                                             duration_ms?: number | null;
                                             external_id?: string | null;
                                             feed_url?: string | null;
+                                            file_name?: string | null;
+                                            /** @description A PDF: opens it in the browser under file_name */
+                                            file_url?: string | null;
                                             full_url?: string | null;
                                             height?: number | null;
-                                            /** Format: uuid */
+                                            /** @description The upload's id, or `giphy:<id>` for a GIF from GIPHY */
                                             id: string;
                                             /** @enum {string} */
-                                            kind: "image" | "video" | "gif";
+                                            kind: "image" | "video" | "gif" | "audio" | "file";
                                             placeholder?: string | null;
                                             /**
                                              * @description Set for a GIF from a library (ADR-1070): load it from the provider by external_id
@@ -67788,15 +67894,20 @@ export interface operations {
                                 /** @description Up to twenty photos, videos and GIFs in any mix, in order (ADR-157, ADR-1070) */
                                 media: {
                                     alt_text?: string | null;
+                                    audio_url?: string | null;
+                                    byte_size?: number | null;
                                     duration_ms?: number | null;
                                     external_id?: string | null;
                                     feed_url?: string | null;
+                                    file_name?: string | null;
+                                    /** @description A PDF: opens it in the browser under file_name */
+                                    file_url?: string | null;
                                     full_url?: string | null;
                                     height?: number | null;
-                                    /** Format: uuid */
+                                    /** @description The upload's id, or `giphy:<id>` for a GIF from GIPHY */
                                     id: string;
                                     /** @enum {string} */
-                                    kind: "image" | "video" | "gif";
+                                    kind: "image" | "video" | "gif" | "audio" | "file";
                                     placeholder?: string | null;
                                     /**
                                      * @description Set for a GIF from a library (ADR-1070): load it from the provider by external_id
@@ -71766,15 +71877,20 @@ export interface operations {
                             /** @description Up to twenty photos, videos and GIFs in any mix, in order (ADR-157, ADR-1070) */
                             media: {
                                 alt_text?: string | null;
+                                audio_url?: string | null;
+                                byte_size?: number | null;
                                 duration_ms?: number | null;
                                 external_id?: string | null;
                                 feed_url?: string | null;
+                                file_name?: string | null;
+                                /** @description A PDF: opens it in the browser under file_name */
+                                file_url?: string | null;
                                 full_url?: string | null;
                                 height?: number | null;
-                                /** Format: uuid */
+                                /** @description The upload's id, or `giphy:<id>` for a GIF from GIPHY */
                                 id: string;
                                 /** @enum {string} */
-                                kind: "image" | "video" | "gif";
+                                kind: "image" | "video" | "gif" | "audio" | "file";
                                 placeholder?: string | null;
                                 /**
                                  * @description Set for a GIF from a library (ADR-1070): load it from the provider by external_id
@@ -76045,15 +76161,20 @@ export interface operations {
                             /** @description Up to twenty photos, videos and GIFs in any mix, in order (ADR-157, ADR-1070) */
                             media: {
                                 alt_text?: string | null;
+                                audio_url?: string | null;
+                                byte_size?: number | null;
                                 duration_ms?: number | null;
                                 external_id?: string | null;
                                 feed_url?: string | null;
+                                file_name?: string | null;
+                                /** @description A PDF: opens it in the browser under file_name */
+                                file_url?: string | null;
                                 full_url?: string | null;
                                 height?: number | null;
-                                /** Format: uuid */
+                                /** @description The upload's id, or `giphy:<id>` for a GIF from GIPHY */
                                 id: string;
                                 /** @enum {string} */
-                                kind: "image" | "video" | "gif";
+                                kind: "image" | "video" | "gif" | "audio" | "file";
                                 placeholder?: string | null;
                                 /**
                                  * @description Set for a GIF from a library (ADR-1070): load it from the provider by external_id
@@ -79447,15 +79568,20 @@ export interface operations {
                             /** @description Up to twenty photos, videos and GIFs in any mix, in order (ADR-157, ADR-1070) */
                             media: {
                                 alt_text?: string | null;
+                                audio_url?: string | null;
+                                byte_size?: number | null;
                                 duration_ms?: number | null;
                                 external_id?: string | null;
                                 feed_url?: string | null;
+                                file_name?: string | null;
+                                /** @description A PDF: opens it in the browser under file_name */
+                                file_url?: string | null;
                                 full_url?: string | null;
                                 height?: number | null;
-                                /** Format: uuid */
+                                /** @description The upload's id, or `giphy:<id>` for a GIF from GIPHY */
                                 id: string;
                                 /** @enum {string} */
-                                kind: "image" | "video" | "gif";
+                                kind: "image" | "video" | "gif" | "audio" | "file";
                                 placeholder?: string | null;
                                 /**
                                  * @description Set for a GIF from a library (ADR-1070): load it from the provider by external_id
@@ -79873,15 +79999,20 @@ export interface operations {
                             /** @description Up to twenty photos, videos and GIFs in any mix, in order (ADR-157, ADR-1070) */
                             media: {
                                 alt_text?: string | null;
+                                audio_url?: string | null;
+                                byte_size?: number | null;
                                 duration_ms?: number | null;
                                 external_id?: string | null;
                                 feed_url?: string | null;
+                                file_name?: string | null;
+                                /** @description A PDF: opens it in the browser under file_name */
+                                file_url?: string | null;
                                 full_url?: string | null;
                                 height?: number | null;
-                                /** Format: uuid */
+                                /** @description The upload's id, or `giphy:<id>` for a GIF from GIPHY */
                                 id: string;
                                 /** @enum {string} */
-                                kind: "image" | "video" | "gif";
+                                kind: "image" | "video" | "gif" | "audio" | "file";
                                 placeholder?: string | null;
                                 /**
                                  * @description Set for a GIF from a library (ADR-1070): load it from the provider by external_id
@@ -80465,15 +80596,20 @@ export interface operations {
                             /** @description Up to twenty photos, videos and GIFs in any mix, in order (ADR-157, ADR-1070) */
                             media: {
                                 alt_text?: string | null;
+                                audio_url?: string | null;
+                                byte_size?: number | null;
                                 duration_ms?: number | null;
                                 external_id?: string | null;
                                 feed_url?: string | null;
+                                file_name?: string | null;
+                                /** @description A PDF: opens it in the browser under file_name */
+                                file_url?: string | null;
                                 full_url?: string | null;
                                 height?: number | null;
-                                /** Format: uuid */
+                                /** @description The upload's id, or `giphy:<id>` for a GIF from GIPHY */
                                 id: string;
                                 /** @enum {string} */
-                                kind: "image" | "video" | "gif";
+                                kind: "image" | "video" | "gif" | "audio" | "file";
                                 placeholder?: string | null;
                                 /**
                                  * @description Set for a GIF from a library (ADR-1070): load it from the provider by external_id
@@ -80878,15 +81014,20 @@ export interface operations {
                             /** @description Up to twenty photos, videos and GIFs in any mix, in order (ADR-157, ADR-1070) */
                             media: {
                                 alt_text?: string | null;
+                                audio_url?: string | null;
+                                byte_size?: number | null;
                                 duration_ms?: number | null;
                                 external_id?: string | null;
                                 feed_url?: string | null;
+                                file_name?: string | null;
+                                /** @description A PDF: opens it in the browser under file_name */
+                                file_url?: string | null;
                                 full_url?: string | null;
                                 height?: number | null;
-                                /** Format: uuid */
+                                /** @description The upload's id, or `giphy:<id>` for a GIF from GIPHY */
                                 id: string;
                                 /** @enum {string} */
-                                kind: "image" | "video" | "gif";
+                                kind: "image" | "video" | "gif" | "audio" | "file";
                                 placeholder?: string | null;
                                 /**
                                  * @description Set for a GIF from a library (ADR-1070): load it from the provider by external_id
@@ -81291,15 +81432,20 @@ export interface operations {
                             /** @description Up to twenty photos, videos and GIFs in any mix, in order (ADR-157, ADR-1070) */
                             media: {
                                 alt_text?: string | null;
+                                audio_url?: string | null;
+                                byte_size?: number | null;
                                 duration_ms?: number | null;
                                 external_id?: string | null;
                                 feed_url?: string | null;
+                                file_name?: string | null;
+                                /** @description A PDF: opens it in the browser under file_name */
+                                file_url?: string | null;
                                 full_url?: string | null;
                                 height?: number | null;
-                                /** Format: uuid */
+                                /** @description The upload's id, or `giphy:<id>` for a GIF from GIPHY */
                                 id: string;
                                 /** @enum {string} */
-                                kind: "image" | "video" | "gif";
+                                kind: "image" | "video" | "gif" | "audio" | "file";
                                 placeholder?: string | null;
                                 /**
                                  * @description Set for a GIF from a library (ADR-1070): load it from the provider by external_id
@@ -86019,15 +86165,20 @@ export interface operations {
                             /** @description Up to twenty photos, videos and GIFs in any mix, in order (ADR-157, ADR-1070) */
                             media: {
                                 alt_text?: string | null;
+                                audio_url?: string | null;
+                                byte_size?: number | null;
                                 duration_ms?: number | null;
                                 external_id?: string | null;
                                 feed_url?: string | null;
+                                file_name?: string | null;
+                                /** @description A PDF: opens it in the browser under file_name */
+                                file_url?: string | null;
                                 full_url?: string | null;
                                 height?: number | null;
-                                /** Format: uuid */
+                                /** @description The upload's id, or `giphy:<id>` for a GIF from GIPHY */
                                 id: string;
                                 /** @enum {string} */
-                                kind: "image" | "video" | "gif";
+                                kind: "image" | "video" | "gif" | "audio" | "file";
                                 placeholder?: string | null;
                                 /**
                                  * @description Set for a GIF from a library (ADR-1070): load it from the provider by external_id
@@ -86399,15 +86550,20 @@ export interface operations {
                             /** @description Up to twenty photos, videos and GIFs in any mix, in order (ADR-157, ADR-1070) */
                             media: {
                                 alt_text?: string | null;
+                                audio_url?: string | null;
+                                byte_size?: number | null;
                                 duration_ms?: number | null;
                                 external_id?: string | null;
                                 feed_url?: string | null;
+                                file_name?: string | null;
+                                /** @description A PDF: opens it in the browser under file_name */
+                                file_url?: string | null;
                                 full_url?: string | null;
                                 height?: number | null;
-                                /** Format: uuid */
+                                /** @description The upload's id, or `giphy:<id>` for a GIF from GIPHY */
                                 id: string;
                                 /** @enum {string} */
-                                kind: "image" | "video" | "gif";
+                                kind: "image" | "video" | "gif" | "audio" | "file";
                                 placeholder?: string | null;
                                 /**
                                  * @description Set for a GIF from a library (ADR-1070): load it from the provider by external_id
@@ -89347,14 +89503,14 @@ export interface operations {
                         kinds: {
                             content_types: string[];
                             /** @enum {string} */
-                            kind: "image" | "video" | "gif";
+                            kind: "image" | "video" | "gif" | "audio" | "file";
                             max_bytes: number;
                             /** @description Most of this kind in one post */
                             max_count: number;
                             /** @description Longest clip, for kinds that play */
                             max_seconds?: number | null;
                             /** @enum {string} */
-                            purpose: "post_gif" | "post_photo" | "post_video";
+                            purpose: "post_audio" | "post_file" | "post_gif" | "post_photo" | "post_video";
                         }[];
                         max_alt_text: number;
                         /** @description Most media items in one post, all kinds together */
@@ -89387,12 +89543,14 @@ export interface operations {
                 "application/json": {
                     byte_size: number;
                     /**
-                     * @description Photos and videos go as picked; the server strips their metadata (EXIF, GPS) and re-encodes them.
+                     * @description Photos, videos, GIFs and audio go as picked; the server strips their metadata (EXIF, GPS) and re-encodes them. A PDF is kept as it is.
                      * @enum {string}
                      */
-                    content_type: "image/heic" | "image/heif" | "image/jpeg" | "image/png" | "image/webp" | "video/mp4" | "video/quicktime" | "video/webm" | "image/gif";
+                    content_type: "audio/aac" | "audio/mp4" | "audio/mpeg" | "audio/ogg" | "audio/wav" | "audio/webm" | "audio/x-m4a" | "audio/x-wav" | "application/pdf" | "image/gif" | "image/heic" | "image/heif" | "image/jpeg" | "image/png" | "image/webp" | "video/mp4" | "video/quicktime" | "video/webm";
+                    /** @description A file's own name (post_file); shown and saved as at most 120 characters ending in .pdf */
+                    file_name?: string;
                     /** @enum {string} */
-                    purpose: "post_gif" | "post_photo" | "post_video";
+                    purpose: "post_audio" | "post_file" | "post_gif" | "post_photo" | "post_video";
                 };
             };
         };
@@ -89438,19 +89596,23 @@ export interface operations {
                         /** Media */
                         media: {
                             alt_text?: string | null;
+                            audio_url?: string | null;
+                            byte_size?: number | null;
                             content_type: string;
                             duration_ms?: number | null;
                             feed_url?: string | null;
+                            file_name?: string | null;
+                            file_url?: string | null;
                             full_url?: string | null;
                             height: number | null;
                             /** Format: uuid */
                             id: string;
                             /** @enum {string} */
-                            kind?: "image" | "video" | "gif";
+                            kind?: "image" | "video" | "gif" | "audio" | "file";
                             /** @description A tiny blurred WebP data URI to show while the image loads */
                             placeholder?: string | null;
                             /** @enum {string} */
-                            purpose: "body_photo" | "box_photo" | "cleaning_photo" | "floor_plan" | "machine_photo" | "meal_photo" | "post_gif" | "post_photo" | "post_video" | "programme_cover" | "shop_product_photo" | "space_photo";
+                            purpose: "body_photo" | "box_photo" | "cleaning_photo" | "floor_plan" | "machine_photo" | "meal_photo" | "post_audio" | "post_file" | "post_gif" | "post_photo" | "post_video" | "programme_cover" | "shop_product_photo" | "space_photo";
                             rejection_reason?: string | null;
                             /**
                              * @description Post uploads: pending (not uploaded yet) → processing → ready | rejected (see rejection_reason)
@@ -89517,19 +89679,23 @@ export interface operations {
                         /** Media */
                         media: {
                             alt_text?: string | null;
+                            audio_url?: string | null;
+                            byte_size?: number | null;
                             content_type: string;
                             duration_ms?: number | null;
                             feed_url?: string | null;
+                            file_name?: string | null;
+                            file_url?: string | null;
                             full_url?: string | null;
                             height: number | null;
                             /** Format: uuid */
                             id: string;
                             /** @enum {string} */
-                            kind?: "image" | "video" | "gif";
+                            kind?: "image" | "video" | "gif" | "audio" | "file";
                             /** @description A tiny blurred WebP data URI to show while the image loads */
                             placeholder?: string | null;
                             /** @enum {string} */
-                            purpose: "body_photo" | "box_photo" | "cleaning_photo" | "floor_plan" | "machine_photo" | "meal_photo" | "post_gif" | "post_photo" | "post_video" | "programme_cover" | "shop_product_photo" | "space_photo";
+                            purpose: "body_photo" | "box_photo" | "cleaning_photo" | "floor_plan" | "machine_photo" | "meal_photo" | "post_audio" | "post_file" | "post_gif" | "post_photo" | "post_video" | "programme_cover" | "shop_product_photo" | "space_photo";
                             rejection_reason?: string | null;
                             /**
                              * @description Post uploads: pending (not uploaded yet) → processing → ready | rejected (see rejection_reason)
@@ -89600,19 +89766,23 @@ export interface operations {
                         /** Media */
                         media: {
                             alt_text?: string | null;
+                            audio_url?: string | null;
+                            byte_size?: number | null;
                             content_type: string;
                             duration_ms?: number | null;
                             feed_url?: string | null;
+                            file_name?: string | null;
+                            file_url?: string | null;
                             full_url?: string | null;
                             height: number | null;
                             /** Format: uuid */
                             id: string;
                             /** @enum {string} */
-                            kind?: "image" | "video" | "gif";
+                            kind?: "image" | "video" | "gif" | "audio" | "file";
                             /** @description A tiny blurred WebP data URI to show while the image loads */
                             placeholder?: string | null;
                             /** @enum {string} */
-                            purpose: "body_photo" | "box_photo" | "cleaning_photo" | "floor_plan" | "machine_photo" | "meal_photo" | "post_gif" | "post_photo" | "post_video" | "programme_cover" | "shop_product_photo" | "space_photo";
+                            purpose: "body_photo" | "box_photo" | "cleaning_photo" | "floor_plan" | "machine_photo" | "meal_photo" | "post_audio" | "post_file" | "post_gif" | "post_photo" | "post_video" | "programme_cover" | "shop_product_photo" | "space_photo";
                             rejection_reason?: string | null;
                             /**
                              * @description Post uploads: pending (not uploaded yet) → processing → ready | rejected (see rejection_reason)
@@ -111516,15 +111686,20 @@ export interface operations {
                                 hidden?: boolean;
                                 media?: {
                                     alt_text?: string | null;
+                                    audio_url?: string | null;
+                                    byte_size?: number | null;
                                     duration_ms?: number | null;
                                     external_id?: string | null;
                                     feed_url?: string | null;
+                                    file_name?: string | null;
+                                    /** @description A PDF: opens it in the browser under file_name */
+                                    file_url?: string | null;
                                     full_url?: string | null;
                                     height?: number | null;
-                                    /** Format: uuid */
+                                    /** @description The upload's id, or `giphy:<id>` for a GIF from GIPHY */
                                     id: string;
                                     /** @enum {string} */
-                                    kind: "image" | "video" | "gif";
+                                    kind: "image" | "video" | "gif" | "audio" | "file";
                                     placeholder?: string | null;
                                     /**
                                      * @description Set for a GIF from a library (ADR-1070): load it from the provider by external_id
@@ -130891,19 +131066,23 @@ export interface operations {
                         /** Media */
                         media: {
                             alt_text?: string | null;
+                            audio_url?: string | null;
+                            byte_size?: number | null;
                             content_type: string;
                             duration_ms?: number | null;
                             feed_url?: string | null;
+                            file_name?: string | null;
+                            file_url?: string | null;
                             full_url?: string | null;
                             height: number | null;
                             /** Format: uuid */
                             id: string;
                             /** @enum {string} */
-                            kind?: "image" | "video" | "gif";
+                            kind?: "image" | "video" | "gif" | "audio" | "file";
                             /** @description A tiny blurred WebP data URI to show while the image loads */
                             placeholder?: string | null;
                             /** @enum {string} */
-                            purpose: "body_photo" | "box_photo" | "cleaning_photo" | "floor_plan" | "machine_photo" | "meal_photo" | "post_gif" | "post_photo" | "post_video" | "programme_cover" | "shop_product_photo" | "space_photo";
+                            purpose: "body_photo" | "box_photo" | "cleaning_photo" | "floor_plan" | "machine_photo" | "meal_photo" | "post_audio" | "post_file" | "post_gif" | "post_photo" | "post_video" | "programme_cover" | "shop_product_photo" | "space_photo";
                             rejection_reason?: string | null;
                             /**
                              * @description Post uploads: pending (not uploaded yet) → processing → ready | rejected (see rejection_reason)
@@ -133393,19 +133572,23 @@ export interface operations {
                             /** Media */
                             cover: {
                                 alt_text?: string | null;
+                                audio_url?: string | null;
+                                byte_size?: number | null;
                                 content_type: string;
                                 duration_ms?: number | null;
                                 feed_url?: string | null;
+                                file_name?: string | null;
+                                file_url?: string | null;
                                 full_url?: string | null;
                                 height: number | null;
                                 /** Format: uuid */
                                 id: string;
                                 /** @enum {string} */
-                                kind?: "image" | "video" | "gif";
+                                kind?: "image" | "video" | "gif" | "audio" | "file";
                                 /** @description A tiny blurred WebP data URI to show while the image loads */
                                 placeholder?: string | null;
                                 /** @enum {string} */
-                                purpose: "body_photo" | "box_photo" | "cleaning_photo" | "floor_plan" | "machine_photo" | "meal_photo" | "post_gif" | "post_photo" | "post_video" | "programme_cover" | "shop_product_photo" | "space_photo";
+                                purpose: "body_photo" | "box_photo" | "cleaning_photo" | "floor_plan" | "machine_photo" | "meal_photo" | "post_audio" | "post_file" | "post_gif" | "post_photo" | "post_video" | "programme_cover" | "shop_product_photo" | "space_photo";
                                 rejection_reason?: string | null;
                                 /**
                                  * @description Post uploads: pending (not uploaded yet) → processing → ready | rejected (see rejection_reason)
@@ -133427,19 +133610,23 @@ export interface operations {
                             on_map?: boolean;
                             photos: {
                                 alt_text?: string | null;
+                                audio_url?: string | null;
+                                byte_size?: number | null;
                                 content_type: string;
                                 duration_ms?: number | null;
                                 feed_url?: string | null;
+                                file_name?: string | null;
+                                file_url?: string | null;
                                 full_url?: string | null;
                                 height: number | null;
                                 /** Format: uuid */
                                 id: string;
                                 /** @enum {string} */
-                                kind?: "image" | "video" | "gif";
+                                kind?: "image" | "video" | "gif" | "audio" | "file";
                                 /** @description A tiny blurred WebP data URI to show while the image loads */
                                 placeholder?: string | null;
                                 /** @enum {string} */
-                                purpose: "body_photo" | "box_photo" | "cleaning_photo" | "floor_plan" | "machine_photo" | "meal_photo" | "post_gif" | "post_photo" | "post_video" | "programme_cover" | "shop_product_photo" | "space_photo";
+                                purpose: "body_photo" | "box_photo" | "cleaning_photo" | "floor_plan" | "machine_photo" | "meal_photo" | "post_audio" | "post_file" | "post_gif" | "post_photo" | "post_video" | "programme_cover" | "shop_product_photo" | "space_photo";
                                 rejection_reason?: string | null;
                                 /**
                                  * @description Post uploads: pending (not uploaded yet) → processing → ready | rejected (see rejection_reason)
@@ -133523,19 +133710,23 @@ export interface operations {
                             /** Media */
                             cover: {
                                 alt_text?: string | null;
+                                audio_url?: string | null;
+                                byte_size?: number | null;
                                 content_type: string;
                                 duration_ms?: number | null;
                                 feed_url?: string | null;
+                                file_name?: string | null;
+                                file_url?: string | null;
                                 full_url?: string | null;
                                 height: number | null;
                                 /** Format: uuid */
                                 id: string;
                                 /** @enum {string} */
-                                kind?: "image" | "video" | "gif";
+                                kind?: "image" | "video" | "gif" | "audio" | "file";
                                 /** @description A tiny blurred WebP data URI to show while the image loads */
                                 placeholder?: string | null;
                                 /** @enum {string} */
-                                purpose: "body_photo" | "box_photo" | "cleaning_photo" | "floor_plan" | "machine_photo" | "meal_photo" | "post_gif" | "post_photo" | "post_video" | "programme_cover" | "shop_product_photo" | "space_photo";
+                                purpose: "body_photo" | "box_photo" | "cleaning_photo" | "floor_plan" | "machine_photo" | "meal_photo" | "post_audio" | "post_file" | "post_gif" | "post_photo" | "post_video" | "programme_cover" | "shop_product_photo" | "space_photo";
                                 rejection_reason?: string | null;
                                 /**
                                  * @description Post uploads: pending (not uploaded yet) → processing → ready | rejected (see rejection_reason)
@@ -133557,19 +133748,23 @@ export interface operations {
                             on_map?: boolean;
                             photos: {
                                 alt_text?: string | null;
+                                audio_url?: string | null;
+                                byte_size?: number | null;
                                 content_type: string;
                                 duration_ms?: number | null;
                                 feed_url?: string | null;
+                                file_name?: string | null;
+                                file_url?: string | null;
                                 full_url?: string | null;
                                 height: number | null;
                                 /** Format: uuid */
                                 id: string;
                                 /** @enum {string} */
-                                kind?: "image" | "video" | "gif";
+                                kind?: "image" | "video" | "gif" | "audio" | "file";
                                 /** @description A tiny blurred WebP data URI to show while the image loads */
                                 placeholder?: string | null;
                                 /** @enum {string} */
-                                purpose: "body_photo" | "box_photo" | "cleaning_photo" | "floor_plan" | "machine_photo" | "meal_photo" | "post_gif" | "post_photo" | "post_video" | "programme_cover" | "shop_product_photo" | "space_photo";
+                                purpose: "body_photo" | "box_photo" | "cleaning_photo" | "floor_plan" | "machine_photo" | "meal_photo" | "post_audio" | "post_file" | "post_gif" | "post_photo" | "post_video" | "programme_cover" | "shop_product_photo" | "space_photo";
                                 rejection_reason?: string | null;
                                 /**
                                  * @description Post uploads: pending (not uploaded yet) → processing → ready | rejected (see rejection_reason)
@@ -133675,19 +133870,23 @@ export interface operations {
                         /** Media */
                         media: {
                             alt_text?: string | null;
+                            audio_url?: string | null;
+                            byte_size?: number | null;
                             content_type: string;
                             duration_ms?: number | null;
                             feed_url?: string | null;
+                            file_name?: string | null;
+                            file_url?: string | null;
                             full_url?: string | null;
                             height: number | null;
                             /** Format: uuid */
                             id: string;
                             /** @enum {string} */
-                            kind?: "image" | "video" | "gif";
+                            kind?: "image" | "video" | "gif" | "audio" | "file";
                             /** @description A tiny blurred WebP data URI to show while the image loads */
                             placeholder?: string | null;
                             /** @enum {string} */
-                            purpose: "body_photo" | "box_photo" | "cleaning_photo" | "floor_plan" | "machine_photo" | "meal_photo" | "post_gif" | "post_photo" | "post_video" | "programme_cover" | "shop_product_photo" | "space_photo";
+                            purpose: "body_photo" | "box_photo" | "cleaning_photo" | "floor_plan" | "machine_photo" | "meal_photo" | "post_audio" | "post_file" | "post_gif" | "post_photo" | "post_video" | "programme_cover" | "shop_product_photo" | "space_photo";
                             rejection_reason?: string | null;
                             /**
                              * @description Post uploads: pending (not uploaded yet) → processing → ready | rejected (see rejection_reason)
@@ -133750,19 +133949,23 @@ export interface operations {
                             /** Media */
                             cover: {
                                 alt_text?: string | null;
+                                audio_url?: string | null;
+                                byte_size?: number | null;
                                 content_type: string;
                                 duration_ms?: number | null;
                                 feed_url?: string | null;
+                                file_name?: string | null;
+                                file_url?: string | null;
                                 full_url?: string | null;
                                 height: number | null;
                                 /** Format: uuid */
                                 id: string;
                                 /** @enum {string} */
-                                kind?: "image" | "video" | "gif";
+                                kind?: "image" | "video" | "gif" | "audio" | "file";
                                 /** @description A tiny blurred WebP data URI to show while the image loads */
                                 placeholder?: string | null;
                                 /** @enum {string} */
-                                purpose: "body_photo" | "box_photo" | "cleaning_photo" | "floor_plan" | "machine_photo" | "meal_photo" | "post_gif" | "post_photo" | "post_video" | "programme_cover" | "shop_product_photo" | "space_photo";
+                                purpose: "body_photo" | "box_photo" | "cleaning_photo" | "floor_plan" | "machine_photo" | "meal_photo" | "post_audio" | "post_file" | "post_gif" | "post_photo" | "post_video" | "programme_cover" | "shop_product_photo" | "space_photo";
                                 rejection_reason?: string | null;
                                 /**
                                  * @description Post uploads: pending (not uploaded yet) → processing → ready | rejected (see rejection_reason)
@@ -133784,19 +133987,23 @@ export interface operations {
                             on_map?: boolean;
                             photos: {
                                 alt_text?: string | null;
+                                audio_url?: string | null;
+                                byte_size?: number | null;
                                 content_type: string;
                                 duration_ms?: number | null;
                                 feed_url?: string | null;
+                                file_name?: string | null;
+                                file_url?: string | null;
                                 full_url?: string | null;
                                 height: number | null;
                                 /** Format: uuid */
                                 id: string;
                                 /** @enum {string} */
-                                kind?: "image" | "video" | "gif";
+                                kind?: "image" | "video" | "gif" | "audio" | "file";
                                 /** @description A tiny blurred WebP data URI to show while the image loads */
                                 placeholder?: string | null;
                                 /** @enum {string} */
-                                purpose: "body_photo" | "box_photo" | "cleaning_photo" | "floor_plan" | "machine_photo" | "meal_photo" | "post_gif" | "post_photo" | "post_video" | "programme_cover" | "shop_product_photo" | "space_photo";
+                                purpose: "body_photo" | "box_photo" | "cleaning_photo" | "floor_plan" | "machine_photo" | "meal_photo" | "post_audio" | "post_file" | "post_gif" | "post_photo" | "post_video" | "programme_cover" | "shop_product_photo" | "space_photo";
                                 rejection_reason?: string | null;
                                 /**
                                  * @description Post uploads: pending (not uploaded yet) → processing → ready | rejected (see rejection_reason)
@@ -133929,19 +134136,23 @@ export interface operations {
                             /** Media */
                             cover: {
                                 alt_text?: string | null;
+                                audio_url?: string | null;
+                                byte_size?: number | null;
                                 content_type: string;
                                 duration_ms?: number | null;
                                 feed_url?: string | null;
+                                file_name?: string | null;
+                                file_url?: string | null;
                                 full_url?: string | null;
                                 height: number | null;
                                 /** Format: uuid */
                                 id: string;
                                 /** @enum {string} */
-                                kind?: "image" | "video" | "gif";
+                                kind?: "image" | "video" | "gif" | "audio" | "file";
                                 /** @description A tiny blurred WebP data URI to show while the image loads */
                                 placeholder?: string | null;
                                 /** @enum {string} */
-                                purpose: "body_photo" | "box_photo" | "cleaning_photo" | "floor_plan" | "machine_photo" | "meal_photo" | "post_gif" | "post_photo" | "post_video" | "programme_cover" | "shop_product_photo" | "space_photo";
+                                purpose: "body_photo" | "box_photo" | "cleaning_photo" | "floor_plan" | "machine_photo" | "meal_photo" | "post_audio" | "post_file" | "post_gif" | "post_photo" | "post_video" | "programme_cover" | "shop_product_photo" | "space_photo";
                                 rejection_reason?: string | null;
                                 /**
                                  * @description Post uploads: pending (not uploaded yet) → processing → ready | rejected (see rejection_reason)
@@ -133963,19 +134174,23 @@ export interface operations {
                             on_map?: boolean;
                             photos: {
                                 alt_text?: string | null;
+                                audio_url?: string | null;
+                                byte_size?: number | null;
                                 content_type: string;
                                 duration_ms?: number | null;
                                 feed_url?: string | null;
+                                file_name?: string | null;
+                                file_url?: string | null;
                                 full_url?: string | null;
                                 height: number | null;
                                 /** Format: uuid */
                                 id: string;
                                 /** @enum {string} */
-                                kind?: "image" | "video" | "gif";
+                                kind?: "image" | "video" | "gif" | "audio" | "file";
                                 /** @description A tiny blurred WebP data URI to show while the image loads */
                                 placeholder?: string | null;
                                 /** @enum {string} */
-                                purpose: "body_photo" | "box_photo" | "cleaning_photo" | "floor_plan" | "machine_photo" | "meal_photo" | "post_gif" | "post_photo" | "post_video" | "programme_cover" | "shop_product_photo" | "space_photo";
+                                purpose: "body_photo" | "box_photo" | "cleaning_photo" | "floor_plan" | "machine_photo" | "meal_photo" | "post_audio" | "post_file" | "post_gif" | "post_photo" | "post_video" | "programme_cover" | "shop_product_photo" | "space_photo";
                                 rejection_reason?: string | null;
                                 /**
                                  * @description Post uploads: pending (not uploaded yet) → processing → ready | rejected (see rejection_reason)
@@ -152917,15 +153132,20 @@ export interface operations {
                             /** @description Up to twenty photos, videos and GIFs in any mix, in order (ADR-157, ADR-1070) */
                             media: {
                                 alt_text?: string | null;
+                                audio_url?: string | null;
+                                byte_size?: number | null;
                                 duration_ms?: number | null;
                                 external_id?: string | null;
                                 feed_url?: string | null;
+                                file_name?: string | null;
+                                /** @description A PDF: opens it in the browser under file_name */
+                                file_url?: string | null;
                                 full_url?: string | null;
                                 height?: number | null;
-                                /** Format: uuid */
+                                /** @description The upload's id, or `giphy:<id>` for a GIF from GIPHY */
                                 id: string;
                                 /** @enum {string} */
-                                kind: "image" | "video" | "gif";
+                                kind: "image" | "video" | "gif" | "audio" | "file";
                                 placeholder?: string | null;
                                 /**
                                  * @description Set for a GIF from a library (ADR-1070): load it from the provider by external_id
@@ -153509,15 +153729,20 @@ export interface operations {
                             /** @description Up to twenty photos, videos and GIFs in any mix, in order (ADR-157, ADR-1070) */
                             media: {
                                 alt_text?: string | null;
+                                audio_url?: string | null;
+                                byte_size?: number | null;
                                 duration_ms?: number | null;
                                 external_id?: string | null;
                                 feed_url?: string | null;
+                                file_name?: string | null;
+                                /** @description A PDF: opens it in the browser under file_name */
+                                file_url?: string | null;
                                 full_url?: string | null;
                                 height?: number | null;
-                                /** Format: uuid */
+                                /** @description The upload's id, or `giphy:<id>` for a GIF from GIPHY */
                                 id: string;
                                 /** @enum {string} */
-                                kind: "image" | "video" | "gif";
+                                kind: "image" | "video" | "gif" | "audio" | "file";
                                 placeholder?: string | null;
                                 /**
                                  * @description Set for a GIF from a library (ADR-1070): load it from the provider by external_id
@@ -153922,15 +154147,20 @@ export interface operations {
                             /** @description Up to twenty photos, videos and GIFs in any mix, in order (ADR-157, ADR-1070) */
                             media: {
                                 alt_text?: string | null;
+                                audio_url?: string | null;
+                                byte_size?: number | null;
                                 duration_ms?: number | null;
                                 external_id?: string | null;
                                 feed_url?: string | null;
+                                file_name?: string | null;
+                                /** @description A PDF: opens it in the browser under file_name */
+                                file_url?: string | null;
                                 full_url?: string | null;
                                 height?: number | null;
-                                /** Format: uuid */
+                                /** @description The upload's id, or `giphy:<id>` for a GIF from GIPHY */
                                 id: string;
                                 /** @enum {string} */
-                                kind: "image" | "video" | "gif";
+                                kind: "image" | "video" | "gif" | "audio" | "file";
                                 placeholder?: string | null;
                                 /**
                                  * @description Set for a GIF from a library (ADR-1070): load it from the provider by external_id
@@ -154335,15 +154565,20 @@ export interface operations {
                             /** @description Up to twenty photos, videos and GIFs in any mix, in order (ADR-157, ADR-1070) */
                             media: {
                                 alt_text?: string | null;
+                                audio_url?: string | null;
+                                byte_size?: number | null;
                                 duration_ms?: number | null;
                                 external_id?: string | null;
                                 feed_url?: string | null;
+                                file_name?: string | null;
+                                /** @description A PDF: opens it in the browser under file_name */
+                                file_url?: string | null;
                                 full_url?: string | null;
                                 height?: number | null;
-                                /** Format: uuid */
+                                /** @description The upload's id, or `giphy:<id>` for a GIF from GIPHY */
                                 id: string;
                                 /** @enum {string} */
-                                kind: "image" | "video" | "gif";
+                                kind: "image" | "video" | "gif" | "audio" | "file";
                                 placeholder?: string | null;
                                 /**
                                  * @description Set for a GIF from a library (ADR-1070): load it from the provider by external_id
@@ -165751,19 +165986,23 @@ export interface operations {
                         /** Media */
                         media: {
                             alt_text?: string | null;
+                            audio_url?: string | null;
+                            byte_size?: number | null;
                             content_type: string;
                             duration_ms?: number | null;
                             feed_url?: string | null;
+                            file_name?: string | null;
+                            file_url?: string | null;
                             full_url?: string | null;
                             height: number | null;
                             /** Format: uuid */
                             id: string;
                             /** @enum {string} */
-                            kind?: "image" | "video" | "gif";
+                            kind?: "image" | "video" | "gif" | "audio" | "file";
                             /** @description A tiny blurred WebP data URI to show while the image loads */
                             placeholder?: string | null;
                             /** @enum {string} */
-                            purpose: "body_photo" | "box_photo" | "cleaning_photo" | "floor_plan" | "machine_photo" | "meal_photo" | "post_gif" | "post_photo" | "post_video" | "programme_cover" | "shop_product_photo" | "space_photo";
+                            purpose: "body_photo" | "box_photo" | "cleaning_photo" | "floor_plan" | "machine_photo" | "meal_photo" | "post_audio" | "post_file" | "post_gif" | "post_photo" | "post_video" | "programme_cover" | "shop_product_photo" | "space_photo";
                             rejection_reason?: string | null;
                             /**
                              * @description Post uploads: pending (not uploaded yet) → processing → ready | rejected (see rejection_reason)
@@ -168390,19 +168629,23 @@ export interface operations {
                         /** Media */
                         media: {
                             alt_text?: string | null;
+                            audio_url?: string | null;
+                            byte_size?: number | null;
                             content_type: string;
                             duration_ms?: number | null;
                             feed_url?: string | null;
+                            file_name?: string | null;
+                            file_url?: string | null;
                             full_url?: string | null;
                             height: number | null;
                             /** Format: uuid */
                             id: string;
                             /** @enum {string} */
-                            kind?: "image" | "video" | "gif";
+                            kind?: "image" | "video" | "gif" | "audio" | "file";
                             /** @description A tiny blurred WebP data URI to show while the image loads */
                             placeholder?: string | null;
                             /** @enum {string} */
-                            purpose: "body_photo" | "box_photo" | "cleaning_photo" | "floor_plan" | "machine_photo" | "meal_photo" | "post_gif" | "post_photo" | "post_video" | "programme_cover" | "shop_product_photo" | "space_photo";
+                            purpose: "body_photo" | "box_photo" | "cleaning_photo" | "floor_plan" | "machine_photo" | "meal_photo" | "post_audio" | "post_file" | "post_gif" | "post_photo" | "post_video" | "programme_cover" | "shop_product_photo" | "space_photo";
                             rejection_reason?: string | null;
                             /**
                              * @description Post uploads: pending (not uploaded yet) → processing → ready | rejected (see rejection_reason)
@@ -168677,19 +168920,23 @@ export interface operations {
                         /** Media */
                         media: {
                             alt_text?: string | null;
+                            audio_url?: string | null;
+                            byte_size?: number | null;
                             content_type: string;
                             duration_ms?: number | null;
                             feed_url?: string | null;
+                            file_name?: string | null;
+                            file_url?: string | null;
                             full_url?: string | null;
                             height: number | null;
                             /** Format: uuid */
                             id: string;
                             /** @enum {string} */
-                            kind?: "image" | "video" | "gif";
+                            kind?: "image" | "video" | "gif" | "audio" | "file";
                             /** @description A tiny blurred WebP data URI to show while the image loads */
                             placeholder?: string | null;
                             /** @enum {string} */
-                            purpose: "body_photo" | "box_photo" | "cleaning_photo" | "floor_plan" | "machine_photo" | "meal_photo" | "post_gif" | "post_photo" | "post_video" | "programme_cover" | "shop_product_photo" | "space_photo";
+                            purpose: "body_photo" | "box_photo" | "cleaning_photo" | "floor_plan" | "machine_photo" | "meal_photo" | "post_audio" | "post_file" | "post_gif" | "post_photo" | "post_video" | "programme_cover" | "shop_product_photo" | "space_photo";
                             rejection_reason?: string | null;
                             /**
                              * @description Post uploads: pending (not uploaded yet) → processing → ready | rejected (see rejection_reason)
@@ -172105,19 +172352,23 @@ export interface operations {
                         /** Media */
                         media: {
                             alt_text?: string | null;
+                            audio_url?: string | null;
+                            byte_size?: number | null;
                             content_type: string;
                             duration_ms?: number | null;
                             feed_url?: string | null;
+                            file_name?: string | null;
+                            file_url?: string | null;
                             full_url?: string | null;
                             height: number | null;
                             /** Format: uuid */
                             id: string;
                             /** @enum {string} */
-                            kind?: "image" | "video" | "gif";
+                            kind?: "image" | "video" | "gif" | "audio" | "file";
                             /** @description A tiny blurred WebP data URI to show while the image loads */
                             placeholder?: string | null;
                             /** @enum {string} */
-                            purpose: "body_photo" | "box_photo" | "cleaning_photo" | "floor_plan" | "machine_photo" | "meal_photo" | "post_gif" | "post_photo" | "post_video" | "programme_cover" | "shop_product_photo" | "space_photo";
+                            purpose: "body_photo" | "box_photo" | "cleaning_photo" | "floor_plan" | "machine_photo" | "meal_photo" | "post_audio" | "post_file" | "post_gif" | "post_photo" | "post_video" | "programme_cover" | "shop_product_photo" | "space_photo";
                             rejection_reason?: string | null;
                             /**
                              * @description Post uploads: pending (not uploaded yet) → processing → ready | rejected (see rejection_reason)
@@ -173093,15 +173344,20 @@ export interface operations {
                             /** @description Up to twenty photos, videos and GIFs in any mix, in order (ADR-157, ADR-1070) */
                             media: {
                                 alt_text?: string | null;
+                                audio_url?: string | null;
+                                byte_size?: number | null;
                                 duration_ms?: number | null;
                                 external_id?: string | null;
                                 feed_url?: string | null;
+                                file_name?: string | null;
+                                /** @description A PDF: opens it in the browser under file_name */
+                                file_url?: string | null;
                                 full_url?: string | null;
                                 height?: number | null;
-                                /** Format: uuid */
+                                /** @description The upload's id, or `giphy:<id>` for a GIF from GIPHY */
                                 id: string;
                                 /** @enum {string} */
-                                kind: "image" | "video" | "gif";
+                                kind: "image" | "video" | "gif" | "audio" | "file";
                                 placeholder?: string | null;
                                 /**
                                  * @description Set for a GIF from a library (ADR-1070): load it from the provider by external_id
@@ -174075,19 +174331,23 @@ export interface operations {
                         /** Media */
                         media: {
                             alt_text?: string | null;
+                            audio_url?: string | null;
+                            byte_size?: number | null;
                             content_type: string;
                             duration_ms?: number | null;
                             feed_url?: string | null;
+                            file_name?: string | null;
+                            file_url?: string | null;
                             full_url?: string | null;
                             height: number | null;
                             /** Format: uuid */
                             id: string;
                             /** @enum {string} */
-                            kind?: "image" | "video" | "gif";
+                            kind?: "image" | "video" | "gif" | "audio" | "file";
                             /** @description A tiny blurred WebP data URI to show while the image loads */
                             placeholder?: string | null;
                             /** @enum {string} */
-                            purpose: "body_photo" | "box_photo" | "cleaning_photo" | "floor_plan" | "machine_photo" | "meal_photo" | "post_gif" | "post_photo" | "post_video" | "programme_cover" | "shop_product_photo" | "space_photo";
+                            purpose: "body_photo" | "box_photo" | "cleaning_photo" | "floor_plan" | "machine_photo" | "meal_photo" | "post_audio" | "post_file" | "post_gif" | "post_photo" | "post_video" | "programme_cover" | "shop_product_photo" | "space_photo";
                             rejection_reason?: string | null;
                             /**
                              * @description Post uploads: pending (not uploaded yet) → processing → ready | rejected (see rejection_reason)
@@ -181095,15 +181355,20 @@ export interface operations {
                             /** @description Up to twenty photos, videos and GIFs in any mix, in order (ADR-157, ADR-1070) */
                             media: {
                                 alt_text?: string | null;
+                                audio_url?: string | null;
+                                byte_size?: number | null;
                                 duration_ms?: number | null;
                                 external_id?: string | null;
                                 feed_url?: string | null;
+                                file_name?: string | null;
+                                /** @description A PDF: opens it in the browser under file_name */
+                                file_url?: string | null;
                                 full_url?: string | null;
                                 height?: number | null;
-                                /** Format: uuid */
+                                /** @description The upload's id, or `giphy:<id>` for a GIF from GIPHY */
                                 id: string;
                                 /** @enum {string} */
-                                kind: "image" | "video" | "gif";
+                                kind: "image" | "video" | "gif" | "audio" | "file";
                                 placeholder?: string | null;
                                 /**
                                  * @description Set for a GIF from a library (ADR-1070): load it from the provider by external_id
@@ -181503,15 +181768,20 @@ export interface operations {
                             /** @description Up to twenty photos, videos and GIFs in any mix, in order (ADR-157, ADR-1070) */
                             media: {
                                 alt_text?: string | null;
+                                audio_url?: string | null;
+                                byte_size?: number | null;
                                 duration_ms?: number | null;
                                 external_id?: string | null;
                                 feed_url?: string | null;
+                                file_name?: string | null;
+                                /** @description A PDF: opens it in the browser under file_name */
+                                file_url?: string | null;
                                 full_url?: string | null;
                                 height?: number | null;
-                                /** Format: uuid */
+                                /** @description The upload's id, or `giphy:<id>` for a GIF from GIPHY */
                                 id: string;
                                 /** @enum {string} */
-                                kind: "image" | "video" | "gif";
+                                kind: "image" | "video" | "gif" | "audio" | "file";
                                 placeholder?: string | null;
                                 /**
                                  * @description Set for a GIF from a library (ADR-1070): load it from the provider by external_id
@@ -186793,15 +187063,20 @@ export interface operations {
                             /** @description Up to twenty photos, videos and GIFs in any mix, in order (ADR-157, ADR-1070) */
                             media: {
                                 alt_text?: string | null;
+                                audio_url?: string | null;
+                                byte_size?: number | null;
                                 duration_ms?: number | null;
                                 external_id?: string | null;
                                 feed_url?: string | null;
+                                file_name?: string | null;
+                                /** @description A PDF: opens it in the browser under file_name */
+                                file_url?: string | null;
                                 full_url?: string | null;
                                 height?: number | null;
-                                /** Format: uuid */
+                                /** @description The upload's id, or `giphy:<id>` for a GIF from GIPHY */
                                 id: string;
                                 /** @enum {string} */
-                                kind: "image" | "video" | "gif";
+                                kind: "image" | "video" | "gif" | "audio" | "file";
                                 placeholder?: string | null;
                                 /**
                                  * @description Set for a GIF from a library (ADR-1070): load it from the provider by external_id
@@ -187200,15 +187475,20 @@ export interface operations {
                             /** @description Up to twenty photos, videos and GIFs in any mix, in order (ADR-157, ADR-1070) */
                             media: {
                                 alt_text?: string | null;
+                                audio_url?: string | null;
+                                byte_size?: number | null;
                                 duration_ms?: number | null;
                                 external_id?: string | null;
                                 feed_url?: string | null;
+                                file_name?: string | null;
+                                /** @description A PDF: opens it in the browser under file_name */
+                                file_url?: string | null;
                                 full_url?: string | null;
                                 height?: number | null;
-                                /** Format: uuid */
+                                /** @description The upload's id, or `giphy:<id>` for a GIF from GIPHY */
                                 id: string;
                                 /** @enum {string} */
-                                kind: "image" | "video" | "gif";
+                                kind: "image" | "video" | "gif" | "audio" | "file";
                                 placeholder?: string | null;
                                 /**
                                  * @description Set for a GIF from a library (ADR-1070): load it from the provider by external_id
@@ -187792,15 +188072,20 @@ export interface operations {
                             /** @description Up to twenty photos, videos and GIFs in any mix, in order (ADR-157, ADR-1070) */
                             media: {
                                 alt_text?: string | null;
+                                audio_url?: string | null;
+                                byte_size?: number | null;
                                 duration_ms?: number | null;
                                 external_id?: string | null;
                                 feed_url?: string | null;
+                                file_name?: string | null;
+                                /** @description A PDF: opens it in the browser under file_name */
+                                file_url?: string | null;
                                 full_url?: string | null;
                                 height?: number | null;
-                                /** Format: uuid */
+                                /** @description The upload's id, or `giphy:<id>` for a GIF from GIPHY */
                                 id: string;
                                 /** @enum {string} */
-                                kind: "image" | "video" | "gif";
+                                kind: "image" | "video" | "gif" | "audio" | "file";
                                 placeholder?: string | null;
                                 /**
                                  * @description Set for a GIF from a library (ADR-1070): load it from the provider by external_id

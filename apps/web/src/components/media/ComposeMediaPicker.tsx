@@ -15,9 +15,10 @@ import { SortableContext, horizontalListSortingStrategy, useSortable } from "@dn
 import { CSS } from "@dnd-kit/utilities";
 
 import { AltTextSheet } from "@/components/media/AltTextSheet";
+import { AudioRecorderSheet, MicIcon, canRecordAudio } from "@/components/media/AudioRecorderSheet";
 import { GifSearchSheet } from "@/components/media/GifSearchSheet";
 import type { ComposeMedia, ComposeMediaItem } from "@/components/media/useComposeMedia";
-import { CROP_ASPECTS, acceptedTypes, limitOf, maxClipMinutes, type CropAspect, type UploadState } from "@/lib/post-media";
+import { CROP_ASPECTS, acceptedTypes, formatDuration, limitOf, maxClipMinutes, type CropAspect, type UploadState } from "@/lib/post-media";
 import { ErrorNotice } from "@/components/ui/ErrorNotice";
 
 export type ComposeMediaPickerHandle = { focus: () => void };
@@ -26,8 +27,9 @@ const CROP_LABEL_KEYS: Record<CropAspect, string> = { original: "crop_original",
 
 /**
  * Compose's media area (ADR-157, ADR-1070 option A): one «Πρόσθεσε
- * πολυμέσα» opens the gallery (or the camera) for photos, videos and GIFs
- * together; picked files show as tiles with
+ * πολυμέσα» opens the gallery (or the camera, or files) for photos, videos,
+ * GIFs, audio and PDFs together; «Ηχογράφηση» records audio in the app and
+ * «Αναζήτηση GIF» searches GIPHY. Picked files show as tiles with
  * their progress, retry and remove; tiles reorder by drag or with the move
  * buttons; the selected photo is cropped (original · 4:5 · 1:1) and described.
  */
@@ -42,12 +44,17 @@ export const ComposeMediaPicker = forwardRef<ComposeMediaPickerHandle, { media: 
   const [selectedKey, setSelectedKey] = useState<string | null>(null);
   const [describing, setDescribing] = useState<string | null>(null);
   const [searchingGifs, setSearchingGifs] = useState(false);
+  const [recordingAudio, setRecordingAudio] = useState(false);
   const { items, limits } = media;
   const selected = items.find((item) => item.key === selectedKey) ?? items[items.length - 1] ?? null;
   const selectedIndex = selected ? items.indexOf(selected) : -1;
   const videoAllowed = limitOf(limits, "video") !== null;
   const onlyPhotos = limits.kinds.every((entry) => entry.kind === "photo");
   const accept = acceptedTypes(limits).join(",");
+  const audioLimit = limitOf(limits, "audio");
+  // Checked once on the client (the server render has no MediaRecorder).
+  const [recordable] = useState(canRecordAudio);
+  const canRecord = recordable && audioLimit !== null && audioLimit.max_seconds !== null;
   const minutes = maxClipMinutes(limits) ?? 0;
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 8 } }),
@@ -68,12 +75,13 @@ export const ComposeMediaPicker = forwardRef<ComposeMediaPickerHandle, { media: 
     if (from >= 0 && to >= 0) media.move(from, to);
   }
 
-  const label = (item: ComposeMediaItem) =>
-    item.kind === "video"
-      ? t("videoLabel")
-      : item.kind === "gif"
-        ? t("gifLabel")
-        : t("photoN", { index: items.indexOf(item) + 1, count: items.length });
+  const label = (item: ComposeMediaItem) => {
+    if (item.kind === "video") return t("videoLabel");
+    if (item.kind === "gif") return t("gifLabel");
+    if (item.kind === "audio") return t("audioLabel");
+    if (item.kind === "file") return item.file?.name ?? t("fileLabel");
+    return t("photoN", { index: items.indexOf(item) + 1, count: items.length });
+  };
 
   return (
     <section className="flex flex-col gap-3" aria-label={t("listLabel")}>
@@ -89,7 +97,11 @@ export const ComposeMediaPicker = forwardRef<ComposeMediaPickerHandle, { media: 
             <PhotoIcon />
             <span className="text-sm font-semibold">{onlyPhotos ? t("addPhotos") : t("add")}</span>
             <span className="text-xs" style={{ color: "var(--dim)" }}>
-              {onlyPhotos ? t("addHintPhotos", { photos: limits.max_items }) : t("addHint", { count: limits.max_items, minutes })}
+              {onlyPhotos
+                ? t("addHintPhotos", { photos: limits.max_items })
+                : minutes
+                  ? t("addHint", { count: limits.max_items, minutes })
+                  : t("addHintNoClips", { count: limits.max_items })}
             </span>
           </button>
           <div className="flex flex-wrap justify-center gap-2">
@@ -101,6 +113,17 @@ export const ComposeMediaPicker = forwardRef<ComposeMediaPickerHandle, { media: 
             >
               {t("camera")}
             </button>
+            {canRecord ? (
+              <button
+                type="button"
+                onClick={() => setRecordingAudio(true)}
+                aria-haspopup="dialog"
+                className="min-h-11 rounded-full px-4 text-xs font-semibold"
+                style={{ border: "1px solid var(--border)", color: "var(--text-soft)" }}
+              >
+                {t("record")}
+              </button>
+            ) : null}
             {media.gifSearch ? (
               <button
                 type="button"
@@ -130,6 +153,20 @@ export const ComposeMediaPicker = forwardRef<ComposeMediaPickerHandle, { media: 
                     onRetry={() => media.retry(item.key)}
                   />
                 ))}
+                {media.room > 0 && canRecord ? (
+                  <li className="shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => setRecordingAudio(true)}
+                      aria-haspopup="dialog"
+                      aria-label={t("record")}
+                      className="flex h-24 w-16 items-center justify-center rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-2"
+                      style={{ border: "1.5px dashed var(--border)", color: "var(--dim)", outlineColor: "var(--primary)" }}
+                    >
+                      <MicIcon />
+                    </button>
+                  </li>
+                ) : null}
                 {media.room > 0 && media.gifSearch ? (
                   <li className="shrink-0">
                     <button
@@ -272,6 +309,10 @@ export const ComposeMediaPicker = forwardRef<ComposeMediaPickerHandle, { media: 
         onChange={(event) => picked(event.target.files, event.target)}
       />
 
+      {recordingAudio && audioLimit?.max_seconds ? (
+        <AudioRecorderSheet maxSeconds={audioLimit.max_seconds} onAdd={media.addRecording} onClose={() => setRecordingAudio(false)} />
+      ) : null}
+
       {searchingGifs && media.gifSearch ? (
         <GifSearchSheet config={media.gifSearch} onPick={media.addGiphy} onClose={() => setSearchingGifs(false)} />
       ) : null}
@@ -345,7 +386,18 @@ function Tile({
           touchAction: "manipulation",
         }}
       >
-        {item.kind === "video" || item.giphy ? (
+        {item.kind === "audio" || item.kind === "file" ? (
+          <span className="flex h-full w-full flex-col items-center justify-center gap-1 px-1.5 text-center" style={{ color: "var(--text-soft)" }} aria-hidden="true">
+            {item.kind === "audio" ? (
+              <MicIcon />
+            ) : (
+              <span className="text-xs font-black" style={{ color: "var(--danger)" }}>PDF</span>
+            )}
+            <span className="line-clamp-2 w-full break-all text-[10px] leading-tight">
+              {item.kind === "file" ? item.file?.name : item.durationMs ? formatDuration(item.durationMs) : t("audioLabel")}
+            </span>
+          </span>
+        ) : item.kind === "video" || item.giphy ? (
           <video src={item.previewUrl} muted playsInline loop={Boolean(item.giphy)} autoPlay={Boolean(item.giphy)} preload="metadata" className="h-full w-full object-cover" aria-hidden="true" />
         ) : (
           // eslint-disable-next-line @next/next/no-img-element -- a local object URL
@@ -360,7 +412,7 @@ function Tile({
             }}
           />
         )}
-        {item.kind !== "photo" ? (
+        {item.kind === "video" || item.kind === "gif" ? (
           <span className="absolute bottom-1.5 start-1.5 rounded-full px-1.5 text-[10px] font-bold" style={{ background: "var(--media-control)", color: "var(--on-media)" }} aria-hidden="true">
             {item.kind === "gif" ? "GIF" : "▶"}
           </span>

@@ -1,7 +1,7 @@
 import type { CommunityPost } from "@/api/community";
 import type { FollowGroups, FollowStatus, PeopleRelation, PersonProfile } from "@/api/social";
 import { PEOPLE_SEARCH_MIN } from "@/api/social";
-import { formatDuration } from "@/lib/post-media";
+import { formatDuration, isVisualKind } from "@/lib/post-media";
 
 /**
  * Pure rules for ADR-193's social web UI: the counts line, the Connections
@@ -120,9 +120,12 @@ export type MediaTile = {
  * ADR-231: one square of the profile's «Πολυμέσα» grid, Instagram-like: the
  * post's first photo or the video's poster, with a corner mark for a video
  * (and its length) or for several photos.
+ *
+ * ADR-1070: only items with a picture of their own count (not audio, PDFs
+ * or GIPHY GIFs, which Palee does not store); a post without one is no tile.
  */
 export function mediaTile(post: Pick<CommunityPost, "media" | "media_status">): MediaTile | null {
-  const media = post.media ?? [];
+  const media = (post.media ?? []).filter((item) => isVisualKind(item.kind) && item.source !== "giphy");
   const first = media[0];
   if (!first) return null;
   const ready = first.status === "ready";

@@ -32,6 +32,10 @@ import {
   type MediaLimits,
   type UploadEvent,
   type UploadState,
+  isVisualKind,
+  isTimedKind,
+  formatFileSize,
+  recorderMimeType,
 } from "@/lib/post-media";
 
 const MB = 1024 * 1024;
@@ -270,5 +274,64 @@ describe("normalizeMediaLimits", () => {
     expect(normalizeMediaLimits({ max_photos: 4, photo_content_types: null }).kinds).toEqual([
       expect.objectContaining({ kind: "photo", max_count: 4, content_types: DEFAULT_MEDIA_LIMITS.kinds[0].content_types }),
     ]);
+  });
+});
+
+describe("audio and PDFs (ADR-1070)", () => {
+  const limits = normalizeMediaLimits({
+    max_items: 20,
+    kinds: [
+      { kind: "image", purpose: "post_photo", content_types: ["image/jpeg"], max_bytes: 1, max_count: 20, max_seconds: null },
+      { kind: "audio", purpose: "post_audio", content_types: ["audio/mpeg", "audio/mp4", "audio/webm"], max_bytes: 1, max_count: 20, max_seconds: 600 },
+      { kind: "file", purpose: "post_file", content_types: ["application/pdf"], max_bytes: 1, max_count: 20, max_seconds: null },
+    ],
+  });
+
+  it("reads audio and file kinds from the server", () => {
+    expect(limits.kinds.map((entry) => entry.kind)).toEqual(["photo", "audio", "file"]);
+    expect(maxClipMinutes(limits)).toBe(10);
+  });
+
+  it("knows a recording and an MP3 by type or extension, without codec parameters", () => {
+    expect(contentTypeOf({ type: "audio/webm;codecs=opus", name: "Recording.webm" })).toBe("audio/webm");
+    expect(contentTypeOf({ type: "audio/mp3", name: "cue.mp3" })).toBe("audio/mpeg");
+    expect(contentTypeOf({ type: "", name: "voice.m4a" })).toBe("audio/mp4");
+    expect(contentTypeOf({ type: "", name: "Programme.PDF" })).toBe("application/pdf");
+    expect(mediaKindOf({ type: "audio/webm;codecs=opus", name: "r.webm" }, limits)).toBe("audio");
+    expect(mediaKindOf({ type: "application/pdf", name: "a.pdf" }, limits)).toBe("file");
+  });
+
+  it("mixes them with photos, and refuses what the server takes not", () => {
+    const { accepted, refusal } = admitFiles(
+      [],
+      [
+        { type: "image/jpeg", name: "a.jpg" },
+        { type: "audio/mpeg", name: "b.mp3" },
+        { type: "application/pdf", name: "c.pdf" },
+        { type: "application/msword", name: "d.doc" },
+      ],
+      limits,
+    );
+    expect(accepted.map((entry) => entry.kind)).toEqual(["photo", "audio", "file"]);
+    expect(refusal).toBe("unsupported");
+    expect(validComposition(["photo", "audio", "file"], limits)).toBe(true);
+  });
+
+  it("puts photos, videos and GIFs in the carousel, the rest below it", () => {
+    expect(["image", "video", "gif", "audio", "file"].filter(isVisualKind)).toEqual(["image", "video", "gif"]);
+    expect(isTimedKind("audio")).toBe(true);
+    expect(isTimedKind("file")).toBe(false);
+  });
+
+  it("formats a file size in the reader's locale", () => {
+    expect(formatFileSize(500, "en")).toBe("1 KB");
+    expect(formatFileSize(840 * 1024, "en")).toBe("840 KB");
+    expect(formatFileSize(2.4 * 1024 * 1024, "el")).toBe("2,4 MB");
+  });
+
+  it("records Opus in WebM where it can, else what Safari writes", () => {
+    expect(recorderMimeType(() => true)).toBe("audio/webm;codecs=opus");
+    expect(recorderMimeType((type) => type === "audio/mp4")).toBe("audio/mp4");
+    expect(recorderMimeType(() => false)).toBe("");
   });
 });

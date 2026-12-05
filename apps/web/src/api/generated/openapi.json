@@ -8828,11 +8828,19 @@
                         "media": {
                           "description": "Up to twenty photos, videos and GIFs in any mix, in order (ADR-157, ADR-1070)",
                           "items": {
-                            "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4; a GIF is like a video, a silent MP4 to loop. URLs are short-lived.",
+                            "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4; a GIF is like a video, a silent MP4 to loop; audio_url is an AAC (M4A) track; file_url opens a PDF under file_name. URLs are short-lived.",
                             "properties": {
                               "alt_text": {
                                 "nullable": true,
                                 "type": "string"
+                              },
+                              "audio_url": {
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "byte_size": {
+                                "nullable": true,
+                                "type": "integer"
                               },
                               "duration_ms": {
                                 "nullable": true,
@@ -8846,6 +8854,15 @@
                                 "nullable": true,
                                 "type": "string"
                               },
+                              "file_name": {
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "file_url": {
+                                "description": "A PDF: opens it in the browser under file_name",
+                                "nullable": true,
+                                "type": "string"
+                              },
                               "full_url": {
                                 "nullable": true,
                                 "type": "string"
@@ -8855,14 +8872,16 @@
                                 "type": "integer"
                               },
                               "id": {
-                                "format": "uuid",
+                                "description": "The upload's id, or `giphy:<id>` for a GIF from GIPHY",
                                 "type": "string"
                               },
                               "kind": {
                                 "enum": [
                                   "image",
                                   "video",
-                                  "gif"
+                                  "gif",
+                                  "audio",
+                                  "file"
                                 ],
                                 "type": "string"
                               },
@@ -10546,11 +10565,19 @@
               "media": {
                 "description": "Up to twenty photos, videos and GIFs in any mix, in order (ADR-157, ADR-1070)",
                 "items": {
-                  "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4; a GIF is like a video, a silent MP4 to loop. URLs are short-lived.",
+                  "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4; a GIF is like a video, a silent MP4 to loop; audio_url is an AAC (M4A) track; file_url opens a PDF under file_name. URLs are short-lived.",
                   "properties": {
                     "alt_text": {
                       "nullable": true,
                       "type": "string"
+                    },
+                    "audio_url": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "byte_size": {
+                      "nullable": true,
+                      "type": "integer"
                     },
                     "duration_ms": {
                       "nullable": true,
@@ -10564,6 +10591,15 @@
                       "nullable": true,
                       "type": "string"
                     },
+                    "file_name": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "file_url": {
+                      "description": "A PDF: opens it in the browser under file_name",
+                      "nullable": true,
+                      "type": "string"
+                    },
                     "full_url": {
                       "nullable": true,
                       "type": "string"
@@ -10573,14 +10609,16 @@
                       "type": "integer"
                     },
                     "id": {
-                      "format": "uuid",
+                      "description": "The upload's id, or `giphy:<id>` for a GIF from GIPHY",
                       "type": "string"
                     },
                     "kind": {
                       "enum": [
                         "image",
                         "video",
-                        "gif"
+                        "gif",
+                        "audio",
+                        "file"
                       ],
                       "type": "string"
                     },
@@ -11670,11 +11708,19 @@
                     "media": {
                       "description": "Up to twenty photos, videos and GIFs in any mix, in order (ADR-157, ADR-1070)",
                       "items": {
-                        "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4; a GIF is like a video, a silent MP4 to loop. URLs are short-lived.",
+                        "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4; a GIF is like a video, a silent MP4 to loop; audio_url is an AAC (M4A) track; file_url opens a PDF under file_name. URLs are short-lived.",
                         "properties": {
                           "alt_text": {
                             "nullable": true,
                             "type": "string"
+                          },
+                          "audio_url": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "byte_size": {
+                            "nullable": true,
+                            "type": "integer"
                           },
                           "duration_ms": {
                             "nullable": true,
@@ -11688,6 +11734,15 @@
                             "nullable": true,
                             "type": "string"
                           },
+                          "file_name": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "file_url": {
+                            "description": "A PDF: opens it in the browser under file_name",
+                            "nullable": true,
+                            "type": "string"
+                          },
                           "full_url": {
                             "nullable": true,
                             "type": "string"
@@ -11697,14 +11752,16 @@
                             "type": "integer"
                           },
                           "id": {
-                            "format": "uuid",
+                            "description": "The upload's id, or `giphy:<id>` for a GIF from GIPHY",
                             "type": "string"
                           },
                           "kind": {
                             "enum": [
                               "image",
                               "video",
-                              "gif"
+                              "gif",
+                              "audio",
+                              "file"
                             ],
                             "type": "string"
                           },
@@ -14296,11 +14353,19 @@
                             "media": {
                               "description": "Up to twenty photos, videos and GIFs in any mix, in order (ADR-157, ADR-1070)",
                               "items": {
-                                "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4; a GIF is like a video, a silent MP4 to loop. URLs are short-lived.",
+                                "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4; a GIF is like a video, a silent MP4 to loop; audio_url is an AAC (M4A) track; file_url opens a PDF under file_name. URLs are short-lived.",
                                 "properties": {
                                   "alt_text": {
                                     "nullable": true,
                                     "type": "string"
+                                  },
+                                  "audio_url": {
+                                    "nullable": true,
+                                    "type": "string"
+                                  },
+                                  "byte_size": {
+                                    "nullable": true,
+                                    "type": "integer"
                                   },
                                   "duration_ms": {
                                     "nullable": true,
@@ -14314,6 +14379,15 @@
                                     "nullable": true,
                                     "type": "string"
                                   },
+                                  "file_name": {
+                                    "nullable": true,
+                                    "type": "string"
+                                  },
+                                  "file_url": {
+                                    "description": "A PDF: opens it in the browser under file_name",
+                                    "nullable": true,
+                                    "type": "string"
+                                  },
                                   "full_url": {
                                     "nullable": true,
                                     "type": "string"
@@ -14323,14 +14397,16 @@
                                     "type": "integer"
                                   },
                                   "id": {
-                                    "format": "uuid",
+                                    "description": "The upload's id, or `giphy:<id>` for a GIF from GIPHY",
                                     "type": "string"
                                   },
                                   "kind": {
                                     "enum": [
                                       "image",
                                       "video",
-                                      "gif"
+                                      "gif",
+                                      "audio",
+                                      "file"
                                     ],
                                     "type": "string"
                                   },
@@ -16566,11 +16642,19 @@
                         "media": {
                           "description": "Up to twenty photos, videos and GIFs in any mix, in order (ADR-157, ADR-1070)",
                           "items": {
-                            "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4; a GIF is like a video, a silent MP4 to loop. URLs are short-lived.",
+                            "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4; a GIF is like a video, a silent MP4 to loop; audio_url is an AAC (M4A) track; file_url opens a PDF under file_name. URLs are short-lived.",
                             "properties": {
                               "alt_text": {
                                 "nullable": true,
                                 "type": "string"
+                              },
+                              "audio_url": {
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "byte_size": {
+                                "nullable": true,
+                                "type": "integer"
                               },
                               "duration_ms": {
                                 "nullable": true,
@@ -16584,6 +16668,15 @@
                                 "nullable": true,
                                 "type": "string"
                               },
+                              "file_name": {
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "file_url": {
+                                "description": "A PDF: opens it in the browser under file_name",
+                                "nullable": true,
+                                "type": "string"
+                              },
                               "full_url": {
                                 "nullable": true,
                                 "type": "string"
@@ -16593,14 +16686,16 @@
                                 "type": "integer"
                               },
                               "id": {
-                                "format": "uuid",
+                                "description": "The upload's id, or `giphy:<id>` for a GIF from GIPHY",
                                 "type": "string"
                               },
                               "kind": {
                                 "enum": [
                                   "image",
                                   "video",
-                                  "gif"
+                                  "gif",
+                                  "audio",
+                                  "file"
                                 ],
                                 "type": "string"
                               },
@@ -23487,6 +23582,14 @@
                 "nullable": true,
                 "type": "string"
               },
+              "audio_url": {
+                "nullable": true,
+                "type": "string"
+              },
+              "byte_size": {
+                "nullable": true,
+                "type": "integer"
+              },
               "content_type": {
                 "type": "string"
               },
@@ -23495,6 +23598,14 @@
                 "type": "integer"
               },
               "feed_url": {
+                "nullable": true,
+                "type": "string"
+              },
+              "file_name": {
+                "nullable": true,
+                "type": "string"
+              },
+              "file_url": {
                 "nullable": true,
                 "type": "string"
               },
@@ -23514,7 +23625,9 @@
                 "enum": [
                   "image",
                   "video",
-                  "gif"
+                  "gif",
+                  "audio",
+                  "file"
                 ],
                 "type": "string"
               },
@@ -23531,6 +23644,8 @@
                   "floor_plan",
                   "machine_photo",
                   "meal_photo",
+                  "post_audio",
+                  "post_file",
                   "post_gif",
                   "post_photo",
                   "post_video",
@@ -23685,6 +23800,14 @@
                   "nullable": true,
                   "type": "string"
                 },
+                "audio_url": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "byte_size": {
+                  "nullable": true,
+                  "type": "integer"
+                },
                 "content_type": {
                   "type": "string"
                 },
@@ -23693,6 +23816,14 @@
                   "type": "integer"
                 },
                 "feed_url": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "file_name": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "file_url": {
                   "nullable": true,
                   "type": "string"
                 },
@@ -23712,7 +23843,9 @@
                   "enum": [
                     "image",
                     "video",
-                    "gif"
+                    "gif",
+                    "audio",
+                    "file"
                   ],
                   "type": "string"
                 },
@@ -23729,6 +23862,8 @@
                     "floor_plan",
                     "machine_photo",
                     "meal_photo",
+                    "post_audio",
+                    "post_file",
                     "post_gif",
                     "post_photo",
                     "post_video",
@@ -23978,6 +24113,14 @@
                     "nullable": true,
                     "type": "string"
                   },
+                  "audio_url": {
+                    "nullable": true,
+                    "type": "string"
+                  },
+                  "byte_size": {
+                    "nullable": true,
+                    "type": "integer"
+                  },
                   "content_type": {
                     "type": "string"
                   },
@@ -23986,6 +24129,14 @@
                     "type": "integer"
                   },
                   "feed_url": {
+                    "nullable": true,
+                    "type": "string"
+                  },
+                  "file_name": {
+                    "nullable": true,
+                    "type": "string"
+                  },
+                  "file_url": {
                     "nullable": true,
                     "type": "string"
                   },
@@ -24005,7 +24156,9 @@
                     "enum": [
                       "image",
                       "video",
-                      "gif"
+                      "gif",
+                      "audio",
+                      "file"
                     ],
                     "type": "string"
                   },
@@ -24022,6 +24175,8 @@
                       "floor_plan",
                       "machine_photo",
                       "meal_photo",
+                      "post_audio",
+                      "post_file",
                       "post_gif",
                       "post_photo",
                       "post_video",
@@ -24176,6 +24331,14 @@
                       "nullable": true,
                       "type": "string"
                     },
+                    "audio_url": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "byte_size": {
+                      "nullable": true,
+                      "type": "integer"
+                    },
                     "content_type": {
                       "type": "string"
                     },
@@ -24184,6 +24347,14 @@
                       "type": "integer"
                     },
                     "feed_url": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "file_name": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "file_url": {
                       "nullable": true,
                       "type": "string"
                     },
@@ -24203,7 +24374,9 @@
                       "enum": [
                         "image",
                         "video",
-                        "gif"
+                        "gif",
+                        "audio",
+                        "file"
                       ],
                       "type": "string"
                     },
@@ -24220,6 +24393,8 @@
                         "floor_plan",
                         "machine_photo",
                         "meal_photo",
+                        "post_audio",
+                        "post_file",
                         "post_gif",
                         "post_photo",
                         "post_video",
@@ -44419,11 +44594,19 @@
                 "media": {
                   "description": "Up to twenty photos, videos and GIFs in any mix, in order (ADR-157, ADR-1070)",
                   "items": {
-                    "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4; a GIF is like a video, a silent MP4 to loop. URLs are short-lived.",
+                    "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4; a GIF is like a video, a silent MP4 to loop; audio_url is an AAC (M4A) track; file_url opens a PDF under file_name. URLs are short-lived.",
                     "properties": {
                       "alt_text": {
                         "nullable": true,
                         "type": "string"
+                      },
+                      "audio_url": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "byte_size": {
+                        "nullable": true,
+                        "type": "integer"
                       },
                       "duration_ms": {
                         "nullable": true,
@@ -44437,6 +44620,15 @@
                         "nullable": true,
                         "type": "string"
                       },
+                      "file_name": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "file_url": {
+                        "description": "A PDF: opens it in the browser under file_name",
+                        "nullable": true,
+                        "type": "string"
+                      },
                       "full_url": {
                         "nullable": true,
                         "type": "string"
@@ -44446,14 +44638,16 @@
                         "type": "integer"
                       },
                       "id": {
-                        "format": "uuid",
+                        "description": "The upload's id, or `giphy:<id>` for a GIF from GIPHY",
                         "type": "string"
                       },
                       "kind": {
                         "enum": [
                           "image",
                           "video",
-                          "gif"
+                          "gif",
+                          "audio",
+                          "file"
                         ],
                         "type": "string"
                       },
@@ -45527,11 +45721,19 @@
                 "media": {
                   "description": "Up to twenty photos, videos and GIFs in any mix, in order (ADR-157, ADR-1070)",
                   "items": {
-                    "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4; a GIF is like a video, a silent MP4 to loop. URLs are short-lived.",
+                    "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4; a GIF is like a video, a silent MP4 to loop; audio_url is an AAC (M4A) track; file_url opens a PDF under file_name. URLs are short-lived.",
                     "properties": {
                       "alt_text": {
                         "nullable": true,
                         "type": "string"
+                      },
+                      "audio_url": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "byte_size": {
+                        "nullable": true,
+                        "type": "integer"
                       },
                       "duration_ms": {
                         "nullable": true,
@@ -45545,6 +45747,15 @@
                         "nullable": true,
                         "type": "string"
                       },
+                      "file_name": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "file_url": {
+                        "description": "A PDF: opens it in the browser under file_name",
+                        "nullable": true,
+                        "type": "string"
+                      },
                       "full_url": {
                         "nullable": true,
                         "type": "string"
@@ -45554,14 +45765,16 @@
                         "type": "integer"
                       },
                       "id": {
-                        "format": "uuid",
+                        "description": "The upload's id, or `giphy:<id>` for a GIF from GIPHY",
                         "type": "string"
                       },
                       "kind": {
                         "enum": [
                           "image",
                           "video",
-                          "gif"
+                          "gif",
+                          "audio",
+                          "file"
                         ],
                         "type": "string"
                       },
@@ -48647,11 +48860,19 @@
           "media": {
             "description": "Up to twenty photos, videos and GIFs in any mix, in order (ADR-157, ADR-1070)",
             "items": {
-              "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4; a GIF is like a video, a silent MP4 to loop. URLs are short-lived.",
+              "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4; a GIF is like a video, a silent MP4 to loop; audio_url is an AAC (M4A) track; file_url opens a PDF under file_name. URLs are short-lived.",
               "properties": {
                 "alt_text": {
                   "nullable": true,
                   "type": "string"
+                },
+                "audio_url": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "byte_size": {
+                  "nullable": true,
+                  "type": "integer"
                 },
                 "duration_ms": {
                   "nullable": true,
@@ -48665,6 +48886,15 @@
                   "nullable": true,
                   "type": "string"
                 },
+                "file_name": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "file_url": {
+                  "description": "A PDF: opens it in the browser under file_name",
+                  "nullable": true,
+                  "type": "string"
+                },
                 "full_url": {
                   "nullable": true,
                   "type": "string"
@@ -48674,14 +48904,16 @@
                   "type": "integer"
                 },
                 "id": {
-                  "format": "uuid",
+                  "description": "The upload's id, or `giphy:<id>` for a GIF from GIPHY",
                   "type": "string"
                 },
                 "kind": {
                   "enum": [
                     "image",
                     "video",
-                    "gif"
+                    "gif",
+                    "audio",
+                    "file"
                   ],
                   "type": "string"
                 },
@@ -50467,11 +50699,19 @@
               "media": {
                 "description": "Up to twenty photos, videos and GIFs in any mix, in order (ADR-157, ADR-1070)",
                 "items": {
-                  "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4; a GIF is like a video, a silent MP4 to loop. URLs are short-lived.",
+                  "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4; a GIF is like a video, a silent MP4 to loop; audio_url is an AAC (M4A) track; file_url opens a PDF under file_name. URLs are short-lived.",
                   "properties": {
                     "alt_text": {
                       "nullable": true,
                       "type": "string"
+                    },
+                    "audio_url": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "byte_size": {
+                      "nullable": true,
+                      "type": "integer"
                     },
                     "duration_ms": {
                       "nullable": true,
@@ -50485,6 +50725,15 @@
                       "nullable": true,
                       "type": "string"
                     },
+                    "file_name": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "file_url": {
+                      "description": "A PDF: opens it in the browser under file_name",
+                      "nullable": true,
+                      "type": "string"
+                    },
                     "full_url": {
                       "nullable": true,
                       "type": "string"
@@ -50494,14 +50743,16 @@
                       "type": "integer"
                     },
                     "id": {
-                      "format": "uuid",
+                      "description": "The upload's id, or `giphy:<id>` for a GIF from GIPHY",
                       "type": "string"
                     },
                     "kind": {
                       "enum": [
                         "image",
                         "video",
-                        "gif"
+                        "gif",
+                        "audio",
+                        "file"
                       ],
                       "type": "string"
                     },
@@ -51644,11 +51895,19 @@
               "media": {
                 "description": "Up to twenty photos, videos and GIFs in any mix, in order (ADR-157, ADR-1070)",
                 "items": {
-                  "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4; a GIF is like a video, a silent MP4 to loop. URLs are short-lived.",
+                  "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4; a GIF is like a video, a silent MP4 to loop; audio_url is an AAC (M4A) track; file_url opens a PDF under file_name. URLs are short-lived.",
                   "properties": {
                     "alt_text": {
                       "nullable": true,
                       "type": "string"
+                    },
+                    "audio_url": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "byte_size": {
+                      "nullable": true,
+                      "type": "integer"
                     },
                     "duration_ms": {
                       "nullable": true,
@@ -51662,6 +51921,15 @@
                       "nullable": true,
                       "type": "string"
                     },
+                    "file_name": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "file_url": {
+                      "description": "A PDF: opens it in the browser under file_name",
+                      "nullable": true,
+                      "type": "string"
+                    },
                     "full_url": {
                       "nullable": true,
                       "type": "string"
@@ -51671,14 +51939,16 @@
                       "type": "integer"
                     },
                     "id": {
-                      "format": "uuid",
+                      "description": "The upload's id, or `giphy:<id>` for a GIF from GIPHY",
                       "type": "string"
                     },
                     "kind": {
                       "enum": [
                         "image",
                         "video",
-                        "gif"
+                        "gif",
+                        "audio",
+                        "file"
                       ],
                       "type": "string"
                     },
@@ -52161,11 +52431,19 @@
               },
               "media": {
                 "items": {
-                  "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4; a GIF is like a video, a silent MP4 to loop. URLs are short-lived.",
+                  "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4; a GIF is like a video, a silent MP4 to loop; audio_url is an AAC (M4A) track; file_url opens a PDF under file_name. URLs are short-lived.",
                   "properties": {
                     "alt_text": {
                       "nullable": true,
                       "type": "string"
+                    },
+                    "audio_url": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "byte_size": {
+                      "nullable": true,
+                      "type": "integer"
                     },
                     "duration_ms": {
                       "nullable": true,
@@ -52179,6 +52457,15 @@
                       "nullable": true,
                       "type": "string"
                     },
+                    "file_name": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "file_url": {
+                      "description": "A PDF: opens it in the browser under file_name",
+                      "nullable": true,
+                      "type": "string"
+                    },
                     "full_url": {
                       "nullable": true,
                       "type": "string"
@@ -52188,14 +52475,16 @@
                       "type": "integer"
                     },
                     "id": {
-                      "format": "uuid",
+                      "description": "The upload's id, or `giphy:<id>` for a GIF from GIPHY",
                       "type": "string"
                     },
                     "kind": {
                       "enum": [
                         "image",
                         "video",
-                        "gif"
+                        "gif",
+                        "audio",
+                        "file"
                       ],
                       "type": "string"
                     },
@@ -52384,11 +52673,19 @@
                     },
                     "media": {
                       "items": {
-                        "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4; a GIF is like a video, a silent MP4 to loop. URLs are short-lived.",
+                        "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4; a GIF is like a video, a silent MP4 to loop; audio_url is an AAC (M4A) track; file_url opens a PDF under file_name. URLs are short-lived.",
                         "properties": {
                           "alt_text": {
                             "nullable": true,
                             "type": "string"
+                          },
+                          "audio_url": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "byte_size": {
+                            "nullable": true,
+                            "type": "integer"
                           },
                           "duration_ms": {
                             "nullable": true,
@@ -52402,6 +52699,15 @@
                             "nullable": true,
                             "type": "string"
                           },
+                          "file_name": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "file_url": {
+                            "description": "A PDF: opens it in the browser under file_name",
+                            "nullable": true,
+                            "type": "string"
+                          },
                           "full_url": {
                             "nullable": true,
                             "type": "string"
@@ -52411,14 +52717,16 @@
                             "type": "integer"
                           },
                           "id": {
-                            "format": "uuid",
+                            "description": "The upload's id, or `giphy:<id>` for a GIF from GIPHY",
                             "type": "string"
                           },
                           "kind": {
                             "enum": [
                               "image",
                               "video",
-                              "gif"
+                              "gif",
+                              "audio",
+                              "file"
                             ],
                             "type": "string"
                           },
@@ -68491,6 +68799,14 @@
             "nullable": true,
             "type": "string"
           },
+          "audio_url": {
+            "nullable": true,
+            "type": "string"
+          },
+          "byte_size": {
+            "nullable": true,
+            "type": "integer"
+          },
           "content_type": {
             "type": "string"
           },
@@ -68499,6 +68815,14 @@
             "type": "integer"
           },
           "feed_url": {
+            "nullable": true,
+            "type": "string"
+          },
+          "file_name": {
+            "nullable": true,
+            "type": "string"
+          },
+          "file_url": {
             "nullable": true,
             "type": "string"
           },
@@ -68518,7 +68842,9 @@
             "enum": [
               "image",
               "video",
-              "gif"
+              "gif",
+              "audio",
+              "file"
             ],
             "type": "string"
           },
@@ -68535,6 +68861,8 @@
               "floor_plan",
               "machine_photo",
               "meal_photo",
+              "post_audio",
+              "post_file",
               "post_gif",
               "post_photo",
               "post_video",
@@ -68633,6 +68961,14 @@
                 "nullable": true,
                 "type": "string"
               },
+              "audio_url": {
+                "nullable": true,
+                "type": "string"
+              },
+              "byte_size": {
+                "nullable": true,
+                "type": "integer"
+              },
               "content_type": {
                 "type": "string"
               },
@@ -68641,6 +68977,14 @@
                 "type": "integer"
               },
               "feed_url": {
+                "nullable": true,
+                "type": "string"
+              },
+              "file_name": {
+                "nullable": true,
+                "type": "string"
+              },
+              "file_url": {
                 "nullable": true,
                 "type": "string"
               },
@@ -68660,7 +69004,9 @@
                 "enum": [
                   "image",
                   "video",
-                  "gif"
+                  "gif",
+                  "audio",
+                  "file"
                 ],
                 "type": "string"
               },
@@ -68677,6 +69023,8 @@
                   "floor_plan",
                   "machine_photo",
                   "meal_photo",
+                  "post_audio",
+                  "post_file",
                   "post_gif",
                   "post_photo",
                   "post_video",
@@ -85504,11 +85852,19 @@
                 "media": {
                   "description": "Up to twenty photos, videos and GIFs in any mix, in order (ADR-157, ADR-1070)",
                   "items": {
-                    "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4; a GIF is like a video, a silent MP4 to loop. URLs are short-lived.",
+                    "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4; a GIF is like a video, a silent MP4 to loop; audio_url is an AAC (M4A) track; file_url opens a PDF under file_name. URLs are short-lived.",
                     "properties": {
                       "alt_text": {
                         "nullable": true,
                         "type": "string"
+                      },
+                      "audio_url": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "byte_size": {
+                        "nullable": true,
+                        "type": "integer"
                       },
                       "duration_ms": {
                         "nullable": true,
@@ -85522,6 +85878,15 @@
                         "nullable": true,
                         "type": "string"
                       },
+                      "file_name": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "file_url": {
+                        "description": "A PDF: opens it in the browser under file_name",
+                        "nullable": true,
+                        "type": "string"
+                      },
                       "full_url": {
                         "nullable": true,
                         "type": "string"
@@ -85531,14 +85896,16 @@
                         "type": "integer"
                       },
                       "id": {
-                        "format": "uuid",
+                        "description": "The upload's id, or `giphy:<id>` for a GIF from GIPHY",
                         "type": "string"
                       },
                       "kind": {
                         "enum": [
                           "image",
                           "video",
-                          "gif"
+                          "gif",
+                          "audio",
+                          "file"
                         ],
                         "type": "string"
                       },
@@ -93070,11 +93437,19 @@
         "type": "object"
       },
       "PostMedia": {
-        "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4; a GIF is like a video, a silent MP4 to loop. URLs are short-lived.",
+        "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4; a GIF is like a video, a silent MP4 to loop; audio_url is an AAC (M4A) track; file_url opens a PDF under file_name. URLs are short-lived.",
         "properties": {
           "alt_text": {
             "nullable": true,
             "type": "string"
+          },
+          "audio_url": {
+            "nullable": true,
+            "type": "string"
+          },
+          "byte_size": {
+            "nullable": true,
+            "type": "integer"
           },
           "duration_ms": {
             "nullable": true,
@@ -93088,6 +93463,15 @@
             "nullable": true,
             "type": "string"
           },
+          "file_name": {
+            "nullable": true,
+            "type": "string"
+          },
+          "file_url": {
+            "description": "A PDF: opens it in the browser under file_name",
+            "nullable": true,
+            "type": "string"
+          },
           "full_url": {
             "nullable": true,
             "type": "string"
@@ -93097,14 +93481,16 @@
             "type": "integer"
           },
           "id": {
-            "format": "uuid",
+            "description": "The upload's id, or `giphy:<id>` for a GIF from GIPHY",
             "type": "string"
           },
           "kind": {
             "enum": [
               "image",
               "video",
-              "gif"
+              "gif",
+              "audio",
+              "file"
             ],
             "type": "string"
           },
@@ -93195,7 +93581,9 @@
                   "enum": [
                     "image",
                     "video",
-                    "gif"
+                    "gif",
+                    "audio",
+                    "file"
                   ],
                   "type": "string"
                 },
@@ -93213,6 +93601,8 @@
                 },
                 "purpose": {
                   "enum": [
+                    "post_audio",
+                    "post_file",
                     "post_gif",
                     "post_photo",
                     "post_video"
@@ -93302,7 +93692,9 @@
             "enum": [
               "image",
               "video",
-              "gif"
+              "gif",
+              "audio",
+              "file"
             ],
             "type": "string"
           },
@@ -93320,6 +93712,8 @@
           },
           "purpose": {
             "enum": [
+              "post_audio",
+              "post_file",
               "post_gif",
               "post_photo",
               "post_video"
@@ -93344,8 +93738,18 @@
             "type": "integer"
           },
           "content_type": {
-            "description": "Photos and videos go as picked; the server strips their metadata (EXIF, GPS) and re-encodes them.",
+            "description": "Photos, videos, GIFs and audio go as picked; the server strips their metadata (EXIF, GPS) and re-encodes them. A PDF is kept as it is.",
             "enum": [
+              "audio/aac",
+              "audio/mp4",
+              "audio/mpeg",
+              "audio/ogg",
+              "audio/wav",
+              "audio/webm",
+              "audio/x-m4a",
+              "audio/x-wav",
+              "application/pdf",
+              "image/gif",
               "image/heic",
               "image/heif",
               "image/jpeg",
@@ -93353,13 +93757,19 @@
               "image/webp",
               "video/mp4",
               "video/quicktime",
-              "video/webm",
-              "image/gif"
+              "video/webm"
             ],
+            "type": "string"
+          },
+          "file_name": {
+            "description": "A file's own name (post_file); shown and saved as at most 120 characters ending in .pdf",
+            "maxLength": 255,
             "type": "string"
           },
           "purpose": {
             "enum": [
+              "post_audio",
+              "post_file",
               "post_gif",
               "post_photo",
               "post_video"
@@ -99563,11 +99973,19 @@
                 "media": {
                   "description": "Up to twenty photos, videos and GIFs in any mix, in order (ADR-157, ADR-1070)",
                   "items": {
-                    "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4; a GIF is like a video, a silent MP4 to loop. URLs are short-lived.",
+                    "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4; a GIF is like a video, a silent MP4 to loop; audio_url is an AAC (M4A) track; file_url opens a PDF under file_name. URLs are short-lived.",
                     "properties": {
                       "alt_text": {
                         "nullable": true,
                         "type": "string"
+                      },
+                      "audio_url": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "byte_size": {
+                        "nullable": true,
+                        "type": "integer"
                       },
                       "duration_ms": {
                         "nullable": true,
@@ -99581,6 +99999,15 @@
                         "nullable": true,
                         "type": "string"
                       },
+                      "file_name": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "file_url": {
+                        "description": "A PDF: opens it in the browser under file_name",
+                        "nullable": true,
+                        "type": "string"
+                      },
                       "full_url": {
                         "nullable": true,
                         "type": "string"
@@ -99590,14 +100017,16 @@
                         "type": "integer"
                       },
                       "id": {
-                        "format": "uuid",
+                        "description": "The upload's id, or `giphy:<id>` for a GIF from GIPHY",
                         "type": "string"
                       },
                       "kind": {
                         "enum": [
                           "image",
                           "video",
-                          "gif"
+                          "gif",
+                          "audio",
+                          "file"
                         ],
                         "type": "string"
                       },
@@ -144680,11 +145109,19 @@
                                       "media": {
                                         "description": "Up to twenty photos, videos and GIFs in any mix, in order (ADR-157, ADR-1070)",
                                         "items": {
-                                          "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4; a GIF is like a video, a silent MP4 to loop. URLs are short-lived.",
+                                          "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4; a GIF is like a video, a silent MP4 to loop; audio_url is an AAC (M4A) track; file_url opens a PDF under file_name. URLs are short-lived.",
                                           "properties": {
                                             "alt_text": {
                                               "nullable": true,
                                               "type": "string"
+                                            },
+                                            "audio_url": {
+                                              "nullable": true,
+                                              "type": "string"
+                                            },
+                                            "byte_size": {
+                                              "nullable": true,
+                                              "type": "integer"
                                             },
                                             "duration_ms": {
                                               "nullable": true,
@@ -144698,6 +145135,15 @@
                                               "nullable": true,
                                               "type": "string"
                                             },
+                                            "file_name": {
+                                              "nullable": true,
+                                              "type": "string"
+                                            },
+                                            "file_url": {
+                                              "description": "A PDF: opens it in the browser under file_name",
+                                              "nullable": true,
+                                              "type": "string"
+                                            },
                                             "full_url": {
                                               "nullable": true,
                                               "type": "string"
@@ -144707,14 +145153,16 @@
                                               "type": "integer"
                                             },
                                             "id": {
-                                              "format": "uuid",
+                                              "description": "The upload's id, or `giphy:<id>` for a GIF from GIPHY",
                                               "type": "string"
                                             },
                                             "kind": {
                                               "enum": [
                                                 "image",
                                                 "video",
-                                                "gif"
+                                                "gif",
+                                                "audio",
+                                                "file"
                                               ],
                                               "type": "string"
                                             },
@@ -147103,11 +147551,19 @@
                                   "media": {
                                     "description": "Up to twenty photos, videos and GIFs in any mix, in order (ADR-157, ADR-1070)",
                                     "items": {
-                                      "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4; a GIF is like a video, a silent MP4 to loop. URLs are short-lived.",
+                                      "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4; a GIF is like a video, a silent MP4 to loop; audio_url is an AAC (M4A) track; file_url opens a PDF under file_name. URLs are short-lived.",
                                       "properties": {
                                         "alt_text": {
                                           "nullable": true,
                                           "type": "string"
+                                        },
+                                        "audio_url": {
+                                          "nullable": true,
+                                          "type": "string"
+                                        },
+                                        "byte_size": {
+                                          "nullable": true,
+                                          "type": "integer"
                                         },
                                         "duration_ms": {
                                           "nullable": true,
@@ -147121,6 +147577,15 @@
                                           "nullable": true,
                                           "type": "string"
                                         },
+                                        "file_name": {
+                                          "nullable": true,
+                                          "type": "string"
+                                        },
+                                        "file_url": {
+                                          "description": "A PDF: opens it in the browser under file_name",
+                                          "nullable": true,
+                                          "type": "string"
+                                        },
                                         "full_url": {
                                           "nullable": true,
                                           "type": "string"
@@ -147130,14 +147595,16 @@
                                           "type": "integer"
                                         },
                                         "id": {
-                                          "format": "uuid",
+                                          "description": "The upload's id, or `giphy:<id>` for a GIF from GIPHY",
                                           "type": "string"
                                         },
                                         "kind": {
                                           "enum": [
                                             "image",
                                             "video",
-                                            "gif"
+                                            "gif",
+                                            "audio",
+                                            "file"
                                           ],
                                           "type": "string"
                                         },
@@ -156709,11 +157176,19 @@
                           "media": {
                             "description": "Up to twenty photos, videos and GIFs in any mix, in order (ADR-157, ADR-1070)",
                             "items": {
-                              "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4; a GIF is like a video, a silent MP4 to loop. URLs are short-lived.",
+                              "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4; a GIF is like a video, a silent MP4 to loop; audio_url is an AAC (M4A) track; file_url opens a PDF under file_name. URLs are short-lived.",
                               "properties": {
                                 "alt_text": {
                                   "nullable": true,
                                   "type": "string"
+                                },
+                                "audio_url": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "byte_size": {
+                                  "nullable": true,
+                                  "type": "integer"
                                 },
                                 "duration_ms": {
                                   "nullable": true,
@@ -156727,6 +157202,15 @@
                                   "nullable": true,
                                   "type": "string"
                                 },
+                                "file_name": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "file_url": {
+                                  "description": "A PDF: opens it in the browser under file_name",
+                                  "nullable": true,
+                                  "type": "string"
+                                },
                                 "full_url": {
                                   "nullable": true,
                                   "type": "string"
@@ -156736,14 +157220,16 @@
                                   "type": "integer"
                                 },
                                 "id": {
-                                  "format": "uuid",
+                                  "description": "The upload's id, or `giphy:<id>` for a GIF from GIPHY",
                                   "type": "string"
                                 },
                                 "kind": {
                                   "enum": [
                                     "image",
                                     "video",
-                                    "gif"
+                                    "gif",
+                                    "audio",
+                                    "file"
                                   ],
                                   "type": "string"
                                 },
@@ -167602,11 +168088,19 @@
                         "media": {
                           "description": "Up to twenty photos, videos and GIFs in any mix, in order (ADR-157, ADR-1070)",
                           "items": {
-                            "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4; a GIF is like a video, a silent MP4 to loop. URLs are short-lived.",
+                            "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4; a GIF is like a video, a silent MP4 to loop; audio_url is an AAC (M4A) track; file_url opens a PDF under file_name. URLs are short-lived.",
                             "properties": {
                               "alt_text": {
                                 "nullable": true,
                                 "type": "string"
+                              },
+                              "audio_url": {
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "byte_size": {
+                                "nullable": true,
+                                "type": "integer"
                               },
                               "duration_ms": {
                                 "nullable": true,
@@ -167620,6 +168114,15 @@
                                 "nullable": true,
                                 "type": "string"
                               },
+                              "file_name": {
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "file_url": {
+                                "description": "A PDF: opens it in the browser under file_name",
+                                "nullable": true,
+                                "type": "string"
+                              },
                               "full_url": {
                                 "nullable": true,
                                 "type": "string"
@@ -167629,14 +168132,16 @@
                                 "type": "integer"
                               },
                               "id": {
-                                "format": "uuid",
+                                "description": "The upload's id, or `giphy:<id>` for a GIF from GIPHY",
                                 "type": "string"
                               },
                               "kind": {
                                 "enum": [
                                   "image",
                                   "video",
-                                  "gif"
+                                  "gif",
+                                  "audio",
+                                  "file"
                                 ],
                                 "type": "string"
                               },
@@ -176787,11 +177292,19 @@
                         "media": {
                           "description": "Up to twenty photos, videos and GIFs in any mix, in order (ADR-157, ADR-1070)",
                           "items": {
-                            "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4; a GIF is like a video, a silent MP4 to loop. URLs are short-lived.",
+                            "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4; a GIF is like a video, a silent MP4 to loop; audio_url is an AAC (M4A) track; file_url opens a PDF under file_name. URLs are short-lived.",
                             "properties": {
                               "alt_text": {
                                 "nullable": true,
                                 "type": "string"
+                              },
+                              "audio_url": {
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "byte_size": {
+                                "nullable": true,
+                                "type": "integer"
                               },
                               "duration_ms": {
                                 "nullable": true,
@@ -176805,6 +177318,15 @@
                                 "nullable": true,
                                 "type": "string"
                               },
+                              "file_name": {
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "file_url": {
+                                "description": "A PDF: opens it in the browser under file_name",
+                                "nullable": true,
+                                "type": "string"
+                              },
                               "full_url": {
                                 "nullable": true,
                                 "type": "string"
@@ -176814,14 +177336,16 @@
                                 "type": "integer"
                               },
                               "id": {
-                                "format": "uuid",
+                                "description": "The upload's id, or `giphy:<id>` for a GIF from GIPHY",
                                 "type": "string"
                               },
                               "kind": {
                                 "enum": [
                                   "image",
                                   "video",
-                                  "gif"
+                                  "gif",
+                                  "audio",
+                                  "file"
                                 ],
                                 "type": "string"
                               },
@@ -178035,11 +178559,19 @@
                         "media": {
                           "description": "Up to twenty photos, videos and GIFs in any mix, in order (ADR-157, ADR-1070)",
                           "items": {
-                            "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4; a GIF is like a video, a silent MP4 to loop. URLs are short-lived.",
+                            "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4; a GIF is like a video, a silent MP4 to loop; audio_url is an AAC (M4A) track; file_url opens a PDF under file_name. URLs are short-lived.",
                             "properties": {
                               "alt_text": {
                                 "nullable": true,
                                 "type": "string"
+                              },
+                              "audio_url": {
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "byte_size": {
+                                "nullable": true,
+                                "type": "integer"
                               },
                               "duration_ms": {
                                 "nullable": true,
@@ -178053,6 +178585,15 @@
                                 "nullable": true,
                                 "type": "string"
                               },
+                              "file_name": {
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "file_url": {
+                                "description": "A PDF: opens it in the browser under file_name",
+                                "nullable": true,
+                                "type": "string"
+                              },
                               "full_url": {
                                 "nullable": true,
                                 "type": "string"
@@ -178062,14 +178603,16 @@
                                 "type": "integer"
                               },
                               "id": {
-                                "format": "uuid",
+                                "description": "The upload's id, or `giphy:<id>` for a GIF from GIPHY",
                                 "type": "string"
                               },
                               "kind": {
                                 "enum": [
                                   "image",
                                   "video",
-                                  "gif"
+                                  "gif",
+                                  "audio",
+                                  "file"
                                 ],
                                 "type": "string"
                               },
@@ -179623,11 +180166,19 @@
                         "media": {
                           "description": "Up to twenty photos, videos and GIFs in any mix, in order (ADR-157, ADR-1070)",
                           "items": {
-                            "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4; a GIF is like a video, a silent MP4 to loop. URLs are short-lived.",
+                            "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4; a GIF is like a video, a silent MP4 to loop; audio_url is an AAC (M4A) track; file_url opens a PDF under file_name. URLs are short-lived.",
                             "properties": {
                               "alt_text": {
                                 "nullable": true,
                                 "type": "string"
+                              },
+                              "audio_url": {
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "byte_size": {
+                                "nullable": true,
+                                "type": "integer"
                               },
                               "duration_ms": {
                                 "nullable": true,
@@ -179641,6 +180192,15 @@
                                 "nullable": true,
                                 "type": "string"
                               },
+                              "file_name": {
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "file_url": {
+                                "description": "A PDF: opens it in the browser under file_name",
+                                "nullable": true,
+                                "type": "string"
+                              },
                               "full_url": {
                                 "nullable": true,
                                 "type": "string"
@@ -179650,14 +180210,16 @@
                                 "type": "integer"
                               },
                               "id": {
-                                "format": "uuid",
+                                "description": "The upload's id, or `giphy:<id>` for a GIF from GIPHY",
                                 "type": "string"
                               },
                               "kind": {
                                 "enum": [
                                   "image",
                                   "video",
-                                  "gif"
+                                  "gif",
+                                  "audio",
+                                  "file"
                                 ],
                                 "type": "string"
                               },
@@ -180791,11 +181353,19 @@
                         "media": {
                           "description": "Up to twenty photos, videos and GIFs in any mix, in order (ADR-157, ADR-1070)",
                           "items": {
-                            "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4; a GIF is like a video, a silent MP4 to loop. URLs are short-lived.",
+                            "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4; a GIF is like a video, a silent MP4 to loop; audio_url is an AAC (M4A) track; file_url opens a PDF under file_name. URLs are short-lived.",
                             "properties": {
                               "alt_text": {
                                 "nullable": true,
                                 "type": "string"
+                              },
+                              "audio_url": {
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "byte_size": {
+                                "nullable": true,
+                                "type": "integer"
                               },
                               "duration_ms": {
                                 "nullable": true,
@@ -180809,6 +181379,15 @@
                                 "nullable": true,
                                 "type": "string"
                               },
+                              "file_name": {
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "file_url": {
+                                "description": "A PDF: opens it in the browser under file_name",
+                                "nullable": true,
+                                "type": "string"
+                              },
                               "full_url": {
                                 "nullable": true,
                                 "type": "string"
@@ -180818,14 +181397,16 @@
                                 "type": "integer"
                               },
                               "id": {
-                                "format": "uuid",
+                                "description": "The upload's id, or `giphy:<id>` for a GIF from GIPHY",
                                 "type": "string"
                               },
                               "kind": {
                                 "enum": [
                                   "image",
                                   "video",
-                                  "gif"
+                                  "gif",
+                                  "audio",
+                                  "file"
                                 ],
                                 "type": "string"
                               },
@@ -181959,11 +182540,19 @@
                         "media": {
                           "description": "Up to twenty photos, videos and GIFs in any mix, in order (ADR-157, ADR-1070)",
                           "items": {
-                            "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4; a GIF is like a video, a silent MP4 to loop. URLs are short-lived.",
+                            "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4; a GIF is like a video, a silent MP4 to loop; audio_url is an AAC (M4A) track; file_url opens a PDF under file_name. URLs are short-lived.",
                             "properties": {
                               "alt_text": {
                                 "nullable": true,
                                 "type": "string"
+                              },
+                              "audio_url": {
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "byte_size": {
+                                "nullable": true,
+                                "type": "integer"
                               },
                               "duration_ms": {
                                 "nullable": true,
@@ -181977,6 +182566,15 @@
                                 "nullable": true,
                                 "type": "string"
                               },
+                              "file_name": {
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "file_url": {
+                                "description": "A PDF: opens it in the browser under file_name",
+                                "nullable": true,
+                                "type": "string"
+                              },
                               "full_url": {
                                 "nullable": true,
                                 "type": "string"
@@ -181986,14 +182584,16 @@
                                 "type": "integer"
                               },
                               "id": {
-                                "format": "uuid",
+                                "description": "The upload's id, or `giphy:<id>` for a GIF from GIPHY",
                                 "type": "string"
                               },
                               "kind": {
                                 "enum": [
                                   "image",
                                   "video",
-                                  "gif"
+                                  "gif",
+                                  "audio",
+                                  "file"
                                 ],
                                 "type": "string"
                               },
@@ -193772,11 +194372,19 @@
                           "media": {
                             "description": "Up to twenty photos, videos and GIFs in any mix, in order (ADR-157, ADR-1070)",
                             "items": {
-                              "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4; a GIF is like a video, a silent MP4 to loop. URLs are short-lived.",
+                              "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4; a GIF is like a video, a silent MP4 to loop; audio_url is an AAC (M4A) track; file_url opens a PDF under file_name. URLs are short-lived.",
                               "properties": {
                                 "alt_text": {
                                   "nullable": true,
                                   "type": "string"
+                                },
+                                "audio_url": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "byte_size": {
+                                  "nullable": true,
+                                  "type": "integer"
                                 },
                                 "duration_ms": {
                                   "nullable": true,
@@ -193790,6 +194398,15 @@
                                   "nullable": true,
                                   "type": "string"
                                 },
+                                "file_name": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "file_url": {
+                                  "description": "A PDF: opens it in the browser under file_name",
+                                  "nullable": true,
+                                  "type": "string"
+                                },
                                 "full_url": {
                                   "nullable": true,
                                   "type": "string"
@@ -193799,14 +194416,16 @@
                                   "type": "integer"
                                 },
                                 "id": {
-                                  "format": "uuid",
+                                  "description": "The upload's id, or `giphy:<id>` for a GIF from GIPHY",
                                   "type": "string"
                                 },
                                 "kind": {
                                   "enum": [
                                     "image",
                                     "video",
-                                    "gif"
+                                    "gif",
+                                    "audio",
+                                    "file"
                                   ],
                                   "type": "string"
                                 },
@@ -194880,11 +195499,19 @@
                           "media": {
                             "description": "Up to twenty photos, videos and GIFs in any mix, in order (ADR-157, ADR-1070)",
                             "items": {
-                              "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4; a GIF is like a video, a silent MP4 to loop. URLs are short-lived.",
+                              "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4; a GIF is like a video, a silent MP4 to loop; audio_url is an AAC (M4A) track; file_url opens a PDF under file_name. URLs are short-lived.",
                               "properties": {
                                 "alt_text": {
                                   "nullable": true,
                                   "type": "string"
+                                },
+                                "audio_url": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "byte_size": {
+                                  "nullable": true,
+                                  "type": "integer"
                                 },
                                 "duration_ms": {
                                   "nullable": true,
@@ -194898,6 +195525,15 @@
                                   "nullable": true,
                                   "type": "string"
                                 },
+                                "file_name": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "file_url": {
+                                  "description": "A PDF: opens it in the browser under file_name",
+                                  "nullable": true,
+                                  "type": "string"
+                                },
                                 "full_url": {
                                   "nullable": true,
                                   "type": "string"
@@ -194907,14 +195543,16 @@
                                   "type": "integer"
                                 },
                                 "id": {
-                                  "format": "uuid",
+                                  "description": "The upload's id, or `giphy:<id>` for a GIF from GIPHY",
                                   "type": "string"
                                 },
                                 "kind": {
                                   "enum": [
                                     "image",
                                     "video",
-                                    "gif"
+                                    "gif",
+                                    "audio",
+                                    "file"
                                   ],
                                   "type": "string"
                                 },
@@ -202481,7 +203119,9 @@
                             "enum": [
                               "image",
                               "video",
-                              "gif"
+                              "gif",
+                              "audio",
+                              "file"
                             ],
                             "type": "string"
                           },
@@ -202499,6 +203139,8 @@
                           },
                           "purpose": {
                             "enum": [
+                              "post_audio",
+                              "post_file",
                               "post_gif",
                               "post_photo",
                               "post_video"
@@ -202607,8 +203249,18 @@
                     "type": "integer"
                   },
                   "content_type": {
-                    "description": "Photos and videos go as picked; the server strips their metadata (EXIF, GPS) and re-encodes them.",
+                    "description": "Photos, videos, GIFs and audio go as picked; the server strips their metadata (EXIF, GPS) and re-encodes them. A PDF is kept as it is.",
                     "enum": [
+                      "audio/aac",
+                      "audio/mp4",
+                      "audio/mpeg",
+                      "audio/ogg",
+                      "audio/wav",
+                      "audio/webm",
+                      "audio/x-m4a",
+                      "audio/x-wav",
+                      "application/pdf",
+                      "image/gif",
                       "image/heic",
                       "image/heif",
                       "image/jpeg",
@@ -202616,13 +203268,19 @@
                       "image/webp",
                       "video/mp4",
                       "video/quicktime",
-                      "video/webm",
-                      "image/gif"
+                      "video/webm"
                     ],
+                    "type": "string"
+                  },
+                  "file_name": {
+                    "description": "A file's own name (post_file); shown and saved as at most 120 characters ending in .pdf",
+                    "maxLength": 255,
                     "type": "string"
                   },
                   "purpose": {
                     "enum": [
+                      "post_audio",
+                      "post_file",
                       "post_gif",
                       "post_photo",
                       "post_video"
@@ -202757,6 +203415,14 @@
                           "nullable": true,
                           "type": "string"
                         },
+                        "audio_url": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "byte_size": {
+                          "nullable": true,
+                          "type": "integer"
+                        },
                         "content_type": {
                           "type": "string"
                         },
@@ -202765,6 +203431,14 @@
                           "type": "integer"
                         },
                         "feed_url": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "file_name": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "file_url": {
                           "nullable": true,
                           "type": "string"
                         },
@@ -202784,7 +203458,9 @@
                           "enum": [
                             "image",
                             "video",
-                            "gif"
+                            "gif",
+                            "audio",
+                            "file"
                           ],
                           "type": "string"
                         },
@@ -202801,6 +203477,8 @@
                             "floor_plan",
                             "machine_photo",
                             "meal_photo",
+                            "post_audio",
+                            "post_file",
                             "post_gif",
                             "post_photo",
                             "post_video",
@@ -202923,6 +203601,14 @@
                           "nullable": true,
                           "type": "string"
                         },
+                        "audio_url": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "byte_size": {
+                          "nullable": true,
+                          "type": "integer"
+                        },
                         "content_type": {
                           "type": "string"
                         },
@@ -202931,6 +203617,14 @@
                           "type": "integer"
                         },
                         "feed_url": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "file_name": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "file_url": {
                           "nullable": true,
                           "type": "string"
                         },
@@ -202950,7 +203644,9 @@
                           "enum": [
                             "image",
                             "video",
-                            "gif"
+                            "gif",
+                            "audio",
+                            "file"
                           ],
                           "type": "string"
                         },
@@ -202967,6 +203663,8 @@
                             "floor_plan",
                             "machine_photo",
                             "meal_photo",
+                            "post_audio",
+                            "post_file",
                             "post_gif",
                             "post_photo",
                             "post_video",
@@ -203135,6 +203833,14 @@
                           "nullable": true,
                           "type": "string"
                         },
+                        "audio_url": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "byte_size": {
+                          "nullable": true,
+                          "type": "integer"
+                        },
                         "content_type": {
                           "type": "string"
                         },
@@ -203143,6 +203849,14 @@
                           "type": "integer"
                         },
                         "feed_url": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "file_name": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "file_url": {
                           "nullable": true,
                           "type": "string"
                         },
@@ -203162,7 +203876,9 @@
                           "enum": [
                             "image",
                             "video",
-                            "gif"
+                            "gif",
+                            "audio",
+                            "file"
                           ],
                           "type": "string"
                         },
@@ -203179,6 +203895,8 @@
                             "floor_plan",
                             "machine_photo",
                             "meal_photo",
+                            "post_audio",
+                            "post_file",
                             "post_gif",
                             "post_photo",
                             "post_video",
@@ -262364,11 +263082,19 @@
                               },
                               "media": {
                                 "items": {
-                                  "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4; a GIF is like a video, a silent MP4 to loop. URLs are short-lived.",
+                                  "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4; a GIF is like a video, a silent MP4 to loop; audio_url is an AAC (M4A) track; file_url opens a PDF under file_name. URLs are short-lived.",
                                   "properties": {
                                     "alt_text": {
                                       "nullable": true,
                                       "type": "string"
+                                    },
+                                    "audio_url": {
+                                      "nullable": true,
+                                      "type": "string"
+                                    },
+                                    "byte_size": {
+                                      "nullable": true,
+                                      "type": "integer"
                                     },
                                     "duration_ms": {
                                       "nullable": true,
@@ -262382,6 +263108,15 @@
                                       "nullable": true,
                                       "type": "string"
                                     },
+                                    "file_name": {
+                                      "nullable": true,
+                                      "type": "string"
+                                    },
+                                    "file_url": {
+                                      "description": "A PDF: opens it in the browser under file_name",
+                                      "nullable": true,
+                                      "type": "string"
+                                    },
                                     "full_url": {
                                       "nullable": true,
                                       "type": "string"
@@ -262391,14 +263126,16 @@
                                       "type": "integer"
                                     },
                                     "id": {
-                                      "format": "uuid",
+                                      "description": "The upload's id, or `giphy:<id>` for a GIF from GIPHY",
                                       "type": "string"
                                     },
                                     "kind": {
                                       "enum": [
                                         "image",
                                         "video",
-                                        "gif"
+                                        "gif",
+                                        "audio",
+                                        "file"
                                       ],
                                       "type": "string"
                                     },
@@ -316512,6 +317249,14 @@
                           "nullable": true,
                           "type": "string"
                         },
+                        "audio_url": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "byte_size": {
+                          "nullable": true,
+                          "type": "integer"
+                        },
                         "content_type": {
                           "type": "string"
                         },
@@ -316520,6 +317265,14 @@
                           "type": "integer"
                         },
                         "feed_url": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "file_name": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "file_url": {
                           "nullable": true,
                           "type": "string"
                         },
@@ -316539,7 +317292,9 @@
                           "enum": [
                             "image",
                             "video",
-                            "gif"
+                            "gif",
+                            "audio",
+                            "file"
                           ],
                           "type": "string"
                         },
@@ -316556,6 +317311,8 @@
                             "floor_plan",
                             "machine_photo",
                             "meal_photo",
+                            "post_audio",
+                            "post_file",
                             "post_gif",
                             "post_photo",
                             "post_video",
@@ -325134,6 +325891,14 @@
                               "nullable": true,
                               "type": "string"
                             },
+                            "audio_url": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "byte_size": {
+                              "nullable": true,
+                              "type": "integer"
+                            },
                             "content_type": {
                               "type": "string"
                             },
@@ -325142,6 +325907,14 @@
                               "type": "integer"
                             },
                             "feed_url": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "file_name": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "file_url": {
                               "nullable": true,
                               "type": "string"
                             },
@@ -325161,7 +325934,9 @@
                               "enum": [
                                 "image",
                                 "video",
-                                "gif"
+                                "gif",
+                                "audio",
+                                "file"
                               ],
                               "type": "string"
                             },
@@ -325178,6 +325953,8 @@
                                 "floor_plan",
                                 "machine_photo",
                                 "meal_photo",
+                                "post_audio",
+                                "post_file",
                                 "post_gif",
                                 "post_photo",
                                 "post_video",
@@ -325332,6 +326109,14 @@
                                 "nullable": true,
                                 "type": "string"
                               },
+                              "audio_url": {
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "byte_size": {
+                                "nullable": true,
+                                "type": "integer"
+                              },
                               "content_type": {
                                 "type": "string"
                               },
@@ -325340,6 +326125,14 @@
                                 "type": "integer"
                               },
                               "feed_url": {
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "file_name": {
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "file_url": {
                                 "nullable": true,
                                 "type": "string"
                               },
@@ -325359,7 +326152,9 @@
                                 "enum": [
                                   "image",
                                   "video",
-                                  "gif"
+                                  "gif",
+                                  "audio",
+                                  "file"
                                 ],
                                 "type": "string"
                               },
@@ -325376,6 +326171,8 @@
                                   "floor_plan",
                                   "machine_photo",
                                   "meal_photo",
+                                  "post_audio",
+                                  "post_file",
                                   "post_gif",
                                   "post_photo",
                                   "post_video",
@@ -325804,6 +326601,14 @@
                               "nullable": true,
                               "type": "string"
                             },
+                            "audio_url": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "byte_size": {
+                              "nullable": true,
+                              "type": "integer"
+                            },
                             "content_type": {
                               "type": "string"
                             },
@@ -325812,6 +326617,14 @@
                               "type": "integer"
                             },
                             "feed_url": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "file_name": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "file_url": {
                               "nullable": true,
                               "type": "string"
                             },
@@ -325831,7 +326644,9 @@
                               "enum": [
                                 "image",
                                 "video",
-                                "gif"
+                                "gif",
+                                "audio",
+                                "file"
                               ],
                               "type": "string"
                             },
@@ -325848,6 +326663,8 @@
                                 "floor_plan",
                                 "machine_photo",
                                 "meal_photo",
+                                "post_audio",
+                                "post_file",
                                 "post_gif",
                                 "post_photo",
                                 "post_video",
@@ -326002,6 +326819,14 @@
                                 "nullable": true,
                                 "type": "string"
                               },
+                              "audio_url": {
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "byte_size": {
+                                "nullable": true,
+                                "type": "integer"
+                              },
                               "content_type": {
                                 "type": "string"
                               },
@@ -326010,6 +326835,14 @@
                                 "type": "integer"
                               },
                               "feed_url": {
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "file_name": {
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "file_url": {
                                 "nullable": true,
                                 "type": "string"
                               },
@@ -326029,7 +326862,9 @@
                                 "enum": [
                                   "image",
                                   "video",
-                                  "gif"
+                                  "gif",
+                                  "audio",
+                                  "file"
                                 ],
                                 "type": "string"
                               },
@@ -326046,6 +326881,8 @@
                                   "floor_plan",
                                   "machine_photo",
                                   "meal_photo",
+                                  "post_audio",
+                                  "post_file",
                                   "post_gif",
                                   "post_photo",
                                   "post_video",
@@ -326310,6 +327147,14 @@
                           "nullable": true,
                           "type": "string"
                         },
+                        "audio_url": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "byte_size": {
+                          "nullable": true,
+                          "type": "integer"
+                        },
                         "content_type": {
                           "type": "string"
                         },
@@ -326318,6 +327163,14 @@
                           "type": "integer"
                         },
                         "feed_url": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "file_name": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "file_url": {
                           "nullable": true,
                           "type": "string"
                         },
@@ -326337,7 +327190,9 @@
                           "enum": [
                             "image",
                             "video",
-                            "gif"
+                            "gif",
+                            "audio",
+                            "file"
                           ],
                           "type": "string"
                         },
@@ -326354,6 +327209,8 @@
                             "floor_plan",
                             "machine_photo",
                             "meal_photo",
+                            "post_audio",
+                            "post_file",
                             "post_gif",
                             "post_photo",
                             "post_video",
@@ -326567,6 +327424,14 @@
                               "nullable": true,
                               "type": "string"
                             },
+                            "audio_url": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "byte_size": {
+                              "nullable": true,
+                              "type": "integer"
+                            },
                             "content_type": {
                               "type": "string"
                             },
@@ -326575,6 +327440,14 @@
                               "type": "integer"
                             },
                             "feed_url": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "file_name": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "file_url": {
                               "nullable": true,
                               "type": "string"
                             },
@@ -326594,7 +327467,9 @@
                               "enum": [
                                 "image",
                                 "video",
-                                "gif"
+                                "gif",
+                                "audio",
+                                "file"
                               ],
                               "type": "string"
                             },
@@ -326611,6 +327486,8 @@
                                 "floor_plan",
                                 "machine_photo",
                                 "meal_photo",
+                                "post_audio",
+                                "post_file",
                                 "post_gif",
                                 "post_photo",
                                 "post_video",
@@ -326765,6 +327642,14 @@
                                 "nullable": true,
                                 "type": "string"
                               },
+                              "audio_url": {
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "byte_size": {
+                                "nullable": true,
+                                "type": "integer"
+                              },
                               "content_type": {
                                 "type": "string"
                               },
@@ -326773,6 +327658,14 @@
                                 "type": "integer"
                               },
                               "feed_url": {
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "file_name": {
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "file_url": {
                                 "nullable": true,
                                 "type": "string"
                               },
@@ -326792,7 +327685,9 @@
                                 "enum": [
                                   "image",
                                   "video",
-                                  "gif"
+                                  "gif",
+                                  "audio",
+                                  "file"
                                 ],
                                 "type": "string"
                               },
@@ -326809,6 +327704,8 @@
                                   "floor_plan",
                                   "machine_photo",
                                   "meal_photo",
+                                  "post_audio",
+                                  "post_file",
                                   "post_gif",
                                   "post_photo",
                                   "post_video",
@@ -327190,6 +328087,14 @@
                               "nullable": true,
                               "type": "string"
                             },
+                            "audio_url": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "byte_size": {
+                              "nullable": true,
+                              "type": "integer"
+                            },
                             "content_type": {
                               "type": "string"
                             },
@@ -327198,6 +328103,14 @@
                               "type": "integer"
                             },
                             "feed_url": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "file_name": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "file_url": {
                               "nullable": true,
                               "type": "string"
                             },
@@ -327217,7 +328130,9 @@
                               "enum": [
                                 "image",
                                 "video",
-                                "gif"
+                                "gif",
+                                "audio",
+                                "file"
                               ],
                               "type": "string"
                             },
@@ -327234,6 +328149,8 @@
                                 "floor_plan",
                                 "machine_photo",
                                 "meal_photo",
+                                "post_audio",
+                                "post_file",
                                 "post_gif",
                                 "post_photo",
                                 "post_video",
@@ -327388,6 +328305,14 @@
                                 "nullable": true,
                                 "type": "string"
                               },
+                              "audio_url": {
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "byte_size": {
+                                "nullable": true,
+                                "type": "integer"
+                              },
                               "content_type": {
                                 "type": "string"
                               },
@@ -327396,6 +328321,14 @@
                                 "type": "integer"
                               },
                               "feed_url": {
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "file_name": {
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "file_url": {
                                 "nullable": true,
                                 "type": "string"
                               },
@@ -327415,7 +328348,9 @@
                                 "enum": [
                                   "image",
                                   "video",
-                                  "gif"
+                                  "gif",
+                                  "audio",
+                                  "file"
                                 ],
                                 "type": "string"
                               },
@@ -327432,6 +328367,8 @@
                                   "floor_plan",
                                   "machine_photo",
                                   "meal_photo",
+                                  "post_audio",
+                                  "post_file",
                                   "post_gif",
                                   "post_photo",
                                   "post_video",
@@ -382966,11 +383903,19 @@
                         "media": {
                           "description": "Up to twenty photos, videos and GIFs in any mix, in order (ADR-157, ADR-1070)",
                           "items": {
-                            "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4; a GIF is like a video, a silent MP4 to loop. URLs are short-lived.",
+                            "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4; a GIF is like a video, a silent MP4 to loop; audio_url is an AAC (M4A) track; file_url opens a PDF under file_name. URLs are short-lived.",
                             "properties": {
                               "alt_text": {
                                 "nullable": true,
                                 "type": "string"
+                              },
+                              "audio_url": {
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "byte_size": {
+                                "nullable": true,
+                                "type": "integer"
                               },
                               "duration_ms": {
                                 "nullable": true,
@@ -382984,6 +383929,15 @@
                                 "nullable": true,
                                 "type": "string"
                               },
+                              "file_name": {
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "file_url": {
+                                "description": "A PDF: opens it in the browser under file_name",
+                                "nullable": true,
+                                "type": "string"
+                              },
                               "full_url": {
                                 "nullable": true,
                                 "type": "string"
@@ -382993,14 +383947,16 @@
                                 "type": "integer"
                               },
                               "id": {
-                                "format": "uuid",
+                                "description": "The upload's id, or `giphy:<id>` for a GIF from GIPHY",
                                 "type": "string"
                               },
                               "kind": {
                                 "enum": [
                                   "image",
                                   "video",
-                                  "gif"
+                                  "gif",
+                                  "audio",
+                                  "file"
                                 ],
                                 "type": "string"
                               },
@@ -384590,11 +385546,19 @@
                         "media": {
                           "description": "Up to twenty photos, videos and GIFs in any mix, in order (ADR-157, ADR-1070)",
                           "items": {
-                            "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4; a GIF is like a video, a silent MP4 to loop. URLs are short-lived.",
+                            "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4; a GIF is like a video, a silent MP4 to loop; audio_url is an AAC (M4A) track; file_url opens a PDF under file_name. URLs are short-lived.",
                             "properties": {
                               "alt_text": {
                                 "nullable": true,
                                 "type": "string"
+                              },
+                              "audio_url": {
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "byte_size": {
+                                "nullable": true,
+                                "type": "integer"
                               },
                               "duration_ms": {
                                 "nullable": true,
@@ -384608,6 +385572,15 @@
                                 "nullable": true,
                                 "type": "string"
                               },
+                              "file_name": {
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "file_url": {
+                                "description": "A PDF: opens it in the browser under file_name",
+                                "nullable": true,
+                                "type": "string"
+                              },
                               "full_url": {
                                 "nullable": true,
                                 "type": "string"
@@ -384617,14 +385590,16 @@
                                 "type": "integer"
                               },
                               "id": {
-                                "format": "uuid",
+                                "description": "The upload's id, or `giphy:<id>` for a GIF from GIPHY",
                                 "type": "string"
                               },
                               "kind": {
                                 "enum": [
                                   "image",
                                   "video",
-                                  "gif"
+                                  "gif",
+                                  "audio",
+                                  "file"
                                 ],
                                 "type": "string"
                               },
@@ -385758,11 +386733,19 @@
                         "media": {
                           "description": "Up to twenty photos, videos and GIFs in any mix, in order (ADR-157, ADR-1070)",
                           "items": {
-                            "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4; a GIF is like a video, a silent MP4 to loop. URLs are short-lived.",
+                            "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4; a GIF is like a video, a silent MP4 to loop; audio_url is an AAC (M4A) track; file_url opens a PDF under file_name. URLs are short-lived.",
                             "properties": {
                               "alt_text": {
                                 "nullable": true,
                                 "type": "string"
+                              },
+                              "audio_url": {
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "byte_size": {
+                                "nullable": true,
+                                "type": "integer"
                               },
                               "duration_ms": {
                                 "nullable": true,
@@ -385776,6 +386759,15 @@
                                 "nullable": true,
                                 "type": "string"
                               },
+                              "file_name": {
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "file_url": {
+                                "description": "A PDF: opens it in the browser under file_name",
+                                "nullable": true,
+                                "type": "string"
+                              },
                               "full_url": {
                                 "nullable": true,
                                 "type": "string"
@@ -385785,14 +386777,16 @@
                                 "type": "integer"
                               },
                               "id": {
-                                "format": "uuid",
+                                "description": "The upload's id, or `giphy:<id>` for a GIF from GIPHY",
                                 "type": "string"
                               },
                               "kind": {
                                 "enum": [
                                   "image",
                                   "video",
-                                  "gif"
+                                  "gif",
+                                  "audio",
+                                  "file"
                                 ],
                                 "type": "string"
                               },
@@ -386926,11 +387920,19 @@
                         "media": {
                           "description": "Up to twenty photos, videos and GIFs in any mix, in order (ADR-157, ADR-1070)",
                           "items": {
-                            "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4; a GIF is like a video, a silent MP4 to loop. URLs are short-lived.",
+                            "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4; a GIF is like a video, a silent MP4 to loop; audio_url is an AAC (M4A) track; file_url opens a PDF under file_name. URLs are short-lived.",
                             "properties": {
                               "alt_text": {
                                 "nullable": true,
                                 "type": "string"
+                              },
+                              "audio_url": {
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "byte_size": {
+                                "nullable": true,
+                                "type": "integer"
                               },
                               "duration_ms": {
                                 "nullable": true,
@@ -386944,6 +387946,15 @@
                                 "nullable": true,
                                 "type": "string"
                               },
+                              "file_name": {
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "file_url": {
+                                "description": "A PDF: opens it in the browser under file_name",
+                                "nullable": true,
+                                "type": "string"
+                              },
                               "full_url": {
                                 "nullable": true,
                                 "type": "string"
@@ -386953,14 +387964,16 @@
                                 "type": "integer"
                               },
                               "id": {
-                                "format": "uuid",
+                                "description": "The upload's id, or `giphy:<id>` for a GIF from GIPHY",
                                 "type": "string"
                               },
                               "kind": {
                                 "enum": [
                                   "image",
                                   "video",
-                                  "gif"
+                                  "gif",
+                                  "audio",
+                                  "file"
                                 ],
                                 "type": "string"
                               },
@@ -416667,6 +417680,14 @@
                           "nullable": true,
                           "type": "string"
                         },
+                        "audio_url": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "byte_size": {
+                          "nullable": true,
+                          "type": "integer"
+                        },
                         "content_type": {
                           "type": "string"
                         },
@@ -416675,6 +417696,14 @@
                           "type": "integer"
                         },
                         "feed_url": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "file_name": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "file_url": {
                           "nullable": true,
                           "type": "string"
                         },
@@ -416694,7 +417723,9 @@
                           "enum": [
                             "image",
                             "video",
-                            "gif"
+                            "gif",
+                            "audio",
+                            "file"
                           ],
                           "type": "string"
                         },
@@ -416711,6 +417742,8 @@
                             "floor_plan",
                             "machine_photo",
                             "meal_photo",
+                            "post_audio",
+                            "post_file",
                             "post_gif",
                             "post_photo",
                             "post_video",
@@ -423989,6 +425022,14 @@
                           "nullable": true,
                           "type": "string"
                         },
+                        "audio_url": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "byte_size": {
+                          "nullable": true,
+                          "type": "integer"
+                        },
                         "content_type": {
                           "type": "string"
                         },
@@ -423997,6 +425038,14 @@
                           "type": "integer"
                         },
                         "feed_url": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "file_name": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "file_url": {
                           "nullable": true,
                           "type": "string"
                         },
@@ -424016,7 +425065,9 @@
                           "enum": [
                             "image",
                             "video",
-                            "gif"
+                            "gif",
+                            "audio",
+                            "file"
                           ],
                           "type": "string"
                         },
@@ -424033,6 +425084,8 @@
                             "floor_plan",
                             "machine_photo",
                             "meal_photo",
+                            "post_audio",
+                            "post_file",
                             "post_gif",
                             "post_photo",
                             "post_video",
@@ -424694,6 +425747,14 @@
                           "nullable": true,
                           "type": "string"
                         },
+                        "audio_url": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "byte_size": {
+                          "nullable": true,
+                          "type": "integer"
+                        },
                         "content_type": {
                           "type": "string"
                         },
@@ -424702,6 +425763,14 @@
                           "type": "integer"
                         },
                         "feed_url": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "file_name": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "file_url": {
                           "nullable": true,
                           "type": "string"
                         },
@@ -424721,7 +425790,9 @@
                           "enum": [
                             "image",
                             "video",
-                            "gif"
+                            "gif",
+                            "audio",
+                            "file"
                           ],
                           "type": "string"
                         },
@@ -424738,6 +425809,8 @@
                             "floor_plan",
                             "machine_photo",
                             "meal_photo",
+                            "post_audio",
+                            "post_file",
                             "post_gif",
                             "post_photo",
                             "post_video",
@@ -436492,6 +437565,14 @@
                           "nullable": true,
                           "type": "string"
                         },
+                        "audio_url": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "byte_size": {
+                          "nullable": true,
+                          "type": "integer"
+                        },
                         "content_type": {
                           "type": "string"
                         },
@@ -436500,6 +437581,14 @@
                           "type": "integer"
                         },
                         "feed_url": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "file_name": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "file_url": {
                           "nullable": true,
                           "type": "string"
                         },
@@ -436519,7 +437608,9 @@
                           "enum": [
                             "image",
                             "video",
-                            "gif"
+                            "gif",
+                            "audio",
+                            "file"
                           ],
                           "type": "string"
                         },
@@ -436536,6 +437627,8 @@
                             "floor_plan",
                             "machine_photo",
                             "meal_photo",
+                            "post_audio",
+                            "post_file",
                             "post_gif",
                             "post_photo",
                             "post_video",
@@ -439574,11 +440667,19 @@
                         "media": {
                           "description": "Up to twenty photos, videos and GIFs in any mix, in order (ADR-157, ADR-1070)",
                           "items": {
-                            "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4; a GIF is like a video, a silent MP4 to loop. URLs are short-lived.",
+                            "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4; a GIF is like a video, a silent MP4 to loop; audio_url is an AAC (M4A) track; file_url opens a PDF under file_name. URLs are short-lived.",
                             "properties": {
                               "alt_text": {
                                 "nullable": true,
                                 "type": "string"
+                              },
+                              "audio_url": {
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "byte_size": {
+                                "nullable": true,
+                                "type": "integer"
                               },
                               "duration_ms": {
                                 "nullable": true,
@@ -439592,6 +440693,15 @@
                                 "nullable": true,
                                 "type": "string"
                               },
+                              "file_name": {
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "file_url": {
+                                "description": "A PDF: opens it in the browser under file_name",
+                                "nullable": true,
+                                "type": "string"
+                              },
                               "full_url": {
                                 "nullable": true,
                                 "type": "string"
@@ -439601,14 +440711,16 @@
                                 "type": "integer"
                               },
                               "id": {
-                                "format": "uuid",
+                                "description": "The upload's id, or `giphy:<id>` for a GIF from GIPHY",
                                 "type": "string"
                               },
                               "kind": {
                                 "enum": [
                                   "image",
                                   "video",
-                                  "gif"
+                                  "gif",
+                                  "audio",
+                                  "file"
                                 ],
                                 "type": "string"
                               },
@@ -442443,6 +443555,14 @@
                           "nullable": true,
                           "type": "string"
                         },
+                        "audio_url": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "byte_size": {
+                          "nullable": true,
+                          "type": "integer"
+                        },
                         "content_type": {
                           "type": "string"
                         },
@@ -442451,6 +443571,14 @@
                           "type": "integer"
                         },
                         "feed_url": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "file_name": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "file_url": {
                           "nullable": true,
                           "type": "string"
                         },
@@ -442470,7 +443598,9 @@
                           "enum": [
                             "image",
                             "video",
-                            "gif"
+                            "gif",
+                            "audio",
+                            "file"
                           ],
                           "type": "string"
                         },
@@ -442487,6 +443617,8 @@
                             "floor_plan",
                             "machine_photo",
                             "meal_photo",
+                            "post_audio",
+                            "post_file",
                             "post_gif",
                             "post_photo",
                             "post_video",
@@ -469472,11 +470604,19 @@
                           "media": {
                             "description": "Up to twenty photos, videos and GIFs in any mix, in order (ADR-157, ADR-1070)",
                             "items": {
-                              "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4; a GIF is like a video, a silent MP4 to loop. URLs are short-lived.",
+                              "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4; a GIF is like a video, a silent MP4 to loop; audio_url is an AAC (M4A) track; file_url opens a PDF under file_name. URLs are short-lived.",
                               "properties": {
                                 "alt_text": {
                                   "nullable": true,
                                   "type": "string"
+                                },
+                                "audio_url": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "byte_size": {
+                                  "nullable": true,
+                                  "type": "integer"
                                 },
                                 "duration_ms": {
                                   "nullable": true,
@@ -469490,6 +470630,15 @@
                                   "nullable": true,
                                   "type": "string"
                                 },
+                                "file_name": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "file_url": {
+                                  "description": "A PDF: opens it in the browser under file_name",
+                                  "nullable": true,
+                                  "type": "string"
+                                },
                                 "full_url": {
                                   "nullable": true,
                                   "type": "string"
@@ -469499,14 +470648,16 @@
                                   "type": "integer"
                                 },
                                 "id": {
-                                  "format": "uuid",
+                                  "description": "The upload's id, or `giphy:<id>` for a GIF from GIPHY",
                                   "type": "string"
                                 },
                                 "kind": {
                                   "enum": [
                                     "image",
                                     "video",
-                                    "gif"
+                                    "gif",
+                                    "audio",
+                                    "file"
                                   ],
                                   "type": "string"
                                 },
@@ -470650,11 +471801,19 @@
                           "media": {
                             "description": "Up to twenty photos, videos and GIFs in any mix, in order (ADR-157, ADR-1070)",
                             "items": {
-                              "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4; a GIF is like a video, a silent MP4 to loop. URLs are short-lived.",
+                              "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4; a GIF is like a video, a silent MP4 to loop; audio_url is an AAC (M4A) track; file_url opens a PDF under file_name. URLs are short-lived.",
                               "properties": {
                                 "alt_text": {
                                   "nullable": true,
                                   "type": "string"
+                                },
+                                "audio_url": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "byte_size": {
+                                  "nullable": true,
+                                  "type": "integer"
                                 },
                                 "duration_ms": {
                                   "nullable": true,
@@ -470668,6 +471827,15 @@
                                   "nullable": true,
                                   "type": "string"
                                 },
+                                "file_name": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "file_url": {
+                                  "description": "A PDF: opens it in the browser under file_name",
+                                  "nullable": true,
+                                  "type": "string"
+                                },
                                 "full_url": {
                                   "nullable": true,
                                   "type": "string"
@@ -470677,14 +471845,16 @@
                                   "type": "integer"
                                 },
                                 "id": {
-                                  "format": "uuid",
+                                  "description": "The upload's id, or `giphy:<id>` for a GIF from GIPHY",
                                   "type": "string"
                                 },
                                 "kind": {
                                   "enum": [
                                     "image",
                                     "video",
-                                    "gif"
+                                    "gif",
+                                    "audio",
+                                    "file"
                                   ],
                                   "type": "string"
                                 },
@@ -484729,11 +485899,19 @@
                         "media": {
                           "description": "Up to twenty photos, videos and GIFs in any mix, in order (ADR-157, ADR-1070)",
                           "items": {
-                            "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4; a GIF is like a video, a silent MP4 to loop. URLs are short-lived.",
+                            "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4; a GIF is like a video, a silent MP4 to loop; audio_url is an AAC (M4A) track; file_url opens a PDF under file_name. URLs are short-lived.",
                             "properties": {
                               "alt_text": {
                                 "nullable": true,
                                 "type": "string"
+                              },
+                              "audio_url": {
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "byte_size": {
+                                "nullable": true,
+                                "type": "integer"
                               },
                               "duration_ms": {
                                 "nullable": true,
@@ -484747,6 +485925,15 @@
                                 "nullable": true,
                                 "type": "string"
                               },
+                              "file_name": {
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "file_url": {
+                                "description": "A PDF: opens it in the browser under file_name",
+                                "nullable": true,
+                                "type": "string"
+                              },
                               "full_url": {
                                 "nullable": true,
                                 "type": "string"
@@ -484756,14 +485943,16 @@
                                 "type": "integer"
                               },
                               "id": {
-                                "format": "uuid",
+                                "description": "The upload's id, or `giphy:<id>` for a GIF from GIPHY",
                                 "type": "string"
                               },
                               "kind": {
                                 "enum": [
                                   "image",
                                   "video",
-                                  "gif"
+                                  "gif",
+                                  "audio",
+                                  "file"
                                 ],
                                 "type": "string"
                               },
@@ -485914,11 +487103,19 @@
                         "media": {
                           "description": "Up to twenty photos, videos and GIFs in any mix, in order (ADR-157, ADR-1070)",
                           "items": {
-                            "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4; a GIF is like a video, a silent MP4 to loop. URLs are short-lived.",
+                            "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4; a GIF is like a video, a silent MP4 to loop; audio_url is an AAC (M4A) track; file_url opens a PDF under file_name. URLs are short-lived.",
                             "properties": {
                               "alt_text": {
                                 "nullable": true,
                                 "type": "string"
+                              },
+                              "audio_url": {
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "byte_size": {
+                                "nullable": true,
+                                "type": "integer"
                               },
                               "duration_ms": {
                                 "nullable": true,
@@ -485932,6 +487129,15 @@
                                 "nullable": true,
                                 "type": "string"
                               },
+                              "file_name": {
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "file_url": {
+                                "description": "A PDF: opens it in the browser under file_name",
+                                "nullable": true,
+                                "type": "string"
+                              },
                               "full_url": {
                                 "nullable": true,
                                 "type": "string"
@@ -485941,14 +487147,16 @@
                                 "type": "integer"
                               },
                               "id": {
-                                "format": "uuid",
+                                "description": "The upload's id, or `giphy:<id>` for a GIF from GIPHY",
                                 "type": "string"
                               },
                               "kind": {
                                 "enum": [
                                   "image",
                                   "video",
-                                  "gif"
+                                  "gif",
+                                  "audio",
+                                  "file"
                                 ],
                                 "type": "string"
                               },
@@ -487500,11 +488708,19 @@
                         "media": {
                           "description": "Up to twenty photos, videos and GIFs in any mix, in order (ADR-157, ADR-1070)",
                           "items": {
-                            "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4; a GIF is like a video, a silent MP4 to loop. URLs are short-lived.",
+                            "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4; a GIF is like a video, a silent MP4 to loop; audio_url is an AAC (M4A) track; file_url opens a PDF under file_name. URLs are short-lived.",
                             "properties": {
                               "alt_text": {
                                 "nullable": true,
                                 "type": "string"
+                              },
+                              "audio_url": {
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "byte_size": {
+                                "nullable": true,
+                                "type": "integer"
                               },
                               "duration_ms": {
                                 "nullable": true,
@@ -487518,6 +488734,15 @@
                                 "nullable": true,
                                 "type": "string"
                               },
+                              "file_name": {
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "file_url": {
+                                "description": "A PDF: opens it in the browser under file_name",
+                                "nullable": true,
+                                "type": "string"
+                              },
                               "full_url": {
                                 "nullable": true,
                                 "type": "string"
@@ -487527,14 +488752,16 @@
                                 "type": "integer"
                               },
                               "id": {
-                                "format": "uuid",
+                                "description": "The upload's id, or `giphy:<id>` for a GIF from GIPHY",
                                 "type": "string"
                               },
                               "kind": {
                                 "enum": [
                                   "image",
                                   "video",
-                                  "gif"
+                                  "gif",
+                                  "audio",
+                                  "file"
                                 ],
                                 "type": "string"
                               },

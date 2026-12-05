@@ -467,6 +467,63 @@ test.describe("photos and video in posts", () => {
     await expect.poll(() => searches).toContain("/v1/gifs");
   });
 
+  test("audio and PDFs sit below the carousel; compose uploads a PDF under its own name (ADR-1070)", async ({ page }) => {
+    const audio = { id: "a1", kind: "audio", status: "ready", duration_ms: 75_000, audio_url: "http://127.0.0.1/__media/a1/audio.m4a" };
+    const pdf = { id: "f1", kind: "file", status: "ready", file_name: "Hyrox plan.pdf", byte_size: 2_516_582, file_url: "http://127.0.0.1/__media/f1/original.pdf" };
+    const calls = await stub(page, () => [post("post-mix", { body: "Coach notes", media: [photo("p1"), audio, pdf] })]);
+    await page.route("**/api/me/media/capabilities", (route) =>
+      route.fulfill(
+        json({
+          max_items: 20,
+          kinds: [
+            { kind: "image", purpose: "post_photo", content_types: ["image/jpeg", "image/png"], max_bytes: 26214400, max_count: 20, max_seconds: null },
+            { kind: "audio", purpose: "post_audio", content_types: ["audio/mpeg", "audio/mp4", "audio/webm"], max_bytes: 115343360, max_count: 20, max_seconds: 600 },
+            { kind: "file", purpose: "post_file", content_types: ["application/pdf"], max_bytes: 26214400, max_count: 20, max_seconds: null },
+          ],
+          gif_search: null,
+        }),
+      ),
+    );
+    const requested: Array<Record<string, unknown>> = [];
+    await page.route("**/api/me/media/uploads", (route) => {
+      requested.push(route.request().postDataJSON());
+      return route.fulfill(json({ media_id: "f2", upload_url: "http://127.0.0.1/__upload/f2", required_headers: {}, expires_in: 900, max_bytes: 26214400 }));
+    });
+    await page.route("**/__upload/**", (route) => route.fulfill({ status: 200, body: "" }));
+    await page.route("**/api/me/media/f2/complete", (route) =>
+      route.fulfill(json({ media: { id: "f2", purpose: "post_file", kind: "file", status: "ready", content_type: "application/pdf", file_name: "Hyrox plan.pdf" } })),
+    );
+    await page.route("**/api/me/community/posts", (route) => {
+      calls.posts.push(route.request().postDataJSON());
+      return route.fulfill(json({ post: post("post-pdf") }, 201));
+    });
+
+    await page.goto("/clubs/club-1");
+    const card = page.getByRole("article").filter({ hasText: "Coach notes" });
+    // One photo in the frame, no carousel; audio and the PDF listed below it.
+    await expect(card.getByTestId("media-carousel")).toHaveCount(0);
+    const list = card.getByRole("list", { name: "Audio and files" });
+    await expect(list.getByTestId("post-audio")).toContainText("1:15");
+    await expect(list.getByRole("button", { name: /^Play · Audio by/ })).toBeVisible();
+    const file = list.getByRole("link", { name: "Open Hyrox plan.pdf" });
+    await expect(file).toHaveAttribute("href", pdf.file_url);
+    await expect(file).toHaveAttribute("target", "_blank");
+    await expect(file).toContainText("2.4 MB");
+
+    await page.getByRole("button", { name: "New post" }).click();
+    const compose = page.getByRole("dialog", { name: "New post" });
+    await expect(compose.getByText(/audio and PDFs, up to 20 together/)).toBeVisible();
+    await compose.getByTestId("media-input").setInputFiles({ name: "Hyrox plan.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.7\n%%EOF\n") });
+    const tile = compose.getByTestId("media-tile");
+    await expect(tile).toHaveAttribute("data-phase", "ready");
+    await expect(tile).toContainText("Hyrox plan.pdf");
+    expect(requested[0]).toMatchObject({ purpose: "post_file", content_type: "application/pdf", file_name: "Hyrox plan.pdf" });
+    await compose.getByLabel("What's on your mind?").or(compose.locator("#compose-body")).first().fill("The plan");
+    await compose.getByRole("button", { name: "Publish" }).click();
+    await expect(compose).toBeHidden();
+    expect(calls.posts[0]).toMatchObject({ media_ids: ["f2"] });
+  });
+
   test("the subtle report flag opens the report sheet, from the card and from the viewer", async ({ page }) => {
     const calls = await stub(page, () => (calls.reports.length ? [] : [post("post-1", { media: [photo("p1")] })]));
     await page.goto("/clubs/club-1");
