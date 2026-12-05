@@ -5748,7 +5748,8 @@
     "apiErrorCode_mention_target_not_found": "למישהו שתייגת כבר אין חשבון. הסר את התיוג ונסה שוב.",
     "apiErrorCode_mention_special_not_allowed": "אי אפשר להשתמש כאן בתיוג הקבוצתי הזה. הסר אותו ונסה שוב.",
     "apiErrorCode_mention_all_not_allowed": "כאן רק הצוות יכול לתייג את כולם.",
-    "apiErrorCode_mention_all_daily_limit": "תייגת את כולם מספיק פעמים היום. נסה שוב מחר."
+    "apiErrorCode_mention_all_daily_limit": "תייגת את כולם מספיק פעמים היום. נסה שוב מחר.",
+    "quoteOfTheDayTag": "ציטוט היום"
   },
   "PrSharing": {
     "gymLabel": "איפה קבעת את השיא הזה?",

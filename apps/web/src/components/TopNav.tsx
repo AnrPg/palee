@@ -320,7 +320,8 @@ export function TopNav() {
                 <span className="hidden sm:inline">{t("chat")}</span>
                 {unreadCount > 0 ? (
                   <span
-                    className="absolute -end-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[9px] font-bold"
+                    key={unreadCount}
+                    className="motion-pop absolute -end-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[9px] font-bold"
                     style={{ background: "var(--primary)", color: "var(--primary-contrast)" }}
                   >
                     {unreadCount > 99 ? "99+" : unreadCount}

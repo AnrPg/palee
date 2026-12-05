@@ -5748,7 +5748,8 @@
     "apiErrorCode_mention_target_not_found": "Someone you tagged no longer has an account. Remove the tag and try again.",
     "apiErrorCode_mention_special_not_allowed": "This group tag can't be used here. Remove it and try again.",
     "apiErrorCode_mention_all_not_allowed": "Only the staff can tag everyone here.",
-    "apiErrorCode_mention_all_daily_limit": "You've tagged everyone enough times today. Try again tomorrow."
+    "apiErrorCode_mention_all_daily_limit": "You've tagged everyone enough times today. Try again tomorrow.",
+    "quoteOfTheDayTag": "Quote of the day"
   },
   "PrSharing": {
     "gymLabel": "Where did you set this PR?",

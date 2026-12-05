@@ -5748,7 +5748,8 @@
     "apiErrorCode_mention_target_not_found": "Una persona che hai taggato non ha più un account. Togli il tag e riprova.",
     "apiErrorCode_mention_special_not_allowed": "Questo tag di gruppo non si può usare qui. Toglilo e riprova.",
     "apiErrorCode_mention_all_not_allowed": "Qui solo lo staff può taggare tutti.",
-    "apiErrorCode_mention_all_daily_limit": "Oggi hai già taggato tutti abbastanza volte. Riprova domani."
+    "apiErrorCode_mention_all_daily_limit": "Oggi hai già taggato tutti abbastanza volte. Riprova domani.",
+    "quoteOfTheDayTag": "Citazione del giorno"
   },
   "PrSharing": {
     "gymLabel": "Dove hai stabilito questo PR?",

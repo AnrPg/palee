@@ -32,8 +32,11 @@ import { WidgetsGeofenceBridge } from "@/components/platform/WidgetsGeofenceBrid
 import { APP_THEMES, DEFAULT_THEME_SLUG, THEME_SLUGS, THEME_STORAGE_KEY, themeStylesheet } from "@/lib/theme";
 import { isAppLocale, localeDirection } from "@/i18n/locales";
 import "@fontsource-variable/commissioner";
+// The quote of the day's italic serif (ANR 2026-12-05); Greek and Cyrillic included.
+import "@fontsource-variable/literata/wght-italic.css";
 import "./globals.css";
 import { HydrationMarker } from "@/components/HydrationMarker";
+import { MotionRoot, PageMotion } from "@/components/motion/MotionRoot";
 import { StartupGuardScript, StartupNoscript } from "@/components/StartupGuard";
 import { siteOrigin } from "@/lib/site-url";
 import { JsonLd } from "@/components/seo/JsonLd";
@@ -161,7 +164,8 @@ export default async function RootLayout({
                     <EmailVerificationBanner />
                     {/* ADR-366: an active incident, for the people it affects. */}
                     <ServiceStatusStrip />
-                    {children}
+                    {/* Palee motion (2026-12-05): each page rises in; celebrations draw over all. */}
+                    <PageMotion>{children}</PageMotion>
                     <BottomNav />
                     <ScreenPreloader />
                     <AppOpenTracker />
@@ -173,6 +177,7 @@ export default async function RootLayout({
                     </Suspense>
                   </StaffUndoProvider>
                 </GuideProvider>
+                <MotionRoot />
                 <HydrationMarker />
               </SessionProvider>
             </ThemeProvider>

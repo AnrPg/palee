@@ -5748,7 +5748,8 @@
     "apiErrorCode_mention_target_not_found": "Une personne mentionnée n'a plus de compte. Retire la mention et réessaie.",
     "apiErrorCode_mention_special_not_allowed": "Cette mention de groupe n'est pas possible ici. Retire-la et réessaie.",
     "apiErrorCode_mention_all_not_allowed": "Ici, seule l'équipe peut mentionner tout le monde.",
-    "apiErrorCode_mention_all_daily_limit": "Tu as assez mentionné tout le monde aujourd'hui. Réessaie demain."
+    "apiErrorCode_mention_all_daily_limit": "Tu as assez mentionné tout le monde aujourd'hui. Réessaie demain.",
+    "quoteOfTheDayTag": "Citation du jour"
   },
   "PrSharing": {
     "gymLabel": "Où as-tu réalisé ce PR ?",

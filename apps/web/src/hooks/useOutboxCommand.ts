@@ -5,6 +5,7 @@ import { useCallback } from "react";
 import { currentOrganizationSlug } from "@/api/client";
 import { useSession } from "@/components/session-provider";
 import { getOutboxCommandAdapter } from "@/lib/offline-command-adapters";
+import { celebrate, celebrationForCommand } from "@/lib/motion/celebrations";
 import {
   defaultCommandStore,
   submitOutboxCommand,
@@ -28,7 +29,7 @@ export function useOutboxCommand() {
     ): Promise<SubmitCommandResult<Result>> => {
       if (!token) throw new Error("missing_session");
 
-      return submitOutboxCommand<Result, Payload>({
+      const outcome = await submitOutboxCommand<Result, Payload>({
         token,
         // Without a resolved user there is no safe owner for a durable record:
         // send directly instead of queuing.
@@ -39,6 +40,13 @@ export function useOutboxCommand() {
         lookup: getOutboxCommandAdapter,
         store: userId ? defaultCommandStore() : null,
       });
+      // Palee motion: a person's own success is cheered once it reached the
+      // server (a queued command waits for that).
+      if (outcome.status === "delivered") {
+        const celebration = celebrationForCommand(kind);
+        if (celebration) celebrate(celebration);
+      }
+      return outcome;
     },
     [token, userId],
   );

@@ -5748,7 +5748,8 @@
     "apiErrorCode_mention_target_not_found": "Alguien a quien etiquetaste ya no tiene cuenta. Quita la etiqueta y vuelve a intentarlo.",
     "apiErrorCode_mention_special_not_allowed": "Esta etiqueta de grupo no se puede usar aquí. Quítala y vuelve a intentarlo.",
     "apiErrorCode_mention_all_not_allowed": "Aquí solo el equipo puede etiquetar a todos.",
-    "apiErrorCode_mention_all_daily_limit": "Hoy ya etiquetaste a todos bastantes veces. Vuelve a intentarlo mañana."
+    "apiErrorCode_mention_all_daily_limit": "Hoy ya etiquetaste a todos bastantes veces. Vuelve a intentarlo mañana.",
+    "quoteOfTheDayTag": "Frase del día"
   },
   "PrSharing": {
     "gymLabel": "¿Dónde conseguiste este PR?",

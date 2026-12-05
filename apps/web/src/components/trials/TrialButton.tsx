@@ -65,7 +65,7 @@ export function TrialButton({ page, token }: { page: PublicBoxPage; token: strin
         {t("ask")}
       </Link>
     );
-  if (offer.isPending) return <div className="h-11 flex-1 animate-pulse rounded-2xl" style={{ background: "var(--panel-raised)" }} />;
+  if (offer.isPending) return <div className="h-11 flex-1 skeleton rounded-2xl" style={{ background: "var(--panel-raised)" }} />;
   const data = offer.data;
   if (!data) return null;
   if (data.mine)

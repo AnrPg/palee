@@ -5748,7 +5748,8 @@
     "apiErrorCode_mention_target_not_found": "Iemand die je hebt getagd heeft geen account meer. Haal de tag weg en probeer het opnieuw.",
     "apiErrorCode_mention_special_not_allowed": "Deze groepstag kan hier niet. Haal hem weg en probeer het opnieuw.",
     "apiErrorCode_mention_all_not_allowed": "Hier kan alleen het team iedereen taggen.",
-    "apiErrorCode_mention_all_daily_limit": "Je hebt vandaag al vaak genoeg iedereen getagd. Probeer het morgen opnieuw."
+    "apiErrorCode_mention_all_daily_limit": "Je hebt vandaag al vaak genoeg iedereen getagd. Probeer het morgen opnieuw.",
+    "quoteOfTheDayTag": "Citaat van de dag"
   },
   "PrSharing": {
     "gymLabel": "Waar heb je dit PR neergezet?",

@@ -20,7 +20,7 @@ import { BackArrow } from "@/components/ui/BackLink";
 
 const PlacesMap = dynamic(() => import("./PlacesMap"), {
   ssr: false,
-  loading: () => <div className="h-full w-full animate-pulse" style={{ background: "var(--panel)" }} />,
+  loading: () => <div className="h-full w-full skeleton" style={{ background: "var(--panel)" }} />,
 });
 
 type Position = { latitude: number; longitude: number };
@@ -248,7 +248,7 @@ export function LocationPicker() {
               </button>
             ) : null}
             {placesQuery.isPending ? (
-              <div className="h-14 animate-pulse rounded-2xl" style={{ background: "var(--panel)" }} />
+              <div className="h-14 skeleton rounded-2xl" style={{ background: "var(--panel)" }} />
             ) : places.length === 0 ? (
               <p className="py-6 text-center text-sm" style={{ color: "var(--dim)" }}>
                 {t("noPlaces")}

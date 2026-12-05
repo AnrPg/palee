@@ -5748,7 +5748,8 @@
     "apiErrorCode_mention_target_not_found": "Човек, когото отбеляза, вече няма профил. Махни отбелязването и опитай пак.",
     "apiErrorCode_mention_special_not_allowed": "Това групово отбелязване не може да се ползва тук. Махни го и опитай пак.",
     "apiErrorCode_mention_all_not_allowed": "Тук само персоналът може да отбележи всички.",
-    "apiErrorCode_mention_all_daily_limit": "Днес вече отбеляза всички достатъчно пъти. Опитай утре."
+    "apiErrorCode_mention_all_daily_limit": "Днес вече отбеляза всички достатъчно пъти. Опитай утре.",
+    "quoteOfTheDayTag": "Цитат на деня"
   },
   "PrSharing": {
     "gymLabel": "Къде постигна този рекорд?",

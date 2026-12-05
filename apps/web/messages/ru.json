@@ -5748,7 +5748,8 @@
     "apiErrorCode_mention_target_not_found": "У человека, которого ты отметил(а), больше нет аккаунта. Убери отметку и попробуй снова.",
     "apiErrorCode_mention_special_not_allowed": "Эту групповую отметку здесь использовать нельзя. Убери её и попробуй снова.",
     "apiErrorCode_mention_all_not_allowed": "Здесь отметить всех может только персонал.",
-    "apiErrorCode_mention_all_daily_limit": "Сегодня ты уже достаточно раз отмечал(а) всех. Попробуй завтра."
+    "apiErrorCode_mention_all_daily_limit": "Сегодня ты уже достаточно раз отмечал(а) всех. Попробуй завтра.",
+    "quoteOfTheDayTag": "Цитата дня"
   },
   "PrSharing": {
     "gymLabel": "Где ты установил этот PR?",

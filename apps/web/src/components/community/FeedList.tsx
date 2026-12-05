@@ -29,7 +29,7 @@ export function FeedList({ filter, empty }: { filter: FeedFilter; empty?: string
     return empty ? <p className="text-sm" style={{ color: "var(--text-soft)" }}>{empty}</p> : null;
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="motion-stagger flex flex-col gap-3">
       {[...pinned, ...posts].map((post) => (
         <PostCard key={post.id} post={post} />
       ))}

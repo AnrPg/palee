@@ -5748,7 +5748,8 @@
     "apiErrorCode_mention_target_not_found": "Jemand, den du markiert hast, hat kein Konto mehr. Entferne die Markierung und versuch es noch einmal.",
     "apiErrorCode_mention_special_not_allowed": "Diese Gruppenmarkierung geht hier nicht. Entferne sie und versuch es noch einmal.",
     "apiErrorCode_mention_all_not_allowed": "Hier kann nur das Team alle markieren.",
-    "apiErrorCode_mention_all_daily_limit": "Du hast heute oft genug alle markiert. Versuch es morgen wieder."
+    "apiErrorCode_mention_all_daily_limit": "Du hast heute oft genug alle markiert. Versuch es morgen wieder.",
+    "quoteOfTheDayTag": "Zitat des Tages"
   },
   "PrSharing": {
     "gymLabel": "Wo hast du diesen PR aufgestellt?",

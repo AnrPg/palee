@@ -5748,7 +5748,8 @@
     "apiErrorCode_mention_target_not_found": "Κάποιο άτομο που έκανες tag δεν έχει πια λογαριασμό. Βγάλε το tag και ξαναδοκίμασε.",
     "apiErrorCode_mention_special_not_allowed": "Αυτό το ομαδικό tag δεν μπαίνει εδώ. Βγάλε το και ξαναδοκίμασε.",
     "apiErrorCode_mention_all_not_allowed": "Εδώ μόνο το staff μπορεί να κάνει tag σε όλους.",
-    "apiErrorCode_mention_all_daily_limit": "Έκανες tag σε όλους αρκετές φορές σήμερα. Ξαναδοκίμασε αύριο."
+    "apiErrorCode_mention_all_daily_limit": "Έκανες tag σε όλους αρκετές φορές σήμερα. Ξαναδοκίμασε αύριο.",
+    "quoteOfTheDayTag": "Ρητό ημέρας"
   },
   "PrSharing": {
     "gymLabel": "Πού πέτυχες αυτό το PR;",

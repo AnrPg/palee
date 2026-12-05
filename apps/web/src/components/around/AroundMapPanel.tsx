@@ -15,7 +15,7 @@ import { ErrorNotice } from "@/components/ui/ErrorNotice";
 
 const AroundMap = dynamic(() => import("./AroundMap"), {
   ssr: false,
-  loading: () => <div className="h-full w-full animate-pulse" style={{ background: "var(--panel)" }} />,
+  loading: () => <div className="h-full w-full skeleton" style={{ background: "var(--panel)" }} />,
 });
 
 const sameViewport = (a: AroundViewport, b: AroundViewport) =>

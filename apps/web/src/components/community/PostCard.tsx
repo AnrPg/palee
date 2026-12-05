@@ -41,6 +41,7 @@ import type { PRRecord } from "@/api/gamification";
 import { mentionPlainText, taggedMe } from "@/lib/mentions";
 import { pollDelay } from "@/lib/post-media";
 import { ErrorNotice } from "@/components/ui/ErrorNotice";
+import { celebrate, originOf } from "@/lib/motion/celebrations";
 
 /**
  * One post (vision §7.1): its origin (`Club › #channel`) on top, then the
@@ -98,7 +99,7 @@ export function PostCard({
 
   return (
     <article
-      className="flex flex-col gap-3 rounded-3xl p-4"
+      className="motion-rise flex flex-col gap-3 rounded-3xl p-4"
       style={{
         background: "var(--panel)",
         border: `1px solid ${post.pinned ? "color-mix(in srgb, var(--primary) 45%, transparent)" : "var(--border)"}`,
@@ -154,8 +155,16 @@ export function PostCard({
           <button
             type="button"
             aria-pressed={post.kudos_by_me}
+            data-motion="toggle"
             disabled={busy}
-            onClick={() => void run(() => setKudos(token!, post, !post.kudos_by_me))}
+            onClick={(event) => {
+              // Palee motion: hearts fly out of the button as it turns on.
+              if (!post.kudos_by_me) {
+                const origin = originOf(event.currentTarget);
+                if (origin) celebrate({ kind: "kudos", origin });
+              }
+              void run(() => setKudos(token!, post, !post.kudos_by_me));
+            }}
             className="min-h-11 rounded-full px-4 text-sm font-semibold disabled:opacity-50"
             style={{
               // Kudos are emotion: Heat (BRAND.md).

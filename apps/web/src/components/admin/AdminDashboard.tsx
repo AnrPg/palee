@@ -662,7 +662,7 @@ export function AdminDashboard({
                 {todayLoading ? (
                   <div className="space-y-3">
                     {[1, 2].map((n) => (
-                      <div key={n} className="h-16 animate-pulse rounded-[1.3rem]" style={{ background: "var(--border)" }} />
+                      <div key={n} className="h-16 skeleton rounded-[1.3rem]" style={{ background: "var(--border)" }} />
                     ))}
                   </div>
                 ) : timeline.length === 0 ? (

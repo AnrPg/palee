@@ -13,6 +13,7 @@ import { useUiTranslations } from "@/i18n/ui";
 import { adminHref, useOrganizationSlug } from "@/lib/organization-slug";
 import { SPARK_GO_STYLE } from "@/lib/spark";
 import { ErrorNotice } from "@/components/ui/ErrorNotice";
+import { celebrate } from "@/lib/motion/celebrations";
 
 /**
  * The next booking's check-in and live class timer (TD-105): «Check-in»
@@ -37,6 +38,7 @@ export function NextBookingActions({ slot }: { slot: ScheduleSlot }) {
     setError(null);
     try {
       await checkInToClass(tokens.access_token, booking.id);
+      celebrate({ kind: "checkin" });
       await queryClient.invalidateQueries({ queryKey: ["box", "schedule"] });
     } catch (caught) {
       setError(clientErrorMessage(caught, tUi));

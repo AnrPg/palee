@@ -5748,7 +5748,8 @@
     "apiErrorCode_mention_target_not_found": "Alguém que mencionaste já não tem conta. Retira a menção e tenta de novo.",
     "apiErrorCode_mention_special_not_allowed": "Esta menção de grupo não pode ser usada aqui. Retira-a e tenta de novo.",
     "apiErrorCode_mention_all_not_allowed": "Aqui só a equipa pode mencionar todos.",
-    "apiErrorCode_mention_all_daily_limit": "Hoje já mencionaste todos vezes suficientes. Tenta de novo amanhã."
+    "apiErrorCode_mention_all_daily_limit": "Hoje já mencionaste todos vezes suficientes. Tenta de novo amanhã.",
+    "quoteOfTheDayTag": "Citação do dia"
   },
   "PrSharing": {
     "gymLabel": "Onde fizeste este PR?",

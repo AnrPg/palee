@@ -189,6 +189,8 @@ export function Dialog({
       tabIndex={-1}
       data-testid={testId}
       data-guide={guide}
+      // Palee motion (globals.css): the panel arrives the way it sits.
+      data-motion={variant}
       onSubmit={
         onSubmit
           ? (event: FormEvent<HTMLFormElement>) => {
@@ -287,6 +289,7 @@ export function Dialog({
   return createPortal(
     <div
       role="presentation"
+      data-motion-backdrop=""
       className={`fixed inset-0 flex ${rootLayout}`}
       style={{
         zIndex: LAYER[layer],

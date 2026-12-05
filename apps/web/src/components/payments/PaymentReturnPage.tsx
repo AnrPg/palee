@@ -20,6 +20,7 @@ import { formatMinorUnits } from "@/lib/finance-accounting";
 import { useOrganizationSlug } from "@/lib/organization-slug";
 import { finishCheckout } from "@/lib/platform/checkout";
 import { parsePaymentReturn, paymentReturnBody } from "@/lib/platform/deep-links";
+import { celebrate } from "@/lib/motion/celebrations";
 
 import { paymentOutcome, pendingCheckout, type CheckoutOrigin, type PendingCheckout } from "./checkout-flow";
 import { PayButton, usePayError } from "./PayParts";
@@ -154,6 +155,8 @@ function Succeeded({ payment, pending, slug }: { payment: OnlinePayment; pending
   const amount = formatMinorUnits(locale, payment.amount_cents, payment.currency);
   const name = pending?.itemName ?? (payment.metadata?.package_name as string | undefined) ?? payment.description;
   const kind = pending?.kind ?? (payment.purpose_type === "finance_invoice" ? "invoice" : "package");
+  // Palee motion: a payment that went through is a success (ANR 2026-12-05).
+  useEffect(() => celebrate({ kind: "payment" }), [payment.id]);
 
   const title = kind === "visit" ? t("visitBookedTitle") : kind === "invoice" ? t("invoicePaidTitle") : t("doneTitle");
   const text =

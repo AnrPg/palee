@@ -359,7 +359,7 @@ export function MemberSchedule({
           </ErrorNotice>
         ) : windowQuery.isPending || !prefs.ready ? (
           Array.from({ length: 4 }, (_, index) => (
-            <div key={index} className="h-16 animate-pulse rounded-2xl" style={{ background: "var(--panel)" }} />
+            <div key={index} className="h-16 skeleton rounded-2xl" style={{ background: "var(--panel)" }} />
           ))
         ) : daySlots.length > 0 ? (
           daySlots.map((slot) => (

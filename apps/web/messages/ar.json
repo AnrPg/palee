@@ -5748,7 +5748,8 @@
     "apiErrorCode_mention_target_not_found": "شخص أشرت إليه لم يعد لديه حساب. احذف الإشارة وحاول مجددًا.",
     "apiErrorCode_mention_special_not_allowed": "لا يمكن استخدام إشارة المجموعة هذه هنا. احذفها وحاول مجددًا.",
     "apiErrorCode_mention_all_not_allowed": "هنا يمكن للطاقم فقط الإشارة إلى الجميع.",
-    "apiErrorCode_mention_all_daily_limit": "لقد أشرت إلى الجميع مرات كافية اليوم. حاول غدًا."
+    "apiErrorCode_mention_all_daily_limit": "لقد أشرت إلى الجميع مرات كافية اليوم. حاول غدًا.",
+    "quoteOfTheDayTag": "اقتباس اليوم"
   },
   "PrSharing": {
     "gymLabel": "أين حققت هذا الرقم القياسي؟",
