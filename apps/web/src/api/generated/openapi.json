@@ -8826,7 +8826,7 @@
                           "type": "integer"
                         },
                         "media": {
-                          "description": "Up to ten photos or one video, in order (ADR-157)",
+                          "description": "Up to twenty photos, videos and GIFs in any mix, in order (ADR-157, ADR-1070)",
                           "items": {
                             "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4; a GIF is like a video, a silent MP4 to loop. URLs are short-lived.",
                             "properties": {
@@ -10531,7 +10531,7 @@
                 "type": "integer"
               },
               "media": {
-                "description": "Up to ten photos or one video, in order (ADR-157)",
+                "description": "Up to twenty photos, videos and GIFs in any mix, in order (ADR-157, ADR-1070)",
                 "items": {
                   "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4; a GIF is like a video, a silent MP4 to loop. URLs are short-lived.",
                   "properties": {
@@ -11642,7 +11642,7 @@
                       "type": "integer"
                     },
                     "media": {
-                      "description": "Up to ten photos or one video, in order (ADR-157)",
+                      "description": "Up to twenty photos, videos and GIFs in any mix, in order (ADR-157, ADR-1070)",
                       "items": {
                         "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4; a GIF is like a video, a silent MP4 to loop. URLs are short-lived.",
                         "properties": {
@@ -14255,7 +14255,7 @@
                               "type": "integer"
                             },
                             "media": {
-                              "description": "Up to ten photos or one video, in order (ADR-157)",
+                              "description": "Up to twenty photos, videos and GIFs in any mix, in order (ADR-157, ADR-1070)",
                               "items": {
                                 "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4; a GIF is like a video, a silent MP4 to loop. URLs are short-lived.",
                                 "properties": {
@@ -16512,7 +16512,7 @@
                           "type": "integer"
                         },
                         "media": {
-                          "description": "Up to ten photos or one video, in order (ADR-157)",
+                          "description": "Up to twenty photos, videos and GIFs in any mix, in order (ADR-157, ADR-1070)",
                           "items": {
                             "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4; a GIF is like a video, a silent MP4 to loop. URLs are short-lived.",
                             "properties": {
@@ -44352,7 +44352,7 @@
                   "type": "integer"
                 },
                 "media": {
-                  "description": "Up to ten photos or one video, in order (ADR-157)",
+                  "description": "Up to twenty photos, videos and GIFs in any mix, in order (ADR-157, ADR-1070)",
                   "items": {
                     "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4; a GIF is like a video, a silent MP4 to loop. URLs are short-lived.",
                     "properties": {
@@ -45447,7 +45447,7 @@
                   "type": "integer"
                 },
                 "media": {
-                  "description": "Up to ten photos or one video, in order (ADR-157)",
+                  "description": "Up to twenty photos, videos and GIFs in any mix, in order (ADR-157, ADR-1070)",
                   "items": {
                     "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4; a GIF is like a video, a silent MP4 to loop. URLs are short-lived.",
                     "properties": {
@@ -48554,7 +48554,7 @@
             "type": "integer"
           },
           "media": {
-            "description": "Up to ten photos or one video, in order (ADR-157)",
+            "description": "Up to twenty photos, videos and GIFs in any mix, in order (ADR-157, ADR-1070)",
             "items": {
               "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4; a GIF is like a video, a silent MP4 to loop. URLs are short-lived.",
               "properties": {
@@ -50360,7 +50360,7 @@
                 "type": "integer"
               },
               "media": {
-                "description": "Up to ten photos or one video, in order (ADR-157)",
+                "description": "Up to twenty photos, videos and GIFs in any mix, in order (ADR-157, ADR-1070)",
                 "items": {
                   "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4; a GIF is like a video, a silent MP4 to loop. URLs are short-lived.",
                   "properties": {
@@ -51524,7 +51524,7 @@
                 "type": "integer"
               },
               "media": {
-                "description": "Up to ten photos or one video, in order (ADR-157)",
+                "description": "Up to twenty photos, videos and GIFs in any mix, in order (ADR-157, ADR-1070)",
                 "items": {
                   "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4; a GIF is like a video, a silent MP4 to loop. URLs are short-lived.",
                   "properties": {
@@ -85345,7 +85345,7 @@
                   "type": "integer"
                 },
                 "media": {
-                  "description": "Up to ten photos or one video, in order (ADR-157)",
+                  "description": "Up to twenty photos, videos and GIFs in any mix, in order (ADR-157, ADR-1070)",
                   "items": {
                     "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4; a GIF is like a video, a silent MP4 to loop. URLs are short-lived.",
                     "properties": {
@@ -99322,7 +99322,7 @@
                   "type": "integer"
                 },
                 "media": {
-                  "description": "Up to ten photos or one video, in order (ADR-157)",
+                  "description": "Up to twenty photos, videos and GIFs in any mix, in order (ADR-157, ADR-1070)",
                   "items": {
                     "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4; a GIF is like a video, a silent MP4 to loop. URLs are short-lived.",
                     "properties": {
@@ -144426,7 +144426,7 @@
                                         "type": "integer"
                                       },
                                       "media": {
-                                        "description": "Up to ten photos or one video, in order (ADR-157)",
+                                        "description": "Up to twenty photos, videos and GIFs in any mix, in order (ADR-157, ADR-1070)",
                                         "items": {
                                           "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4; a GIF is like a video, a silent MP4 to loop. URLs are short-lived.",
                                           "properties": {
@@ -146836,7 +146836,7 @@
                                     "type": "integer"
                                   },
                                   "media": {
-                                    "description": "Up to ten photos or one video, in order (ADR-157)",
+                                    "description": "Up to twenty photos, videos and GIFs in any mix, in order (ADR-157, ADR-1070)",
                                     "items": {
                                       "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4; a GIF is like a video, a silent MP4 to loop. URLs are short-lived.",
                                       "properties": {
@@ -156429,7 +156429,7 @@
                             "type": "integer"
                           },
                           "media": {
-                            "description": "Up to ten photos or one video, in order (ADR-157)",
+                            "description": "Up to twenty photos, videos and GIFs in any mix, in order (ADR-157, ADR-1070)",
                             "items": {
                               "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4; a GIF is like a video, a silent MP4 to loop. URLs are short-lived.",
                               "properties": {
@@ -167309,7 +167309,7 @@
                           "type": "integer"
                         },
                         "media": {
-                          "description": "Up to ten photos or one video, in order (ADR-157)",
+                          "description": "Up to twenty photos, videos and GIFs in any mix, in order (ADR-157, ADR-1070)",
                           "items": {
                             "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4; a GIF is like a video, a silent MP4 to loop. URLs are short-lived.",
                             "properties": {
@@ -176480,7 +176480,7 @@
                           "type": "integer"
                         },
                         "media": {
-                          "description": "Up to ten photos or one video, in order (ADR-157)",
+                          "description": "Up to twenty photos, videos and GIFs in any mix, in order (ADR-157, ADR-1070)",
                           "items": {
                             "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4; a GIF is like a video, a silent MP4 to loop. URLs are short-lived.",
                             "properties": {
@@ -177715,7 +177715,7 @@
                           "type": "integer"
                         },
                         "media": {
-                          "description": "Up to ten photos or one video, in order (ADR-157)",
+                          "description": "Up to twenty photos, videos and GIFs in any mix, in order (ADR-157, ADR-1070)",
                           "items": {
                             "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4; a GIF is like a video, a silent MP4 to loop. URLs are short-lived.",
                             "properties": {
@@ -179290,7 +179290,7 @@
                           "type": "integer"
                         },
                         "media": {
-                          "description": "Up to ten photos or one video, in order (ADR-157)",
+                          "description": "Up to twenty photos, videos and GIFs in any mix, in order (ADR-157, ADR-1070)",
                           "items": {
                             "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4; a GIF is like a video, a silent MP4 to loop. URLs are short-lived.",
                             "properties": {
@@ -180445,7 +180445,7 @@
                           "type": "integer"
                         },
                         "media": {
-                          "description": "Up to ten photos or one video, in order (ADR-157)",
+                          "description": "Up to twenty photos, videos and GIFs in any mix, in order (ADR-157, ADR-1070)",
                           "items": {
                             "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4; a GIF is like a video, a silent MP4 to loop. URLs are short-lived.",
                             "properties": {
@@ -181600,7 +181600,7 @@
                           "type": "integer"
                         },
                         "media": {
-                          "description": "Up to ten photos or one video, in order (ADR-157)",
+                          "description": "Up to twenty photos, videos and GIFs in any mix, in order (ADR-157, ADR-1070)",
                           "items": {
                             "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4; a GIF is like a video, a silent MP4 to loop. URLs are short-lived.",
                             "properties": {
@@ -193400,7 +193400,7 @@
                             "type": "integer"
                           },
                           "media": {
-                            "description": "Up to ten photos or one video, in order (ADR-157)",
+                            "description": "Up to twenty photos, videos and GIFs in any mix, in order (ADR-157, ADR-1070)",
                             "items": {
                               "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4; a GIF is like a video, a silent MP4 to loop. URLs are short-lived.",
                               "properties": {
@@ -194495,7 +194495,7 @@
                             "type": "integer"
                           },
                           "media": {
-                            "description": "Up to ten photos or one video, in order (ADR-157)",
+                            "description": "Up to twenty photos, videos and GIFs in any mix, in order (ADR-157, ADR-1070)",
                             "items": {
                               "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4; a GIF is like a video, a silent MP4 to loop. URLs are short-lived.",
                               "properties": {
@@ -382526,7 +382526,7 @@
                           "type": "integer"
                         },
                         "media": {
-                          "description": "Up to ten photos or one video, in order (ADR-157)",
+                          "description": "Up to twenty photos, videos and GIFs in any mix, in order (ADR-157, ADR-1070)",
                           "items": {
                             "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4; a GIF is like a video, a silent MP4 to loop. URLs are short-lived.",
                             "properties": {
@@ -384137,7 +384137,7 @@
                           "type": "integer"
                         },
                         "media": {
-                          "description": "Up to ten photos or one video, in order (ADR-157)",
+                          "description": "Up to twenty photos, videos and GIFs in any mix, in order (ADR-157, ADR-1070)",
                           "items": {
                             "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4; a GIF is like a video, a silent MP4 to loop. URLs are short-lived.",
                             "properties": {
@@ -385292,7 +385292,7 @@
                           "type": "integer"
                         },
                         "media": {
-                          "description": "Up to ten photos or one video, in order (ADR-157)",
+                          "description": "Up to twenty photos, videos and GIFs in any mix, in order (ADR-157, ADR-1070)",
                           "items": {
                             "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4; a GIF is like a video, a silent MP4 to loop. URLs are short-lived.",
                             "properties": {
@@ -386447,7 +386447,7 @@
                           "type": "integer"
                         },
                         "media": {
-                          "description": "Up to ten photos or one video, in order (ADR-157)",
+                          "description": "Up to twenty photos, videos and GIFs in any mix, in order (ADR-157, ADR-1070)",
                           "items": {
                             "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4; a GIF is like a video, a silent MP4 to loop. URLs are short-lived.",
                             "properties": {
@@ -439082,7 +439082,7 @@
                           "type": "integer"
                         },
                         "media": {
-                          "description": "Up to ten photos or one video, in order (ADR-157)",
+                          "description": "Up to twenty photos, videos and GIFs in any mix, in order (ADR-157, ADR-1070)",
                           "items": {
                             "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4; a GIF is like a video, a silent MP4 to loop. URLs are short-lived.",
                             "properties": {
@@ -468967,7 +468967,7 @@
                             "type": "integer"
                           },
                           "media": {
-                            "description": "Up to ten photos or one video, in order (ADR-157)",
+                            "description": "Up to twenty photos, videos and GIFs in any mix, in order (ADR-157, ADR-1070)",
                             "items": {
                               "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4; a GIF is like a video, a silent MP4 to loop. URLs are short-lived.",
                               "properties": {
@@ -470132,7 +470132,7 @@
                             "type": "integer"
                           },
                           "media": {
-                            "description": "Up to ten photos or one video, in order (ADR-157)",
+                            "description": "Up to twenty photos, videos and GIFs in any mix, in order (ADR-157, ADR-1070)",
                             "items": {
                               "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4; a GIF is like a video, a silent MP4 to loop. URLs are short-lived.",
                               "properties": {
@@ -484197,7 +484197,7 @@
                           "type": "integer"
                         },
                         "media": {
-                          "description": "Up to ten photos or one video, in order (ADR-157)",
+                          "description": "Up to twenty photos, videos and GIFs in any mix, in order (ADR-157, ADR-1070)",
                           "items": {
                             "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4; a GIF is like a video, a silent MP4 to loop. URLs are short-lived.",
                             "properties": {
@@ -485369,7 +485369,7 @@
                           "type": "integer"
                         },
                         "media": {
-                          "description": "Up to ten photos or one video, in order (ADR-157)",
+                          "description": "Up to twenty photos, videos and GIFs in any mix, in order (ADR-157, ADR-1070)",
                           "items": {
                             "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4; a GIF is like a video, a silent MP4 to loop. URLs are short-lived.",
                             "properties": {
@@ -486942,7 +486942,7 @@
                           "type": "integer"
                         },
                         "media": {
-                          "description": "Up to ten photos or one video, in order (ADR-157)",
+                          "description": "Up to twenty photos, videos and GIFs in any mix, in order (ADR-157, ADR-1070)",
                           "items": {
                             "description": "Renditions are WebP (thumb ~320, feed ~1080, full ~2048 px on the long side); for a video they are its poster and video_url is an H.264/AAC MP4; a GIF is like a video, a silent MP4 to loop. URLs are short-lived.",
                             "properties": {

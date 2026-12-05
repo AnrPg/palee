@@ -16,8 +16,8 @@ defmodule Palee.Application.PostMedia do
 
   @doc """
   Validates the media ids of a new post by the context's user: their own
-  uploads, not yet in a post, not rejected, at most ten photos or one
-  video. Returns the uploads in the given order.
+  uploads, not yet in a post, not rejected, at most twenty photos, videos
+  and GIFs in any mix (ADR-1070). Returns the uploads in the given order.
   """
   def prepare(_context, nil), do: {:ok, []}
   def prepare(_context, []), do: {:ok, []}

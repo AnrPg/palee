@@ -13,6 +13,7 @@ export type MediaUpload = components["schemas"]["MediaUpload"];
 export type MediaUploadRequest = components["schemas"]["PostMediaUploadRequest"];
 export type MediaRecord = components["schemas"]["Media"];
 export type MediaContentType = MediaUploadRequest["content_type"];
+export type MediaPurpose = MediaUploadRequest["purpose"];
 export type PostAttachmentPreview = components["schemas"]["PostAttachmentPreview"];
 export type ShareableAttachmentType = "training_log_entry" | "workout_execution" | "pr";
 

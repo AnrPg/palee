@@ -1,58 +1,138 @@
 /**
- * Pure rules for photos and videos in posts (ADR-157): what a compose may
- * hold (up to ten photos or one video, never both), the state machine of
- * one upload, the resize and crop arithmetic, the carousel's index helpers
- * and the `srcset` of a processed photo. No DOM here, so all of it is
- * unit-tested.
+ * Pure rules for media in posts (ADR-157, ADR-1070): what a compose may
+ * hold (up to twenty photos, videos and GIFs in any mix, each kind within
+ * the limits the server sends), the state machine of one upload, the resize
+ * and crop arithmetic, the carousel's index helpers and the `srcset` of a
+ * processed photo. No DOM here, so all of it is unit-tested.
  */
 
-export type MediaKind = "photo" | "video";
+/** A media item as compose and the feed name it: the server's `image` is a photo here. */
+export type MediaKind = "photo" | "video" | "gif";
+
+/** One kind a post may carry, with its limits (`kinds[]` of the capabilities). */
+export type KindLimit = {
+  kind: MediaKind;
+  /** The upload purpose of this kind (`post_photo`, `post_video`, `post_gif`). */
+  purpose: string;
+  content_types: string[];
+  max_bytes: number;
+  /** Most items of this kind in one post. */
+  max_count: number;
+  /** Longest clip, for kinds that play; null for photos. */
+  max_seconds: number | null;
+};
 
 /** The limits compose reads from `GET /api/me/media/capabilities`. */
 export type MediaLimits = {
-  max_photos: number;
-  max_videos: number;
-  max_photo_bytes: number;
-  max_video_bytes: number;
-  max_video_seconds: number;
-  photo_content_types: string[];
-  video_content_types: string[];
-  video: boolean;
+  /** Most items in one post, all kinds together. */
+  max_items: number;
+  /** The kinds this server takes now, in the order to offer them. */
+  kinds: KindLimit[];
 };
 
-/** Used until the capabilities load (the server's defaults). */
+const MB = 1024 * 1024;
+const PHOTO_TYPES = ["image/heic", "image/heif", "image/jpeg", "image/png", "image/webp"];
+const VIDEO_TYPES = ["video/mp4", "video/quicktime", "video/webm"];
+
+/** Used until the capabilities load: photos only, so nothing is offered the server may refuse. */
 export const DEFAULT_MEDIA_LIMITS: MediaLimits = {
-  max_photos: 10,
-  max_videos: 1,
-  max_photo_bytes: 25 * 1024 * 1024,
-  max_video_bytes: 500 * 1024 * 1024,
-  max_video_seconds: 120,
-  photo_content_types: ["image/heic", "image/heif", "image/jpeg", "image/png", "image/webp"],
-  video_content_types: ["video/mp4", "video/quicktime", "video/webm"],
-  video: false,
+  max_items: 20,
+  kinds: [{ kind: "photo", purpose: "post_photo", content_types: PHOTO_TYPES, max_bytes: 25 * MB, max_count: 20, max_seconds: null }],
 };
+
+type RawKind = { kind?: unknown; purpose?: unknown; content_types?: unknown; max_bytes?: unknown; max_count?: unknown; max_seconds?: unknown };
+type RawLimits = {
+  max_items?: unknown;
+  kinds?: unknown;
+  // Before ADR-1070 the server sent only these.
+  max_photos?: unknown;
+  max_videos?: unknown;
+  max_photo_bytes?: unknown;
+  max_video_bytes?: unknown;
+  max_video_seconds?: unknown;
+  photo_content_types?: unknown;
+  video_content_types?: unknown;
+  video?: unknown;
+};
+
+const SERVER_KINDS: Record<string, MediaKind> = { image: "photo", video: "video", gif: "gif" };
+const isNumber = (value: unknown): value is number => typeof value === "number" && Number.isFinite(value);
+const strings = (value: unknown): string[] | null =>
+  Array.isArray(value) && value.every((entry) => typeof entry === "string") ? (value as string[]) : null;
+
+function kindOf(raw: RawKind, maxItems: number): KindLimit | null {
+  const kind = typeof raw.kind === "string" ? SERVER_KINDS[raw.kind] : undefined;
+  const types = strings(raw.content_types);
+  if (!kind || typeof raw.purpose !== "string" || !types || !isNumber(raw.max_bytes)) return null;
+  return {
+    kind,
+    purpose: raw.purpose,
+    content_types: types,
+    max_bytes: raw.max_bytes,
+    max_count: isNumber(raw.max_count) ? Math.min(raw.max_count, maxItems) : maxItems,
+    max_seconds: isNumber(raw.max_seconds) ? raw.max_seconds : null,
+  };
+}
+
+/** What a server older than ADR-1070 sent: ten photos or one video. */
+function legacyKinds(data: RawLimits): KindLimit[] {
+  const photos: KindLimit = {
+    kind: "photo",
+    purpose: "post_photo",
+    content_types: strings(data.photo_content_types) ?? PHOTO_TYPES,
+    max_bytes: isNumber(data.max_photo_bytes) ? data.max_photo_bytes : 25 * MB,
+    max_count: isNumber(data.max_photos) ? data.max_photos : 10,
+    max_seconds: null,
+  };
+  if (data.video !== true) return [photos];
+  return [
+    photos,
+    {
+      kind: "video",
+      purpose: "post_video",
+      content_types: strings(data.video_content_types) ?? VIDEO_TYPES,
+      max_bytes: isNumber(data.max_video_bytes) ? data.max_video_bytes : 500 * MB,
+      max_count: isNumber(data.max_videos) ? data.max_videos : 1,
+      max_seconds: isNumber(data.max_video_seconds) ? data.max_video_seconds : 120,
+    },
+  ];
+}
 
 /**
- * The capabilities as the server sent them, over the defaults for anything
+ * The capabilities as the server sent them, over safe defaults for anything
  * missing or malformed (an old API, a stub that answers `{}`): the picker
  * spreads the type lists, so they must always be lists (Gitea CI, 2026-11-13).
  */
-export function normalizeMediaLimits(data: Partial<MediaLimits> | null | undefined): MediaLimits {
-  if (!data) return DEFAULT_MEDIA_LIMITS;
-  const list = (value: unknown, fallback: string[]) => (Array.isArray(value) ? (value as string[]) : fallback);
-  const count = (value: unknown, fallback: number) => (typeof value === "number" ? value : fallback);
-  return {
-    ...DEFAULT_MEDIA_LIMITS,
-    ...data,
-    max_photos: count(data.max_photos, DEFAULT_MEDIA_LIMITS.max_photos),
-    max_videos: count(data.max_videos, DEFAULT_MEDIA_LIMITS.max_videos),
-    max_photo_bytes: count(data.max_photo_bytes, DEFAULT_MEDIA_LIMITS.max_photo_bytes),
-    max_video_bytes: count(data.max_video_bytes, DEFAULT_MEDIA_LIMITS.max_video_bytes),
-    max_video_seconds: count(data.max_video_seconds, DEFAULT_MEDIA_LIMITS.max_video_seconds),
-    photo_content_types: list(data.photo_content_types, DEFAULT_MEDIA_LIMITS.photo_content_types),
-    video_content_types: list(data.video_content_types, DEFAULT_MEDIA_LIMITS.video_content_types),
-    video: typeof data.video === "boolean" ? data.video : DEFAULT_MEDIA_LIMITS.video,
-  };
+export function normalizeMediaLimits(data: unknown): MediaLimits {
+  if (!data || typeof data !== "object") return DEFAULT_MEDIA_LIMITS;
+  const raw = data as RawLimits;
+  if (Array.isArray(raw.kinds)) {
+    const maxItems = isNumber(raw.max_items) ? raw.max_items : DEFAULT_MEDIA_LIMITS.max_items;
+    const kinds = (raw.kinds as RawKind[])
+      .map((entry) => (entry && typeof entry === "object" ? kindOf(entry, maxItems) : null))
+      .filter((entry): entry is KindLimit => entry !== null);
+    return kinds.length ? { max_items: maxItems, kinds } : DEFAULT_MEDIA_LIMITS;
+  }
+  if (raw.max_photos === undefined && raw.photo_content_types === undefined) return DEFAULT_MEDIA_LIMITS;
+  const kinds = legacyKinds(raw);
+  // Before ADR-1070 a post held photos or one video, never both.
+  return { max_items: Math.max(...kinds.map((kind) => kind.max_count)), kinds };
+}
+
+/** The limits of one kind, or null when this server does not take it now. */
+export function limitOf(limits: MediaLimits, kind: MediaKind): KindLimit | null {
+  return limits.kinds.find((entry) => entry.kind === kind) ?? null;
+}
+
+/** Every content type the picker may offer. */
+export function acceptedTypes(limits: MediaLimits): string[] {
+  return limits.kinds.flatMap((entry) => entry.content_types);
+}
+
+/** The longest clip, in whole minutes, of the kinds that play (for the hint), or null. */
+export function maxClipMinutes(limits: MediaLimits): number | null {
+  const seconds = limits.kinds.map((entry) => entry.max_seconds).filter(isNumber);
+  return seconds.length ? Math.round(Math.max(...seconds) / 60) : null;
 }
 
 const EXTENSION_TYPES: Record<string, string> = {
@@ -62,6 +142,7 @@ const EXTENSION_TYPES: Record<string, string> = {
   webp: "image/webp",
   heic: "image/heic",
   heif: "image/heif",
+  gif: "image/gif",
   mp4: "video/mp4",
   m4v: "video/mp4",
   mov: "video/quicktime",
@@ -75,20 +156,18 @@ export function contentTypeOf(file: { type: string; name: string }): string {
   return EXTENSION_TYPES[extension] ?? "";
 }
 
-/** Photo, video, or null when the server takes neither. */
+/** The kind a file is on this server, or null when the server takes none like it. */
 export function mediaKindOf(file: { type: string; name: string }, limits: MediaLimits): MediaKind | null {
   const type = contentTypeOf(file);
-  if (limits.photo_content_types.includes(type)) return "photo";
-  if (limits.video && limits.video_content_types.includes(type)) return "video";
-  return null;
+  return limits.kinds.find((entry) => entry.content_types.includes(type))?.kind ?? null;
 }
 
-export type CompositionRefusal = "mixed" | "tooManyPhotos" | "tooManyVideos" | "unsupported" | "videoUnavailable";
+export type CompositionRefusal = "tooMany" | "unsupported" | "videoUnavailable";
 
 /**
  * Which of the newly picked files fit next to what compose already holds:
- * up to `max_photos` photos or `max_videos` videos, never mixed. Files past
- * the limit are refused (the first refusal reason is reported once).
+ * up to `max_items` together and each kind within its own `max_count`.
+ * Files past a limit are refused (the first refusal reason is reported once).
  */
 export function admitFiles<F extends { type: string; name: string }>(
   existing: MediaKind[],
@@ -105,18 +184,14 @@ export function admitFiles<F extends { type: string; name: string }>(
   for (const file of picked) {
     const kind = mediaKindOf(file, limits);
     if (!kind) {
-      refuse(contentTypeOf(file).startsWith("video/") && !limits.video ? "videoUnavailable" : "unsupported");
+      const type = contentTypeOf(file);
+      const playable = type.startsWith("video/") || type === "image/gif";
+      refuse(playable && !limits.kinds.some((entry) => entry.max_seconds !== null) ? "videoUnavailable" : "unsupported");
       continue;
     }
-    const current = kinds[0];
-    if (current && current !== kind) {
-      refuse("mixed");
-      continue;
-    }
-    const count = kinds.filter((value) => value === kind).length;
-    const max = kind === "photo" ? limits.max_photos : limits.max_videos;
-    if (count >= max) {
-      refuse(kind === "photo" ? "tooManyPhotos" : "tooManyVideos");
+    const sameKind = kinds.filter((value) => value === kind).length;
+    if (kinds.length >= limits.max_items || sameKind >= (limitOf(limits, kind)?.max_count ?? 0)) {
+      refuse("tooMany");
       continue;
     }
     kinds.push(kind);
@@ -125,19 +200,24 @@ export function admitFiles<F extends { type: string; name: string }>(
   return { accepted, refusal };
 }
 
-/** Whether a list of media kinds is a valid post: ≤ max photos xor ≤ max videos. */
+/** Whether a list of media kinds is a valid post on this server. */
 export function validComposition(kinds: MediaKind[], limits: MediaLimits): boolean {
-  if (kinds.length === 0) return true;
-  const photos = kinds.filter((kind) => kind === "photo").length;
-  const videos = kinds.length - photos;
-  if (photos > 0 && videos > 0) return false;
-  return photos > 0 ? photos <= limits.max_photos : videos <= limits.max_videos;
+  if (kinds.length > limits.max_items) return false;
+  return kinds.every((kind) => {
+    const limit = limitOf(limits, kind);
+    return limit !== null && kinds.filter((value) => value === kind).length <= limit.max_count;
+  });
+}
+
+/** How many more items compose may still take. */
+export function roomLeft(kinds: MediaKind[], limits: MediaLimits): number {
+  return Math.max(0, limits.max_items - kinds.length);
 }
 
 // Upload state machine ---------------------------------------------------------
 
 export type UploadPhase =
-  | "preparing" // resizing a photo or reading a video's duration
+  | "preparing" // resizing a photo or reading a clip's duration
   | "uploading" // PUT to storage, with progress
   | "completing" // POST /complete
   | "processing" // server is building renditions; compose may publish now
@@ -377,7 +457,7 @@ export function moveItem<T>(items: T[], from: number, to: number): T[] {
   return next;
 }
 
-/** «m:ss» for a video's length. */
+/** «m:ss» for a clip's length. */
 export function formatDuration(ms: number | null | undefined): string {
   const total = Math.max(0, Math.round((ms ?? 0) / 1000));
   const minutes = Math.floor(total / 60);

@@ -12,6 +12,7 @@ import {
   fetchMediaCapabilities,
   requestMediaUpload,
   type MediaContentType,
+  type MediaPurpose,
 } from "@/api/media";
 import { useSession } from "@/components/session-provider";
 import { preparePhoto, readVideoDuration } from "@/lib/media-files";
@@ -23,7 +24,9 @@ import {
   isBusy,
   isPermanent,
   isPublishable,
+  limitOf,
   moveItem,
+  roomLeft,
   pollDelay,
   uploadErrorOf,
   uploadReducer,
@@ -97,8 +100,8 @@ const nextKey = () => {
 };
 
 /**
- * Compose's photos and video (ADR-157). Each file starts uploading as soon as
- * it is picked: prepare (resize a photo, measure a video) → reserve → PUT with
+ * Compose's photos, videos and GIFs (ADR-157, ADR-1070). Each file starts uploading as soon as
+ * it is picked: prepare (resize a photo, measure a video, a GIF as it is) → reserve → PUT with
  * progress → complete → poll until processed. Removing, re-cropping or closing
  * aborts what is in flight and gives back the upload.
  */
@@ -162,6 +165,8 @@ export function useComposeMedia() {
       try {
         let blob: Blob = start.file;
         let contentType = contentTypeOf(start.file);
+        const limit = limitOf(max, start.kind);
+        if (!limit) return send(key, { type: "reject", error: start.kind === "photo" ? "unsupported" : "videoUnavailable" });
         if (start.kind === "photo") {
           const prepared = await preparePhoto(start.file, start.aspect);
           if (signal.aborted) throw new Aborted();
@@ -172,17 +177,18 @@ export function useComposeMedia() {
             URL.revokeObjectURL(item.previewUrl);
             return { previewUrl, croppable: prepared.blob !== start.file };
           });
-          if (blob.size > max.max_photo_bytes) return send(key, { type: "reject", error: "tooLarge" });
-          if (!max.photo_content_types.includes(contentType)) return send(key, { type: "reject", error: "unsupported" });
-        } else {
-          if (blob.size > max.max_video_bytes) return send(key, { type: "reject", error: "tooLarge" });
+        }
+        if (blob.size > limit.max_bytes) return send(key, { type: "reject", error: "tooLarge" });
+        if (!limit.content_types.includes(contentType)) return send(key, { type: "reject", error: "unsupported" });
+        // A GIF goes as it is (resizing it in a canvas would stop it moving);
+        // the browser cannot tell its length, so the server checks it.
+        if (start.kind === "video" && limit.max_seconds !== null) {
           const duration = await readVideoDuration(blob);
           if (signal.aborted) throw new Aborted();
           // A little slack for container rounding; the server has the last word.
-          if (duration !== null && duration > max.max_video_seconds * 1000 + 500) {
+          if (duration !== null && duration > limit.max_seconds * 1000 + 500) {
             return send(key, { type: "reject", error: "tooLong" });
           }
-          if (!max.video_content_types.includes(contentType)) return send(key, { type: "reject", error: "unsupported" });
         }
 
         const current = tokenRef.current;
@@ -191,7 +197,7 @@ export function useComposeMedia() {
         const upload = await requestMediaUpload(
           current,
           {
-            purpose: start.kind === "photo" ? "post_photo" : "post_video",
+            purpose: limit.purpose as MediaPurpose,
             content_type: contentType as MediaContentType,
             byte_size: blob.size,
           },
@@ -347,12 +353,9 @@ export function useComposeMedia() {
       busy: items.some((item) => isBusy(item.upload)),
       blocked: items.some((item) => !isPublishable(item.upload)),
       mediaIds: items.map((item) => item.mediaId).filter((value): value is string => Boolean(value)),
-      room:
-        kinds[0] === "video"
-          ? 0
-          : Math.max(0, limits.max_photos - kinds.length),
+      room: roomLeft(kinds, limits),
     };
-  }, [items, limits.max_photos]);
+  }, [items, limits]);
 
   return {
     items,

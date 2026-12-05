@@ -5,7 +5,7 @@ defmodule Palee.Application.ProfilePosts do
   author, so they run in the member's personal session; RLS lets active
   followers read followers posts and anyone read public ones.
 
-  ADR-157: up to ten photos or one video (`media_ids`). Deleting a post
+  ADR-157, ADR-1070: up to twenty photos, videos and GIFs in any mix (`media_ids`). Deleting a post
   deletes its uploads.
   """
 

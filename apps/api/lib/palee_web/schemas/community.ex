@@ -213,7 +213,8 @@ defmodule PaleeWeb.Schemas.Community do
         media: %Schema{
           type: :array,
           items: PaleeWeb.Schemas.Media.post_media(),
-          description: "Up to ten photos or one video, in order (ADR-157)"
+          description:
+            "Up to twenty photos, videos and GIFs in any mix, in order (ADR-157, ADR-1070)"
         },
         media_status: %Schema{
           type: :string,

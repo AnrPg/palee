@@ -6,7 +6,7 @@ import { useTranslations } from "next-intl";
 
 import type { PostMedia } from "@/api/media";
 import { ReportButton } from "@/components/community/ReportButton";
-import { InlineVideo } from "@/components/media/PostMediaView";
+import { InlineVideo, mediaLabel } from "@/components/media/PostMediaView";
 import { useModalFocusTrap } from "@/hooks/useModalFocusTrap";
 import { buildSrcSet, clampIndex, indexFromScroll, keyIndex } from "@/lib/post-media";
 import { useHideBottomNav } from "@/components/nav/bottom-nav-visibility";
@@ -91,8 +91,7 @@ export function MediaViewer({
     go(next);
   }
 
-  const label = (item: PostMedia, position: number) =>
-    item.alt_text || (item.kind === "video" ? t("videoBy", { name: author }) : t("photoNBy", { index: position + 1, count, name: author }));
+  const label = (item: PostMedia, position: number) => mediaLabel(t, item, position, Math.max(count, 2), author);
 
   return createPortal(
     <div
@@ -140,9 +139,9 @@ export function MediaViewer({
               aria-hidden={position !== index ? true : undefined}
               className="relative flex h-full w-full shrink-0 snap-start snap-always items-center justify-center"
             >
-              {item.kind === "video" ? (
+              {item.kind !== "image" ? (
                 <div className="h-full w-full">
-                  {position === index ? <InlineVideo item={item} label={label(item, position)} /> : null}
+                  {position === index ? <InlineVideo item={item} label={label(item, position)} loopOnly={item.kind === "gif"} /> : null}
                 </div>
               ) : (
                 <ZoomableImage

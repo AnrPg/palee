@@ -3953,7 +3953,8 @@ defmodule PaleeWeb.FallbackController do
     invalid_nfc_setting: {:unprocessable_entity, "Say whether the NFC tag is on"},
     invalid_widget_token: {:unauthorized, "Open the app to refresh the widget"},
     # ADR-157: photos and videos in posts.
-    too_many_media: {:unprocessable_entity, "A post carries up to ten photos or one video"},
+    too_many_media:
+      {:unprocessable_entity, "A post carries up to twenty photos, videos and GIFs"},
     mixed_media: {:unprocessable_entity, "A post carries photos or a video, not both"},
     media_quota_exceeded:
       {:unprocessable_entity, "You have too many uploads waiting; post or remove some first"},

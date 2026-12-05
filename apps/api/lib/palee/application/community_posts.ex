@@ -11,7 +11,7 @@ defmodule Palee.Application.CommunityPosts do
   moderate inside their group. Every change is announced on the club's
   realtime topic.
 
-  ADR-157: a post may carry up to ten photos or one video (`media_ids`,
+  ADR-157, ADR-1070: a post may carry up to twenty photos, videos and GIFs (`media_ids`,
   the author's uploads, in order), still processing when it is published.
   Deleting a post deletes its uploads.
   """

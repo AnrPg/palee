@@ -2,7 +2,12 @@ import { describe, expect, it } from "vitest";
 
 import {
   DEFAULT_MEDIA_LIMITS,
+  acceptedTypes,
+  limitOf,
+  maxClipMinutes,
+  mediaKindOf,
   normalizeMediaLimits,
+  roomLeft,
   INITIAL_UPLOAD,
   admitFiles,
   buildSrcSet,
@@ -28,56 +33,69 @@ import {
   type UploadState,
 } from "@/lib/post-media";
 
-const limits: MediaLimits = { ...DEFAULT_MEDIA_LIMITS, video: true };
+const MB = 1024 * 1024;
+const limits: MediaLimits = {
+  max_items: 20,
+  kinds: [
+    { kind: "photo", purpose: "post_photo", content_types: ["image/jpeg", "image/heic"], max_bytes: 25 * MB, max_count: 20, max_seconds: null },
+    { kind: "video", purpose: "post_video", content_types: ["video/mp4", "video/quicktime"], max_bytes: 500 * MB, max_count: 20, max_seconds: 600 },
+    { kind: "gif", purpose: "post_gif", content_types: ["image/gif"], max_bytes: 15 * MB, max_count: 20, max_seconds: 600 },
+  ],
+};
 const photo = (name = "a.jpg") => ({ name, type: "image/jpeg" });
 const video = (name = "clip.mp4") => ({ name, type: "video/mp4" });
+const gif = (name = "jump.gif") => ({ name, type: "image/gif" });
 
-describe("composition: up to ten photos or one video, never both", () => {
-  it("accepts up to ten photos and refuses the eleventh", () => {
-    const picked = Array.from({ length: 11 }, (_, index) => photo(`p${index}.jpg`));
+describe("composition: up to twenty photos, videos and GIFs in any mix (ADR-1070)", () => {
+  it("accepts up to twenty and refuses the twenty-first", () => {
+    const picked = Array.from({ length: 21 }, (_, index) => photo(`p${index}.jpg`));
     const { accepted, refusal } = admitFiles([], picked, limits);
-    expect(accepted).toHaveLength(10);
-    expect(refusal).toBe("tooManyPhotos");
+    expect(accepted).toHaveLength(20);
+    expect(refusal).toBe("tooMany");
   });
 
-  it("counts what compose already holds", () => {
-    const { accepted, refusal } = admitFiles(Array(8).fill("photo"), [photo(), photo(), photo()], limits);
-    expect(accepted).toHaveLength(2);
-    expect(refusal).toBe("tooManyPhotos");
+  it("mixes kinds and counts what compose already holds", () => {
+    const { accepted, refusal } = admitFiles(Array(17).fill("photo"), [video(), gif(), photo(), photo()], limits);
+    expect(accepted.map((entry) => entry.kind)).toEqual(["video", "gif", "photo"]);
+    expect(refusal).toBe("tooMany");
   });
 
-  it("takes one video and refuses a second", () => {
-    const { accepted, refusal } = admitFiles([], [video(), video("b.mov")], limits);
-    expect(accepted.map((entry) => entry.kind)).toEqual(["video"]);
-    expect(refusal).toBe("tooManyVideos");
+  it("keeps each kind within its own count", () => {
+    const oneVideo: MediaLimits = { ...limits, kinds: limits.kinds.map((entry) => (entry.kind === "video" ? { ...entry, max_count: 1 } : entry)) };
+    const { accepted, refusal } = admitFiles([], [video(), photo(), video("b.mov")], oneVideo);
+    expect(accepted.map((entry) => entry.kind)).toEqual(["video", "photo"]);
+    expect(refusal).toBe("tooMany");
   });
 
-  it("never mixes photos and a video", () => {
-    expect(admitFiles(["photo"], [video()], limits).refusal).toBe("mixed");
-    expect(admitFiles(["video"], [photo()], limits).refusal).toBe("mixed");
-    const first = admitFiles([], [photo(), video()], limits);
-    expect(first.accepted.map((entry) => entry.kind)).toEqual(["photo"]);
-    expect(first.refusal).toBe("mixed");
-  });
-
-  it("refuses videos where the server has no video support, and unknown files", () => {
-    const noVideo = { ...limits, video: false };
-    expect(admitFiles([], [video()], noVideo)).toEqual({ accepted: [], refusal: "videoUnavailable" });
+  it("refuses clips where the server cannot transcode, and unknown files", () => {
+    const photosOnly: MediaLimits = { ...limits, kinds: [limits.kinds[0]] };
+    expect(admitFiles([], [video()], photosOnly)).toEqual({ accepted: [], refusal: "videoUnavailable" });
+    expect(admitFiles([], [gif()], photosOnly).refusal).toBe("videoUnavailable");
     expect(admitFiles([], [{ name: "notes.pdf", type: "application/pdf" }], limits).refusal).toBe("unsupported");
   });
 
-  it("reads HEIC by extension when the browser gives no type", () => {
+  it("reads HEIC and GIF by extension when the browser gives no type", () => {
     expect(contentTypeOf({ name: "IMG_0001.HEIC", type: "" })).toBe("image/heic");
+    expect(contentTypeOf({ name: "loop.GIF", type: "" })).toBe("image/gif");
     expect(admitFiles([], [{ name: "IMG_0001.HEIC", type: "" }], limits).accepted).toHaveLength(1);
+    expect(mediaKindOf({ name: "loop.gif", type: "" }, limits)).toBe("gif");
   });
 
-  it("validates a whole list", () => {
+  it("validates a whole list and tells the room left", () => {
     expect(validComposition([], limits)).toBe(true);
-    expect(validComposition(Array(10).fill("photo"), limits)).toBe(true);
-    expect(validComposition(Array(11).fill("photo"), limits)).toBe(false);
-    expect(validComposition(["video"], limits)).toBe(true);
-    expect(validComposition(["video", "video"], limits)).toBe(false);
-    expect(validComposition(["photo", "video"], limits)).toBe(false);
+    expect(validComposition(Array(20).fill("photo"), limits)).toBe(true);
+    expect(validComposition(Array(21).fill("photo"), limits)).toBe(false);
+    expect(validComposition(["photo", "video", "gif"], limits)).toBe(true);
+    expect(validComposition(["gif"], { ...limits, kinds: [limits.kinds[0]] })).toBe(false);
+    expect(roomLeft(["photo", "video"], limits)).toBe(18);
+    expect(roomLeft(Array(25).fill("photo"), limits)).toBe(0);
+  });
+
+  it("offers every type and the longest clip", () => {
+    expect(acceptedTypes(limits)).toEqual(["image/jpeg", "image/heic", "video/mp4", "video/quicktime", "image/gif"]);
+    expect(maxClipMinutes(limits)).toBe(10);
+    expect(maxClipMinutes({ ...limits, kinds: [limits.kinds[0]] })).toBeNull();
+    expect(limitOf(limits, "gif")?.purpose).toBe("post_gif");
   });
 });
 
@@ -212,9 +230,38 @@ describe("carousel index helpers", () => {
 });
 
 describe("normalizeMediaLimits", () => {
-  it("falls back to the defaults for a missing or malformed answer", () => {
+  it("falls back to photos only for a missing or malformed answer", () => {
     expect(normalizeMediaLimits(undefined)).toEqual(DEFAULT_MEDIA_LIMITS);
     expect(normalizeMediaLimits({})).toEqual(DEFAULT_MEDIA_LIMITS);
-    expect(normalizeMediaLimits({ photo_content_types: null as never, max_photos: 4 })).toEqual({ ...DEFAULT_MEDIA_LIMITS, max_photos: 4 });
+    expect(normalizeMediaLimits({ kinds: [{ kind: "sticker" }] })).toEqual(DEFAULT_MEDIA_LIMITS);
+    expect(DEFAULT_MEDIA_LIMITS.kinds.map((entry) => entry.kind)).toEqual(["photo"]);
+  });
+
+  it("reads each kind the server sends, as compose names them", () => {
+    const read = normalizeMediaLimits({
+      max_items: 20,
+      kinds: [
+        { kind: "image", purpose: "post_photo", content_types: ["image/jpeg"], max_bytes: 1, max_count: 20, max_seconds: null },
+        { kind: "gif", purpose: "post_gif", content_types: ["image/gif"], max_bytes: 2, max_count: 50, max_seconds: 600 },
+        { kind: "image", purpose: "post_photo", content_types: null, max_bytes: 1 },
+      ],
+    });
+    expect(read.max_items).toBe(20);
+    expect(read.kinds.map((entry) => [entry.kind, entry.max_count, entry.max_seconds])).toEqual([
+      ["photo", 20, null],
+      ["gif", 20, 600],
+    ]);
+  });
+
+  it("understands a server older than ADR-1070 (ten photos or one video)", () => {
+    const old = normalizeMediaLimits({ max_photos: 10, max_videos: 1, video: true, max_video_seconds: 120, photo_content_types: ["image/jpeg"], video_content_types: ["video/mp4"] });
+    expect(old.max_items).toBe(10);
+    expect(old.kinds.map((entry) => [entry.kind, entry.max_count, entry.max_seconds])).toEqual([
+      ["photo", 10, null],
+      ["video", 1, 120],
+    ]);
+    expect(normalizeMediaLimits({ max_photos: 4, photo_content_types: null }).kinds).toEqual([
+      expect.objectContaining({ kind: "photo", max_count: 4, content_types: DEFAULT_MEDIA_LIMITS.kinds[0].content_types }),
+    ]);
   });
 });

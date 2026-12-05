@@ -135,10 +135,16 @@ async function stub(page: Page, feed: () => unknown[]) {
   await page.route("**/api/me/media/capabilities", (route) =>
     route.fulfill(
       json({
-        max_photos: 10,
-        max_videos: 1,
+        max_items: 20,
+        kinds: [
+          { kind: "image", purpose: "post_photo", content_types: ["image/heic", "image/heif", "image/jpeg", "image/png", "image/webp"], max_bytes: 26214400, max_count: 20, max_seconds: null },
+          { kind: "video", purpose: "post_video", content_types: ["video/mp4", "video/quicktime", "video/webm"], max_bytes: 524288000, max_count: 20, max_seconds: 600 },
+          { kind: "gif", purpose: "post_gif", content_types: ["image/gif"], max_bytes: 15728640, max_count: 20, max_seconds: 600 },
+        ],
+        max_photos: 20,
+        max_videos: 20,
         video: true,
-        max_video_seconds: 120,
+        max_video_seconds: 600,
         photo_content_types: ["image/heic", "image/heif", "image/jpeg", "image/png", "image/webp"],
         video_content_types: ["video/mp4", "video/quicktime", "video/webm"],
         max_photo_bytes: 26214400,
@@ -238,7 +244,7 @@ test.describe("photos and video in posts", () => {
     await page.goto("/clubs/club-1");
     await page.getByRole("button", { name: "New post" }).click();
     const compose = page.getByRole("dialog", { name: "New post" });
-    await expect(compose.getByRole("button", { name: /Add photos or a video/ })).toBeFocused();
+    await expect(compose.getByRole("button", { name: /Add media/ })).toBeFocused();
 
     await compose.getByTestId("media-input").setInputFiles(pngs(3));
     const tiles = compose.getByTestId("media-tile");
@@ -315,7 +321,7 @@ test.describe("photos and video in posts", () => {
     await expect(counter).toHaveText("1/3");
 
     await first.click();
-    const viewer = page.getByRole("dialog", { name: "Photos and video" });
+    const viewer = page.getByRole("dialog", { name: "Media" });
     await expect(viewer).toBeVisible();
     await expect(viewer.getByText("Saturday partner WOD")).toBeVisible();
     await expect(viewer).toContainText("Description: Rowing");
@@ -359,6 +365,54 @@ test.describe("photos and video in posts", () => {
     expect(await video.evaluate((element: HTMLVideoElement) => element.muted || !element.controls)).toBe(false);
   });
 
+  test("a post mixes a photo, a video and a GIF in one carousel; the GIF loops silently (ADR-1070)", async ({ page }) => {
+    await stub(page, () => [
+      post("post-mix", {
+        media: [
+          photo("p1"),
+          {
+            id: "v1",
+            kind: "video",
+            status: "ready",
+            width: 1280,
+            height: 720,
+            thumb_url: "/__media/v1-thumb.png",
+            feed_url: "/__media/v1-poster.png",
+            full_url: "/__media/v1-full.png",
+            video_url: "/__media/v1.mp4",
+            duration_ms: 42_000,
+            placeholder: null,
+            alt_text: null,
+          },
+          {
+            id: "g1",
+            kind: "gif",
+            status: "ready",
+            width: 480,
+            height: 480,
+            thumb_url: "/__media/g1-thumb.png",
+            feed_url: "/__media/g1-poster.png",
+            full_url: "/__media/g1-full.png",
+            video_url: "/__media/g1.mp4",
+            duration_ms: 2_000,
+            placeholder: null,
+            alt_text: null,
+          },
+        ],
+      }),
+    ]);
+    await page.goto("/clubs/club-1");
+
+    const carousel = page.getByTestId("media-carousel");
+    await expect(carousel).toBeVisible();
+    await expect(page.getByTestId("media-counter")).toHaveText("1/3");
+    await expect(carousel.getByTestId("post-video")).toHaveAttribute("src", "/__media/v1.mp4");
+    const gif = carousel.getByTestId("post-gif");
+    await expect(gif).toHaveAttribute("src", "/__media/g1.mp4");
+    expect(await gif.evaluate((element: HTMLVideoElement) => element.muted && element.loop)).toBe(true);
+    await expect(gif).not.toHaveAttribute("controls", "");
+  });
+
   test("the subtle report flag opens the report sheet, from the card and from the viewer", async ({ page }) => {
     const calls = await stub(page, () => (calls.reports.length ? [] : [post("post-1", { media: [photo("p1")] })]));
     await page.goto("/clubs/club-1");
@@ -372,7 +426,7 @@ test.describe("photos and video in posts", () => {
     await page.getByRole("dialog", { name: "Report this post" }).getByRole("button", { name: "Cancel" }).click();
 
     await card.getByRole("button", { name: /Open full screen/ }).click();
-    const viewer = page.getByRole("dialog", { name: "Photos and video" });
+    const viewer = page.getByRole("dialog", { name: "Media" });
     await viewer.getByRole("button", { name: "Report", exact: true }).click();
     await expect(viewer).toBeHidden();
     const sheet = page.getByRole("dialog", { name: "Report this post" });
@@ -432,7 +486,7 @@ test.describe("photos and video in posts", () => {
 
     const compose = page.getByRole("dialog", { name: "New post" });
     await expect(compose).toBeVisible();
-    await expect(compose.getByRole("button", { name: /Add photos or a video/ })).toBeFocused();
+    await expect(compose.getByRole("button", { name: /Add media/ })).toBeFocused();
     await expect(compose.getByTestId("compose-attachment-preview")).toContainText("Clean");
     await expect(compose.getByText("Box Kypseli › #wod-today")).toBeVisible();
     await expect(compose.getByRole("button", { name: "Publish" })).toBeEnabled();

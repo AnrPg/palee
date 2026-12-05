@@ -16,7 +16,7 @@ import { CSS } from "@dnd-kit/utilities";
 
 import { AltTextSheet } from "@/components/media/AltTextSheet";
 import type { ComposeMedia, ComposeMediaItem } from "@/components/media/useComposeMedia";
-import { CROP_ASPECTS, type CropAspect, type UploadState } from "@/lib/post-media";
+import { CROP_ASPECTS, acceptedTypes, limitOf, maxClipMinutes, type CropAspect, type UploadState } from "@/lib/post-media";
 import { ErrorNotice } from "@/components/ui/ErrorNotice";
 
 export type ComposeMediaPickerHandle = { focus: () => void };
@@ -24,8 +24,9 @@ export type ComposeMediaPickerHandle = { focus: () => void };
 const CROP_LABEL_KEYS: Record<CropAspect, string> = { original: "crop_original", "4:5": "crop_portrait", "1:1": "crop_square" };
 
 /**
- * Compose's media area (ADR-157, mockup `compose`): «Πρόσθεσε φωτογραφίες ή
- * βίντεο» opens the gallery (or the camera); picked files show as tiles with
+ * Compose's media area (ADR-157, ADR-1070 option A): one «Πρόσθεσε
+ * πολυμέσα» opens the gallery (or the camera) for photos, videos and GIFs
+ * together; picked files show as tiles with
  * their progress, retry and remove; tiles reorder by drag or with the move
  * buttons; the selected photo is cropped (original · 4:5 · 1:1) and described.
  */
@@ -42,10 +43,10 @@ export const ComposeMediaPicker = forwardRef<ComposeMediaPickerHandle, { media: 
   const { items, limits } = media;
   const selected = items.find((item) => item.key === selectedKey) ?? items[items.length - 1] ?? null;
   const selectedIndex = selected ? items.indexOf(selected) : -1;
-  const videoAllowed = limits.video && media.kind !== "photo";
-  const photosAllowed = media.kind !== "video";
-  const accept = [...(photosAllowed ? limits.photo_content_types : []), ...(videoAllowed ? limits.video_content_types : [])].join(",");
-  const minutes = Math.round(limits.max_video_seconds / 60);
+  const videoAllowed = limitOf(limits, "video") !== null;
+  const onlyPhotos = limits.kinds.every((entry) => entry.kind === "photo");
+  const accept = acceptedTypes(limits).join(",");
+  const minutes = maxClipMinutes(limits) ?? 0;
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 8 } }),
     useSensor(TouchSensor, { activationConstraint: { delay: 250, tolerance: 5 } }),
@@ -66,7 +67,11 @@ export const ComposeMediaPicker = forwardRef<ComposeMediaPickerHandle, { media: 
   }
 
   const label = (item: ComposeMediaItem) =>
-    item.kind === "video" ? t("videoLabel") : t("photoN", { index: items.indexOf(item) + 1, count: items.length });
+    item.kind === "video"
+      ? t("videoLabel")
+      : item.kind === "gif"
+        ? t("gifLabel")
+        : t("photoN", { index: items.indexOf(item) + 1, count: items.length });
 
   return (
     <section className="flex flex-col gap-3" aria-label={t("listLabel")}>
@@ -80,9 +85,9 @@ export const ComposeMediaPicker = forwardRef<ComposeMediaPickerHandle, { media: 
             style={{ border: "1.5px dashed var(--border)", color: "var(--text)", outlineColor: "var(--primary)" }}
           >
             <PhotoIcon />
-            <span className="text-sm font-semibold">{limits.video ? t("add") : t("addPhotos")}</span>
+            <span className="text-sm font-semibold">{onlyPhotos ? t("addPhotos") : t("add")}</span>
             <span className="text-xs" style={{ color: "var(--dim)" }}>
-              {limits.video ? t("addHint", { photos: limits.max_photos, minutes }) : t("addHintPhotos", { photos: limits.max_photos })}
+              {onlyPhotos ? t("addHintPhotos", { photos: limits.max_items }) : t("addHint", { count: limits.max_items, minutes })}
             </span>
           </button>
           <button
@@ -215,14 +220,14 @@ export const ComposeMediaPicker = forwardRef<ComposeMediaPickerHandle, { media: 
       )}
 
       {media.refusal ? (
-        <ErrorNotice>{t(["refusal", media.refusal].join("_"), { photos: limits.max_photos })}</ErrorNotice>
+        <ErrorNotice>{t(["refusal", media.refusal].join("_"), { count: limits.max_items })}</ErrorNotice>
       ) : null}
 
       <input
         ref={galleryInput}
         type="file"
         accept={accept}
-        multiple={photosAllowed}
+        multiple
         hidden
         tabIndex={-1}
         data-testid="media-input"
@@ -231,7 +236,7 @@ export const ComposeMediaPicker = forwardRef<ComposeMediaPickerHandle, { media: 
       <input
         ref={cameraInput}
         type="file"
-        accept={videoAllowed && photosAllowed ? "image/*,video/*" : videoAllowed ? "video/*" : "image/*"}
+        accept={videoAllowed ? "image/*,video/*" : "image/*"}
         capture="environment"
         hidden
         tabIndex={-1}
@@ -322,9 +327,9 @@ function Tile({
             }}
           />
         )}
-        {item.kind === "video" ? (
+        {item.kind !== "photo" ? (
           <span className="absolute bottom-1.5 start-1.5 rounded-full px-1.5 text-[10px] font-bold" style={{ background: "var(--media-control)", color: "var(--on-media)" }} aria-hidden="true">
-            ▶
+            {item.kind === "gif" ? "GIF" : "▶"}
           </span>
         ) : null}
         {phase === "processing" ? (

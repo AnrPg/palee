@@ -25308,7 +25308,7 @@ export interface components {
                     inserted_at: string;
                     kudos_by_me: boolean;
                     kudos_count: number;
-                    /** @description Up to ten photos or one video, in order (ADR-157) */
+                    /** @description Up to twenty photos, videos and GIFs in any mix, in order (ADR-157, ADR-1070) */
                     media: {
                         alt_text?: string | null;
                         duration_ms?: number | null;
@@ -25852,7 +25852,7 @@ export interface components {
                 inserted_at: string;
                 kudos_by_me: boolean;
                 kudos_count: number;
-                /** @description Up to ten photos or one video, in order (ADR-157) */
+                /** @description Up to twenty photos, videos and GIFs in any mix, in order (ADR-157, ADR-1070) */
                 media: {
                     alt_text?: string | null;
                     duration_ms?: number | null;
@@ -26236,7 +26236,7 @@ export interface components {
                     inserted_at: string;
                     kudos_by_me: boolean;
                     kudos_count: number;
-                    /** @description Up to ten photos or one video, in order (ADR-157) */
+                    /** @description Up to twenty photos, videos and GIFs in any mix, in order (ADR-157, ADR-1070) */
                     media: {
                         alt_text?: string | null;
                         duration_ms?: number | null;
@@ -27097,7 +27097,7 @@ export interface components {
                             inserted_at: string;
                             kudos_by_me: boolean;
                             kudos_count: number;
-                            /** @description Up to ten photos or one video, in order (ADR-157) */
+                            /** @description Up to twenty photos, videos and GIFs in any mix, in order (ADR-157, ADR-1070) */
                             media: {
                                 alt_text?: string | null;
                                 duration_ms?: number | null;
@@ -27859,7 +27859,7 @@ export interface components {
                         inserted_at: string;
                         kudos_by_me: boolean;
                         kudos_count: number;
-                        /** @description Up to ten photos or one video, in order (ADR-157) */
+                        /** @description Up to twenty photos, videos and GIFs in any mix, in order (ADR-157, ADR-1070) */
                         media: {
                             alt_text?: string | null;
                             duration_ms?: number | null;
@@ -36523,7 +36523,7 @@ export interface components {
                 inserted_at: string;
                 kudos_by_me: boolean;
                 kudos_count: number;
-                /** @description Up to ten photos or one video, in order (ADR-157) */
+                /** @description Up to twenty photos, videos and GIFs in any mix, in order (ADR-157, ADR-1070) */
                 media: {
                     alt_text?: string | null;
                     duration_ms?: number | null;
@@ -36897,7 +36897,7 @@ export interface components {
                 inserted_at: string;
                 kudos_by_me: boolean;
                 kudos_count: number;
-                /** @description Up to ten photos or one video, in order (ADR-157) */
+                /** @description Up to twenty photos, videos and GIFs in any mix, in order (ADR-157, ADR-1070) */
                 media: {
                     alt_text?: string | null;
                     duration_ms?: number | null;
@@ -37919,7 +37919,7 @@ export interface components {
             inserted_at: string;
             kudos_by_me: boolean;
             kudos_count: number;
-            /** @description Up to ten photos or one video, in order (ADR-157) */
+            /** @description Up to twenty photos, videos and GIFs in any mix, in order (ADR-157, ADR-1070) */
             media: {
                 alt_text?: string | null;
                 duration_ms?: number | null;
@@ -38559,7 +38559,7 @@ export interface components {
                 inserted_at: string;
                 kudos_by_me: boolean;
                 kudos_count: number;
-                /** @description Up to ten photos or one video, in order (ADR-157) */
+                /** @description Up to twenty photos, videos and GIFs in any mix, in order (ADR-157, ADR-1070) */
                 media: {
                     alt_text?: string | null;
                     duration_ms?: number | null;
@@ -38959,7 +38959,7 @@ export interface components {
                 inserted_at: string;
                 kudos_by_me: boolean;
                 kudos_count: number;
-                /** @description Up to ten photos or one video, in order (ADR-157) */
+                /** @description Up to twenty photos, videos and GIFs in any mix, in order (ADR-157, ADR-1070) */
                 media: {
                     alt_text?: string | null;
                     duration_ms?: number | null;
@@ -48958,7 +48958,7 @@ export interface components {
                 inserted_at: string;
                 kudos_by_me: boolean;
                 kudos_count: number;
-                /** @description Up to ten photos or one video, in order (ADR-157) */
+                /** @description Up to twenty photos, videos and GIFs in any mix, in order (ADR-157, ADR-1070) */
                 media: {
                     alt_text?: string | null;
                     duration_ms?: number | null;
@@ -53120,7 +53120,7 @@ export interface components {
                 inserted_at: string;
                 kudos_by_me: boolean;
                 kudos_count: number;
-                /** @description Up to ten photos or one video, in order (ADR-157) */
+                /** @description Up to twenty photos, videos and GIFs in any mix, in order (ADR-157, ADR-1070) */
                 media: {
                     alt_text?: string | null;
                     duration_ms?: number | null;
@@ -66853,7 +66853,7 @@ export interface operations {
                                         inserted_at: string;
                                         kudos_by_me: boolean;
                                         kudos_count: number;
-                                        /** @description Up to ten photos or one video, in order (ADR-157) */
+                                        /** @description Up to twenty photos, videos and GIFs in any mix, in order (ADR-157, ADR-1070) */
                                         media: {
                                             alt_text?: string | null;
                                             duration_ms?: number | null;
@@ -67665,7 +67665,7 @@ export interface operations {
                                 inserted_at: string;
                                 kudos_by_me: boolean;
                                 kudos_count: number;
-                                /** @description Up to ten photos or one video, in order (ADR-157) */
+                                /** @description Up to twenty photos, videos and GIFs in any mix, in order (ADR-157, ADR-1070) */
                                 media: {
                                     alt_text?: string | null;
                                     duration_ms?: number | null;
@@ -71637,7 +71637,7 @@ export interface operations {
                             inserted_at: string;
                             kudos_by_me: boolean;
                             kudos_count: number;
-                            /** @description Up to ten photos or one video, in order (ADR-157) */
+                            /** @description Up to twenty photos, videos and GIFs in any mix, in order (ADR-157, ADR-1070) */
                             media: {
                                 alt_text?: string | null;
                                 duration_ms?: number | null;
@@ -75910,7 +75910,7 @@ export interface operations {
                             inserted_at: string;
                             kudos_by_me: boolean;
                             kudos_count: number;
-                            /** @description Up to ten photos or one video, in order (ADR-157) */
+                            /** @description Up to twenty photos, videos and GIFs in any mix, in order (ADR-157, ADR-1070) */
                             media: {
                                 alt_text?: string | null;
                                 duration_ms?: number | null;
@@ -79306,7 +79306,7 @@ export interface operations {
                             inserted_at: string;
                             kudos_by_me: boolean;
                             kudos_count: number;
-                            /** @description Up to ten photos or one video, in order (ADR-157) */
+                            /** @description Up to twenty photos, videos and GIFs in any mix, in order (ADR-157, ADR-1070) */
                             media: {
                                 alt_text?: string | null;
                                 duration_ms?: number | null;
@@ -79726,7 +79726,7 @@ export interface operations {
                             inserted_at: string;
                             kudos_by_me: boolean;
                             kudos_count: number;
-                            /** @description Up to ten photos or one video, in order (ADR-157) */
+                            /** @description Up to twenty photos, videos and GIFs in any mix, in order (ADR-157, ADR-1070) */
                             media: {
                                 alt_text?: string | null;
                                 duration_ms?: number | null;
@@ -80312,7 +80312,7 @@ export interface operations {
                             inserted_at: string;
                             kudos_by_me: boolean;
                             kudos_count: number;
-                            /** @description Up to ten photos or one video, in order (ADR-157) */
+                            /** @description Up to twenty photos, videos and GIFs in any mix, in order (ADR-157, ADR-1070) */
                             media: {
                                 alt_text?: string | null;
                                 duration_ms?: number | null;
@@ -80719,7 +80719,7 @@ export interface operations {
                             inserted_at: string;
                             kudos_by_me: boolean;
                             kudos_count: number;
-                            /** @description Up to ten photos or one video, in order (ADR-157) */
+                            /** @description Up to twenty photos, videos and GIFs in any mix, in order (ADR-157, ADR-1070) */
                             media: {
                                 alt_text?: string | null;
                                 duration_ms?: number | null;
@@ -81126,7 +81126,7 @@ export interface operations {
                             inserted_at: string;
                             kudos_by_me: boolean;
                             kudos_count: number;
-                            /** @description Up to ten photos or one video, in order (ADR-157) */
+                            /** @description Up to twenty photos, videos and GIFs in any mix, in order (ADR-157, ADR-1070) */
                             media: {
                                 alt_text?: string | null;
                                 duration_ms?: number | null;
@@ -85848,7 +85848,7 @@ export interface operations {
                             inserted_at: string;
                             kudos_by_me: boolean;
                             kudos_count: number;
-                            /** @description Up to ten photos or one video, in order (ADR-157) */
+                            /** @description Up to twenty photos, videos and GIFs in any mix, in order (ADR-157, ADR-1070) */
                             media: {
                                 alt_text?: string | null;
                                 duration_ms?: number | null;
@@ -86222,7 +86222,7 @@ export interface operations {
                             inserted_at: string;
                             kudos_by_me: boolean;
                             kudos_count: number;
-                            /** @description Up to ten photos or one video, in order (ADR-157) */
+                            /** @description Up to twenty photos, videos and GIFs in any mix, in order (ADR-157, ADR-1070) */
                             media: {
                                 alt_text?: string | null;
                                 duration_ms?: number | null;
@@ -152716,7 +152716,7 @@ export interface operations {
                             inserted_at: string;
                             kudos_by_me: boolean;
                             kudos_count: number;
-                            /** @description Up to ten photos or one video, in order (ADR-157) */
+                            /** @description Up to twenty photos, videos and GIFs in any mix, in order (ADR-157, ADR-1070) */
                             media: {
                                 alt_text?: string | null;
                                 duration_ms?: number | null;
@@ -153302,7 +153302,7 @@ export interface operations {
                             inserted_at: string;
                             kudos_by_me: boolean;
                             kudos_count: number;
-                            /** @description Up to ten photos or one video, in order (ADR-157) */
+                            /** @description Up to twenty photos, videos and GIFs in any mix, in order (ADR-157, ADR-1070) */
                             media: {
                                 alt_text?: string | null;
                                 duration_ms?: number | null;
@@ -153709,7 +153709,7 @@ export interface operations {
                             inserted_at: string;
                             kudos_by_me: boolean;
                             kudos_count: number;
-                            /** @description Up to ten photos or one video, in order (ADR-157) */
+                            /** @description Up to twenty photos, videos and GIFs in any mix, in order (ADR-157, ADR-1070) */
                             media: {
                                 alt_text?: string | null;
                                 duration_ms?: number | null;
@@ -154116,7 +154116,7 @@ export interface operations {
                             inserted_at: string;
                             kudos_by_me: boolean;
                             kudos_count: number;
-                            /** @description Up to ten photos or one video, in order (ADR-157) */
+                            /** @description Up to twenty photos, videos and GIFs in any mix, in order (ADR-157, ADR-1070) */
                             media: {
                                 alt_text?: string | null;
                                 duration_ms?: number | null;
@@ -172868,7 +172868,7 @@ export interface operations {
                             inserted_at: string;
                             kudos_by_me: boolean;
                             kudos_count: number;
-                            /** @description Up to ten photos or one video, in order (ADR-157) */
+                            /** @description Up to twenty photos, videos and GIFs in any mix, in order (ADR-157, ADR-1070) */
                             media: {
                                 alt_text?: string | null;
                                 duration_ms?: number | null;
@@ -180864,7 +180864,7 @@ export interface operations {
                             inserted_at: string;
                             kudos_by_me: boolean;
                             kudos_count: number;
-                            /** @description Up to ten photos or one video, in order (ADR-157) */
+                            /** @description Up to twenty photos, videos and GIFs in any mix, in order (ADR-157, ADR-1070) */
                             media: {
                                 alt_text?: string | null;
                                 duration_ms?: number | null;
@@ -181266,7 +181266,7 @@ export interface operations {
                             inserted_at: string;
                             kudos_by_me: boolean;
                             kudos_count: number;
-                            /** @description Up to ten photos or one video, in order (ADR-157) */
+                            /** @description Up to twenty photos, videos and GIFs in any mix, in order (ADR-157, ADR-1070) */
                             media: {
                                 alt_text?: string | null;
                                 duration_ms?: number | null;
@@ -186550,7 +186550,7 @@ export interface operations {
                             inserted_at: string;
                             kudos_by_me: boolean;
                             kudos_count: number;
-                            /** @description Up to ten photos or one video, in order (ADR-157) */
+                            /** @description Up to twenty photos, videos and GIFs in any mix, in order (ADR-157, ADR-1070) */
                             media: {
                                 alt_text?: string | null;
                                 duration_ms?: number | null;
@@ -186951,7 +186951,7 @@ export interface operations {
                             inserted_at: string;
                             kudos_by_me: boolean;
                             kudos_count: number;
-                            /** @description Up to ten photos or one video, in order (ADR-157) */
+                            /** @description Up to twenty photos, videos and GIFs in any mix, in order (ADR-157, ADR-1070) */
                             media: {
                                 alt_text?: string | null;
                                 duration_ms?: number | null;
@@ -187537,7 +187537,7 @@ export interface operations {
                             inserted_at: string;
                             kudos_by_me: boolean;
                             kudos_count: number;
-                            /** @description Up to ten photos or one video, in order (ADR-157) */
+                            /** @description Up to twenty photos, videos and GIFs in any mix, in order (ADR-157, ADR-1070) */
                             media: {
                                 alt_text?: string | null;
                                 duration_ms?: number | null;

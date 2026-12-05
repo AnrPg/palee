@@ -15,10 +15,11 @@ import {
 } from "@/lib/post-media";
 
 /**
- * A post's photos or video in the feed (ADR-157, mockup `photoPost`): one
- * photo full width, 2–10 in a swipeable scroll-snap carousel with dots, an
- * «n/10» counter, arrows on desktop and the arrow keys. Tapping a photo opens
- * the viewer. A video plays inline, muted, only while in view.
+ * A post's photos, videos and GIFs in the feed (ADR-157, ADR-1070, mockup
+ * `photoPost`): one item full width, 2–20 of any mix in a swipeable
+ * scroll-snap carousel with dots, an «n/20» counter, arrows on desktop and
+ * the arrow keys. Tapping a photo or a GIF opens the viewer. A video plays
+ * inline, muted, only while in view; a GIF loops silently the same way.
  */
 export function PostMediaView({
   media,
@@ -33,13 +34,12 @@ export function PostMediaView({
   const first = media[0];
   if (!first) return null;
   const aspect = frameAspect(first.width, first.height);
-  const label = (item: PostMedia, index: number) =>
-    item.alt_text || (item.kind === "video" ? t("videoBy", { name: author }) : media.length > 1 ? t("photoNBy", { index: index + 1, count: media.length, name: author }) : t("photoBy", { name: author }));
+  const label = (item: PostMedia, index: number) => mediaLabel(t, item, index, media.length, author);
 
-  if (first.kind === "video") {
+  if (media.length === 1 && first.kind !== "image") {
     return (
       <div className="overflow-hidden rounded-2xl" style={{ aspectRatio: String(aspect), background: "var(--media)" }}>
-        <InlineVideo item={first} label={label(first, 0)} onOpen={() => onOpen(0)} />
+        <InlineVideo item={first} label={label(first, 0)} onOpen={() => onOpen(0)} loopOnly={first.kind === "gif"} />
       </div>
     );
   }
@@ -123,14 +123,25 @@ function MediaCarousel({
             aria-label={t("slideN", { index: position + 1, count })}
             aria-hidden={position !== index ? true : undefined}
             className="relative h-full w-full shrink-0 snap-start snap-always"
+            style={item.kind === "image" ? undefined : { background: "var(--media)" }}
           >
-            <PhotoSlide
-              item={item}
-              label={label(item, position)}
-              onOpen={() => onOpen(position)}
-              eager={false}
-              tabbable={position === index}
-            />
+            {item.kind === "image" ? (
+              <PhotoSlide
+                item={item}
+                label={label(item, position)}
+                onOpen={() => onOpen(position)}
+                eager={false}
+                tabbable={position === index}
+              />
+            ) : (
+              <InlineVideo
+                item={item}
+                label={label(item, position)}
+                onOpen={() => onOpen(position)}
+                loopOnly={item.kind === "gif"}
+                tabbable={position === index}
+              />
+            )}
           </div>
         ))}
       </div>
@@ -286,12 +297,35 @@ function prefersStill() {
   return reduce || Boolean(connection?.saveData);
 }
 
+/** The accessible name of a media item: its alt text, else what it is and whose. */
+export function mediaLabel(t: ReturnType<typeof useTranslations>, item: PostMedia, index: number, count: number, author: string) {
+  if (item.alt_text) return item.alt_text;
+  if (item.kind === "video") return t("videoBy", { name: author });
+  if (item.kind === "gif") return t("gifBy", { name: author });
+  return count > 1 ? t("photoNBy", { index: index + 1, count, name: author }) : t("photoBy", { name: author });
+}
+
 /**
  * A post video inline: muted with its poster, playing only while mostly in
  * view (never with reduced motion or data saver). The first tap turns the
  * sound on and shows the controls.
+ *
+ * `loopOnly` (a GIF, ADR-1070): a silent MP4 that loops while in view, with
+ * a «GIF» badge; a tap opens the viewer, or starts it where it stays still.
  */
-export function InlineVideo({ item, label, onOpen }: { item: PostMedia; label: string; onOpen?: () => void }) {
+export function InlineVideo({
+  item,
+  label,
+  onOpen,
+  loopOnly = false,
+  tabbable = true,
+}: {
+  item: PostMedia;
+  label: string;
+  onOpen?: () => void;
+  loopOnly?: boolean;
+  tabbable?: boolean;
+}) {
   const t = useTranslations("Media");
   const ref = useRef<HTMLVideoElement>(null);
   const [engaged, setEngaged] = useState(false);
@@ -321,6 +355,44 @@ export function InlineVideo({ item, label, onOpen }: { item: PostMedia; label: s
 
   const preload: "none" | "metadata" = still ? "none" : "metadata";
 
+  if (loopOnly) {
+    return (
+      <div className="relative h-full w-full">
+        <video
+          ref={ref}
+          src={item.video_url}
+          poster={item.feed_url ?? undefined}
+          muted
+          loop
+          playsInline
+          preload={preload}
+          aria-label={label}
+          width={item.width ?? undefined}
+          height={item.height ?? undefined}
+          className="h-full w-full object-contain"
+          data-testid="post-gif"
+        />
+        <button
+          type="button"
+          tabIndex={tabbable ? 0 : -1}
+          onClick={() => {
+            if (still && !engaged) {
+              setEngaged(true);
+              void ref.current?.play().catch(() => undefined);
+            } else onOpen?.();
+          }}
+          aria-label={still && !engaged ? [label, t("play")].join(" · ") : [label, t("openViewer")].join(" · ")}
+          className="absolute inset-0 flex items-end p-3 focus-visible:outline-2 focus-visible:-outline-offset-4"
+          style={{ outlineColor: "var(--primary)" }}
+        >
+          <span className="rounded-full px-2 py-0.5 text-xs font-bold" style={{ background: "var(--media-control)", color: "var(--on-media)" }} aria-hidden="true">
+            GIF
+          </span>
+        </button>
+      </div>
+    );
+  }
+
   function engage() {
     const video = ref.current;
     if (!video) return;
@@ -349,6 +421,7 @@ export function InlineVideo({ item, label, onOpen }: { item: PostMedia; label: s
       {!engaged ? (
         <button
           type="button"
+          tabIndex={tabbable ? 0 : -1}
           onClick={engage}
           aria-label={still ? t("play") : t("unmute")}
           className="absolute inset-0 flex items-end justify-between p-3 focus-visible:outline-2 focus-visible:-outline-offset-4"
