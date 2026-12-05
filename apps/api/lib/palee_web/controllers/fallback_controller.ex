@@ -3425,6 +3425,25 @@ defmodule PaleeWeb.FallbackController do
     |> json(%{code: Atom.to_string(reason), error: message})
   end
 
+  # ADR-1090: message attachments, live location and message search.
+  @message_attachment_errors %{
+    invalid_attachments: {:unprocessable_entity, "Check the attachments"},
+    too_many_attachments: {:unprocessable_entity, "A message holds at most 10 attachments"},
+    invalid_message_location: {:unprocessable_entity, "Check the location"},
+    live_location_ended: {:conflict, "This live location has ended"},
+    box_message_too_long: {:unprocessable_entity, "A message is at most 5000 characters"},
+    search_query_too_short: {:unprocessable_entity, "Type at least 2 characters"},
+    search_query_too_long: {:unprocessable_entity, "Type at most 100 characters"}
+  }
+
+  def call(conn, {:error, reason}) when is_map_key(@message_attachment_errors, reason) do
+    {status, message} = Map.fetch!(@message_attachment_errors, reason)
+
+    conn
+    |> put_status(status)
+    |> json(%{code: Atom.to_string(reason), error: message})
+  end
+
   # ADR-280 verification
   @partner_verification_errors %{
     partner_verification_required: {:forbidden, "Verify your account to use Training partners"},

@@ -14,7 +14,9 @@ defmodule PaleeWeb.MessagingController do
   }
 
   alias Palee.Application.SendMessage, as: SendMessageUseCase
+  alias Palee.Application.ThreadMessageSearch
   alias PaleeWeb.ParamExtractor
+  alias PaleeWeb.Schemas.MessageAttachments, as: AttachmentSchemas
   alias OpenApiSpex.{MediaType, Parameter, RequestBody, Schema}
 
   @topics ~w(booking payment membership facility training)
@@ -38,7 +40,7 @@ defmodule PaleeWeb.MessagingController do
 
   plug OpenApiSpex.Plug.CastAndValidate,
        [json_render_error_v2: true]
-       when action in [:create_thread, :send_message, :mark_read, :bring_coach]
+       when action in [:create_thread, :send_message, :mark_read, :bring_coach, :move_location]
 
   @thread_person_schema %Schema{
     type: :object,
@@ -154,7 +156,9 @@ defmodule PaleeWeb.MessagingController do
         | description: "What each @token in the body stands for today (ADR-1040, group chats)"
       },
       client_operation_id: %Schema{type: :string, format: :uuid, nullable: true},
-      inserted_at: %Schema{type: :string, format: :"date-time"}
+      inserted_at: %Schema{type: :string, format: :"date-time"},
+      attachments: AttachmentSchemas.message_properties().attachments,
+      attachments_status: AttachmentSchemas.message_properties().attachments_status
     },
     required: [
       :id,
@@ -256,6 +260,20 @@ defmodule PaleeWeb.MessagingController do
         in: :query,
         required: false,
         schema: %Schema{type: :string, format: :uuid}
+      },
+      %Parameter{
+        name: :after_id,
+        in: :query,
+        required: false,
+        schema: %Schema{type: :string, format: :uuid},
+        description: "ADR-1090: the messages after this one, oldest first"
+      },
+      %Parameter{
+        name: :around_id,
+        in: :query,
+        required: false,
+        schema: %Schema{type: :string, format: :uuid},
+        description: "ADR-1090: this message with up to 15 on each side"
       }
     ],
     responses: [
@@ -288,7 +306,13 @@ defmodule PaleeWeb.MessagingController do
           schema: %Schema{
             type: :object,
             properties: %{
-              body: %Schema{type: :string, minLength: 1, maxLength: 5000},
+              body: %Schema{
+                type: :string,
+                maxLength: 5000,
+                description: "Required unless media_ids or location is given (ADR-1090)"
+              },
+              media_ids: AttachmentSchemas.request_properties().media_ids,
+              location: AttachmentSchemas.request_properties().location,
               message_type: %Schema{
                 type: :string,
                 enum: ["chat", "coaching_message", "box_message"],
@@ -303,8 +327,7 @@ defmodule PaleeWeb.MessagingController do
                 description: "What a message from the box is about."
               },
               client_operation_id: %Schema{type: :string, format: :uuid}
-            },
-            required: [:body]
+            }
           }
         }
       }
@@ -315,6 +338,105 @@ defmodule PaleeWeb.MessagingController do
          %Schema{type: :object, properties: %{message: @message_schema}, required: [:message]}},
       not_found: {"Not found", "application/json", %Schema{type: :object}},
       forbidden: {"Forbidden", "application/json", %Schema{type: :object}}
+    ]
+  )
+
+  @thread_id_parameter %Parameter{
+    name: :id,
+    in: :path,
+    required: true,
+    schema: %Schema{type: :string, format: :uuid}
+  }
+
+  @message_id_parameter %Parameter{
+    name: :message_id,
+    in: :path,
+    required: true,
+    schema: %Schema{type: :string, format: :uuid}
+  }
+
+  operation(:search_messages,
+    summary: "ADR-1090: search one thread (text and attachment names), newest first",
+    parameters: [
+      @organization_slug_parameter,
+      @thread_id_parameter,
+      %Parameter{
+        name: :q,
+        in: :query,
+        required: true,
+        schema: %Schema{type: :string},
+        description: "2 to 100 characters; matches anywhere inside a word"
+      },
+      %Parameter{name: :cursor, in: :query, required: false, schema: %Schema{type: :string}},
+      %Parameter{
+        name: :limit,
+        in: :query,
+        required: false,
+        schema: %Schema{type: :integer, minimum: 1, maximum: 50}
+      }
+    ],
+    responses: [
+      ok:
+        {"Results", "application/json",
+         %Schema{
+           title: "ThreadMessageSearchPage",
+           type: :object,
+           properties: %{
+             query: %Schema{type: :string},
+             results: %Schema{
+               type: :array,
+               items: %Schema{
+                 title: "ThreadMessageSearchHit",
+                 type: :object,
+                 properties:
+                   Map.merge(AttachmentSchemas.search_hit_properties(), %{
+                     thread_id: %Schema{type: :string, format: :uuid},
+                     sender_id: %Schema{type: :string, format: :uuid}
+                   }),
+                 required: [
+                   :message_id,
+                   :thread_id,
+                   :sender_id,
+                   :mine,
+                   :created_at,
+                   :field,
+                   :snippet
+                 ]
+               }
+             },
+             next_cursor: %Schema{type: :string, nullable: true}
+           },
+           required: [:query, :results]
+         }},
+      not_found: {"Not found", "application/json", %Schema{type: :object}}
+    ]
+  )
+
+  operation(:move_location,
+    summary: "ADR-1090: the newest position of your live location",
+    parameters: [@organization_slug_parameter, @thread_id_parameter, @message_id_parameter],
+    request_body: %RequestBody{
+      required: true,
+      content: %{
+        "application/json" => %MediaType{schema: AttachmentSchemas.live_location_request()}
+      }
+    },
+    responses: [
+      ok:
+        {"Message", "application/json",
+         %Schema{type: :object, properties: %{message: @message_schema}, required: [:message]}},
+      not_found: {"Not found", "application/json", %Schema{type: :object}}
+    ]
+  )
+
+  operation(:stop_location,
+    summary: "ADR-1090: stop sharing your live location now",
+    parameters: [@organization_slug_parameter, @thread_id_parameter, @message_id_parameter],
+    responses: [
+      ok:
+        {"Message", "application/json",
+         %Schema{type: :object, properties: %{message: @message_schema}, required: [:message]}},
+      not_found: {"Not found", "application/json", %Schema{type: :object}}
     ]
   )
 
@@ -421,6 +543,8 @@ defmodule PaleeWeb.MessagingController do
         %{actor_id: user.id}
         |> maybe_put(:limit, ParamExtractor.get(params, "limit"))
         |> maybe_put(:before_id, ParamExtractor.get(params, "before_id"))
+        |> maybe_put(:after_id, ParamExtractor.get(params, "after_id"))
+        |> maybe_put(:around_id, ParamExtractor.get(params, "around_id"))
 
       with {:ok, messages} <- ListMessagingMessages.call(thread_id, list_params) do
         mentions = Mentions.present("group_message", messages)
@@ -442,11 +566,41 @@ defmodule PaleeWeb.MessagingController do
              body: bp(conn, "body"),
              message_type: message_type,
              topic: bp(conn, "topic"),
-             client_operation_id: bp(conn, "client_operation_id")
+             client_operation_id: bp(conn, "client_operation_id"),
+             media_ids: bp(conn, "media_ids"),
+             location: bp(conn, "location")
            }) do
       conn
       |> put_status(:created)
       |> json(%{
+        message: serialize_message(message, Mentions.present("group_message", [message]))
+      })
+    end
+  end
+
+  def search_messages(conn, params) do
+    user = Guardian.Plug.current_resource(conn)
+
+    with {:ok, thread_id} <- ParamExtractor.fetch(params, "id"),
+         :ok <- authorize_box(conn, user, thread_id),
+         {:ok, page} <- ThreadMessageSearch.search(user.id, thread_id, params) do
+      json(conn, page)
+    end
+  end
+
+  def move_location(conn, params), do: live_location(conn, params, conn.body_params)
+
+  def stop_location(conn, params), do: live_location(conn, params, :stop)
+
+  defp live_location(conn, params, action) do
+    user = Guardian.Plug.current_resource(conn)
+
+    with {:ok, thread_id} <- ParamExtractor.fetch(params, "id"),
+         {:ok, message_id} <- ParamExtractor.fetch(params, "message_id"),
+         :ok <- authorize_box(conn, user, thread_id),
+         {:ok, message} <-
+           ThreadMessageSearch.live_location(user.id, thread_id, message_id, action) do
+      json(conn, %{
         message: serialize_message(message, Mentions.present("group_message", [message]))
       })
     end
@@ -625,7 +779,10 @@ defmodule PaleeWeb.MessagingController do
       subject_kind: message.subject_kind,
       subject_id: message.subject_id,
       topic: message.topic,
-      inserted_at: message.inserted_at
+      inserted_at: message.inserted_at,
+      attachments:
+        Palee.Application.MessageAttachments.present(message.attachments || [], message.sender_id),
+      attachments_status: message.attachments_status || "ready"
     }
   end
 

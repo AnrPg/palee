@@ -59,7 +59,47 @@ defmodule Palee.Media.Domain.ImageInspector do
     end
   end
 
+  # ADR-1090: a ZIP (an Office or OpenDocument package, decided later by
+  # its entries) and plain UTF-8 text without NUL or other control bytes.
+  def sniff(<<"PK", 3, 4, _rest::binary>>), do: {:ok, "application/zip"}
+
+  def sniff(head) when is_binary(head) and byte_size(head) > 0 do
+    if text?(head) and not markup?(head),
+      do: {:ok, "text/plain"},
+      else: {:error, :invalid_media_type}
+  end
+
   def sniff(_head), do: {:error, :invalid_media_type}
+
+  # The probe may cut a character in two: up to three trailing bytes may be
+  # an unfinished UTF-8 sequence. A BOM is fine; control bytes other than
+  # tab, line feed, form feed and carriage return are not.
+  defp text?(head) do
+    {valid, rest} = utf8_prefix(head)
+
+    byte_size(rest) <= 3 and unfinished_utf8?(rest) and
+      not String.match?(valid, ~r/[\x00-\x08\x0B\x0E-\x1F\x7F]/u)
+  end
+
+  # Markup (HTML, SVG, XML) is never taken for plain text: a browser could
+  # run it.
+  defp markup?(head) do
+    head
+    |> String.trim_leading("\uFEFF")
+    |> String.trim_leading()
+    |> String.starts_with?("<")
+  end
+
+  defp utf8_prefix(binary) do
+    case :unicode.characters_to_binary(binary) do
+      valid when is_binary(valid) -> {valid, ""}
+      {:incomplete, valid, rest} -> {valid, rest}
+      {:error, valid, rest} -> {valid, rest}
+    end
+  end
+
+  defp unfinished_utf8?(""), do: true
+  defp unfinished_utf8?(<<lead, _rest::binary>>), do: lead >= 0xC2 and lead <= 0xF4
 
   # --- JPEG ---------------------------------------------------------------
 

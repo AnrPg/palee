@@ -4,7 +4,8 @@ defmodule Palee.Messaging.Application.SendMessage do
 
   def call(params, delivery \\ %{})
 
-  def call(%{thread_id: thread_id, sender_id: sender_id, body: body} = params, delivery) do
+  def call(%{thread_id: thread_id, sender_id: sender_id} = params, delivery) do
+    body = Map.get(params, :body)
     message_type = Map.get(params, :message_type, :chat)
     client_operation_id = Map.get(params, :client_operation_id)
 
@@ -23,7 +24,10 @@ defmodule Palee.Messaging.Application.SendMessage do
                subject_kind: Map.get(params, :subject_kind),
                subject_id: Map.get(params, :subject_id),
                topic: Map.get(params, :topic)
-             },
+             }
+             |> Map.merge(
+               Map.take(params, [:attachments, :attachments_status, :attachments_text])
+             ),
              Map.put(delivery, :organization_id, thread.organization_id)
            ) do
       {:ok, message}

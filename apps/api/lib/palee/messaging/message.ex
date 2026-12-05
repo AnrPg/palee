@@ -25,6 +25,12 @@ defmodule Palee.Messaging.Message do
     field :subject_id, :binary_id
     # What a message from the box is about.
     field :topic, :string
+    # ADR-1090: uploads and a location (a snapshot), their state, and the
+    # names search finds. The database generates `search_text`.
+    field :attachments, {:array, :map}, default: []
+    field :attachments_status, :string, default: "ready"
+    field :attachments_text, :string, default: ""
+    field :search_text, :string, writable: :never, load_in_query: false
 
     timestamps(updated_at: false)
   end
@@ -36,19 +42,27 @@ defmodule Palee.Messaging.Message do
 
   def changeset(message, attrs) do
     message
-    |> cast(attrs, [
-      :organization_id,
-      :thread_id,
-      :sender_id,
-      :body,
-      :message_type,
-      :client_operation_id,
-      :subject_kind,
-      :subject_id,
-      :topic
-    ])
-    |> validate_required([:thread_id, :sender_id, :body])
-    |> validate_length(:body, min: 1, max: 5000)
+    |> cast(
+      attrs,
+      [
+        :organization_id,
+        :thread_id,
+        :sender_id,
+        :body,
+        :message_type,
+        :client_operation_id,
+        :subject_kind,
+        :subject_id,
+        :topic,
+        :attachments,
+        :attachments_status,
+        :attachments_text
+      ],
+      empty_values: [nil]
+    )
+    |> validate_required([:thread_id, :sender_id])
+    |> validate_body()
+    |> validate_length(:body, max: 5000)
     |> validate_topic()
     |> check_constraint(:subject_kind, name: :messaging_messages_subject_check)
     |> check_constraint(:topic, name: :messaging_messages_topic_check)
@@ -57,6 +71,22 @@ defmodule Palee.Messaging.Message do
     |> unique_constraint(:client_operation_id,
       name: :messaging_messages_sender_client_operation_id_index
     )
+  end
+
+  @doc "ADR-1090: the only change a message ever takes, its attachments."
+  def attachments_changeset(message, attrs) do
+    message
+    |> cast(attrs, [:attachments, :attachments_status, :attachments_text])
+    |> validate_inclusion(:attachments_status, ~w(ready processing failed))
+  end
+
+  # Text, or attachments, or both (ADR-1090).
+  defp validate_body(changeset) do
+    body = get_field(changeset, :body) || ""
+
+    if body == "" and get_field(changeset, :attachments) in [nil, []],
+      do: add_error(changeset, :body, "can't be blank"),
+      else: put_change(changeset, :body, body)
   end
 
   defp validate_topic(changeset) do

@@ -42,7 +42,8 @@ defmodule Palee.Media.Domain.ImageInspectorTest do
       assert {:ok, "image/webp"} = ImageInspector.sniff(webp_extended())
       assert {:ok, "image/gif"} = ImageInspector.sniff("GIF89a" <> <<1, 0, 1, 0>>)
       assert {:ok, "image/gif"} = ImageInspector.sniff("GIF87a" <> <<1, 0, 1, 0>>)
-      assert {:error, :invalid_media_type} = ImageInspector.sniff("GIF88a")
+      # An unknown GIF version is not an image (only a message file takes text).
+      assert {:ok, "text/plain"} = ImageInspector.sniff("GIF88a")
       assert {:ok, "image/heic"} = ImageInspector.sniff(<<0, 0, 0, 24, "ftypheic", 0, 0>>)
       assert {:ok, "image/heif"} = ImageInspector.sniff(<<0, 0, 0, 24, "ftypmif1", 0, 0>>)
       assert {:ok, "video/quicktime"} = ImageInspector.sniff(<<0, 0, 0, 20, "ftypqt  ", 0>>)
@@ -63,11 +64,22 @@ defmodule Palee.Media.Domain.ImageInspectorTest do
       assert {:ok, "image/jpeg"} = ImageInspector.sniff(<<0xFF, 0xD8, 0xFF, 0xE0>>)
     end
 
+    test "names packages and plain text (ADR-1090)" do
+      assert {:ok, "application/zip"} = ImageInspector.sniff("PK\x03\x04 docx")
+      assert {:ok, "text/plain"} = ImageInspector.sniff("Γεια σου, WOD 21-15-9\n")
+      assert {:ok, "text/plain"} = ImageInspector.sniff("\uFEFFname;kg\r\nΆννα;60\r\n")
+      # A Greek letter cut in two at the end of the probe.
+      assert {:ok, "text/plain"} = ImageInspector.sniff("abc" <> <<0xCE>>)
+      assert {:error, :invalid_media_type} = ImageInspector.sniff("abc\0def")
+      assert {:error, :invalid_media_type} = ImageInspector.sniff("  <html><script>")
+      assert {:error, :invalid_media_type} = ImageInspector.sniff("\uFEFF<?xml version")
+    end
+
     test "refuses anything else" do
       assert {:error, :invalid_media_type} = ImageInspector.sniff("<svg xmlns=...>")
       assert {:error, :invalid_media_type} = ImageInspector.sniff(<<0, 0, 0, 24, "ftypavif">>)
       assert {:error, :invalid_media_type} = ImageInspector.sniff("BM6\0\0\0")
-      assert {:error, :invalid_media_type} = ImageInspector.sniff("PK\x03\x04 docx")
+      assert {:error, :invalid_media_type} = ImageInspector.sniff(<<0, 1, 2, 3>>)
     end
   end
 end

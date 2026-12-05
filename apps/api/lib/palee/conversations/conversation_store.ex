@@ -47,4 +47,19 @@ defmodule Palee.Conversations.ConversationStore do
 
   @impl true
   def unread_counts(context, user_id), do: scoped(context, :unread_counts, [user_id])
+
+  @impl true
+  def get_message(context, id), do: scoped(context, :get_message, [id])
+
+  @impl true
+  def list_messages_after(context, conversation_id, cursor, limit),
+    do: scoped(context, :list_messages_after, [conversation_id, cursor, limit])
+
+  @impl true
+  def update_message_attachments(context, id, fun),
+    do: scoped(context, :update_message_attachments, [id, fun])
+
+  @impl true
+  def search_messages(context, user_id, conversation_id, pattern, cursor, limit),
+    do: scoped(context, :search_messages, [user_id, conversation_id, pattern, cursor, limit])
 end

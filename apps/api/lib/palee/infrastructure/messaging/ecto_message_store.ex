@@ -52,14 +52,75 @@ defmodule Palee.Infrastructure.Messaging.EctoMessageStore do
     limit = Map.fetch!(params, :limit)
     before_id = Map.get(params, :before_id)
 
+    case Map.get(params, :after_id) do
+      nil ->
+        Message
+        |> scoped_to_tenant()
+        |> where([m], m.thread_id == ^thread_id)
+        |> maybe_before(before_id)
+        |> order_by([m], desc: m.sequence_number)
+        |> limit(^limit)
+        |> Repo.all()
+        |> Enum.reverse()
+
+      # ADR-1090: the next (newer) page after a message, oldest first.
+      after_id ->
+        Message
+        |> scoped_to_tenant()
+        |> where([m], m.thread_id == ^thread_id)
+        |> maybe_after(after_id)
+        |> order_by([m], asc: m.sequence_number)
+        |> limit(^limit)
+        |> Repo.all()
+    end
+  end
+
+  defp maybe_after(query, after_id) do
+    case Message |> scoped_to_tenant() |> Repo.get(after_id) do
+      %Message{sequence_number: sequence} -> where(query, [m], m.sequence_number > ^sequence)
+      nil -> where(query, [m], false)
+    end
+  end
+
+  @impl true
+  def update_message_attachments(id, fun) do
+    Repo.transaction(fn ->
+      with {:ok, id} <- Ecto.UUID.cast(id),
+           %Message{} = message <-
+             Message
+             |> scoped_to_tenant()
+             |> where([m], m.id == ^id)
+             |> lock("FOR UPDATE")
+             |> Repo.one(),
+           {:ok, changes} <- fun.(message),
+           {:ok, updated} <- message |> Message.attachments_changeset(changes) |> Repo.update() do
+        {message, updated}
+      else
+        {:error, %Ecto.Changeset{}} -> Repo.rollback(:invalid_attachments)
+        {:error, reason} -> Repo.rollback(reason)
+        _missing -> Repo.rollback(:not_found)
+      end
+    end)
+    |> case do
+      {:ok, {before, later}} -> {:ok, before, later}
+      {:error, reason} -> {:error, reason}
+    end
+  end
+
+  @impl true
+  def search_messages(thread_id, pattern, before_sequence, limit) do
     Message
     |> scoped_to_tenant()
     |> where([m], m.thread_id == ^thread_id)
-    |> maybe_before(before_id)
+    |> where([m], fragment("? LIKE palee_search_fold(?)", m.search_text, ^pattern))
+    |> then(fn query ->
+      if is_integer(before_sequence),
+        do: where(query, [m], m.sequence_number < ^before_sequence),
+        else: query
+    end)
     |> order_by([m], desc: m.sequence_number)
     |> limit(^limit)
     |> Repo.all()
-    |> Enum.reverse()
   end
 
   @impl true

@@ -19,6 +19,12 @@ defmodule Palee.Conversations do
   defdelegate last_messages(context, ids), to: ConversationStore
   defdelegate list_messages(context, conversation_id, cursor, limit), to: ConversationStore
   defdelegate unread_counts(context, user_id), to: ConversationStore
+  defdelegate get_message(context, id), to: ConversationStore
+  defdelegate list_messages_after(context, conversation_id, cursor, limit), to: ConversationStore
+  defdelegate update_message_attachments(context, id, fun), to: ConversationStore
+
+  defdelegate search_messages(context, user_id, conversation_id, pattern, cursor, limit),
+    to: ConversationStore
 
   defdelegate pair(one, other), to: ConversationPolicy
   defdelegate side(conversation, user_id), to: ConversationPolicy
@@ -36,6 +42,7 @@ defmodule Palee.Conversations do
   defdelegate decline(conversation, user_id), to: ConversationPolicy
   defdelegate mark_read(conversation, user_id, now), to: ConversationPolicy
   defdelegate normalize_body(body), to: ConversationPolicy
+  defdelegate body_max(), to: ConversationPolicy
   defdelegate page_limit(value), to: ConversationPolicy
   defdelegate encode_cursor(at, id), to: ConversationPolicy
   defdelegate decode_cursor(cursor), to: ConversationPolicy

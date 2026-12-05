@@ -934,6 +934,10 @@ defmodule PaleeWeb.Router do
     get("/threads/:id", MessagingController, :show_thread)
     get("/threads/:id/messages", MessagingController, :list_messages)
     post("/threads/:id/messages", MessagingController, :send_message)
+    # ADR-1090: search and live location.
+    get("/threads/:id/search", MessagingController, :search_messages)
+    put("/threads/:id/messages/:message_id/location", MessagingController, :move_location)
+    delete("/threads/:id/messages/:message_id/location", MessagingController, :stop_location)
     post("/threads/:id/read", MessagingController, :mark_read)
     # ADR-282: the box's shared inbox.
     get("/threads/:id/coaches", MessagingController, :coach_candidates)
@@ -2919,10 +2923,26 @@ defmodule PaleeWeb.Router do
     delete("/mentions/:kind/:source_id", MentionController, :untag)
     get("/me/conversations", PersonConversationController, :index)
     get("/me/conversations/unread-count", PersonConversationController, :unread_count)
+    # ADR-1090: search, live location.
+    get("/me/conversations/search", PersonConversationController, :search_all)
     post("/me/conversations", PersonConversationController, :create)
     get("/me/conversations/:id", PersonConversationController, :show)
     get("/me/conversations/:id/messages", PersonConversationController, :messages)
     post("/me/conversations/:id/messages", PersonConversationController, :send_message)
+    get("/me/conversations/:id/search", PersonConversationController, :search)
+
+    put(
+      "/me/conversations/:id/messages/:message_id/location",
+      PersonConversationController,
+      :move_location
+    )
+
+    delete(
+      "/me/conversations/:id/messages/:message_id/location",
+      PersonConversationController,
+      :stop_location
+    )
+
     post("/me/conversations/:id/read", PersonConversationController, :read)
     post("/me/conversations/:id/accept", PersonConversationController, :accept)
     post("/me/conversations/:id/decline", PersonConversationController, :decline)

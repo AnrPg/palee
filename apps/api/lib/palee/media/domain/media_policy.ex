@@ -39,6 +39,25 @@ defmodule Palee.Media.Domain.MediaPolicy do
   # An audio file in a video container sniffs as that container.
   @audio_containers ~w(video/mp4 video/webm)
   @file_types %{"application/pdf" => "pdf"}
+  # ADR-1090: files a message may carry, only ones that cannot run: PDF,
+  # Office (OOXML) and OpenDocument packages, plain text and CSV. A ZIP is
+  # opened and its entries decide (`OfficeInspector`); text must be UTF-8.
+  @message_file_types %{
+    "application/pdf" => "pdf",
+    "application/vnd.openxmlformats-officedocument.wordprocessingml.document" => "docx",
+    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" => "xlsx",
+    "application/vnd.openxmlformats-officedocument.presentationml.presentation" => "pptx",
+    "application/vnd.oasis.opendocument.text" => "odt",
+    "application/vnd.oasis.opendocument.spreadsheet" => "ods",
+    "application/vnd.oasis.opendocument.presentation" => "odp",
+    "text/plain" => "txt",
+    "text/csv" => "csv"
+  }
+  # What those files sniff as before their real type is known.
+  @package_types ~w(application/zip)
+  @text_types ~w(text/plain text/csv)
+  # Opened in the browser (on the storage origin); the rest download.
+  @inline_types ~w(application/pdf text/plain text/csv)
 
   @mb 1_024 * 1_024
 
@@ -144,6 +163,7 @@ defmodule Palee.Media.Domain.MediaPolicy do
     },
     "post_photo" => %{
       scope: :account,
+      message: true,
       bucket: :media_private,
       folder: "media/posts",
       kind: "image",
@@ -154,6 +174,7 @@ defmodule Palee.Media.Domain.MediaPolicy do
     },
     "post_video" => %{
       scope: :account,
+      message: true,
       bucket: :media_private,
       folder: "media/posts",
       kind: "video",
@@ -168,6 +189,7 @@ defmodule Palee.Media.Domain.MediaPolicy do
     # the feed loops (5–10 times smaller than the GIF, and it streams).
     "post_gif" => %{
       scope: :account,
+      message: true,
       bucket: :media_private,
       folder: "media/posts",
       kind: "gif",
@@ -200,6 +222,20 @@ defmodule Palee.Media.Domain.MediaPolicy do
       processing: :verify,
       post: true,
       types: @file_types,
+      max_bytes: 25 * @mb
+    },
+    # ADR-1090: a file in a message (person conversation or box thread),
+    # kept as uploaded once its type is checked; private, signed URLs.
+    "message_file" => %{
+      scope: :account,
+      bucket: :media_private,
+      folder: "media/messages",
+      kind: "file",
+      processing: :verify,
+      post: false,
+      message: true,
+      types: @message_file_types,
+      sniffed: @package_types,
       max_bytes: 25 * @mb
     }
   }
@@ -258,6 +294,22 @@ defmodule Palee.Media.Domain.MediaPolicy do
   def tenant_purposes, do: for({p, %{scope: :tenant}} <- @purposes, do: p) |> Enum.sort()
   def account_purposes, do: for({p, %{scope: :account}} <- @purposes, do: p) |> Enum.sort()
   def post_purposes, do: for({p, %{post: true}} <- @purposes, do: p) |> Enum.sort()
+
+  @doc "Purposes whose uploads a message may carry (ADR-1090)."
+  def message_purposes, do: for({p, %{message: true}} <- @purposes, do: p) |> Enum.sort()
+
+  @doc "The message purpose that takes media of `kind`, or nil (ADR-1090)."
+  def message_purpose(kind) do
+    Enum.find_value(@purposes, fn {purpose, spec} ->
+      if Map.get(spec, :message) && spec.kind == kind, do: purpose
+    end)
+  end
+
+  @doc "Whether a stored file of `content_type` opens in the browser rather than downloads."
+  def inline?(content_type), do: content_type in @inline_types
+
+  @doc "Whether a sniffed type is a package (a ZIP) whose entries decide what it is."
+  def package?(sniffed_type), do: sniffed_type in @package_types
   def statuses, do: @statuses
   def rejections, do: @rejections
 
@@ -388,6 +440,13 @@ defmodule Palee.Media.Domain.MediaPolicy do
     end
   end
 
+  @doc """
+  The type a verified upload is stored as: the sniffed one, except that
+  plain text declared as CSV stays CSV (both are text; the name says which).
+  """
+  def stored_type(declared, "text/plain") when declared in @text_types, do: declared
+  def stored_type(_declared, sniffed), do: sniffed
+
   defp accepts?(spec, sniffed_type),
     do: Map.has_key?(spec.types, sniffed_type) or sniffed_type in Map.get(spec, :sniffed, [])
 
@@ -441,12 +500,21 @@ defmodule Palee.Media.Domain.MediaPolicy do
   #{@max_file_name} characters, ending in the extension of its type.
   Nil when the purpose keeps no name.
   """
-  def file_name(purpose, name) do
+  def file_name(purpose, name, content_type \\ nil) do
     case fetch(purpose) do
-      {:ok, %{kind: "file", types: types}} -> clean_file_name(name, Map.values(types) |> hd())
-      _other -> nil
+      {:ok, %{kind: "file", types: types}} ->
+        clean_file_name(name, Map.get(types, content_type) || default_extension(types))
+
+      _other ->
+        nil
     end
   end
+
+  # A one-type purpose (post_file) has its only extension; a file of a
+  # several-type purpose whose type is not known yet is named as a PDF until
+  # its stored bytes say what it is (`file_name/3` again, with the type).
+  defp default_extension(types) when map_size(types) == 1, do: types |> Map.values() |> hd()
+  defp default_extension(types), do: Map.get(types, "application/pdf", "bin")
 
   defp clean_file_name(name, extension) when is_binary(name) do
     base =
@@ -455,7 +523,7 @@ defmodule Palee.Media.Domain.MediaPolicy do
       |> List.last()
       |> String.replace(~r/[\p{Cc}\p{Cf}"\\]/u, "")
       |> String.trim()
-      |> String.replace(~r/\.#{extension}\z/i, "")
+      |> String.replace(~r/\.#{Regex.escape(extension)}\z/i, "")
       |> String.slice(0, @max_file_name - String.length(extension) - 1)
       |> String.trim()
 

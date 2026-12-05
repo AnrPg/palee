@@ -59,7 +59,7 @@ defmodule Palee.Infrastructure.Media.EctoMediaStore do
             width: attrs.width,
             height: attrs.height,
             updated_at: DateTime.utc_now()
-          ] ++ Enum.to_list(Map.take(attrs, [:content_type, :variants]))
+          ] ++ Enum.to_list(Map.take(attrs, [:content_type, :variants, :file_name]))
       )
 
     case {count, rows} do

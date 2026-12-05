@@ -32,9 +32,16 @@ defmodule Palee.Application.Ports.TenantObjectStore do
   @doc """
   ADR-1070: a presigned GET that makes storage answer with `content_type`
   and opens the object under `file_name` (a post's PDF), whatever it was
-  stored as.
+  stored as. ADR-1090: `:inline` opens it in the browser, `:attachment`
+  downloads it.
   """
-  @callback presigned_file_url(bucket(), String.t(), String.t(), String.t()) ::
+  @callback presigned_file_url(
+              bucket(),
+              String.t(),
+              String.t(),
+              String.t(),
+              :inline | :attachment
+            ) ::
               {:ok, String.t()} | {:error, term()}
 
   @doc "Stable public URL of an object in a publicly readable bucket."

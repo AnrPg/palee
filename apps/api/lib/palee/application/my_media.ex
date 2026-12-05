@@ -20,7 +20,7 @@ defmodule Palee.Application.MyMedia do
     ReleaseMedia
   }
 
-  alias Palee.{Community, Media}
+  alias Palee.{Community, Media, MessageAttachments}
 
   @max_alt_text 500
   @max_suggestion 300
@@ -47,8 +47,26 @@ defmodule Palee.Application.MyMedia do
       video_content_types: Media.content_types("post_video") |> Enum.sort(),
       max_photo_bytes: Media.max_bytes("post_photo"),
       max_video_bytes: Media.max_bytes("post_video"),
-      max_alt_text: @max_alt_text
+      max_alt_text: @max_alt_text,
+      message_kinds: message_kinds(video?)
     }
+  end
+
+  # ADR-1090: what a message may carry, by kind (a location is not an upload).
+  defp message_kinds(video?) do
+    for kind <- MessageAttachments.upload_kinds(),
+        purpose = Media.message_purpose(kind),
+        is_binary(purpose),
+        video? or not Media.transcoded?(purpose) do
+      %{
+        kind: kind,
+        purpose: purpose,
+        content_types: purpose |> Media.content_types() |> Enum.sort(),
+        max_bytes: Media.max_bytes(purpose),
+        max_count: MessageAttachments.max_items(),
+        max_seconds: max_seconds(purpose)
+      }
+    end
   end
 
   defp max_seconds(purpose) do
@@ -117,7 +135,9 @@ defmodule Palee.Application.MyMedia do
   defp own(%{user_id: user_id} = context, id) when is_binary(user_id) do
     case Media.get(context, :account, id) do
       %{purpose: purpose} = media ->
-        if purpose in Media.post_purposes(), do: {:ok, media}, else: {:error, :media_not_found}
+        if purpose in Media.post_purposes() or purpose in Media.message_purposes(),
+          do: {:ok, media},
+          else: {:error, :media_not_found}
 
       nil ->
         {:error, :media_not_found}

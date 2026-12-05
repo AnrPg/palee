@@ -3,6 +3,7 @@ defmodule PaleeWeb.Schemas.Conversations do
 
   alias OpenApiSpex.Schema
   alias PaleeWeb.Schemas.Community
+  alias PaleeWeb.Schemas.MessageAttachments, as: A
 
   @uuid %Schema{type: :string, format: :uuid}
   @datetime %Schema{type: :string, format: :"date-time"}
@@ -16,15 +17,22 @@ defmodule PaleeWeb.Schemas.Conversations do
     %Schema{
       title: "PersonMessage",
       type: :object,
-      properties: %{
-        id: @uuid,
-        conversation_id: @uuid,
-        author_id: @uuid,
-        body: %Schema{type: :string},
-        mine: %Schema{type: :boolean},
-        client_operation_id: %Schema{type: :string, format: :uuid, nullable: true},
-        created_at: @datetime
-      },
+      properties:
+        Map.merge(
+          %{
+            id: @uuid,
+            conversation_id: @uuid,
+            author_id: @uuid,
+            body: %Schema{
+              type: :string,
+              description: "May be empty when the message has attachments"
+            },
+            mine: %Schema{type: :boolean},
+            client_operation_id: %Schema{type: :string, format: :uuid, nullable: true},
+            created_at: @datetime
+          },
+          A.message_properties()
+        ),
       required: [:author_id, :body, :conversation_id, :created_at, :id, :mine]
     }
   end
@@ -86,7 +94,12 @@ defmodule PaleeWeb.Schemas.Conversations do
       type: :object,
       properties: %{
         messages: %Schema{type: :array, items: message()},
-        next_cursor: %Schema{type: :string, nullable: true}
+        next_cursor: %Schema{type: :string, nullable: true, description: "Older messages"},
+        newer_cursor: %Schema{
+          type: :string,
+          nullable: true,
+          description: "Newer messages (after an `around` or `after` page); null at the newest"
+        }
       },
       required: [:messages]
     }
@@ -114,13 +127,48 @@ defmodule PaleeWeb.Schemas.Conversations do
     %Schema{
       title: "PersonMessageRequest",
       type: :object,
-      properties: %{
-        body: %Schema{type: :string, minLength: 1, maxLength: 4000},
-        client_operation_id: %Schema{type: :string, format: :uuid}
-      },
-      required: [:body]
+      properties:
+        Map.merge(
+          %{
+            body: %Schema{
+              type: :string,
+              maxLength: 4000,
+              description: "Required unless media_ids or location is given"
+            },
+            client_operation_id: %Schema{type: :string, format: :uuid}
+          },
+          A.request_properties()
+        )
     }
   end
+
+  def search_page do
+    hit = %Schema{
+      title: "PersonMessageSearchHit",
+      type: :object,
+      properties:
+        Map.merge(A.search_hit_properties(), %{conversation_id: @uuid, author_id: @uuid}),
+      required: [:message_id, :conversation_id, :author_id, :mine, :created_at, :field, :snippet]
+    }
+
+    %Schema{
+      title: "PersonMessageSearchPage",
+      type: :object,
+      properties: %{
+        query: %Schema{type: :string},
+        results: %Schema{type: :array, items: hit},
+        next_cursor: %Schema{type: :string, nullable: true},
+        conversations: %Schema{
+          type: :array,
+          items: conversation(),
+          description: "Across all conversations: the conversations of these results"
+        }
+      },
+      required: [:query, :results]
+    }
+  end
+
+  def live_location_request, do: A.live_location_request()
 
   def unread_count_response do
     %Schema{

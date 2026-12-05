@@ -130,6 +130,72 @@ defmodule Palee.Infrastructure.Conversations.EctoConversationStore do
     do: where(query, [m], m.inserted_at < ^at or (m.inserted_at == ^at and m.id < ^id))
 
   @impl true
+  def get_message(_context, id) do
+    case Ecto.UUID.cast(id) do
+      {:ok, id} -> Repo.get(Message, id)
+      :error -> nil
+    end
+  end
+
+  @impl true
+  def list_messages_after(_context, conversation_id, {at, id}, limit) do
+    Message
+    |> where([m], m.conversation_id == ^conversation_id)
+    |> where([m], m.inserted_at > ^at or (m.inserted_at == ^at and m.id > ^id))
+    |> order_by([m], asc: m.inserted_at, asc: m.id)
+    |> limit(^limit)
+    |> Repo.all()
+  end
+
+  @impl true
+  def update_message_attachments(_context, id, fun) do
+    Repo.transaction(fn ->
+      with {:ok, id} <- Ecto.UUID.cast(id),
+           %Message{} = message <-
+             Message |> where([m], m.id == ^id) |> lock("FOR UPDATE") |> Repo.one(),
+           {:ok, changes} <- fun.(message),
+           {:ok, updated} <- message |> Message.attachments_changeset(changes) |> Repo.update() do
+        {message, updated}
+      else
+        {:error, %Ecto.Changeset{}} -> Repo.rollback(:invalid_attachments)
+        {:error, reason} -> Repo.rollback(reason)
+        _missing -> Repo.rollback(:not_found)
+      end
+    end)
+    |> case do
+      {:ok, {before, later}} -> {:ok, before, later}
+      {:error, reason} -> {:error, reason}
+    end
+  end
+
+  # ADR-1090: `search_text` (generated) LIKE the folded pattern; the GIN
+  # trigram index serves it. Across conversations, the person's own side of
+  # each pair must not be declined.
+  @impl true
+  def search_messages(_context, user_id, conversation_id, pattern, cursor, limit) do
+    Message
+    |> where([m], fragment("? LIKE palee_search_fold(?)", m.search_text, ^pattern))
+    |> search_scope(user_id, conversation_id)
+    |> message_cursor(cursor)
+    |> order_by([m], desc: m.inserted_at, desc: m.id)
+    |> limit(^limit)
+    |> Repo.all()
+  end
+
+  defp search_scope(query, _user_id, conversation_id) when is_binary(conversation_id),
+    do: where(query, [m], m.conversation_id == ^conversation_id)
+
+  defp search_scope(query, user_id, nil) do
+    query
+    |> join(:inner, [m], c in Conversation, on: c.id == m.conversation_id)
+    |> where(
+      [m, c],
+      (c.user_a_id == ^user_id and c.a_folder != "declined") or
+        (c.user_b_id == ^user_id and c.b_folder != "declined")
+    )
+  end
+
+  @impl true
   def unread_counts(_context, user_id) do
     Conversation
     |> where([c], c.user_a_id == ^user_id or c.user_b_id == ^user_id)

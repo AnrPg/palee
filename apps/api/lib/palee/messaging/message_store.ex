@@ -38,6 +38,16 @@ defmodule Palee.Messaging.MessageStore do
   def list_awaiting_staff_reply(context, staff_ids),
     do: RepoContext.run(context, fn -> list_awaiting_staff_reply(staff_ids) end)
 
+  @impl true
+  def update_message_attachments(id, fun), do: impl().update_message_attachments(id, fun)
+
+  def update_message_attachments(context, id, fun),
+    do: RepoContext.run(context, fn -> update_message_attachments(id, fun) end)
+
+  @impl true
+  def search_messages(thread_id, pattern, before_sequence, limit),
+    do: impl().search_messages(thread_id, pattern, before_sequence, limit)
+
   defp impl do
     Application.fetch_env!(:palee, :messaging_message_store)
   end

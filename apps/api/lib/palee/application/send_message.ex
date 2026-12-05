@@ -15,7 +15,10 @@ defmodule Palee.Application.SendMessage do
   `@all` reaches everyone else in the chat.
   """
 
-  alias Palee.Application.{BoxInbox, Mentions, TrackMessagingAnalytics}
+  require Logger
+
+  alias Palee.Application.{BoxInbox, Mentions, MessageAttachments, TrackMessagingAnalytics}
+  alias Palee.MessageAttachments, as: Attachments
   alias Palee.{Coaching, Finance, Messaging, Organizations}
   alias Palee.Messaging.Domain.BoxInboxPolicy
 
@@ -24,15 +27,63 @@ defmodule Palee.Application.SendMessage do
   message without notifying the other side, for a message that arrives
   together with its own notification (a follower's invitation).
   """
+  @body_max 5_000
+
   def call(sender, params, opts \\ []) do
     with {:ok, thread} <- Messaging.get_thread(params.thread_id, sender.id),
          {:ok, kind} <- kind(sender, thread, params),
+         {:ok, prepared} <- prepare_attachments(sender, params),
+         {:ok, params} <- with_attachments(params, prepared),
          {:ok, mentions} <- prepare_mentions(sender, thread, params) do
       kind
       |> deliver(thread, sender, Map.put(params, :notify, Keyword.get(opts, :notify, true)))
+      |> attach(sender, thread, prepared)
       |> commit_mentions(sender, thread, mentions)
     end
   end
+
+  # ADR-1090: uploads and a location; with them the text may be empty.
+  defp prepare_attachments(sender, params) do
+    MessageAttachments.prepare(%{user_id: sender.id}, %{
+      "media_ids" => Map.get(params, :media_ids),
+      "location" => Map.get(params, :location)
+    })
+  end
+
+  defp with_attachments(params, prepared) do
+    if MessageAttachments.any?(prepared) do
+      case Attachments.body(Map.get(params, :body), true, @body_max) do
+        {:ok, body} ->
+          {:ok, params |> Map.put(:body, body) |> Map.merge(MessageAttachments.initial(prepared))}
+
+        {:error, :body_too_long} ->
+          {:error, :box_message_too_long}
+
+        {:error, _invalid} ->
+          {:error, :message_body_required}
+      end
+    else
+      {:ok, params}
+    end
+  end
+
+  defp attach({:ok, message}, sender, thread, prepared) do
+    ref = %{
+      type: "messaging_message",
+      id: message.id,
+      author_id: sender.id,
+      organization_id: thread.organization_id
+    }
+
+    case MessageAttachments.attach(prepared, %{user_id: sender.id}, ref) do
+      :ok -> :ok
+      error -> Logger.warning("message #{message.id} attachments not attached: #{inspect(error)}")
+    end
+
+    {:ok, Messaging.get_message(message.id) || message}
+  end
+
+  defp attach(result, _sender, _thread, _prepared), do: result
 
   defp prepare_mentions(sender, thread, params) do
     if group?(thread) do

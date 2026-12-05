@@ -43,10 +43,15 @@ defmodule Palee.Application.MediaStorage do
     with :ok <- owned(owner, key), do: impl().presigned_object_url(bucket, key)
   end
 
-  @doc "ADR-1070: a short-lived URL that opens a private file under its name."
+  @doc """
+  ADR-1070: a short-lived URL that opens a private file under its name.
+  ADR-1090: only types the browser shows safely open inline; others download.
+  """
   def file_url(owner, bucket, key, file_name, content_type) do
+    disposition = if Palee.Media.inline?(content_type), do: :inline, else: :attachment
+
     with :ok <- owned(owner, key),
-         do: impl().presigned_file_url(bucket, key, file_name, content_type)
+         do: impl().presigned_file_url(bucket, key, file_name, content_type, disposition)
   end
 
   @doc "Deletes objects grouped by bucket; every key must be the owner's."

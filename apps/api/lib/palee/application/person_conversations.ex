@@ -13,8 +13,14 @@ defmodule Palee.Application.PersonConversations do
   recipient declined.
   """
 
-  alias Palee.Application.ConversationRealtime
+  require Logger
+
+  alias Palee.Application.{ConversationRealtime, MessageAttachments}
   alias Palee.{Community, Conversations, Identity, Notifications}
+  alias Palee.MessageAttachments, as: Attachments
+
+  # ADR-1090: a jump to a message shows this many on each side of it.
+  @around 15
 
   @folders ~w(inbox requests)
 
@@ -74,23 +80,195 @@ defmodule Palee.Application.PersonConversations do
          do: {:ok, present(context, conversation, user_id)}
   end
 
-  @doc "A page of messages, newest first, with the next (older) cursor."
+  @doc """
+  A page of messages, newest first, with the next (older) cursor. ADR-1090:
+  `after` pages forward (newer) and `around` answers the page around one
+  message; both also answer `newer_cursor` (nil once at the newest).
+  """
   def messages(%{user_id: user_id} = context, id, params) do
     limit = Conversations.page_limit(param(params, "limit"))
 
-    with {:ok, conversation} <- fetch(context, id),
-         {:ok, cursor} <- Conversations.decode_cursor(param(params, "cursor")) do
+    with {:ok, conversation} <- fetch(context, id) do
+      cond do
+        around = param(params, "around") ->
+          around(context, conversation, around, user_id)
+
+        after_cursor = param(params, "after") ->
+          newer(context, conversation, after_cursor, limit, user_id)
+
+        true ->
+          older(context, conversation, param(params, "cursor"), limit, user_id)
+      end
+    end
+  end
+
+  defp older(context, conversation, cursor, limit, user_id) do
+    with {:ok, cursor} <- Conversations.decode_cursor(cursor) do
       rows = Conversations.list_messages(context, conversation.id, cursor, limit + 1)
       {page, rest} = Enum.split(rows, limit)
 
       {:ok,
        %{
          messages: Enum.map(page, &present_message(&1, user_id)),
-         next_cursor:
-           if(rest != [] and page != [],
-             do: Conversations.encode_cursor(List.last(page).inserted_at, List.last(page).id)
-           )
+         next_cursor: if(rest != [] and page != [], do: cursor_of(List.last(page))),
+         newer_cursor: nil
        }}
+    end
+  end
+
+  defp newer(context, conversation, cursor, limit, user_id) do
+    with {:ok, {_at, _id} = cursor} <- Conversations.decode_cursor(cursor) do
+      rows = Conversations.list_messages_after(context, conversation.id, cursor, limit + 1)
+      {page, rest} = Enum.split(rows, limit)
+      page = Enum.reverse(page)
+
+      {:ok,
+       %{
+         messages: Enum.map(page, &present_message(&1, user_id)),
+         next_cursor: nil,
+         newer_cursor: if(rest != [] and page != [], do: cursor_of(hd(page)))
+       }}
+    else
+      {:ok, nil} -> {:error, :invalid_cursor}
+      error -> error
+    end
+  end
+
+  defp around(context, conversation, message_id, user_id) do
+    with %{conversation_id: conversation_id} = message <-
+           Conversations.get_message(context, message_id) || {:error, :not_found},
+         true <- conversation_id == conversation.id || {:error, :not_found} do
+      at = {message.inserted_at, message.id}
+      before = Conversations.list_messages(context, conversation.id, at, @around + 1)
+      later = Conversations.list_messages_after(context, conversation.id, at, @around + 1)
+      {older, older_rest} = Enum.split(before, @around)
+      {newer, newer_rest} = Enum.split(later, @around)
+      page = Enum.reverse(newer) ++ [message | older]
+
+      {:ok,
+       %{
+         messages: Enum.map(page, &present_message(&1, user_id)),
+         next_cursor: if(older_rest != [], do: cursor_of(List.last(page))),
+         newer_cursor: if(newer_rest != [], do: cursor_of(hd(page)))
+       }}
+    end
+  end
+
+  defp cursor_of(message), do: Conversations.encode_cursor(message.inserted_at, message.id)
+
+  @doc """
+  ADR-1090: messages of one conversation whose text or attachment names
+  hold the query anywhere inside a word, newest first, each with a snippet.
+  """
+  def search(%{user_id: user_id} = context, id, params) do
+    with {:ok, conversation} <- fetch(context, id) do
+      run_search(context, user_id, conversation.id, params, fn hits -> {hits, %{}} end)
+    end
+  end
+
+  @doc "ADR-1090: the same across every conversation of the person (declined ones left out)."
+  def search_all(%{user_id: user_id} = context, params) do
+    run_search(context, user_id, nil, params, fn hits ->
+      ids = hits |> Enum.map(& &1.conversation_id) |> Enum.uniq()
+
+      conversations =
+        Enum.flat_map(ids, fn id ->
+          case Conversations.get(context, id) do
+            %{} = conversation -> [conversation]
+            nil -> []
+          end
+        end)
+
+      {hits, %{conversations: present_all(context, conversations, user_id)}}
+    end)
+  end
+
+  defp run_search(context, user_id, conversation_id, params, extra) do
+    limit = Conversations.page_limit(param(params, "limit") || "20")
+
+    with {:ok, query} <- Attachments.normalize_query(param(params, "q")),
+         {:ok, cursor} <- Conversations.decode_cursor(param(params, "cursor")) do
+      pattern = Attachments.like_pattern(query)
+
+      rows =
+        Conversations.search_messages(
+          context,
+          user_id,
+          conversation_id,
+          pattern,
+          cursor,
+          limit + 1
+        )
+
+      {page, rest} = Enum.split(rows, limit)
+      {page, more} = extra.(page)
+
+      {:ok,
+       Map.merge(
+         %{
+           query: query,
+           results: Enum.map(page, &search_hit(&1, query, user_id)),
+           next_cursor: if(rest != [] and page != [], do: cursor_of(List.last(page)))
+         },
+         more
+       )}
+    end
+  end
+
+  defp search_hit(message, query, user_id) do
+    {field, snippet, kind} = matched(message, query)
+
+    %{
+      message_id: message.id,
+      conversation_id: message.conversation_id,
+      author_id: message.author_id,
+      mine: message.author_id == user_id,
+      created_at: message.inserted_at,
+      field: field,
+      attachment_kind: kind,
+      snippet: snippet
+    }
+  end
+
+  # The body when it holds the match, else the first attachment name that
+  # does; the body's start when the folds disagree (an exotic letter).
+  defp matched(message, query) do
+    case Attachments.snippet(message.body, query) do
+      [_ | _] = snippet ->
+        {"body", snippet, nil}
+
+      nil ->
+        named =
+          Enum.find_value(message.attachments || [], fn entry ->
+            name = entry["file_name"] || entry["label"]
+            snippet = name && Attachments.snippet(name, query)
+            snippet && {"attachment", snippet, entry["kind"]}
+          end)
+
+        named || {"body", [%{text: String.slice(message.body, 0, 80), match: false}], nil}
+    end
+  end
+
+  @doc """
+  ADR-1090: the author moves their live location (`params`: lat, lng,
+  accuracy_m) or stops it (`:stop`).
+  """
+  def live_location(%{user_id: user_id} = context, id, message_id, action) do
+    with {:ok, conversation} <- fetch(context, id),
+         %{conversation_id: conversation_id, author_id: ^user_id} <-
+           Conversations.get_message(context, message_id) || {:error, :not_found},
+         true <- conversation_id == conversation.id || {:error, :not_found},
+         action = if(action == :stop, do: :stop, else: {:move, action}),
+         {:ok, message} <-
+           MessageAttachments.live(
+             context,
+             %{type: "person_message", id: message_id, author_id: user_id},
+             action
+           ) do
+      {:ok, present_message(message, user_id)}
+    else
+      %{} -> {:error, :not_found}
+      error -> error
     end
   end
 
@@ -102,12 +280,35 @@ defmodule Palee.Application.PersonConversations do
     operation_id = param(params, "client_operation_id")
 
     with {:ok, conversation} <- fetch(context, id),
-         {:ok, body} <- Conversations.normalize_body(param(params, "body")),
          {:ok, operation_id} <- optional_uuid(operation_id) do
       case operation_id && Conversations.get_message_by_operation(context, user_id, operation_id) do
-        %{} = message -> {:ok, present_message(message, user_id)}
-        _new -> write(context, conversation, body, operation_id, now)
+        %{} = message ->
+          {:ok, present_message(message, user_id)}
+
+        _new ->
+          with {:ok, prepared} <-
+                 MessageAttachments.prepare(context, attachment_params(params), now),
+               {:ok, body} <- body(param(params, "body"), prepared) do
+            write(context, conversation, body, prepared, operation_id, now)
+          end
       end
+    end
+  end
+
+  defp attachment_params(params) do
+    %{"media_ids" => param(params, "media_ids"), "location" => param(params, "location")}
+  end
+
+  # ADR-1090: a message with attachments may have no text.
+  defp body(body, prepared) do
+    if MessageAttachments.any?(prepared) do
+      case Attachments.body(body, true, Conversations.body_max()) do
+        {:ok, body} -> {:ok, body}
+        {:error, :body_too_long} -> {:error, :message_too_long_body}
+        {:error, _invalid} -> {:error, :message_body_required}
+      end
+    else
+      Conversations.normalize_body(body)
     end
   end
 
@@ -145,7 +346,7 @@ defmodule Palee.Application.PersonConversations do
     end
   end
 
-  defp write(%{user_id: user_id} = context, conversation, body, operation_id, now) do
+  defp write(%{user_id: user_id} = context, conversation, body, prepared, operation_id, now) do
     other_id = Conversations.other(conversation, user_id)
 
     with :ok <- reachable(context, other_id) do
@@ -161,8 +362,12 @@ defmodule Palee.Application.PersonConversations do
         client_operation_id: operation_id
       }
 
+      attrs = Map.merge(attrs, MessageAttachments.initial(prepared))
+
       case Conversations.append_message(context, conversation, attrs, changes) do
         {:ok, message, updated} ->
+          attached(MessageAttachments.attach(prepared, context, message_ref(message)), message)
+          message = Conversations.get_message(context, message.id) || message
           notify(context, updated, message, other_id)
           ConversationRealtime.message_created(updated, message)
           {:ok, present_message(message, user_id)}
@@ -288,6 +493,18 @@ defmodule Palee.Application.PersonConversations do
       avatar_url: Map.get(person, :avatar_url)
     }
 
+  # The message is written; an upload that cannot be attached any more (it
+  # was discarded meanwhile) shows as missing once its snapshot refreshes.
+  defp attached(:ok, _message), do: :ok
+
+  defp attached(error, message) do
+    Logger.warning("message #{message.id} attachments not attached: #{inspect(error)}")
+    :ok
+  end
+
+  defp message_ref(message),
+    do: %{type: "person_message", id: message.id, author_id: message.author_id}
+
   defp present_message(message, viewer_id) do
     %{
       id: message.id,
@@ -296,7 +513,9 @@ defmodule Palee.Application.PersonConversations do
       body: message.body,
       mine: message.author_id == viewer_id,
       client_operation_id: message.client_operation_id,
-      created_at: message.inserted_at
+      created_at: message.inserted_at,
+      attachments: MessageAttachments.present(message.attachments || [], message.author_id),
+      attachments_status: message.attachments_status || "ready"
     }
   end
 

@@ -56,12 +56,14 @@ defmodule Palee.Application.CompleteMediaUpload do
   end
 
   defp complete(:verify, context, owner, media) do
-    with {:ok, content_type, byte_size} <- verify_upload(owner, media) do
+    with {:ok, sniffed, byte_size} <- verify_upload(owner, media),
+         {:ok, content_type} <- stored_type(owner, media, sniffed) do
       Media.mark_ready(context, media.scope, media.id, %{
         byte_size: byte_size,
         width: nil,
         height: nil,
         content_type: content_type,
+        file_name: renamed(media, content_type),
         variants: %{
           "file" => %{
             "key" => media.object_key,
@@ -72,6 +74,70 @@ defmodule Palee.Application.CompleteMediaUpload do
       })
     end
   end
+
+  # ADR-1090: a ZIP is what its entries say (an Office or OpenDocument
+  # file) or nothing; text keeps the declared CSV.
+  defp stored_type(owner, media, sniffed) do
+    if Media.package?(sniffed) do
+      case package_type(owner, media) do
+        {:ok, content_type} -> {:ok, content_type}
+        {:error, :media_storage_unavailable} -> {:error, :media_storage_unavailable}
+        {:error, reason} -> reject(owner, media, reason)
+      end
+    else
+      {:ok, Media.stored_type(media.content_type, sniffed)}
+    end
+  end
+
+  defp package_type(owner, media) do
+    path = Path.join(System.tmp_dir!(), "palee-package-#{media.id}.zip")
+
+    try do
+      with :ok <- download(owner, media, path),
+           {:ok, entries} <- zip_entries(path) do
+        Media.package_type(entries, zip_mimetype(path, entries))
+      end
+    after
+      File.rm(path)
+    end
+  end
+
+  defp download(owner, media, path) do
+    case MediaStorage.download(owner, Media.bucket(media.purpose), media.object_key, path) do
+      :ok -> :ok
+      {:error, _reason} -> {:error, :media_storage_unavailable}
+    end
+  end
+
+  defp zip_entries(path) do
+    case :zip.list_dir(String.to_charlist(path)) do
+      {:ok, [_comment | files]} ->
+        {:ok,
+         for({:zip_file, name, _info, _comment, _offset, _size} <- files, do: to_string(name))}
+
+      _error ->
+        {:error, :invalid_media_type}
+    end
+  end
+
+  # OpenDocument names its kind in a small stored `mimetype` entry.
+  defp zip_mimetype(path, entries) do
+    with true <- "mimetype" in entries,
+         {:ok, [{_name, content}]} <-
+           :zip.extract(String.to_charlist(path), [:memory, {:file_list, [~c"mimetype"]}]),
+         true <- byte_size(content) <= 128 do
+      content
+    else
+      _other -> nil
+    end
+  end
+
+  # The name ends in the extension of what the file turned out to be.
+  defp renamed(%{file_name: name, purpose: purpose}, content_type) when is_binary(name) do
+    Media.file_name(purpose, Path.rootname(name), content_type)
+  end
+
+  defp renamed(_media, _content_type), do: nil
 
   defp verify(owner, media) do
     with {:ok, %{head: head, byte_size: byte_size}} <- probe(owner, media) do

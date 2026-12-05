@@ -24,4 +24,22 @@ defmodule Palee.Conversations.Ports.ConversationStore do
   @callback list_messages(context(), id(), cursor(), pos_integer()) :: [map()]
   @doc "How many listed conversations hold unread messages, per folder."
   @callback unread_counts(context(), id()) :: %{String.t() => non_neg_integer()}
+
+  # ADR-1090
+  @callback get_message(context(), id()) :: map() | nil
+  @doc "Messages newer than the cursor, oldest first, as a page."
+  @callback list_messages_after(context(), id(), cursor(), pos_integer()) :: [map()]
+  @doc """
+  Locks a message, lets `fun` compute its new attachment fields and stores
+  them. Answers the message before and after.
+  """
+  @callback update_message_attachments(context(), id(), (map() -> {:ok, map()} | {:error, term()})) ::
+              {:ok, map(), map()} | {:error, term()}
+  @doc """
+  Messages whose folded text holds the LIKE `pattern`, newest first: in one
+  conversation, or (conversation nil) in every conversation of `user_id`
+  that is not declined for them.
+  """
+  @callback search_messages(context(), id(), id() | nil, String.t(), cursor(), pos_integer()) ::
+              [map()]
 end

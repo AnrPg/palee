@@ -75,9 +75,37 @@ defmodule PaleeWeb.PersonConversationController do
          do: json(conn, %{conversation: conversation})
   end
 
+  @query %Parameter{
+    name: :q,
+    in: :query,
+    required: true,
+    schema: %Schema{type: :string},
+    description: "2 to 100 characters; matches anywhere inside a word, case and accents ignored"
+  }
+  @message_id %Parameter{name: :message_id, in: :path, required: true, schema: S.uuid()}
+
   operation(:messages,
-    summary: "The conversation's messages, newest first (cursor paging)",
-    parameters: [@id, @cursor, @limit],
+    summary:
+      "The conversation's messages, newest first: older pages by cursor, newer by after, or the page around one message",
+    parameters: [
+      @id,
+      @cursor,
+      @limit,
+      %Parameter{
+        name: :after,
+        in: :query,
+        required: false,
+        schema: %Schema{type: :string},
+        description: "A newer_cursor: the messages after it"
+      },
+      %Parameter{
+        name: :around,
+        in: :query,
+        required: false,
+        schema: S.uuid(),
+        description: "A message id: that message with up to 15 on each side"
+      }
+    ],
     responses: [ok: {"Messages", "application/json", S.message_page()}]
   )
 
@@ -98,6 +126,58 @@ defmodule PaleeWeb.PersonConversationController do
            PersonConversations.post(conn.assigns.user_context, id, conn.body_params) do
       conn |> put_status(:created) |> json(%{message: message})
     end
+  end
+
+  operation(:search,
+    summary: "ADR-1090: search one conversation (text and attachment names), newest first",
+    parameters: [@id, @query, @cursor, @limit],
+    responses: [ok: {"Results", "application/json", S.search_page()}]
+  )
+
+  def search(conn, %{id: id} = params) do
+    with {:ok, page} <- PersonConversations.search(conn.assigns.user_context, id, params),
+         do: json(conn, page)
+  end
+
+  operation(:search_all,
+    summary: "ADR-1090: search all your conversations, newest first",
+    parameters: [@query, @cursor, @limit],
+    responses: [ok: {"Results", "application/json", S.search_page()}]
+  )
+
+  def search_all(conn, params) do
+    with {:ok, page} <- PersonConversations.search_all(conn.assigns.user_context, params),
+         do: json(conn, page)
+  end
+
+  operation(:move_location,
+    summary: "ADR-1090: the newest position of your live location",
+    parameters: [@id, @message_id],
+    request_body: S.body(S.live_location_request()),
+    responses: [ok: {"Message", "application/json", S.message_response()}]
+  )
+
+  def move_location(conn, %{id: id, message_id: message_id}) do
+    with {:ok, message} <-
+           PersonConversations.live_location(
+             conn.assigns.user_context,
+             id,
+             message_id,
+             conn.body_params
+           ),
+         do: json(conn, %{message: message})
+  end
+
+  operation(:stop_location,
+    summary: "ADR-1090: stop sharing your live location now",
+    parameters: [@id, @message_id],
+    responses: [ok: {"Message", "application/json", S.message_response()}]
+  )
+
+  def stop_location(conn, %{id: id, message_id: message_id}) do
+    with {:ok, message} <-
+           PersonConversations.live_location(conn.assigns.user_context, id, message_id, :stop),
+         do: json(conn, %{message: message})
   end
 
   operation(:read,

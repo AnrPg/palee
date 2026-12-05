@@ -5,7 +5,7 @@ defmodule Palee.Application.MediaConsumers do
   media snapshot (ADR-157), a body snapshot its photo row (ADR-158); a meal needs nothing (ADR-159).
   """
 
-  alias Palee.Application.{BodyPhotos, PostMedia}
+  alias Palee.Application.{BodyPhotos, MessageAttachments, PostMedia}
 
   def refresh(context, %{attached_type: "body_snapshot"} = media) do
     BodyPhotos.refresh(context, media)
@@ -13,6 +13,13 @@ defmodule Palee.Application.MediaConsumers do
 
   # ADR-159: a meal reads its photo's state when it is shown.
   def refresh(_context, %{attached_type: "wellness_entry"}), do: :ok
+
+  # ADR-1090: a message (person conversation or box thread) refreshes its snapshot.
+  def refresh(_context, %{attached_type: type} = media)
+      when type in ["person_message", "messaging_message"] do
+    _refreshed = media |> MessageAttachments.ref_of() |> MessageAttachments.refresh()
+    :ok
+  end
 
   def refresh(_context, media) do
     _refreshed = media |> PostMedia.ref_of() |> PostMedia.refresh()

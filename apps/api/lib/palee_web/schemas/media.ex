@@ -129,19 +129,22 @@ defmodule PaleeWeb.Schemas.Media do
       type: :object,
       required: [:purpose, :content_type, :byte_size],
       properties: %{
-        purpose: %Schema{type: :string, enum: Media.post_purposes()},
+        purpose: %Schema{
+          type: :string,
+          enum: Enum.uniq(Media.post_purposes() ++ Media.message_purposes())
+        },
         content_type: %Schema{
           type: :string,
-          enum: Media.post_content_types(),
+          enum: Enum.uniq(Media.post_content_types() ++ Media.content_types("message_file")),
           description:
-            "Photos, videos, GIFs and audio go as picked; the server strips their metadata (EXIF, GPS) and re-encodes them. A PDF is kept as it is."
+            "Photos, videos, GIFs and audio go as picked; the server strips their metadata (EXIF, GPS) and re-encodes them. A PDF is kept as it is; a message file (ADR-1090) is checked to be what it says (PDF, Office, OpenDocument, text)."
         },
         byte_size: %Schema{type: :integer, minimum: 1},
         file_name: %Schema{
           type: :string,
           maxLength: 255,
           description:
-            "A file's own name (post_file); shown and saved as at most 120 characters ending in .pdf"
+            "A file's own name (post_file, message_file); shown and saved as at most 120 characters ending in its type's extension"
         }
       }
     }
@@ -201,7 +204,8 @@ defmodule PaleeWeb.Schemas.Media do
         :video_content_types,
         :max_photo_bytes,
         :max_video_bytes,
-        :max_alt_text
+        :max_alt_text,
+        :message_kinds
       ],
       properties: %{
         max_items: %Schema{
@@ -227,6 +231,24 @@ defmodule PaleeWeb.Schemas.Media do
                 nullable: true,
                 description: "Longest clip, for kinds that play"
               }
+            }
+          }
+        },
+        message_kinds: %Schema{
+          type: :array,
+          description:
+            "ADR-1090: each upload kind a message may carry (a location is not an upload); at most max_count attachments in all",
+          items: %Schema{
+            title: "MessageMediaKind",
+            type: :object,
+            required: [:kind, :purpose, :content_types, :max_bytes, :max_count],
+            properties: %{
+              kind: %Schema{type: :string, enum: Palee.MessageAttachments.upload_kinds()},
+              purpose: %Schema{type: :string, enum: Media.message_purposes()},
+              content_types: %Schema{type: :array, items: %Schema{type: :string}},
+              max_bytes: %Schema{type: :integer},
+              max_count: %Schema{type: :integer},
+              max_seconds: %Schema{type: :integer, nullable: true}
             }
           }
         },

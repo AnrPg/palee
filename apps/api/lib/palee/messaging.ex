@@ -27,6 +27,14 @@ defmodule Palee.Messaging do
   defdelegate get_thread(thread_id, user_id), to: GetThread, as: :call
   def get_message(message_id), do: Palee.Messaging.MessageStore.get_message(message_id)
 
+  @doc "ADR-1090: changes a message's attachments under its row lock, in `context`'s tenant."
+  def update_message_attachments(context, id, fun),
+    do: MessageStore.update_message_attachments(context, id, fun)
+
+  @doc "ADR-1090: a thread's messages matching a LIKE pattern on their folded text, newest first."
+  def search_messages(thread_id, pattern, before_sequence, limit),
+    do: MessageStore.search_messages(thread_id, pattern, before_sequence, limit)
+
   def list_recent_coaching_messages(user_id, limit \\ 5)
       when is_integer(limit) and limit in 1..50,
       do: MessageStore.list_recent_coaching_messages(user_id, limit)

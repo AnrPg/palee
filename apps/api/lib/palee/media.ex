@@ -8,7 +8,7 @@ defmodule Palee.Media do
   are swept after a day.
   """
 
-  alias Palee.Media.Domain.{ImageInspector, MediaPolicy, TenantDataPolicy}
+  alias Palee.Media.Domain.{ImageInspector, MediaPolicy, OfficeInspector, TenantDataPolicy}
   alias Palee.Media.MediaStore
 
   defdelegate purposes(), to: MediaPolicy
@@ -29,6 +29,13 @@ defmodule Palee.Media do
   defdelegate audio_spec(duration_ms), to: MediaPolicy
   defdelegate max_duration_ms(purpose), to: MediaPolicy
   defdelegate file_name(purpose, name), to: MediaPolicy
+  defdelegate file_name(purpose, name, content_type), to: MediaPolicy
+  defdelegate message_purposes(), to: MediaPolicy
+  defdelegate message_purpose(kind), to: MediaPolicy
+  defdelegate inline?(content_type), to: MediaPolicy
+  defdelegate package?(sniffed_type), to: MediaPolicy
+  defdelegate stored_type(declared, sniffed), to: MediaPolicy
+  defdelegate package_type(entries, mimetype), to: OfficeInspector
   defdelegate image_spec(), to: MediaPolicy
   defdelegate video_spec(kind, duration_ms), to: MediaPolicy
   defdelegate transcoded?(purpose), to: MediaPolicy

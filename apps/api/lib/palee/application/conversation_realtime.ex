@@ -17,6 +17,10 @@ defmodule Palee.Application.ConversationRealtime do
   def message_created(conversation, message),
     do: publish(conversation, "message_created", %{message_id: message.id})
 
+  @doc "ADR-1090: a message's attachments changed (an upload finished, a live location moved)."
+  def message_updated(conversation, message),
+    do: publish(conversation, "message_updated", %{message_id: message.id})
+
   def read(conversation), do: publish(conversation, "read", %{})
   def folder_changed(conversation), do: publish(conversation, "folder_changed", %{})
 

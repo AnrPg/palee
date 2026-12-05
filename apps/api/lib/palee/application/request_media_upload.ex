@@ -28,7 +28,7 @@ defmodule Palee.Application.RequestMediaUpload do
   def reserve(context, purpose, params, now \\ DateTime.utc_now()) when is_map(params) do
     content_type = params[:content_type] || params["content_type"]
     byte_size = params[:byte_size] || params["byte_size"]
-    file_name = Media.file_name(purpose, params[:file_name] || params["file_name"])
+    file_name = Media.file_name(purpose, params[:file_name] || params["file_name"], content_type)
     id = Ecto.UUID.generate()
 
     with :ok <- guard(context, purpose, now),
@@ -119,11 +119,13 @@ defmodule Palee.Application.RequestMediaUpload do
   defp authorize(context, "machine_photo"),
     do: any_right(context, [:manage_inventory, :report_inventory])
 
-  # ADR-157, ADR-1070: anyone signed in uploads media for their own posts.
+  # ADR-157, ADR-1070: anyone signed in uploads media for their own posts;
+  # ADR-1090: and for their own messages.
   defp authorize(context, purpose) do
     cond do
       purpose not in Media.purposes() -> {:error, :invalid_media_purpose}
       purpose in Media.post_purposes() and is_binary(Map.get(context, :user_id)) -> :ok
+      purpose in Media.message_purposes() and is_binary(Map.get(context, :user_id)) -> :ok
       true -> {:error, :forbidden}
     end
   end

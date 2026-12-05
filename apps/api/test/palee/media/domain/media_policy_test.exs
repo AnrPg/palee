@@ -236,6 +236,45 @@ defmodule Palee.Media.Domain.MediaPolicyTest do
     assert MediaPolicy.file_name("nope", "a.pdf") == nil
   end
 
+  test "message files: safe documents up to 25 MB (ADR-1090)" do
+    assert MediaPolicy.processing("message_file") == :verify
+    assert MediaPolicy.max_bytes("message_file") == 25 * 1_024 * 1_024
+    types = MediaPolicy.content_types("message_file")
+    assert "application/pdf" in types
+    assert "text/csv" in types
+
+    refute Enum.any?(
+             types,
+             &String.contains?(&1, ["zip", "html", "svg", "javascript", "x-msdownload"])
+           )
+
+    assert "message_file" in MediaPolicy.message_purposes()
+    assert "post_photo" in MediaPolicy.message_purposes()
+    refute "post_audio" in MediaPolicy.message_purposes()
+    assert MediaPolicy.message_purpose("file") == "message_file"
+
+    # A ZIP is only ever a package that the entries decide.
+    assert {:ok, "application/zip"} =
+             MediaPolicy.validate_upload("message_file", "application/zip", 1_000)
+
+    assert MediaPolicy.package?("application/zip")
+    assert MediaPolicy.stored_type("text/csv", "text/plain") == "text/csv"
+    assert MediaPolicy.stored_type("application/pdf", "text/plain") == "text/plain"
+
+    assert MediaPolicy.inline?("application/pdf")
+
+    refute MediaPolicy.inline?(
+             "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+           )
+
+    docx = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+    assert MediaPolicy.file_name("message_file", "Πρόγραμμα.DOCX", docx) == "Πρόγραμμα.docx"
+    assert MediaPolicy.file_name("message_file", "kg.csv", "text/csv") == "kg.csv"
+
+    assert MediaPolicy.file_name("message_file", "a.b+c (1).pdf", "application/pdf") ==
+             "a.b+c (1).pdf"
+  end
+
   test "videos may be up to 2 GB (ADR-1070)" do
     assert MediaPolicy.max_bytes("post_video") == 2_048 * 1_024 * 1_024
     assert "application/pdf" in MediaPolicy.post_content_types()

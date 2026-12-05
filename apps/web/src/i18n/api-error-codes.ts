@@ -7,6 +7,13 @@
 export const API_ERROR_CODE_PREFIX = "apiErrorCode_";
 
 export const API_ERROR_CODES: ReadonlySet<string> = new Set([
+  "invalid_attachments",
+  "too_many_attachments",
+  "invalid_message_location",
+  "live_location_ended",
+  "box_message_too_long",
+  "search_query_too_short",
+  "search_query_too_long",
   "too_many_mentions",
   "gif_search_unavailable",
   "mention_not_allowed",
