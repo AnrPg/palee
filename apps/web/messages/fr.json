@@ -5748,7 +5748,8 @@
     "apiErrorCode_mention_target_not_found": "Une personne mentionnée n'a plus de compte. Retire la mention et réessaie.",
     "apiErrorCode_mention_special_not_allowed": "Cette mention de groupe n'est pas possible ici. Retire-la et réessaie.",
     "apiErrorCode_mention_all_not_allowed": "Ici, seule l'équipe peut mentionner tout le monde.",
-    "apiErrorCode_mention_all_daily_limit": "Tu as assez mentionné tout le monde aujourd'hui. Réessaie demain."
+    "apiErrorCode_mention_all_daily_limit": "Tu as assez mentionné tout le monde aujourd'hui. Réessaie demain.",
+    "quoteOfTheDayTag": "Citation du jour"
   },
   "PrSharing": {
     "gymLabel": "Où as-tu réalisé ce PR ?",
@@ -8483,7 +8484,6 @@
   },
   "Around": {
     "scopeLabel": "Ce que montre le Fil",
-    "scopeClubs": "Mes proches",
     "scopeAround": "Autour de moi",
     "loading": "Chargement…",
     "updating": "Mise à jour des résultats…",
@@ -23051,11 +23051,6 @@
     "entry": {
       "done": "Enregistré dans ton Journal ✓",
       "starters": "Des idées pour commencer",
-      "starter": {
-        "felt": "Aujourd'hui je me suis senti",
-        "want": "J'ai envie de",
-        "hard": "Le plus dur, c'était"
-      },
       "textLabel": "Quelques mots (facultatif)",
       "placeholder": "Quelques mots, si tu veux…",
       "error": "Pas enregistré. Réessaie.",
@@ -23081,7 +23076,13 @@
       "class": {
         "title": "Comment s'est passé {class} ?",
         "titlePlain": "Comment s'est passé le cours ?",
-        "hint": "Un appui et c'est dans ton Journal."
+        "hint": "Un appui et c'est dans ton Journal.",
+        "went": "Tu es allé à {class} ?",
+        "wentPlain": "Tu es allé à l'entraînement ?",
+        "wentHint": "Si oui, un geste et c'est dans ton Journal.",
+        "yes": "Oui, j'y suis allé",
+        "notToday": "Pas aujourd'hui",
+        "notTodayDone": "D'accord, à la prochaine 💪"
       },
       "day": {
         "hint": "Un appui suffit.",
@@ -23091,7 +23092,77 @@
         "day_body": "Comment se sent ton corps ?",
         "day_win": "Qu'est-ce qui s'est bien passé aujourd'hui ?",
         "day_grateful": "Pour quoi es-tu reconnaissant aujourd'hui ?",
-        "day_plan": "Qu'est-ce que tu entraînes demain ?"
+        "day_plan": "Avec quelle intensité t'entraîneras-tu demain ?",
+        "answers": {
+          "day_feel": {
+            "a1": "Difficile",
+            "a2": "Bien",
+            "a3": "Top"
+          },
+          "day_sleep": {
+            "a1": "Mal",
+            "a2": "Ça va",
+            "a3": "Reposé"
+          },
+          "day_goal": {
+            "a1": "Difficile",
+            "a2": "Faisable",
+            "a3": "Je l'ai"
+          },
+          "day_body": {
+            "a1": "Courbaturé",
+            "a2": "Ça va",
+            "a3": "Prêt"
+          },
+          "day_win": {
+            "a1": "Un petit truc",
+            "a2": "Pas mal",
+            "a3": "Beaucoup"
+          },
+          "day_grateful": {
+            "a1": "Un peu",
+            "a2": "Assez",
+            "a3": "Très"
+          },
+          "day_plan": {
+            "a1": "Faible",
+            "a2": "Moyenne",
+            "a3": "Forte"
+          }
+        },
+        "starters": {
+          "day_feel": {
+            "s1": "Aujourd'hui je me suis senti",
+            "s2": "Ce qui m'a aidé",
+            "s3": "Ce qui m'a pesé"
+          },
+          "day_sleep": {
+            "s1": "J'ai dormi environ",
+            "s2": "J'ai été réveillé par",
+            "s3": "Ce soir je vais"
+          },
+          "day_goal": {
+            "s1": "Cette semaine je veux",
+            "s2": "J'y arriverai si"
+          },
+          "day_body": {
+            "s1": "J'ai mal à",
+            "s2": "A besoin de repos :",
+            "s3": "Je me sens fort aux"
+          },
+          "day_win": {
+            "s1": "J'ai été content que",
+            "s2": "J'ai réussi à"
+          },
+          "day_grateful": {
+            "s1": "Merci",
+            "s2": "J'ai été content de"
+          },
+          "day_plan": {
+            "s1": "Demain je fais",
+            "s2": "Je veux travailler"
+          }
+        }
       }
     },
     "tiers": {

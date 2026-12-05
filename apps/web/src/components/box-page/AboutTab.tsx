@@ -15,7 +15,7 @@ import { Icon } from "./Icon";
 
 const PlacesMap = dynamic(() => import("@/components/member-app/box/schedule/PlacesMap"), {
   ssr: false,
-  loading: () => <div className="h-full w-full animate-pulse" style={{ background: "var(--panel-raised)" }} />,
+  loading: () => <div className="h-full w-full skeleton" style={{ background: "var(--panel-raised)" }} />,
 });
 
 type Location = PublicBoxPage["locations"][number];

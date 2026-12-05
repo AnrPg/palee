@@ -78,6 +78,7 @@ import { Dialog } from "@/components/ui/Dialog";
 import { clockFormat } from "@/lib/clock";
 import { boxInboxNotificationText } from "@/components/chat/inbox/box-inbox-notices";
 import { HoverHint } from "@/components/HelpTooltip";
+import { useCountBump } from "@/components/motion/use-count-bump";
 
 function formatTimestamp(uiLocale: string, isoString: string) {
   return clockFormat(uiLocale, {
@@ -1681,6 +1682,7 @@ export function NotificationBell({
   const readShown = countAcross(readNotifications);
   const nextCursor = notificationQuery.data?.pages.at(-1)?.next_cursor ?? null;
   const hasUnread = typeof unreadCount === "number" && unreadCount > 0;
+  const bellBump = useCountBump(typeof unreadCount === "number" ? unreadCount : 0);
   const emptyMessage = useMemo(() => {
     if (notificationQuery.isPending) return i18n("loadingNotificationsf5e60c3");
     if (notificationQuery.isError && !notificationQuery.data) {
@@ -1822,10 +1824,14 @@ export function NotificationBell({
           onClick={openPanel}
           type="button"
         >
-          <NavIcon name="bell" size={18} strokeWidth={2} />
+          {/* Palee motion: the bell rings and the count pops when something new arrives. */}
+          <span key={bellBump} className={bellBump > 0 ? "motion-swing inline-flex" : "inline-flex"}>
+            <NavIcon name="bell" size={18} strokeWidth={2} />
+          </span>
           {hasUnread ? (
             <span
-              className="rounded-full px-1.5 py-0.5 text-[10px] font-bold"
+              key={unreadCount}
+              className="motion-pop rounded-full px-1.5 py-0.5 text-[10px] font-bold"
               style={{ background: "var(--primary)", color: "var(--primary-contrast)" }}
             >
               {unreadCount}

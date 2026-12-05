@@ -1334,3 +1334,21 @@ msgstr "В чате персонала."
 
 msgid "In a staff note."
 msgstr "В заметке для персонала."
+
+msgid "Did you make it to %{class}?"
+msgstr "Ты был на %{class}?"
+
+msgid "If you did, one tap and it goes in your Journal."
+msgstr "Если да, одно касание, и это в твоём Journal."
+
+msgid "Yes, I went"
+msgstr "Да, был"
+
+msgid "Not today"
+msgstr "Не сегодня"
+
+msgid "Okay, see you next time 💪"
+msgstr "Хорошо, до следующего раза 💪"
+
+msgid "Nothing changes in your bookings."
+msgstr "Твои записи не меняются."

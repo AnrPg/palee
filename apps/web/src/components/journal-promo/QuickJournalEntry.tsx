@@ -4,15 +4,13 @@ import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 
-import { CLASS_FEELS, type FeelValue } from "@/api/class-moments";
+import type { FeelValue } from "@/api/class-moments";
 import { createJournalNote, JOURNAL_FEED_KEY } from "@/api/journal";
 import { JOURNAL_PROMPT_KEY, JOURNAL_SUMMARY_KEY } from "@/api/journal-nudges";
 import { ClassFeelPicker } from "@/components/class-moments/ClassFeel";
+import { DAY_ANSWER_EMOJI, DAY_ANSWER_VALUES, DAY_STARTER_COUNT, type DayQuestion } from "@/components/journal-promo/day-questions";
 import { useSession } from "@/components/session-provider";
 import { ErrorNotice } from "@/components/ui/ErrorNotice";
-
-/** ADR-1000: the optional starter phrases under the mood. */
-export const STARTERS = ["felt", "want", "hard"] as const;
 
 /**
  * ADR-1000: a Journal entry in under ten seconds. One tap on a mood is
@@ -23,27 +21,36 @@ export const STARTERS = ["felt", "want", "hard"] as const;
 export function QuickJournalEntry({
   question,
   hint,
+  kind = "day_feel",
   initialText = "",
   onSaved,
 }: {
   question: string;
+  /** ADR-1050: which question, so the answers and starters fit it. */
+  kind?: DayQuestion;
   hint?: string;
   initialText?: string;
   onSaved?: () => void;
 }) {
   const t = useTranslations("JournalPromo");
-  const tFeel = useTranslations("ClassMoments");
   const { tokens } = useSession();
   const token = tokens?.access_token ?? null;
   const queryClient = useQueryClient();
   const [feel, setFeel] = useState<FeelValue | null>(null);
-  const [starter, setStarter] = useState<(typeof STARTERS)[number] | null>(null);
+  const [starter, setStarter] = useState<string | null>(null);
+  const answers = DAY_ANSWER_VALUES.map((value, index) => ({
+    value,
+    emoji: DAY_ANSWER_EMOJI[kind][index]!,
+    label: t(`card.day.answers.${kind}.a${value}`),
+  }));
+  const starters = Array.from({ length: DAY_STARTER_COUNT[kind] }, (_, index) => t(`card.day.starters.${kind}.s${index + 1}`));
   const [text, setText] = useState(initialText);
 
   const save = useMutation({
     mutationFn: () => {
-      const feelKey = CLASS_FEELS.find((item) => item.value === feel)?.key;
-      const body = text.trim() || (feelKey ? tFeel(`feel.${feelKey}`) : "");
+      // A tap alone is kept with its question, so the Journal reads «Πώς κοιμήθηκες; Ξεκούραστα».
+      const answer = answers.find((item) => item.value === feel)?.label;
+      const body = text.trim() || (answer ? `${question} ${answer}` : "");
       return createJournalNote(token!, feel ? { topic: "mood", body, feel } : { topic: "thought", body });
     },
     onSuccess: async () => {
@@ -79,25 +86,25 @@ export function QuickJournalEntry({
         <p className="text-base font-semibold" style={{ color: "var(--text)" }}>{question}</p>
         {hint ? <p className="mt-0.5 text-xs leading-5" style={{ color: "var(--muted)" }}>{hint}</p> : null}
       </div>
-      <ClassFeelPicker value={feel} onPick={setFeel} disabled={save.isPending} />
+      <ClassFeelPicker value={feel} onPick={setFeel} disabled={save.isPending} answers={answers} label={question} />
       <div className="flex flex-wrap gap-2" role="group" aria-label={t("entry.starters")}>
-        {STARTERS.map((id) => (
+        {starters.map((phrase) => (
           <button
-            key={id}
+            key={phrase}
             type="button"
-            aria-pressed={starter === id}
+            aria-pressed={starter === phrase}
             onClick={() => {
-              setStarter(id);
-              setText(`${t(`entry.starter.${id}`)} `);
+              setStarter(phrase);
+              setText(`${phrase} `);
             }}
             className="min-h-9 rounded-full px-3 text-xs font-semibold"
             style={{
-              border: `1px solid ${starter === id ? "var(--primary)" : "var(--border)"}`,
-              background: starter === id ? "var(--panel-raised)" : "transparent",
+              border: `1px solid ${starter === phrase ? "var(--primary)" : "var(--border)"}`,
+              background: starter === phrase ? "var(--panel-raised)" : "transparent",
               color: "var(--text-soft)",
             }}
           >
-            {t(`entry.starter.${id}`)}
+            {phrase}
           </button>
         ))}
       </div>

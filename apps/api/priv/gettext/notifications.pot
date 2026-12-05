@@ -1328,3 +1328,21 @@ msgstr ""
 
 msgid "In a staff note."
 msgstr ""
+
+msgid "Did you make it to %{class}?"
+msgstr ""
+
+msgid "If you did, one tap and it goes in your Journal."
+msgstr ""
+
+msgid "Yes, I went"
+msgstr ""
+
+msgid "Not today"
+msgstr ""
+
+msgid "Okay, see you next time 💪"
+msgstr ""
+
+msgid "Nothing changes in your bookings."
+msgstr ""

@@ -8,6 +8,7 @@ import { SemanticLabel } from "@/components/semantic-label";
 import { canBringGuest, localizeMemberBookingError } from "@/components/schedule/member-booking";
 import { useUiTranslations } from "@/i18n/ui";
 import { ErrorNotice } from "@/components/ui/ErrorNotice";
+import { celebrate } from "@/lib/motion/celebrations";
 
 const GUEST_NAME_MAX_LENGTH = 80;
 
@@ -47,6 +48,7 @@ export function GuestBookingPanel({
     setNotice(null);
     try {
       await createGuestBooking(accessToken, slot.id, name);
+      celebrate({ kind: "booking" });
       setGuestName("");
       setFormOpen(false);
       onChanged();

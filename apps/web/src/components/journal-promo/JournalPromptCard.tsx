@@ -15,16 +15,9 @@ import {
 } from "@/api/journal-nudges";
 import { ClassFeelPicker } from "@/components/class-moments/ClassFeel";
 import { ComposeSheet } from "@/components/community/ComposeSheet";
+import { dayQuestion } from "@/components/journal-promo/day-questions";
 import { QuickJournalEntry } from "@/components/journal-promo/QuickJournalEntry";
 import { useSession } from "@/components/session-provider";
-
-/** The «day» card's questions, by the template the server chose for today. */
-const DAY_QUESTIONS = ["day_feel", "day_sleep", "day_goal", "day_body", "day_win", "day_grateful", "day_plan"] as const;
-type DayQuestion = (typeof DAY_QUESTIONS)[number];
-
-function dayQuestion(template: string | null | undefined): DayQuestion {
-  return (DAY_QUESTIONS as readonly string[]).includes(template ?? "") ? (template as DayQuestion) : "day_feel";
-}
 
 /**
  * ADR-1000 (ANR pick «inapp» A): one card at the top of the Feed, never a
@@ -110,13 +103,10 @@ function CardBody({ card, clubs }: { card: Card; clubs: CommunityClub[] }) {
           initialBody={t("card.hello.opening")}
         />
       );
-    default:
-      return (
-        <QuickJournalEntry
-          question={t(`card.day.${dayQuestion(card.template)}`)}
-          hint={t("card.day.hint")}
-        />
-      );
+    default: {
+      const kind = dayQuestion(card.template);
+      return <QuickJournalEntry kind={kind} question={t(`card.day.${kind}`)} hint={t("card.day.hint")} />;
+    }
   }
 }
 
@@ -126,14 +116,61 @@ function ClassCard({ card }: { card: Card }) {
   const token = tokens?.access_token ?? null;
   const queryClient = useQueryClient();
   const [feel, setFeel] = useState<FeelValue | null>(null);
+  // ADR-1050: without a check-in, first «Πήγες;», so nobody is asked how a class went that they missed.
+  const [went, setWent] = useState(card.checked_in !== false);
+  const classPath = `/org/${encodeURIComponent(card.organization_slug ?? "")}/me/classes/${encodeURIComponent(card.scheduled_class_id ?? "")}`;
   const save = useMutation({
     mutationFn: (value: FeelValue) =>
-      apiRequest(
-        `/org/${encodeURIComponent(card.organization_slug ?? "")}/me/classes/${encodeURIComponent(card.scheduled_class_id ?? "")}/feel`,
-        { method: "PUT", token: token!, scope: "account", body: { feel: value } },
-      ),
+      apiRequest(`${classPath}/feel`, { method: "PUT", token: token!, scope: "account", body: { feel: value } }),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["my", "journal"] }),
   });
+  const notToday = useMutation({
+    mutationFn: () => apiRequest(`${classPath}/not-today`, { method: "POST", token: token!, scope: "account" }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: JOURNAL_PROMPT_KEY }),
+  });
+
+  if (notToday.isSuccess) {
+    return (
+      <p className="text-sm font-semibold" role="status" style={{ color: "var(--text)" }} data-testid="class-not-today-done">
+        {t("card.class.notTodayDone")}
+      </p>
+    );
+  }
+
+  if (!went) {
+    return (
+      <div className="flex flex-col gap-3">
+        <div>
+          <p className="text-base font-semibold" style={{ color: "var(--text)" }}>
+            {card.class_name ? t("card.class.went", { class: card.class_name }) : t("card.class.wentPlain")}
+          </p>
+          <p className="mt-0.5 text-xs leading-5" style={{ color: "var(--muted)" }}>{t("card.class.wentHint")}</p>
+        </div>
+        <div className="grid grid-cols-2 gap-2">
+          <button
+            type="button"
+            onClick={() => setWent(true)}
+            className="min-h-11 rounded-2xl text-sm font-semibold"
+            style={{ background: "var(--primary)", color: "var(--primary-contrast, var(--bg))" }}
+            data-testid="class-went"
+          >
+            {t("card.class.yes")}
+          </button>
+          <button
+            type="button"
+            onClick={() => notToday.mutate()}
+            disabled={notToday.isPending || !card.organization_slug}
+            className="min-h-11 rounded-2xl text-sm font-semibold disabled:opacity-60"
+            style={{ border: "1px solid var(--border)", color: "var(--text)" }}
+            data-testid="class-not-today"
+          >
+            {t("card.class.notToday")}
+          </button>
+        </div>
+        {notToday.isError ? <p className="text-xs" style={{ color: "var(--danger)" }}>{t("entry.error")}</p> : null}
+      </div>
+    );
+  }
 
   return (
     <div className="flex flex-col gap-3">

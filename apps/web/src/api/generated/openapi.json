@@ -67488,6 +67488,10 @@
         "description": "The Feed card: `class` (a class within 6 hours, not answered),\n`pr` (a new PR, not shared), `hello` (a new account's first post),\n`day` (the first open of the day, with a rotating question).\n",
         "nullable": true,
         "properties": {
+          "checked_in": {
+            "description": "ADR-1050: false asks «Πήγες;» before «Πώς πήγε;».",
+            "type": "boolean"
+          },
           "class_name": {
             "nullable": true,
             "type": "string"
@@ -67541,6 +67545,10 @@
             "description": "The Feed card: `class` (a class within 6 hours, not answered),\n`pr` (a new PR, not shared), `hello` (a new account's first post),\n`day` (the first open of the day, with a rotating question).\n",
             "nullable": true,
             "properties": {
+              "checked_in": {
+                "description": "ADR-1050: false asks «Πήγες;» before «Πώς πήγε;».",
+                "type": "boolean"
+              },
               "class_name": {
                 "nullable": true,
                 "type": "string"
@@ -201316,6 +201324,10 @@
                       "description": "The Feed card: `class` (a class within 6 hours, not answered),\n`pr` (a new PR, not shared), `hello` (a new account's first post),\n`day` (the first open of the day, with a rotating question).\n",
                       "nullable": true,
                       "properties": {
+                        "checked_in": {
+                          "description": "ADR-1050: false asks «Πήγες;» before «Πώς πήγε;».",
+                          "type": "boolean"
+                        },
                         "class_name": {
                           "nullable": true,
                           "type": "string"
@@ -393261,6 +393273,63 @@
           }
         ],
         "summary": "Set the current user's «Πώς πήγε;» of a class (1 Tough, 2 Good, 3 Great)",
+        "tags": [
+          "Class moments"
+        ]
+      }
+    },
+    "/api/org/{organization_slug}/me/classes/{id}/not-today": {
+      "post": {
+        "callbacks": {},
+        "operationId": "PaleeWeb.ClassMomentController.not_today",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "organization_slug",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Scheduled class ID",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Done"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "«Όχι σήμερα»: take away a class's «Πώς πήγε;» (attendance stays as it is)",
         "tags": [
           "Class moments"
         ]

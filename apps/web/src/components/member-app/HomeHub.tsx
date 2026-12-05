@@ -77,7 +77,7 @@ export function HomeHub() {
         cards={[
           // Always there, so «+ Βρες» is reachable before the first club (vision §6.1).
           { key: "clubs", column: "feed", node: <ClubBar clubs={clubs.data ?? []} /> },
-          { key: "scope", column: "feed", node: <ScopeToggle current="clubs" /> },
+          { key: "scope", column: "feed", node: <ScopeToggle current="feed" hasClubs={(clubs.data ?? []).length > 0} /> },
           // ADR-1000: one Journal/Feed card a day, at the top of the Feed.
           { key: "prompt", column: "feed", node: <JournalPromptCard clubs={clubs.data ?? []} /> },
           {
@@ -100,7 +100,7 @@ export function HomeHub() {
           },
           // ADR-561: «Ίσως γνωρίζεις», right above the posts (on the right on wide screens).
           { key: "suggestions", column: "people", node: <HomeFollowSuggestions list={layout !== "one"} /> },
-          // ADR-1000: «Φίλοι · Box · Palee».
+          // ADR-1000: the posts of the tier picked in the bar above (ADR-1050).
           { key: "posts", column: "feed", node: <FeedTiers clubs={clubs.data ?? []} /> },
         ]}
       />

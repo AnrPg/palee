@@ -1333,3 +1333,21 @@ msgstr "In a staff chat."
 
 msgid "In a staff note."
 msgstr "In a staff note."
+
+msgid "Did you make it to %{class}?"
+msgstr "Did you make it to %{class}?"
+
+msgid "If you did, one tap and it goes in your Journal."
+msgstr "If you did, one tap and it goes in your Journal."
+
+msgid "Yes, I went"
+msgstr "Yes, I went"
+
+msgid "Not today"
+msgstr "Not today"
+
+msgid "Okay, see you next time 💪"
+msgstr "Okay, see you next time 💪"
+
+msgid "Nothing changes in your bookings."
+msgstr "Nothing changes in your bookings."

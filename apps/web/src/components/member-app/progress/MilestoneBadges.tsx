@@ -2,6 +2,9 @@
 
 import type { LandingPayload } from "@/api/landing";
 import { badgeDescription, badgeTier, TIER_ICON } from "@/components/member-app/progress/badges";
+import { useMilestoneCelebration } from "@/components/motion/use-milestone-celebration";
+import { useOptionalSession } from "@/components/session-provider";
+import { CountUp } from "@/components/ui/CountUp";
 import { useUiTranslations } from "@/i18n/ui";
 
 /**
@@ -16,12 +19,20 @@ export function MilestoneBadges({
   badges: LandingPayload["gamification"]["badges"];
 }) {
   const i18n = useUiTranslations();
+  const userId = useOptionalSession()?.currentUser?.id ?? null;
 
   const tieredBadges = badges.map((b, i) => ({
     ...b,
     tier: badgeTier(b.badge_key),
     description: badgeDescription(b.badge_key, i18n),
     isNewest: i === 0,
+  }));
+  // Palee motion: a badge this device has not shown yet gets its own moment.
+  const newest = tieredBadges[0];
+  useMilestoneCelebration(userId && newest ? ["badge-newest", userId].join(":") : null, newest?.id, () => ({
+    kind: "badge",
+    label: newest?.label ?? "",
+    symbol: newest ? TIER_ICON[newest.tier] : null,
   }));
   if (advancementCount <= 0 && tieredBadges.length === 0) return null;
 
@@ -46,7 +57,7 @@ export function MilestoneBadges({
             style={{ background: "var(--panel-muted)", border: "1px solid var(--border)" }}
           >
             <span className="text-3xl font-bold tabular-nums" style={{ color: "var(--success)" }}>
-              {advancementCount}
+              <CountUp value={advancementCount} />
             </span>
             <span className="text-sm font-semibold" style={{ color: "var(--dim)" }}>{i18n("advancements7f59df0")}</span>
           </div>

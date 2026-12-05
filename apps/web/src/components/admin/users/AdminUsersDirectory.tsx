@@ -400,7 +400,7 @@ function SkeletonRows() {
   return (
     <div aria-hidden="true" className="space-y-2">
       {Array.from({ length: 6 }, (_, index) => (
-        <div key={index} className="flex animate-pulse items-center gap-3 rounded-2xl p-4" style={{ background: "var(--panel)", border: "1px solid var(--border)" }}>
+        <div key={index} className="flex skeleton items-center gap-3 rounded-2xl p-4" style={{ background: "var(--panel)", border: "1px solid var(--border)" }}>
           <span className="h-10 w-10 rounded-full" style={{ background: "var(--panel-muted)" }} />
           <span className="h-3 w-40 rounded" style={{ background: "var(--panel-muted)" }} />
         </div>

@@ -9,6 +9,8 @@ import { fetchJournalSummary, JOURNAL_SUMMARY_KEY } from "@/api/journal-nudges";
 import { ComposeSheet } from "@/components/community/ComposeSheet";
 import { useMyClubs } from "@/components/community/use-community";
 import { QuickJournalEntry } from "@/components/journal-promo/QuickJournalEntry";
+import { FlameIcon } from "@/components/motion/CelebrationLayer";
+import { useMilestoneCelebration } from "@/components/motion/use-milestone-celebration";
 import { useSession } from "@/components/session-provider";
 import { Dialog } from "@/components/ui/Dialog";
 import { formatDay } from "@/components/client/format";
@@ -43,6 +45,18 @@ export function JournalSummaryCard() {
   }, [params, summary.data]);
 
   const data = summary.data;
+  // Palee motion: a longer streak gets the flame, a reached weekly goal the
+  // fireworks, once per device (ANR 2026-12-05).
+  const userId = currentUser?.id ?? null;
+  const goalReached = data ? (data.streak.this_week >= data.streak.goal ? 1 : 0) : null;
+  useMilestoneCelebration(userId && data ? ["journal-streak", userId].join(":") : null, data?.streak.weeks, () => ({
+    kind: "streak",
+    weeks: data?.streak.weeks ?? 0,
+    label: t("summary.weeks", { count: data?.streak.weeks ?? 0 }),
+  }));
+  useMilestoneCelebration(userId && data ? ["journal-goal", userId, data.week.starts_on].join(":") : null, goalReached, () => ({
+    kind: "weeklyGoal",
+  }));
   if (!data) return null;
   const { streak, week, memories } = data;
 
@@ -56,8 +70,9 @@ export function JournalSummaryCard() {
       <div className="flex items-start justify-between gap-3">
         <div>
           <p className="text-xs font-bold uppercase tracking-[0.16em]" style={{ color: "var(--primary)" }}>{t("summary.streak")}</p>
-          <p className="mt-1 text-lg font-bold" style={{ color: "var(--text)" }} data-testid="journal-streak">
-            {t("summary.weeks", { count: streak.weeks })}
+          <p className="mt-1 flex items-center gap-1.5 text-lg font-bold" style={{ color: "var(--text)" }}>
+            {streak.weeks > 0 ? <FlameIcon className="motion-flame h-6 w-5 shrink-0" /> : null}
+            <span data-testid="journal-streak">{t("summary.weeks", { count: streak.weeks })}</span>
           </p>
           <p className="text-xs" style={{ color: "var(--muted)" }}>
             {streak.pass_available ? t("summary.passLeft") : t("summary.passUsed")}
@@ -68,8 +83,8 @@ export function JournalSummaryCard() {
             {Array.from({ length: streak.goal }, (_, index) => (
               <span
                 key={index}
-                className="h-3 w-3 rounded-full"
-                style={{ background: index < streak.this_week ? "var(--primary)" : "var(--border)" }}
+                className="motion-pop h-3 w-3 rounded-full"
+                style={{ background: index < streak.this_week ? "var(--primary)" : "var(--border)", animationDelay: `${index * 90}ms` }}
               />
             ))}
           </div>

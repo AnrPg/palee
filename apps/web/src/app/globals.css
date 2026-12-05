@@ -1138,3 +1138,212 @@ html[data-theme="graphite"] .today-reveal {
   .landing-pop, .landing-site:first-child, .landing-state:first-child, .landing-low, .landing-stamp, .landing-cart { opacity: 1; }
   .landing-step { opacity: 1; }
 }
+
+/* ───────────────────────── Palee motion (ANR 2026-12-05) ─────────────────────────
+   ANR picked the «Παιχνιδιάρικη» feel: long, springy, clearly visible motion.
+   One set of tokens for the whole app; lib/motion/motion-policy.ts holds the same
+   numbers for JavaScript motion (its test keeps both equal). Keyframes move the
+   individual translate / scale / rotate properties, so they never clobber an
+   element's own transform. Everything stops under prefers-reduced-motion. */
+:root {
+  --motion-dur: 460ms;
+  --motion-dur-fast: 220ms;
+  --motion-ease: cubic-bezier(0.34, 2, 0.6, 1);
+  --motion-ease-out: cubic-bezier(0.2, 0, 0, 1);
+  --motion-ease-sheet: cubic-bezier(0.3, 1.25, 0.5, 1);
+  --motion-distance: 30px;
+}
+@keyframes motion-fade { from { opacity: 0; } }
+@keyframes motion-rise { from { opacity: 0; translate: 0 var(--motion-distance); scale: 0.96; } }
+@keyframes motion-pop { 0% { scale: 0.4; } 60% { scale: 1.18; } 100% { scale: 1; } }
+@keyframes motion-tab { 0% { scale: 0.86; } 60% { scale: 1.06; } 100% { scale: 1; } }
+@keyframes motion-zoom { from { opacity: 0; scale: 0.88; } }
+@keyframes motion-sheet { from { translate: 0 100%; } }
+@keyframes motion-drawer { from { translate: 100% 0; } }
+@keyframes motion-drawer-rtl { from { translate: -100% 0; } }
+@keyframes motion-shake {
+  20% { translate: -6px 0; } 40% { translate: 6px 0; } 60% { translate: -4px 0; } 80% { translate: 3px 0; }
+}
+@keyframes motion-swing {
+  15% { rotate: 18deg; } 30% { rotate: -16deg; } 45% { rotate: 12deg; } 60% { rotate: -8deg; } 75% { rotate: 4deg; }
+}
+@keyframes motion-flicker {
+  0%, 100% { scale: 1 1; rotate: 0deg; }
+  25% { scale: 1.05 1.1; rotate: -3deg; }
+  50% { scale: 0.97 0.94; rotate: 2deg; }
+  75% { scale: 1.03 1.06; rotate: -1deg; }
+}
+@keyframes motion-shimmer { from { translate: -100% 0; } to { translate: 100% 0; } }
+@keyframes motion-slam {
+  0% { scale: 2.8; rotate: -18deg; opacity: 0; }
+  60% { scale: 0.9; rotate: -6deg; opacity: 1; }
+  100% { scale: 1; rotate: -8deg; }
+}
+@keyframes motion-shine { from { left: -40%; } to { left: 130%; } }
+@keyframes motion-spin { to { rotate: 360deg; } }
+@keyframes motion-glow {
+  0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--spark) 0%, transparent); }
+  50% { box-shadow: 0 0 22px 2px color-mix(in srgb, var(--spark) 32%, transparent); }
+}
+@keyframes motion-word { from { opacity: 0; translate: 0 6px; filter: blur(3px); } }
+@keyframes motion-sweep { from { width: 0; } }
+@keyframes motion-card-out { to { opacity: 0; scale: 0.9; } }
+
+/* Loading placeholders: a light sweeps across instead of a blink. */
+.skeleton { position: relative; overflow: hidden; }
+.skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--text) 9%, transparent), transparent);
+  translate: -100% 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .motion-rise { animation: motion-rise var(--motion-dur) var(--motion-ease) backwards; }
+  /* Lists whose items arrive one after another (Feed, home cards). */
+  .motion-stagger > *, [data-home-column] > * { animation: motion-rise var(--motion-dur) var(--motion-ease) backwards; }
+  .motion-stagger > :nth-child(2), [data-home-column] > :nth-child(2) { animation-delay: 70ms; }
+  .motion-stagger > :nth-child(3), [data-home-column] > :nth-child(3) { animation-delay: 140ms; }
+  .motion-stagger > :nth-child(4), [data-home-column] > :nth-child(4) { animation-delay: 210ms; }
+  .motion-stagger > :nth-child(5), [data-home-column] > :nth-child(5) { animation-delay: 280ms; }
+  .motion-stagger > :nth-child(n + 6), [data-home-column] > :nth-child(n + 6) { animation-delay: 350ms; }
+  .motion-pop { animation: motion-pop var(--motion-dur) var(--motion-ease) backwards; }
+  .motion-swing { transform-origin: 50% 12%; animation: motion-swing calc(var(--motion-dur) * 2.4) ease; }
+  .motion-flame { transform-origin: 50% 100%; animation: motion-flicker 0.9s ease-in-out infinite; }
+  .motion-shake { animation: motion-shake 0.45s ease; }
+  .skeleton::after { animation: motion-shimmer 1.2s linear infinite; }
+
+  /* Every error notice and every field marked wrong shakes once. */
+  [data-error-notice] { animation: motion-shake 0.45s ease; }
+  input[aria-invalid="true"], textarea[aria-invalid="true"] { animation: motion-shake 0.45s ease; }
+
+  /* A tab that becomes selected pops into its Spark pill. */
+  [role="tab"][aria-selected="true"] { animation: motion-tab var(--motion-dur) var(--motion-ease); }
+  /* Kudos and other toggles pop when switched on. */
+  [data-motion="toggle"][aria-pressed="true"] { animation: motion-pop var(--motion-dur) var(--motion-ease); }
+
+  /* ui/Dialog: the backdrop fades, the panel arrives the way it sits. */
+  [data-motion-backdrop] { animation: motion-fade var(--motion-dur-fast) ease backwards; }
+  [data-motion="center"], [data-motion="screen"] { animation: motion-zoom var(--motion-dur) var(--motion-ease) backwards; }
+  [data-motion="sheet"], [data-motion="panel"] { animation: motion-sheet var(--motion-dur) var(--motion-ease-sheet) backwards; }
+  [data-motion="drawer"] { animation: motion-drawer var(--motion-dur) var(--motion-ease-out) backwards; }
+  [dir="rtl"] [data-motion="drawer"] { animation-name: motion-drawer-rtl; }
+  @media (min-width: 640px) {
+    [data-motion="sheet"] { animation: motion-zoom var(--motion-dur) var(--motion-ease) backwards; }
+  }
+  @media (min-width: 768px) {
+    [data-motion="panel"] { animation: motion-drawer var(--motion-dur) var(--motion-ease-out) backwards; }
+    [dir="rtl"] [data-motion="panel"] { animation-name: motion-drawer-rtl; }
+  }
+}
+
+/* The celebration layer (components/motion/CelebrationLayer): over everything,
+   never in the way of a tap. */
+.celebration-canvas, .celebration-stage {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: var(--z-toast);
+}
+.celebration-stage { display: grid; place-items: center; }
+.celebration-card { animation: motion-card-out 0.35s ease 1.85s forwards; }
+.celebration-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  border-radius: 1.75rem;
+  padding: 1.25rem 1.75rem;
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-lg);
+  animation: motion-pop var(--motion-dur) var(--motion-ease) backwards;
+}
+.celebration-figure { font-size: 2.5rem; line-height: 1; font-weight: 900; font-variant-numeric: tabular-nums; }
+.celebration-stamp {
+  position: relative;
+  overflow: hidden;
+  rotate: -8deg;
+  border: 4px solid var(--heat);
+  border-radius: 1rem;
+  padding: 0.4rem 1.4rem 0.6rem;
+  background: color-mix(in srgb, var(--panel) 92%, transparent);
+  color: var(--heat);
+  font: 900 3.5rem/1 var(--font-brand);
+  text-align: center;
+  animation: motion-slam 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.2) backwards;
+}
+.celebration-stamp small { display: block; max-width: 16rem; font-size: 0.85rem; font-weight: 800; overflow-wrap: anywhere; }
+.celebration-stamp::after {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  left: -40%;
+  width: 30%;
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.85), transparent);
+  transform: skewX(-20deg);
+  animation: motion-shine 0.8s ease 0.65s both;
+}
+.celebration-shake { animation: motion-shake 0.35s ease 0.35s, motion-card-out 0.35s ease 1.85s forwards; }
+.celebration-badge {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 4.5rem;
+  height: 5rem;
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+  background: linear-gradient(160deg, var(--primary), var(--primary-strong));
+  color: var(--primary-contrast);
+  font-size: 1.75rem;
+  font-weight: 900;
+  animation: motion-pop calc(var(--motion-dur) * 1.4) var(--motion-ease) backwards;
+}
+.celebration-rays {
+  position: absolute;
+  width: 11rem;
+  height: 11rem;
+  border-radius: 50%;
+  background: repeating-conic-gradient(color-mix(in srgb, var(--spark) 70%, transparent) 0 10deg, transparent 10deg 30deg);
+  mask: radial-gradient(circle, #000 20%, transparent 68%);
+  animation: motion-fade 0.4s ease backwards, motion-spin 6s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .celebration-tile, .celebration-stamp, .celebration-badge, .celebration-rays, .celebration-stamp::after,
+  .celebration-shake, .celebration-card { animation: none; }
+}
+
+/* The quote of the day (Αρχική), ANR's «Αφίσα» pick: a dark card, the key
+   words in Spark, an italic serif, the words arriving one by one. */
+.quote-poster {
+  position: relative;
+  overflow: hidden;
+  border-radius: 1.25rem;
+  padding: 0.9rem 1rem 0.8rem;
+  /* data-surface="deep" on the card gives it the dark palette in every theme. */
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid color-mix(in srgb, var(--spark) 18%, transparent);
+}
+.quote-poster::after {
+  content: "\201C";
+  position: absolute;
+  inset-inline-end: 0.4rem;
+  top: -1.4rem;
+  font: 900 7.5rem/1 Georgia, serif;
+  color: var(--spark);
+  opacity: 0.16;
+  pointer-events: none;
+}
+.quote-poster-text { position: relative; font-family: "Literata Variable", Georgia, serif; font-style: italic; font-weight: 600; }
+.quote-poster-key { color: var(--spark); }
+.quote-poster-sweep { display: block; width: 3.5rem; height: 2px; border-radius: 2px; background: var(--spark); }
+@media (prefers-reduced-motion: no-preference) {
+  .quote-poster { animation: motion-glow 3s ease-in-out infinite; }
+  [data-reveal] > .quote-word { display: inline-block; animation: motion-word 0.5s ease backwards; }
+  .quote-poster-sweep { animation: motion-sweep 1.2s ease 0.6s backwards; }
+}

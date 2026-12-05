@@ -5748,7 +5748,8 @@
     "apiErrorCode_mention_target_not_found": "Alguém que mencionaste já não tem conta. Retira a menção e tenta de novo.",
     "apiErrorCode_mention_special_not_allowed": "Esta menção de grupo não pode ser usada aqui. Retira-a e tenta de novo.",
     "apiErrorCode_mention_all_not_allowed": "Aqui só a equipa pode mencionar todos.",
-    "apiErrorCode_mention_all_daily_limit": "Hoje já mencionaste todos vezes suficientes. Tenta de novo amanhã."
+    "apiErrorCode_mention_all_daily_limit": "Hoje já mencionaste todos vezes suficientes. Tenta de novo amanhã.",
+    "quoteOfTheDayTag": "Citação do dia"
   },
   "PrSharing": {
     "gymLabel": "Onde fizeste este PR?",
@@ -8483,7 +8484,6 @@
   },
   "Around": {
     "scopeLabel": "O que o Feed mostra",
-    "scopeClubs": "A minha malta",
     "scopeAround": "Perto de mim",
     "loading": "A carregar…",
     "updating": "A atualizar resultados…",
@@ -23051,11 +23051,6 @@
     "entry": {
       "done": "Guardado no teu Journal ✓",
       "starters": "Ideias para começar",
-      "starter": {
-        "felt": "Hoje senti-me",
-        "want": "Quero",
-        "hard": "O difícil foi"
-      },
       "textLabel": "Algumas palavras (opcional)",
       "placeholder": "Algumas palavras, se quiseres…",
       "error": "Não ficou guardado. Tenta outra vez.",
@@ -23081,7 +23076,13 @@
       "class": {
         "title": "Como correu {class}?",
         "titlePlain": "Como correu a aula?",
-        "hint": "Um toque e fica no teu Journal."
+        "hint": "Um toque e fica no teu Journal.",
+        "went": "Foste a {class}?",
+        "wentPlain": "Foste ao treino?",
+        "wentHint": "Se foste, um toque e fica no teu Journal.",
+        "yes": "Sim, fui",
+        "notToday": "Hoje não",
+        "notTodayDone": "Está bem, até à próxima 💪"
       },
       "day": {
         "hint": "Basta um toque.",
@@ -23091,7 +23092,77 @@
         "day_body": "Como sentes o corpo?",
         "day_win": "O que correu bem hoje?",
         "day_grateful": "Pelo que estás grato hoje?",
-        "day_plan": "O que vais treinar amanhã?"
+        "day_plan": "Com que intensidade vais treinar amanhã?",
+        "answers": {
+          "day_feel": {
+            "a1": "Difícil",
+            "a2": "Bem",
+            "a3": "Ótimo"
+          },
+          "day_sleep": {
+            "a1": "Mal",
+            "a2": "Mais ou menos",
+            "a3": "Descansado"
+          },
+          "day_goal": {
+            "a1": "Difícil",
+            "a2": "Alcançável",
+            "a3": "Está feito"
+          },
+          "day_body": {
+            "a1": "Dorido",
+            "a2": "Bem",
+            "a3": "Pronto"
+          },
+          "day_win": {
+            "a1": "Algo pequeno",
+            "a2": "Bastante",
+            "a3": "Muito"
+          },
+          "day_grateful": {
+            "a1": "Um pouco",
+            "a2": "Bastante",
+            "a3": "Muito"
+          },
+          "day_plan": {
+            "a1": "Baixa",
+            "a2": "Média",
+            "a3": "Alta"
+          }
+        },
+        "starters": {
+          "day_feel": {
+            "s1": "Hoje senti-me",
+            "s2": "Ajudou-me",
+            "s3": "Pesou-me"
+          },
+          "day_sleep": {
+            "s1": "Dormi cerca de",
+            "s2": "Acordei com",
+            "s3": "Esta noite vou"
+          },
+          "day_goal": {
+            "s1": "Esta semana quero",
+            "s2": "Vou conseguir se"
+          },
+          "day_body": {
+            "s1": "Dói-me",
+            "s2": "Precisa de descanso",
+            "s3": "Sinto força em"
+          },
+          "day_win": {
+            "s1": "Fiquei contente por",
+            "s2": "Consegui"
+          },
+          "day_grateful": {
+            "s1": "Obrigado",
+            "s2": "Fiquei contente com"
+          },
+          "day_plan": {
+            "s1": "Amanhã vou fazer",
+            "s2": "Quero trabalhar"
+          }
+        }
       }
     },
     "tiers": {

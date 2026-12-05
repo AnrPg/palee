@@ -28,17 +28,24 @@ export function ClassFeelPicker({
   disabled = false,
   onPick,
   size = "md",
+  answers,
+  label,
 }: {
   value: FeelValue | null;
   disabled?: boolean;
   onPick: (feel: FeelValue) => void;
   size?: "md" | "lg";
+  /** ADR-1050: the question's own faces and words, in the order 1, 2, 3. */
+  answers?: ReadonlyArray<{ emoji: string; label: string }>;
+  /** The question the faces answer, for screen readers. */
+  label?: string;
 }) {
   const t = useTranslations("ClassMoments");
   return (
-    <div role="radiogroup" aria-label={t("question")} className="grid grid-cols-3 gap-2" data-testid="class-feel">
-      {CLASS_FEELS.map((feel) => {
+    <div role="radiogroup" aria-label={label ?? t("question")} className="grid grid-cols-3 gap-2" data-testid="class-feel">
+      {CLASS_FEELS.map((feel, index) => {
         const on = value === feel.value;
+        const own = answers?.[index];
         return (
           <button
             key={feel.value}
@@ -58,9 +65,9 @@ export function ClassFeelPicker({
             data-feel={feel.value}
           >
             <span aria-hidden="true" className={size === "lg" ? "text-3xl" : "text-2xl"}>
-              {feel.emoji}
+              {own?.emoji ?? feel.emoji}
             </span>
-            {t(`feel.${feel.key}`)}
+            {own?.label ?? t(`feel.${feel.key}`)}
           </button>
         );
       })}

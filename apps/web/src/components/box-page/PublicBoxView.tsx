@@ -42,7 +42,7 @@ import { VisitorSchedule } from "./VisitorSchedule";
 
 const PlacesMap = dynamic(() => import("@/components/member-app/box/schedule/PlacesMap"), {
   ssr: false,
-  loading: () => <div className="h-full w-full animate-pulse" style={{ background: "var(--panel-raised)" }} />,
+  loading: () => <div className="h-full w-full skeleton" style={{ background: "var(--panel-raised)" }} />,
 });
 
 // ADR-590: «Club» shows only to the box's members and staff, first, and opens by default for them.
@@ -578,7 +578,7 @@ function Actions({
   const t = useTranslations("BoxPage");
   const tSocial = useTranslations("Social");
   const tTrials = useTranslations("Trials");
-  if (loading) return <div className={`h-11 animate-pulse rounded-2xl ${row ? "w-96" : ""}`} style={{ background: "var(--panel-raised)" }} />;
+  if (loading) return <div className={`h-11 skeleton rounded-2xl ${row ? "w-96" : ""}`} style={{ background: "var(--panel-raised)" }} />;
   const chat = boxChatHref(page.box.slug);
   const chatHref = signedIn ? chat : `/login?next=${encodeURIComponent(chat)}`;
   const message = (

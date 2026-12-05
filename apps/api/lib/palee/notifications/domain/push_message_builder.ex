@@ -1731,21 +1731,27 @@ defmodule Palee.Notifications.Domain.PushMessageBuilder do
   end
 
   # ADR-850: 15′ after the end. «Μπράβο που ήρθες» only with a check-in
-  # (ANR pick 3); three feelings on the notification (pick 4A).
+  # (ANR pick 3); three feelings on the notification (pick 4A). ADR-1050
+  # (ANR 2026-12-05): without a check-in it first asks whether the person
+  # went at all, «Ναι, πήγα» or «Όχι σήμερα».
   def build("class_how_did_it_go", payload, localize) do
     values = %{class: payload["class_name"] || ""}
 
-    body =
-      if payload["checked_in"] in [true, "true"],
-        do: localize.("Well done for coming 💪 One tap and it goes in your Journal.", %{}),
-        else: localize.("One tap and it goes in your Journal.", %{})
-
-    %{
-      title: localize.("How did %{class} go?", values),
-      body: body,
-      url: payload["url"] || "/journal",
-      actions: Enum.map(class_feels(localize), &%{action: "feel:#{&1.feel}", title: &1.title})
-    }
+    if payload["checked_in"] in [true, "true"] do
+      %{
+        title: localize.("How did %{class} go?", values),
+        body: localize.("Well done for coming 💪 One tap and it goes in your Journal.", %{}),
+        url: payload["url"] || "/journal",
+        actions: feel_actions(localize)
+      }
+    else
+      %{
+        title: localize.("Did you make it to %{class}?", values),
+        body: localize.("If you did, one tap and it goes in your Journal.", %{}),
+        url: payload["url"] || "/journal",
+        actions: went_actions(localize)
+      }
+    end
   end
 
   def build("class_member_late", payload, localize) do
@@ -2259,12 +2265,35 @@ defmodule Palee.Notifications.Domain.PushMessageBuilder do
     }
   end
 
+  def class_moment_follow_up(:went, payload, localize),
+    do: %{
+      title: localize.("How did %{class} go?", %{class: payload["class_name"] || ""}),
+      body: localize.("One tap and it goes in your Journal.", %{}),
+      actions: feel_actions(localize)
+    }
+
+  def class_moment_follow_up(:not_today, _payload, localize),
+    do: %{
+      title: localize.("Okay, see you next time 💪", %{}),
+      body: localize.("Nothing changes in your bookings.", %{}),
+      actions: []
+    }
+
   def class_moment_follow_up(:expired, _payload, localize),
     do: %{
       title: localize.("This has expired", %{}),
       body: localize.("Open Palee to see your class.", %{}),
       actions: []
     }
+
+  defp feel_actions(localize),
+    do: Enum.map(class_feels(localize), &%{action: "feel:#{&1.feel}", title: &1.title})
+
+  defp went_actions(localize),
+    do: [
+      %{action: "went", title: localize.("Yes, I went", %{})},
+      %{action: "not_today", title: localize.("Not today", %{})}
+    ]
 
   defp event_bindings(payload),
     do: %{

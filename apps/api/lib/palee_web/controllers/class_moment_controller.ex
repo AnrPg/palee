@@ -8,6 +8,8 @@ defmodule PaleeWeb.ClassMomentController do
       key; the answer is what the phone shows next.
     * `GET|PUT /api/org/:organization_slug/me/classes/:id/feel` - the
       person's «Πώς πήγε;» of a class, read and changed in the app.
+    * `POST /api/org/:organization_slug/me/classes/:id/not-today` -
+      ADR-1050 «Όχι σήμερα»: the class's question goes away.
   """
 
   use PaleeWeb, :controller
@@ -147,6 +149,21 @@ defmodule PaleeWeb.ClassMomentController do
              Map.get(conn.body_params, :feel)
            ),
          do: json(conn, feel)
+  end
+
+  operation(:not_today,
+    summary: "«Όχι σήμερα»: take away a class's «Πώς πήγε;» (attendance stays as it is)",
+    security: [%{"bearerAuth" => []}],
+    parameters: [@slug, @class_id],
+    responses: [
+      no_content: {"Done", "application/json", %Schema{type: :object}},
+      not_found: @error
+    ]
+  )
+
+  def not_today(conn, %{id: id}) do
+    with :ok <- ClassMomentActions.not_today(tenant_context(conn), actor(conn), id),
+         do: send_resp(conn, :no_content, "")
   end
 
   @execution_id %Parameter{

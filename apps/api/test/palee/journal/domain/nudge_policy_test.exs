@@ -105,6 +105,20 @@ defmodule Palee.Journal.Domain.NudgePolicyTest do
       refute NudgePolicy.template("regular", facts(day, lately), names: ["Ελένη"]) =~ "social"
     end
 
+    test "«Θυμάσαι το τελευταίο σου WOD;» only after a workout in the last 7 days (ADR-1050)" do
+      day = ~D[2026-12-20]
+
+      templates = fn extra ->
+        for seed <- 1..60, uniq: true do
+          NudgePolicy.template("regular", facts(day, extra), seed: "u#{seed}")
+        end
+      end
+
+      refute "reg_wod" in templates.(%{})
+      refute "reg_wod" in templates.(%{last_workout_on: Date.add(day, -7)})
+      assert "reg_wod" in templates.(%{last_workout_on: Date.add(day, -2)})
+    end
+
     test "week one says which day it is" do
       assert "first_3" = NudgePolicy.template("first_week", facts(~D[2026-12-04]))
     end
@@ -165,6 +179,37 @@ defmodule Palee.Journal.Domain.NudgePolicyTest do
 
       long_ago = %{closed | local_date: Date.add(@today, -3)}
       assert {"day", _} = NudgePolicy.card(card_facts(%{cards: [long_ago]}))
+    end
+  end
+
+  describe "day_question/4 (ADR-1050)" do
+    test "a question fits its hour: sleep in the morning, the evening ones from 17:00" do
+      assert NudgePolicy.day_question_fits?("day_sleep", 8)
+      refute NudgePolicy.day_question_fits?("day_sleep", 1)
+      refute NudgePolicy.day_question_fits?("day_sleep", 14)
+      refute NudgePolicy.day_question_fits?("day_win", 10)
+      assert NudgePolicy.day_question_fits?("day_plan", 20)
+      assert NudgePolicy.day_question_fits?("day_feel", 1)
+    end
+
+    test "after midnight only the questions for any hour are asked" do
+      asked =
+        for seed <- 1..60, uniq: true, do: NudgePolicy.day_question([], @today, "u#{seed}", 1)
+
+      assert Enum.sort(asked) == ~w(day_body day_feel day_goal)
+    end
+
+    test "in the morning sleep can be asked, in the evening the evening ones" do
+      morning =
+        for seed <- 1..60, uniq: true, do: NudgePolicy.day_question([], @today, "u#{seed}", 8)
+
+      evening =
+        for seed <- 1..60, uniq: true, do: NudgePolicy.day_question([], @today, "u#{seed}", 20)
+
+      assert "day_sleep" in morning
+      refute "day_win" in morning
+      assert "day_win" in evening
+      refute "day_sleep" in evening
     end
   end
 end

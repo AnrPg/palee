@@ -1333,3 +1333,21 @@ msgstr "בצ'אט הצוות."
 
 msgid "In a staff note."
 msgstr "בהערה לצוות."
+
+msgid "Did you make it to %{class}?"
+msgstr "הגעת ל־%{class}?"
+
+msgid "If you did, one tap and it goes in your Journal."
+msgstr "אם כן, נגיעה אחת וזה ב־Journal שלך."
+
+msgid "Yes, I went"
+msgstr "כן, הגעתי"
+
+msgid "Not today"
+msgstr "לא היום"
+
+msgid "Okay, see you next time 💪"
+msgstr "בסדר, נתראה בפעם הבאה 💪"
+
+msgid "Nothing changes in your bookings."
+msgstr "שום דבר לא משתנה בהזמנות שלך."

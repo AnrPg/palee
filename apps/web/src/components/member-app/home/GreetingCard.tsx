@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { Fragment, useLayoutEffect, useRef, useState } from "react";
 
 import type { TrainingQuote } from "@/api/landing";
 import { useUiTranslations } from "@/i18n/ui";
@@ -64,22 +64,24 @@ export function GreetingCard({
   });
 
   const greetingLines = greetingSentences(greeting);
+  const body = quote?.body ?? i18n("yourTrainingIsInMotioncfd94f0");
+  // Decided before the first paint (an attribute, no re-render), so the
+  // words never flash in and out.
+  const wordsRef = useRef<HTMLParagraphElement | null>(null);
+  useLayoutEffect(() => {
+    let store: Storage | null = null;
+    try {
+      store = window.localStorage;
+    } catch {
+      store = null;
+    }
+    const now = new Date();
+    const today = `${now.getFullYear()}-${now.getMonth() + 1}-${now.getDate()}`;
+    if (firstQuoteToday(store, today)) wordsRef.current?.setAttribute("data-reveal", "");
+  }, []);
 
   return (
     <section className="rounded-3xl p-5" style={{ background: "var(--panel)", border: "1px solid var(--border)" }}>
-      <style>{`
-        @keyframes quote-border-glow {
-          0%, 100% {
-            border-color: color-mix(in srgb, var(--primary) 22%, transparent);
-            box-shadow: 0 0 0 0 color-mix(in srgb, var(--primary) 0%, transparent);
-          }
-          50% {
-            border-color: color-mix(in srgb, var(--primary) 65%, transparent);
-            box-shadow: 0 0 18px 3px color-mix(in srgb, var(--primary) 15%, transparent);
-          }
-        }
-      `}</style>
-
       {/* Welcome */}
       <p className="text-sm font-semibold leading-relaxed" style={{ color: "var(--muted)" }}>
         {greetingLines.map((line, i) => (
@@ -87,26 +89,60 @@ export function GreetingCard({
         ))}
       </p>
 
-      {/* Quote */}
-      <blockquote
-        className="mt-4 rounded-2xl px-5 py-4"
-        style={{
-          border: "1.5px solid color-mix(in srgb, var(--primary) 22%, transparent)",
-          animation: "quote-border-glow 3s ease-in-out infinite",
-        }}
-      >
-        <p
-          className={`${compact ? "text-2xl" : "text-3xl md:text-4xl"} font-bold leading-snug tracking-tight`}
-          style={{ color: "var(--primary)", fontStyle: "italic" }}
+      {/* Quote: ANR's «Αφίσα» (2026-12-05). The whole quote always shows; a dark
+          card in every theme (data-surface="deep"), the first words in Spark,
+          an italic serif, and the words arrive one by one once a day. */}
+      <blockquote data-surface="deep" className="quote-poster mt-4" data-testid="quote-of-the-day">
+        <span
+          className="inline-block rounded-full px-2.5 py-0.5 text-[11px] font-extrabold"
+          style={{ background: "var(--spark)", color: "var(--spark-contrast)" }}
         >
-          {quote?.body ?? i18n("yourTrainingIsInMotioncfd94f0")}
+          {i18n("quoteOfTheDayTag")}
+        </span>
+        <p ref={wordsRef} className={`quote-poster-text mt-2 ${compact ? "text-base" : "text-lg sm:text-xl"} leading-snug [overflow-wrap:anywhere]`}>
+          {quoteWords(body).map((word, index) => (
+            <Fragment key={index}>
+              {index > 0 ? " " : null}
+              <span
+                className={index < KEY_WORDS ? "quote-word quote-poster-key" : "quote-word"}
+                style={{ animationDelay: `${index * 55}ms` }}
+              >
+                {word}
+              </span>
+            </Fragment>
+          ))}
         </p>
         {quote?.author ? (
-          <footer className="mt-2 text-sm" style={{ color: "var(--dim)" }}>— {quote.author}</footer>
+          <footer className="relative mt-1.5 text-xs font-semibold" style={{ color: "var(--muted)" }}>
+            {quote.author}
+          </footer>
         ) : null}
+        <span aria-hidden="true" className="quote-poster-sweep mt-1.5" />
       </blockquote>
     </section>
   );
+}
+
+/** How many of the quote's first words are painted in Spark. */
+const KEY_WORDS = 2;
+
+/** The quote's words, for the one-by-one reveal. */
+export function quoteWords(text: string): string[] {
+  return text.split(/\s+/).filter(Boolean);
+}
+
+const REVEAL_KEY = "palee.quote-revealed-on";
+
+/** True the first time a quote shows on a given day on this device; remembers it. */
+export function firstQuoteToday(store: Pick<Storage, "getItem" | "setItem"> | null, today: string): boolean {
+  if (!store) return false;
+  try {
+    if (store.getItem(REVEAL_KEY) === today) return false;
+    store.setItem(REVEAL_KEY, today);
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 /**

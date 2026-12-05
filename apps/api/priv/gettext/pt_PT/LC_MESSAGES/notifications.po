@@ -1333,3 +1333,21 @@ msgstr "Numa conversa da equipa."
 
 msgid "In a staff note."
 msgstr "Numa nota para a equipa."
+
+msgid "Did you make it to %{class}?"
+msgstr "Foste a %{class}?"
+
+msgid "If you did, one tap and it goes in your Journal."
+msgstr "Se foste, um toque e fica no teu Journal."
+
+msgid "Yes, I went"
+msgstr "Sim, fui"
+
+msgid "Not today"
+msgstr "Hoje não"
+
+msgid "Okay, see you next time 💪"
+msgstr "Está bem, até à próxima 💪"
+
+msgid "Nothing changes in your bookings."
+msgstr "As tuas reservas ficam iguais."

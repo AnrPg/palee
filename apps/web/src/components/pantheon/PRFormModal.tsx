@@ -38,6 +38,7 @@ import { PRShareFlow } from "@/components/pantheon/PRShareFlow";
 import { Select } from "@/components/ui/Select";
 import { DateInput } from "@/components/ui/DateInput";
 import { ErrorNotice } from "@/components/ui/ErrorNotice";
+import { celebrate } from "@/lib/motion/celebrations";
 
 function todayIso() {
   return new Date().toISOString().slice(0, 10);
@@ -225,6 +226,8 @@ export function PRFormModal({
       });
     },
     onSuccess: (saved, mode) => {
+      // Palee motion: a new PR gets the stamp and the big confetti.
+      if (mode !== "edit") celebrate({ kind: "pr", label: name.trim() || null });
       void queryClient.invalidateQueries({ queryKey: ["prs"] });
       if (pr) void queryClient.invalidateQueries({ queryKey: ["prs", pr.id, "history"] });
       void queryClient.invalidateQueries({ queryKey: ["landing"] });
