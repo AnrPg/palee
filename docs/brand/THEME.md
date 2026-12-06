@@ -174,6 +174,13 @@ Token names are camelCase in `theme.ts` and kebab-case as CSS variables
 | QR codes (check-in, referral), printed poster, receipts | `--paper` with `--on-paper` |
 | PDF and ODT exports, invoices | `PRINT_TOKENS` |
 
+### Celebrations
+
+| Part | Token |
+| --- | --- |
+| Confetti and fireworks | `--spark`, `--primary`, `--primary-strong`, `--heat`, with `--glint` for the white glints |
+| Sparks of a firework, the sheen across a PR stamp | `--glint` |
+
 ### Maps
 
 | Part | Token |

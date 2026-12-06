@@ -5,6 +5,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { useUiTranslations } from "@/i18n/ui";
 import { effectsFor, onCelebrate, type Effect } from "@/lib/motion/celebrations";
 import { motionAllowed } from "@/lib/motion/motion-policy";
+import { readToken } from "@/lib/theme";
 import { advance, confetti, draw, hearts, rocket, type Scene } from "@/lib/motion/particles";
 
 /** The card shown in the middle of the screen (PR stamp, streak, badge). */
@@ -12,13 +13,12 @@ type Card = Extract<Effect, { type: "stamp" | "flame" | "badge" }> & { id: numbe
 
 const CARD_MS = 2200;
 
-function themeColors(): { party: string[]; heat: string; primary: string } {
-  const style = getComputedStyle(document.documentElement);
-  const read = (name: string, fallback: string) => style.getPropertyValue(name).trim() || fallback;
-  const spark = read("--spark", "#E4FF6E");
-  const primary = read("--primary", "#2F5BFF");
-  const heat = read("--heat", "#E0203F");
-  return { party: [spark, primary, heat, read("--primary-strong", "#1F45E0"), spark, "#FFFFFF"], heat, primary };
+function themeColors(): { party: string[]; heat: string; glint: string } {
+  const spark = readToken("spark");
+  const primary = readToken("primary");
+  const heat = readToken("heat");
+  const glint = readToken("glint");
+  return { party: [spark, primary, heat, readToken("primaryStrong"), spark, glint], heat, glint };
 }
 
 /**
@@ -96,7 +96,7 @@ export function CelebrationLayer() {
           [0, 1, 2, 3].forEach((index) => {
             const timer = setTimeout(() => {
               timers.delete(timer);
-              add(({ width, height }) => [rocket(Math.random, colors.party[index % 3], width * (0.2 + 0.2 * index), height)]);
+              add(({ width, height }) => [rocket(Math.random, colors.party[index % 3], colors.glint, width * (0.2 + 0.2 * index), height)]);
             }, index * 320);
             timers.add(timer);
           });

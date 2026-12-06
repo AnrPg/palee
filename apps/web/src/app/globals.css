@@ -1285,7 +1285,7 @@ html[data-theme="graphite"] .today-reveal {
   inset-block: 0;
   left: -40%;
   width: 30%;
-  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.85), transparent);
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--glint) 85%, transparent), transparent);
   transform: skewX(-20deg);
   animation: motion-shine 0.8s ease 0.65s both;
 }
@@ -1309,7 +1309,7 @@ html[data-theme="graphite"] .today-reveal {
   height: 11rem;
   border-radius: 50%;
   background: repeating-conic-gradient(color-mix(in srgb, var(--spark) 70%, transparent) 0 10deg, transparent 10deg 30deg);
-  mask: radial-gradient(circle, #000 20%, transparent 68%);
+  mask: radial-gradient(circle, var(--glint) 20%, transparent 68%); /* only its alpha counts */
   animation: motion-fade 0.4s ease backwards, motion-spin 6s linear infinite;
 }
 @media (prefers-reduced-motion: reduce) {
