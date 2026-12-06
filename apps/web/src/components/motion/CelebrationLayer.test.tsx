@@ -1,4 +1,4 @@
-import { act, render, screen } from "@testing-library/react";
+import { act, render } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -17,10 +17,19 @@ function renderLayer() {
 
 afterEach(() => vi.useRealTimers());
 
+// The stage is a live region without role="status": pages keep their own
+// status messages as the only role="status" on screen.
+function stage(): HTMLElement {
+  const element = document.querySelector<HTMLElement>(".celebration-stage");
+  if (!element) throw new Error("celebration stage missing");
+  return element;
+}
+
 describe("CelebrationLayer", () => {
   it("never takes a tap and is announced politely", () => {
     renderLayer();
-    expect(screen.getByRole("status").getAttribute("aria-live")).toBe("polite");
+    expect(stage().getAttribute("aria-live")).toBe("polite");
+    expect(stage().hasAttribute("role")).toBe(false);
     expect(document.querySelector("canvas")?.getAttribute("aria-hidden")).toBe("true");
   });
 
@@ -28,18 +37,18 @@ describe("CelebrationLayer", () => {
     vi.useFakeTimers();
     renderLayer();
     act(() => celebrate({ kind: "pr", label: "Back Squat 100 kg" }));
-    expect(screen.getByRole("status").textContent).toContain("Back Squat 100 kg");
-    expect(screen.getByRole("status").textContent).toContain(en.Ui.pr55af204);
+    expect(stage().textContent).toContain("Back Squat 100 kg");
+    expect(stage().textContent).toContain(en.Ui.pr55af204);
     act(() => vi.advanceTimersByTime(2500));
-    expect(screen.getByRole("status").textContent).toBe("");
+    expect(stage().textContent).toBe("");
   });
 
   it("shows the streak and the badge cards with their words", () => {
     renderLayer();
     act(() => celebrate({ kind: "streak", weeks: 7, label: "7 weeks in a row" }));
-    expect(screen.getByRole("status").textContent).toContain("7 weeks in a row");
+    expect(stage().textContent).toContain("7 weeks in a row");
     act(() => celebrate({ kind: "badge", label: "10 workouts", symbol: "★" }));
-    expect(screen.getByRole("status").textContent).toContain("10 workouts");
+    expect(stage().textContent).toContain("10 workouts");
   });
 
   it("draws no particles without motion (no canvas work in jsdom)", () => {

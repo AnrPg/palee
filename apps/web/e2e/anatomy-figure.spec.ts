@@ -67,7 +67,8 @@ test("renders the figure, picks, focuses and shares one context across thumbnail
   await expect(thumbs).toHaveCount(24);
   await expect(page.locator('[data-anatomy-thumb="ready"]')).toHaveCount(24, { timeout: 120_000 });
   expect(await page.evaluate(() => (window as unknown as { __webglContexts: () => number }).__webglContexts())).toBe(2);
-  await expect(page.locator("canvas")).toHaveCount(1);
+  // The app-wide celebration layer keeps its own 2D canvas; only the figure draws WebGL.
+  await expect(page.locator("canvas:not(.celebration-canvas)")).toHaveCount(1);
 
   // Tap the right thigh on the front figure: the group first, then the head under the pointer.
   await page.getByTestId("view-front").click();

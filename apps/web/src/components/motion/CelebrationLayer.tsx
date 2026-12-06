@@ -135,7 +135,7 @@ export function CelebrationLayer() {
   return (
     <>
       <canvas ref={canvasRef} aria-hidden="true" className="celebration-canvas" />
-      <div role="status" aria-live="polite" className="celebration-stage">
+      <div aria-live="polite" aria-atomic="true" className="celebration-stage">
         {card ? <CelebrationCard key={card.id} card={card} /> : null}
       </div>
     </>

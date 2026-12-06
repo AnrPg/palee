@@ -93,6 +93,15 @@ export default defineConfig({
     baseURL: webOrigin,
     serviceWorkers: "block",
     trace: "retain-on-failure",
+    // The app's motion (ANR 2026-12-05: page rise, drawer slide-in, tab pop,
+    // staggered cards, press scale) animates translate/scale for ~0.5 s after a
+    // page or panel appears. Layout assertions read getBoundingClientRect, which
+    // includes those transforms, so they raced the animations (Gitea CI
+    // 2026-12-06: billing tabs at 320 px, the staff class drawer, the bell swipe
+    // starting off-screen, the Γύρω μου bar). Every test runs with reduced
+    // motion, where the app shows the finished state at once; motion itself is
+    // covered by the unit tests in lib/motion.
+    contextOptions: { reducedMotion: "reduce" },
   },
   webServer: webServers,
   projects: [

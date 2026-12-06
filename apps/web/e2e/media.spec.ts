@@ -354,6 +354,8 @@ test.describe("photos and video in posts", () => {
         ],
       }),
     ]);
+    // Inline playback is off under reduced motion (the default for e2e), so this one opts in.
+    await page.emulateMedia({ reducedMotion: "no-preference" });
     await page.goto("/clubs/club-1");
 
     const video = page.getByTestId("post-video");
@@ -551,7 +553,7 @@ test.describe("photos and video in posts", () => {
     const requested: Array<Record<string, unknown>> = [];
     await page.route("**/api/me/media/uploads", (route) => {
       requested.push(route.request().postDataJSON());
-      return route.fulfill(json({ media_id: "f2", upload_url: "http://127.0.0.1/__upload/f2", required_headers: {}, expires_in: 900, max_bytes: 26214400 }));
+      return route.fulfill(json({ media_id: "f2", upload_url: "/__upload/f2", required_headers: {}, expires_in: 900, max_bytes: 26214400 }));
     });
     await page.route("**/__upload/**", (route) => route.fulfill({ status: 200, body: "" }));
     await page.route("**/api/me/media/f2/complete", (route) =>
