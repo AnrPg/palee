@@ -90,3 +90,31 @@ export type MembershipDateCard = "starts_on" | "expires_on" | "subscription_end"
 export function membershipDateCards(hasCurrentSubscription: boolean): MembershipDateCard[] {
   return hasCurrentSubscription ? ["starts_on", "subscription_end"] : ["starts_on", "expires_on"];
 }
+
+/** How many overview cards share one row on a wide screen, at most. */
+const STAT_ROW_MAX = 4;
+
+/**
+ * The grid cell classes for each overview card, so that every row is full on
+ * every screen however many cards there are (4 to 7 today, by role and data).
+ * Phones: one per row. Tablets: two per row, an odd last card takes the row.
+ * Wide screens: a 12-column grid, the cards split into as few rows as fit
+ * (at most 4 per row) and as evenly as possible, each card spanning its share:
+ * 5 → 3 + 2, 6 → 3 + 3, 7 → 4 + 3.
+ */
+export function statGridCellClasses(count: number): string[] {
+  const LG_SPAN: Record<number, string> = { 1: "lg:col-span-12", 2: "lg:col-span-6", 3: "lg:col-span-4", 4: "lg:col-span-3" };
+  const rows = Math.ceil(count / STAT_ROW_MAX);
+  const classes: string[] = [];
+  let left = count;
+  for (let row = 0; row < rows; row += 1) {
+    const size = Math.ceil(left / (rows - row));
+    for (let i = 0; i < size; i += 1) {
+      const index = classes.length;
+      const smFull = count % 2 === 1 && index === count - 1;
+      classes.push(`${smFull ? "sm:col-span-2" : "sm:col-span-1"} ${LG_SPAN[size]}`);
+    }
+    left -= size;
+  }
+  return classes;
+}

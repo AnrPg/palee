@@ -7,6 +7,7 @@ import {
   membershipDateCards,
   packageSubscriptionLabel,
   prSectionContentCount,
+  statGridCellClasses,
   visibleAdminProfileSections,
 } from "@/components/admin/users/admin-user-profile";
 
@@ -118,5 +119,37 @@ describe("membershipDateCards", () => {
   it("puts the start before the end, with or without a current subscription", () => {
     expect(membershipDateCards(true)).toEqual(["starts_on", "subscription_end"]);
     expect(membershipDateCards(false)).toEqual(["starts_on", "expires_on"]);
+  });
+});
+
+describe("statGridCellClasses", () => {
+  const lgSizes = (count: number) => statGridCellClasses(count).map((c) => Number(c.match(/lg:col-span-(\d+)/)?.[1]));
+  const rowsFull = (spans: number[]) => {
+    let row = 0;
+    for (const span of spans) {
+      row += span;
+      if (row > 12) return false;
+      if (row === 12) row = 0;
+    }
+    return row === 0;
+  };
+
+  it("fills every wide row for any card count", () => {
+    for (let count = 1; count <= 12; count += 1) {
+      expect(statGridCellClasses(count)).toHaveLength(count);
+      expect(rowsFull(lgSizes(count))).toBe(true);
+    }
+  });
+
+  it("splits cards evenly, at most four per row", () => {
+    expect(lgSizes(4)).toEqual([3, 3, 3, 3]);
+    expect(lgSizes(5)).toEqual([4, 4, 4, 6, 6]);
+    expect(lgSizes(6)).toEqual([4, 4, 4, 4, 4, 4]);
+    expect(lgSizes(7)).toEqual([3, 3, 3, 3, 4, 4, 4]);
+  });
+
+  it("lets an odd last card take the whole two-column row", () => {
+    expect(statGridCellClasses(5)[4]).toContain("sm:col-span-2");
+    expect(statGridCellClasses(4).every((c) => c.includes("sm:col-span-1"))).toBe(true);
   });
 });

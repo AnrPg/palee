@@ -24,7 +24,7 @@ import {
 import type { PRSupportingMetrics } from "@/api/gamification";
 import type { EffectiveEntitlement } from "@/api/my-finance";
 import { setFinanceMemberAutoRenew, updateFinanceMember } from "@/api/finance";
-import { dossierMode, grantableAllowances, membershipDateCards, prSectionContentCount, visibleAdminProfileSections } from "@/components/admin/users/admin-user-profile";
+import { dossierMode, grantableAllowances, membershipDateCards, prSectionContentCount, statGridCellClasses, visibleAdminProfileSections } from "@/components/admin/users/admin-user-profile";
 import { MemberBenefits } from "@/components/admin/users/MemberBenefits";
 import { PackageTermUpdates } from "@/components/finance/PackageTermUpdates";
 import { PackageStartNotice, type PackageStartView } from "@/components/finance/PackageStartNotice";
@@ -197,10 +197,12 @@ function Avatar({ user }: { user: Pick<AdminUserDirectoryEntry, "id" | "nickname
 }
 
 function StatGrid({ items }: { items: Array<[string, React.ReactNode]> }) {
+  // Every row full on every screen, whatever the number of cards.
+  const cells = statGridCellClasses(items.length);
   return (
-    <dl className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-      {items.map(([label, value]) => (
-        <div key={label} className="rounded-2xl p-4" style={{ background: "var(--panel-muted)", border: "1px solid var(--border)" }}>
+    <dl className="grid gap-3 sm:grid-cols-2 lg:grid-cols-12">
+      {items.map(([label, value], index) => (
+        <div key={label} className={`rounded-2xl p-4 ${cells[index]}`} style={{ background: "var(--panel-muted)", border: "1px solid var(--border)" }}>
           <dt className="text-xs uppercase tracking-[0.14em]" style={{ color: "var(--muted)" }}>{label}</dt>
           <dd className="mt-1 font-semibold" style={{ color: "var(--text)" }}>{value}</dd>
         </div>
