@@ -26,7 +26,7 @@ export type Particle = {
   /** Frames left; the particle fades over its last 30. */
   life: number;
   /** A rocket bursts into these when it reaches its height. */
-  burst?: { color: string; at: number };
+  burst?: { color: string; glint: string; at: number };
 };
 
 export type Scene = { particles: Particle[]; width: number; height: number };
@@ -56,7 +56,7 @@ export function confetti(random: Random, colors: readonly string[], origin: Orig
   });
 }
 
-export function rocket(random: Random, color: string, x: number, height: number): Particle {
+export function rocket(random: Random, color: string, glint: string, x: number, height: number): Particle {
   return {
     x,
     y: height,
@@ -70,11 +70,11 @@ export function rocket(random: Random, color: string, x: number, height: number)
     color,
     shape: "dot",
     life: 120,
-    burst: { color, at: height * range(random, 0.18, 0.38) },
+    burst: { color, glint, at: height * range(random, 0.18, 0.38) },
   };
 }
 
-export function sparks(random: Random, color: string, origin: Origin, count = 56): Particle[] {
+export function sparks(random: Random, color: string, glint: string, origin: Origin, count = 56): Particle[] {
   return Array.from({ length: count }, (_, index) => {
     const angle = (index / count) * Math.PI * 2;
     const speed = range(random, 2, 5.5);
@@ -88,7 +88,7 @@ export function sparks(random: Random, color: string, origin: Origin, count = 56
       rotation: 0,
       spin: 0,
       size: range(random, 2, 3.2),
-      color: random() < 0.3 ? "#FFFFFF" : color,
+      color: random() < 0.3 ? glint : color,
       shape: "dot",
       life: Math.round(range(random, 55, 80)),
     };
@@ -135,7 +135,7 @@ export function advance(scene: Scene, frames: number, random: Random): Scene {
       life: p.life - step,
     };
     if (moved.burst && (moved.y <= moved.burst.at || moved.vy >= 0)) {
-      next.push(...sparks(random, moved.burst.color, { x: moved.x, y: moved.y }));
+      next.push(...sparks(random, moved.burst.color, moved.burst.glint, { x: moved.x, y: moved.y }));
       continue;
     }
     const onScreen = moved.y < scene.height + 40 && moved.x > -40 && moved.x < scene.width + 40;

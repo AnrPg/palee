@@ -204,8 +204,12 @@ export function CoverEditor({
     if (loaded && canvasRef.current) drawCover(canvasRef.current, loaded.image, loaded.size, edit);
   }, [loaded, edit]);
 
+  // The photo and the edit travel as the mutation's variables, read by the
+  // click itself: useMutation swaps in a new mutationFn only after the render
+  // commits, so a closure over `loaded`/`edit` could save a stale edit (or
+  // nothing, right after the photo loads) when the click comes first.
   const save = useMutation({
-    mutationFn: () => saveCover(token, programmeId, { image: loaded!.image, size: loaded!.size, edit, originalMediaId }),
+    mutationFn: (input: Parameters<typeof saveCover>[2]) => saveCover(token, programmeId, input),
     onSuccess: onSaved,
   });
 
@@ -260,7 +264,7 @@ export function CoverEditor({
       footer={
         <>
           <DialogButton onClick={onClose} disabled={save.isPending}>{tp("cancel")}</DialogButton>
-          <DialogButton tone="primary" onClick={() => save.mutate()} disabled={!ready || save.isPending} testId="programme-cover-save">
+          <DialogButton tone="primary" onClick={() => loaded && save.mutate({ image: loaded.image, size: loaded.size, edit, originalMediaId })} disabled={!ready || save.isPending} testId="programme-cover-save">
             {save.isPending ? tp("saving") : t("coverSave")}
           </DialogButton>
         </>

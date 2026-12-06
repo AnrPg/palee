@@ -87,6 +87,9 @@ export type ThemeTokens = {
   mediaControlInverse: string;
   paper: string;
   onPaper: string;
+  // Celebrations (lib/motion): the white light of a glint, a spark and the
+  // sheen that crosses a PR stamp, the same in every theme.
+  glint: string;
   // Elevation
   shadowSm: string;
   shadowMd: string;
@@ -252,6 +255,7 @@ export const APP_THEMES: Record<ThemeSlug, AppTheme> = {
       mediaControlInverse: "rgb(255 255 255 / 0.16)",
       paper: WHITE,
       onPaper: BLACK,
+      glint: WHITE,
       shadowSm: "0 1px 3px rgb(23 24 28 / 0.12)",
       shadowMd: "0 12px 32px rgb(23 24 28 / 0.16)",
       shadowLg: "0 30px 90px rgb(23 24 28 / 0.24)",
@@ -374,6 +378,7 @@ export const APP_THEMES: Record<ThemeSlug, AppTheme> = {
       mediaControlInverse: "rgb(255 255 255 / 0.16)",
       paper: WHITE,
       onPaper: BLACK,
+      glint: WHITE,
       shadowSm: "0 1px 3px rgb(0 0 0 / 0.4)",
       shadowMd: "0 12px 32px rgb(0 0 0 / 0.5)",
       shadowLg: "0 30px 90px rgb(0 0 0 / 0.6)",

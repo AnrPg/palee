@@ -34,7 +34,7 @@ describe("particles", () => {
   });
 
   it("bursts a rocket into sparks at its height", () => {
-    let scene: Scene = { particles: [rocket(seeded(), "#E0203F", 100, 400)], width: 200, height: 400 };
+    let scene: Scene = { particles: [rocket(seeded(), "#E0203F", "#FFFFFF", 100, 400)], width: 200, height: 400 };
     for (let i = 0; i < 60 && scene.particles.every((p) => p.burst); i++) scene = advance(scene, 1, seeded());
     expect(scene.particles.length).toBeGreaterThan(20);
     expect(scene.particles.some((p) => p.burst)).toBe(false);
@@ -62,7 +62,7 @@ describe("particles", () => {
     const particles = [
       ...confetti(seeded(), COLORS, { x: 0, y: 0 }, 2),
       ...hearts(seeded(), "#E0203F", { x: 0, y: 0 }, 1),
-      rocket(seeded(), "#fff", 0, 10),
+      rocket(seeded(), "#fff", "#fff", 0, 10),
     ];
     draw(pen, { particles, width: 10, height: 10 });
     expect(pen.save).toHaveBeenCalledTimes(4);
