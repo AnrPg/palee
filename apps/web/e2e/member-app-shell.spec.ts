@@ -653,6 +653,9 @@ test.describe("member app shell", () => {
   });
 
   test("Instagram-like bars: Messages in the bottom bar, logo · ⊕ · bell on top, hidden while scrolling down", async ({ page }) => {
+    // useScrollHidden keeps the bars put under reduced motion (the e2e default),
+    // so this test of the hide-on-scroll itself opts back in.
+    await page.emulateMedia({ reducedMotion: "no-preference" });
     await stubMemberApi(page);
     await openFeedAsOneBoxMember(page);
 

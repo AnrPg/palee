@@ -137,10 +137,34 @@ defmodule Palee.Infrastructure.Observability.PrometheusExporterTest do
       )
     ])
 
-    name |> Process.whereis() |> Process.exit(:kill)
-    Process.sleep(20)
+    old_pid = Process.whereis(name)
+    ref = Process.monitor(old_pid)
+    Process.exit(old_pid, :kill)
+    assert_receive {:DOWN, ^ref, :process, ^old_pid, :killed}
+
+    # Until the supervisor's restart has run init/1, the killed exporter's
+    # handler still points at its dead table and the sample is dropped. A fixed
+    # sleep raced this on a loaded CI runner; wait for the new process, and a
+    # call to it returns only once init/1 has reattached the handlers.
+    wait_for_restart(name, old_pid)
+    _ = scrape(name)
+
     :telemetry.execute(prefix ++ [:restart], %{count: 1}, %{})
 
     assert scrape(name) =~ "palee_test_restart_total 1\n"
+  end
+
+  defp wait_for_restart(name, old_pid, attempts \\ 200) do
+    case Process.whereis(name) do
+      pid when is_pid(pid) and pid != old_pid ->
+        pid
+
+      _ when attempts > 0 ->
+        Process.sleep(5)
+        wait_for_restart(name, old_pid, attempts - 1)
+
+      _ ->
+        flunk("#{inspect(name)} was not restarted within 1 s")
+    end
   end
 end
