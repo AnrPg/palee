@@ -56,7 +56,7 @@ export function BoxOnMapCard() {
         <p className="mt-1 text-sm" style={{ color: "var(--muted)" }}>{t("body")}</p>
       </div>
       <Link
-        href={adminHref("/admin/settings/locations", slug)}
+        href={adminHref("/admin/settings#locations", slug)}
         className="inline-flex min-h-10 items-center rounded-full px-5 text-sm font-semibold"
         style={{ background: "var(--primary)", color: "var(--primary-contrast)" }}
       >
