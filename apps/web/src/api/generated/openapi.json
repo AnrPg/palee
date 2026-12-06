@@ -18750,6 +18750,12 @@
                 "nullable": true,
                 "type": "string"
               },
+              "active_until": {
+                "description": "While the member trains: the last day of the package that lasts longest (ANR, 2026-12-06)",
+                "format": "date",
+                "nullable": true,
+                "type": "string"
+              },
               "benefit": {
                 "description": "ADR-612: a grace or free access the box gave; it lasts through `grace_until`",
                 "enum": [
@@ -18771,6 +18777,12 @@
                 "nullable": true,
                 "type": "string"
               },
+              "inactive_since": {
+                "description": "Expired, no package, cancelled or former: the first day without a package",
+                "format": "date",
+                "nullable": true,
+                "type": "string"
+              },
               "later_renews": {
                 "description": "Expiring: one of the member's other packages renews",
                 "type": "boolean"
@@ -18784,6 +18796,10 @@
               "outstanding_cents": {
                 "minimum": 0,
                 "type": "integer"
+              },
+              "renews": {
+                "description": "While the member trains: a package renews, so there is no last day",
+                "type": "boolean"
               },
               "status": {
                 "enum": [
@@ -18811,12 +18827,15 @@
             },
             "required": [
               "access_until",
+              "active_until",
               "benefit",
               "expiring_on",
               "grace_until",
+              "inactive_since",
               "later_renews",
               "later_until",
               "outstanding_cents",
+              "renews",
               "status",
               "unpaid_since"
             ],
@@ -71549,6 +71568,12 @@
             "nullable": true,
             "type": "string"
           },
+          "active_until": {
+            "description": "While the member trains: the last day of the package that lasts longest (ANR, 2026-12-06)",
+            "format": "date",
+            "nullable": true,
+            "type": "string"
+          },
           "benefit": {
             "description": "ADR-612: a grace or free access the box gave; it lasts through `grace_until`",
             "enum": [
@@ -71570,6 +71595,12 @@
             "nullable": true,
             "type": "string"
           },
+          "inactive_since": {
+            "description": "Expired, no package, cancelled or former: the first day without a package",
+            "format": "date",
+            "nullable": true,
+            "type": "string"
+          },
           "later_renews": {
             "description": "Expiring: one of the member's other packages renews",
             "type": "boolean"
@@ -71583,6 +71614,10 @@
           "outstanding_cents": {
             "minimum": 0,
             "type": "integer"
+          },
+          "renews": {
+            "description": "While the member trains: a package renews, so there is no last day",
+            "type": "boolean"
           },
           "status": {
             "enum": [
@@ -71610,12 +71645,15 @@
         },
         "required": [
           "access_until",
+          "active_until",
           "benefit",
           "expiring_on",
           "grace_until",
+          "inactive_since",
           "later_renews",
           "later_until",
           "outstanding_cents",
+          "renews",
           "status",
           "unpaid_since"
         ],
@@ -72970,6 +73008,12 @@
                       "nullable": true,
                       "type": "string"
                     },
+                    "active_until": {
+                      "description": "While the member trains: the last day of the package that lasts longest (ANR, 2026-12-06)",
+                      "format": "date",
+                      "nullable": true,
+                      "type": "string"
+                    },
                     "benefit": {
                       "description": "ADR-612: a grace or free access the box gave; it lasts through `grace_until`",
                       "enum": [
@@ -72991,6 +73035,12 @@
                       "nullable": true,
                       "type": "string"
                     },
+                    "inactive_since": {
+                      "description": "Expired, no package, cancelled or former: the first day without a package",
+                      "format": "date",
+                      "nullable": true,
+                      "type": "string"
+                    },
                     "later_renews": {
                       "description": "Expiring: one of the member's other packages renews",
                       "type": "boolean"
@@ -73004,6 +73054,10 @@
                     "outstanding_cents": {
                       "minimum": 0,
                       "type": "integer"
+                    },
+                    "renews": {
+                      "description": "While the member trains: a package renews, so there is no last day",
+                      "type": "boolean"
                     },
                     "status": {
                       "enum": [
@@ -73031,12 +73085,15 @@
                   },
                   "required": [
                     "access_until",
+                    "active_until",
                     "benefit",
                     "expiring_on",
                     "grace_until",
+                    "inactive_since",
                     "later_renews",
                     "later_until",
                     "outstanding_cents",
+                    "renews",
                     "status",
                     "unpaid_since"
                   ],
@@ -84667,6 +84724,10 @@
                     "nullable": true,
                     "type": "string"
                   },
+                  "active_until": {
+                    "nullable": true,
+                    "type": "string"
+                  },
                   "benefit": {
                     "nullable": true,
                     "type": "string"
@@ -84679,6 +84740,10 @@
                     "nullable": true,
                     "type": "string"
                   },
+                  "inactive_since": {
+                    "nullable": true,
+                    "type": "string"
+                  },
                   "later_renews": {
                     "type": "boolean"
                   },
@@ -84688,6 +84753,9 @@
                   },
                   "outstanding_cents": {
                     "type": "integer"
+                  },
+                  "renews": {
+                    "type": "boolean"
                   },
                   "status": {
                     "nullable": true,
@@ -166651,6 +166719,12 @@
                                 "nullable": true,
                                 "type": "string"
                               },
+                              "active_until": {
+                                "description": "While the member trains: the last day of the package that lasts longest (ANR, 2026-12-06)",
+                                "format": "date",
+                                "nullable": true,
+                                "type": "string"
+                              },
                               "benefit": {
                                 "description": "ADR-612: a grace or free access the box gave; it lasts through `grace_until`",
                                 "enum": [
@@ -166672,6 +166746,12 @@
                                 "nullable": true,
                                 "type": "string"
                               },
+                              "inactive_since": {
+                                "description": "Expired, no package, cancelled or former: the first day without a package",
+                                "format": "date",
+                                "nullable": true,
+                                "type": "string"
+                              },
                               "later_renews": {
                                 "description": "Expiring: one of the member's other packages renews",
                                 "type": "boolean"
@@ -166685,6 +166765,10 @@
                               "outstanding_cents": {
                                 "minimum": 0,
                                 "type": "integer"
+                              },
+                              "renews": {
+                                "description": "While the member trains: a package renews, so there is no last day",
+                                "type": "boolean"
                               },
                               "status": {
                                 "enum": [
@@ -166712,12 +166796,15 @@
                             },
                             "required": [
                               "access_until",
+                              "active_until",
                               "benefit",
                               "expiring_on",
                               "grace_until",
+                              "inactive_since",
                               "later_renews",
                               "later_until",
                               "outstanding_cents",
+                              "renews",
                               "status",
                               "unpaid_since"
                             ],
@@ -276466,6 +276553,12 @@
                           "nullable": true,
                           "type": "string"
                         },
+                        "active_until": {
+                          "description": "While the member trains: the last day of the package that lasts longest (ANR, 2026-12-06)",
+                          "format": "date",
+                          "nullable": true,
+                          "type": "string"
+                        },
                         "benefit": {
                           "description": "ADR-612: a grace or free access the box gave; it lasts through `grace_until`",
                           "enum": [
@@ -276487,6 +276580,12 @@
                           "nullable": true,
                           "type": "string"
                         },
+                        "inactive_since": {
+                          "description": "Expired, no package, cancelled or former: the first day without a package",
+                          "format": "date",
+                          "nullable": true,
+                          "type": "string"
+                        },
                         "later_renews": {
                           "description": "Expiring: one of the member's other packages renews",
                           "type": "boolean"
@@ -276500,6 +276599,10 @@
                         "outstanding_cents": {
                           "minimum": 0,
                           "type": "integer"
+                        },
+                        "renews": {
+                          "description": "While the member trains: a package renews, so there is no last day",
+                          "type": "boolean"
                         },
                         "status": {
                           "enum": [
@@ -276527,12 +276630,15 @@
                       },
                       "required": [
                         "access_until",
+                        "active_until",
                         "benefit",
                         "expiring_on",
                         "grace_until",
+                        "inactive_since",
                         "later_renews",
                         "later_until",
                         "outstanding_cents",
+                        "renews",
                         "status",
                         "unpaid_since"
                       ],
@@ -354146,6 +354252,10 @@
                               "nullable": true,
                               "type": "string"
                             },
+                            "active_until": {
+                              "nullable": true,
+                              "type": "string"
+                            },
                             "benefit": {
                               "nullable": true,
                               "type": "string"
@@ -354158,6 +354268,10 @@
                               "nullable": true,
                               "type": "string"
                             },
+                            "inactive_since": {
+                              "nullable": true,
+                              "type": "string"
+                            },
                             "later_renews": {
                               "type": "boolean"
                             },
@@ -354167,6 +354281,9 @@
                             },
                             "outstanding_cents": {
                               "type": "integer"
+                            },
+                            "renews": {
+                              "type": "boolean"
                             },
                             "status": {
                               "nullable": true,
@@ -354830,6 +354947,12 @@
                               "nullable": true,
                               "type": "string"
                             },
+                            "active_until": {
+                              "description": "While the member trains: the last day of the package that lasts longest (ANR, 2026-12-06)",
+                              "format": "date",
+                              "nullable": true,
+                              "type": "string"
+                            },
                             "benefit": {
                               "description": "ADR-612: a grace or free access the box gave; it lasts through `grace_until`",
                               "enum": [
@@ -354851,6 +354974,12 @@
                               "nullable": true,
                               "type": "string"
                             },
+                            "inactive_since": {
+                              "description": "Expired, no package, cancelled or former: the first day without a package",
+                              "format": "date",
+                              "nullable": true,
+                              "type": "string"
+                            },
                             "later_renews": {
                               "description": "Expiring: one of the member's other packages renews",
                               "type": "boolean"
@@ -354864,6 +354993,10 @@
                             "outstanding_cents": {
                               "minimum": 0,
                               "type": "integer"
+                            },
+                            "renews": {
+                              "description": "While the member trains: a package renews, so there is no last day",
+                              "type": "boolean"
                             },
                             "status": {
                               "enum": [
@@ -354891,12 +355024,15 @@
                           },
                           "required": [
                             "access_until",
+                            "active_until",
                             "benefit",
                             "expiring_on",
                             "grace_until",
+                            "inactive_since",
                             "later_renews",
                             "later_until",
                             "outstanding_cents",
+                            "renews",
                             "status",
                             "unpaid_since"
                           ],

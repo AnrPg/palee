@@ -41,6 +41,12 @@ export function StandingLine({ standing, currency = "EUR", className = "" }: { s
         return t("lineEndsFirstRenews", { date: formatDate(locale, part.date) });
       case "linePackageUntil":
         return t("linePackageUntil", { date: formatDate(locale, part.date) });
+      case "lineActiveUntil":
+        return t("lineActiveUntil", { date: formatDate(locale, part.date) });
+      case "lineRenews":
+        return t("lineRenews");
+      case "lineInactiveSince":
+        return t("lineInactiveSince", { date: formatDate(locale, part.date) });
       case "lineOwed":
         return t("lineOwed", { amount: formatMinorUnits(locale, part.cents, currency) });
       case "lineOwedSince":

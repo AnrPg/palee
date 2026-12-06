@@ -14,12 +14,15 @@ defmodule PaleeWeb.Schemas.MemberStanding do
         "ADR-595: the status and the line under it, worked out once and shown alike to the member and the staff",
       required: [
         :access_until,
+        :active_until,
         :benefit,
         :expiring_on,
         :grace_until,
+        :inactive_since,
         :later_renews,
         :later_until,
         :outstanding_cents,
+        :renews,
         :status,
         :unpaid_since
       ],
@@ -66,6 +69,23 @@ defmodule PaleeWeb.Schemas.MemberStanding do
           format: :date,
           nullable: true,
           description: "The due date of the oldest charge still open"
+        },
+        active_until: %Schema{
+          type: :string,
+          format: :date,
+          nullable: true,
+          description:
+            "While the member trains: the last day of the package that lasts longest (ANR, 2026-12-06)"
+        },
+        renews: %Schema{
+          type: :boolean,
+          description: "While the member trains: a package renews, so there is no last day"
+        },
+        inactive_since: %Schema{
+          type: :string,
+          format: :date,
+          nullable: true,
+          description: "Expired, no package, cancelled or former: the first day without a package"
         }
       }
     }

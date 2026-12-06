@@ -52,9 +52,25 @@ describe("standingParts (ADR-595)", () => {
       { key: "lineEndsFirst", date: "2026-11-12", later: "2026-11-28" },
     ]);
     expect(standingParts({ ...expiring, later_renews: true }, today)).toEqual([{ key: "lineEndsFirstRenews", date: "2026-11-12" }]);
-    // One package only: the badge says it all.
+    // One package only: its last day.
     expect(standingParts(expiring, today)).toEqual([]);
+    expect(standingParts({ ...expiring, active_until: "2026-11-12" }, today)).toEqual([{ key: "lineActiveUntil", date: "2026-11-12" }]);
     // Not expiring: nothing, whatever the dates.
     expect(standingParts({ ...expiring, status: "active", later_until: "2026-11-28" }, today)).toEqual([]);
+  });
+
+  it("says until when a status holds or since when the member stopped (ANR, 2026-12-06)", () => {
+    expect(standingParts({ ...base, active_until: "2026-12-24" }, today)).toEqual([{ key: "lineActiveUntil", date: "2026-12-24" }]);
+    expect(standingParts({ ...base, renews: true }, today)).toEqual([{ key: "lineRenews" }]);
+    expect(standingParts({ ...base, status: "expired", inactive_since: "2026-11-01" }, today)).toEqual([{ key: "lineInactiveSince", date: "2026-11-01" }]);
+    // Owed money still follows the period.
+    expect(standingParts({ ...base, status: "unpaid", active_until: "2026-12-24", outstanding_cents: 5000 }, today)).toEqual([
+      { key: "lineActiveUntil", date: "2026-12-24" },
+      { key: "lineOwed", cents: 5000 },
+    ]);
+    // A grace the box gave already gives the day.
+    expect(standingParts({ ...base, status: "comped", active_until: "2026-11-10", grace_until: "2026-11-10", benefit: "free_access" }, today)).toEqual([
+      { key: "lineBoxFree", date: "2026-11-10", days: 1 },
+    ]);
   });
 });

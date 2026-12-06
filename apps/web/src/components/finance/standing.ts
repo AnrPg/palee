@@ -19,12 +19,21 @@ export type Standing = {
   later_until?: string | null;
   /** Expiring: one of the member's other packages renews. */
   later_renews?: boolean;
+  /** ANR (2026-12-06): while the member trains, the last day of the package that lasts longest. */
+  active_until?: string | null;
+  /** While the member trains: a package renews, so there is no last day. */
+  renews?: boolean;
+  /** Expired, no package, cancelled or former: the first day without a package. */
+  inactive_since?: string | null;
 };
 
 export type StandingPart =
   | { key: "lineEndsFirst"; date: string; later: string }
   | { key: "lineEndsFirstRenews"; date: string }
   | { key: "linePackageUntil"; date: string }
+  | { key: "lineActiveUntil"; date: string }
+  | { key: "lineRenews" }
+  | { key: "lineInactiveSince"; date: string }
   | { key: "lineOwed"; cents: number }
   | { key: "lineOwedSince"; cents: number; date: string }
   | { key: "lineGrace" | "lineBoxGrace" | "lineBoxFree"; date: string; days: number };
@@ -54,6 +63,18 @@ export function standingParts(standing: Standing | null | undefined, today: stri
     if (standing.later_renews) parts.push({ key: "lineEndsFirstRenews", date: endsOn });
     else if (standing.later_until) parts.push({ key: "lineEndsFirst", date: endsOn, later: standing.later_until.slice(0, 10) });
   }
+  // ANR (2026-12-06): every status says until when it holds or since when
+  // the member stopped, unless another piece of the line already gives the
+  // day (the package that ends first, a grace the box gave).
+  const grace = standing.grace_until?.slice(0, 10);
+  const graceShown = Boolean(grace && grace >= today);
+  const activeUntil = standing.active_until?.slice(0, 10);
+  if (parts.length === 0 && !graceShown) {
+    if (standing.renews) parts.push({ key: "lineRenews" });
+    else if (activeUntil && activeUntil >= today) parts.push({ key: "lineActiveUntil", date: activeUntil });
+  }
+  const inactiveSince = standing.inactive_since?.slice(0, 10);
+  if (inactiveSince) parts.push({ key: "lineInactiveSince", date: inactiveSince });
   const access = standing.access_until?.slice(0, 10);
   if ((standing.status === "leaving" || standing.status === "former") && access && access >= today) {
     parts.push({ key: "linePackageUntil", date: access });
@@ -65,8 +86,7 @@ export function standingParts(standing: Standing | null | undefined, today: stri
         : { key: "lineOwed", cents: standing.outstanding_cents },
     );
   }
-  const grace = standing.grace_until?.slice(0, 10);
-  if (grace && grace >= today) {
+  if (grace && graceShown) {
     const key = standing.benefit === "grace" ? "lineBoxGrace" : standing.benefit === "free_access" ? "lineBoxFree" : "lineGrace";
     parts.push({ key, date: grace, days: daysBetween(today, grace) });
   }

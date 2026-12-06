@@ -426,7 +426,10 @@ defmodule PaleeWeb.AdminUserController do
       unpaid_since: %Schema{type: :string, nullable: true},
       expiring_on: %Schema{type: :string, nullable: true},
       later_until: %Schema{type: :string, nullable: true},
-      later_renews: %Schema{type: :boolean}
+      later_renews: %Schema{type: :boolean},
+      active_until: %Schema{type: :string, nullable: true},
+      renews: %Schema{type: :boolean},
+      inactive_since: %Schema{type: :string, nullable: true}
     }
   }
 

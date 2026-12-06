@@ -6570,6 +6570,10 @@ defmodule Palee.Infrastructure.Finance.EctoFinanceStore do
           end
 
         ending = if shown == "expiring", do: computed.ending
+        # ANR (2026-12-06): the period is worked out for the computed status;
+        # a status set by hand keeps it only when it means the same thing
+        # (training or stopped), so the line never contradicts the badge.
+        period = if same_kind?(shown, computed.status), do: computed.period, else: %{}
 
         # Access reads the stored status: the one kept is the one it follows.
         entitlement =
@@ -6590,7 +6594,10 @@ defmodule Palee.Infrastructure.Finance.EctoFinanceStore do
           status_shown: shown,
           expiring_on: ending && ending.on,
           expiring_later_until: ending && ending.later_until,
-          expiring_later_renews: (ending && ending.later_renews) == true
+          expiring_later_renews: (ending && ending.later_renews) == true,
+          active_until: Map.get(period, :active_until),
+          active_renews: Map.get(period, :renews) == true,
+          inactive_since: Map.get(period, :inactive_since)
         )
         |> Repo.update()
 
@@ -7904,6 +7911,9 @@ defmodule Palee.Infrastructure.Finance.EctoFinanceStore do
       expiring_on: membership.expiring_on,
       expiring_later_until: membership.expiring_later_until,
       expiring_later_renews: membership.expiring_later_renews,
+      active_until: membership.active_until,
+      active_renews: membership.active_renews,
+      inactive_since: membership.inactive_since,
       signup_source: membership.signup_source,
       starts_on: membership.starts_on,
       expires_on: membership.expires_on,
@@ -9658,6 +9668,18 @@ defmodule Palee.Infrastructure.Finance.EctoFinanceStore do
   # The automatic status and the access that goes with it. Access depends
   # on the stored status (which may be one set by hand), so it is read again
   # for the automatic one when they differ.
+  defp same_kind?(shown, computed) do
+    kind = fn status ->
+      cond do
+        status in MemberStatus.training_statuses() -> :training
+        status in MemberStatus.stopped_statuses() -> :stopped
+        true -> status
+      end
+    end
+
+    kind.(shown) == kind.(computed)
+  end
+
   defp computed_standing(%Membership{} = membership, today) do
     entitlement = entitlement_for_membership(membership)
     computed = membership |> MemberStanding.facts(entitlement, today) |> MemberStatus.derive()

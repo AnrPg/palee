@@ -19,6 +19,11 @@ defmodule Palee.Finance.Membership do
     field :expiring_on, :date
     field :expiring_later_until, :date
     field :expiring_later_renews, :boolean, default: false
+    # ANR (2026-12-06): until when the status shown holds (or that a package
+    # renews), or since when the member stopped training.
+    field :active_until, :date
+    field :active_renews, :boolean, default: false
+    field :inactive_since, :date
     field :signup_source, :string, default: "admin_created"
     field :starts_on, :date
     field :expires_on, :date

@@ -28647,6 +28647,11 @@ export interface components {
                  */
                 access_until: string | null;
                 /**
+                 * Format: date
+                 * @description While the member trains: the last day of the package that lasts longest (ANR, 2026-12-06)
+                 */
+                active_until: string | null;
+                /**
                  * @description ADR-612: a grace or free access the box gave; it lasts through `grace_until`
                  * @enum {string|null}
                  */
@@ -28661,6 +28666,11 @@ export interface components {
                  * @description The last day of the grace the member is in
                  */
                 grace_until: string | null;
+                /**
+                 * Format: date
+                 * @description Expired, no package, cancelled or former: the first day without a package
+                 */
+                inactive_since: string | null;
                 /** @description Expiring: one of the member's other packages renews */
                 later_renews: boolean;
                 /**
@@ -28669,6 +28679,8 @@ export interface components {
                  */
                 later_until: string | null;
                 outstanding_cents: number;
+                /** @description While the member trains: a package renews, so there is no last day */
+                renews: boolean;
                 /** @enum {string} */
                 status: "active" | "trial" | "comped" | "unpaid" | "overdue" | "leaving" | "expiring" | "paused" | "expired" | "cancelled" | "former" | "no_package";
                 /**
@@ -44907,6 +44919,11 @@ export interface components {
              */
             access_until: string | null;
             /**
+             * Format: date
+             * @description While the member trains: the last day of the package that lasts longest (ANR, 2026-12-06)
+             */
+            active_until: string | null;
+            /**
              * @description ADR-612: a grace or free access the box gave; it lasts through `grace_until`
              * @enum {string|null}
              */
@@ -44921,6 +44938,11 @@ export interface components {
              * @description The last day of the grace the member is in
              */
             grace_until: string | null;
+            /**
+             * Format: date
+             * @description Expired, no package, cancelled or former: the first day without a package
+             */
+            inactive_since: string | null;
             /** @description Expiring: one of the member's other packages renews */
             later_renews: boolean;
             /**
@@ -44929,6 +44951,8 @@ export interface components {
              */
             later_until: string | null;
             outstanding_cents: number;
+            /** @description While the member trains: a package renews, so there is no last day */
+            renews: boolean;
             /** @enum {string} */
             status: "active" | "trial" | "comped" | "unpaid" | "overdue" | "leaving" | "expiring" | "paused" | "expired" | "cancelled" | "former" | "no_package";
             /**
@@ -45356,6 +45380,11 @@ export interface components {
                      */
                     access_until: string | null;
                     /**
+                     * Format: date
+                     * @description While the member trains: the last day of the package that lasts longest (ANR, 2026-12-06)
+                     */
+                    active_until: string | null;
+                    /**
                      * @description ADR-612: a grace or free access the box gave; it lasts through `grace_until`
                      * @enum {string|null}
                      */
@@ -45370,6 +45399,11 @@ export interface components {
                      * @description The last day of the grace the member is in
                      */
                     grace_until: string | null;
+                    /**
+                     * Format: date
+                     * @description Expired, no package, cancelled or former: the first day without a package
+                     */
+                    inactive_since: string | null;
                     /** @description Expiring: one of the member's other packages renews */
                     later_renews: boolean;
                     /**
@@ -45378,6 +45412,8 @@ export interface components {
                      */
                     later_until: string | null;
                     outstanding_cents: number;
+                    /** @description While the member trains: a package renews, so there is no last day */
+                    renews: boolean;
                     /** @enum {string} */
                     status: "active" | "trial" | "comped" | "unpaid" | "overdue" | "leaving" | "expiring" | "paused" | "expired" | "cancelled" | "former" | "no_package";
                     /**
@@ -48779,12 +48815,15 @@ export interface components {
                 /** @description The one standing every screen shows (MemberStatus.standing/3). */
                 standing?: {
                     access_until?: string | null;
+                    active_until?: string | null;
                     benefit?: string | null;
                     expiring_on?: string | null;
                     grace_until?: string | null;
+                    inactive_since?: string | null;
                     later_renews?: boolean;
                     later_until?: string | null;
                     outstanding_cents?: number;
+                    renews?: boolean;
                     status?: string | null;
                     unpaid_since?: string | null;
                 } | null;
@@ -75553,6 +75592,11 @@ export interface operations {
                                  */
                                 access_until: string | null;
                                 /**
+                                 * Format: date
+                                 * @description While the member trains: the last day of the package that lasts longest (ANR, 2026-12-06)
+                                 */
+                                active_until: string | null;
+                                /**
                                  * @description ADR-612: a grace or free access the box gave; it lasts through `grace_until`
                                  * @enum {string|null}
                                  */
@@ -75567,6 +75611,11 @@ export interface operations {
                                  * @description The last day of the grace the member is in
                                  */
                                 grace_until: string | null;
+                                /**
+                                 * Format: date
+                                 * @description Expired, no package, cancelled or former: the first day without a package
+                                 */
+                                inactive_since: string | null;
                                 /** @description Expiring: one of the member's other packages renews */
                                 later_renews: boolean;
                                 /**
@@ -75575,6 +75624,8 @@ export interface operations {
                                  */
                                 later_until: string | null;
                                 outstanding_cents: number;
+                                /** @description While the member trains: a package renews, so there is no last day */
+                                renews: boolean;
                                 /** @enum {string} */
                                 status: "active" | "trial" | "comped" | "unpaid" | "overdue" | "leaving" | "expiring" | "paused" | "expired" | "cancelled" | "former" | "no_package";
                                 /**
@@ -116443,6 +116494,11 @@ export interface operations {
                              */
                             access_until: string | null;
                             /**
+                             * Format: date
+                             * @description While the member trains: the last day of the package that lasts longest (ANR, 2026-12-06)
+                             */
+                            active_until: string | null;
+                            /**
                              * @description ADR-612: a grace or free access the box gave; it lasts through `grace_until`
                              * @enum {string|null}
                              */
@@ -116457,6 +116513,11 @@ export interface operations {
                              * @description The last day of the grace the member is in
                              */
                             grace_until: string | null;
+                            /**
+                             * Format: date
+                             * @description Expired, no package, cancelled or former: the first day without a package
+                             */
+                            inactive_since: string | null;
                             /** @description Expiring: one of the member's other packages renews */
                             later_renews: boolean;
                             /**
@@ -116465,6 +116526,8 @@ export interface operations {
                              */
                             later_until: string | null;
                             outstanding_cents: number;
+                            /** @description While the member trains: a package renews, so there is no last day */
+                            renews: boolean;
                             /** @enum {string} */
                             status: "active" | "trial" | "comped" | "unpaid" | "overdue" | "leaving" | "expiring" | "paused" | "expired" | "cancelled" | "former" | "no_package";
                             /**
@@ -143325,12 +143388,15 @@ export interface operations {
                             /** @description The one standing every screen shows (MemberStatus.standing/3). */
                             standing?: {
                                 access_until?: string | null;
+                                active_until?: string | null;
                                 benefit?: string | null;
                                 expiring_on?: string | null;
                                 grace_until?: string | null;
+                                inactive_since?: string | null;
                                 later_renews?: boolean;
                                 later_until?: string | null;
                                 outstanding_cents?: number;
+                                renews?: boolean;
                                 status?: string | null;
                                 unpaid_since?: string | null;
                             } | null;
@@ -143616,6 +143682,11 @@ export interface operations {
                                  */
                                 access_until: string | null;
                                 /**
+                                 * Format: date
+                                 * @description While the member trains: the last day of the package that lasts longest (ANR, 2026-12-06)
+                                 */
+                                active_until: string | null;
+                                /**
                                  * @description ADR-612: a grace or free access the box gave; it lasts through `grace_until`
                                  * @enum {string|null}
                                  */
@@ -143630,6 +143701,11 @@ export interface operations {
                                  * @description The last day of the grace the member is in
                                  */
                                 grace_until: string | null;
+                                /**
+                                 * Format: date
+                                 * @description Expired, no package, cancelled or former: the first day without a package
+                                 */
+                                inactive_since: string | null;
                                 /** @description Expiring: one of the member's other packages renews */
                                 later_renews: boolean;
                                 /**
@@ -143638,6 +143714,8 @@ export interface operations {
                                  */
                                 later_until: string | null;
                                 outstanding_cents: number;
+                                /** @description While the member trains: a package renews, so there is no last day */
+                                renews: boolean;
                                 /** @enum {string} */
                                 status: "active" | "trial" | "comped" | "unpaid" | "overdue" | "leaving" | "expiring" | "paused" | "expired" | "cancelled" | "former" | "no_package";
                                 /**

@@ -761,7 +761,8 @@ export function AdminUserProfile({ userId }: { userId: string }) {
     );
   }
   if (executions.length) overviewItems.push([i18n("totalCompletionsfa16f4c"), training.data?.summary.completed_count ?? 0]);
-  if (incidents.data?.incidents.length) overviewItems.push([i18n("activeInjuriesdaecfa6"), incidents.data.summary.active]);
+  // ANR (2026-12-06): no active injury, no card; the rest fill the row.
+  if ((incidents.data?.summary.active ?? 0) > 0) overviewItems.push([i18n("activeInjuriesdaecfa6"), incidents.data?.summary.active]);
 
   return (
     <DraftFormsProvider value={drafts.context}>

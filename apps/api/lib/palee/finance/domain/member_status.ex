@@ -103,8 +103,76 @@ defmodule Palee.Finance.Domain.MemberStatus do
         do: "expired",
         else: lifecycle(status, base, current, subscriptions, facts, today)
 
-    %{status: status, lifecycle: lifecycle, ending: ending(status, subscriptions, today)}
+    %{
+      status: status,
+      lifecycle: lifecycle,
+      ending: ending(status, subscriptions, today),
+      period: period(status, subscriptions, removed, facts, today)
+    }
   end
+
+  # The statuses in which the member still trains, and those in which they no
+  # longer do (`former` reads its day from the leaving itself, see `standing/3`).
+  @training ~w(active trial comped unpaid overdue expiring paused)
+  @stopped ~w(expired no_package cancelled)
+
+  @doc "ANR (2026-12-06): the statuses whose line says until when they hold."
+  def training_statuses, do: @training
+
+  @doc "ANR (2026-12-06): the statuses whose line says since when the member stopped."
+  def stopped_statuses, do: @stopped
+
+  # ANR (2026-12-06): every status says until when it holds or since when the
+  # member stopped. Training: the last day of the package that lasts longest
+  # (`renews` when one renews, so it has no last day). Stopped: the day after
+  # the last package ended, or the day staff removed it (ADR-660).
+  defp period(status, subscriptions, _removed, facts, today) when status in @training do
+    case running_today(subscriptions, today) do
+      [] ->
+        %{
+          active_until: date_or_nil(Map.get(facts, :membership_expires_on)),
+          renews: false,
+          inactive_since: nil
+        }
+
+      running ->
+        last_days = Enum.map(running, &last_day/1)
+
+        if nil in last_days,
+          do: %{active_until: nil, renews: true, inactive_since: nil},
+          else: %{active_until: Enum.max(last_days, Date), renews: false, inactive_since: nil}
+    end
+  end
+
+  defp period(status, subscriptions, removed, facts, today) when status in @stopped do
+    removed_on = removed |> Enum.map(& &1.removed_on) |> Enum.max(Date, fn -> nil end)
+
+    ended_on =
+      case last_ended_on(subscriptions) do
+        %Date{} = ended -> ended
+        nil -> date_or_nil(Map.get(facts, :membership_expires_on))
+      end
+
+    since =
+      cond do
+        status == "no_package" and match?(%Date{}, removed_on) ->
+          removed_on
+
+        match?(%Date{}, ended_on) and Date.compare(ended_on, today) == :lt ->
+          Date.add(ended_on, 1)
+
+        true ->
+          nil
+      end
+
+    %{active_until: nil, renews: false, inactive_since: since}
+  end
+
+  defp period(_status, _subscriptions, _removed, _facts, _today),
+    do: %{active_until: nil, renews: false, inactive_since: nil}
+
+  defp date_or_nil(%Date{} = date), do: date
+  defp date_or_nil(_other), do: nil
 
   defp removed?(subscription), do: match?(%Date{}, Map.get(subscription, :removed_on))
 
@@ -145,9 +213,27 @@ defmodule Palee.Finance.Domain.MemberStatus do
       # and how long the others last (or that one renews).
       expiring_on: if(status == "expiring", do: Map.get(membership, :expiring_on)),
       later_until: if(status == "expiring", do: Map.get(membership, :expiring_later_until)),
-      later_renews: status == "expiring" and Map.get(membership, :expiring_later_renews) == true
+      later_renews: status == "expiring" and Map.get(membership, :expiring_later_renews) == true,
+      # ANR (2026-12-06): until when the status holds, or since when the
+      # member stopped; the refresh stores them for the status it shows.
+      active_until: if(status in @training, do: Map.get(membership, :active_until)),
+      renews: status in @training and Map.get(membership, :active_renews) == true,
+      inactive_since: inactive_since(status, membership)
     }
   end
+
+  defp inactive_since("former", membership) do
+    case {Map.get(membership, :leaving_on), Map.get(membership, :left_at)} do
+      {%Date{} = last_day, _left_at} -> Date.add(last_day, 1)
+      {_none, %DateTime{} = left_at} -> DateTime.to_date(left_at)
+      _none -> nil
+    end
+  end
+
+  defp inactive_since(status, membership) when status in @stopped,
+    do: Map.get(membership, :inactive_since)
+
+  defp inactive_since(_status, _membership), do: nil
 
   @doc "The stored membership status an overridden status gives."
   def lifecycle_of_override(value) when value in @overridable, do: value

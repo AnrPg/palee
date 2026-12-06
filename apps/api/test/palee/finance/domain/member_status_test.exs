@@ -228,6 +228,58 @@ defmodule Palee.Finance.Domain.MemberStatusTest do
     assert %{status: "paused", lifecycle: "active"} = derive(%{frozen?: true})
   end
 
+  test "the period: until when the member trains, or since when they stopped (ANR, 2026-12-06)" do
+    assert %{period: %{active_until: nil, renews: true, inactive_since: nil}} =
+             derive(%{subscriptions: [subscription()]})
+
+    # The package that lasts longest decides.
+    assert %{period: %{active_until: ~D[2026-12-20], renews: false}} =
+             derive(%{
+               subscriptions: [
+                 subscription(%{ends_on: ~D[2026-11-20]}),
+                 subscription(%{ends_on: ~D[2026-12-20]})
+               ]
+             })
+
+    # Renewal off: the period's last day.
+    assert %{status: "expiring", period: %{active_until: ~D[2026-10-31], renews: false}} =
+             derive(%{subscriptions: [subscription(%{renews?: false})]})
+
+    # Expired: the day after the last package ended.
+    assert %{status: "expired", period: %{active_until: nil, inactive_since: ~D[2026-10-21]}} =
+             derive(%{subscriptions: [subscription(%{ends_on: ~D[2026-10-20]})]})
+
+    # Removed by staff: since the day it was removed.
+    assert %{status: "no_package", period: %{inactive_since: ~D[2026-10-25]}} =
+             derive(%{
+               subscriptions: [subscription(%{removed_on: ~D[2026-10-25]})]
+             })
+  end
+
+  test "the standing carries the period for the status it shows; a former member since the day after leaving" do
+    membership = %{
+      status_shown: "active",
+      active_until: ~D[2026-12-24],
+      active_renews: false,
+      inactive_since: ~D[2026-01-01]
+    }
+
+    assert %{active_until: ~D[2026-12-24], renews: false, inactive_since: nil} =
+             MemberStatus.standing(membership, 0, nil)
+
+    assert %{active_until: nil, inactive_since: ~D[2026-01-01]} =
+             MemberStatus.standing(%{membership | status_shown: "expired"}, 0, nil)
+
+    former = %{
+      status_shown: "former",
+      leaving_on: ~D[2026-10-10],
+      left_at: ~U[2026-10-01 10:00:00Z]
+    }
+
+    assert %{active_until: nil, inactive_since: ~D[2026-10-11]} =
+             MemberStatus.standing(former, 0, nil)
+  end
+
   test "the order of precedence: paused beats money owed, money owed beats ending soon" do
     assert %{status: "paused"} = derive(%{frozen?: true, unpaid_due_on: @today})
 

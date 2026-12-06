@@ -276,6 +276,45 @@ defmodule Palee.Finance.MemberStandingTest do
              profile(user).standing
   end
 
+  test "the standing says until when the member trains or since when they stopped (ANR, 2026-12-06)",
+       %{user: user, membership: membership} do
+    {:ok, package} =
+      Finance.create_package(%{
+        name: "Free #{System.unique_integer([:positive])}",
+        package_type: "membership",
+        base_price_cents: 0
+      })
+
+    {:ok, subscription} = Finance.assign_package(membership.id, package.id, %{})
+
+    # A renewing package has no last day.
+    assert %{renews: true, active_until: nil, inactive_since: nil} = profile(user).standing
+
+    last_day = Date.add(gym_today(), 30)
+
+    assert {:ok, _} =
+             Finance.set_value_override(user.id, "ends_on", %{
+               value: Date.to_iso8601(last_day),
+               subscription_id: subscription.id
+             })
+
+    assert %{renews: false, active_until: ^last_day, inactive_since: nil} =
+             profile(user).standing
+
+    # Ended yesterday: stopped since today.
+    ended = Date.add(gym_today(), -1)
+    today = gym_today()
+
+    assert {:ok, _} =
+             Finance.set_value_override(user.id, "ends_on", %{
+               value: Date.to_iso8601(ended),
+               subscription_id: subscription.id
+             })
+
+    assert %{status: "expired", active_until: nil, renews: false, inactive_since: ^today} =
+             profile(user).standing
+  end
+
   test "«Οφειλές» lists one row per person with what they owe and since when",
        %{user: user, membership: membership, package: package} do
     {:ok, _subscription} = Finance.assign_package(membership.id, package.id, %{})
