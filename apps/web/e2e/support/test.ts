@@ -28,10 +28,23 @@ const STALLED_NAVIGATION_TIMEOUT_MS = process.env.PLAYWRIGHT_SERVER === "product
  * early." (seen on Gitea CI, 2026-11-16: a `<Link>` prefetch of /box still compiling when
  * the test reloaded or ended). Before the shared `goto`, `reload` and teardown leave a
  * page, they let these finish (bounded, so a stream that never ends cannot hold a test).
+ *
+ * Except `<Link>` prefetches against the production build (PLAYWRIGHT_SERVER=production,
+ * as on CI): it compiles nothing on request, so cutting one logs nothing, and no test reads
+ * them. Some never finish as far as the browser reports: a prefetch of a route that does not
+ * exist (the 404 of /admin/settings/locations, linked from the box set-up card) stayed "in
+ * flight" until the 20 s bound, in every test of staff-home-layout.spec.ts and a few others,
+ * about 200 s per Playwright project (Gitea CI and locally, 2026-12-04).
  */
+const waitForPrefetches = process.env.PLAYWRIGHT_SERVER !== "production";
+
 function trackServerRenders(page: Page) {
   const inFlight = new Set<Request>();
-  const isServerRender = (request: Request) => request.resourceType() === "document" || request.headers()["rsc"] === "1";
+  const isServerRender = (request: Request) => {
+    const headers = request.headers();
+    if (!waitForPrefetches && headers["next-router-prefetch"] === "1") return false;
+    return request.resourceType() === "document" || headers["rsc"] === "1";
+  };
   page.on("request", (request) => {
     if (isServerRender(request)) inFlight.add(request);
   });

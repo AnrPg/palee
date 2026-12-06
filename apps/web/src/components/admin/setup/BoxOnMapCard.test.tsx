@@ -45,6 +45,13 @@ describe("BoxOnMapCard", () => {
     expect(await screen.findByTestId("box-on-map-card")).toBeInTheDocument();
   });
 
+  it("opens the locations section of the settings", async () => {
+    renderCard();
+    const card = await screen.findByTestId("box-on-map-card");
+    // /admin/settings/locations is not a page: only /admin/settings/locations/[id] is.
+    expect(card.querySelector("a")).toHaveAttribute("href", "/admin/settings#locations");
+  });
+
   it("never shows once the box has a town or a map pin", async () => {
     facility.listAdminLocations.mockResolvedValue([{ archived_at: null, city: "Βόλος", latitude: null, longitude: null }]);
     renderCard();

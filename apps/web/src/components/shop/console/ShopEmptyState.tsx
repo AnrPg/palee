@@ -54,7 +54,7 @@ export function ShopEmptyState() {
         <Link href={adminHref("/admin/shop/products/new", organizationSlug)} className={primaryButtonClass} style={primaryButtonStyle}>
           + {t("addProduct")}
         </Link>
-        <Link href={adminHref("/admin/settings/locations", organizationSlug)} className={`${secondaryButtonClass} inline-flex items-center`} style={secondaryButtonStyle}>
+        <Link href={adminHref("/admin/settings#locations", organizationSlug)} className={`${secondaryButtonClass} inline-flex items-center`} style={secondaryButtonStyle}>
           {t("pickupSettings")}
         </Link>
       </div>
