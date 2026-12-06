@@ -15,6 +15,60 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Whether this push or pull request can change what the E2E jobs test. They
+  # test apps/web alone (the API is stubbed in every spec), so a change only
+  # to apps/api, apps/mobile or docs skips all four. 63 of 247 commits on main
+  # in two weeks (2026-11-22..12-06) were API-only. Verify API and Verify web
+  # always run: each one's tests read the other app's files (shared fixtures,
+  # the gettext catalogs, the reference seeds, the OpenAPI contract).
+  #
+  # Compared with: a pull request's merge base; on main, the commit of the
+  # last run on main that succeeded, not the previous push, since a newer push
+  # cancels the run of the one before it and that run tested nothing. Anything
+  # this cannot work out runs everything.
+  changes:
+    name: Changes
+    runs-on: ubuntu-latest
+    outputs:
+      e2e: ${{ steps.diff.outputs.e2e }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: diff
+        env:
+          EVENT: ${{ github.event_name }}
+          PR_BASE: ${{ github.event.pull_request.merge_base || github.event.pull_request.base.sha }}
+          TOKEN: ${{ github.token }}
+        run: |
+          everything() {
+            echo "::warning::$1: running every job"
+            echo "e2e=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          }
+          case "$EVENT:$GITHUB_REF" in
+            pull_request:*) base="$PR_BASE" ;;
+            push:refs/heads/main)
+              base=$(curl -sf -H "Authorization: token $TOKEN" \
+                  "${GITHUB_API_URL:-$GITHUB_SERVER_URL/api/v1}/repos/$GITHUB_REPOSITORY/actions/runs?branch=main&event=push&status=success&limit=20" |
+                node -e 'let s = ""; process.stdin.on("data", (d) => (s += d)).on("end", () => {
+                  const run = (JSON.parse(s).workflow_runs || []).find((r) => r.path.startsWith("build.yml@"));
+                  if (run) console.log(run.head_sha);
+                });') || everything "Could not list the runs on main"
+              ;;
+            *) everything "Not a pull request or a push to main" ;;
+          esac
+          [ -n "$base" ] || everything "No commit to compare with"
+          git fetch -q --depth=1 origin "$base" || everything "Could not fetch $base"
+          changed=$(git diff --name-only "$base" HEAD) || everything "Could not compare with $base"
+          e2e=false
+          while IFS= read -r file; do
+            case "$file" in
+              "" | apps/api/* | apps/mobile/* | docs/*) ;;
+              *) e2e=true ;;
+            esac
+          done <<< "$changed"
+          echo "Compared $base..$(git rev-parse HEAD): $(echo "$changed" | grep -c .) files changed, e2e=$e2e"
+          echo "e2e=$e2e" >> "$GITHUB_OUTPUT"
+
   api-verify:
     name: Verify API
     runs-on: ubuntu-latest
@@ -276,6 +330,8 @@ jobs:
   # (Verify API, Verify web, these four) all run at once.
   web-e2e:
     name: E2E web (${{ matrix.project }} ${{ matrix.shard }}/2)
+    needs: changes
+    if: needs.changes.outputs.e2e == 'true'
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -415,10 +471,20 @@ jobs:
 
   build:
     name: Build ${{ matrix.image }}
-    needs: [api-verify, web-verify, web-e2e, version]
+    needs: [changes, api-verify, web-verify, web-e2e, version]
     # A pull request is verified only: nothing is pushed to the registry, so
     # nothing unmerged can be deployed.
-    if: github.event_name == 'push'
+    # Each result spelled out, because E2E may be skipped (see "changes"): a
+    # bare condition implies success(), which a skipped job is not, and
+    # !failure() alone would build when "changes" failed and skipped E2E
+    # without anything having failed.
+    if: >-
+      !cancelled() && github.event_name == 'push'
+      && needs.changes.result == 'success'
+      && needs.api-verify.result == 'success'
+      && needs.web-verify.result == 'success'
+      && (needs.web-e2e.result == 'success' || (needs.web-e2e.result == 'skipped' && needs.changes.outputs.e2e == 'false'))
+      && needs.version.result == 'success'
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
